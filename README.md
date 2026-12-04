@@ -28,11 +28,13 @@ Her şey `index.html` içinde:
 | `astar` | Yol bulma: suyun ve binaların etrafından dolaşır |
 | `assignRoles` | İşçiler panelindeki sayılara göre köylülere rol dağıtır |
 | `newDay` | Günlük hesap: yemek ve odun tüketimi, yiyecek bozulması, mutluluk, doğum, yaşlılık, ölüm, mevsim ve hava |
-| `render` ve `draw*` | İzometrik çizim; tüm grafikler kodla çizilir, dışarıdan görsel yok |
+| `render` ve `draw*` | İzometrik çizim. Görseller `spr()` ile sprite sayfasından çizilir; sayfa yüklenemezse kodla çizilen yedek şekiller kullanılır |
 | `ser`, `load` | Kayıt ve yükleme (`localStorage`) |
 
 ## Fikirler
 
 Sıradaki özellikler için beyin fırtınası tahtası Claude'da duruyor. Sırada: düşman kabileler, yeni çağa geçiş, hayvan evcilleştirme.
 
-Piksel sanat görselleri için ChatGPT'ye verilecek istekler: [docs/gorsel-istekleri.md](docs/gorsel-istekleri.md)
+## Görseller
+
+Görseller ChatGPT/Codex ile çizildi ([istekler](docs/gorsel-istekleri.md)). Orijinal sayfalar `assets/kaynak/` içinde. `tools/sprite_paketle.py` bunları keser ve `assets/atlas.png` sprite sayfasını üretir. Oyun tek dosya kalsın diye bu sayfa `index.html` içine gömülüdür.
