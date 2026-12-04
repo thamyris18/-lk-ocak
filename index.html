@@ -7,7 +7,7 @@
 <style>
 /* VOICE occasion: a game
    IDEA a stone-age camp seen from a hilltop, the fire at its heart
-   PICTURE the isometric village itself, full screen, living through day, night and seasons
+   PICTURE the isometric village itself, full screen, living through day, night, seasons and weather
    COLOUR season greens on the ground, hide-brown panels, fire ochre accent
    TYPE Rubik 700 + Rubik
    LAYOUT canvas full bleed; resources top-left, time and speed top-right, two big buttons bottom opening build and worker sheets */
@@ -19,14 +19,14 @@ body{font:15px/1.3 Rubik,system-ui,sans-serif;color:var(--ink);touch-action:none
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;cursor:pointer}
 .hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
-.pill{pointer-events:auto;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:7px 11px;display:flex;gap:12px;align-items:center}
-.res{display:flex;align-items:center;gap:5px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{pointer-events:auto;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:7px 11px;display:flex;gap:6px 11px;align-items:center;flex-wrap:wrap}
+.res{display:flex;align-items:center;gap:4px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 svg.i{width:18px;height:18px;flex:none}
 .low{color:#ff9478}
 .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .time{flex-direction:column;align-items:flex-end;gap:1px;padding-block:5px}
 .time b{font-weight:700;white-space:nowrap}
-.time span{font-size:13px;opacity:.8;white-space:nowrap}
+.time span{font-size:13px;opacity:.85;white-space:nowrap}
 .seg{pointer-events:auto;display:flex;background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
 .seg button{background:none;border:0;padding:0 11px;min-height:40px;min-width:40px}
 .seg button.on{background:var(--fire);color:#2a1a0a;font-weight:700}
@@ -37,7 +37,7 @@ svg.i{width:18px;height:18px;flex:none}
 .mbtn{flex:1;background:var(--panel);border:1px solid var(--edge);border-radius:14px;min-height:50px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .mbtn.on{border-color:var(--fire);box-shadow:inset 0 0 0 2px var(--fire)}
 .badge{background:var(--fire);color:#2a1a0a;border-radius:999px;font-size:13px;padding:1px 8px;font-weight:700}
-.sheet{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:10px 12px 12px}
+.sheet{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:10px 12px 12px;max-height:62vh;overflow-y:auto}
 .sh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .sh b{font-size:17px;font-weight:700;flex:1}
 .sh span{font-size:14px;opacity:.85}
@@ -63,11 +63,12 @@ svg.i{width:18px;height:18px;flex:none}
 .card div{flex:1}
 .card b{display:block;font-weight:700;font-size:16px}
 .card p{margin:2px 0 0;font-size:14px;opacity:.85}
-#hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 108px);transform:translateX(-50%);background:var(--fire);color:#2a1a0a;font-weight:500;border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+#hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 116px);transform:translateX(-50%);background:var(--fire);color:#2a1a0a;font-weight:500;border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;white-space:nowrap}
 #hint button{background:#2a1a0a;color:var(--ink);border:0;border-radius:8px;padding:6px 10px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 160px);transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
-#toast div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:7px 12px;font-size:14px;text-align:center;animation:fade 3.6s forwards}
-@keyframes fade{0%{opacity:0;transform:translateY(-6px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 168px);transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
+#toast div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:7px 12px;font-size:14px;text-align:center;animation:fade 4.2s forwards}
+#toast div.warn{border-color:#e5481d;background:rgba(70,20,10,.92)}
+@keyframes fade{0%{opacity:0;transform:translateY(-6px)}7%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
 #over{position:fixed;inset:0;display:grid;place-items:center;background:rgba(12,10,8,.72)}
 #over div{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:24px;text-align:center;max-width:320px}
 #over h2{margin:0 0 8px;font-size:28px;line-height:1.05}
@@ -86,6 +87,8 @@ svg.i{width:18px;height:18px;flex:none}
   <symbol id="i-m" viewBox="0 0 20 20"><path d="M3 12 Q3 5 10 5 Q16 5 15 11 Q14 16 8 16 Q3 16 3 12Z" fill="#c0503e"/><path d="M6 11 Q7 8 10 8" stroke="#f0a090" stroke-width="1.5" fill="none"/><rect x="14" y="12" width="5" height="3" rx="1.5" fill="#efe3cf" transform="rotate(30 14 12)"/></symbol>
   <symbol id="i-fi" viewBox="0 0 20 20"><path d="M2 10 Q8 3 14 10 Q8 17 2 10Z" fill="#7fa7c4"/><path d="M14 10 L19 6 L19 14Z" fill="#5d86a6"/><circle cx="6" cy="9" r="1.2" fill="#1e2c38"/></symbol>
   <symbol id="i-wh" viewBox="0 0 20 20"><path d="M10 19 V6" stroke="#b38a3a" stroke-width="1.6"/><g fill="#e2b84a"><ellipse cx="8" cy="7" rx="2" ry="3" transform="rotate(-25 8 7)"/><ellipse cx="12" cy="7" rx="2" ry="3" transform="rotate(25 12 7)"/><ellipse cx="8" cy="12" rx="2" ry="3" transform="rotate(-25 8 12)"/><ellipse cx="12" cy="12" rx="2" ry="3" transform="rotate(25 12 12)"/><ellipse cx="10" cy="3.5" rx="1.8" ry="2.8"/></g></symbol>
+  <symbol id="i-pot" viewBox="0 0 20 20"><path d="M7 3 H13 V5 Q17 8 16 13 Q15 18 10 18 Q5 18 4 13 Q3 8 7 5Z" fill="#b5653f"/><path d="M5 10 Q10 12 15 10" stroke="#e6a77c" stroke-width="1.4" fill="none"/></symbol>
+  <symbol id="i-hap" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#f0c04a"/><circle cx="7" cy="8" r="1.2" fill="#3a2614"/><circle cx="13" cy="8" r="1.2" fill="#3a2614"/><path d="M6 12 Q10 16 14 12" stroke="#3a2614" stroke-width="1.6" fill="none"/></symbol>
 </svg>
 
 <canvas id="c" aria-label="Tarih öncesi köy haritası"></canvas>
@@ -95,7 +98,9 @@ svg.i{width:18px;height:18px;flex:none}
     <span class="res" title="Odun"><svg class="i"><use href="#i-w"/></svg><span id="rw">0</span></span>
     <span class="res" title="Taş"><svg class="i"><use href="#i-s"/></svg><span id="rs">0</span></span>
     <span class="res" title="Yiyecek"><svg class="i"><use href="#i-f"/></svg><span id="rf">0</span></span>
+    <span class="res" title="Çömlek (her biri 10 yiyeceği korur)"><svg class="i"><use href="#i-pot"/></svg><span id="rpot">0</span></span>
     <span class="res" title="Nüfus / kapasite"><svg class="i"><use href="#i-p"/></svg><span id="rp">0</span></span>
+    <span class="res" title="Ortalama mutluluk"><svg class="i"><use href="#i-hap"/></svg><span id="rhap">0</span></span>
   </div>
   <div class="right">
     <div class="pill time"><b id="tday">Gün 1</b><span id="tsea">İlkbahar</span></div>
@@ -117,7 +122,7 @@ svg.i{width:18px;height:18px;flex:none}
   <div class="sheet" id="jobs" hidden>
     <div class="sh"><b>İşçiler</b><span id="freet">Serbest: 0</span><button class="x" data-close aria-label="Kapat">×</button></div>
     <div id="jobrows"></div>
-    <p class="note">Serbest köylüler önce inşaat yapar, sonra en çok gereken kaynağı toplar.</p>
+    <p class="note">Serbest köylüler önce inşaat yapar, sonra en çok gereken kaynağı toplar. + düğmesi o işte en becerikli serbest köylüyü seçer. Çocuklar çalışmaz.</p>
   </div>
   <div class="sheet" id="buildp" hidden>
     <div class="sh"><b>İnşa et</b><button class="x" data-close aria-label="Kapat">×</button></div>
@@ -134,27 +139,34 @@ svg.i{width:18px;height:18px;flex:none}
 
 <script>
 {
-const N=40,DAY=30,SDAYS=5,GROW=2;
+const N=40,DAY=30,SDAYS=5,GROW=2,YEAR=DAY*SDAYS*4;
 const SEASONS=['İlkbahar','Yaz','Sonbahar','Kış'];
 const NAMES=['Arka','Tuna','Ulu','Kaya','Ayla','Bora','Sungur','Altay','Yaren','Toygar','Ilgın','Börü','Aras','Gökçe','Tolun','Elçin','Oruç','Suna','Batu','Ece','Kartal','Nehir','Alp','Dolun','Yaz','Atlas','Umay','Kopuz','Çağa','Tarkan'];
 const BD={
-  hut:{name:'Kulübe',cost:{w:20,s:5},work:10,desc:'Nüfus kapasitesini 3 artırır.'},
+  hut:{name:'Kulübe',cost:{w:20,s:5},work:10,desc:'Nüfus kapasitesini 3 artırır. Kurtlardan korur.'},
   field:{name:'Tarla',cost:{w:10,s:0},work:4,desc:'Çiftçiler eker ve hasat eder. Kışın ekim olmaz.'},
   store:{name:'Depo',cost:{w:15,s:0},work:6,desc:'Toplayıcılar kaynakları buraya da bırakır.'},
-  lodge:{name:'Av kulübesi',cost:{w:20,s:8},work:8,desc:'2 avcıya yer açar. Avcılar geyik avlar.'},
+  fence:{name:'Çit',cost:{w:2,s:0},work:1.5,desc:'Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz.'},
+  lodge:{name:'Av kulübesi',cost:{w:20,s:8},work:8,desc:'2 avcıya yer açar. Avcılar geyik avlar, kurtlarla savaşır.'},
   fish:{name:'Balıkçı kulübesi',cost:{w:15,s:4},work:7,desc:'Su kenarına kurulur. 2 balıkçıya yer açar.'},
-  fire:{name:'Ocak',desc:'Kabilenin kalbi. Kaynaklar buraya taşınır.'}
+  pottery:{name:'Çömlekçi',cost:{w:15,s:10},work:8,desc:'Kilden çömlek yapılır. Her çömlek 10 yiyeceği bozulmaktan korur.'},
+  fire:{name:'Ocak',desc:'Kabilenin kalbi. Kurtlar ateşe yaklaşamaz.'}
 };
-const BORDER=['hut','field','store','lodge','fish'];
+const BORDER=['hut','field','store','fence','lodge','fish','pottery'];
 const ROLES=[
   {k:'wood',name:'Oduncu',icon:'i-w',note:'Ağaç keser'},
   {k:'stone',name:'Taşçı',icon:'i-s',note:'Kaya kırar'},
   {k:'gather',name:'Toplayıcı',icon:'i-f',note:'Çalılardan meyve toplar'},
-  {k:'farm',name:'Çiftçi',icon:'i-wh',need:'field',per:2},
-  {k:'hunt',name:'Avcı',icon:'i-m',need:'lodge',per:2},
-  {k:'fish',name:'Balıkçı',icon:'i-fi',need:'fish',per:2}
+  {k:'farm',name:'Çiftçi',icon:'i-wh',need:'field',per:2,note:'Tarlaları eker, hasat eder'},
+  {k:'hunt',name:'Avcı',icon:'i-m',need:'lodge',per:2,note:'Geyik avlar, kurtlarla savaşır'},
+  {k:'fish',name:'Balıkçı',icon:'i-fi',need:'fish',per:2,note:'Balık tutar, 3 yiyecek'},
+  {k:'potter',name:'Çömlekçi',icon:'i-pot',need:'pottery',per:2,note:'Kil kazar, çömlek yapar'}
 ];
 const ROLE_KIND={wood:'tree',stone:'rock',gather:'bush'};
+const SKILL={wood:'wood',stone:'stone',gather:'gather',farm:'farm',hunt:'hunt',fish:'fish',potter:'pottery'};
+const KIND_SKILL={tree:'wood',rock:'stone',bush:'gather'};
+const SKN={wood:'Odun',stone:'Taş',gather:'Toplama',farm:'Tarım',hunt:'Avcılık',fish:'Balıkçılık',pottery:'Çömlek',build:'İnşaat'};
+const WEATHER={rain:'Yağmur',drought:'Kuraklık',harsh:'Sert kış'};
 const GT={tree:2.6,rock:3.2,bush:2};
 const CARRY={tree:3,rock:2,bush:2};
 const RK={tree:'w',rock:'s',bush:'f'};
@@ -178,6 +190,7 @@ const inb=(i,j)=>i>=0&&j>=0&&i<N&&j<N;
 const T=(i,j)=>tiles[j*N+i];
 const iso=(x,y)=>[(x-y)*32,(x+y)*16];
 const isWater=(i,j)=>inb(i,j)&&T(i,j).t==='w';
+const rnd=()=>Math.random();
 
 function genWorld(seed){
   const r=rngFrom(seed),n1=makeNoise(r),n2=makeNoise(r),n3=makeNoise(r),n4=makeNoise(r);
@@ -210,12 +223,12 @@ function genWorld(seed){
 
 function freshGame(){
   const seed=(Date.now()%2147483000)+1;
-  G={seed,t:DAY*0.3,day:0,st:{w:25,s:8,f:30},want:{wood:1,stone:0,gather:1,farm:0,hunt:0,fish:0},speed:1,nameIdx:0,over:false,sel:null,mode:null,res:genWorld(seed),bld:[],vil:[],deer:[],herds:[],firstHunt:true,firstFish:true,firstHarvest:true};
+  G={seed,t:DAY*0.3,day:0,st:{w:25,s:8,f:30,p:0},want:{wood:1,stone:0,gather:1,farm:0,hunt:0,fish:0,potter:0},speed:1,nameIdx:0,over:false,sel:null,mode:null,res:genWorld(seed),bld:[],vil:[],deer:[],herds:[],wolves:[],weather:null,foodToday:{},foodYest:{berry:1},wolfRoll:-1,first:{}};
   const c=N/2;
   bldAt=new Array(N*N).fill(null);
   addBld('fire',c,c,true);
   addBld('hut',c+2,c-1,true);
-  for(let k=0;k<5;k++)addVil(c+0.5+Math.cos(k*1.3)*1.4,c+0.5+Math.sin(k*1.3)*1.4);
+  for(let k=0;k<5;k++){const v=addVil(c+0.5+Math.cos(k*1.3)*1.4,c+0.5+Math.sin(k*1.3)*1.4);const ks=Object.keys(SKN);for(let n=0;n<2;n++){const s=ks[Math.floor(rnd()*ks.length)];v.xp[s]=(v.xp[s]||0)+3+Math.floor(rnd()*10);}}
   spawnHerds(rngFrom(seed+7));
   assignRoles();
   cam.x=0;cam.y=N*16+16;cam.z=W<600?1.05:1.2;
@@ -228,23 +241,37 @@ function spawnHerds(r){
     for(let k=0;k<4;k++)G.deer.push({x:i+.5+(r()-.5)*2,y:j+.5+(r()-.5)*2,h:G.herds.length-1,tx:null,ty:null,wait:r()*3,face:1,an:0});n++;}
 }
 function addBld(k,i,j,done){const b={k,i,j,prog:done?(BD[k].work||0):0,done,stage:'empty',g:0,cl:0};G.bld.push(b);bldAt[j*N+i]=b;return b;}
-function addVil(x,y){const v={name:NAMES[G.nameIdx++%NAMES.length],x,y,job:null,path:[],carry:null,timer:0,hunger:0,cool:Math.random(),role:null,hidden:false,an:Math.random()*5,face:1,color:TUNIC[G.nameIdx%TUNIC.length]};G.vil.push(v);return v;}
+function addVil(x,y,o={}){const v={name:NAMES[G.nameIdx++%NAMES.length],x,y,job:null,path:[],carry:null,timer:0,hunger:0,cool:rnd(),role:null,hidden:false,an:rnd()*5,face:1,color:TUNIC[G.nameIdx%TUNIC.length],
+  age:o.child?0:18+Math.floor(rnd()*16),child:!!o.child,grow:0,hp:100,hap:60,xp:{},fc:0};G.vil.push(v);return v;}
 const count=k=>G.bld.filter(b=>b.k===k&&b.done).length;
+const fire=()=>G.bld[0];
+const fireSafe=(x,y)=>{const f=fire();return d2(x,y,f.i+.5,f.j+.5)<6.25;};
+
+/* ---------- skills & mood ---------- */
+const lvl=(v,k)=>Math.min(5,Math.floor(Math.sqrt((v.xp[k]||0)/3)));
+const xpAdd=(v,k,n=1)=>{const before=lvl(v,k);v.xp[k]=(v.xp[k]||0)+n;if(lvl(v,k)>before&&lvl(v,k)>=2)toast(`${v.name} ${SKN[k].toLowerCase()} becerisinde ${lvl(v,k)}. seviyeye çıktı.`);};
+const mult=(v,k)=>(1+0.1*lvl(v,k))*(v.hap>70?1.1:v.hap<30?0.8:1)*(v.age>=55?0.85:1);
+function bestSkill(v){let b=null,bl=0;for(const k in SKN){const l=lvl(v,k);if(l>bl){bl=l;b=k;}}return b?`${SKN[b]} ${bl}`:'henüz beceri yok';}
+const moodWord=h=>h>=75?'çok mutlu':h>=55?'mutlu':h>=35?'durgun':h>=15?'mutsuz':'çok mutsuz';
+const avgHap=()=>G.vil.length?G.vil.reduce((s,v)=>s+v.hap,0)/G.vil.length:0;
 
 /* ---------- roles ---------- */
 function slots(r){const R=ROLES.find(x=>x.k===r);return R.need?R.per*count(R.need):99;}
+const adults=()=>G.vil.filter(v=>!v.child);
 function assignRoles(){
   for(const R of ROLES)G.want[R.k]=Math.min(G.want[R.k]||0,slots(R.k));
   const cnt={};for(const R of ROLES)cnt[R.k]=0;
-  for(const v of G.vil){if(v.role&&cnt[v.role]<G.want[v.role])cnt[v.role]++;else if(v.role){v.role=null;}}
-  for(const v of G.vil){if(v.role)continue;const R=ROLES.find(x=>cnt[x.k]<G.want[x.k]);if(R){v.role=R.k;cnt[R.k]++;}}
+  for(const v of G.vil){if(v.child){v.role=null;continue;}if(v.role&&cnt[v.role]<G.want[v.role])cnt[v.role]++;else if(v.role){v.role=null;}}
+  for(const R of ROLES){while(cnt[R.k]<G.want[R.k]){const c=adults().filter(v=>!v.role);if(!c.length)break;c.sort((a,b)=>lvl(b,SKILL[R.k])-lvl(a,SKILL[R.k]));c[0].role=R.k;cnt[R.k]++;}}
 }
-const freeCount=()=>G.vil.filter(v=>!v.role).length;
+const freeCount=()=>adults().filter(v=>!v.role).length;
 
 /* ---------- path ---------- */
-const walk=(i,j)=>{if(!inb(i,j)||T(i,j).t==='w')return false;const b=bldAt[j*N+i];return !b||b.k==='field';};
-function astar(si,sj,ti,tj){
+const walk=(i,j)=>{if(!inb(i,j)||T(i,j).t==='w')return false;const b=bldAt[j*N+i];return !b||b.k==='field'||b.k==='fence';};
+const walkW=(i,j)=>{if(!inb(i,j)||T(i,j).t==='w')return false;const b=bldAt[j*N+i];if(b&&b.k!=='field')return false;return !fireSafe(i+.5,j+.5);};
+function astar(si,sj,ti,tj,wk=walk,strict=false){
   if(!inb(ti,tj)||T(ti,tj).t==='w')return null;
+  if(strict&&!wk(ti,tj))return null;
   si=Math.max(0,Math.min(N-1,si));sj=Math.max(0,Math.min(N-1,sj));
   const S=sj*N+si,E=tj*N+ti;if(S===E)return [];
   const g=new Float32Array(N*N).fill(1e9),came=new Int32Array(N*N).fill(-1),cl=new Uint8Array(N*N);
@@ -256,8 +283,8 @@ function astar(si,sj,ti,tj){
     const n=pop();if(n===E)break;if(cl[n])continue;cl[n]=1;
     const x=n%N,y=n/N|0;
     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const nx=x+a,ny=y+b;if(!inb(nx,ny))continue;const m=ny*N+nx;
-      if(m!==E&&!walk(nx,ny))continue;
-      if(a&&b&&(!walk(x+a,y)||!walk(x,y+b)))continue;
+      if(m!==E&&!wk(nx,ny))continue;
+      if(a&&b&&(!wk(x+a,y)||!wk(x,y+b)))continue;
       const ng=g[n]+(a&&b?1.414:1);if(ng<g[m]){g[m]=ng;came[m]=n;push(m,ng+h(m));}}
   }
   if(came[E]<0)return null;
@@ -265,13 +292,18 @@ function astar(si,sj,ti,tj){
   return p.reverse();
 }
 function goTo(v,i,j){const p=astar(Math.floor(v.x),Math.floor(v.y),i,j);if(!p)return false;v.path=p;return true;}
+function stepPath(o,dt,speed){
+  if(!o.path.length)return true;
+  let sp=speed*dt;
+  while(sp>0&&o.path.length){const [tx,ty]=o.path[0],dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);
+    if(Math.abs(dx-dy)>0.01)o.face=(dx-dy)>0?1:-1;
+    if(d<=sp){o.x=tx;o.y=ty;o.path.shift();sp-=d;}else{o.x+=dx/d*sp;o.y+=dy/d*sp;sp=0;}}
+  o.an+=dt;return !o.path.length;
+}
 function move(v,dt){
-  if(!v.path.length)return true;
-  let sp=(v.hunger>0?1.25:1.7)*(season()===3?0.85:1)*dt;
-  while(sp>0&&v.path.length){const [tx,ty]=v.path[0],dx=tx-v.x,dy=ty-v.y,d=Math.hypot(dx,dy);
-    if(Math.abs(dx-dy)>0.01)v.face=(dx-dy)>0?1:-1;
-    if(d<=sp){v.x=tx;v.y=ty;v.path.shift();sp-=d;}else{v.x+=dx/d*sp;v.y+=dy/d*sp;sp=0;}}
-  v.an+=dt;return !v.path.length;
+  const w=G.weather&&G.weather.k;
+  const sp=(v.hunger>0?1.25:1.7)*(season()===3?0.85:1)*(w==='rain'?0.85:1)*(v.age>=55?0.85:1)*(v.child?0.8:1)*(v.job&&v.job.type==='flee'?1.35:1);
+  return stepPath(v,dt,sp);
 }
 
 const season=()=>Math.floor(G.day/SDAYS)%4;
@@ -279,6 +311,7 @@ const dayFrac=()=>(G.t/DAY)%1;
 const isNight=()=>{const f=dayFrac();return f>=0.86||f<0.14;};
 const cap=()=>2+3*count('hut');
 const d2=(ax,ay,bx,by)=>(ax-bx)**2+(ay-by)**2;
+const wolvesActive=()=>G.wolves.some(w=>!w.leave);
 
 /* ---------- jobs ---------- */
 function pickKinds(){
@@ -286,7 +319,7 @@ function pickKinds(){
   let w=1+Math.max(0,40-st.w)/40+(s>=2?0.7:0);
   let r=0.45+Math.max(0,20-st.s)/25;
   let f=1+Math.max(0,pop*6-st.f)/(pop*6)*1.6+(s===2?0.6:0);
-  const tot=w+r+f,x=Math.random()*tot,first=x<w?'tree':x<w+r?'rock':'bush';
+  const tot=w+r+f,x=rnd()*tot,first=x<w?'tree':x<w+r?'rock':'bush';
   return [first,...['bush','tree','rock'].filter(k=>k!==first)];
 }
 function findNode(v,k){
@@ -311,6 +344,11 @@ function tryHunt(v){
   if(dd&&goTo(v,Math.floor(dd.x),Math.floor(dd.y))){v.job={type:'hunt',deer:dd,ph:'go',rt:1.2};return true;}
   return false;
 }
+function tryFight(v){
+  let ww=null,bd=400;for(const w of G.wolves){if(w.leave)continue;const q=d2(w.x,w.y,v.x,v.y);if(q<bd){bd=q;ww=w;}}
+  if(ww&&goTo(v,Math.floor(ww.x),Math.floor(ww.y))){v.job={type:'fight',wolf:ww,ph:'go',rt:0.8,hit:0};return true;}
+  return false;
+}
 function tryFish(v){
   const huts=G.bld.filter(b=>b.k==='fish'&&b.done);if(!huts.length)return false;
   const taken=new Set(G.vil.filter(o=>o!==v&&o.job&&o.job.type==='fish').map(o=>o.job.spot));
@@ -324,15 +362,27 @@ function tryFarm(v){
   for(const f of c){if(goTo(v,f.i,f.j)){f.cl++;v.job={type:'farm',b:f,ph:'go'};return true;}}
   return false;
 }
+function tryPotter(v){
+  const ws=G.bld.filter(b=>b.k==='pottery'&&b.done).sort((a,b)=>d2(a.i,a.j,v.x,v.y)-d2(b.i,b.j,v.x,v.y));if(!ws.length)return false;
+  const w=ws[0];
+  const c=shore.filter(s=>walk(s.i,s.j)).sort((a,b)=>d2(a.i,a.j,w.i,w.j)-d2(b.i,b.j,w.i,w.j));
+  for(let n=0;n<Math.min(3,c.length);n++){if(goTo(v,c[n].i,c[n].j)){v.job={type:'clay',w,spot:c[n],ph:'go'};return true;}}
+  return false;
+}
+function goHome(v){
+  let home=null,bd=1e9;for(const b of G.bld){if(!b.done||(b.k!=='hut'&&b.k!=='fire'))continue;const d=d2(b.i+.5,b.j+.5,v.x,v.y)+(b.k==='fire'?30:0);if(d<bd){bd=d;home=b;}}
+  if(home&&goTo(v,home.i,home.j)){v.job={type:'sleep',b:home,ph:'go'};return true;}
+  return false;
+}
 function decide(v){
-  if(isNight()){
-    let home=null,bd=1e9;for(const b of G.bld){if(!b.done||(b.k!=='hut'&&b.k!=='fire'))continue;const d=d2(b.i+.5,b.j+.5,v.x,v.y)+(b.k==='fire'?30:0);if(d<bd){bd=d;home=b;}}
-    if(home&&goTo(v,home.i,home.j)){v.job={type:'sleep',b:home,ph:'go'};return;}
-    v.cool=2;return;
-  }
+  const guard=v.role==='hunt'&&wolvesActive();
+  if(guard&&tryFight(v))return;
+  if(isNight()&&!guard){if(!goHome(v))v.cool=2;return;}
+  if(v.child){const f=fire();const i=Math.floor(f.i+.5+(rnd()-.5)*5),j=Math.floor(f.j+.5+(rnd()-.5)*5);if(goTo(v,i,j))v.job={type:'wander',ph:'go'};v.cool=3;return;}
   const r=v.role;
   if(r==='hunt'&&tryHunt(v))return;
   if(r==='fish'&&tryFish(v))return;
+  if(r==='potter'&&tryPotter(v))return;
   if(r==='farm'){if(tryFarm(v))return;if(G.bld.some(b=>b.k==='field'&&b.done&&b.stage==='growing')&&season()!==3){v.cool=2.5;return;}}
   if(ROLE_KIND[r]){
     if(freeCount()===0&&(r==='wood'||r==='stone')&&tryBuild(v))return;
@@ -340,83 +390,191 @@ function decide(v){
   }
   if(tryBuild(v))return;
   if(tryGather(v,pickKinds()))return;
-  const c=N/2;const i=Math.floor(c+(Math.random()-.5)*6),j=Math.floor(c+(Math.random()-.5)*6);
+  const c=N/2;const i=Math.floor(c+(rnd()-.5)*6),j=Math.floor(c+(rnd()-.5)*6);
   if(goTo(v,i,j))v.job={type:'wander',ph:'go'};
   v.cool=2;
 }
 function release(v){const j=v.job;if(!j||j.rel)return;j.rel=true;if(j.node)j.node.cl=Math.max(0,j.node.cl-1);if(j.type==='farm'&&j.b)j.b.cl=Math.max(0,j.b.cl-1);}
 function toDrop(v){const b=nearestDrop(v);if(b&&goTo(v,b.i,b.j)){v.job={type:'carry',b,ph:'go'};}else{deposit(v);v.job=null;}}
-function deposit(v){if(v.carry){G.st[v.carry.r]+=v.carry.n;v.carry=null;}}
+function deposit(v){const c=v.carry;v.carry=null;if(!c||!(c.r in G.st))return;G.st[c.r]+=c.n;if(c.r==='f')G.foodToday[c.k||'berry']=1;}
+function startFlee(v){
+  release(v);v.hidden=false;let best=null,bd=1e9;
+  for(const b of G.bld){if(!b.done||(b.k!=='hut'&&b.k!=='fire'))continue;const d=d2(b.i+.5,b.j+.5,v.x,v.y);if(d<bd){bd=d;best=b;}}
+  if(best&&goTo(v,best.i,best.j))v.job={type:'flee',b:best,ph:'go'};
+  if(!G.first.flee){G.first.flee=1;toast(`${v.name} kurtlardan kaçıyor!`,true);}
+}
+function killVil(v,why){
+  release(v);if(v.role)G.want[v.role]=Math.max(0,G.want[v.role]-1);
+  const i=G.vil.indexOf(v);if(i<0)return;G.vil.splice(i,1);
+  if(G.sel&&G.sel.v===v)G.sel=null;
+  for(const o of G.vil)o.hap=Math.max(0,o.hap-10);
+  toast(`${v.name} ${why}.`,true);assignRoles();renderJobs();
+  if(G.vil.length===0){G.over=true;document.getElementById('overp').textContent=`Kabile ${G.day} gün yaşadı.`;document.getElementById('over').hidden=false;}
+}
 
 function updateV(v,dt){
-  v.cool-=dt;const j=v.job;
+  if(v.child){v.grow+=dt/YEAR;if(v.grow>=1){v.child=false;v.age=14;toast(`${v.name} büyüdü, artık çalışabilir.`);renderJobs();}}
+  else v.age+=dt/YEAR;
+  v.cool-=dt;
+  if(G.wolves.length&&v.role!=='hunt'&&!v.hidden&&!(v.job&&(v.job.type==='flee'||v.job.type==='hide'))){
+    v.fc-=dt;if(v.fc<=0){v.fc=0.3;if(!fireSafe(v.x,v.y)&&G.wolves.some(w=>!w.leave&&d2(w.x,w.y,v.x,v.y)<10)){startFlee(v);return;}}
+  }
+  const j=v.job;
   if(!j){if(v.cool<=0)decide(v);return;}
   if(j.type==='gather'){
-    if(j.ph==='go'){if(j.node.amt<=0){release(v);v.job=null;return;}if(move(v,dt)){j.ph='work';v.timer=GT[j.node.k];}}
-    else{v.timer-=dt;v.an+=dt;if(v.timer<=0){const n=Math.min(j.node.amt,CARRY[j.node.k]);j.node.amt-=n;if(j.node.amt<=0)j.node.rg=0;release(v);if(n>0){v.carry={r:RK[j.node.k],n};toDrop(v);}else v.job=null;}}
+    if(j.ph==='go'){if(j.node.amt<=0){release(v);v.job=null;return;}if(move(v,dt)){j.ph='work';v.timer=GT[j.node.k]/mult(v,KIND_SKILL[j.node.k]);}}
+    else{v.timer-=dt;v.an+=dt;if(v.timer<=0){const n=Math.min(j.node.amt,CARRY[j.node.k]);j.node.amt-=n;if(j.node.amt<=0)j.node.rg=0;release(v);xpAdd(v,KIND_SKILL[j.node.k]);if(n>0){v.carry={r:RK[j.node.k],n,k:j.node.k==='bush'?'berry':null};toDrop(v);}else v.job=null;}}
   }else if(j.type==='carry'){if(move(v,dt)){deposit(v);v.job=null;v.cool=0.2;}}
   else if(j.type==='build'){
     if(j.b.done||!G.bld.includes(j.b)){v.job=null;return;}
     if(j.ph==='go'){if(move(v,dt))j.ph='work';}
-    else{v.an+=dt;j.b.prog+=dt;if(j.b.prog>=BD[j.b.k].work){j.b.done=true;built(j.b);v.job=null;}}
+    else{v.an+=dt;j.b.prog+=dt*mult(v,'build');if(j.b.prog>=BD[j.b.k].work){j.b.done=true;xpAdd(v,'build');built(j.b);v.job=null;}}
   }else if(j.type==='sleep'){
     if(j.ph==='go'){if(move(v,dt)){j.ph='z';v.hidden=j.b.k==='hut';}}
-    else if(!isNight()){v.hidden=false;v.job=null;v.cool=Math.random()*1.5;}
+    else if(!isNight()||(v.role==='hunt'&&wolvesActive())){v.hidden=false;v.job=null;v.cool=rnd()*1.5;}
+  }else if(j.type==='flee'){
+    if(move(v,dt)){v.hidden=j.b.k==='hut';v.job={type:'hide',b:j.b,ph:'z'};}
+  }else if(j.type==='hide'){
+    if(!G.wolves.some(w=>!w.leave&&d2(w.x,w.y,v.x,v.y)<49)){
+      if(isNight()&&j.b.k==='hut'){v.job={type:'sleep',b:j.b,ph:'z'};}
+      else{v.hidden=false;v.job=null;if(v.carry&&v.carry.r!=='clay')toDrop(v);else v.carry=null;}
+    }
   }else if(j.type==='hunt'){
     const d=j.deer;if(!G.deer.includes(d)||v.role!=='hunt'){v.job=null;return;}
     j.rt-=dt;if(j.rt<=0){j.rt=1.2;goTo(v,Math.floor(d.x),Math.floor(d.y));}
     move(v,dt);
-    if(d2(d.x,d.y,v.x,v.y)<0.8){G.deer.splice(G.deer.indexOf(d),1);v.carry={r:'f',n:8,k:'meat'};if(G.firstHunt){G.firstHunt=false;toast(`${v.name} ilk geyiği avladı.`);}toDrop(v);}
+    if(d2(d.x,d.y,v.x,v.y)<0.8){G.deer.splice(G.deer.indexOf(d),1);xpAdd(v,'hunt');v.carry={r:'f',n:8,k:'meat'};if(!G.first.hunt){G.first.hunt=1;toast(`${v.name} ilk geyiği avladı.`);}toDrop(v);}
     else if(!v.path.length&&j.rt>0.9)v.job=null;
+  }else if(j.type==='fight'){
+    const w=j.wolf;if(!G.wolves.includes(w)||w.leave){v.job=null;return;}
+    j.rt-=dt;if(j.rt<=0){j.rt=0.8;if(d2(w.x,w.y,v.x,v.y)<2.25)v.path=[[w.x,w.y]];else goTo(v,Math.floor(w.x),Math.floor(w.y));}
+    move(v,dt);
+    if(d2(w.x,w.y,v.x,v.y)<0.9){v.path=[];j.hit-=dt;v.an+=dt;v.face=(w.x-w.y)>(v.x-v.y)?1:-1;
+      if(j.hit<=0){j.hit=0.9/mult(v,'hunt');w.hp--;if(w.hp<=0){G.wolves.splice(G.wolves.indexOf(w),1);xpAdd(v,'hunt',2);if(!G.first.wolfKill){G.first.wolfKill=1;toast(`${v.name} bir kurdu öldürdü.`);}v.job=null;}}}
   }else if(j.type==='fish'){
-    if(j.ph==='go'){if(move(v,dt)){j.ph='work';v.timer=season()===3?9:5.5;v.face=(j.spot.wa-j.spot.wb)>=0?1:-1;}}
-    else{v.timer-=dt;v.an+=dt;if(v.timer<=0){v.carry={r:'f',n:3,k:'fish'};if(G.firstFish){G.firstFish=false;toast(`${v.name} ilk balığı tuttu.`);}toDrop(v);}}
+    if(j.ph==='go'){if(move(v,dt)){j.ph='work';v.timer=(season()===3?9:5.5)/mult(v,'fish');v.face=(j.spot.wa-j.spot.wb)>=0?1:-1;}}
+    else{v.timer-=dt;v.an+=dt;if(v.timer<=0){xpAdd(v,'fish');v.carry={r:'f',n:3,k:'fish'};if(!G.first.fish){G.first.fish=1;toast(`${v.name} ilk balığı tuttu.`);}toDrop(v);}}
   }else if(j.type==='farm'){
     const f=j.b;if(!G.bld.includes(f)){v.job=null;return;}
-    if(j.ph==='go'){if(move(v,dt)){if(f.stage==='growing'||(f.stage==='empty'&&season()===3)){release(v);v.job=null;return;}j.ph='work';j.what=f.stage==='ripe'?'harvest':'plant';v.timer=j.what==='harvest'?4:3.5;}}
-    else{v.timer-=dt;v.an+=dt;if(v.timer<=0){release(v);
+    if(j.ph==='go'){if(move(v,dt)){if(f.stage==='growing'||(f.stage==='empty'&&season()===3)){release(v);v.job=null;return;}j.ph='work';j.what=f.stage==='ripe'?'harvest':'plant';v.timer=(j.what==='harvest'?4:3.5)/mult(v,'farm');}}
+    else{v.timer-=dt;v.an+=dt;if(v.timer<=0){release(v);xpAdd(v,'farm');
       if(j.what==='plant'){f.stage='growing';f.g=0;v.job=null;v.cool=0.3;}
-      else{f.stage='empty';f.g=0;v.carry={r:'f',n:12,k:'grain'};if(G.firstHarvest){G.firstHarvest=false;toast('İlk hasat yapıldı: 12 yiyecek.');}toDrop(v);}}}
-  }else if(j.type==='wander'){if(move(v,dt)){v.job=null;v.cool=1+Math.random()*2;}}
+      else{f.stage='empty';f.g=0;v.carry={r:'f',n:12,k:'grain'};if(!G.first.harvest){G.first.harvest=1;toast('İlk hasat yapıldı: 12 yiyecek.');}toDrop(v);}}}
+  }else if(j.type==='clay'){
+    if(!G.bld.includes(j.w)){v.job=null;v.carry=null;return;}
+    if(j.ph==='go'){if(move(v,dt)){j.ph='dig';v.timer=3/mult(v,'pottery');v.face=(j.spot.wa-j.spot.wb)>=0?1:-1;}}
+    else if(j.ph==='dig'){v.timer-=dt;v.an+=dt;if(v.timer<=0){v.carry={r:'clay',n:1,k:'clay'};if(goTo(v,j.w.i,j.w.j))j.ph='back';else{v.carry=null;v.job=null;}}}
+    else if(j.ph==='back'){if(move(v,dt)){j.ph='shape';v.timer=5/mult(v,'pottery');}}
+    else{v.timer-=dt;v.an+=dt;if(v.timer<=0){v.carry=null;G.st.p++;if(G.st.w>=1)G.st.w--;xpAdd(v,'pottery');if(!G.first.pot){G.first.pot=1;toast('İlk çömlek yapıldı: 10 yiyecek bozulmaktan korunuyor.');}v.job=null;}}
+  }else if(j.type==='wander'){if(move(v,dt)){v.job=null;v.cool=1+rnd()*2;}}
 }
 function updateDeer(dt){
-  for(const h of G.herds){h.tm-=dt;if(h.tm<=0){h.tm=15+Math.random()*15;for(let k=0;k<20;k++){const i=Math.floor(h.x+(Math.random()-.5)*12),j=Math.floor(h.y+(Math.random()-.5)*12);if(walk(i,j)&&Math.hypot(i-N/2,j-N/2)>6){h.x=i+.5;h.y=j+.5;break;}}}}
+  for(const h of G.herds){h.tm-=dt;if(h.tm<=0){h.tm=15+rnd()*15;for(let k=0;k<20;k++){const i=Math.floor(h.x+(rnd()-.5)*12),j=Math.floor(h.y+(rnd()-.5)*12);if(walk(i,j)&&Math.hypot(i-N/2,j-N/2)>6){h.x=i+.5;h.y=j+.5;break;}}}}
   for(const d of G.deer){
-    if(d.tx===null){d.wait-=dt;if(d.wait<=0){const h=G.herds[d.h];for(let k=0;k<10;k++){const x=h.x+(Math.random()-.5)*4,y=h.y+(Math.random()-.5)*4;if(walk(Math.floor(x),Math.floor(y))){d.tx=x;d.ty=y;break;}}d.wait=2+Math.random()*5;}}
+    if(d.tx===null){d.wait-=dt;if(d.wait<=0){const h=G.herds[d.h];for(let k=0;k<10;k++){const x=h.x+(rnd()-.5)*4,y=h.y+(rnd()-.5)*4;if(walk(Math.floor(x),Math.floor(y))){d.tx=x;d.ty=y;break;}}d.wait=2+rnd()*5;}}
     else{const dx=d.tx-d.x,dy=d.ty-d.y,l=Math.hypot(dx,dy),sp=0.9*dt;d.an+=dt;if(Math.abs(dx-dy)>0.01)d.face=(dx-dy)>0?1:-1;if(l<=sp){d.x=d.tx;d.y=d.ty;d.tx=null;}else{d.x+=dx/l*sp;d.y+=dy/l*sp;}}
   }
+}
+
+/* ---------- wolves ---------- */
+function edgeTiles(){const e=[];for(let k=0;k<N;k++){e.push([k,0],[k,N-1],[0,k],[N-1,k]);}return e.filter(([i,j])=>walkW(i,j));}
+function spawnWolves(n){
+  const ok=edgeTiles();if(!ok.length)return;const [i,j]=ok[Math.floor(rnd()*ok.length)];
+  for(let k=0;k<n;k++)G.wolves.push({x:i+.2+rnd()*.6,y:j+.2+rnd()*.6,hp:3,path:[],rt:rnd(),bite:0,an:0,face:1,leave:false,tgt:null});
+  const hunters=G.vil.filter(v=>v.role==='hunt').length;
+  toast(`${n} kurt köye yaklaşıyor!${hunters?' Avcılar savunmaya çıkıyor.':' Köylüler ateşe ve kulübelere sığınacak.'}`,true);
+  if(!G.first.wolf){G.first.wolf=1;setTimeout(()=>toast('Kurtlar ateşe yaklaşamaz ve çitleri geçemez.'),2200);}
+}
+function updateWolves(dt){
+  const f=dayFrac(),day=f>0.2&&f<0.7;
+  for(const w of [...G.wolves]){
+    w.rt-=dt;w.bite-=dt;
+    if(day&&!w.leave){w.leave=true;w.rt=0;w.tgt=null;}
+    if(w.leave){
+      if(w.rt<=0){w.rt=99;let best=null,bd=1e9;for(const [i,j] of edgeTiles()){const q=d2(i,j,w.x,w.y);if(q<bd){bd=q;best=[i,j];}}
+        const p=best&&astar(Math.floor(w.x),Math.floor(w.y),best[0],best[1],walkW,true);if(!p){G.wolves.splice(G.wolves.indexOf(w),1);continue;}w.path=p;}
+      if(stepPath(w,dt,1.8))G.wolves.splice(G.wolves.indexOf(w),1);
+      continue;
+    }
+    if(w.rt<=0){
+      w.rt=1;let tg=null,bd=196;
+      for(const v of G.vil){if(v.hidden||fireSafe(v.x,v.y))continue;const q=d2(v.x,v.y,w.x,w.y);if(q<bd){bd=q;tg=v;}}
+      w.tgt=null;
+      if(tg){if(bd<2.25){w.path=[[tg.x,tg.y]];w.tgt=tg;}else{const p=astar(Math.floor(w.x),Math.floor(w.y),Math.floor(tg.x),Math.floor(tg.y),walkW,true);if(p){w.path=p;w.tgt=tg;}}}
+      if(!w.tgt&&!w.path.length){const fb=fire();for(let k=0;k<10;k++){const a=rnd()*6.283,r=4+rnd()*6,i=Math.floor(fb.i+.5+Math.cos(a)*r),j=Math.floor(fb.j+.5+Math.sin(a)*r);if(walkW(i,j)){const p=astar(Math.floor(w.x),Math.floor(w.y),i,j,walkW,true);if(p){w.path=p;break;}}}}
+    }
+    stepPath(w,dt,w.tgt?2.1:1.3);
+    const tg=w.tgt;
+    if(tg&&G.vil.includes(tg)&&!tg.hidden&&!fireSafe(tg.x,tg.y)&&d2(tg.x,tg.y,w.x,w.y)<0.5&&w.bite<=0){
+      w.bite=1.5;tg.hp-=25;
+      if(tg.hp<=0)killVil(tg,'kurtların saldırısında öldü');
+      else if(tg.role!=='hunt'&&!(tg.job&&tg.job.type==='flee'))startFlee(tg);
+      if(G.over)return;
+    }
+  }
+}
+
+/* ---------- days, weather ---------- */
+function setWeather(k,days){
+  G.weather={k,until:G.day+days};
+  toast(k==='rain'?'Yağmur başladı: tarlalar hızlı büyür, köylüler yavaş yürür.':k==='drought'?'Kuraklık! Çalılar meyve vermiyor, tarlalar yavaş büyüyor.':'Sert kış! Odun ve yiyecek tüketimi arttı, kurtlar aç.',k!=='rain');
 }
 function built(b){
   toast(`${BD[b.k].name} tamamlandı.`);
   const R=ROLES.find(x=>x.need===b.k);
-  if(R&&freeCount()>0){G.want[R.k]=Math.min(slots(R.k),(G.want[R.k]||0)+1);toast(`Bir köylü ${R.name.toLowerCase()} oldu. İşçiler panelinden değiştirebilirsin.`);}
+  if(R&&freeCount()>0){G.want[R.k]=Math.min(slots(R.k),(G.want[R.k]||0)+1);assignRoles();const v=G.vil.find(x=>x.role===R.k);toast(`${v?v.name+' artık':'Bir köylü'} ${R.name.toLowerCase()}. İşçiler panelinden değiştirebilirsin.`);}
   assignRoles();renderJobs();
 }
 function newDay(){
   const s=season(),pop=G.vil.length;
+  if(G.weather&&G.day>=G.weather.until){toast(`${WEATHER[G.weather.k]} sona erdi.`);G.weather=null;}
   if(G.day%SDAYS===0){
     toast(s===3?'Kış geldi. Kabile her gün odun yakacak.':`${SEASONS[s]} başladı.`);
     if(s===0)for(let h=0;h<G.herds.length;h++){const n=G.deer.filter(d=>d.h===h).length;if(n<6){const hh=G.herds[h];for(let k=0;k<2;k++)G.deer.push({x:hh.x,y:hh.y,h,tx:null,ty:null,wait:1,face:1,an:0});}}
-    if(s===3){let lost=0;for(const b of G.bld)if(b.k==='field'&&b.stage!=='empty'){lost++;b.stage='empty';b.g=0;}if(lost)toast('Hasat edilmeyen ekinler dondu.');}
+    if(s===3){let lost=0;for(const b of G.bld)if(b.k==='field'&&b.stage!=='empty'){lost++;b.stage='empty';b.g=0;}if(lost)toast('Hasat edilmeyen ekinler dondu.',true);}
+    if(!G.weather&&G.day>0){const r=rnd();if(s===1&&r<0.4)setWeather('drought',3+Math.floor(rnd()*2));else if(s===3&&r<0.45)setWeather('harsh',SDAYS);}
   }
-  const need=Math.ceil(pop*(s===3?1.5:1));
+  if(!G.weather&&(s===0||s===2)&&G.day%SDAYS!==0&&rnd()<0.22)setWeather('rain',1+(rnd()<0.5?1:0));
+  const wk=G.weather&&G.weather.k,harsh=wk==='harsh';
+  const kids=G.vil.filter(v=>v.child).length;
+  const need=Math.ceil((pop-kids+kids*0.5)*(s===3?1.5:1)*(harsh?1.25:1));
+  let hungry=false,cold=false;
   if(G.st.f>=need){G.st.f-=need;for(const v of G.vil)v.hunger=Math.max(0,v.hunger-1);}
-  else{G.st.f=0;for(const v of G.vil)v.hunger++;toast('Yiyecek bitti. Kabile aç!');}
-  if(s===3){const wn=Math.ceil(pop*0.5);if(G.st.w>=wn)G.st.w-=wn;else{G.st.w=0;for(const v of G.vil)v.hunger++;toast('Odun bitti. Kabile üşüyor!');}}
+  else{G.st.f=0;hungry=true;for(const v of G.vil)v.hunger++;toast('Yiyecek bitti. Kabile aç!',true);}
+  if(s===3){const wn=Math.ceil(pop*0.5*(harsh?2:1));if(G.st.w>=wn)G.st.w-=wn;else{G.st.w=0;cold=true;for(const v of G.vil)v.hunger++;toast('Odun bitti. Kabile üşüyor!',true);}}
+  const safe=G.st.p*10,open=Math.max(0,G.st.f-safe),rate=s===1?0.1:s===3?0.02:0.06,loss=Math.floor(open*rate);
+  if(loss>0){G.st.f-=loss;if(!G.first.decay||loss>=6){G.first.decay=1;toast(`${loss} yiyecek bozuldu.${G.st.p<3?' Çömlek yap!':' Daha çok çömlek gerek.'}`);}}
+  const types=new Set([...Object.keys(G.foodToday),...Object.keys(G.foodYest)]),variety=types.size;
+  const shelter=pop<=cap();
+  for(const v of G.vil){
+    if(v.hunger===0)v.hp=Math.min(100,v.hp+25);
+    const target=40+variety*8+(shelter?8:-12)-v.hunger*15-(cold?15:0)-(harsh?6:0)-(wk==='drought'?3:0)+(G.st.f>pop*6?6:0)+(G.st.p>0?3:0)+(v.child?5:0);
+    v.hap=Math.max(0,Math.min(100,v.hap+(target-v.hap)*0.35));
+  }
+  G.foodYest=G.foodToday;G.foodToday={};
   const dying=G.vil.find(v=>v.hunger>=3);
-  if(dying){release(dying);if(dying.role)G.want[dying.role]=Math.max(0,G.want[dying.role]-1);G.vil.splice(G.vil.indexOf(dying),1);if(G.sel&&G.sel.v===dying)G.sel=null;toast(`${dying.name} hayatını kaybetti.`);assignRoles();renderJobs();}
-  if(G.vil.length===0){G.over=true;document.getElementById('overp').textContent=`Kabile ${G.day} gün yaşadı.`;document.getElementById('over').hidden=false;return;}
-  if(G.vil.length<cap()&&G.st.f>=G.vil.length*4&&G.day%2===0){const f=G.bld[0];const v=addVil(f.i+.5,f.j+1.2);toast(`Yeni bir bebek doğdu: ${v.name}`);renderJobs();}
+  if(dying)killVil(dying,cold&&!hungry?'soğuktan öldü':'açlıktan öldü');
+  if(G.over)return;
+  const old=G.vil.find(v=>!v.child&&v.age>=60&&rnd()<0.03);
+  if(old)killVil(old,'yaşlılıktan öldü');
+  if(G.over)return;
+  const ah=avgHap();
+  if(G.vil.length<cap()&&G.st.f>=G.vil.length*4&&G.day%2===0&&ah>=40){const f=fire();const v=addVil(f.i+.5,f.j+1.2,{child:true});toast(`Yeni bir bebek doğdu: ${v.name}`);renderJobs();}
   else if(G.vil.length>=cap()&&G.day%3===0)toast('Yeni doğum için kulübe gerek.');
-  for(const o of G.res){if(o.k==='bush'&&s!==3)o.amt=Math.min(o.max,o.amt+(s===2?1:2));if(o.k==='tree'&&o.amt<=0){o.rg++;if(o.rg>=10&&s!==3)o.amt=o.max;}}
+  else if(ah<40&&G.day%3===0)toast('Kabile mutsuz, doğum olmuyor. Çeşitli yiyecek ve barınak gerek.');
+  for(const o of G.res){if(o.k==='bush'&&s!==3&&wk!=='drought')o.amt=Math.min(o.max,o.amt+(s===2?1:2)+(wk==='rain'?1:0));if(o.k==='tree'&&o.amt<=0){o.rg++;if(o.rg>=10&&s!==3)o.amt=o.max;}}
   save();
 }
 function update(dt){
   G.t+=dt;const day=Math.floor(G.t/DAY);
   if(day!==G.day){G.day=day;newDay();if(G.over)return;}
-  if(season()!==3)for(const b of G.bld)if(b.k==='field'&&b.stage==='growing'){b.g+=dt/DAY;if(b.g>=GROW)b.stage='ripe';}
-  for(const v of G.vil)updateV(v,dt);
+  const f=dayFrac();
+  if(G.day>=3&&f>=0.72&&f<0.8&&G.wolfRoll!==G.day){G.wolfRoll=G.day;const s=season();const ch=[0.15,0.15,0.35,0.55][s]+(G.weather&&G.weather.k==='harsh'?0.25:0);if(rnd()<ch)spawnWolves(Math.min(5,2+Math.floor(G.day/20)+(s===3?1:0)));}
+  const gm=G.weather?(G.weather.k==='rain'?1.5:G.weather.k==='drought'?0.5:1):1;
+  if(season()!==3)for(const b of G.bld)if(b.k==='field'&&b.stage==='growing'){b.g+=dt/DAY*gm;if(b.g>=GROW)b.stage='ripe';}
+  for(const v of [...G.vil]){updateV(v,dt);if(G.over)return;}
   updateDeer(dt);
+  updateWolves(dt);
 }
 
 function nearWater(i,j){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(isWater(i+a,j+b))return true;return false;}
@@ -424,11 +582,12 @@ function canPlace(i,j,k){return inb(i,j)&&T(i,j).t!=='w'&&!resAt[j*N+i]&&!bldAt[
 function afford(k){const c=BD[k].cost;return G.st.w>=c.w&&G.st.s>=c.s;}
 function place(i,j){
   const k=G.mode;
-  if(!canPlace(i,j,k)){toast(k==='fish'&&inb(i,j)&&!nearWater(i,j)?'Balıkçı kulübesi su kenarına kurulmalı.':'Buraya inşa edilemez.');return;}
-  if(!afford(k)){toast('Yeterli kaynak yok.');return;}
+  if(!canPlace(i,j,k)){if(k!=='fence'||!(inb(i,j)&&bldAt[j*N+i]&&bldAt[j*N+i].k==='fence'))toast(k==='fish'&&inb(i,j)&&!nearWater(i,j)?'Balıkçı kulübesi su kenarına kurulmalı.':'Buraya inşa edilemez.');return;}
+  if(!afford(k)){toast('Yeterli kaynak yok.');if(k==='fence')setMode(null);return;}
   G.st.w-=BD[k].cost.w;G.st.s-=BD[k].cost.s;
   const b=addBld(k,i,j,false);
-  if(k!=='field')for(const v of G.vil){if(!v.path.length||!v.job||v.job.type==='sleep')continue;const last=v.path[v.path.length-1];goTo(v,Math.floor(last[0]),Math.floor(last[1]));}
+  if(k!=='field'&&k!=='fence')for(const v of G.vil){if(!v.path.length||!v.job||v.job.type==='sleep')continue;const last=v.path[v.path.length-1];goTo(v,Math.floor(last[0]),Math.floor(last[1]));}
+  if(k==='fence'){if(!afford('fence')){setMode(null);toast('Odun bitti, çit çizimi durdu.');}return;}
   G.sel={b};setMode(null);
 }
 
@@ -438,6 +597,7 @@ const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const rgb=(c,k)=>`rgb(${Math.min(255,c[0]*k)|0},${Math.min(255,c[1]*k)|0},${Math.min(255,c[2]*k)|0})`;
 const PAL={g:['#86b450','#79a63c','#b39f4a','#e6ecee'],s:['#d9c88f','#dcc583','#cdb57a','#e2e4e0'],d:['#9c7a4c','#a07c48','#94714a','#cfcbc2'],w:['#3f86b8','#3b80b4','#3a6f99','#a9c8da']};
 for(const k in PAL)PAL[k]=PAL[k].map(hex);
+const DRY=hex('#c4ab5e');
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.283);ctx.fill();}
 function poly(pts,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fill();}
 
@@ -502,26 +662,36 @@ function cabin(x,y,done,p,roof,wi){
   if(wi>0)poly([x-a*0.5,y-h-8,x,y-h-17,x+a*0.5,y-h-8,x,y-h-5],`rgba(255,255,255,${wi})`);
   ctx.globalAlpha=1;
 }
-function drawField(b,x,y,s,wi){
+function jar(x,y,c){ellipse(x,y-4,3.6,4.2,c||'#b5653f');ctx.fillStyle=c||'#b5653f';ctx.fillRect(x-1.6,y-10,3.2,3);ellipse(x,y-10,2.2,1,'#7a3f22');}
+function drawField(b,x,y,s){
   const done=b.done,p=done?1:b.prog/BD.field.work;
   ctx.globalAlpha=done?1:0.4+0.6*p;
   poly([x,y-15,x+30,y,x,y+15,x-30,y],s===3?'#b9b2a6':'#7a5532');
   ctx.strokeStyle=s===3?'rgba(255,255,255,.6)':'rgba(50,30,12,.5)';ctx.lineWidth=1.4;ctx.beginPath();
-  for(let k=-2;k<=2;k++){const o=k*6;ctx.moveTo(x-22+o*1.0+12,y-11+o*0.5+6-6);ctx.lineTo(x+22+o*1.0-12,y+11+o*0.5-6+6);}ctx.stroke();
+  for(let k=-2;k<=2;k++){const o=k*6;ctx.moveTo(x-10+o,y-5+o*0.5);ctx.lineTo(x+10+o,y+5+o*0.5);}ctx.stroke();
   ctx.globalAlpha=1;
   if(!done||b.stage==='empty')return;
-  const ripe=b.stage==='ripe',g=ripe?1:Math.min(1,b.g/GROW);
-  const hgt=3+g*10;
+  const ripe=b.stage==='ripe',g=ripe?1:Math.min(1,b.g/GROW),hgt=3+g*10;
   for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++){
     const px=x+(r-c)*9,py=y+(r+c)*4.5;if(Math.abs(r-c)*9>24)continue;
     ctx.strokeStyle=ripe?'#c99a2e':g>0.6?'#8fae3e':'#6fa63c';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px-1.5,py);ctx.lineTo(px-2.5,py-hgt);ctx.moveTo(px+1.5,py);ctx.lineTo(px+2.5,py-hgt);ctx.stroke();
     if(ripe)ellipse(px,py-hgt-1,2.4,3.4,'#e8bf4f');
   }
 }
+function drawFence(b,x,y,wi){
+  if(!b.done)ctx.globalAlpha=0.35+0.65*b.prog/BD.fence.work;
+  ctx.strokeStyle='#7a5530';ctx.lineWidth=2.2;ctx.beginPath();
+  for(const [a,c] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=b.i+a,nj=b.j+c;const nb=inb(ni,nj)&&bldAt[nj*N+ni];if(nb&&nb.k==='fence'){const dx=(a-c)*16,dy=(a+c)*8;ctx.moveTo(x,y-5);ctx.lineTo(x+dx,y-5+dy);ctx.moveTo(x,y-11);ctx.lineTo(x+dx,y-11+dy);}}
+  ctx.stroke();
+  ctx.fillStyle='#5a3d22';ctx.fillRect(x-1.8,y-16,3.6,16);poly([x-1.8,y-16,x,y-19,x+1.8,y-16],'#5a3d22');
+  if(wi>0.3)ellipse(x,y-17,2.4,1.2,`rgba(255,255,255,${wi})`);
+  ctx.globalAlpha=1;
+}
 function drawBld(b,x,y,rt,s,wi){
   const p=b.done?1:b.prog/(BD[b.k].work||1);
   if(b.k==='fire'){drawFire(x,y,rt);return;}
-  if(b.k==='field'){drawField(b,x,y,s,wi);if(!b.done)bar(x,y-26,p);return;}
+  if(b.k==='field'){drawField(b,x,y,s);if(!b.done)bar(x,y-26,p);return;}
+  if(b.k==='fence'){drawFence(b,x,y,wi);return;}
   if(b.k==='hut'){tent(x,y,b.done,p);if(wi>0&&b.done)poly([x-8,y-23,x,y-38,x+8,y-23,x,y-27],`rgba(255,255,255,${wi})`);}
   if(b.k==='lodge'){
     cabin(x-4,y,b.done,p,['#7a5a3a','#5e4228'],wi);
@@ -533,6 +703,13 @@ function drawBld(b,x,y,rt,s,wi){
     cabin(x-3,y,b.done,p,['#8b7a5a','#6d5e42'],wi);
     if(b.done){ctx.strokeStyle='#5a3d22';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x+16,y+6);ctx.lineTo(x+16,y-18);ctx.moveTo(x+30,y-1);ctx.lineTo(x+30,y-25);ctx.moveTo(x+15,y-17);ctx.lineTo(x+31,y-24);ctx.stroke();
       for(let k=0;k<3;k++){const fx=x+19+k*4.5,fy=y-18-k*2;ctx.strokeStyle='#5a3d22';ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx,fy+3);ctx.stroke();ellipse(fx,fy+7,1.8,4,'#8fb3cc');}}
+  }
+  if(b.k==='pottery'){
+    cabin(x-9,y-2,b.done,p,['#9a6a4a','#7a4f34'],wi);
+    if(b.done){ellipse(x+19,y+5,12,5,'rgba(20,30,10,.25)');ctx.fillStyle='#a0583a';ctx.beginPath();ctx.ellipse(x+19,y+2,10,14,0,Math.PI,0);ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.ellipse(x+16,y-2,5,10,0,Math.PI,Math.PI*1.5);ctx.lineTo(x+16,y+2);ctx.fill();
+      ellipse(x+19,y-1,3.6,4,'#2e1d0e');ellipse(x+19,y,2.2,2.4,`rgba(255,${140+Math.sin(rt*6)*30|0},40,.85)`);
+      jar(x-20,y+12);jar(x-13,y+15,'#c27a50');jar(x-26,y+15,'#9e5434');}
   }
   if(b.k==='store'){
     ellipse(x+5,y+3,22,8,'rgba(20,30,10,.22)');
@@ -546,7 +723,8 @@ function drawBld(b,x,y,rt,s,wi){
 }
 function bar(x,y,p){ctx.fillStyle='rgba(20,14,8,.75)';ctx.fillRect(x-17,y,34,6);ctx.fillStyle='#f0a63a';ctx.fillRect(x-16,y+1,32*p,4);}
 function drawVil(v,x,y,sel){
-  const walking=v.path.length>0,working=v.job&&v.job.ph==='work';
+  if(v.child){ctx.save();ctx.translate(x,y);ctx.scale(0.68,0.68);ctx.translate(-x,-y);}
+  const walking=v.path.length>0,working=v.job&&(v.job.ph==='work'||v.job.ph==='dig'||v.job.ph==='shape'||(v.job.type==='fight'&&!walking));
   const sw=walking?Math.sin(v.an*12)*3:0,bob=walking?Math.abs(Math.sin(v.an*12))*1.5:working&&v.job.type!=='fish'?Math.abs(Math.sin(v.an*8))*1.5:0;
   if(sel){ctx.strokeStyle='#ffd34a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,10,5,0,0,6.283);ctx.stroke();}
   ellipse(x+2,y+1,7,3,'rgba(20,30,10,.28)');
@@ -554,20 +732,23 @@ function drawVil(v,x,y,sel){
   poly([x-5.5,y-7-bob,x-4,y-18-bob,x+4,y-18-bob,x+5.5,y-7-bob],v.color);
   poly([x-5.5,y-7-bob,x-4,y-18-bob,x,y-18-bob,x,y-7-bob],'rgba(255,255,255,.12)');
   ellipse(x,y-22-bob,4.2,4.2,'#d9a47a');
-  ctx.fillStyle='#3b2615';ctx.beginPath();ctx.arc(x,y-23-bob,4.4,3.3,6.1);ctx.fill();
+  ctx.fillStyle=v.age>=55?'#c9c2b6':'#3b2615';ctx.beginPath();ctx.arc(x,y-23-bob,4.4,3.3,6.1);ctx.fill();
   const f=v.face;
   if(v.role==='hunt'){ctx.strokeStyle='#7a5530';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+6*f,y-4-bob);ctx.lineTo(x+9*f,y-30-bob);ctx.stroke();poly([x+8*f,y-30-bob,x+9.5*f,y-35-bob,x+10.5*f,y-29-bob],'#cfcbc2');}
-  if(working&&v.job.type==='fish'){const sp=v.job.spot,[dx,dy]=[(sp.wa-sp.wb)*32,(sp.wa+sp.wb)*16],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,tx=x+ux*24,ty=y-30+uy*10,bobf=Math.sin(v.an*3)*1.5;
+  if(working&&v.job.type==='fish'){const sp=v.job.spot,dx=(sp.wa-sp.wb)*32,dy=(sp.wa+sp.wb)*16,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,tx=x+ux*24,ty=y-30+uy*10,bf=Math.sin(v.an*3)*1.5;
     ctx.strokeStyle='#7a5530';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x+ux*4,y-14);ctx.lineTo(tx,ty);ctx.stroke();
-    ctx.strokeStyle='rgba(240,240,240,.7)';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x+ux*34,y+uy*14+bobf);ctx.stroke();ellipse(x+ux*34,y+uy*14+bobf,1.8,1.2,'#e5481d');}
-  else if(working&&v.job.type!=='sleep'){const a=Math.sin(v.an*10);ctx.strokeStyle='#6b4a2b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+4*f,y-14-bob);ctx.lineTo(x+(9+a*3)*f,y-22-bob+a*4);ctx.stroke();ellipse(x+(9+a*3)*f,y-22-bob+a*4,2.2,1.6,'#9d998f');}
+    ctx.strokeStyle='rgba(240,240,240,.7)';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x+ux*34,y+uy*14+bf);ctx.stroke();ellipse(x+ux*34,y+uy*14+bf,1.8,1.2,'#e5481d');}
+  else if(working&&v.job.type!=='sleep'&&v.role!=='hunt'){const a=Math.sin(v.an*10);ctx.strokeStyle='#6b4a2b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+4*f,y-14-bob);ctx.lineTo(x+(9+a*3)*f,y-22-bob+a*4);ctx.stroke();ellipse(x+(9+a*3)*f,y-22-bob+a*4,2.2,1.6,'#9d998f');}
+  if(v.hp<60){ctx.fillStyle='#e5481d';ctx.fillRect(x-6,y-34-bob,12*v.hp/100,2.5);}
   if(v.carry){const cy=y-31-bob,k=v.carry.k;
     if(v.carry.r==='w'){ctx.fillStyle='#8a5a2e';ctx.fillRect(x-8,cy-2,14,5);ellipse(x+6,cy+.5,2.6,2.6,'#dcaa6c');}
     else if(v.carry.r==='s')poly([x-5,cy+3,x-3,cy-3,x+3,cy-4,x+6,cy+3],'#9d998f');
+    else if(k==='clay')ellipse(x,cy,6,4,'#9a6a4a');
     else if(k==='meat'){ellipse(x,cy,8,4,'#a86d3a');ellipse(x-6,cy-2,3,2.4,'#a86d3a');}
     else if(k==='fish'){ellipse(x-1,cy,6,2.6,'#8fb3cc');poly([x+4,cy,x+8,cy-3,x+8,cy+3],'#6d93ad');}
     else if(k==='grain'){ellipse(x,cy,7,4.5,'#d8b04a');ctx.strokeStyle='#a7801f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-4,cy-2);ctx.lineTo(x+4,cy+2);ctx.stroke();}
     else{ellipse(x-2,cy,3,3,'#d23b3b');ellipse(x+3,cy+1,3,3,'#b8302d');}}
+  if(v.child)ctx.restore();
 }
 function drawDeer(d,x,y){
   const f=d.face,mv=d.tx!==null,sw=mv?Math.sin(d.an*10)*2.5:0;
@@ -579,16 +760,28 @@ function drawDeer(d,x,y){
   ellipse(x+13*f,y-22,4,2.8,'#9a5f30');ellipse(x-10*f,y-14,2,1.6,'#f2e6d2');
   ctx.strokeStyle='#5a3d22';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x+12*f,y-24);ctx.lineTo(x+10*f,y-31);ctx.lineTo(x+7*f,y-33);ctx.moveTo(x+10*f,y-28);ctx.lineTo(x+14*f,y-31);ctx.stroke();
 }
+function drawWolf(w,x,y){
+  const f=w.face,sw=w.path.length?Math.sin(w.an*14)*3:0;
+  ellipse(x+2,y+1,11,3.5,'rgba(20,30,10,.28)');
+  ctx.strokeStyle='#45423f';ctx.lineWidth=2.2;ctx.beginPath();[[-7,sw],[-4,-sw],[4,-sw],[7,sw]].forEach(([a,s])=>{ctx.moveTo(x+a*f,y-7);ctx.lineTo(x+a*f+s,y);});ctx.stroke();
+  ctx.strokeStyle='#6f6b66';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(x-10*f,y-11);ctx.quadraticCurveTo(x-17*f,y-12,x-18*f,y-6);ctx.stroke();
+  ellipse(x,y-11,11.5,5,'#6f6b66');ellipse(x,y-9,8,2.4,'#a39d95');ellipse(x+4*f,y-13.5,6,3.5,'#5d5955');
+  poly([x+8*f,y-13,x+13*f,y-17,x+19*f,y-13,x+13*f,y-9],'#6f6b66');
+  poly([x+11*f,y-16,x+12*f,y-21,x+14.5*f,y-16],'#45423f');
+  ellipse(x+19*f,y-13,1.4,1.2,'#2a2725');ellipse(x+14.5*f,y-14,1,1,'#ffd34a');
+  if(w.hp<3){ctx.fillStyle='#e5481d';ctx.fillRect(x-6,y-24,12*w.hp/3,2.5);}
+}
 
-const snow=[];for(let k=0;k<70;k++)snow.push([Math.random(),Math.random(),0.5+Math.random()]);
+const snow=[];for(let k=0;k<140;k++)snow.push([rnd(),rnd(),0.5+rnd()]);
 function render(rt){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const s=season(),df=G.t/DAY,sStart=Math.floor(G.day/SDAYS)*SDAYS,bl=Math.min(1,(df-sStart)/1.2),prev=(s+3)%4;
-  const wi=s===3?bl:(s===0?1-bl:0);
+  const wi=s===3?bl:(s===0?1-bl:0),wk=G.weather&&G.weather.k;
   ctx.fillStyle=s===3?'#2a3533':'#1b2613';ctx.fillRect(0,0,W,H);
   const z=cam.z;ctx.setTransform(DPR*z,0,0,DPR*z,DPR*(W/2-cam.x*z),DPR*(H/2-cam.y*z));
   const vx0=cam.x-W/2/z-70,vx1=cam.x+W/2/z+70,vy0=cam.y-H/2/z-90,vy1=cam.y+H/2/z+40;
   const col={};for(const k in PAL)col[k]=mix(PAL[k][prev],PAL[k][s],bl);
+  if(wk==='drought'){col.g=mix(col.g,DRY,0.45);col.w=mix(col.w,hex('#5b8aa3'),0.3);}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
     const cx=(i-j)*32,cy=(i+j+1)*16;if(cx<vx0||cx>vx1||cy<vy0||cy>vy1)continue;
     const t=T(i,j);let k=0.9+t.n*0.2;
@@ -598,38 +791,46 @@ function render(rt){
     if(t.t==='w'&&t.n>0.55&&s!==3){ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1.2;const o=Math.sin(rt+i)*4;ctx.beginPath();ctx.moveTo(cx-8+o,cy);ctx.lineTo(cx+4+o,cy);ctx.stroke();}
   }
   if(G.mode&&G.hover){const [i,j]=G.hover;if(inb(i,j)){const cx=(i-j)*32,cy=(i+j+1)*16;ctx.fillStyle=canPlace(i,j,G.mode)&&afford(G.mode)?'rgba(255,211,74,.45)':'rgba(230,70,50,.45)';ctx.beginPath();ctx.moveTo(cx,cy-16);ctx.lineTo(cx+32,cy);ctx.lineTo(cx,cy+16);ctx.lineTo(cx-32,cy);ctx.closePath();ctx.fill();}}
-  const L=[],F=[];
-  for(const o of G.res){const [x,y]=iso(o.i+.5,o.j+.5);if(x<vx0||x>vx1||y<vy0||y>vy1+60)continue;L.push([o.i+o.j+1,0,o,x,y]);}
-  for(const b of G.bld){const [x,y]=iso(b.i+.5,b.j+.5);if(x<vx0||x>vx1||y<vy0||y>vy1+60)continue;if(b.k==='field'&&b.stage!=='ripe'&&(b.stage!=='growing'||b.g<1.2))F.push([b,x,y]);else L.push([b.i+b.j+1,1,b,x,y]);}
-  for(const v of G.vil){if(v.hidden)continue;const [x,y]=iso(v.x,v.y);if(x<vx0||x>vx1||y<vy0||y>vy1+60)continue;L.push([v.x+v.y+0.01,2,v,x,y]);}
-  for(const d of G.deer){const [x,y]=iso(d.x,d.y);if(x<vx0||x>vx1||y<vy0||y>vy1+60)continue;L.push([d.x+d.y,3,d,x,y]);}
+  const L=[],F=[],vis=(x,y)=>!(x<vx0||x>vx1||y<vy0||y>vy1+60);
+  for(const o of G.res){const [x,y]=iso(o.i+.5,o.j+.5);if(vis(x,y))L.push([o.i+o.j+1,0,o,x,y]);}
+  for(const b of G.bld){const [x,y]=iso(b.i+.5,b.j+.5);if(!vis(x,y))continue;if(b.k==='field'&&b.stage!=='ripe'&&(b.stage!=='growing'||b.g<1.2))F.push([b,x,y]);else L.push([b.i+b.j+1,1,b,x,y]);}
+  for(const v of G.vil){if(v.hidden)continue;const [x,y]=iso(v.x,v.y);if(vis(x,y))L.push([v.x+v.y+0.01,2,v,x,y]);}
+  for(const d of G.deer){const [x,y]=iso(d.x,d.y);if(vis(x,y))L.push([d.x+d.y,3,d,x,y]);}
+  for(const w of G.wolves){const [x,y]=iso(w.x,w.y);if(vis(x,y))L.push([w.x+w.y,4,w,x,y]);}
   for(const [b,x,y] of F){drawBld(b,x,y,rt,s,wi);if(G.sel&&G.sel.b===b)ring(x,y+2,24,11);}
   L.sort((a,b)=>a[0]-b[0]);
   for(const [,k,o,x,y] of L){
     if(k===0){if(o.k==='tree')drawTree(o,x,y,s,wi);else if(o.k==='rock')drawRock(o,x,y,wi);else drawBush(o,x,y,s);if(G.sel&&G.sel.r===o)ring(x,y,16,8);}
     else if(k===1){drawBld(o,x,y,rt,s,wi);if(G.sel&&G.sel.b===o)ring(x,y+2,24,11);}
     else if(k===2)drawVil(o,x,y,G.sel&&G.sel.v===o);
-    else drawDeer(o,x,y);
+    else if(k===3)drawDeer(o,x,y);
+    else drawWolf(o,x,y);
   }
   const f=dayFrac(),light=0.5-0.5*Math.cos(f*6.283);
   const dark=Math.max(0,Math.min(1,(0.42-light)/0.32));
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(wk==='rain'){ctx.fillStyle='rgba(40,60,90,.16)';ctx.fillRect(0,0,W,H);}
+  else if(wk==='drought'){ctx.fillStyle='rgba(255,190,90,.07)';ctx.fillRect(0,0,W,H);}
+  else if(wk==='harsh'){ctx.fillStyle='rgba(180,200,255,.1)';ctx.fillRect(0,0,W,H);}
   if(dark>0){
     ctx.fillStyle=`rgba(12,18,48,${dark*0.62})`;ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='lighter';
-    for(const b of G.bld){if(!b.done||(b.k!=='fire'&&b.k!=='hut'))continue;const [ix,iy]=iso(b.i+.5,b.j+.5);const sx=(ix-cam.x)*z+W/2,sy=(iy-10-cam.y)*z+H/2;
+    for(const b of G.bld){if(!b.done||(b.k!=='fire'&&b.k!=='hut'&&b.k!=='pottery'))continue;const [ix,iy]=iso(b.i+.5,b.j+.5);const sx=(ix-cam.x)*z+W/2,sy=(iy-10-cam.y)*z+H/2;
       const R=(b.k==='fire'?150+6*Math.sin(rt*7):40)*z,a=b.k==='fire'?0.42:0.16;
       const g=ctx.createRadialGradient(sx,sy,0,sx,sy,R);g.addColorStop(0,`rgba(255,150,60,${a*dark})`);g.addColorStop(1,'rgba(255,150,60,0)');ctx.fillStyle=g;ctx.fillRect(sx-R,sy-R,2*R,2*R);}
+    for(const w of G.wolves){const [ix,iy]=iso(w.x,w.y);const sx=(ix+14.5*w.face-cam.x)*z+W/2,sy=(iy-14-cam.y)*z+H/2;ctx.fillStyle=`rgba(255,220,80,${0.9*dark})`;ctx.fillRect(sx-1.5*z,sy-1.5*z,3*z,3*z);}
     ctx.globalCompositeOperation='source-over';
-  }else if(s===1){ctx.fillStyle='rgba(255,220,140,.05)';ctx.fillRect(0,0,W,H);}
-  if(wi>0.2){ctx.fillStyle=`rgba(255,255,255,${0.75*wi})`;for(const p of snow){const x=((p[0]*W+Math.sin(rt*0.8+p[1]*9)*14)%W+W)%W,y=((p[1]*H+rt*28*p[2])%H);ctx.fillRect(x,y,2*p[2],2*p[2]);}}
+  }else if(s===1&&!wk){ctx.fillStyle='rgba(255,220,140,.05)';ctx.fillRect(0,0,W,H);}
+  if(wk==='rain'){ctx.strokeStyle='rgba(190,215,240,.45)';ctx.lineWidth=1;ctx.beginPath();for(const p of snow){const x=((p[0]*W-rt*90*p[2])%W+W)%W,y=((p[1]*H+rt*420*p[2])%H);ctx.moveTo(x,y);ctx.lineTo(x-4,y+12);}ctx.stroke();}
+  const sn=wk==='harsh'?140:70;
+  if(wi>0.2){ctx.fillStyle=`rgba(255,255,255,${0.75*wi})`;for(let k=0;k<sn;k++){const p=snow[k];const x=((p[0]*W+Math.sin(rt*0.8+p[1]*9)*14)%W+W)%W,y=((p[1]*H+rt*(wk==='harsh'?55:28)*p[2])%H);ctx.fillRect(x,y,2*p[2],2*p[2]);}}
 }
 function ring(x,y,rx,ry){ctx.strokeStyle='#ffd34a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.283);ctx.stroke();}
 
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);
 const ico=id=>`<svg class="i"><use href="#${id}"/></svg>`;
-function toast(msg){const t=$('toast'),d=document.createElement('div');d.textContent=msg;t.appendChild(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.remove(),3700);}
+function toast(msg,warn){const t=$('toast'),d=document.createElement('div');d.textContent=msg;if(warn)d.className='warn';t.appendChild(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.remove(),4300);}
 function openSheet(id){const j=$('jobs'),b=$('buildp');const show=id&&$(id).hidden;j.hidden=b.hidden=true;if(show){$(id).hidden=false;if(id==='jobs')renderJobs();}$('ob').classList.toggle('on',!b.hidden);$('oj').classList.toggle('on',!j.hidden);}
 $('ob').onclick=()=>{setMode(null);openSheet('buildp');};
 $('oj').onclick=()=>{setMode(null);openSheet('jobs');};
@@ -637,19 +838,19 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>openSheet(nul
 
 $('bgrid').innerHTML=BORDER.map(k=>{const c=BD[k].cost;return `<button class="bbtn" data-b="${k}"><b>${BD[k].name}</b><span class="cost"><span>${ico('i-w')}${c.w}</span>${c.s?`<span>${ico('i-s')}${c.s}</span>`:''}</span><small>${BD[k].desc}</small></button>`;}).join('');
 document.querySelectorAll('#bgrid .bbtn').forEach(b=>b.onclick=()=>{const k=b.dataset.b;if(!afford(k)){const c=BD[k].cost;toast(`${BD[k].name}: ${c.w} odun${c.s?`, ${c.s} taş`:''} gerekli.`);return;}openSheet(null);setMode(k);G.sel=null;});
-function setMode(k){G.mode=k;$('hint').hidden=!k;if(k)$('hintt').textContent=k==='fish'?'Su kenarında bir kareye dokun':`${BD[k].name} için bir kareye dokun`;}
+function setMode(k){G.mode=k;$('hint').hidden=!k;if(k){$('hintt').textContent=k==='fish'?'Su kenarında bir kareye dokun':k==='fence'?'Çit için karelere art arda dokun':`${BD[k].name} için bir kareye dokun`;$('hintx').textContent=k==='fence'?'Bitti':'İptal';}}
 $('hintx').onclick=()=>setMode(null);
 
 $('jobrows').innerHTML=ROLES.map(R=>`<div class="jr" id="jr-${R.k}">${ico(R.icon)}<div><b>${R.name}</b><small id="jn-${R.k}"></small></div><div class="ctl"><button data-r="${R.k}" data-d="-1" aria-label="${R.name} azalt">−</button><output id="jc-${R.k}">0</output><button data-r="${R.k}" data-d="1" aria-label="${R.name} artır">+</button></div></div>`).join('');
 document.querySelectorAll('#jobrows button').forEach(b=>b.onclick=()=>{const r=b.dataset.r,d=+b.dataset.d;
   if(d>0){if(freeCount()===0){toast('Serbest köylü yok. Önce başka bir işten al.');return;}if((G.want[r]||0)>=slots(r)){const R=ROLES.find(x=>x.k===r);toast(`Daha fazla ${R.name.toLowerCase()} için ${BD[R.need].name.toLowerCase()} kur.`);return;}G.want[r]=(G.want[r]||0)+1;}
-  else{if(!G.want[r])return;G.want[r]--;const v=G.vil.find(x=>x.role===r&&!x.carry)||G.vil.find(x=>x.role===r);if(v){v.role=null;if(v.job&&v.job.type!=='carry'&&v.job.type!=='sleep'){release(v);v.job=null;v.path=[];}}}
+  else{if(!G.want[r])return;G.want[r]--;const c=G.vil.filter(x=>x.role===r).sort((a,b)=>lvl(a,SKILL[r])-lvl(b,SKILL[r]));const v=c.find(x=>!x.carry)||c[0];if(v){v.role=null;if(v.job&&v.job.type!=='carry'&&v.job.type!=='sleep'&&v.job.type!=='flee'&&v.job.type!=='hide'){release(v);v.job=null;v.path=[];v.carry=v.carry&&v.carry.r==='clay'?null:v.carry;}}}
   assignRoles();renderJobs();});
 function renderJobs(){
   if(!G)return;const cnt={};for(const R of ROLES)cnt[R.k]=0;for(const v of G.vil)if(v.role)cnt[v.role]++;
   for(const R of ROLES){const sl=slots(R.k);$('jc-'+R.k).textContent=cnt[R.k];
     const lock=R.need&&sl===0;$('jr-'+R.k).classList.toggle('lock',!!lock);
-    $('jn-'+R.k).textContent=R.need?(lock?`${BD[R.need].name} gerekli`:`${cnt[R.k]}/${sl} yer · ${R.k==='farm'?'Tarlaları eker, hasat eder':R.k==='hunt'?'Geyik avlar, 8 yiyecek':'Balık tutar, 3 yiyecek'}`):R.note;
+    $('jn-'+R.k).textContent=R.need?(lock?`${BD[R.need].name} gerekli`:`${cnt[R.k]}/${sl} yer · ${R.note}`):R.note;
     const [m,p]=$('jr-'+R.k).querySelectorAll('button');m.disabled=cnt[R.k]===0;p.disabled=freeCount()===0||cnt[R.k]>=sl;}
   const fc=freeCount();$('freet').textContent=`Serbest: ${fc}`;$('freeb').textContent=fc;
 }
@@ -661,23 +862,31 @@ $('newg').onclick=()=>{if(Date.now()-confirmNew<3000){newGame();$('newg').textCo
 $('restart').onclick=()=>newGame();
 function syncButtons(){document.querySelectorAll('#speed button').forEach(o=>o.classList.toggle('on',+o.dataset.s===G.speed));}
 
-const TASK={gather:{tree:'Odun kesiyor',rock:'Taş kırıyor',bush:'Meyve topluyor'},carry:'Kaynak taşıyor',build:'İnşa ediyor',sleep:'Dinleniyor',hunt:'Geyik avlıyor',fish:'Balık tutuyor',farm:'Tarlada çalışıyor',wander:'Dolaşıyor'};
-const RN={wood:'oduncu',stone:'taşçı',gather:'toplayıcı',farm:'çiftçi',hunt:'avcı',fish:'balıkçı'};
+const TASK={gather:{tree:'Odun kesiyor',rock:'Taş kırıyor',bush:'Meyve topluyor'},carry:'Kaynak taşıyor',build:'İnşa ediyor',sleep:'Dinleniyor',hunt:'Geyik avlıyor',fight:'Kurtla savaşıyor',flee:'Kurtlardan kaçıyor',hide:'Saklanıyor',fish:'Balık tutuyor',farm:'Tarlada çalışıyor',clay:'Çömlek yapıyor',wander:'Dolaşıyor'};
+const RN={wood:'oduncu',stone:'taşçı',gather:'toplayıcı',farm:'çiftçi',hunt:'avcı',fish:'balıkçı',potter:'çömlekçi'};
 function hud(){
-  const st=G.st,pop=G.vil.length;
-  $('rw').textContent=Math.floor(st.w);$('rs').textContent=Math.floor(st.s);$('rf').textContent=Math.floor(st.f);$('rp').textContent=`${pop}/${cap()}`;
-  $('rf').classList.toggle('low',st.f<pop*2);$('rw').classList.toggle('low',season()>=2&&st.w<pop*3);
-  $('tday').textContent=`Gün ${G.day+1}${isNight()?' · gece':''}`;$('tsea').textContent=`${SEASONS[season()]}, yıl ${Math.floor(G.day/(SDAYS*4))+1}`;
+  const st=G.st,pop=G.vil.length,ah=Math.round(avgHap());
+  $('rw').textContent=Math.floor(st.w);$('rs').textContent=Math.floor(st.s);$('rf').textContent=Math.floor(st.f);$('rpot').textContent=st.p;$('rp').textContent=`${pop}/${cap()}`;$('rhap').textContent=ah;
+  $('rf').classList.toggle('low',st.f<pop*2);$('rw').classList.toggle('low',season()>=2&&st.w<pop*3);$('rhap').classList.toggle('low',ah<40);
+  $('tday').textContent=`Gün ${G.day+1}${isNight()?' · gece':''}${wolvesActive()?' · kurtlar!':''}`;
+  $('tsea').textContent=`${SEASONS[season()]}, yıl ${Math.floor(G.day/(SDAYS*4))+1}${G.weather?' · '+WEATHER[G.weather.k]:''}`;
   document.querySelectorAll('#bgrid .bbtn').forEach(b=>b.classList.toggle('na',!afford(b.dataset.b)));
   if(!$('jobs').hidden)renderJobs();else $('freeb').textContent=freeCount();
   const sel=G.sel,card=$('info');
   if(!sel||G.mode||!$('jobs').hidden||!$('buildp').hidden){card.hidden=true;return;}
   card.hidden=false;let t='',d='';
-  if(sel.v){const v=sel.v,j=v.job;t=`${v.name} · ${v.role?RN[v.role]:'serbest'}`;d=!j?'Bekliyor':j.type==='gather'?TASK.gather[j.node.k]:j.type==='farm'?(j.what==='harvest'?'Hasat ediyor':j.ph==='work'?'Tohum ekiyor':'Tarlaya gidiyor'):TASK[j.type];if(v.hunger>0)d+=` · aç (${v.hunger}/3)`;}
-  else if(sel.r){const o=sel.r;t=o.k==='tree'?'Ağaç':o.k==='rock'?'Kaya':'Meyve çalısı';d=o.k==='tree'?(o.amt>0?`${o.amt} odun kaldı`:`Kesildi, ${Math.max(0,10-o.rg)} gün sonra yeniden büyür`):o.k==='rock'?`${o.amt} taş kaldı`:`${o.amt} meyve · kış dışında her gün yenilenir`;}
+  if(sel.v){const v=sel.v,j=v.job;
+    if(!G.vil.includes(v)){G.sel=null;card.hidden=true;return;}
+    t=v.child?`${v.name} · çocuk`:`${v.name} · ${v.role?RN[v.role]:'serbest'} · ${Math.floor(v.age)} yaşında`;
+    const task=!j?'Bekliyor':j.type==='gather'?TASK.gather[j.node.k]:j.type==='farm'?(j.what==='harvest'?'Hasat ediyor':j.ph==='work'?'Tohum ekiyor':'Tarlaya gidiyor'):TASK[j.type];
+    d=v.child?`${task} · büyümesine ${Math.ceil((1-v.grow)*SDAYS*4)} gün · ${moodWord(v.hap)} (${Math.round(v.hap)})`:`${task} · ${moodWord(v.hap)} (${Math.round(v.hap)}) · en iyi: ${bestSkill(v)}`;
+    if(v.hp<100)d+=` · can ${v.hp}`;if(v.hunger>0)d+=` · aç (${v.hunger}/3)`;}
+  else if(sel.r){const o=sel.r;t=o.k==='tree'?'Ağaç':o.k==='rock'?'Kaya':'Meyve çalısı';d=o.k==='tree'?(o.amt>0?`${o.amt} odun kaldı`:`Kesildi, ${Math.max(0,10-o.rg)} gün sonra yeniden büyür`):o.k==='rock'?`${o.amt} taş kaldı`:`${o.amt} meyve · kış ve kuraklık dışında her gün yenilenir`;}
   else if(sel.b){const b=sel.b;t=BD[b.k].name;
+    if(!G.bld.includes(b)){G.sel=null;card.hidden=true;return;}
     if(!b.done)d=`İnşa ediliyor: %${Math.floor(b.prog/BD[b.k].work*100)}`;
-    else if(b.k==='field')d=b.stage==='ripe'?'Hasada hazır: 12 yiyecek':b.stage==='growing'?`Büyüyor: %${Math.floor(b.g/GROW*100)}`:season()===3?'Kış: ekim baharda':(slots('farm')&&G.vil.some(v=>v.role==='farm')?'Ekim bekliyor':'Ekim için İşçiler panelinden çiftçi ata');
+    else if(b.k==='field')d=b.stage==='ripe'?'Hasada hazır: 12 yiyecek':b.stage==='growing'?`Büyüyor: %${Math.floor(b.g/GROW*100)}`:season()===3?'Kış: ekim baharda':(G.vil.some(v=>v.role==='farm')?'Ekim bekliyor':'Ekim için İşçiler panelinden çiftçi ata');
+    else if(b.k==='pottery')d=`${G.st.p} çömlek · ${G.st.p*10} yiyecek korunuyor`;
     else d=BD[b.k].desc;}
   $('it').textContent=t;$('id').textContent=d;
 }
@@ -712,21 +921,25 @@ cv.addEventListener('wheel',e=>{e.preventDefault();cam.z*=Math.exp(-e.deltaY*0.0
 
 /* ---------- save / load ---------- */
 const KEY='ilk-ocak-v1';
-function ser(){return {v:2,seed:G.seed,t:G.t,day:G.day,st:G.st,want:G.want,speed:G.speed,nameIdx:G.nameIdx,firstHunt:G.firstHunt,firstFish:G.firstFish,firstHarvest:G.firstHarvest,res:G.res.map(o=>[o.amt,o.rg]),bld:G.bld.map(b=>({k:b.k,i:b.i,j:b.j,prog:b.prog,done:b.done,stage:b.stage,g:b.g})),vil:G.vil.map(v=>({name:v.name,x:v.x,y:v.y,hunger:v.hunger,role:v.role,color:v.color,carry:v.carry})),deer:G.deer.map(d=>({x:d.x,y:d.y,h:d.h})),herds:G.herds,cam:{x:cam.x,y:cam.y,z:cam.z}};}
+function ser(){return {v:3,seed:G.seed,t:G.t,day:G.day,st:G.st,want:G.want,speed:G.speed,nameIdx:G.nameIdx,first:G.first,weather:G.weather,foodYest:G.foodYest,foodToday:G.foodToday,wolfRoll:G.wolfRoll,
+  res:G.res.map(o=>[o.amt,o.rg]),bld:G.bld.map(b=>({k:b.k,i:b.i,j:b.j,prog:b.prog,done:b.done,stage:b.stage,g:b.g})),
+  vil:G.vil.map(v=>({name:v.name,x:v.x,y:v.y,hunger:v.hunger,role:v.role,color:v.color,carry:v.carry&&v.carry.r!=='clay'?v.carry:null,age:v.age,child:v.child,grow:v.grow,hp:v.hp,hap:v.hap,xp:v.xp})),
+  deer:G.deer.map(d=>({x:d.x,y:d.y,h:d.h})),herds:G.herds,cam:{x:cam.x,y:cam.y,z:cam.z}};}
 function load(d){
-  if(!d||(d.v!==1&&d.v!==2)||!d.seed)return false;
+  if(!d||![1,2,3].includes(d.v)||!d.seed)return false;
   try{
-    G={seed:d.seed,t:d.t,day:d.day,st:d.st,want:d.want||{wood:1,stone:0,gather:1,farm:0,hunt:0,fish:0},speed:d.speed??1,nameIdx:d.nameIdx||0,firstHunt:d.firstHunt!==false,firstFish:d.firstFish!==false,firstHarvest:d.firstHarvest!==false,over:false,sel:null,mode:null,res:genWorld(d.seed),bld:[],vil:[],deer:[],herds:d.herds||[]};
+    const first=d.first||{hunt:d.firstHunt===false?1:0,fish:d.firstFish===false?1:0,harvest:d.firstHarvest===false?1:0};
+    G={seed:d.seed,t:d.t,day:d.day,st:{p:0,...d.st},want:{wood:1,stone:0,gather:1,farm:0,hunt:0,fish:0,potter:0,...(d.want||{})},speed:d.speed??1,nameIdx:d.nameIdx||0,first,over:false,sel:null,mode:null,res:genWorld(d.seed),bld:[],vil:[],deer:[],herds:d.herds||[],wolves:[],weather:d.weather||null,foodToday:d.foodToday||{},foodYest:d.foodYest||{berry:1},wolfRoll:d.wolfRoll??-1};
     G.res.forEach((o,k)=>{if(d.res[k]){o.amt=d.res[k][0];o.rg=d.res[k][1];}});
     bldAt=new Array(N*N).fill(null);d.bld.forEach(b=>{const n=addBld(b.k,b.i,b.j,b.done);n.prog=b.prog;n.stage=b.stage||'empty';n.g=b.g||0;});
-    G.vil=d.vil.map(v=>({...v,role:v.role||(v.hunter?'hunt':null),job:null,path:[],timer:0,cool:Math.random(),hidden:false,an:0,face:1}));
+    G.vil=d.vil.map(v=>({age:20+Math.floor(rnd()*12),child:false,grow:0,hp:100,hap:60,xp:{},...v,role:v.role||(v.hunter?'hunt':null),job:null,path:[],timer:0,cool:rnd(),hidden:false,an:0,face:1,fc:0}));
     if(d.v===1)G.want.hunt=G.vil.filter(v=>v.role==='hunt').length;
-    G.deer=d.deer.map(x=>({...x,tx:null,ty:null,wait:Math.random()*3,face:1,an:0}));
+    G.deer=d.deer.map(x=>({...x,tx:null,ty:null,wait:rnd()*3,face:1,an:0}));
     if(d.cam){cam.x=d.cam.x;cam.y=d.cam.y;cam.z=d.cam.z;}
     if(!G.vil.length)return false;
     assignRoles();
     return true;
-  }catch(e){console.error("load failed",e);return false;}
+  }catch(e){console.error('load failed',e);return false;}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ser()));}catch(e){}}
 function newGame(){try{localStorage.removeItem(KEY);}catch(e){}freshGame();$('over').hidden=true;setMode(null);openSheet(null);syncButtons();renderJobs();toast('Kabilen ocağın başında toplandı. İlk iş: yeni bir kulübe.');}
@@ -737,7 +950,7 @@ let last=performance.now(),hudT=0;
 let errShown=false;
 function showErr(e){
   console.error(e);if(errShown)return;errShown=true;
-  const box=$('err');box.hidden=false;$('errm').textContent=String(e&&e.message||e).slice(0,160);
+  $('err').hidden=false;$('errm').textContent=String(e&&e.message||e).slice(0,160);
 }
 function frame(now){
   requestAnimationFrame(frame);
@@ -766,7 +979,7 @@ function start(data){
 addEventListener('error',e=>showErr(e.error||e.message));
 window.claude?.hot?.snapshot?.(()=>G?ser():{});
 window.__ilkocak=()=>G;
-window.__dbg={assign:()=>{assignRoles();renderJobs();},place:(k,i,j)=>{G.mode=k;place(i,j);},shore:()=>shore,nearWater};
+window.__dbg={assign:()=>{assignRoles();renderJobs();},place:(k,i,j)=>{G.mode=k;place(i,j);},shore:()=>shore,nearWater,spawnWolves,setWeather,newDay};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

@@ -1,6 +1,6 @@
 # İlk Ocak
 
-Telefonda oynanan, izometrik bir taş devri köy kurma oyunu. Köylüler odun keser, taş kırar, meyve toplar, tarla eker, avlanır ve balık tutar. Gece-gündüz ve dört mevsim var; kışı atlatmak için yiyecek ve odun biriktirmek gerekiyor.
+Telefonda oynanan, izometrik bir taş devri köy kurma oyunu. Köylüler odun keser, taş kırar, meyve toplar, tarla eker, avlanır, balık tutar ve çömlek yapar. Gece-gündüz, dört mevsim ve hava olayları (yağmur, kuraklık, sert kış) var. Geceleri kurt sürüleri gelebilir; avcılar savaşır, diğerleri ateşe ve kulübelere sığınır, çitler kurtları durdurur. Her köylünün yaşı, becerileri ve mutluluğu vardır.
 
 ## Nasıl oynanır
 
@@ -9,8 +9,8 @@ Telefonda oynanan, izometrik bir taş devri köy kurma oyunu. Köylüler odun ke
 - Bir parmakla sürükle: haritada gez
 - İki parmakla (ya da fare tekerleğiyle) yakınlaş
 - Bir köylüye, ağaca ya da binaya dokun: ne yaptığını gör
-- **İnşa et**: kulübe, tarla, depo, av kulübesi, balıkçı kulübesi
-- **İşçiler**: köylülere iş ver (oduncu, taşçı, toplayıcı, çiftçi, avcı, balıkçı)
+- **İnşa et**: kulübe, tarla, depo, çit (art arda dokunarak çiz), av kulübesi, balıkçı kulübesi, çömlekçi
+- **İşçiler**: köylülere iş ver (oduncu, taşçı, toplayıcı, çiftçi, avcı, balıkçı, çömlekçi). + düğmesi o işte en becerikli köylüyü seçer.
 
 Oyun tarayıcıya her 10 saniyede bir kaydedilir.
 
@@ -22,12 +22,17 @@ Her şey `index.html` içinde:
 | --- | --- |
 | `genWorld` | Haritayı tohumdan üretir: göller, kıyılar, ormanlar, kayalar, çalılar |
 | `decide`, `updateV` | Köylü yapay zekâsı: rolüne göre iş seçer, gider, çalışır, taşır |
+| `updateWolves`, `spawnWolves` | Kurt sürüleri: gece gelir, köylü kovalar, ateşten ve çitten kaçınır, sabah gider |
+| `setWeather` | Hava olayları ve etkileri |
+| `lvl`, `mult`, `xpAdd` | Köylü becerileri, mutluluk ve yaşın iş hızına etkisi |
 | `astar` | Yol bulma: suyun ve binaların etrafından dolaşır |
 | `assignRoles` | İşçiler panelindeki sayılara göre köylülere rol dağıtır |
-| `newDay` | Günlük hesap: yemek ve odun tüketimi, doğum, ölüm, mevsim değişimi |
+| `newDay` | Günlük hesap: yemek ve odun tüketimi, yiyecek bozulması, mutluluk, doğum, yaşlılık, ölüm, mevsim ve hava |
 | `render` ve `draw*` | İzometrik çizim; tüm grafikler kodla çizilir, dışarıdan görsel yok |
 | `ser`, `load` | Kayıt ve yükleme (`localStorage`) |
 
 ## Fikirler
 
-Sıradaki özellikler için beyin fırtınası tahtası Claude'da duruyor: kurt saldırıları, yeni çağa geçiş, hayvan evcilleştirme, mevsim olayları ve daha fazlası.
+Sıradaki özellikler için beyin fırtınası tahtası Claude'da duruyor. Sırada: düşman kabileler, yeni çağa geçiş, hayvan evcilleştirme.
+
+Piksel sanat görselleri için ChatGPT'ye verilecek istekler: [docs/gorsel-istekleri.md](docs/gorsel-istekleri.md)
