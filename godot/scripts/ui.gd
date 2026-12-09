@@ -32,6 +32,11 @@ var build_btns := {}
 var side: VBoxContainer
 var side_gap: Control
 var turn: ColorRect
+var tech_sheet: PanelContainer
+var tech_rows := {}
+var kp_lbl: Label
+var kp_badge: Label
+var mats: Label
 var atlas: Texture2D
 var SP := {}
 
@@ -60,9 +65,17 @@ func _ready() -> void:
 	var rp := _panel()
 	rp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(rp)
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 0)
+	rp.add_child(rv)
 	var rh := HBoxContainer.new()
 	rh.add_theme_constant_override("separation", 12)
-	rp.add_child(rh)
+	rv.add_child(rh)
+	mats = Label.new()
+	mats.add_theme_font_size_override("font_size", 12)
+	mats.modulate = Color(1, 1, 1, 0.8)
+	mats.visible = false
+	rv.add_child(mats)
 	for e in [["w", "ic_wood"], ["s", "ic_stone"], ["f", "ic_berry"], ["pot", "ic_pot"], ["p", "ic_people"], ["h", "ic_happy"]]:
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 3)
@@ -200,6 +213,10 @@ func _ready() -> void:
 		b.tooltip_text = Game.BD[k].desc
 		var kk: String = k
 		b.pressed.connect(func():
+			var tk: String = Game.BD[kk].get("tech", "")
+			if tk != "" and not g.tech.has(tk):
+				show_toast("%s için Gelişim panelinden “%s” öğren." % [Game.BD[kk].name, g.tech_def(tk).name], false)
+				return
 			if not g.afford(kk):
 				show_toast("%s: %d odun%s gerekli." % [Game.BD[kk].name, c.w, (", %d taş" % c.s) if c.s > 0 else ""], false)
 				return
@@ -246,6 +263,57 @@ func _ready() -> void:
 		job_rows[rk] = {"note": note, "cnt": cnt, "minus": minus, "plus": plus, "row": r}
 	side.add_child(jobs_sheet)
 
+	# gelişim paneli
+	tech_sheet = _sheet("Gelişim")
+	kp_lbl = Label.new()
+	kp_lbl.add_theme_font_size_override("font_size", 13)
+	var th: HBoxContainer = tech_sheet.get_meta("head")
+	th.add_child(kp_lbl)
+	th.move_child(kp_lbl, 1)
+	var tb: VBoxContainer = tech_sheet.get_meta("body")
+	var note := Label.new()
+	note.text = "Bilgi puanı; ilk kez yapılan işler, nüfus artışı, her yeni yıl ve totemlerle kazanılır."
+	note.add_theme_font_size_override("font_size", 12)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.modulate = Color(1, 1, 1, 0.7)
+	tb.add_child(note)
+	for a in 3:
+		var ah := Label.new()
+		ah.add_theme_font_size_override("font_size", 15)
+		ah.add_theme_color_override("font_color", FIRE)
+		ah.set_meta("age", a)
+		tb.add_child(ah)
+		tech_rows["age%d" % a] = ah
+		for x in Game.TECH:
+			if x.age != a:
+				continue
+			var r := HBoxContainer.new()
+			var v := VBoxContainer.new()
+			v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			v.add_theme_constant_override("separation", 0)
+			var n := Label.new()
+			n.text = x.name
+			n.add_theme_font_size_override("font_size", 14)
+			var d := Label.new()
+			d.add_theme_font_size_override("font_size", 11)
+			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			d.modulate = Color(1, 1, 1, 0.7)
+			v.add_child(n)
+			v.add_child(d)
+			r.add_child(v)
+			var bt := _button("")
+			bt.custom_minimum_size = Vector2(84, 40)
+			bt.add_theme_font_size_override("font_size", 13)
+			var xk: String = x.k
+			bt.pressed.connect(func():
+				if g.research(xk):
+					render_tech()
+					render_jobs())
+			r.add_child(bt)
+			tb.add_child(r)
+			tech_rows[x.k] = {"row": r, "d": d, "b": bt}
+	side.add_child(tech_sheet)
+
 	# ana düğmeler
 	var mainrow := HBoxContainer.new()
 	mainrow.add_theme_constant_override("separation", 8)
@@ -265,11 +333,28 @@ func _ready() -> void:
 	bs.content_margin_left = 7
 	bs.content_margin_right = 7
 	free_badge.add_theme_stylebox_override("normal", bs)
-	free_badge.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	free_badge.position = Vector2(-30, -12)
+	free_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	free_badge.position = Vector2(-16, -8)
 	jb.add_child(free_badge)
+	var tbn := _button("Gelişim")
+	tbn.custom_minimum_size = Vector2(0, 50)
+	tbn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tbn.pressed.connect(func(): main.set_mode(""); open_sheet(tech_sheet); render_tech())
+	kp_badge = Label.new()
+	kp_badge.add_theme_color_override("font_color", Color("2a1a0a"))
+	var ks := StyleBoxFlat.new()
+	ks.bg_color = Color("8fd14f")
+	ks.set_corner_radius_all(10)
+	ks.content_margin_left = 6
+	ks.content_margin_right = 6
+	kp_badge.add_theme_stylebox_override("normal", ks)
+	kp_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	kp_badge.position = Vector2(-16, -8)
+	tbn.add_child(kp_badge)
+	bb.text = "İnşa"
 	mainrow.add_child(bb)
 	mainrow.add_child(jb)
+	mainrow.add_child(tbn)
 	side.add_child(mainrow)
 
 	# oyun bitti
@@ -399,12 +484,13 @@ func _icon(n: String) -> TextureRect:
 	return tr
 
 func any_sheet() -> bool:
-	return build_sheet.visible or jobs_sheet.visible
+	return build_sheet.visible or jobs_sheet.visible or tech_sheet.visible
 
 func open_sheet(s) -> void:
 	var show: bool = s != null and not s.visible
 	build_sheet.visible = false
 	jobs_sheet.visible = false
+	tech_sheet.visible = false
 	if show:
 		s.visible = true
 	side_gap.visible = not show
@@ -472,6 +558,21 @@ func render_jobs() -> void:
 	free_lbl.text = "Serbest: %d" % fc
 	free_badge.text = str(fc)
 
+func render_tech() -> void:
+	if g == null:
+		return
+	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
+	for a in 3:
+		tech_rows["age%d" % a].text = Game.AGES[a] + (" · şimdiki çağ" if a == g.age else (" · geçildi" if a < g.age else ""))
+	for x in Game.TECH:
+		var r: Dictionary = tech_rows[x.k]
+		var done: bool = g.tech.has(x.k)
+		var why := g.tech_why(x)
+		r.d.text = x.d + ("" if done or why == "" else "\n" + why)
+		r.b.text = "Öğrenildi" if done else "Öğren · %d" % x.cost
+		r.b.disabled = done or why != "" or g.kp < x.cost
+		r.row.modulate = Color(1, 1, 1, 0.5 if (why != "" and not done) else 1.0)
+
 func show_toast(msg: String, warn: bool) -> void:
 	var p := _panel(Color(0.27, 0.08, 0.04, 0.92) if warn else PANEL)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -489,7 +590,7 @@ func show_toast(msg: String, warn: bool) -> void:
 		var o := toasts.get_child(0)
 		toasts.remove_child(o)
 		o.queue_free()
-	var tw := create_tween()
+	var tw := p.create_tween()
 	tw.tween_interval(3.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(p.queue_free)
@@ -511,10 +612,30 @@ func refresh() -> void:
 	lbl.pot.text = str(int(st.p))
 	lbl.f.add_theme_color_override("font_color", Color("ff9b7a") if st.f < pop * 2 else INK)
 	lbl.w.add_theme_color_override("font_color", Color("ff9b7a") if g.season() >= 2 and st.w < pop * 3 else INK)
-	tday.text = "Gün %d%s%s" % [g.day + 1, " · gece" if g.is_night() else "", " · kurtlar!" if g.wolves_active() else ""]
+	var danger := ""
+	if not g.raiders.is_empty():
+		danger = " · akın!"
+	elif g.bears.any(func(w): return not w.leave):
+		danger = " · ayı!"
+	elif g.wolves_active():
+		danger = " · kurtlar!"
+	tday.text = "Gün %d%s%s" % [g.day + 1, " · gece" if g.is_night() else "", danger]
 	tsea.text = "%s, yıl %d%s" % [Game.SEASONS[g.season()], g.day / (Game.SDAYS * 4) + 1, " · " + Game.WEATHER[g.weather.k] if g.weather != null else ""]
 	for k in build_btns:
-		build_btns[k].modulate = Color(1, 1, 1, 1.0 if g.afford(k) else 0.45)
+		var tk: String = Game.BD[k].get("tech", "")
+		var lock: bool = tk != "" and not g.tech.has(tk)
+		var c: Dictionary = Game.BD[k].cost
+		build_btns[k].text = "%s\n%s" % [Game.BD[k].name, ("Kilitli · " + g.tech_def(tk).name) if lock else "%d odun%s" % [c.w, (", %d taş" % c.s) if c.s > 0 else ""]]
+		build_btns[k].modulate = Color(1, 1, 1, 0.4 if lock else (1.0 if g.afford(k) else 0.45))
+	var any_tech: bool = not g.tech.is_empty() or st.h + st.b + st.t + st.c > 0
+	mats.visible = any_tech
+	if any_tech:
+		mats.text = "Deri %d · Kemik %d · Çakmaktaşı %d · Alet %d (%s) · Giysi %d" % [st.h, st.b, st.fl, st.t, Game.TOOLN[g.tool_tier], st.c]
+	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
+	kp_badge.text = str(g.kp)
+	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
+	if tech_sheet.visible:
+		render_tech()
 	if jobs_sheet.visible:
 		render_jobs()
 	else:
@@ -548,9 +669,12 @@ func _card() -> void:
 				"build": task = "İnşa ediyor"
 				"sleep": task = "Dinleniyor"
 				"wander": task = "Dolaşıyor"
-				"hunt": task = "Geyik avlıyor"
-				"fight": task = "Kurtla savaşıyor"
-				"flee": task = "Kurtlardan kaçıyor"
+				"hunt": task = "Geyik avlıyor" if j.pt == "deer" else "%s avlıyor" % Game.WILDP[j.pt].name.capitalize()
+				"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
+				"flee": task = "Tehlikeden kaçıyor"
+				"craft": task = "Alet yapıyor" if j.kind == "tool" else "Giysi dikiyor"
+				"heal": task = "Hasta iyileştiriyor"
+				"tame": task = "Hayvan evcilleştiriyor"
 				"hide": task = "Saklanıyor"
 				"fish": task = "Balık tutuyor"
 				"clay": task = "Çömlek yapıyor"
@@ -562,6 +686,10 @@ func _card() -> void:
 			d += " · can %d" % v.hp
 		if v.hunger > 0:
 			d += " · aç (%d/3)" % v.hunger
+		if v.sick:
+			d += " · hasta"
+		if v.cold:
+			d += " · giysisi yok, üşüyor"
 	elif sel.has("amt"):
 		var o: Dictionary = sel
 		t = {"tree": "Ağaç", "rock": "Kaya", "bush": "Meyve çalısı"}[o.k]
@@ -582,6 +710,19 @@ func _card() -> void:
 			d = "İnşa ediliyor: %%%d" % int(b.prog / Game.BD[b.k].work * 100)
 		elif b.k == "pottery":
 			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, g.st.p * 10]
+		elif b.k == "workshop":
+			d = "%d alet · %s aletler · iş hızı +%%%d" % [g.st.t, Game.TOOLN[g.tool_tier], roundi((g.tool_mult() - 1) * 100)]
+		elif b.k == "tailor":
+			d = "%d giysi · %d köylü · her giysi %d deri" % [g.st.c, g.vil.size(), 1 if g.tech.has("dokuma") else 2]
+		elif b.k == "healer":
+			d = "%d hasta · %d şifacı" % [g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.role == "heal").size()]
+		elif b.k == "pen":
+			var an := g.wild.filter(func(a): return a.pen == b)
+			d = "%d keçi · %d koyun (en çok 4) · keçi süt, koyun yün verir" % [an.filter(func(a): return a.t == "goat").size(), an.filter(func(a): return a.t == "sheep").size()]
+		elif b.k == "rack":
+			d = "%d çardak · %d yiyecek korunuyor" % [g.count("rack"), g.count("rack") * 15]
+		elif b.k == "totem":
+			d = "Mutluluk +%d · 8 günde bir bilgi verir" % g.faith_bonus()
 		elif b.k == "field":
 			if b.stage == "ripe": d = "Hasada hazır: 12 yiyecek"
 			elif b.stage == "growing": d = "Büyüyor: %%%d" % int(b.g / Game.GROW * 100)
@@ -594,4 +735,4 @@ func _card() -> void:
 	card.visible = true
 
 func _rn(r: String) -> String:
-	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi"}.get(r, r)
+	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban"}.get(r, r)

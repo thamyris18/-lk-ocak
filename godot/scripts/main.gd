@@ -16,6 +16,7 @@ var pressed := false
 var moved := false
 var save_t := 10.0
 var hud_t := 0.0
+var demo := false
 
 func _ready() -> void:
 	ground = Node2D.new()
@@ -54,8 +55,43 @@ func _ready() -> void:
 		get_tree().create_timer(1.8).timeout.connect(func(): ui.show_toast("İşçiler düğmesinden köylülere iş ver.", false))
 	else:
 		ui.show_toast("Kaldığın yerden devam ediyorsun.", false)
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.hash")) == "#demo":
+		_demo()
 	ui._sync_speed()
 	ui.render_jobs()
+
+## deneme kipi (adres sonuna #demo): kayıt yapılmaz, hayvanlar ve yeni binalar ocağın yanına konur
+func _demo() -> void:
+	demo = true
+	_start_fresh()
+	var c := Game.N / 2
+	g.kp = 30
+	for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar", "kopek", "age1", "evcil"]:
+		g.research(k)
+	g.st.w = 400
+	g.st.s = 200
+	var spots := [[c - 3, c + 1, "workshop"], [c - 3, c - 2, "tailor"], [c + 1, c + 3, "rack"], [c - 1, c + 4, "healer"], [c + 4, c + 2, "totem"], [c + 3, c - 4, "pen"], [c + 5, c - 1, "lodge"]]
+	for e in spots:
+		for d in 4:
+			if g.can_place(e[0] + d, e[1], e[2]):
+				var b = g.place(e[2], e[0] + d, e[1])
+				b.done = true
+				g.built(b)
+				break
+	var x0 := c + 0.5
+	var y0 := c + 0.5
+	for e in [["mammoth", 6, 2], ["rhino", 2, 6], ["goat", -5, 3], ["sheep", -4, 5], ["boar", 4, -5]]:
+		g.wild.append(g._wild(e[0], x0 + e[1], y0 + e[2]))
+	g.spawn_bear()
+	if not g.bears.is_empty():
+		g.bears[0].x = x0 - 6
+		g.bears[0].y = y0 - 2
+	g.vil[1].sick = 1
+	g.vil[2].cold = true
+	g.speed = 0
+	cam.position = Game.iso(x0, y0)
+	cam.zoom = Vector2.ONE * 1.1
+	ground.refresh()
 
 func _start_fresh() -> void:
 	g.fresh_game()
@@ -217,6 +253,8 @@ func _tap(p: Vector2) -> void:
 
 # ---------------- kayıt ----------------
 func save_game() -> void:
+	if demo:
+		return
 	if g.over or g.vil.is_empty():
 		return
 	var d := g.ser()
