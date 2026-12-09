@@ -10,6 +10,7 @@ var mode := ""          # inşa kipi
 var rt := 0.0
 const VEC := {"workshop": 1, "tailor": 1, "rack": 1, "healer": 1, "totem": 1, "pen": 1}
 var _al := 1.0
+const SHADOW := Color(0.04, 0.07, 0.02, 0.34)
 const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot"}
 
 func _ready() -> void:
@@ -182,6 +183,7 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 	var z: float = o.sz
 	match o.k:
 		"tree":
+			ellipse(p + Vector2(7, 2), 22 * z, 8 * z, SHADOW)
 			if o.amt <= 0:
 				spr("r_stump", p, 0.42 * z)
 			else:
@@ -191,8 +193,10 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				ellipse(p, 6, 3, Color("8d8a83"))
 			else:
 				var zz: float = z * (0.55 + 0.45 * o.amt / o.max)
+				ellipse(p + Vector2(4, 2), 15 * zz, 5.5 * zz, SHADOW)
 				spr("r_rock" if float(o.amt) / o.max > 0.5 else "r_rock2", p, 0.55 * zz, o.v == 1)
 		"bush":
+			ellipse(p + Vector2(3, 1), 11 * z, 4 * z, SHADOW)
 			spr("r_bush1" if o.amt > 0 else "r_bush0", p, 0.42 * z, o.v == 1)
 
 func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
@@ -232,6 +236,7 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		if not b.done:
 			bar(p + Vector2(0, -50), prog)
 		return
+	ellipse(p + Vector2(7, 7), 36, 14, SHADOW)
 	if b.done:
 		spr("b_" + b.k, p + Vector2(0, 4))
 	else:

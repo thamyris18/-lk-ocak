@@ -62,7 +62,7 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 		return
 	var s := season
 	var N := Game.N
-	var water: Color = [Color("2f6f86"), Color("2c6b84"), Color("2f5f73"), Color("a9c3cf")][s]
+	var water: Color = [Color("23688a"), Color("226584"), Color("2a5a70"), Color("a9c3cf")][s]
 	for j in range(bj * C, mini(N, bj * C + C)):
 		for i in range(bi * C, mini(N, bi * C + C)):
 			var t := g.T(i, j)
@@ -70,7 +70,10 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 			var fl: bool = t.n > 0.5
 			match p:
 				0:
-					if t.t != "w": _put(ci, tex["g%d" % s], c, 1.5, fl)
+					if t.t != "w":
+						# geniş, yumuşak çayır lekeleri: zemin tek düze olmasın ama gürültü de yapmasın
+						var v := clampf((t.e - 0.42) / 0.45, 0.0, 1.0)
+						_put(ci, tex["g%d" % s], c, 1.5, fl, Color(0.88 + 0.12 * v, 0.9 + 0.1 * v, 0.84 + 0.1 * v))
 				1:
 					if t.t == "d": _put(ci, tex["d%d" % s], c, 1.6, fl)
 				2:
@@ -78,11 +81,11 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 				3:
 					if t.t == "w": _put(ci, blob, c, 1.25, false, water)
 				4:
-					if t.t == "w": _put(ci, tex["w%d" % s], c, 1.45, fl, Color(1, 1, 1, 1.0 if s == 3 else 0.9))
+					if t.t == "w": _put(ci, tex["w%d" % s], c, 1.45, fl, Color(1, 1, 1, 1.0 if s == 3 else 0.22))
 				5:
 					if t.t == "w" and s != 3:
 						var d: float = g.wd[j * N + i]
 						if d >= 2:
-							_put(ci, blob, c, 1.6, false, Color(0.05, 0.21, 0.31, minf(0.55, (d - 1) * 0.18)))
+							_put(ci, blob, c, 1.7, false, Color(0.03, 0.14, 0.24, minf(0.65, (d - 1) * 0.22)))
 						else:
-							_put(ci, blob, c, 1.2, false, Color(0.5, 0.82, 0.85, 0.16))
+							_put(ci, blob, c, 1.15, false, Color(0.5, 0.84, 0.82, 0.2))
