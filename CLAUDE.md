@@ -16,6 +16,17 @@ Her oturumda iş yaparken aşağıdaki işaretleri kontrol et. Biri görünürse
 
 Ara adım: oyun eğlenceli hâle gelince önce kodu dosyalara bölmek ve telefona kurulabilir hâle getirmek (ör. Capacitor) önerilebilir.
 
+## Godot sürümü (geçiş başladı)
+
+Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web linkiyle deneniyor).
+
+- Proje: `godot/` (Godot 4.4.1, GDScript). `scripts/game.gd` simülasyon, `ground.gd` zemin, `world_view.gd` nesne çizimi, `ui.gd` arayüz, `main.gd` kamera/giriş/kayıt.
+- Zemin karoları `tools/godot_zemin.py` ile `assets/atlas.png`'den üretilir.
+- Web dışa aktarma: `godot --headless --path godot --export-release Web ../docs/oyun/index.html`. Şablon: tek iş parçacıklı (`web_nothreads`), böylece GitHub Pages'te özel başlık gerekmez.
+- Yayın: GitHub Pages, `main` dalı `docs/` klasörü. Oyun adresi: https://thamyris18.github.io/-lk-ocak/oyun/
+- Bulut oturumunda Godot yoksa: `Godot_v4.4.1-stable_linux.x86_64.zip` ve export şablonlarından `web_nothreads_release.zip` GitHub sürümlerinden indirilir, `~/.local/share/godot/export_templates/4.4.1.stable/` içine konur.
+- Taşıma sırası: 1) temel (dünya, köylüler, kulübe/tarla/depo, mevsimler) ✓ 2) av, balık, çömlek, kurtlar, hava 3) gelişim ağacı, alet/giysi, hastalık, hayvanlar, akınlar 4) komutlar, patika, küçük harita, günlük. HTML sürümü, Godot ona yetişene kadar ana oyun olarak kalır.
+
 ## Çalışma düzeni
 
 - Oyun ayrıca bir claude.ai artifact'ı olarak yayınlanıyor; güncellemeden sonra yeniden yayınla.

@@ -1,0 +1,199 @@
+extends Node2D
+## Su dalgaları, kaynaklar, binalar ve köylüler. Her karede derinliğe göre sıralanıp çizilir.
+
+var g: Game
+var atlas: Texture2D
+var SP := {}
+var sel = null          # seçili nesne (Dictionary) ya da null
+var hover := Vector2i(-1, -1)
+var mode := ""          # inşa kipi
+var rt := 0.0
+const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain"}
+
+func _ready() -> void:
+	atlas = load("res://assets/atlas.png")
+	var f := FileAccess.open("res://assets/atlas.json", FileAccess.READ)
+	SP = JSON.parse_string(f.get_as_text())
+	for k in SP:  # yürüyen sprite'lar ayak ortasından tutturulur
+		if k.begins_with("v_walk"):
+			var s: Array = SP[k]
+			s[4] = s[2] / 2.0
+			s[5] = s[3] - s[6]
+
+func _process(dt: float) -> void:
+	rt += dt
+	queue_redraw()
+
+func spr(n: String, p: Vector2, k := 1.0, flip := false, col := Color.WHITE) -> void:
+	if not SP.has(n):
+		return
+	var s: Array = SP[n]
+	var f: float = k / s[6]
+	var src := Rect2(s[0], s[1], s[2], s[3])
+	if flip:
+		draw_set_transform(p, 0, Vector2(-1, 1))
+		draw_texture_rect_region(atlas, Rect2(-s[4] * f, -s[5] * f, s[2] * f, s[3] * f), src, col)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+	else:
+		draw_texture_rect_region(atlas, Rect2(p.x - s[4] * f, p.y - s[5] * f, s[2] * f, s[3] * f), src, col)
+
+func ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
+	draw_set_transform(c, 0, Vector2(1, ry / rx))
+	draw_circle(Vector2.ZERO, rx, col)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func ring(c: Vector2, rx: float, ry: float) -> void:
+	draw_set_transform(c, 0, Vector2(1, ry / rx))
+	draw_arc(Vector2.ZERO, rx, 0, TAU, 32, Color("ffd34a"), 2.0 * rx / ry * 0.5 + 1.0)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func dia(c: Vector2, col: Color) -> void:
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -16), c + Vector2(32, 0), c + Vector2(0, 16), c + Vector2(-32, 0)]), col)
+
+func bar(p: Vector2, v: float) -> void:
+	draw_rect(Rect2(p.x - 17, p.y, 34, 6), Color(0.08, 0.05, 0.03, 0.75))
+	draw_rect(Rect2(p.x - 16, p.y + 1, 32 * v, 4), Color("f0a63a"))
+
+func _view_rect() -> Rect2:
+	var cam := get_viewport().get_camera_2d()
+	var vs := get_viewport_rect().size / cam.zoom
+	return Rect2(cam.get_screen_center_position() - vs / 2 - Vector2(80, 80), vs + Vector2(160, 200))
+
+func _draw() -> void:
+	if not g or g.tiles.is_empty():
+		return
+	var vr := _view_rect()
+	var s := g.season()
+	var N := Game.N
+	# canlı su dalgaları
+	if s != 3:
+		for j in N:
+			for i in N:
+				var tt := g.T(i, j)
+				if tt.t != "w" or (i * 7 + j * 13) % 3 != 0:
+					continue
+				var c := Vector2((i - j) * 32, (i + j + 1) * 16)
+				if not vr.has_point(c):
+					continue
+				var ph: float = tt.n * 20.0
+				var a := 0.12 + 0.12 * sin(rt * 1.3 + ph)
+				var o := sin(rt * 0.5 + ph) * 6
+				var pts := PackedVector2Array()
+				for q in 7:
+					var x := -10.0 + q * 22.0 / 6.0
+					pts.append(c + Vector2(x + o, sin(q / 6.0 * TAU) * -2.0 + 1))
+				draw_polyline(pts, Color(0.88, 0.96, 1, a), 1.2, true)
+	# inşa önizlemesi
+	if mode != "" and g.inb(hover.x, hover.y):
+		var c := Vector2((hover.x - hover.y) * 32, (hover.x + hover.y + 1) * 16)
+		dia(c, Color(1, 0.83, 0.29, 0.45) if g.can_place(hover.x, hover.y) and g.afford(mode) else Color(0.9, 0.27, 0.2, 0.45))
+	var L := []
+	var flat := []
+	for o in g.res:
+		var p := Game.iso(o.i + 0.5, o.j + 0.5)
+		if vr.has_point(p):
+			L.append([o.i + o.j + 1.0, 0, o, p])
+	for b in g.bld:
+		var p := Game.iso(b.i + 0.5, b.j + 0.5)
+		if not vr.has_point(p):
+			continue
+		if b.k == "field" and b.stage != "ripe":
+			flat.append([b, p])
+		else:
+			L.append([b.i + b.j + 1.0, 1, b, p])
+	for v in g.vil:
+		if v.hidden:
+			continue
+		var p := Game.iso(v.x, v.y)
+		if vr.has_point(p):
+			L.append([v.x + v.y + 0.01, 2, v, p])
+	for e in flat:
+		draw_bld(e[0], e[1], s)
+	L.sort_custom(func(a, b): return a[0] < b[0])
+	for e in L:
+		var o = e[2]
+		var p: Vector2 = e[3]
+		match e[1]:
+			0:
+				draw_res(o, p, s)
+				if sel == o:
+					ring(p, 16, 8)
+			1:
+				draw_bld(o, p, s)
+				if sel == o:
+					ring(p + Vector2(0, 2), 24, 11)
+			2:
+				draw_vil(o, p)
+
+func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
+	var z: float = o.sz
+	match o.k:
+		"tree":
+			if o.amt <= 0:
+				spr("r_stump", p, 0.42 * z)
+			else:
+				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02)
+		"rock":
+			if o.amt <= 0:
+				ellipse(p, 6, 3, Color("8d8a83"))
+			else:
+				var zz: float = z * (0.55 + 0.45 * o.amt / o.max)
+				spr("r_rock" if float(o.amt) / o.max > 0.5 else "r_rock2", p, 0.55 * zz, o.v == 1)
+		"bush":
+			spr("r_bush1" if o.amt > 0 else "r_bush0", p, 0.42 * z, o.v == 1)
+
+func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
+	var prog: float = 1.0 if b.done else b.prog / maxf(0.01, Game.BD[b.k].work)
+	if b.k == "fire":
+		spr("fire%d" % (int(rt * 7) % 4), p + Vector2(0, 2), 1.05)
+		return
+	if b.k == "field":
+		var col := Color(1, 1, 1, 1.0 if b.done else 0.4 + 0.6 * prog)
+		var n := "f_empty" if not b.done or b.stage == "empty" else ("f_ripe" if b.stage == "ripe" else "f_grow")
+		spr(n, p + Vector2(0, 6), 1.0, false, col)
+		if s == 3:
+			dia(p, Color(0.9, 0.93, 0.93, 0.5))
+		if not b.done:
+			bar(p + Vector2(0, -26), prog)
+		return
+	if b.done:
+		spr("b_" + b.k, p + Vector2(0, 4))
+	else:
+		spr("s_" + b.k, p + Vector2(0, 4))
+		if prog > 0.55:
+			spr("b_" + b.k, p + Vector2(0, 4), 1.0, false, Color(1, 1, 1, (prog - 0.55) / 0.45))
+		bar(p + Vector2(0, -60), prog)
+
+func vil_sprite(v: Dictionary) -> Array:
+	var j = v.job
+	var walking: bool = not v.path.is_empty()
+	if v.child:
+		return ["v_child", walking]
+	if v.carry != null:
+		return [CARRY_SPR.get(v.carry.k, CARRY_SPR.get(v.carry.r, "v_c_berry")), walking]
+	if j != null and not walking:
+		if j.type == "gather" and j.ph == "work":
+			return ["v_chop" if j.node.k == "tree" else ("v_build" if j.node.k == "rock" else "v_grind"), false, true]
+		if j.type == "build" and j.ph == "work":
+			return ["v_build", false, true]
+		if j.type == "farm" and j.ph == "work":
+			return ["v_grind", false, true]
+	if v.age >= 55:
+		return ["v_elder", walking]
+	if walking:
+		return ["v_walk%d" % (int(v.an * 7) % 4), false]
+	return ["v_walk0", false]
+
+func draw_vil(v: Dictionary, p: Vector2) -> void:
+	var r := vil_sprite(v)
+	var bob := 0.0
+	if r[1]:
+		bob = absf(sin(v.an * 12)) * 1.6
+	elif r.size() > 2:
+		bob = absf(sin(v.an * 7)) * 1.2
+	if sel == v:
+		ring(p, 10, 5)
+	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+	spr(r[0], p - Vector2(0, bob), 1.0, v.face < 0)
+	if v.hp < 60:
+		draw_rect(Rect2(p.x - 6, p.y - 38, 12 * v.hp / 100.0, 2.5), Color("e5481d"))

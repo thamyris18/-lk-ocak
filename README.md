@@ -4,6 +4,10 @@ Telefonda oynanan, izometrik bir taş devri köy kurma oyunu. Oyun Buz Çağı'n
 
 Gece-gündüz, dört mevsim ve hava olayları (yağmur, kuraklık, sert kış) var. Kurtlar, mağara ayıları ve yabancı kabile akınları köyü tehdit eder; avcılar ve köpekler savaşır, diğerleri sığınır, çitler tehlikeyi durdurur. Giysisiz köylüler kışın üşür ve hastalanabilir; şifacı iyileştirir, totem mutluluk verir. Her köylünün yaşı, becerileri ve mutluluğu vardır.
 
+## Godot sürümü
+
+Oyun Godot motoruna taşınıyor (`godot/` klasörü). Telefonda dene: https://thamyris18.github.io/-lk-ocak/oyun/ . Şimdilik temel sistemler var; diğer özellikler aşama aşama taşınıyor. O zamana kadar ana oyun `index.html`.
+
 ## Nasıl oynanır
 
 `index.html` dosyasını bir tarayıcıda aç. Kurulum gerekmez, tek dosyadır.
