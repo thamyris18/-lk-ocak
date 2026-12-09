@@ -49,6 +49,19 @@ Her biri için hem bitmiş hâli hem de iskeleli inşaat hâli:
 > - Yağmur damlası, kar tanesi ve kuru toz parçacıkları (8×8)
 > - Arayüz simgeleri (24×24): odun, taş, yiyecek, çömlek, nüfus, mutluluk yüzü, buğday, et, balık
 
+## 7. Yeni binalar ve Buz Çağı hayvanları
+
+Bunlar şimdilik kodla çiziliyor. Aynı tarzda (izometrik, sıcak renkli, şeffaf arka plan) çizilirse oyuna bağlarım.
+
+> - Binalar (bitmiş ve iskelet hâli): alet atölyesi (kemik ve taş yığınlı), dikimevi (gerilmiş deriler), kurutma çardağı (asılı et şeritleri), şifacı kulübesi (kurutulmuş otlar), oymalı totem direği, ağıl (çitle çevrili küçük alan), patika karosu
+> - Mamut: yünlü, kıvrık dişli; yürüme (4 kare), otlama (2 kare), saldırı (2 kare). Büyük: 96×64
+> - Yünlü gergedan: yürüme ve saldırı, 64×48
+> - Mağara ayısı: yürüme, saldırı (ayağa kalkma), 64×48
+> - Yaban domuzu, keçi, koyun: yürüme ve otlama, 48×32
+> - Köpek: yürüme ve koşma, 32×24
+> - Yabancı kabile savaşçısı: köylüden farklı renkli giysi, yüz boyası, mızrak; yürüme ve saldırı
+> - Hasta ve üşüyen köylü simgeleri, öncelik bayrağı (16×16)
+
 ## Görselleri oyuna koyma
 
 Üretilen PNG dosyalarını depoda `assets/` klasörüne koy (örneğin `assets/binalar.png`). Sonra bana söyle; kodla çizilen şekillerin yerine bu sprite'ları bağlarım. Görseller hazır olana kadar oyun kendi çizimleriyle çalışmaya devam eder.
