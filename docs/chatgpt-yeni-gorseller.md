@@ -1,0 +1,83 @@
+# Yeni görseller: ChatGPT'ye yapıştırılacak metinler
+
+Her görsel için **yeni bir ChatGPT sohbeti** aç, ilgili örnek resmi ekle (`docs/referans/`), sonra metni yapıştır.
+Örnek resim önemli: ChatGPT tarzı ondan kopyalar, böylece yeni çizimler eskilerle uyumlu olur.
+
+Çıkan resmi beğenmezsen aynı sohbette "daha az detay, daha net kenar" ya da "hepsi aynı boyutta olsun" gibi düzeltme iste.
+Hazır olunca dosyaları bana gönder; ben kesip oyuna bağlarım.
+
+---
+
+## 8. Yeni binalar
+Ekle: `ornek-binalar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte yeni binalar çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 3 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun. Yazı, çerçeve, gölge zemini yok.
+
+1. satır: alet atölyesi (ahşap kulübe, önünde düz taş örs, kemik ve çakmaktaşı yığını) — bitmiş hali; aynı binanın inşaat hali (sadece ahşap iskelet, yere yığılı direkler); dikimevi (küçük kulübe, ahşap çerçevelere gerilmiş deriler) — bitmiş; dikimevinin inşaat hali.
+2. satır: kurutma çardağı (dört direk, üstünde çapraz sırıklar, asılı kırmızı et şeritleri) — bitmiş; inşaat hali (yalnızca direkler); şifacı kulübesi (yeşilimsi deri çadır, kapısında asılı kuru ot demetleri, önünde küçük taş havan) — bitmiş; inşaat hali.
+3. satır: oymalı totem direği (ahşap, üst üste üç yüz, en üstte kanat açmış kuş, sarı-kırmızı-mavi doğal boyalar) — bitmiş; totemin yarım oyulmuş hali; ağıl (alçak dal çitle çevrili küçük eşkenar dörtgen alan, bir kenarında kapı, içi boş, yerde saman) — bitmiş; ağılın inşaat hali (yalnızca köşe direkleri).
+```
+
+---
+
+## 9. Mamut
+Ekle: `ornek-hayvanlar.png`
+
+```
+Ekteki resim benim taş devri oyunumun hayvanları. Aynı çizim tarzında, aynı ışıkla ve aynı izometrik açıda bir yünlü mamut çiz. Mamut, ekteki geyikten yaklaşık 2,5 kat büyük olsun.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir mamut, hücreler eşit boyutta, aralarında boşluk olsun, hepsi aynı boyutta ve aynı yöne (sağ-aşağı çapraza) baksın. Yazı ve çerçeve yok.
+
+Mamut: kahverengi uzun yünlü post, büyük kıvrık fildişi dişler, küçük kulaklar, yüksek sırt kamburu.
+1. satır: yürüme animasyonu, 4 kare (bacaklar sırayla ilerlesin).
+2. satır: otlama 2 kare (hortum yerde ot koparıyor), saldırı 2 kare (başını kaldırmış, hortum havada, ön ayaklar kalkık).
+```
+
+---
+
+## 10. Yünlü gergedan ve mağara ayısı
+Ekle: `ornek-hayvanlar.png`
+
+```
+Ekteki resim benim taş devri oyunumun hayvanları. Aynı çizim tarzında, aynı ışıkla ve aynı izometrik açıda iki hayvan çiz. İkisi de ekteki geyikten yaklaşık 1,6 kat büyük olsun.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 3 satır ızgara; her hücrede tek bir hayvan, hücreler eşit boyutta, aralarında boşluk olsun, hepsi aynı yöne (sağ-aşağı çapraza) baksın. Yazı ve çerçeve yok.
+
+1. satır: yünlü gergedan yürüme, 4 kare (kalın kahverengi-gri post, burnunda büyük ve küçük iki boynuz).
+2. satır: mağara ayısı yürüme, 4 kare (iri, koyu kahverengi, dört ayak üstünde).
+3. satır: gergedan saldırı 2 kare (başı eğik, boynuzla hamle), ayı saldırı 2 kare (arka ayakları üstünde dikilmiş, pençeler havada, ağzı açık).
+```
+
+---
+
+## 11. Küçük hayvanlar ve köpek
+Ekle: `ornek-hayvanlar.png`
+
+```
+Ekteki resim benim taş devri oyunumun hayvanları. Aynı çizim tarzında, aynı ışıkla ve aynı izometrik açıda küçük hayvanlar çiz. Boyları ekteki geyikten biraz küçük olsun; köpek kurttan biraz küçük olsun.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 5 satır ızgara; her hücrede tek bir hayvan, hücreler eşit boyutta, aralarında boşluk olsun, hepsi aynı yöne (sağ-aşağı çapraza) baksın. Yazı ve çerçeve yok.
+
+1. satır: yaban domuzu yürüme, 4 kare (koyu kahverengi kıllı, sırtında yele, küçük beyaz dişler).
+2. satır: yabani keçi yürüme, 4 kare (açık kahve-krem, geriye kıvrık boynuzlar, keçi sakalı).
+3. satır: yabani koyun yürüme, 4 kare (kabarık krem yün, koyu yüz ve bacaklar).
+4. satır: köpek koşma, 4 kare (kurda benzeyen ama daha küçük, kızıl-kahve tüylü, kuyruğu kalkık).
+5. satır: domuz otluyor, keçi otluyor, koyun otluyor (başları yerde), köpek oturmuş bekliyor.
+```
+
+---
+
+## 12. Yabancı kabile akıncısı
+Ekle: `ornek-hayvanlar.png` yerine köylülerin olduğu resmi ekle; elinde yoksa `ornek-binalar.png`
+
+```
+Benim taş devri köy oyunum için, ekteki resimle aynı çizim tarzında, aynı ışıkla ve aynı izometrik açıda düşman bir kabilenin savaşçısını çiz. Köylülerim kahverengi deri tunik giyiyor; bu savaşçı onlardan kolay ayırt edilsin: koyu gri-siyah kürk giysi, yüzünde kırmızı boya çizgileri, elinde ucu çakmaktaşı mızrak, sırtında küçük deri torba.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir figür, hücreler eşit boyutta, aralarında boşluk olsun, hepsi aynı boyutta ve aynı yöne (sağ-aşağı çapraza) baksın. Yazı ve çerçeve yok.
+
+1. satır: yürüme animasyonu, 4 kare.
+2. satır: mızrakla saldırı 2 kare, mızrakla çit kırma 1 kare (mızrağı yukarıdan aşağı vuruyor), sırtında çalınmış yiyecek çuvalıyla kaçma 1 kare.
+```
