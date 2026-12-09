@@ -71,7 +71,7 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 5 satır ızgara; her hücre
 ---
 
 ## 12. Yabancı kabile akıncısı
-Ekle: `ornek-hayvanlar.png` yerine köylülerin olduğu resmi ekle; elinde yoksa `ornek-binalar.png`
+Ekle: `ornek-koyluler.png`
 
 ```
 Benim taş devri köy oyunum için, ekteki resimle aynı çizim tarzında, aynı ışıkla ve aynı izometrik açıda düşman bir kabilenin savaşçısını çiz. Köylülerim kahverengi deri tunik giyiyor; bu savaşçı onlardan kolay ayırt edilsin: koyu gri-siyah kürk giysi, yüzünde kırmızı boya çizgileri, elinde ucu çakmaktaşı mızrak, sırtında küçük deri torba.
