@@ -18,7 +18,7 @@ Ara adım: oyun eğlenceli hâle gelince önce kodu dosyalara bölmek ve telefon
 
 ## Godot sürümü (geçiş başladı)
 
-Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web linkiyle deneniyor).
+Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web linkiyle deneniyor). Oyun yalnızca **yatay** oynanır: taban 844×390; dik tutulunca "yan çevir" ekranı çıkar ve oyun durur, Android'de ilk dokunuşta tam ekran + yatay kilit (`export_presets.cfg` içindeki `head_include`). Dikey düzen yapılmayacak.
 
 - Proje: `godot/` (Godot 4.4.1, GDScript). `scripts/game.gd` simülasyon, `ground.gd` zemin, `world_view.gd` nesne çizimi, `ui.gd` arayüz, `main.gd` kamera/giriş/kayıt.
 - Simülasyon testi (ekransız): `godot --headless --path godot --script res://tests/sim_test.gd`

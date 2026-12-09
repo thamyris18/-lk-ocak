@@ -85,7 +85,7 @@ func set_mode(k: String) -> void:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
-	if not g.over and g.speed > 0:
+	if not g.over and g.speed > 0 and not ui.turn.visible:
 		var s := dt * g.speed
 		while s > 0:
 			var h := minf(s, 0.05)

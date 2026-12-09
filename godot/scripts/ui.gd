@@ -29,6 +29,9 @@ var hint_lbl: Label
 var over_box: PanelContainer
 var over_lbl: Label
 var build_btns := {}
+var side: VBoxContainer
+var side_gap: Control
+var turn: ColorRect
 var atlas: Texture2D
 var SP := {}
 
@@ -44,17 +47,21 @@ func _ready() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		safe.add_theme_constant_override("margin_" + side, 10)
 	root.add_child(safe)
-	var col := VBoxContainer.new()
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 8)
-	safe.add_child(col)
+	var lay := Control.new()
+	lay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	safe.add_child(lay)
 
-	# kaynaklar
+	# üst şerit: kaynaklar solda, zaman/hız/menü sağda
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation", 8)
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	lay.add_child(top)
 	var rp := _panel()
-	rp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	col.add_child(rp)
+	rp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	top.add_child(rp)
 	var rh := HBoxContainer.new()
-	rh.add_theme_constant_override("separation", 10)
+	rh.add_theme_constant_override("separation", 12)
 	rp.add_child(rh)
 	for e in [["w", "ic_wood"], ["s", "ic_stone"], ["f", "ic_berry"], ["pot", "ic_pot"], ["p", "ic_people"], ["h", "ic_happy"]]:
 		var box := HBoxContainer.new()
@@ -65,27 +72,26 @@ func _ready() -> void:
 		box.add_child(l)
 		lbl[e[0]] = l
 		rh.add_child(box)
-
-	# zaman, hız, menü
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 8)
-	row.alignment = BoxContainer.ALIGNMENT_END
-	col.add_child(row)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(gap)
 	var tp := _panel()
+	tp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 0)
 	tp.add_child(tv)
 	tday = Label.new()
-	tday.add_theme_font_size_override("font_size", 16)
+	tday.add_theme_font_size_override("font_size", 15)
 	tday.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tsea = Label.new()
-	tsea.add_theme_font_size_override("font_size", 13)
+	tsea.add_theme_font_size_override("font_size", 12)
 	tsea.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tv.add_child(tday)
 	tv.add_child(tsea)
-	row.add_child(tp)
+	top.add_child(tp)
 	var seg := HBoxContainer.new()
+	seg.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	seg.add_theme_constant_override("separation", 2)
 	for s in [[0, "II"], [1, "1×"], [2, "2×"], [4, "4×"]]:
 		var b := _button(s[1])
@@ -96,9 +102,10 @@ func _ready() -> void:
 		b.set_meta("s", sv)
 		seg.add_child(b)
 		speed_btns.append(b)
-	row.add_child(seg)
+	top.add_child(seg)
 	var mb := _button("Yeni")
-	mb.custom_minimum_size = Vector2(56, 44)
+	mb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	mb.custom_minimum_size = Vector2(60, 44)
 	var confirm := [0]
 	mb.pressed.connect(func():
 		if Time.get_ticks_msec() - confirm[0] < 3000:
@@ -108,14 +115,17 @@ func _ready() -> void:
 		else:
 			confirm[0] = Time.get_ticks_msec()
 			mb.text = "Emin?")
-	row.add_child(mb)
+	top.add_child(mb)
 
-	# bildirimler
-	toasts = VBoxContainer.new()
-	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toasts.add_theme_constant_override("separation", 6)
-	toasts.alignment = BoxContainer.ALIGNMENT_BEGIN
-	col.add_child(toasts)
+	# üst orta: ipucu ve bildirimler
+	var mid := VBoxContainer.new()
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_theme_constant_override("separation", 6)
+	mid.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	mid.offset_top = 58
+	mid.offset_left = 120
+	mid.offset_right = -120
+	lay.add_child(mid)
 	hint = _panel(FIRE)
 	hint.visible = false
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -127,27 +137,28 @@ func _ready() -> void:
 	var hx := _button("İptal")
 	hx.pressed.connect(func(): main.set_mode(""))
 	hh.add_child(hx)
-	toasts.add_sibling(hint)
-	col.move_child(hint, toasts.get_index())
+	mid.add_child(hint)
+	toasts = VBoxContainer.new()
+	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toasts.add_theme_constant_override("separation", 6)
+	mid.add_child(toasts)
 
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(spacer)
-
-	# bilgi kartı
+	# sol alt: bilgi kartı
 	card = _panel()
 	card.visible = false
+	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	card.custom_minimum_size = Vector2(380, 0)
 	var ch := HBoxContainer.new()
 	card.add_child(ch)
 	var cv := VBoxContainer.new()
 	cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ch.add_child(cv)
 	card_t = Label.new()
-	card_t.add_theme_font_size_override("font_size", 17)
+	card_t.add_theme_font_size_override("font_size", 16)
 	card_t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_d = Label.new()
-	card_d.add_theme_font_size_override("font_size", 14)
+	card_d.add_theme_font_size_override("font_size", 13)
 	card_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_d.modulate = Color(1, 1, 1, 0.85)
 	cv.add_child(card_t)
@@ -156,19 +167,34 @@ func _ready() -> void:
 	cx.custom_minimum_size = Vector2(40, 40)
 	cx.pressed.connect(func(): main.view.sel = null)
 	ch.add_child(cx)
-	col.add_child(card)
+	lay.add_child(card)
+
+	# sağ sütun: açılır paneller ve ana düğmeler
+	side = VBoxContainer.new()
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.add_theme_constant_override("separation", 8)
+	side.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	side.offset_left = -330
+	side.offset_top = 58
+	lay.add_child(side)
+	side_gap = Control.new()
+	side_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.add_child(side_gap)
 
 	# inşa paneli
 	build_sheet = _sheet("İnşa et")
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	build_sheet.get_child(0).add_child(grid)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	build_sheet.get_meta("body").add_child(grid)
 	for k in Game.BORDER:
 		var b := _button("")
-		b.custom_minimum_size = Vector2(0, 64)
+		b.custom_minimum_size = Vector2(0, 54)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 14)
 		var c: Dictionary = Game.BD[k].cost
 		b.text = "%s\n%d odun%s" % [Game.BD[k].name, c.w, (", %d taş" % c.s) if c.s > 0 else ""]
 		b.tooltip_text = Game.BD[k].desc
@@ -181,13 +207,14 @@ func _ready() -> void:
 			build_chosen.emit(kk))
 		grid.add_child(b)
 		build_btns[k] = b
-	col.add_child(build_sheet)
+	side.add_child(build_sheet)
 
 	# işçi paneli
 	jobs_sheet = _sheet("İşçiler")
 	free_lbl = Label.new()
-	jobs_sheet.get_child(0).get_child(0).add_child(free_lbl)
-	jobs_sheet.get_child(0).get_child(0).move_child(free_lbl, 1)
+	var jh: HBoxContainer = jobs_sheet.get_meta("head")
+	jh.add_child(free_lbl)
+	jh.move_child(free_lbl, 1)
 	for R in Game.ROLES:
 		var r := HBoxContainer.new()
 		var v := VBoxContainer.new()
@@ -195,38 +222,39 @@ func _ready() -> void:
 		v.add_theme_constant_override("separation", 0)
 		var n := Label.new()
 		n.text = R.name
+		n.add_theme_font_size_override("font_size", 15)
 		var note := Label.new()
-		note.add_theme_font_size_override("font_size", 13)
+		note.add_theme_font_size_override("font_size", 12)
 		note.modulate = Color(1, 1, 1, 0.7)
 		v.add_child(n)
 		v.add_child(note)
 		r.add_child(v)
 		var minus := _button("−")
-		minus.custom_minimum_size = Vector2(44, 44)
+		minus.custom_minimum_size = Vector2(42, 42)
 		var cnt := Label.new()
-		cnt.custom_minimum_size = Vector2(28, 0)
+		cnt.custom_minimum_size = Vector2(26, 0)
 		cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var plus := _button("+")
-		plus.custom_minimum_size = Vector2(44, 44)
+		plus.custom_minimum_size = Vector2(42, 42)
 		var rk: String = R.k
 		minus.pressed.connect(func(): _change_job(rk, -1))
 		plus.pressed.connect(func(): _change_job(rk, 1))
 		r.add_child(minus)
 		r.add_child(cnt)
 		r.add_child(plus)
-		jobs_sheet.get_child(0).add_child(r)
+		jobs_sheet.get_meta("body").add_child(r)
 		job_rows[rk] = {"note": note, "cnt": cnt, "minus": minus, "plus": plus, "row": r}
-	col.add_child(jobs_sheet)
+	side.add_child(jobs_sheet)
 
 	# ana düğmeler
 	var mainrow := HBoxContainer.new()
 	mainrow.add_theme_constant_override("separation", 8)
 	var bb := _button("İnşa et")
-	bb.custom_minimum_size = Vector2(0, 52)
+	bb.custom_minimum_size = Vector2(0, 50)
 	bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bb.pressed.connect(func(): main.set_mode(""); open_sheet(build_sheet))
 	var jb := _button("İşçiler")
-	jb.custom_minimum_size = Vector2(0, 52)
+	jb.custom_minimum_size = Vector2(0, 50)
 	jb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	jb.pressed.connect(func(): main.set_mode(""); open_sheet(jobs_sheet))
 	free_badge = Label.new()
@@ -238,11 +266,11 @@ func _ready() -> void:
 	bs.content_margin_right = 7
 	free_badge.add_theme_stylebox_override("normal", bs)
 	free_badge.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	free_badge.position = Vector2(-34, -12)
+	free_badge.position = Vector2(-30, -12)
 	jb.add_child(free_badge)
 	mainrow.add_child(bb)
 	mainrow.add_child(jb)
-	col.add_child(mainrow)
+	side.add_child(mainrow)
 
 	# oyun bitti
 	over_box = _panel()
@@ -260,6 +288,26 @@ func _ready() -> void:
 	ob.pressed.connect(func(): new_game.emit())
 	ov.add_child(ob)
 	root.add_child(over_box)
+
+	# telefon dik tutulursa: yan çevir uyarısı
+	turn = ColorRect.new()
+	turn.color = Color(0.08, 0.06, 0.04, 0.97)
+	turn.set_anchors_preset(Control.PRESET_FULL_RECT)
+	turn.mouse_filter = Control.MOUSE_FILTER_STOP
+	var tl := Label.new()
+	tl.text = "Telefonu yan çevir\nİlk Ocak yatay oynanır."
+	tl.add_theme_font_size_override("font_size", 24)
+	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	turn.add_child(tl)
+	root.add_child(turn)
+	get_viewport().size_changed.connect(_check_turn)
+	_check_turn()
+
+func _check_turn() -> void:
+	var sz := get_viewport().get_visible_rect().size
+	turn.visible = sz.y > sz.x * 1.05
 
 func _make_theme() -> Theme:
 	var th := Theme.new()
@@ -322,6 +370,17 @@ func _sheet(title: String) -> PanelContainer:
 	x.pressed.connect(func(): open_sheet(null))
 	h.add_child(x)
 	v.add_child(h)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 4)
+	sc.add_child(body)
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	p.set_meta("head", h)
+	p.set_meta("body", body)
 	return p
 
 func _icon(n: String) -> TextureRect:
@@ -348,6 +407,7 @@ func open_sheet(s) -> void:
 	jobs_sheet.visible = false
 	if show:
 		s.visible = true
+	side_gap.visible = not show
 	render_jobs()
 
 func _sync_speed() -> void:
@@ -416,12 +476,13 @@ func show_toast(msg: String, warn: bool) -> void:
 	var p := _panel(Color(0.27, 0.08, 0.04, 0.92) if warn else PANEL)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.custom_minimum_size = Vector2(0, 0)
 	var l := Label.new()
 	l.text = msg
 	l.add_theme_font_size_override("font_size", 14)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.custom_minimum_size = Vector2(min(340, 9 * msg.length()), 0)
+	l.custom_minimum_size = Vector2(min(440, 9 * msg.length()), 0)
 	p.add_child(l)
 	toasts.add_child(p)
 	while toasts.get_child_count() > 3:
