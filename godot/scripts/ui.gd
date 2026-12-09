@@ -56,7 +56,7 @@ func _ready() -> void:
 	var rh := HBoxContainer.new()
 	rh.add_theme_constant_override("separation", 10)
 	rp.add_child(rh)
-	for e in [["w", "ic_wood"], ["s", "ic_stone"], ["f", "ic_berry"], ["p", "ic_people"], ["h", "ic_happy"]]:
+	for e in [["w", "ic_wood"], ["s", "ic_stone"], ["f", "ic_berry"], ["pot", "ic_pot"], ["p", "ic_people"], ["h", "ic_happy"]]:
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 3)
 		box.add_child(_icon(e[1]))
@@ -171,6 +171,7 @@ func _ready() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var c: Dictionary = Game.BD[k].cost
 		b.text = "%s\n%d odun%s" % [Game.BD[k].name, c.w, (", %d taş" % c.s) if c.s > 0 else ""]
+		b.tooltip_text = Game.BD[k].desc
 		var kk: String = k
 		b.pressed.connect(func():
 			if not g.afford(kk):
@@ -435,6 +436,7 @@ func show_toast(msg: String, warn: bool) -> void:
 func set_hint(t: String) -> void:
 	hint.visible = t != ""
 	hint_lbl.text = t
+	hint.get_child(0).get_child(1).text = "Bitti" if t.begins_with("Çit") else "İptal"
 
 func refresh() -> void:
 	var st := g.st
@@ -445,10 +447,11 @@ func refresh() -> void:
 	lbl.f.text = str(int(st.f))
 	lbl.p.text = "%d/%d" % [pop, g.cap()]
 	lbl.h.text = str(ah)
+	lbl.pot.text = str(int(st.p))
 	lbl.f.add_theme_color_override("font_color", Color("ff9b7a") if st.f < pop * 2 else INK)
 	lbl.w.add_theme_color_override("font_color", Color("ff9b7a") if g.season() >= 2 and st.w < pop * 3 else INK)
-	tday.text = "Gün %d%s" % [g.day + 1, " · gece" if g.is_night() else ""]
-	tsea.text = "%s, yıl %d" % [Game.SEASONS[g.season()], g.day / (Game.SDAYS * 4) + 1]
+	tday.text = "Gün %d%s%s" % [g.day + 1, " · gece" if g.is_night() else "", " · kurtlar!" if g.wolves_active() else ""]
+	tsea.text = "%s, yıl %d%s" % [Game.SEASONS[g.season()], g.day / (Game.SDAYS * 4) + 1, " · " + Game.WEATHER[g.weather.k] if g.weather != null else ""]
 	for k in build_btns:
 		build_btns[k].modulate = Color(1, 1, 1, 1.0 if g.afford(k) else 0.45)
 	if jobs_sheet.visible:
@@ -484,6 +487,12 @@ func _card() -> void:
 				"build": task = "İnşa ediyor"
 				"sleep": task = "Dinleniyor"
 				"wander": task = "Dolaşıyor"
+				"hunt": task = "Geyik avlıyor"
+				"fight": task = "Kurtla savaşıyor"
+				"flee": task = "Kurtlardan kaçıyor"
+				"hide": task = "Saklanıyor"
+				"fish": task = "Balık tutuyor"
+				"clay": task = "Çömlek yapıyor"
 		if v.child:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
 		else:
@@ -510,6 +519,8 @@ func _card() -> void:
 		t = Game.BD[b.k].name
 		if not b.done:
 			d = "İnşa ediliyor: %%%d" % int(b.prog / Game.BD[b.k].work * 100)
+		elif b.k == "pottery":
+			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, g.st.p * 10]
 		elif b.k == "field":
 			if b.stage == "ripe": d = "Hasada hazır: 12 yiyecek"
 			elif b.stage == "growing": d = "Büyüyor: %%%d" % int(b.g / Game.GROW * 100)
@@ -522,4 +533,4 @@ func _card() -> void:
 	card.visible = true
 
 func _rn(r: String) -> String:
-	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi"}.get(r, r)
+	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi"}.get(r, r)

@@ -8,14 +8,14 @@ var sel = null          # seçili nesne (Dictionary) ya da null
 var hover := Vector2i(-1, -1)
 var mode := ""          # inşa kipi
 var rt := 0.0
-const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain"}
+const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot"}
 
 func _ready() -> void:
 	atlas = load("res://assets/atlas.png")
 	var f := FileAccess.open("res://assets/atlas.json", FileAccess.READ)
 	SP = JSON.parse_string(f.get_as_text())
 	for k in SP:  # yürüyen sprite'lar ayak ortasından tutturulur
-		if k.begins_with("v_walk"):
+		if k.begins_with("v_walk") or k.begins_with("deer_") or k.begins_with("wolf_"):
 			var s: Array = SP[k]
 			s[4] = s[2] / 2.0
 			s[5] = s[3] - s[6]
@@ -98,7 +98,7 @@ func _draw() -> void:
 	# inşa önizlemesi
 	if mode != "" and g.inb(hover.x, hover.y):
 		var c := Vector2((hover.x - hover.y) * 32, (hover.x + hover.y + 1) * 16)
-		dia(c, Color(1, 0.83, 0.29, 0.45) if g.can_place(hover.x, hover.y) and g.afford(mode) else Color(0.9, 0.27, 0.2, 0.45))
+		dia(c, Color(1, 0.83, 0.29, 0.45) if g.can_place(hover.x, hover.y, mode) and g.afford(mode) else Color(0.9, 0.27, 0.2, 0.45))
 	var L := []
 	var flat := []
 	for j in range(j0, j1 + 1):
@@ -121,6 +121,14 @@ func _draw() -> void:
 		var p := Game.iso(v.x, v.y)
 		if vr.has_point(p):
 			L.append([v.x + v.y + 0.01, 2, v, p])
+	for d in g.deer:
+		var p := Game.iso(d.x, d.y)
+		if vr.has_point(p):
+			L.append([d.x + d.y, 3, d, p])
+	for w in g.wolves:
+		var p := Game.iso(w.x, w.y)
+		if vr.has_point(p):
+			L.append([w.x + w.y, 4, w, p])
 	for e in flat:
 		draw_bld(e[0], e[1], s)
 	L.sort_custom(func(a, b): return a[0] < b[0])
@@ -138,6 +146,18 @@ func _draw() -> void:
 					ring(p + Vector2(0, 2), 24, 11)
 			2:
 				draw_vil(o, p)
+			3:
+				ellipse(p + Vector2(2, 0), 10, 3, Color(0.08, 0.12, 0.04, 0.22))
+				if o.tx != null:
+					spr("deer_walk%d" % (int(o.an * 6) % 4), p, 1.0, o.face < 0)
+				else:
+					spr("deer_graze%d" % (int(rt * 0.8 + o.x * 3) % 4), p, 1.0, o.face < 0)
+			4:
+				ellipse(p + Vector2(2, 0), 11, 3.5, Color(0.08, 0.12, 0.04, 0.28))
+				var n := "wolf_atk2" if o.bite > 1.0 else ("wolf_run" if o.tgt != null else ("wolf_eye" if g.is_night() else "wolf_walk")) + str(int(o.an * (10 if o.tgt != null else 7)) % 4)
+				spr(n, p, 1.0, o.face < 0)
+				if o.hp < 3:
+					draw_rect(Rect2(p.x - 6, p.y - 24, 12 * o.hp / 3.0, 2.5), Color("e5481d"))
 
 func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 	var z: float = o.sz
@@ -170,6 +190,22 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		if not b.done:
 			bar(p + Vector2(0, -26), prog)
 		return
+	if b.k == "fence":
+		var a := 0.35 + 0.65 * prog
+		var any := false
+		for dv in Game.DIRS4:
+			var nb = g.bld_at[(b.j + dv.y) * Game.N + b.i + dv.x] if g.inb(b.i + dv.x, b.j + dv.y) else null
+			if nb != null and nb.k == "fence":
+				any = true
+		var ea = g.bld_at[b.j * Game.N + b.i + 1] if g.inb(b.i + 1, b.j) else null
+		var nn = g.bld_at[(b.j - 1) * Game.N + b.i] if g.inb(b.i, b.j - 1) else null
+		if nn != null and nn.k == "fence":
+			spr("fence_b", p + Vector2(16, -17), 0.95, false, Color(1, 1, 1, a))
+		if ea != null and ea.k == "fence":
+			spr("fence_a", p + Vector2(16, -1), 0.95, false, Color(1, 1, 1, a))
+		if not any:
+			spr("fence_post", p, 0.6, false, Color(1, 1, 1, a))
+		return
 	if b.done:
 		spr("b_" + b.k, p + Vector2(0, 4))
 	else:
@@ -192,6 +228,14 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_build", false, true]
 		if j.type == "farm" and j.ph == "work":
 			return ["v_grind", false, true]
+		if j.type == "fish" and j.ph == "work":
+			return ["v_fish1" if int(v.an / 1.6) % 3 == 2 else "v_fish0", false]
+		if j.type == "clay":
+			return ["v_craft" if j.ph == "shape" else "v_grind", false, true]
+		if j.type == "fight":
+			return ["v_hunter", false, true]
+	if v.role == "hunt":
+		return ["v_hunter", walking]
 	if v.age >= 55:
 		return ["v_elder", walking]
 	if walking:

@@ -31,8 +31,16 @@ func _ready() -> void:
 	cam.make_current()
 	light = CanvasModulate.new()
 	add_child(light)
+	var wl := CanvasLayer.new()
+	wl.layer = 1
+	var wx := Node2D.new()
+	wx.set_script(load("res://scripts/weather.gd"))
+	wx.g = g
+	wl.add_child(wx)
+	add_child(wl)
 	ui = CanvasLayer.new()
 	ui.set_script(load("res://scripts/ui.gd"))
+	ui.layer = 2
 	ui.g = g
 	ui.main = self
 	add_child(ui)
@@ -66,7 +74,14 @@ func new_game() -> void:
 
 func set_mode(k: String) -> void:
 	view.mode = k
-	ui.set_hint("%s için bir kareye dokun" % Game.BD[k].name if k != "" else "")
+	var h := ""
+	if k == "fish":
+		h = "Su kenarında bir kareye dokun"
+	elif k == "fence":
+		h = "Çit için karelere art arda dokun"
+	elif k != "":
+		h = "%s için bir kareye dokun" % Game.BD[k].name
+	ui.set_hint(h)
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
@@ -165,7 +180,11 @@ func _tap(p: Vector2) -> void:
 	var j := floori(t.y)
 	if view.mode != "":
 		var b = g.place(view.mode, i, j)
-		if b != null:
+		if view.mode == "fence":
+			if not g.afford("fence"):
+				set_mode("")
+				ui.show_toast("Odun bitti, çit çizimi durdu.", false)
+		elif b != null:
 			view.sel = b
 			set_mode("")
 		return

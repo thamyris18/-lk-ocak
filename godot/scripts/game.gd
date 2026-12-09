@@ -16,19 +16,27 @@ const BD := {
 	"hut": {"name": "Kulübe", "cost": {"w": 20, "s": 5}, "work": 10.0, "desc": "Nüfus kapasitesini 3 artırır."},
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Çiftçiler eker ve hasat eder. Kışın ekim olmaz."},
 	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Toplayıcılar kaynakları buraya da bırakır."},
+	"fence": {"name": "Çit", "cost": {"w": 2, "s": 0}, "work": 1.5, "desc": "Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz."},
+	"lodge": {"name": "Av kulübesi", "cost": {"w": 20, "s": 8}, "work": 8.0, "desc": "2 avcıya yer açar. Avcılar geyik avlar, kurtlarla savaşır."},
+	"fish": {"name": "Balıkçı kulübesi", "cost": {"w": 15, "s": 4}, "work": 7.0, "desc": "Su kenarına kurulur. 2 balıkçıya yer açar."},
+	"pottery": {"name": "Çömlekçi", "cost": {"w": 15, "s": 10}, "work": 8.0, "desc": "Kilden çömlek yapılır. Her çömlek 10 yiyeceği bozulmaktan korur."},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store"]
+const BORDER := ["hut", "field", "store", "fence", "lodge", "fish", "pottery"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar"},
 	{"k": "gather", "name": "Toplayıcı", "note": "Çalılardan meyve toplar"},
 	{"k": "farm", "name": "Çiftçi", "need": "field", "per": 2, "note": "Tarlaları eker, hasat eder"},
+	{"k": "hunt", "name": "Avcı", "need": "lodge", "per": 2, "note": "Geyik avlar, kurtlarla savaşır"},
+	{"k": "fish", "name": "Balıkçı", "need": "fish", "per": 2, "note": "Balık tutar, 3 yiyecek"},
+	{"k": "potter", "name": "Çömlekçi", "need": "pottery", "per": 2, "note": "Kil kazar, çömlek yapar"},
 ]
 const ROLE_KIND := {"wood": "tree", "stone": "rock", "gather": "bush"}
-const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "farm": "farm"}
+const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery"}
 const KIND_SKILL := {"tree": "wood", "rock": "stone", "bush": "gather"}
-const SKN := {"wood": "Odun", "stone": "Taş", "gather": "Toplama", "farm": "Tarım", "build": "İnşaat"}
+const SKN := {"wood": "Odun", "stone": "Taş", "gather": "Toplama", "farm": "Tarım", "hunt": "Avcılık", "fish": "Balıkçılık", "pottery": "Çömlek", "build": "İnşaat"}
+const WEATHER := {"rain": "Yağmur", "drought": "Kuraklık", "harsh": "Sert kış"}
 const GT := {"tree": 2.6, "rock": 3.2, "bush": 2.0}
 const CARRY := {"tree": 3, "rock": 2, "bush": 2}
 const RK := {"tree": "w", "rock": "s", "bush": "f"}
@@ -54,6 +62,11 @@ var res_at: Array = []
 var bld_at: Array = []
 var shore: Array = []
 var wd := PackedFloat32Array()
+var deer: Array = []
+var herds: Array = []
+var wolves: Array = []
+var weather = null      # {"k": "rain"|"drought"|"harsh", "until": gün}
+var wolf_roll := -1
 
 
 # ---------------- yardımcılar ----------------
@@ -94,6 +107,23 @@ func cap() -> int:
 
 func fire() -> Dictionary:
 	return bld[0]
+
+func fire_safe(x: float, y: float) -> bool:
+	var f := fire()
+	return d2(x, y, f.i + 0.5, f.j + 0.5) < 6.25
+
+func wk() -> String:
+	return weather.k if weather != null else ""
+
+func near_water(i: int, j: int) -> bool:
+	for a in range(-1, 2):
+		for b in range(-1, 2):
+			if is_water(i + a, j + b):
+				return true
+	return false
+
+func wolves_active() -> bool:
+	return wolves.any(func(w): return not w.leave)
 
 func lvl(v: Dictionary, k: String) -> int:
 	return mini(5, int(floor(sqrt(float(v.xp.get(k, 0)) / 3.0))))
@@ -302,8 +332,8 @@ func fresh_game() -> void:
 	seed = int(Time.get_unix_time_from_system() * 1000.0) % 2147483000 + 1
 	t = DAY * 0.3
 	day = 0
-	st = {"w": 25, "s": 8, "f": 30}
-	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0}
+	st = {"w": 25, "s": 8, "f": 30, "p": 0}
+	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0}
 	speed = 1
 	name_idx = 0
 	over = false
@@ -312,6 +342,11 @@ func fresh_game() -> void:
 	food_yest = {"berry": 1}
 	bld = []
 	vil = []
+	deer = []
+	herds = []
+	wolves = []
+	weather = null
+	wolf_roll = -1
 	gen_world(seed)
 	bld_at = []
 	bld_at.resize(N * N)
@@ -324,7 +359,25 @@ func fresh_game() -> void:
 		for n in 2:
 			var s: String = ks[randi() % ks.size()]
 			v.xp[s] = v.xp.get(s, 0) + 3 + randi() % 10
+	spawn_herds(rng_from(seed + 7))
 	assign_roles()
+
+func spawn_herds(r: Callable) -> void:
+	var c := N / 2.0
+	var tries := 0
+	while herds.size() < 7 and tries < 2000:
+		tries += 1
+		var i := floori(r.call() * N)
+		var j := floori(r.call() * N)
+		var d := Vector2(i - c, j - c).length()
+		if d < 9 or d > 40 or not walk(i, j):
+			continue
+		herds.append({"x": i + 0.5, "y": j + 0.5, "tm": 10.0})
+		for k in 4:
+			deer.append(_deer(i + 0.5 + (r.call() - 0.5) * 2, j + 0.5 + (r.call() - 0.5) * 2, herds.size() - 1))
+
+func _deer(x: float, y: float, h: int) -> Dictionary:
+	return {"x": x, "y": y, "h": h, "tx": null, "ty": null, "wait": randf() * 3, "face": 1, "an": 0.0}
 
 func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
 	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0}
@@ -347,10 +400,24 @@ func walk(i: int, j: int) -> bool:
 	if not inb(i, j) or T(i, j).t == "w":
 		return false
 	var b = bld_at[j * N + i]
-	return b == null or b.k == "field"
+	return b == null or b.k == "field" or b.k == "fence"
 
-func astar(si: int, sj: int, ti: int, tj: int) -> Variant:
+## kurtlar: çitten ve binalardan geçemez, ateşin yakınına girmez
+func walk_w(i: int, j: int) -> bool:
+	if not inb(i, j) or T(i, j).t == "w":
+		return false
+	var b = bld_at[j * N + i]
+	if b != null and b.k != "field":
+		return false
+	return not fire_safe(i + 0.5, j + 0.5)
+
+func _ok(m: int, i: int, j: int) -> bool:
+	return walk_w(i, j) if m == 1 else walk(i, j)
+
+func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Variant:
 	if not inb(ti, tj) or T(ti, tj).t == "w":
+		return null
+	if strict and not _ok(m, ti, tj):
 		return null
 	si = clampi(si, 0, N - 1)
 	sj = clampi(sj, 0, N - 1)
@@ -392,16 +459,16 @@ func astar(si: int, sj: int, ti: int, tj: int) -> Variant:
 				var ny := y + b
 				if not inb(nx, ny):
 					continue
-				var m := ny * N + nx
-				if m != E and not walk(nx, ny):
+				var q := ny * N + nx
+				if q != E and not _ok(m, nx, ny):
 					continue
-				if a != 0 and b != 0 and (not walk(x + a, y) or not walk(x, y + b)):
+				if a != 0 and b != 0 and (not _ok(m, x + a, y) or not _ok(m, x, y + b)):
 					continue
 				var ng := g[n] + (1.414 if a != 0 and b != 0 else 1.0)
-				if ng < g[m]:
-					g[m] = ng
-					came[m] = n
-					_hpush(heap, ng + hf.call(m), m)
+				if ng < g[q]:
+					g[q] = ng
+					came[q] = n
+					_hpush(heap, ng + hf.call(q), q)
 	if came[E] < 0:
 		return null
 	var p: Array = []
@@ -474,7 +541,7 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 	return o.path.is_empty()
 
 func move(v: Dictionary, dt: float) -> bool:
-	var sp := (1.25 if v.hunger > 0 else 1.7) * (0.85 if season() == 3 else 1.0) * (0.85 if v.age >= 55 else 1.0) * (0.8 if v.child else 1.0)
+	var sp := (1.25 if v.hunger > 0 else 1.7) * (0.85 if season() == 3 else 1.0) * (0.85 if wk() == "rain" else 1.0) * (0.85 if v.age >= 55 else 1.0) * (0.8 if v.child else 1.0) * (1.35 if v.job != null and v.job.type == "flee" else 1.0)
 	return step_path(v, dt, sp)
 
 
@@ -508,7 +575,10 @@ func nearest_drop(v: Dictionary) -> Variant:
 	var best = null
 	var bd := 1e9
 	for b in bld:
-		if not b.done or (b.k != "fire" and b.k != "store"):
+		if not b.done:
+			continue
+		var food: bool = v.carry != null and v.carry.r == "f"
+		if not (b.k == "fire" or b.k == "store" or (food and (b.k == "lodge" or b.k == "fish"))):
 			continue
 		var d := d2(b.i + 0.5, b.j + 0.5, v.x, v.y)
 		if d < bd:
@@ -544,6 +614,82 @@ func try_farm(v: Dictionary) -> bool:
 			return true
 	return false
 
+func try_hunt(v: Dictionary) -> bool:
+	var best = null
+	var bd := 1e9
+	for d in deer:
+		var q := d2(d.x, d.y, v.x, v.y)
+		if q < bd:
+			bd = q
+			best = d
+	if best != null and bd < 45 * 45 and go_to(v, floori(best.x), floori(best.y)):
+		v.job = {"type": "hunt", "deer": best, "ph": "go", "rt": 1.2}
+		return true
+	return false
+
+func try_fight(v: Dictionary) -> bool:
+	var ww = null
+	var bd := 400.0
+	for w in wolves:
+		if w.leave:
+			continue
+		var q := d2(w.x, w.y, v.x, v.y)
+		if q < bd:
+			bd = q
+			ww = w
+	if ww != null and go_to(v, floori(ww.x), floori(ww.y)):
+		v.job = {"type": "fight", "wolf": ww, "ph": "go", "rt": 0.8, "hit": 0.0}
+		return true
+	return false
+
+func try_fish(v: Dictionary) -> bool:
+	var huts := bld.filter(func(b): return b.k == "fish" and b.done)
+	if huts.is_empty():
+		return false
+	var taken := []
+	for o in vil:
+		if o != v and o.job != null and o.job.type == "fish":
+			taken.append(o.job.spot)
+	var c := shore.filter(func(sp): return not taken.has(sp) and walk(sp.i, sp.j) and huts.any(func(h): return d2(h.i, h.j, sp.i, sp.j) <= 49))
+	c.sort_custom(func(a, b): return d2(a.i, a.j, v.x, v.y) < d2(b.i, b.j, v.x, v.y))
+	for n in mini(3, c.size()):
+		if go_to(v, c[n].i, c[n].j):
+			v.job = {"type": "fish", "spot": c[n], "ph": "go"}
+			return true
+	return false
+
+func try_potter(v: Dictionary) -> bool:
+	var ws := bld.filter(func(b): return b.k == "pottery" and b.done)
+	if ws.is_empty():
+		return false
+	ws.sort_custom(func(a, b): return d2(a.i, a.j, v.x, v.y) < d2(b.i, b.j, v.x, v.y))
+	var w = ws[0]
+	var c := shore.filter(func(sp): return walk(sp.i, sp.j) and d2(sp.i, sp.j, w.i, w.j) < 400)
+	c.sort_custom(func(a, b): return d2(a.i, a.j, w.i, w.j) < d2(b.i, b.j, w.i, w.j))
+	for n in mini(3, c.size()):
+		if go_to(v, c[n].i, c[n].j):
+			v.job = {"type": "clay", "w": w, "spot": c[n], "ph": "go"}
+			return true
+	return false
+
+func start_flee(v: Dictionary) -> void:
+	release(v)
+	v.hidden = false
+	var best = null
+	var bd := 1e9
+	for b in bld:
+		if not b.done or (b.k != "hut" and b.k != "fire"):
+			continue
+		var d := d2(b.i + 0.5, b.j + 0.5, v.x, v.y)
+		if d < bd:
+			bd = d
+			best = b
+	if best != null and go_to(v, best.i, best.j):
+		v.job = {"type": "flee", "b": best, "ph": "go"}
+	if not first.has("flee"):
+		first.flee = 1
+		toast.emit("%s kurtlardan kaçıyor!" % v.name, true)
+
 func go_home(v: Dictionary) -> bool:
 	var home = null
 	var bd := 1e9
@@ -560,7 +706,10 @@ func go_home(v: Dictionary) -> bool:
 	return false
 
 func decide(v: Dictionary) -> void:
-	if is_night():
+	var guard: bool = v.role == "hunt" and wolves_active()
+	if guard and try_fight(v):
+		return
+	if is_night() and not guard:
 		if not go_home(v):
 			v.cool = 2.0
 		return
@@ -571,6 +720,12 @@ func decide(v: Dictionary) -> void:
 		v.cool = 3.0
 		return
 	var r: String = v.role
+	if r == "hunt" and try_hunt(v):
+		return
+	if r == "fish" and try_fish(v):
+		return
+	if r == "potter" and try_potter(v):
+		return
 	if r == "farm":
 		if try_farm(v):
 			return
@@ -614,9 +769,9 @@ func deposit(v: Dictionary) -> void:
 	v.carry = null
 	if c == null or not st.has(c.r):
 		return
-	st[c.r] += c.n
 	if c.r == "f":
-		food_today[c.get("k", "berry")] = 1
+		food_today[c.k if c.get("k", "") != "" else "berry"] = 1
+	st[c.r] += c.n
 
 func kill_vil(v: Dictionary, why: String) -> void:
 	release(v)
@@ -650,6 +805,13 @@ func update_v(v: Dictionary, dt: float) -> void:
 	else:
 		v.age += dt / YEAR
 	v.cool -= dt
+	if not wolves.is_empty() and v.role != "hunt" and not v.hidden and not (v.job != null and (v.job.type == "flee" or v.job.type == "hide")):
+		v.fc = v.get("fc", 0.0) - dt
+		if v.fc <= 0:
+			v.fc = 0.3
+			if not fire_safe(v.x, v.y) and wolves.any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < 10):
+				start_flee(v)
+				return
 	var j = v.job
 	if j == null:
 		if v.cool <= 0:
@@ -707,10 +869,128 @@ func update_v(v: Dictionary, dt: float) -> void:
 				if move(v, dt):
 					j.ph = "z"
 					v.hidden = j.b.k == "hut"
-			elif not is_night():
+			elif not is_night() or (v.role == "hunt" and wolves_active()):
 				v.hidden = false
 				v.job = null
 				v.cool = randf() * 1.5
+		"flee":
+			if move(v, dt):
+				v.hidden = j.b.k == "hut"
+				v.job = {"type": "hide", "b": j.b, "ph": "z"}
+		"hide":
+			if not wolves.any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < 49):
+				if is_night() and j.b.k == "hut":
+					v.job = {"type": "sleep", "b": j.b, "ph": "z"}
+				else:
+					v.hidden = false
+					v.job = null
+					if v.carry != null and v.carry.r != "clay":
+						to_drop(v)
+					else:
+						v.carry = null
+		"hunt":
+			var d = j.deer
+			if not deer.has(d) or v.role != "hunt":
+				v.job = null
+				return
+			j.rt -= dt
+			if j.rt <= 0:
+				j.rt = 1.2
+				go_to(v, floori(d.x), floori(d.y))
+			move(v, dt)
+			if d2(d.x, d.y, v.x, v.y) < 0.8:
+				deer.erase(d)
+				xp_add(v, "hunt")
+				v.carry = {"r": "f", "n": 8, "k": "meat"}
+				if not first.has("hunt"):
+					first.hunt = 1
+					toast.emit("%s ilk geyiği avladı." % v.name, false)
+				to_drop(v)
+			elif v.path.is_empty() and j.rt > 0.9:
+				v.job = null
+		"fight":
+			var w = j.wolf
+			if not wolves.has(w) or w.leave:
+				v.job = null
+				return
+			j.rt -= dt
+			if j.rt <= 0:
+				j.rt = 0.8
+				if d2(w.x, w.y, v.x, v.y) < 2.25:
+					v.path = [Vector2(w.x, w.y)]
+				else:
+					go_to(v, floori(w.x), floori(w.y))
+			move(v, dt)
+			if d2(w.x, w.y, v.x, v.y) < 0.9:
+				v.path = []
+				j.hit -= dt
+				v.an += dt
+				v.face = 1 if (w.x - w.y) > (v.x - v.y) else -1
+				if j.hit <= 0:
+					j.hit = 0.9 / mult(v, "hunt")
+					w.hp -= 1
+					if w.hp <= 0:
+						wolves.erase(w)
+						xp_add(v, "hunt", 2)
+						if not first.has("wolfkill"):
+							first.wolfkill = 1
+							toast.emit("%s bir kurdu öldürdü." % v.name, false)
+						v.job = null
+						if v.carry != null:
+							to_drop(v)
+		"fish":
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "work"
+					v.timer = (9.0 if season() == 3 else 5.5) / mult(v, "fish")
+					v.face = 1 if j.spot.wa - j.spot.wb >= 0 else -1
+			else:
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					xp_add(v, "fish")
+					v.carry = {"r": "f", "n": 3, "k": "fish"}
+					if not first.has("fish"):
+						first.fish = 1
+						toast.emit("%s ilk balığı tuttu." % v.name, false)
+					to_drop(v)
+		"clay":
+			if not bld.has(j.w):
+				v.job = null
+				v.carry = null
+				return
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "dig"
+					v.timer = 3.0 / mult(v, "pottery")
+					v.face = 1 if j.spot.wa - j.spot.wb >= 0 else -1
+			elif j.ph == "dig":
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					v.carry = {"r": "clay", "n": 1, "k": "clay"}
+					if go_to(v, j.w.i, j.w.j):
+						j.ph = "back"
+					else:
+						v.carry = null
+						v.job = null
+			elif j.ph == "back":
+				if move(v, dt):
+					j.ph = "shape"
+					v.timer = 5.0 / mult(v, "pottery")
+			else:
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					v.carry = null
+					st.p += 1
+					if st.w >= 1:
+						st.w -= 1
+					xp_add(v, "pottery")
+					if not first.has("pot"):
+						first.pot = 1
+						toast.emit("İlk çömlek yapıldı: 10 yiyecek bozulmaktan korunuyor.", false)
+					v.job = null
 		"farm":
 			var f = j.b
 			if not bld.has(f):
@@ -754,8 +1034,22 @@ func update_v(v: Dictionary, dt: float) -> void:
 func new_day() -> void:
 	var s := season()
 	var pop := vil.size()
+	if weather != null and day >= weather.until:
+		toast.emit("%s sona erdi." % WEATHER[weather.k], false)
+		weather = null
 	if day % SDAYS == 0:
 		toast.emit("Kış geldi. Kabile her gün odun yakacak." if s == 3 else "%s başladı." % SEASONS[s], false)
+		if s == 0:
+			for h in herds.size():
+				if deer.filter(func(d): return d.h == h).size() < 6:
+					for k in 2:
+						deer.append(_deer(herds[h].x, herds[h].y, h))
+		if weather == null and day > 0:
+			var rr := randf()
+			if s == 1 and rr < 0.4:
+				set_weather("drought", 3 + randi() % 2)
+			elif s == 3 and rr < 0.45:
+				set_weather("harsh", SDAYS)
 		if s == 3:
 			var lost := 0
 			for b in bld:
@@ -765,8 +1059,11 @@ func new_day() -> void:
 					b.g = 0.0
 			if lost:
 				toast.emit("Hasat edilmeyen ekinler dondu.", true)
+	if weather == null and (s == 0 or s == 2) and day % SDAYS != 0 and randf() < 0.22:
+		set_weather("rain", 1 + (1 if randf() < 0.5 else 0))
+	var harsh := wk() == "harsh"
 	var kids := vil.filter(func(v): return v.child).size()
-	var need := ceili((pop - kids + kids * 0.5) * (1.5 if s == 3 else 1.0))
+	var need := ceili((pop - kids + kids * 0.5) * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0))
 	var hungry := false
 	var cold := false
 	if st.f >= need:
@@ -780,7 +1077,7 @@ func new_day() -> void:
 			v.hunger += 1
 		toast.emit("Yiyecek bitti. Kabile aç!", true)
 	if s == 3:
-		var wn := ceili(pop * 0.5)
+		var wn := ceili(pop * 0.5 * (2.0 if harsh else 1.0))
 		if st.w >= wn:
 			st.w -= wn
 		else:
@@ -790,12 +1087,12 @@ func new_day() -> void:
 				v.hunger += 1
 			toast.emit("Odun bitti. Kabile üşüyor!", true)
 	var rate := 0.1 if s == 1 else (0.02 if s == 3 else 0.06)
-	var loss := floori(st.f * rate)
+	var loss := floori(maxi(0, st.f - st.p * 10) * rate)
 	if loss > 0:
 		st.f -= loss
 		if not first.has("decay") or loss >= 6:
 			first.decay = 1
-			toast.emit("%d yiyecek bozuldu." % loss, false)
+			toast.emit("%d yiyecek bozuldu.%s" % [loss, " Çömlek yap!" if st.p < 3 else " Daha çok çömlek gerek."], false)
 	var variety := 0
 	for k in food_today:
 		variety += 1
@@ -806,7 +1103,7 @@ func new_day() -> void:
 	for v in vil:
 		if v.hunger == 0:
 			v.hp = mini(100, v.hp + 25)
-		var target: float = 40 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) + (6 if st.f > pop * 6 else 0) + (5 if v.child else 0)
+		var target: float = 40 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0)
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}
@@ -831,8 +1128,8 @@ func new_day() -> void:
 	elif vil.size() >= cap() and day % 3 == 0:
 		toast.emit("Yeni doğum için kulübe gerek.", false)
 	for o in res:
-		if o.k == "bush" and s != 3:
-			o.amt = mini(o.max, o.amt + (1 if s == 2 else 2))
+		if o.k == "bush" and s != 3 and wk() != "drought":
+			o.amt = mini(o.max, o.amt + (1 if s == 2 else 2) + (1 if wk() == "rain" else 0))
 		if o.k == "tree" and o.amt <= 0:
 			o.rg += 1
 			if o.rg >= 10 and s != 3:
@@ -846,29 +1143,176 @@ func update(dt: float) -> void:
 		new_day()
 		if over:
 			return
+	var f := day_frac()
+	if day >= 3 and f >= 0.72 and f < 0.8 and wolf_roll != day:
+		wolf_roll = day
+		var ch: float = [0.15, 0.15, 0.35, 0.55][season()] + (0.25 if wk() == "harsh" else 0.0)
+		if randf() < ch:
+			spawn_wolves(mini(5, 2 + day / 20 + (1 if season() == 3 else 0)))
+	var gm := 1.5 if wk() == "rain" else (0.5 if wk() == "drought" else 1.0)
 	if season() != 3:
 		for b in bld:
 			if b.k == "field" and b.stage == "growing":
-				b.g += dt / DAY
+				b.g += dt / DAY * gm
 				if b.g >= GROW:
 					b.stage = "ripe"
 	for v in vil.duplicate():
 		update_v(v, dt)
 		if over:
 			return
+	update_deer(dt)
+	update_wolves(dt)
+
+
+func set_weather(k: String, days: int) -> void:
+	weather = {"k": k, "until": day + days}
+	var msg := {"rain": "Yağmur başladı: tarlalar hızlı büyür, köylüler yavaş yürür.", "drought": "Kuraklık! Çalılar meyve vermiyor, tarlalar yavaş büyüyor.", "harsh": "Sert kış! Odun ve yiyecek tüketimi arttı, kurtlar aç."}
+	toast.emit(msg[k], k != "rain")
+
+func update_deer(dt: float) -> void:
+	var c := N / 2.0
+	for h in herds:
+		h.tm -= dt
+		if h.tm <= 0:
+			h.tm = 15 + randf() * 15
+			for k in 20:
+				var i := floori(h.x + (randf() - 0.5) * 12)
+				var j := floori(h.y + (randf() - 0.5) * 12)
+				var d := Vector2(i - c, j - c).length()
+				if walk(i, j) and d > 6 and d < 45:
+					h.x = i + 0.5
+					h.y = j + 0.5
+					break
+	for d in deer:
+		if d.tx == null:
+			d.wait -= dt
+			if d.wait <= 0:
+				var h: Dictionary = herds[d.h]
+				for k in 10:
+					var x: float = h.x + (randf() - 0.5) * 4
+					var y: float = h.y + (randf() - 0.5) * 4
+					if walk(floori(x), floori(y)):
+						d.tx = x
+						d.ty = y
+						break
+				d.wait = 2 + randf() * 5
+		else:
+			var dx: float = d.tx - d.x
+			var dy: float = d.ty - d.y
+			var l := sqrt(dx * dx + dy * dy)
+			var sp := 0.9 * dt
+			d.an += dt
+			if absf(dx - dy) > 0.01:
+				d.face = 1 if dx - dy > 0 else -1
+			if l <= sp:
+				d.x = d.tx
+				d.y = d.ty
+				d.tx = null
+			else:
+				d.x += dx / l * sp
+				d.y += dy / l * sp
+
+## büyük haritada kurtlar kenardan değil, köye 18-26 kare uzaktaki yerlerden gelir
+func _wolf_spot(r0: float, r1: float) -> Variant:
+	var f := fire()
+	for k in 60:
+		var a := randf() * TAU
+		var rr := r0 + randf() * (r1 - r0)
+		var i := floori(f.i + 0.5 + cos(a) * rr)
+		var j := floori(f.j + 0.5 + sin(a) * rr)
+		if walk_w(i, j):
+			return Vector2i(i, j)
+	return null
+
+func spawn_wolves(n: int) -> void:
+	var sp = _wolf_spot(18, 26)
+	if sp == null:
+		return
+	for k in n:
+		wolves.append({"x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 3, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null})
+	var hunters := vil.filter(func(v): return v.role == "hunt").size()
+	toast.emit("%d kurt köye yaklaşıyor!%s" % [n, " Avcılar savunmaya çıkıyor." if hunters else " Köylüler ateşe ve kulübelere sığınacak."], true)
+	if not first.has("wolf"):
+		first.wolf = 1
+		toast.emit("Kurtlar ateşe yaklaşamaz ve çitleri geçemez.", false)
+
+func update_wolves(dt: float) -> void:
+	var f := day_frac()
+	var daytime := f > 0.2 and f < 0.7
+	for w in wolves.duplicate():
+		w.rt -= dt
+		w.bite -= dt
+		if daytime and not w.leave:
+			w.leave = true
+			w.rt = 0.0
+			w.tgt = null
+			w.life = 25.0
+		if w.leave:
+			w.life -= dt
+			if w.rt <= 0:
+				w.rt = 99.0
+				var sp = _wolf_spot(28, 34)
+				var p = astar(floori(w.x), floori(w.y), sp.x, sp.y, 1, true) if sp != null else null
+				if p == null:
+					wolves.erase(w)
+					continue
+				w.path = p
+			if step_path(w, dt, 1.8) or w.life <= 0:
+				wolves.erase(w)
+			continue
+		if w.rt <= 0:
+			w.rt = 1.0
+			var tg = null
+			var bd := 196.0
+			for v in vil:
+				if v.hidden or fire_safe(v.x, v.y):
+					continue
+				var q := d2(v.x, v.y, w.x, w.y)
+				if q < bd:
+					bd = q
+					tg = v
+			w.tgt = null
+			if tg != null:
+				if bd < 2.25:
+					w.path = [Vector2(tg.x, tg.y)]
+					w.tgt = tg
+				else:
+					var p = astar(floori(w.x), floori(w.y), floori(tg.x), floori(tg.y), 1, true)
+					if p != null:
+						w.path = p
+						w.tgt = tg
+			if w.tgt == null and w.path.is_empty():
+				var sp = _wolf_spot(4, 10)
+				if sp != null:
+					var p = astar(floori(w.x), floori(w.y), sp.x, sp.y, 1, true)
+					if p != null:
+						w.path = p
+		step_path(w, dt, 2.1 if w.tgt != null else 1.3)
+		var t2 = w.tgt
+		if t2 != null and vil.has(t2) and not t2.hidden and not fire_safe(t2.x, t2.y) and d2(t2.x, t2.y, w.x, w.y) < 0.5 and w.bite <= 0:
+			w.bite = 1.5
+			t2.hp -= 25
+			if t2.hp <= 0:
+				kill_vil(t2, "kurtların saldırısında öldü")
+			elif t2.role != "hunt" and not (t2.job != null and t2.job.type == "flee"):
+				start_flee(t2)
+			if over:
+				return
 
 
 # ---------------- inşa ----------------
-func can_place(i: int, j: int) -> bool:
-	return inb(i, j) and T(i, j).t != "w" and res_at[j * N + i] == null and bld_at[j * N + i] == null
+func can_place(i: int, j: int, k := "") -> bool:
+	return inb(i, j) and T(i, j).t != "w" and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
 
 func afford(k: String) -> bool:
 	var c: Dictionary = BD[k].cost
 	return st.w >= c.w and st.s >= c.s
 
 func place(k: String, i: int, j: int) -> Variant:
-	if not can_place(i, j):
-		toast.emit("Buraya inşa edilemez.", false)
+	if not can_place(i, j, k):
+		if k == "fence" and inb(i, j) and bld_at[j * N + i] != null and bld_at[j * N + i].k == "fence":
+			return null
+		toast.emit("Balıkçı kulübesi su kenarına kurulmalı." if k == "fish" and inb(i, j) and not near_water(i, j) else "Buraya inşa edilemez.", false)
 		return null
 	if not afford(k):
 		toast.emit("Yeterli kaynak yok.", false)
@@ -876,7 +1320,7 @@ func place(k: String, i: int, j: int) -> Variant:
 	st.w -= BD[k].cost.w
 	st.s -= BD[k].cost.s
 	var b := add_bld(k, i, j, false)
-	if k != "field":
+	if k != "field" and k != "fence":
 		for v in vil:
 			if v.path.is_empty() or v.job == null or v.job.type == "sleep":
 				continue
@@ -898,7 +1342,8 @@ func ser() -> Dictionary:
 		vv.append({"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
 			"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp})
 	return {"v": 2, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
-		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv}
+		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
+		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h])}
 
 func load_data(d: Dictionary) -> bool:
 	if d.get("v", 0) != 2 or not d.has("seed"):
@@ -906,10 +1351,10 @@ func load_data(d: Dictionary) -> bool:
 	seed = int(d.seed)
 	t = d.t
 	day = int(d.day)
-	st = {"w": 0, "s": 0, "f": 0}
+	st = {"w": 0, "s": 0, "f": 0, "p": 0}
 	for k in d.st:
 		st[k] = int(d.st[k])
-	want = {"wood": 0, "stone": 0, "gather": 0, "farm": 0}
+	want = {"wood": 0, "stone": 0, "gather": 0, "farm": 0, "hunt": 0, "fish": 0, "potter": 0}
 	for k in d.want:
 		want[k] = int(d.want[k])
 	speed = int(d.speed)
@@ -918,6 +1363,15 @@ func load_data(d: Dictionary) -> bool:
 	food_today = d.food_today
 	food_yest = d.food_yest
 	over = false
+	weather = d.get("weather")
+	if weather != null:
+		weather.until = int(weather.until)
+	wolf_roll = int(d.get("wolf_roll", -1))
+	wolves = []
+	herds = d.get("herds", [])
+	deer = []
+	for x in d.get("deer", []):
+		deer.append(_deer(x[0], x[1], int(x[2])))
 	gen_world(seed)
 	for k in res.size():
 		if k < d.res.size():
@@ -941,7 +1395,11 @@ func load_data(d: Dictionary) -> bool:
 		v.carry = x.carry
 		if v.carry != null:
 			v.carry.n = int(v.carry.n)
+			if v.carry.r == "clay":
+				v.carry = null
 	if vil.is_empty():
 		return false
+	if herds.is_empty():
+		spawn_herds(rng_from(seed + 7))
 	assign_roles()
 	return true
