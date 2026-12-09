@@ -5,7 +5,7 @@ extends RefCounted
 signal toast(msg: String, warn: bool)
 signal jobs_changed
 
-const N := 40
+const N := 128
 const DAY := 30.0
 const SDAYS := 5
 const GROW := 2.0
@@ -183,7 +183,7 @@ static func rng_from(s: int) -> Callable:
 
 static func make_noise(r: Callable) -> Callable:
 	var g := PackedFloat32Array()
-	for i in 256:
+	for i in 4096:
 		g.append(r.call())
 	return func(x: float, y: float, sc: float) -> float:
 		x /= sc
@@ -194,10 +194,10 @@ static func make_noise(r: Callable) -> Callable:
 		var yf := y - yi
 		var sx := xf * xf * (3.0 - 2.0 * xf)
 		var sy := yf * yf * (3.0 - 2.0 * yf)
-		var a := g[posmod(xi, 16) * 16 + posmod(yi, 16)]
-		var b := g[posmod(xi + 1, 16) * 16 + posmod(yi, 16)]
-		var c := g[posmod(xi, 16) * 16 + posmod(yi + 1, 16)]
-		var d := g[posmod(xi + 1, 16) * 16 + posmod(yi + 1, 16)]
+		var a := g[posmod(xi, 64) * 64 + posmod(yi, 64)]
+		var b := g[posmod(xi + 1, 64) * 64 + posmod(yi, 64)]
+		var c := g[posmod(xi, 64) * 64 + posmod(yi + 1, 64)]
+		var d := g[posmod(xi + 1, 64) * 64 + posmod(yi + 1, 64)]
 		return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy
 
 func gen_world(sd: int) -> void:
@@ -211,7 +211,7 @@ func gen_world(sd: int) -> void:
 	for j in N:
 		for i in N:
 			var d := Vector2(i - c, j - c).length()
-			var e: float = n1.call(i, j, 7.0) * 0.72 + n2.call(i, j, 3.0) * 0.28
+			var e: float = n1.call(i, j, 7.0) * 0.5 + n2.call(i, j, 3.0) * 0.2 + n4.call(i + 300, j + 300, 18.0) * 0.3
 			if d < 7:
 				e += 0.3 * (1 - d / 7.0)
 			tiles.append({"t": "w" if e < 0.34 else "g", "n": n3.call(i, j, 1.6), "e": e})
@@ -374,7 +374,7 @@ func astar(si: int, sj: int, ti: int, tj: int) -> Variant:
 	g[S] = 0
 	_hpush(heap, hf.call(S), S)
 	var it := 0
-	while not heap.is_empty() and it < 4000:
+	while not heap.is_empty() and it < 20000:
 		it += 1
 		var n: int = _hpop(heap)
 		if n == E:
@@ -897,11 +897,11 @@ func ser() -> Dictionary:
 	for v in vil:
 		vv.append({"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
 			"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp})
-	return {"v": 1, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
+	return {"v": 2, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv}
 
 func load_data(d: Dictionary) -> bool:
-	if d.get("v", 0) != 1 or not d.has("seed"):
+	if d.get("v", 0) != 2 or not d.has("seed"):
 		return false
 	seed = int(d.seed)
 	t = d.t

@@ -65,10 +65,22 @@ func _draw() -> void:
 	var vr := _view_rect()
 	var s := g.season()
 	var N := Game.N
+	# ekranda görünen kare aralığı
+	var i0 := N
+	var i1 := 0
+	var j0 := N
+	var j1 := 0
+	for pt in [vr.position, vr.position + Vector2(vr.size.x, 0), vr.position + Vector2(0, vr.size.y), vr.end]:
+		var ti: float = (pt.x / 32.0 + pt.y / 16.0) / 2.0
+		var tj: float = (pt.y / 16.0 - pt.x / 32.0) / 2.0
+		i0 = mini(i0, floori(ti)); i1 = maxi(i1, ceili(ti))
+		j0 = mini(j0, floori(tj)); j1 = maxi(j1, ceili(tj))
+	i0 = clampi(i0 - 1, 0, N - 1); i1 = clampi(i1 + 1, 0, N - 1)
+	j0 = clampi(j0 - 1, 0, N - 1); j1 = clampi(j1 + 1, 0, N - 1)
 	# canlı su dalgaları
 	if s != 3:
-		for j in N:
-			for i in N:
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
 				var tt := g.T(i, j)
 				if tt.t != "w" or (i * 7 + j * 13) % 3 != 0:
 					continue
@@ -89,18 +101,20 @@ func _draw() -> void:
 		dia(c, Color(1, 0.83, 0.29, 0.45) if g.can_place(hover.x, hover.y) and g.afford(mode) else Color(0.9, 0.27, 0.2, 0.45))
 	var L := []
 	var flat := []
-	for o in g.res:
-		var p := Game.iso(o.i + 0.5, o.j + 0.5)
-		if vr.has_point(p):
-			L.append([o.i + o.j + 1.0, 0, o, p])
-	for b in g.bld:
-		var p := Game.iso(b.i + 0.5, b.j + 0.5)
-		if not vr.has_point(p):
-			continue
-		if b.k == "field" and b.stage != "ripe":
-			flat.append([b, p])
-		else:
-			L.append([b.i + b.j + 1.0, 1, b, p])
+	for j in range(j0, j1 + 1):
+		for i in range(i0, i1 + 1):
+			var p := Game.iso(i + 0.5, j + 0.5)
+			if not vr.has_point(p):
+				continue
+			var o = g.res_at[j * N + i]
+			if o != null:
+				L.append([i + j + 1.0, 0, o, p])
+			var b = g.bld_at[j * N + i]
+			if b != null:
+				if b.k == "field" and b.stage != "ripe":
+					flat.append([b, p])
+				else:
+					L.append([i + j + 1.0, 1, b, p])
 	for v in g.vil:
 		if v.hidden:
 			continue

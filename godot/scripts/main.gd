@@ -107,7 +107,7 @@ func _tile_at(p: Vector2) -> Vector2:
 	return Vector2((w.x / 32.0 + w.y / 16.0) / 2.0, (w.y / 16.0 - w.x / 32.0) / 2.0)
 
 func _clamp_cam() -> void:
-	var z := clampf(cam.zoom.x, 0.45, 2.4)
+	var z := clampf(cam.zoom.x, 0.3, 2.4)
 	cam.zoom = Vector2(z, z)
 	cam.position.x = clampf(cam.position.x, -Game.N * 32, Game.N * 32)
 	cam.position.y = clampf(cam.position.y, 0, Game.N * 32)
