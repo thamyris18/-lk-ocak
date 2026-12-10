@@ -224,6 +224,14 @@ func _draw_all() -> void:
 		var bp := Game.iso(bd.x, bd.y)
 		if vr.has_point(bp):
 			L.append([bd.x + bd.y - 0.01, 10, bd, bp])
+	for o in g.campers:
+		var cpp := Game.iso(o.x, o.y)
+		if vr.has_point(cpp):
+			L.append([o.x + o.y, 7, o, cpp])
+	if g.camp != null:
+		var cq := Game.iso(g.camp.x, g.camp.y)
+		if vr.grow(60).has_point(cq):
+			L.append([g.camp.x + g.camp.y, 11, g.camp, cq])
 	if g.trader != null:
 		var tp := Game.iso(g.trader.x, g.trader.y)
 		if vr.has_point(tp):
@@ -282,6 +290,10 @@ func _draw_all() -> void:
 				draw_trader(p)
 			10:
 				draw_body(p)
+			11:
+				draw_camp(o, p)
+				if sel == o:
+					ring(p + Vector2(0, 2), 40, 18)
 			8:
 				ellipse(p + Vector2(1, 0), 7, 2.4, Color(0.08, 0.12, 0.04, 0.25))
 				var mv: bool = not o.path.is_empty()
@@ -310,7 +322,7 @@ func draw_ghost() -> void:
 	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
 	if k == "field":
 		spr("f_empty", p + Vector2(0, 6), 1.0, false, col)
-	elif k == "tower" or k == "anit" or k == "well" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
+	elif k == "tower" or k == "anit" or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
 		dia(p, col * Color(1, 1, 1, 0.6))
 	else:
 		spr("b_" + k, p + Vector2(0, 4), 1.0, false, col)
@@ -393,6 +405,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		return
 	if b.k == "forester":
 		draw_forester(b, p, prog, s)
+		return
+	if b.k == "trap":
+		draw_trap(b, p, prog, s)
 		return
 	if b.k == "shaman":
 		draw_shaman(b, p, prog, s)
@@ -675,7 +690,9 @@ func draw_raider(w: Dictionary, p: Vector2) -> void:
 		n = "rd_walk%d" % (int(w.an * 8) % 4)
 	else:
 		n = "rd_walk0"
-	spr(n, p, 1.0, w.face < 0)
+	spr(n, p, 1.25 if w.get("chief", false) else 1.0, w.face < 0)
+	if w.get("chief", false):
+		flag(p + Vector2(6, -44))
 	if w.hp < 4:
 		hpbar(Vector2(p.x, p.y - 42), 12, w.hp / 4.0)
 
@@ -787,6 +804,35 @@ func draw_forester(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	for q in [Vector2(16, 4), Vector2(22, -2), Vector2(10, 10)]:
 		draw_line(p + q, p + q - Vector2(0, 6), Color(0.4, 0.28, 0.16, a), 1.2)
 		poly([p + q - Vector2(0, 16), p + q + Vector2(4, -5), p + q + Vector2(-4, -5)], g1)
+
+func draw_trap(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	# kurt çukuru: kuruluyken dalla örtülü, tetiklenince açık çukur ve kazıklar
+	if b.done:
+		poly([p + Vector2(0, -8), p + Vector2(16, 0), p + Vector2(0, 8), p + Vector2(-16, 0)], Color(0.45, 0.36, 0.22, 0.85) if s != 3 else Color(0.85, 0.86, 0.86, 0.85))
+		for q in 4:
+			var x := -10.0 + q * 6.5
+			draw_line(p + Vector2(x, -4), p + Vector2(x + 6, 4), Color(0.36, 0.25, 0.14), 1.3)
+		poly([p + Vector2(-5, -2), p + Vector2(0, -6), p + Vector2(4, -1)], Color(0.35, 0.5, 0.22, 0.8))
+	else:
+		poly([p + Vector2(0, -8), p + Vector2(16, 0), p + Vector2(0, 8), p + Vector2(-16, 0)], Color(0.15, 0.1, 0.06, 0.9))
+		for q in 5:
+			var x := -9.0 + q * 4.5
+			draw_line(p + Vector2(x, 2), p + Vector2(x + 1, -6), Color(0.62, 0.48, 0.3), 1.5)
+		bar(p + Vector2(0, -16), prog)
+
+func draw_camp(c: Dictionary, p: Vector2) -> void:
+	# akıncı kampı: iki koyu çadır, ocak, kafatası direği
+	for e in [[Vector2(-18, -4), 1.0], [Vector2(16, 2), 0.85]]:
+		var q: Vector2 = p + e[0]
+		var k: float = e[1]
+		ellipse(q + Vector2(5, 2), 20 * k, 7 * k, SHADOW)
+		poly([q + Vector2(0, -34 * k), q + Vector2(17 * k, 2), q + Vector2(0, 7 * k), q + Vector2(-17 * k, 2)], Color(0.32, 0.22, 0.16))
+		poly([q + Vector2(0, -34 * k), q + Vector2(0, 7 * k), q + Vector2(-17 * k, 2)], Color(0.24, 0.16, 0.11))
+		poly([q + Vector2(-3, 5 * k), q + Vector2(0, -8 * k), q + Vector2(3, 5 * k)], Color(0.08, 0.05, 0.03))
+	flame(p + Vector2(0, 10), 0.6, 3.0)
+	draw_line(p + Vector2(-2, 12), p + Vector2(-2, -46), Color(0.3, 0.2, 0.12), 2.0)
+	poly([p + Vector2(-2, -46), p + Vector2(14, -42), p + Vector2(-2, -36)], Color(0.65, 0.12, 0.08))
+	poly([p + Vector2(-5, -32), p + Vector2(1, -32), p + Vector2(1, -27), p + Vector2(-5, -27)], Color(0.9, 0.88, 0.8))
 
 func _carried(bd: Dictionary) -> bool:
 	for v in g.vil:

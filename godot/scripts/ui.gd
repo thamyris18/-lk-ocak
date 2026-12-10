@@ -653,6 +653,9 @@ func _refresh() -> void:
 	lbl.f.text = str(int(st.f))
 	lbl.p.text = "%d/%d" % [pop, g.cap()]
 	lbl.h.text = str(ah)
+	if alarm_btn != null:
+		alarm_btn.visible = g.alarm or g.hostiles().any(func(w): return not w.leave and w.kind != "wolf") or g.wolves.size() >= 3
+		alarm_btn.text = "Silah başı: AÇIK" if g.alarm else "Silah başı!"
 	lbl.wa.text = str(int(st.get("wa", 0)))
 	lbl.wa.add_theme_color_override("font_color", Color("ff9b7a") if st.get("wa", 0) < g.water_need() else (Color("ffd75e") if st.get("wa", 0) >= g.wcap() else INK))
 	var cp := g.scap()
@@ -661,8 +664,12 @@ func _refresh() -> void:
 	lbl.w.add_theme_color_override("font_color", Color("ff9b7a") if g.season() >= 2 and st.w < pop * 3 else (FULL if st.w >= cp else INK))
 	lbl.s.add_theme_color_override("font_color", FULL if st.s >= cp else INK)
 	var danger := ""
-	if not g.raiders.is_empty():
+	if g.horde_on:
+		danger = " · BÜYÜK AKIN!"
+	elif not g.raiders.is_empty():
 		danger = " · akın!"
+	elif g.horde_at > 0 and g.horde_at - g.day <= 5 and g.horde_at > g.day:
+		danger = " · büyük akına %d gün" % (g.horde_at - g.day)
 	elif g.bears.any(func(w): return not w.leave):
 		danger = " · ayı!"
 	elif g.wolves_active():
@@ -734,7 +741,8 @@ func _card() -> void:
 				"sleep": task = "Dinleniyor"
 				"wander": task = "Dolaşıyor"
 				"hunt": task = "Geyik avlıyor" if j.pt == "deer" else "%s avlıyor" % Game.WILDP[j.pt].name.capitalize()
-				"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
+				"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor", "camper": "Akıncı kampında savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
+				"assault": task = "Akıncı kampına yürüyor"
 				"flee": task = "Tehlikeden kaçıyor"
 				"craft": task = "Alet yapıyor" if j.kind == "tool" else "Giysi dikiyor"
 				"heal": task = "Hasta iyileştiriyor"
@@ -767,6 +775,15 @@ func _card() -> void:
 		var nr := g.rivals_of(v).size()
 		if nf + nr > 0:
 			d += " · %s%s" % [("%d dost" % nf) if nf else "", (("%s%d küs" % [", " if nf else "", nr]) if nr else "")]
+	elif sel.has("camp"):
+		if g.camp != sel:
+			main.view.sel = null
+			card.visible = false
+			return
+		t = "Akıncı kampı"
+		d = "Akınlar buradan geliyor (%s, köye %d kare). Saldırınca kamptakiler silaha sarılır: %d savunucu bekle. Dağıtırsan ganimet alırsın, akınlar uzun süre durur. Savaşçın: %d." % [g.dir_word(sel.x, sel.y), int(sqrt(Game.d2(sel.x, sel.y, g.fire().i, g.fire().j))), 3 + g.age + g.raid_size() / 2, g.fighters()]
+		if sel.atk:
+			d += " · SALDIRI SÜRÜYOR (%d savunucu kaldı)" % g.campers.size()
 	elif sel.has("amt"):
 		var o: Dictionary = sel
 		t = {"tree": "Ağaç", "rock": "Kaya", "bush": "Meyve çalısı"}[o.k]
@@ -968,6 +985,10 @@ func render_acts(sel) -> void:
 		if not v.child:
 			_act("Gönder", func(): main.set_mode("goto"))
 			_act("İş ver", func(): acts_role = true)
+	elif sel.has("camp"):
+		var cp: Dictionary = sel
+		_act("Geri çağır" if cp.atk else "Saldır!", func(): g.camp_order(not cp.atk), cp.atk)
+		_act("Herkes silah başına" if not g.alarm else "Silah başı açık", func(): g.alarm = not g.alarm, g.alarm)
 	elif sel.has("amt"):
 		var o: Dictionary = sel
 		if o.amt > 0:
@@ -1038,6 +1059,7 @@ func render_kab() -> void:
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
 		"Kültür: %d / %d (kültür zaferi) · İnanç: %s" % [int(g.cult), Game.CULT_WIN, (Game.FAITHS[g.faith].n + " (" + Game.FAITHS[g.faith].d + ")") if g.faith != "" else "henüz seçilmedi (Gelişim: Atalar ruhu)"],
 		"Ölüler: %d gömülmeyi bekliyor · %d mezarlık" % [g.bodies.size(), g.count("grave")],
+		"Akıncı kampı: %s%s · %d tuzak" % [("%s yönde (dokunup saldırabilirsin)" % g.dir_word(g.camp.x, g.camp.y)) if g.camp != null else "bilinmiyor", (" · büyük akına %d gün" % (g.horde_at - g.day)) if g.horde_at > 0 and g.horde_at - g.day <= 7 else "", g.count("trap")],
 		"Av baskısı: %s · %d fidanlık%s" % [g.hunt_word(), g.count("forester"), " · yangın var!" if not g.burning.is_empty() or not g.bburn.is_empty() else ""],
 	]
 	rows.append("Zorluk: %s · tehlike: %s" % [Game.DIFFN[g.diff], g.threat_word()])
@@ -1770,6 +1792,7 @@ var cfg_box: PanelContainer
 var cfg_rows: VBoxContainer
 var stat_box: PanelContainer
 var vlog_box: PanelContainer
+var alarm_btn: Button
 var vlog_t: Label
 var vlog_lbl: Label
 var stat_lbl2: Label
@@ -1845,6 +1868,18 @@ func _ready_d(root: Control) -> void:
 	m[1].add_child(vsc)
 	_back_row(m[1], vlog_box)
 	root.add_child(vlog_box)
+	alarm_btn = _button("Silah başı!")
+	alarm_btn.add_theme_font_size_override("font_size", 15)
+	alarm_btn.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	alarm_btn.offset_left = 12
+	alarm_btn.offset_right = 190
+	alarm_btn.offset_top = -56
+	alarm_btn.offset_bottom = -12
+	alarm_btn.visible = false
+	alarm_btn.pressed.connect(func():
+		g.alarm = not g.alarm
+		show_toast("Herkes silah başına! İş durdu, köylüler savaşıyor." if g.alarm else "Köylüler işlerine döndü; yalnızca avcılar savaşıyor.", g.alarm))
+	root.add_child(alarm_btn)
 	for b in [menu_box, slot_box, cfg_box, stat_box, vlog_box]:
 		root.move_child(b, root.get_child_count() - 1)
 	root.move_child(newg, root.get_child_count() - 1)

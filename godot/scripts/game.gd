@@ -22,6 +22,7 @@ const BD := {
 	"swall": {"name": "Taş duvar", "cost": {"w": 0, "s": 4}, "work": 4.0, "desc": "Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.", "tech": "age2"},
 	"tower": {"name": "Gözetleme kulesi", "cost": {"w": 25, "s": 10}, "work": 8.0, "desc": "Bekçi tehlikeleri uzaktan okla vurur.", "tech": "yay"},
 	"anit": {"name": "Taş anıt", "cost": {"w": 60, "s": 120}, "work": 40.0, "desc": "Kabilenin mirası. Ayrıca 4 bakır cevheri ister. Tamamlanınca oyunu kazanırsın.", "tech": "age2"},
+	"trap": {"name": "Kurt çukuru", "cost": {"w": 3, "s": 0}, "work": 2.0, "desc": "Üstüne basan kurt ya da akıncı ağır yaralanır, ayı da canından olur. Sonra yeniden kurulur."},
 	"fence": {"name": "Çit", "cost": {"w": 2, "s": 0}, "work": 1.5, "desc": "Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz."},
 	"lodge": {"name": "Av kulübesi", "cost": {"w": 20, "s": 8}, "work": 8.0, "desc": "2 avcıya yer açar. Avcılar geyik ve mamut avlar, tehlikelere karşı savaşır."},
 	"fish": {"name": "Balıkçı kulübesi", "cost": {"w": 15, "s": 4}, "work": 7.0, "desc": "Su kenarına kurulur. 2 balıkçıya yer açar."},
@@ -38,7 +39,7 @@ const BD := {
 	"menhir": {"name": "Dikili taş", "cost": {"w": 0, "s": 30}, "work": 12.0, "desc": "Kabilenin gururu: her gün kültür ve biraz mutluluk verir.", "tech": "sanat"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "well", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "anit"]
+const BORDER := ["hut", "field", "store", "well", "road", "fence", "trap", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "anit"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar"},
@@ -226,6 +227,12 @@ var hunt_p := 0.0                  # av baskısı: çok avlanınca hayvanlar aza
 var burning: Array = []            # yanan ağaçlar
 var bburn: Array = []              # yanan binalar
 var fire_t := 0.0
+var camp = null                    # akıncı kampı: {x, y, atk, sp}
+var campers: Array = []            # kamp savunucuları
+var alarm := false                 # silah başı: herkes savaşır
+var horde_at := -1                 # büyük akın günü
+var horde_on := false
+var war_t := 0.0
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
 	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 300 kültür biriktirirsen kazanırsın.", "need": 0},
@@ -503,6 +510,137 @@ func upd_wet() -> void:
 					break
 		b.wet = w
 
+# ---------------- savaş: kamp, tuzak, silah başı, büyük akın ----------------
+func make_camp() -> void:
+	var sp = _spot(34, 46, 2)
+	if sp == null:
+		sp = _spot(26, 34, 2)
+	if sp == null:
+		return
+	camp = {"x": sp.x + 0.5, "y": sp.y + 0.5, "atk": false, "sp": false, "camp": true}
+	toast.emit("Akıncılar %s yönde bir kamp kurmuş. Avcılarla saldırıp dağıtabilirsin." % dir_word(camp.x, camp.y), true)
+
+func dir_word(x: float, y: float) -> String:
+	var f := fire()
+	var sx: float = (x - f.i) - (y - f.j)
+	var sy: float = -((x - f.i) + (y - f.j)) * 0.5
+	var a := fposmod(atan2(sy, sx), TAU)
+	var names := ["doğu", "kuzeydoğu", "kuzey", "kuzeybatı", "batı", "güneybatı", "güney", "güneydoğu"]
+	return names[int(round(a / (TAU / 8.0))) % 8]
+
+func hostile_near(v: Dictionary, r: float) -> bool:
+	for w in hostiles():
+		if not w.leave and d2(w.x, w.y, v.x, v.y) < r * r:
+			return true
+	return false
+
+func camp_order(on: bool) -> void:
+	if camp == null:
+		return
+	camp.atk = on
+	if on:
+		toast.emit("Avcılar ve bekçiler akıncı kampına yürüyor!", false)
+	else:
+		toast.emit("Savaşçılar geri çağrıldı.", false)
+	for v in vil:
+		if v.job != null and (v.job.type == "assault" or (not on and v.job.type == "fight" and v.job.wolf.kind == "camper")):
+			release(v)
+			v.job = null
+
+func try_assault(v: Dictionary) -> bool:
+	for k in 12:
+		var i := floori(camp.x + (randf() - 0.5) * 4)
+		var j := floori(camp.y + (randf() - 0.5) * 4)
+		if walk(i, j) and go_to(v, i, j):
+			v.job = {"type": "assault", "ph": "go"}
+			return true
+	return false
+
+func war_tick() -> void:
+	if alarm and not hostile_active() and (camp == null or not camp.atk):
+		alarm = false
+		toast.emit("Tehlike geçti, herkes işine döndü.", false)
+	# tuzaklar
+	for b in bld:
+		if b.k != "trap" or not b.done:
+			continue
+		for w in hostiles():
+			if w.leave or d2(w.x, w.y, b.i + 0.5, b.j + 0.5) > 0.55:
+				continue
+			w.hp -= {"wolf": 99, "bear": 4, "raider": 4, "camper": 4}.get(w.kind, 3)
+			b.done = false
+			b.prog = 0.0
+			b.sprung = true
+			say("%s kurt çukuruna düştü!" % {"wolf": "Bir kurt", "bear": "Ayı", "raider": "Bir akıncı", "camper": "Bir akıncı"}.get(w.kind, "Bir hayvan"), false, b.i + 0.5, b.j + 0.5)
+			if w.hp <= 0:
+				kill_foe(w, null)
+			break
+	# kamp saldırısı
+	if camp != null and camp.atk:
+		var near := vil.filter(func(v): return d2(v.x, v.y, camp.x, camp.y) < 81)
+		if not camp.sp and not near.is_empty():
+			camp.sp = true
+			var n := 3 + age + raid_size() / 2
+			for k in n:
+				campers.append({"kind": "camper", "x": camp.x + (randf() - 0.5) * 3, "y": camp.y + (randf() - 0.5) * 3, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
+			say("Kampta %d akıncı silaha sarıldı!" % n, true, camp.x, camp.y)
+		elif camp.sp and campers.is_empty() and near.any(func(v): return d2(v.x, v.y, camp.x, camp.y) < 16):
+			say("Akıncı kampı dağıtıldı! Ganimet: 30 yiyecek, 6 deri, 3 çakmaktaşı.", false, camp.x, camp.y)
+			st.f += 30
+			st.h += 6
+			st.fl += 3
+			gain_kp(3, "akıncı kampı dağıtıldı")
+			cult += 5.0
+			stats.camps = stats.get("camps", 0) + 1
+			raid_at = day + 30 + randi() % 10
+			camp = null
+			for v in vil:
+				if v.job != null and v.job.type == "assault":
+					v.job = null
+		elif camp.sp and near.is_empty() and not vil.any(func(v): return v.job != null and v.job.type in ["assault", "fight"]):
+			# saldırı dağıldı: savunucular kampa çekilir
+			pass
+
+func update_campers(dt: float) -> void:
+	for w in campers.duplicate():
+		w.rt -= dt
+		w.bite -= dt
+		if w.rt <= 0:
+			w.rt = 1.0
+			if chase(w, 2, 8.0) == null and camp != null and d2(w.x, w.y, camp.x, camp.y) > 9:
+				var p = astar(floori(w.x), floori(w.y), floori(camp.x), floori(camp.y), 2)
+				if p != null:
+					w.path = p
+		step_path(w, dt, 1.8)
+		bite_check(w, 20 + (6 if age >= 3 else 0), 1.3, "akıncı kampında öldü")
+		if over:
+			return
+	if camp == null and not campers.is_empty():
+		campers = []
+
+func spawn_horde() -> void:
+	var sp = null
+	if camp != null:
+		var f := fire()
+		var mid := Vector2(camp.x, camp.y).lerp(Vector2(f.i + 0.5, f.j + 0.5), 0.4)
+		if walk_r(floori(mid.x), floori(mid.y)):
+			sp = Vector2i(floori(mid.x), floori(mid.y))
+	if sp == null:
+		sp = _spot(22, 30, 2)
+	if sp == null:
+		return
+	var n := raid_size() * 2
+	var hp := 4 + age / 2 + (1 if tech.has("deri_zirh") else 0) + (2 if tech.has("bakir_silah") else 0)
+	for k in n + 1:
+		var chief := k == n
+		raiders.append({"kind": "raider", "x": sp.x + randf() * 1.5, "y": sp.y + randf() * 1.5, "hp": hp * (4 if chief else 1), "chief": chief, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 50.0})
+	raid_on = n + 1
+	raid_killed = 0
+	raid_stole = false
+	horde_on = true
+	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
+	toast.emit("BÜYÜK AKIN! Reisleriyle birlikte %d savaşçı geliyor. Reis düşerse diğerleri kaçar." % (n + 1), true)
+
 # ---------------- canlı doğa: av baskısı, yangın, sel, göç ----------------
 func add_hunt_p(n: float) -> void:
 	var h0 := hunt_p
@@ -550,7 +688,7 @@ func start_wildfire() -> void:
 	if c.is_empty():
 		return
 	var o: Dictionary = c[randi() % c.size()]
-	o.burn = 9.0
+	o.burn = 14.0
 	burning.append(o)
 	at_hint = Vector2(o.i + 0.5, o.j + 0.5)
 	toast.emit("Yıldırım düştü, orman yanıyor! Köye yaklaşırsa köylüler söndürmeye koşar.", true)
@@ -565,11 +703,11 @@ func fire_tick() -> void:
 			if inb(i, j):
 				var n = res_at[j * N + i]
 				if n != null and n.k == "tree" and n.amt > 0 and n.get("burn", 0.0) <= 0.0:
-					n.burn = 9.0
+					n.burn = 14.0
 					burning.append(n)
 				var b = bld_at[j * N + i]
 				if b != null and b.k != "fire" and b.k != "road" and b.k != "grave" and not WALLS.has(b.k) and b.get("burn", 0.0) <= 0.0 and randf() < 0.5:
-					b.burn = 14.0
+					b.burn = 20.0
 					bburn.append(b)
 					say("%s alev aldı! Söndürün!" % bname(b), true, b.i + 0.5, b.j + 0.5)
 		if o.burn <= 0.0:
@@ -628,15 +766,21 @@ func flood() -> void:
 
 func mammoth_migration() -> void:
 	var f := fire()
-	var a := randf() * TAU
-	var sx: float = f.i + cos(a) * 42
-	var sy: float = f.j + sin(a) * 42
+	var a := 0.0
+	var sx := 0.0
+	var sy := 0.0
+	var ok := false
+	for k in 16:
+		a = randf() * TAU
+		sx = clampf(f.i + cos(a) * (42 - k), 3, N - 4)
+		sy = clampf(f.j + sin(a) * (42 - k), 3, N - 4)
+		if walk(floori(sx), floori(sy)):
+			ok = true
+			break
+	if not ok:
+		return
 	var tx: float = f.i - cos(a) * 42 + (randf() - 0.5) * 20
 	var ty: float = f.j - sin(a) * 42 + (randf() - 0.5) * 20
-	sx = clampf(sx, 3, N - 4)
-	sy = clampf(sy, 3, N - 4)
-	if not walk(floori(sx), floori(sy)):
-		return
 	var n := 4 + randi() % 3
 	for k in n:
 		var m := _wild("mammoth", sx + (randf() - 0.5) * 3, sy + (randf() - 0.5) * 3)
@@ -1169,6 +1313,11 @@ func _reset_p4() -> void:
 	hunt_p = 0.0
 	burning = []
 	bburn = []
+	camp = null
+	campers = []
+	alarm = false
+	horde_at = -1
+	horde_on = false
 	auto_add = {}
 
 func _reset_p3() -> void:
@@ -1228,14 +1377,14 @@ func walk(i: int, j: int) -> bool:
 	if not inb(i, j) or T(i, j).t == "w":
 		return false
 	var b = bld_at[j * N + i]
-	return b == null or b.k == "field" or b.k == "road" or WALLS.has(b.k)
+	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or WALLS.has(b.k)
 
 ## kurtlar: çitten ve binalardan geçemez, ateşin yakınına girmez
 func walk_w(i: int, j: int) -> bool:
 	if not inb(i, j) or T(i, j).t == "w":
 		return false
 	var b = bld_at[j * N + i]
-	if b != null and b.k != "field" and b.k != "road":
+	if b != null and b.k != "field" and b.k != "road" and b.k != "trap":
 		return false
 	return not fire_safe(i + 0.5, j + 0.5)
 
@@ -1244,7 +1393,7 @@ func walk_r(i: int, j: int) -> bool:
 	if not inb(i, j) or T(i, j).t == "w":
 		return false
 	var b = bld_at[j * N + i]
-	return b == null or b.k == "field" or b.k == "road"
+	return b == null or b.k == "field" or b.k == "road" or b.k == "trap"
 
 func _tcost(q: int) -> float:
 	var b = bld_at[q]
@@ -1636,7 +1785,9 @@ func go_home(v: Dictionary) -> bool:
 func decide(v: Dictionary) -> void:
 	if v.role == "guard" and not v.sick and not v.child and try_watch(v):
 		return
-	var guard: bool = v.role == "hunt" and hostile_active() and not v.sick
+	var guard: bool = (v.role == "hunt" or (alarm and not v.child)) and hostile_active() and not v.sick
+	if camp != null and camp.atk and not v.sick and not v.child and (v.role == "hunt" or v.role == "guard" or alarm) and not hostile_near(v, 20.0) and try_assault(v):
+		return
 	if guard and try_fight(v):
 		return
 	if v.sick:
@@ -1804,6 +1955,9 @@ func kill_vil(v: Dictionary, why: String) -> void:
 			lost = true
 
 func built(b: Dictionary) -> void:
+	if b.k == "trap" and b.get("sprung", false):
+		b.sprung = false
+		return
 	say("%s tamamlandı." % BD[b.k].name, false, b.i + 0.5, b.j + 0.5)
 	if b.k == "well" or b.k == "field":
 		upd_wet()
@@ -1832,7 +1986,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 	else:
 		v.age += dt / YEAR
 	v.cool -= dt
-	if (not wolves.is_empty() or not bears.is_empty() or not raiders.is_empty()) and v.role != "hunt" and not v.hidden and not (v.job != null and (v.job.type == "flee" or v.job.type == "hide")):
+	if (not wolves.is_empty() or not bears.is_empty() or not raiders.is_empty() or not campers.is_empty()) and v.role != "hunt" and not (alarm and not v.child) and not (camp != null and camp.atk and v.role == "guard") and not v.hidden and not (v.job != null and (v.job.type == "flee" or v.job.type == "hide")):
 		v.fc = v.get("fc", 0.0) - dt
 		if v.fc <= 0:
 			v.fc = 0.3
@@ -2038,6 +2192,13 @@ func update_v(v: Dictionary, dt: float) -> void:
 						first.fish = 1
 						toast.emit("%s ilk balığı tuttu." % v.name, false)
 					to_drop(v)
+		"assault":
+			if camp == null or not camp.atk:
+				v.job = null
+				return
+			if move(v, dt):
+				v.job = null
+				v.cool = 0.3
 		"douse":
 			var tg: Dictionary = j.o
 			if tg.get("burn", 0.0) <= 0.0:
@@ -2582,6 +2743,12 @@ func new_day() -> void:
 		event = make_event("senlik")
 	elif event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= 3 and randf() < 0.4:
 		roll_event()
+	if diff > 0 and day >= 45 and horde_at < 0:
+		horde_at = day + 20 + randi() % 15
+	if horde_at > 0 and horde_at - day == 5:
+		toast.emit("Gözcüler haber getirdi: büyük bir akıncı ordusu 5 gün içinde burada olacak! Avcı, kule, duvar ve tuzak hazırla.", true)
+	elif horde_at > 0 and horde_at - day > 0 and horde_at - day <= 2:
+		toast.emit("Büyük akına %d gün kaldı!" % (horde_at - day), true)
 	if raid_at < 0 and diff > 0:
 		raid_at = (25 if diff == 1 else 17) + randi() % 8
 	if raid_at >= 0 and day == raid_at - 1 and struggling():
@@ -2673,6 +2840,12 @@ func update(dt: float) -> void:
 		if fire_t <= 0:
 			fire_t = 0.5
 			fire_tick()
+	war_t -= dt
+	if war_t <= 0:
+		war_t = 0.25
+		war_tick()
+	if not campers.is_empty():
+		update_campers(dt)
 	soc_t -= dt
 	if soc_t <= 0:
 		soc_t = 2.0
@@ -2681,7 +2854,10 @@ func update(dt: float) -> void:
 	if auto_t <= 0:
 		auto_t = 5.0
 		auto_tick()
-	if raid_at >= 0 and day >= raid_at and f >= 0.3 and f < 0.7 and raid_on == 0:
+	if horde_at > 0 and day >= horde_at and f >= 0.3 and f < 0.7 and raid_on == 0:
+		horde_at = day + 40 + randi() % 20
+		spawn_horde()
+	elif raid_at >= 0 and day >= raid_at and f >= 0.3 and f < 0.7 and raid_on == 0:
 		raid_at = day + maxi(6, (12 if diff == 1 else 8) + randi() % (10 if diff == 1 else 8) - age)
 		spawn_raid()
 	update_towers(dt)
@@ -2879,7 +3055,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at,
 		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
@@ -2928,6 +3104,10 @@ func load_data(d: Dictionary) -> bool:
 	faith_ask = d.get("faith_ask", false)
 	cult = float(d.get("cult", 0.0))
 	hunt_p = float(d.get("hunt_p", 0.0))
+	camp = d.get("camp", null)
+	if camp != null:
+		camp = {"x": float(camp.x), "y": float(camp.y), "atk": false, "sp": false, "camp": true}
+	horde_at = int(d.get("horde_at", -1))
 	daily_key = d.get("daily_key", "")
 	daily_g = int(d.get("daily_g", 0))
 	for k in d.get("stats", {}):
@@ -3140,7 +3320,7 @@ func faith_bonus() -> int:
 	return (0 if n == 0 else 6 + (3 if n > 1 else 0)) + (6 if count("anit") > 0 else 0) + mini(3, count("menhir")) * 2
 
 func hostiles() -> Array:
-	return wolves + bears + raiders
+	return wolves + bears + raiders + campers
 
 func hostile_active() -> bool:
 	return hostiles().any(func(w): return not w.leave)
@@ -3460,7 +3640,19 @@ func update_bears(dt: float) -> void:
 			return
 
 func spawn_raid() -> void:
-	var sp = _spot(20, 28, 2)
+	if camp == null and diff > 0:
+		make_camp()
+	var sp = null
+	if camp != null:
+		var f := fire()
+		var mid := Vector2(camp.x, camp.y).lerp(Vector2(f.i + 0.5, f.j + 0.5), 0.4)
+		for k in 30:
+			var q := mid + Vector2(randf() - 0.5, randf() - 0.5) * 6
+			if walk_r(floori(q.x), floori(q.y)):
+				sp = Vector2i(floori(q.x), floori(q.y))
+				break
+	if sp == null:
+		sp = _spot(20, 28, 2)
 	if sp == null:
 		return
 	var n := raid_size()
@@ -3510,6 +3702,14 @@ func update_raiders(dt: float) -> void:
 		toast.emit("Akın püskürtüldü!" if won else "Akıncılar yağmalayıp çekildi. Daha çok avcı, kule ve duvar gerek.", not won)
 		if won:
 			stats.raids = stats.get("raids", 0) + 1
+		if horde_on:
+			horde_on = false
+			if won:
+				gain_kp(3, "büyük akın püskürtüldü")
+				cult += 10.0
+				add_mood(8, 6)
+				stats.horde = stats.get("horde", 0) + 1
+				toast.emit("Büyük akın püskürtüldü! Kabilenin adı dört bir yana yayıldı.", false)
 		if won and not first.has("raid"):
 			first.raid = 1
 			gain_kp(2, "ilk akın püskürtüldü")
@@ -3595,9 +3795,18 @@ func kill_foe(w: Dictionary, v) -> void:
 		if not first.has("bear"):
 			first.bear = 1
 			gain_kp(1, "ilk ayı avı")
+	elif w.kind == "camper":
+		campers.erase(w)
+		if randf() < 0.5:
+			st.fl += 1
 	elif w.kind == "raider":
 		raiders.erase(w)
 		raid_killed += 1
+		if w.get("chief", false):
+			say("Akıncı reisi düştü!", false, w.x, w.y)
+			for o in raiders:
+				o.leave = true
+				o.rt = 0.0
 		if w.loot != null:
 			st.f += w.loot.f
 			st.w += w.loot.w

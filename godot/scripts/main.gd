@@ -197,6 +197,13 @@ func _demo() -> void:
 			g.burning.append(o)
 			break
 	g.add_bld("forester", c - 8, c - 2, true) if g.can_place(c - 8, c - 2, "forester") else null
+	g.camp = {"x": c + 14.5, "y": c - 6.5, "atk": false, "sp": false, "camp": true}
+	for e in [[c + 7, c + 4], [c + 8, c + 4]]:
+		if g.can_place(e[0], e[1], "trap"):
+			var tb = g.add_bld("trap", e[0], e[1], true)
+			if e[0] == c + 8:
+				tb.done = false
+				tb.sprung = true
 	g.vil[0].ti = "hunt"
 	g.vlog(g.vil[0], "Bir mamut avladı.")
 	for dx in range(2, 9):
@@ -462,6 +469,9 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 		if tq.distance_to(w) < 26:
 			ui.open_trade()
 			return
+	if g.camp != null and (Game.iso(g.camp.x, g.camp.y) - Vector2(0, 14)).distance_to(w) < 34:
+		view.sel = g.camp
+		return
 	var best = null
 	var bd := 18.0 * 18.0
 	for v in g.vil:

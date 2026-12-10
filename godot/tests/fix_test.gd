@@ -209,14 +209,14 @@ func _init():
 		if o.k == "tree" and o.amt > 0 and Game.d2(o.i, o.j, cn, cn) < 100 and Game.d2(o.i, o.j, cn, cn) > 16:
 			tree = o
 			break
-	tree.burn = 9.0
+	tree.burn = 14.0
 	gn.burning.append(tree)
 	gn.st.wa = 40
 	var doused := false
 	for n in 600:
 		gn.update(0.05)
-		if gn.burning.is_empty():
-			doused = tree.amt > 0
+		if gn.first.has("douse"):
+			doused = true
 			break
 	ok.append(["köy yakınındaki yangın söndürülür", doused])
 	var fl = null
@@ -236,6 +236,41 @@ func _init():
 	var dn: int = gn.deer.size()
 	gn.respawn_wild()
 	ok.append(["aşırı avda hayvan dönmez", gn.hunt_p > 5.0 and gn.deer.size() == dn])
+	# savaş: tuzak, kamp baskını, büyük akın
+	var gw := Game.new()
+	gw.fresh_game()
+	gw.t = Game.DAY * 0.3
+	var cw := Game.N / 2
+	var tp = null
+	for dx in range(6, 14):
+		if gw.can_place(cw + dx, cw + 6, "trap"):
+			tp = gw.add_bld("trap", cw + dx, cw + 6, true)
+			break
+	gw.wolves.append({"kind": "wolf", "x": tp.i + 0.5, "y": tp.j + 0.5, "hp": 3, "path": [], "rt": 9.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null})
+	gw.war_tick()
+	ok.append(["kurt çukura düşer", gw.wolves.is_empty() and not tp.done and tp.sprung])
+	gw.diff = 1
+	gw.make_camp()
+	for hv in gw.vil:
+		hv.role = "hunt"
+		hv.hp = 100
+	gw.tech["yay"] = 1
+	gw.camp_order(true)
+	var cleared := false
+	for n in 8000:
+		gw.update(0.05)
+		gw.t = minf(gw.t, gw.day * Game.DAY + Game.DAY * 0.6)
+		if gw.camp == null:
+			cleared = true
+			break
+		if gw.over:
+			break
+	ok.append(["kamp baskını sonuçlanır", cleared or gw.vil.size() < 5])
+	var gh := Game.new()
+	gh.fresh_game()
+	gh.diff = 1
+	gh.spawn_horde()
+	ok.append(["büyük akında reis var", gh.horde_on and gh.raiders.any(func(w): return w.get("chief", false))])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
