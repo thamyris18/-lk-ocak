@@ -37,7 +37,7 @@ func _fit_ui() -> void:
 	var H := 390.0
 	if h >= 560:
 		H = clampf(h / 1.3, 390, 820)
-	H *= UIK[clampi(int(cfg.ui), 0, 2)]
+	H = maxf(390.0, H * UIK[clampi(int(cfg.ui), 0, 2)])   # telefonda taban 390 altına inmez: üst çubuk ve menü sığmalı
 	base_h = H
 	var want := Vector2i(roundi(H * 844.0 / 390.0), roundi(H))
 	if get_window().content_scale_size != want:
@@ -337,7 +337,10 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 	cam.zoom = Vector2.ONE * 1.35 * clampf(base_h / 390.0 * 0.75, 1.0, 1.6)
 
 func new_game(diff := 1, tut := false, scen := "") -> void:
-	DirAccess.remove_absolute(SAVE)
+	if not demo:   # deneme kipinde gerçek kayıt silinmesin
+		DirAccess.remove_absolute(SAVE)
+	ui.kab_seen = false
+	ui.adv_on = false
 	_start_fresh(diff, tut, scen)
 	set_mode("")
 	view.sel = null
@@ -410,7 +413,7 @@ func _process(dt: float) -> void:
 			perf_t = 2.0
 			print("PERF fps=%d proc=%.1fms world=%.1fms draws=%d objs=%d zoom=%.2f wx=%.1f edge=%.1f ref=%.1f" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000, view.draw_us / 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), cam.zoom.x, wx_node.us / 1000.0, ui.edges.us / 1000.0, ui.ref_us / 1000.0])
 	dt = minf(dt, 0.1)
-	if not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open():
+	if not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open() and not (photo != null and photo.visible):
 		var s := dt * g.speed
 		while s > 0:
 			var h := minf(s, 0.05)
@@ -457,6 +460,8 @@ func photo_mode(on: bool) -> void:
 		photo.add_child(hb)
 		add_child(photo)
 	photo.visible = on
+	if on:
+		view.sel = null   # seçim halkası fotoğrafa girmesin
 	ui.visible = not on
 	if on:
 		view.sel = null
@@ -545,6 +550,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				_clamp_cam()
 
 func _tap(p: Vector2) -> void:
+	if ui.modal_open() or (photo != null and photo.visible):
+		return   # açık pencerenin arkasındaki haritaya dokunulmasın
 	if ui.any_sheet():
 		ui.open_sheet(null)
 		return
@@ -563,6 +570,8 @@ func _tap(p: Vector2) -> void:
 	_tap_tile(i, j, p)
 
 func _tap_tile(i: int, j: int, p = null) -> void:
+	if ui.modal_open() or (photo != null and photo.visible):
+		return
 	if view.mode == "goto":
 		if view.sel != null and view.sel.has("hunger") and g.vil.has(view.sel):
 			g.send_to(view.sel, i, j)
@@ -681,6 +690,8 @@ func slot_save(k: int) -> bool:
 func slot_load(k: int) -> bool:
 	if not FileAccess.file_exists(slot_path(k)) or not _load(slot_path(k)):
 		return false
+	ui.kab_seen = false
+	ui.adv_on = false
 	save_game()
 	set_mode("")
 	view.sel = null

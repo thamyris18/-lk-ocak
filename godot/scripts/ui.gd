@@ -62,7 +62,7 @@ func _ready() -> void:
 	# üst şerit: kaynaklar solda, zaman/hız/menü sağda
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_theme_constant_override("separation", 8)
+	top.add_theme_constant_override("separation", 4)
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	lay.add_child(top)
 	var rp := _panel()
@@ -72,7 +72,7 @@ func _ready() -> void:
 	rv.add_theme_constant_override("separation", 0)
 	rp.add_child(rv)
 	var rh := HBoxContainer.new()
-	rh.add_theme_constant_override("separation", 12)
+	rh.add_theme_constant_override("separation", 7)
 	rv.add_child(rh)
 	mats = Label.new()
 	mats.add_theme_font_size_override("font_size", 12)
@@ -103,7 +103,7 @@ func _ready() -> void:
 	tday.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tday.clip_text = true
 	tday.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	tday.custom_minimum_size = Vector2(170, 0)
+	tday.custom_minimum_size = Vector2(128, 0)
 	tsea = Label.new()
 	tsea.add_theme_font_size_override("font_size", 12)
 	tsea.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -115,7 +115,7 @@ func _ready() -> void:
 	seg.add_theme_constant_override("separation", 2)
 	for s in [[0, "II"], [1, "1×"], [2, "2×"], [4, "4×"]]:
 		var b := _button(s[1])
-		b.custom_minimum_size = Vector2(44, 44)
+		b.custom_minimum_size = Vector2(41, 44)
 		b.toggle_mode = true
 		var sv: int = s[0]
 		b.pressed.connect(func(): g.speed = sv; _sync_speed())
@@ -343,7 +343,7 @@ func _ready() -> void:
 		ah.add_theme_color_override("font_color", FIRE)
 		ah.set_meta("age", a)
 		tb.add_child(ah)
-		tech_rows["age%d" % a] = ah
+		tech_rows["_hdr%d" % a] = ah
 		for x in Game.TECH:
 			if x.age != a:
 				continue
@@ -642,7 +642,7 @@ func render_tech() -> void:
 		return
 	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
 	for a in 4:
-		tech_rows["age%d" % a].text = Game.AGES[a] + (" · şimdiki çağ" if a == g.age else (" · geçildi" if a < g.age else ""))
+		tech_rows["_hdr%d" % a].text = Game.AGES[a] + (" · şimdiki çağ" if a == g.age else (" · geçildi" if a < g.age else ""))
 	for x in Game.TECH:
 		var r: Dictionary = tech_rows[x.k]
 		var done: bool = g.tech.has(x.k)
@@ -708,7 +708,7 @@ func _refresh() -> void:
 	lbl.p.text = "%d/%d" % [pop, g.cap()]
 	lbl.h.text = str(ah)
 	if alarm_btn != null:
-		alarm_btn.visible = g.alarm or g.hostiles().any(func(w): return not w.leave and w.kind != "wolf") or g.wolves.size() >= 3
+		alarm_btn.visible = not any_sheet() and (g.alarm or g.hostiles().any(func(w): return not w.leave and w.kind != "wolf") or g.wolves.size() >= 3)
 		alarm_btn.text = "Silah başı: AÇIK" if g.alarm else "Silah başı!"
 	lbl.wa.text = str(int(st.get("wa", 0)))
 	lbl.wa.add_theme_color_override("font_color", Color("ff9b7a") if st.get("wa", 0) < g.water_need() else (Color("ffd75e") if st.get("wa", 0) >= g.wcap() else INK))
@@ -775,8 +775,13 @@ func _refresh() -> void:
 		over_lbl.text = "Kabile %d gün yaşadı." % g.day
 	_card()
 
+var card_sel = null
 func _card() -> void:
 	var sel = main.view.sel
+	if sel != card_sel:   # başka bir şey seçildi: "İş ver" listesi açık kalmasın
+		card_sel = sel
+		acts_role = false
+		acts_key = ""
 	if sel == null or main.view.mode != "" or any_sheet():
 		card.visible = false
 		acts_role = false
@@ -1031,7 +1036,7 @@ func render_acts(sel) -> void:
 	var key := ""
 	if sel != null:
 		key = "%d|%s|%s|%s|%s|%d" % [sel.get_instance_id() if sel is Object else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)), sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 else 0]
-		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count())
+		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(hash(sel) if sel is Dictionary else 0)
 	if key == acts_key:
 		return
 	acts_key = key
@@ -1643,7 +1648,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	bb.pressed.connect(func():
 		back_box.visible = false
 		if g.speed == 0:
-			g.speed = 1
+			g.speed = back_speed
 		_sync_speed())
 	m[1].add_child(bb)
 	root.add_child(back_box)
@@ -1709,8 +1714,10 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	kb.add_child(xr)
 	kb.move_child(xr, 5)
 	for n in [2, 3]:
-		var eb := _button("Sefer: %d kişi (%d yiyecek)" % [n, n * 6])
+		var eb := _button("%d kişi · %d yiyecek" % [n, n * 6])
 		eb.add_theme_font_size_override("font_size", 13)
+		eb.clip_text = true
+		eb.custom_minimum_size = Vector2(60, 40)
 		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var nn: int = n
 		eb.pressed.connect(func():
@@ -1790,7 +1797,12 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 func modal_open() -> bool:
 	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
+var back_speed := 1
 func show_back(head: String) -> void:
+	if g.event != null:
+		return   # bekleyen olay penceresi açılacak; iki pencere üst üste binmesin
+	if g.speed > 0:
+		back_speed = g.speed
 	g.speed = 0
 	_sync_speed()
 	var fc := g.forecast()
@@ -1807,7 +1819,7 @@ func show_back(head: String) -> void:
 	if not g.elog.is_empty():
 		rows.append("")
 		rows.append("Son olaylar:")
-		for e in g.elog.slice(-4):
+		for e in g.elog.slice(-3):
 			rows.append("· Gün %d: %s" % [e.d + 1, e.m])
 	back_lbl.text = "\n".join(rows)
 	back_box.visible = true
@@ -2047,11 +2059,12 @@ func _ready_d(root: Control) -> void:
 	root.add_child(vlog_box)
 	alarm_btn = _button("Silah başı!")
 	alarm_btn.add_theme_font_size_override("font_size", 15)
-	alarm_btn.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	alarm_btn.offset_left = 12
-	alarm_btn.offset_right = 190
-	alarm_btn.offset_top = -56
-	alarm_btn.offset_bottom = -12
+	# sağda, ana düğme sırasının üstünde (soldaki bilgi kartının üstüne binmesin)
+	alarm_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	alarm_btn.offset_left = -190
+	alarm_btn.offset_right = -12
+	alarm_btn.offset_top = -108
+	alarm_btn.offset_bottom = -64
 	alarm_btn.visible = false
 	alarm_btn.pressed.connect(func():
 		g.alarm = not g.alarm
