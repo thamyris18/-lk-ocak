@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Arayüz: kaynaklar, zaman, hız, inşa ve işçi panelleri, bilgi kartı, bildirimler.
 
 signal build_chosen(k: String)
-signal new_game(diff: int, tut: bool)
+signal new_game(diff: int, tut: bool, scen: String)
 
 var g: Game
 var main: Node
@@ -481,7 +481,7 @@ func _icon(n: String) -> TextureRect:
 	return tr
 
 func any_sheet() -> bool:
-	return build_sheet.visible or jobs_sheet.visible or tech_sheet.visible or kab_sheet.visible
+	return build_sheet.visible or jobs_sheet.visible or tech_sheet.visible or kab_sheet.visible or (trade_sheet != null and trade_sheet.visible)
 
 func open_sheet(s) -> void:
 	var show: bool = s != null and not s.visible
@@ -489,6 +489,8 @@ func open_sheet(s) -> void:
 	jobs_sheet.visible = false
 	tech_sheet.visible = false
 	kab_sheet.visible = false
+	if trade_sheet != null:
+		trade_sheet.visible = false
 	if show:
 		s.visible = true
 	side_gap.visible = not show
@@ -596,7 +598,7 @@ func show_toast(msg: String, warn: bool) -> void:
 func set_hint(t: String) -> void:
 	hint.visible = t != ""
 	hint_lbl.text = t
-	hint.get_child(0).get_child(1).text = "Bitti" if t.begins_with("Çit") or t.begins_with("Patika") else "İptal"
+	hint.get_child(0).get_child(1).text = "Bitti" if "art arda" in t else "İptal"
 
 func refresh() -> void:
 	var st := g.st
@@ -633,7 +635,7 @@ func refresh() -> void:
 	var any_tech: bool = not g.tech.is_empty() or st.h + st.b + st.t + st.c > 0
 	mats.visible = any_tech
 	if any_tech:
-		mats.text = "Deri %d · Kemik %d · Çakmaktaşı %d · Alet %d (%s) · Giysi %d" % [st.h, st.b, st.fl, st.t, Game.TOOLN[g.tool_tier], st.c]
+		mats.text = "Deri %d · Kemik %d · Çakmaktaşı %d · Alet %d (%s) · Giysi %d%s" % [st.h, st.b, st.fl, st.t, Game.TOOLN[g.tool_tier], st.c, (" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else ""]
 	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
 	kp_badge.text = str(g.kp)
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
@@ -645,6 +647,13 @@ func refresh() -> void:
 		free_badge.text = str(g.free_count())
 	over_box.visible = g.over and not newg.visible
 	render_guide()
+	render_event()
+	render_win()
+	if trade_sheet.visible:
+		if g.trader == null:
+			open_sheet(null)
+		else:
+			render_trade()
 	if g.over:
 		over_lbl.text = "Kabile %d gün yaşadı." % g.day
 	_card()
@@ -682,6 +691,7 @@ func _card() -> void:
 				"tame": task = "Hayvan evcilleştiriyor"
 				"hide": task = "Saklanıyor"
 				"goto": task = "Gönderildiği yere gidiyor"
+				"watch": task = "Kulede nöbet tutuyor"
 				"fish": task = "Balık tutuyor"
 				"clay": task = "Çömlek yapıyor"
 		if v.child:
@@ -729,6 +739,10 @@ func _card() -> void:
 			d = "%d keçi · %d koyun (en çok 4) · keçi süt, koyun yün verir" % [an.filter(func(a): return a.t == "goat").size(), an.filter(func(a): return a.t == "sheep").size()]
 		elif b.k == "rack":
 			d = "%d çardak · %d yiyecek korunuyor" % [g.count("rack"), g.count("rack") * 15]
+		elif b.k == "tower":
+			d = "Bekçi: %d · menzil 6 kare · tehlikeleri okla vurur" % g.vil.filter(func(v): return v.job != null and v.job.type == "watch" and v.job.b == b).size()
+		elif b.k == "anit":
+			d = "Kabilenin mirası tamamlandı. Mutluluk +6."
 		elif b.k == "totem":
 			d = "Mutluluk +%d · 8 günde bir bilgi verir" % g.faith_bonus()
 		elif b.k == "field":
@@ -744,7 +758,7 @@ func _card() -> void:
 	render_acts(sel)
 
 func _rn(r: String) -> String:
-	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban"}.get(r, r)
+	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban", "guard": "bekçi"}.get(r, r)
 
 
 func _cost_s(c: Dictionary) -> String:
@@ -896,7 +910,7 @@ func render_acts(sel) -> void:
 		var rk := _need_role(b.k)
 		if b.done and rk != "":
 			_act("+ İşçi", func(): g.add_worker(rk))
-		if b.k != "fence" and b.k != "road":
+		if not Game.WALLS.has(b.k) and b.k != "road":
 			_act("Taşı", func(): main.set_mode("move"))
 		var armed := Time.get_ticks_msec() - del_t < 3000
 		_act("Emin misin?" if armed else "Yık", func():
@@ -932,6 +946,14 @@ func render_kab() -> void:
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
 	]
 	rows.append("Zorluk: %s · tehlike: %s" % [Game.DIFFN[g.diff], g.threat_word()])
+	if g.scen != "":
+		var sp := g.scen_goal()
+		rows.push_front("Senaryo: %s · %s (%d/%d)%s" % [Game.SCEN[g.scen].name, Game.SCEN[g.scen].d.split("Hedef: ")[-1], sp[0], sp[1], " · kazanıldı" if g.won else ""])
+	kab_trade.visible = g.trader != null
+	var ar := []
+	for a in Game.ACH:
+		ar.append("%s%s · %s" % ["[x] " if main.meta.ach.has(a.k) else "[ ] ", a.name, a.d])
+	ach_lbl.text = "%d/%d kazanıldı\n" % [main.meta.ach.size(), Game.ACH.size()] + "\n".join(ar)
 	stat_lbl.text = "\n".join(rows)
 	render_goals()
 	var role_n := {"wood": "oduncu", "stone": "taşçı", "food": "yiyecek işçisi"}
@@ -1031,7 +1053,7 @@ class Mini extends Control:
 		draw_colored_polygon(PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2)]), Color(0.16, 0.11, 0.07, 0.85))
 		draw_texture_rect(tex, Rect2(0, 0, W, h), false)
 		for b in g.bld:
-			if b.k == "fence" or b.k == "road":
+			if Game.WALLS.has(b.k) or b.k == "road":
 				continue
 			draw_rect(Rect2(w2m(b.i + 0.5, b.j + 0.5) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("f0a63a") if b.k == "fire" else Color("e9d3a8"))
 		for v in g.vil:
@@ -1172,14 +1194,16 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	go.pressed.connect(func():
 		newg.visible = false
-		new_game.emit(newg_diff, newg_tut.button_pressed))
+		new_game.emit(newg_diff, newg_tut.button_pressed, newg_scen))
 	nb.add_child(cancel)
 	nb.add_child(go)
 	over_box.get_parent().add_child(newg)
 	over_box.get_parent().move_child(newg, over_box.get_index() + 1)
+	_ready_p6(over_box.get_parent(), kb, nv)
 
 func open_newg() -> void:
 	newg_diff = g.diff
+	newg_scen = g.scen if main.goals_ever() >= Game.SCEN[g.scen].need else ""
 	newg_tut.button_pressed = g.day < 25 and g.tut >= 0
 	_sync_newg()
 	newg.visible = true
@@ -1187,7 +1211,17 @@ func open_newg() -> void:
 func _sync_newg() -> void:
 	for k in 3:
 		newg_btns[k].button_pressed = k == newg_diff
-	newg_desc.text = Game.DIFFD[newg_diff] + "\nŞimdiki oyun silinir."
+	if newg_scen == "vadi":
+		newg_diff = 0
+	for k in 3:
+		newg_btns[k].button_pressed = k == newg_diff
+		newg_btns[k].disabled = newg_scen == "vadi" and k != 0
+	for k in scen_btns:
+		var lock: bool = main.goals_ever() < Game.SCEN[k].need
+		scen_btns[k].button_pressed = k == newg_scen
+		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else "")
+		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
+	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + " Şimdiki oyun silinir."
 
 func _tut_next() -> void:
 	g.tut += 1
@@ -1221,8 +1255,16 @@ func render_guide() -> void:
 		return
 	guide_ok.visible = false
 	guide_skip.visible = false
+	if any_sheet() or busy or modal_open():
+		guide.visible = false
+		return
+	if g.scen != "" and not g.won:
+		var sp := g.scen_goal()
+		guide_lbl.text = "%s · %s (%d/%d)" % [Game.SCEN[g.scen].name, Game.SCEN[g.scen].d.split("Hedef: ")[-1], sp[0], sp[1]]
+		guide.visible = true
+		return
 	var x = g.next_goal()
-	if x == null or any_sheet() or busy:
+	if x == null:
 		guide.visible = false
 		return
 	var pr := g.goal_prog(x.k)
@@ -1241,3 +1283,305 @@ func render_goals() -> void:
 	if left > 0:
 		rows.append("Yeni çağda %d hedef daha açılır." % left)
 	goal_lbl.text = "\n".join(rows)
+
+
+# ---------------- 2. kademe: olaylar, takas, zafer, dönüş özeti, kenar okları ----------------
+var ev_box: PanelContainer
+var ev_t: Label
+var ev_d: Label
+var ev_opts: VBoxContainer
+var ev_shown = null
+var back_box: PanelContainer
+var back_lbl: Label
+var win_box: PanelContainer
+var win_t: Label
+var win_lbl: Label
+var trade_sheet: PanelContainer
+var trade_rows: VBoxContainer
+var scen_btns := {}
+var newg_scen := ""
+var ach_lbl: Label
+var kab_trade: Button
+var edges: Edges
+
+func _modal(w: float) -> Array:
+	var p := _panel()
+	p.visible = false
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	v.custom_minimum_size = Vector2(w, 0)
+	p.add_child(v)
+	var t := Label.new()
+	t.add_theme_font_size_override("font_size", 20)
+	t.add_theme_color_override("font_color", FIRE)
+	v.add_child(t)
+	var d := Label.new()
+	d.add_theme_font_size_override("font_size", 14)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(d)
+	return [p, v, t, d]
+
+func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
+	edges = Edges.new()
+	edges.ui = self
+	edges.set_anchors_preset(Control.PRESET_FULL_RECT)
+	edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(edges)
+	root.move_child(edges, 1)
+	# olay
+	var m := _modal(440)
+	ev_box = m[0]
+	ev_t = m[2]
+	ev_d = m[3]
+	ev_opts = VBoxContainer.new()
+	ev_opts.add_theme_constant_override("separation", 6)
+	m[1].add_child(ev_opts)
+	root.add_child(ev_box)
+	# dönüş özeti
+	m = _modal(440)
+	back_box = m[0]
+	m[2].text = "Tekrar hoş geldin"
+	back_lbl = m[3]
+	back_lbl.add_theme_font_size_override("font_size", 13)
+	var bb := _button("Devam")
+	bb.custom_minimum_size = Vector2(0, 44)
+	bb.pressed.connect(func():
+		back_box.visible = false
+		if g.speed == 0:
+			g.speed = 1
+		_sync_speed())
+	m[1].add_child(bb)
+	root.add_child(back_box)
+	# zafer
+	m = _modal(460)
+	win_box = m[0]
+	win_t = m[2]
+	win_lbl = m[3]
+	var wh := HBoxContainer.new()
+	wh.add_theme_constant_override("separation", 8)
+	var wc := _button("Devam et")
+	wc.custom_minimum_size = Vector2(0, 44)
+	wc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wc.pressed.connect(func(): g.stats.ack = 1; win_box.visible = false)
+	var wn := _button("Yeni kabile")
+	wn.custom_minimum_size = Vector2(0, 44)
+	wn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wn.pressed.connect(func(): g.stats.ack = 1; win_box.visible = false; open_newg())
+	wh.add_child(wc)
+	wh.add_child(wn)
+	m[1].add_child(wh)
+	root.add_child(win_box)
+	root.move_child(newg, root.get_child_count() - 1)
+	root.move_child(turn, root.get_child_count() - 1)
+	# takas paneli
+	trade_sheet = _sheet("Tüccar")
+	trade_rows = trade_sheet.get_meta("body")
+	side.add_child(trade_sheet)
+	side.move_child(trade_sheet, side.get_child_count() - 2)
+	# kabile paneli: tüccar düğmesi ve başarımlar
+	kab_trade = _button("Tüccar burada: takas et")
+	kab_trade.add_theme_font_size_override("font_size", 14)
+	kab_trade.pressed.connect(func(): open_trade())
+	kb.add_child(kab_trade)
+	kb.move_child(kab_trade, 0)
+	var ah := Label.new()
+	ah.text = "Başarımlar"
+	ah.add_theme_font_size_override("font_size", 15)
+	ah.add_theme_color_override("font_color", FIRE)
+	kb.add_child(ah)
+	ach_lbl = Label.new()
+	ach_lbl.add_theme_font_size_override("font_size", 12)
+	ach_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	kb.add_child(ach_lbl)
+	# yeni oyun: senaryolar
+	var sl := Label.new()
+	sl.text = "Senaryo"
+	sl.add_theme_font_size_override("font_size", 14)
+	nv.add_child(sl)
+	nv.move_child(sl, 1)
+	var sf := HFlowContainer.new()
+	sf.add_theme_constant_override("h_separation", 6)
+	sf.add_theme_constant_override("v_separation", 6)
+	nv.add_child(sf)
+	nv.move_child(sf, 2)
+	for k in Game.SCEN:
+		var b := _button(Game.SCEN[k].name)
+		b.toggle_mode = true
+		b.add_theme_font_size_override("font_size", 13)
+		b.custom_minimum_size = Vector2(0, 38)
+		var kk: String = k
+		b.pressed.connect(func():
+			if main.goals_ever() < Game.SCEN[kk].need:
+				b.button_pressed = false
+				show_toast("%s için toplam %d hedef tamamla (şu an %d)." % [Game.SCEN[kk].name, Game.SCEN[kk].need, main.goals_ever()], false)
+				return
+			newg_scen = kk
+			_sync_newg())
+		sf.add_child(b)
+		scen_btns[k] = b
+	newg.custom_minimum_size = Vector2(460, 0)
+
+func modal_open() -> bool:
+	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible)
+
+func show_back(head: String) -> void:
+	g.speed = 0
+	_sync_speed()
+	var fc := g.forecast()
+	var rows := [head, ""]
+	rows.append("Gün %d · %s · %s" % [g.day + 1, Game.SEASONS[g.season()], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)])
+	rows.append("%d köylü · yiyecek %d gün yeter · tehlike: %s" % [g.vil.size(), fc.food_days, g.threat_word()])
+	var x = g.next_goal()
+	if g.scen != "" and not g.won:
+		var pr := g.scen_goal()
+		rows.append("Senaryo hedefi: %s (%d/%d)" % [Game.SCEN[g.scen].d.split("Hedef: ")[-1], pr[0], pr[1]])
+	elif x != null:
+		var pr := g.goal_prog(x.k)
+		rows.append("Sıradaki hedef: %s (%d/%d)" % [x.name, pr[0], pr[1]])
+	if not g.elog.is_empty():
+		rows.append("")
+		rows.append("Son olaylar:")
+		for e in g.elog.slice(-4):
+			rows.append("· Gün %d: %s" % [e.d + 1, e.m])
+	back_lbl.text = "\n".join(rows)
+	back_box.visible = true
+
+func render_event() -> void:
+	if g.event == null:
+		ev_box.visible = false
+		ev_shown = null
+		return
+	if ev_shown == g.event:
+		return
+	ev_shown = g.event
+	ev_t.text = g.event.t
+	ev_d.text = g.event.d
+	for c in ev_opts.get_children():
+		ev_opts.remove_child(c)
+		c.queue_free()
+	for k in g.event.o.size():
+		var b := _button(g.event.o[k])
+		b.custom_minimum_size = Vector2(0, 44)
+		var kk: int = k
+		b.pressed.connect(func(): g.resolve_event(kk); render_event(); render_jobs())
+		ev_opts.add_child(b)
+	ev_box.visible = true
+
+func render_win() -> void:
+	if not g.won or g.stats.get("ack", 0) == 1 or win_box.visible:
+		return
+	win_t.text = "Kabilenin mirası" if g.scen == "" else "%s kazanıldı!" % Game.SCEN[g.scen].name
+	var st := g.stats
+	win_lbl.text = "\n".join([
+		"%d gün, %d yıl yaşadınız · %s" % [g.day, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],
+		"Nüfus %d (en çok %d) · %s" % [g.vil.size(), st.get("maxpop", 0), Game.AGES[g.age]],
+		"%d hedef · %d buluş · %d büyük av" % [g.goals_done.size(), g.tech.size(), st.get("big", 0)],
+		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
+		"",
+		"İstersen bu köyle oynamaya devam edebilirsin.",
+	])
+	win_box.visible = true
+
+func open_trade() -> void:
+	main.set_mode("")
+	if g.trader == null:
+		show_toast("Şu an tüccar yok.", false)
+		return
+	if not trade_sheet.visible:
+		open_sheet(trade_sheet)
+	render_trade()
+
+func render_trade() -> void:
+	for c in trade_rows.get_children():
+		trade_rows.remove_child(c)
+		c.queue_free()
+	if g.trader == null:
+		return
+	var n := Label.new()
+	n.text = "%d gün daha kalacak. Bakır cevheri yalnızca tüccarlarda bulunur." % maxi(1, g.trader.until - g.day)
+	n.add_theme_font_size_override("font_size", 12)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n.modulate = Color(1, 1, 1, 0.75)
+	trade_rows.add_child(n)
+	for k in g.trader.offers.size():
+		var o: Dictionary = g.trader.offers[k]
+		var r := HBoxContainer.new()
+		var l := Label.new()
+		l.text = "%d %s ver → %d %s al\n%d kez kaldı · sende %d" % [o.gn, Game.RESN[o.give], o.gt, Game.RESN[o.get], o.left, g.st.get(o.give, 0)]
+		l.add_theme_font_size_override("font_size", 13)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(l)
+		var b := _button("Takas")
+		b.custom_minimum_size = Vector2(80, 40)
+		b.disabled = not g.can_trade(o)
+		var kk: int = k
+		b.pressed.connect(func(): if g.trade(kk): render_trade())
+		r.add_child(b)
+		trade_rows.add_child(r)
+
+func edge_hit(p: Vector2):
+	return edges.hit(p)
+
+
+class Edges extends Control:
+	var ui
+	var hits := []
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func hit(p: Vector2):
+		for h in hits:
+			if p.distance_to(h[0]) < 22:
+				return h[1]
+		return null
+
+	func _draw() -> void:
+		hits = []
+		var g: Game = ui.g
+		if g == null or g.vil.is_empty() or ui.modal_open():
+			return
+		var items := []
+		for arr in [g.wolves, g.bears, g.raiders]:
+			var act: Array = arr.filter(func(w): return not w.leave)
+			if act.is_empty():
+				continue
+			var c := Vector2.ZERO
+			for w in act:
+				c += Vector2(w.x, w.y)
+			items.append([c / act.size(), Color("e5481d"), "!"])
+		if g.trader != null:
+			items.append([Vector2(g.trader.x, g.trader.y), Color("e0b23a"), "T"])
+		var sick: Array = g.vil.filter(func(v): return v.sick)
+		if not sick.is_empty():
+			items.append([Vector2(sick[0].x, sick[0].y), Color("6fcf4a"), "+"])
+		var xf := get_viewport().get_canvas_transform()
+		var sz := size
+		var inner := Rect2(Vector2(40, 118), sz - Vector2(80, 200))
+		var font := get_theme_default_font()
+		for it in items:
+			var sp: Vector2 = xf * Game.iso(it[0].x, it[0].y)
+			if Rect2(Vector2.ZERO, sz).grow(-10).has_point(sp):
+				continue
+			var c := sz / 2
+			var d := (sp - c)
+			var t := 1.0
+			if d.x != 0:
+				t = minf(t, absf((inner.size.x / 2) / d.x))
+			if d.y != 0:
+				t = minf(t, absf((inner.size.y / 2) / d.y))
+			var pos := inner.get_center() + d * t
+			for h in hits:
+				if pos.distance_to(h[0]) < 34:
+					pos += Vector2(0, 36) if absf(d.x) * inner.size.y > absf(d.y) * inner.size.x else Vector2(36, 0)
+			var dir := d.normalized()
+			draw_circle(pos, 15, Color(0.12, 0.08, 0.05, 0.85))
+			draw_circle(pos, 12, it[1])
+			var tip := pos + dir * 22
+			var side := Vector2(-dir.y, dir.x) * 7
+			draw_colored_polygon(PackedVector2Array([tip, pos + dir * 13 + side, pos + dir * 13 - side]), it[1])
+			draw_string(font, pos + Vector2(-5, 6), it[2], HORIZONTAL_ALIGNMENT_CENTER, 10, 16, Color(0.1, 0.06, 0.03))
+			hits.append([pos, it[0]])

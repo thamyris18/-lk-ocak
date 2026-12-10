@@ -61,6 +61,7 @@ func _init() -> void:
 			break
 	print("saldırı: ", " ".join(tr))
 	g.kp += 20
+	g.st.cu = 6
 	for k in ["kazik", "age2", "saban", "dokuma", "bakir"]:
 		if not g.research(k):
 			print("ARAŞTIRILAMADI: ", k, " ", g.tech_why(g.tech_def(k)))
@@ -125,6 +126,61 @@ func _init() -> void:
 	for k in 600:
 		g5.update(0.5)
 	print("huzurlu: gün ", g5.day, " akın zamanı ", g5.raid_at, " ayı ", g5.bears.size(), " köylü ", g5.vil.size(), " hedef ", g5.goals_done)
+	# 2. kademe: olaylar, tüccar, kule, duvar, anıt, senaryo
+	var evs := []
+	for id in ["gocmen", "yabanci", "adak", "bitki", "av", "anlatici", "elci"]:
+		g.event = g.make_event(id)
+		var p0 := g.vil.size()
+		g.resolve_event(0)
+		evs.append("%s:%d" % [id, g.vil.size() - p0])
+	print("olaylar ", evs, " mutluluk ek ", g.mood_bonus())
+	g.trader_next = g.day
+	g.spawn_trader()
+	g.st.f += 200
+	var tn := 0
+	for k in 4:
+		if g.trade(k):
+			tn += 1
+	print("tüccar ", g.trader != null, " takas ", tn, " bakır ", g.st.cu)
+	g.st.w += 200
+	g.st.s += 300
+	g.st.cu += 10
+	var tw = null
+	for dx in range(-10, 10):
+		tw = g.place("tower", c0.x + dx, c0.y + 10)
+		if tw != null:
+			break
+	tw.done = true
+	g.built(tw)
+	var wl := 0
+	for dx in range(-3, 4):
+		var wb = g.place("swall", c0.x + dx, c0.y - 12)
+		if wb != null:
+			wb.done = true
+			wl += 1
+	g.spawn_raid()
+	var foes0 := g.raiders.size()
+	run(40)
+	print("kule bekçi ", g.vil.filter(func(v): return v.role == "guard").size(), " ok atışı sonrası akıncı ", foes0, "->", g.raiders.size(), " taş duvar ", wl)
+	var an = null
+	for dx in range(-10, 10):
+		an = g.place("anit", c0.x + dx, c0.y + 13)
+		if an != null:
+			break
+	an.done = true
+	g.built(an)
+	g.check_win()
+	print("anıt kazanıldı ", g.won, " başarım örnekleri ", Game.ACH.filter(func(x): return g.ach_ok(x.k, {})).map(func(x): return x.k))
+	var d6 := g.ser()
+	var g6 := Game.new()
+	print("kayıt-yükleme 3: ", g6.load_data(JSON.parse_string(JSON.stringify(d6))), " kazandı ", g6.won, " istatistik ", g6.stats)
+	for sc in ["vadi", "kuzey", "mamut", "surgun"]:
+		var gs := Game.new()
+		gs.fresh_game()
+		gs.setup_scen(sc)
+		for k in 400:
+			gs.update(0.5)
+		print("senaryo ", sc, ": köylü ", gs.vil.size(), " zorluk ", gs.diff, " vahşi ", gs.wild.size(), " hedef ", gs.scen_goal(), " akın ", gs.raid_at)
 	var bad := log.filter(func(m): return "öldü" in m)
 	print("ölümler: ", bad)
 	print("bilgi kazancı: ", log.filter(func(m): return m.begins_with("+")).size(), " · son: ", log.slice(-6))

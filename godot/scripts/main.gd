@@ -17,6 +17,10 @@ var moved := false
 var save_t := 10.0
 var hud_t := 0.0
 var demo := false
+const META := "user://ilk-ocak-meta.json"
+var meta := {"goals": [], "ach": [], "won": []}
+var meta_t := 2.0
+var away_ms := 0
 
 func _ready() -> void:
 	ground = Node2D.new()
@@ -49,12 +53,25 @@ func _ready() -> void:
 	g.jobs_changed.connect(ui.render_jobs)
 	ui.build_chosen.connect(func(k): set_mode(k); view.sel = null)
 	ui.new_game.connect(new_game)
+	_meta_load()
 	if not _load():
 		_start_fresh(1, true)
 	else:
-		ui.show_toast("Kaldığın yerden devam ediyorsun.", false)
-	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.hash")) == "#demo":
+		ui.show_back("Kaldığın yerden devam ediyorsun.")
+	var hs := str(JavaScriptBridge.eval("location.hash")) if OS.has_feature("web") else ""
+	if hs.begins_with("#demo"):
 		_demo()
+		if hs == "#demoev":
+			g.event = g.make_event("gocmen")
+		elif hs == "#demowin":
+			g.won = true
+		elif hs == "#demoanit":
+			for b in g.bld:
+				if b.k == ("tower" if hs.ends_with("t") and false else "anit"):
+					cam.position = Game.iso(b.i + 0.5, b.j + 0.5) - Vector2(0, 20)
+					cam.zoom = Vector2.ONE * 2.2
+					if b.k == "tower":
+						break
 	ui._sync_speed()
 	ui.render_jobs()
 
@@ -63,8 +80,8 @@ func _demo() -> void:
 	demo = true
 	_start_fresh(1, false)
 	var c := Game.N / 2
-	g.kp = 30
-	for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar", "kopek", "age1", "evcil"]:
+	g.kp = 60
+	for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar", "kopek", "age1", "evcil", "yay", "kazik", "cakmak", "age2"]:
 		g.research(k)
 	g.st.w = 400
 	g.st.s = 200
@@ -98,6 +115,25 @@ func _demo() -> void:
 	var tr = g.res.filter(func(o): return o.k == "tree" and o.amt > 0)
 	tr.sort_custom(func(a, b): return g.d2(a.i, a.j, c, c) < g.d2(b.i, b.j, c, c))
 	tr[0].pri = true
+	g.st.cu += 4
+	for e in [[-4, -3, "tower"], [3, 5, "anit"]]:
+		var ok := false
+		for r in range(0, 4):
+			for dx in range(-r, r + 1):
+				for dy in range(-r, r + 1):
+					if not ok and g.can_place(c + e[0] + dx, c + e[1] + dy, e[2]):
+						var b = g.place(e[2], c + e[0] + dx, c + e[1] + dy)
+						if b != null:
+							b.done = true
+							g.built(b)
+							ok = true
+	for d in range(0, 5):
+		for k in ["wall", "swall"]:
+			var jj := c - 7 if k == "wall" else c - 8
+			if g.can_place(c + d, jj, k):
+				var wb = g.place(k, c + d, jj)
+				wb.done = true
+	g.spawn_trader()
 	g.vil[1].sick = 1
 	g.vil[2].cold = true
 	g.speed = 0
@@ -105,27 +141,30 @@ func _demo() -> void:
 	cam.zoom = Vector2.ONE * 1.1
 	ground.refresh()
 
-func _start_fresh(diff := 1, tut := false) -> void:
+func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 	g.fresh_game()
 	g.diff = diff
 	g.tut = 0 if tut else -1
+	g.setup_scen(scen)
 	ground.refresh()
 	cam.position = Game.iso(Game.N / 2.0, Game.N / 2.0) + Vector2(0, 16)
 	cam.zoom = Vector2.ONE * 1.35
 
-func new_game(diff := 1, tut := false) -> void:
+func new_game(diff := 1, tut := false, scen := "") -> void:
 	DirAccess.remove_absolute(SAVE)
-	_start_fresh(diff, tut)
+	_start_fresh(diff, tut, scen)
 	set_mode("")
 	view.sel = null
 	ui.open_sheet(null)
 	ui._sync_speed()
-	ui.show_toast("Kabilen ocağın başında toplandı (%s)." % Game.DIFFN[diff], false)
+	ui.show_toast("%s · %s. %s" % [Game.SCEN[scen].name, Game.DIFFN[g.diff], Game.SCEN[scen].d], false)
 
 func set_mode(k: String) -> void:
 	view.mode = k
 	var h := ""
-	if k == "goto":
+	if Game.WALLS.has(k):
+		h = "%s için karelere art arda dokun" % Game.BD[k].name
+	elif k == "goto":
 		h = "Gideceği yere dokun"
 	elif k == "move":
 		h = "Yeni yere dokun"
@@ -141,7 +180,7 @@ func set_mode(k: String) -> void:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
-	if not g.over and g.speed > 0 and not ui.turn.visible:
+	if not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open():
 		var s := dt * g.speed
 		while s > 0:
 			var h := minf(s, 0.05)
@@ -160,6 +199,10 @@ func _process(dt: float) -> void:
 	if hud_t <= 0:
 		hud_t = 0.2
 		ui.refresh()
+	meta_t -= dt
+	if meta_t <= 0:
+		meta_t = 2.0
+		_meta_tick()
 	save_t -= dt
 	if save_t <= 0:
 		save_t = 10.0
@@ -238,6 +281,10 @@ func _tap(p: Vector2) -> void:
 	if ui.any_sheet():
 		ui.open_sheet(null)
 		return
+	var eh = ui.edge_hit(p)
+	if eh != null:
+		jump_to(eh.x, eh.y)
+		return
 	var t := _tile_at(p)
 	var i := floori(t.x)
 	var j := floori(t.y)
@@ -252,15 +299,20 @@ func _tap(p: Vector2) -> void:
 		return
 	if view.mode != "":
 		var b = g.place(view.mode, i, j)
-		if view.mode == "fence" or view.mode == "road":
+		if Game.WALLS.has(view.mode) or view.mode == "road":
 			if not g.afford(view.mode):
-				ui.show_toast("Odun bitti, çit çizimi durdu." if view.mode == "fence" else "Taş bitti, patika çizimi durdu.", false)
+				ui.show_toast("Malzeme bitti, çizim durdu.", false)
 				set_mode("")
 		elif b != null:
 			view.sel = b
 			set_mode("")
 		return
 	var w := _to_world(p)
+	if g.trader != null and view.mode == "":
+		var tq: Vector2 = Game.iso(g.trader.x, g.trader.y) - Vector2(0, 14)
+		if tq.distance_to(w) < 26:
+			ui.open_trade()
+			return
 	var best = null
 	var bd := 18.0 * 18.0
 	for v in g.vil:
@@ -314,9 +366,50 @@ func _load() -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		save_game()
+		away_ms = Time.get_ticks_msec()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		if away_ms > 0 and Time.get_ticks_msec() - away_ms > 30000 and ui != null and not g.over:
+			ui.show_back("Tekrar hoş geldin!")
+		away_ms = 0
 
 
 func jump_to(x: float, y: float) -> void:
 	view.follow = null
 	cam.position = Game.iso(x, y)
 	_clamp_cam()
+
+
+# ---------------- başarımlar ve kilitler (oyunlar arası kayıt) ----------------
+func _meta_load() -> void:
+	if FileAccess.file_exists(META):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(META))
+		if typeof(d) == TYPE_DICTIONARY:
+			for k in meta:
+				meta[k] = d.get(k, [])
+
+func _meta_save() -> void:
+	var f := FileAccess.open(META, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(meta))
+
+func _meta_tick() -> void:
+	if demo or g.vil.is_empty():
+		return
+	var ch := false
+	for k in g.goals_done:
+		if not meta.goals.has(k + "@" + g.scen):
+			meta.goals.append(k + "@" + g.scen)
+			ch = true
+	if g.won and not meta.won.has(g.scen):
+		meta.won.append(g.scen)
+		ch = true
+	for a in Game.ACH:
+		if not meta.ach.has(a.k) and g.ach_ok(a.k, meta):
+			meta.ach.append(a.k)
+			ch = true
+			ui.show_toast("Başarım kazanıldı: %s · %s" % [a.name, a.d], false)
+	if ch:
+		_meta_save()
+
+func goals_ever() -> int:
+	return meta.goals.size()

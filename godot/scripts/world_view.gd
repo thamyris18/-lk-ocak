@@ -156,6 +156,10 @@ func _draw() -> void:
 			if vr.has_point(p):
 				L.append([o.x + o.y, kk, o, p])
 		kk += 1
+	if g.trader != null:
+		var tp := Game.iso(g.trader.x, g.trader.y)
+		if vr.has_point(tp):
+			L.append([g.trader.x + g.trader.y, 9, g.trader, tp])
 	for e in flat:
 		draw_bld(e[0], e[1], s)
 		if e[0].pri:
@@ -197,10 +201,13 @@ func _draw() -> void:
 				draw_bear(o, p)
 			7:
 				draw_raider(o, p)
+			9:
+				draw_trader(p)
 			8:
 				ellipse(p + Vector2(1, 0), 7, 2.4, Color(0.08, 0.12, 0.04, 0.25))
 				var mv: bool = not o.path.is_empty()
 				spr("dog_run%d" % (int(o.an * (10 if o.run else 7)) % 4) if mv else "dog_sit", p, 1.0, o.face < 0)
+	draw_arrows()
 
 func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 	var z: float = o.sz
@@ -247,6 +254,15 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 			ellipse(p + Vector2((h % 30) - 15, ((h / 7) % 12) - 6), 2.2, 1.2, Color(0.42, 0.4, 0.36, 0.8 * a))
 		if not b.done:
 			bar(p + Vector2(0, -18), prog)
+		return
+	if b.k == "wall" or b.k == "swall":
+		draw_wall(b, p, prog, s)
+		return
+	if b.k == "tower":
+		draw_tower(b, p, prog)
+		return
+	if b.k == "anit":
+		draw_anit(b, p, prog, s)
 		return
 	if b.k == "fence":
 		var a := 0.35 + 0.65 * prog
@@ -304,6 +320,8 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_hunter", false, true]
 		if j.type == "craft" and j.ph == "work":
 			return ["v_craft", false, true]
+		if j.type == "watch":
+			return ["v_hunter", false]
 		if (j.type == "heal" or j.type == "tame") and j.ph == "work":
 			return ["v_grind", false, true]
 	if v.role == "hunt":
@@ -509,3 +527,127 @@ func draw_raider(w: Dictionary, p: Vector2) -> void:
 func flag(p: Vector2) -> void:
 	draw_line(p, p + Vector2(0, -16), Color("3a2a1a"), 1.5)
 	draw_colored_polygon(PackedVector2Array([p + Vector2(0, -16), p + Vector2(10, -12.5), p + Vector2(0, -9)]), Color("f0a63a"))
+
+
+func draw_arrows() -> void:
+	for a in g.arrows:
+		var p0: Vector2 = Game.iso(a.a.x, a.a.y) - Vector2(0, 46)
+		var p1: Vector2 = Game.iso(a.b.x, a.b.y) - Vector2(0, 10)
+		var k: float = 1.0 - a.t / 0.35
+		var hd := p0.lerp(p1, k)
+		draw_line(hd - (p1 - p0).normalized() * 9, hd, Color(0.95, 0.9, 0.75, 0.9), 1.5)
+
+func draw_wall(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	var a := 0.35 + 0.65 * prog
+	var stone: bool = b.k == "swall"
+	var h := 13.0 if stone else 17.0
+	var c1 := Color(0.58, 0.56, 0.52, a) if stone else Color(0.45, 0.31, 0.18, a)
+	var c2 := Color(0.72, 0.7, 0.66, a) if stone else Color(0.6, 0.43, 0.26, a)
+	if s == 3:
+		c2 = c2.lerp(Color(0.95, 0.96, 0.97, a), 0.5)
+	var any := false
+	for dv in [Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1)]:
+		var nb = g.bld_at[(b.j + dv.y) * Game.N + b.i + dv.x] if g.inb(b.i + dv.x, b.j + dv.y) else null
+		if nb == null or nb.k != b.k:
+			continue
+		any = true
+		if dv.x < 0 or dv.y > 0:
+			continue   # komşu kendi tarafını çizer
+		var q := p + Vector2((dv.x - dv.y) * 32, (dv.x + dv.y) * 16)
+		var m := p.lerp(q, 0.5)
+		draw_colored_polygon(PackedVector2Array([p, m, m - Vector2(0, h), p - Vector2(0, h)]), c1)
+		draw_line(p - Vector2(0, h), m - Vector2(0, h), c2, 3.0)
+		var q2 := q
+		draw_colored_polygon(PackedVector2Array([m, q2, q2 - Vector2(0, h), m - Vector2(0, h)]), c1)
+		draw_line(m - Vector2(0, h), q2 - Vector2(0, h), c2, 3.0)
+		if not stone:
+			for t in [0.25, 0.5, 0.75]:
+				var x := p.lerp(q, t)
+				draw_line(x, x - Vector2(0, h + 3), Color(0.33, 0.22, 0.12, a), 1.2)
+	if not any or true:
+		draw_rect(Rect2(p.x - 3, p.y - h - 4, 6, h + 4), c1)
+		draw_rect(Rect2(p.x - 3, p.y - h - 4, 6, 3), c2)
+	if not b.done:
+		bar(p + Vector2(0, -h - 12), prog)
+
+func draw_tower(b: Dictionary, p: Vector2, prog: float) -> void:
+	var a := 0.35 + 0.65 * prog
+	ellipse(p + Vector2(6, 2), 20, 8, SHADOW)
+	var wood := Color(0.42, 0.29, 0.17, a)
+	var lite := Color(0.6, 0.43, 0.26, a)
+	var H := 44.0
+	for o in [Vector2(-14, 0), Vector2(14, 0), Vector2(0, -7), Vector2(0, 7)]:
+		draw_line(p + o, p + o * 0.75 - Vector2(0, H), wood.darkened(0.2), 5.0)
+		draw_line(p + o + Vector2(-1, 0), p + o * 0.75 - Vector2(1, H), lite, 1.5)
+	draw_line(p + Vector2(-12, 0) - Vector2(0, 14), p + Vector2(12, 0) - Vector2(0, 26), wood, 1.5)
+	draw_line(p + Vector2(12, 0) - Vector2(0, 14), p + Vector2(-12, 0) - Vector2(0, 26), wood, 1.5)
+	var top := p - Vector2(0, H)
+	draw_colored_polygon(PackedVector2Array([top + Vector2(0, -7), top + Vector2(14, 0), top + Vector2(0, 7), top + Vector2(-14, 0)]), lite)
+	draw_rect(Rect2(top.x - 14, top.y - 6, 28, 6), wood)
+	draw_colored_polygon(PackedVector2Array([top + Vector2(-16, -14), top + Vector2(16, -14), top + Vector2(0, -30)]), Color(0.55, 0.45, 0.28, a))
+	for o in [-12.0, 12.0]:
+		draw_line(top + Vector2(o, -6), top + Vector2(o, -14), wood, 2.0)
+	var guard := false
+	for v in g.vil:
+		if v.job != null and v.job.type == "watch" and v.job.b == b and v.job.ph == "work":
+			guard = true
+	if guard:
+		spr("v_hunter", top + Vector2(0, -4), 0.7)
+	if not b.done:
+		bar(p + Vector2(0, -H - 36), prog)
+
+func _stone(c: Vector2, w: float, h: float, base: Color, s: int) -> void:
+	var pts := PackedVector2Array([c + Vector2(-w, 0), c + Vector2(w, 0), c + Vector2(w * 0.8, -h), c + Vector2(-w * 0.75, -h - 2)])
+	draw_colored_polygon(pts, base)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(w * 0.15, 0), c + Vector2(w, 0), c + Vector2(w * 0.8, -h), c + Vector2(w * 0.1, -h - 1)]), base.darkened(0.25))
+	draw_line(c + Vector2(-w * 0.75, -h - 2), c + Vector2(w * 0.8, -h), base.lightened(0.25), 1.5)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-w, 0), c + Vector2(-w * 0.2, 0), c + Vector2(-w * 0.5, -h * 0.25)]), Color(0.35, 0.45, 0.22, base.a * 0.6))
+	if s == 3:
+		draw_rect(Rect2(c.x - w * 0.75, c.y - h - 3, w * 1.55, 3), Color(0.95, 0.96, 0.97, base.a))
+	var o := pts.duplicate()
+	o.append(pts[0])
+	draw_polyline(o, Color(0.2, 0.19, 0.17, base.a * 0.7), 1.0)
+
+func draw_anit(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	var a := 0.35 + 0.65 * prog
+	ellipse(p + Vector2(6, 3), 40, 15, SHADOW)
+	ellipse(p, 32, 13, Color(0.55, 0.47, 0.36, 0.35 * a))
+	var n := 8
+	var shown := ceili(n * maxf(prog, 0.15))
+	var order := []
+	for k in n:
+		order.append(k)
+	order.sort_custom(func(x, y): return sin(x * TAU / n) < sin(y * TAU / n))
+	var back := []
+	var front := []
+	for k in order:
+		if k >= shown:
+			continue
+		if sin(k * TAU / n) < 0.1:
+			back.append(k)
+		else:
+			front.append(k)
+	var done: bool = prog >= 1.0 or b.done
+	for k in back:
+		var ang: float = k * TAU / n
+		_stone(p + Vector2(cos(ang) * 30, sin(ang) * 13), 5.5, 26.0 + (k % 3) * 4, Color(0.66, 0.65, 0.61, a), s)
+	if done:
+		_stone(p + Vector2(-11, -2), 6.5, 38, Color(0.6, 0.59, 0.55), s)
+		_stone(p + Vector2(11, -2), 6.5, 38, Color(0.58, 0.57, 0.53), s)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-20, -40), p + Vector2(20, -40), p + Vector2(19, -48), p + Vector2(-19, -48)]), Color(0.64, 0.63, 0.59))
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-20, -40), p + Vector2(20, -40), p + Vector2(20, -42), p + Vector2(-20, -42)]), Color(0.45, 0.44, 0.41))
+		draw_line(p + Vector2(-19, -48), p + Vector2(19, -48), Color(0.8, 0.79, 0.75), 1.5)
+	for k in front:
+		var ang: float = k * TAU / n
+		_stone(p + Vector2(cos(ang) * 30, sin(ang) * 13), 5.5, 24.0 + (k % 3) * 4, Color(0.62, 0.61, 0.57, a), s)
+	if not b.done:
+		bar(p + Vector2(0, -60), prog)
+
+func draw_trader(p: Vector2) -> void:
+	ellipse(p + Vector2(2, 1), 16, 5, SHADOW)
+	spr("v_walk0", p + Vector2(-7, 0), 1.0, false, Color(1, 0.86, 0.66))
+	spr("v_elder", p + Vector2(7, 1), 1.0, true, Color(1, 0.9, 0.7))
+	spr("v_c_pot", p + Vector2(0, 4), 0.8)
+	var f := p + Vector2(16, -2)
+	draw_line(f, f - Vector2(0, 30), Color("3a2a1a"), 1.5)
+	draw_colored_polygon(PackedVector2Array([f - Vector2(0, 30), f - Vector2(-12, 26), f - Vector2(0, 22)]), Color("e0b23a"))

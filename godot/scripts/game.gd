@@ -17,6 +17,10 @@ const BD := {
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Çiftçiler eker ve hasat eder. Kışın ekim olmaz."},
 	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Toplayıcılar kaynakları buraya da bırakır."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
+	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
+	"swall": {"name": "Taş duvar", "cost": {"w": 0, "s": 4}, "work": 4.0, "desc": "Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.", "tech": "age2"},
+	"tower": {"name": "Gözetleme kulesi", "cost": {"w": 25, "s": 10}, "work": 8.0, "desc": "Bekçi tehlikeleri uzaktan okla vurur.", "tech": "yay"},
+	"anit": {"name": "Taş anıt", "cost": {"w": 60, "s": 120}, "work": 40.0, "desc": "Kabilenin mirası. Ayrıca 4 bakır cevheri ister. Tamamlanınca oyunu kazanırsın.", "tech": "age2"},
 	"fence": {"name": "Çit", "cost": {"w": 2, "s": 0}, "work": 1.5, "desc": "Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz."},
 	"lodge": {"name": "Av kulübesi", "cost": {"w": 20, "s": 8}, "work": 8.0, "desc": "2 avcıya yer açar. Avcılar geyik ve mamut avlar, tehlikelere karşı savaşır."},
 	"fish": {"name": "Balıkçı kulübesi", "cost": {"w": 15, "s": 4}, "work": 7.0, "desc": "Su kenarına kurulur. 2 balıkçıya yer açar."},
@@ -29,7 +33,7 @@ const BD := {
 	"pen": {"name": "Ağıl", "cost": {"w": 20, "s": 0}, "work": 6.0, "desc": "Çoban yabani keçi ve koyunları evcilleştirir. Keçi süt, koyun yün verir.", "tech": "evcil"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "totem", "pen"]
+const BORDER := ["hut", "field", "store", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "totem", "pen", "wall", "swall", "tower", "anit"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar"},
@@ -42,9 +46,11 @@ const ROLES := [
 	{"k": "tailor", "name": "Dikişçi", "need": "tailor", "per": 2, "note": "Deriden giysi diker"},
 	{"k": "heal", "name": "Şifacı", "need": "healer", "per": 1, "note": "Hastaları iyileştirir"},
 	{"k": "herd", "name": "Çoban", "need": "pen", "per": 1, "note": "Hayvan evcilleştirir"},
+	{"k": "guard", "name": "Bekçi", "need": "tower", "per": 1, "note": "Kulede nöbet tutar, okla vurur"},
 ]
+const WALLS := ["fence", "wall", "swall"]
 const ROLE_KIND := {"wood": "tree", "stone": "rock", "gather": "bush"}
-const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery", "tool": "craft", "tailor": "craft", "heal": "heal", "herd": "herd"}
+const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery", "tool": "craft", "tailor": "craft", "heal": "heal", "herd": "herd", "guard": "hunt"}
 const KIND_SKILL := {"tree": "wood", "rock": "stone", "bush": "gather"}
 const SKN := {"wood": "Odun", "stone": "Taş", "gather": "Toplama", "farm": "Tarım", "hunt": "Avcılık", "fish": "Balıkçılık", "pottery": "Çömlek", "build": "İnşaat", "craft": "Zanaat", "heal": "Şifa", "herd": "Çobanlık"}
 const WEATHER := {"rain": "Yağmur", "drought": "Kuraklık", "harsh": "Sert kış"}
@@ -62,12 +68,12 @@ const TECH := [
 	{"k": "age1", "age": 0, "cost": 3, "need": 4, "name": "Orta Taş Çağı", "d": "Yeni çağ: çakmaktaşı, hayvan evcilleştirme, yay ve ok.", "up": 1},
 	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30."},
 	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun."},
-	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Avcılar iki kat hasar verir ve uzaktan vurur."},
-	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Akıncılar çitleri çok daha zor kırar."},
+	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Avcılar iki kat hasar verir ve uzaktan vurur. Gözetleme kulesi açılır."},
+	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar açılır; akıncılar çitleri de çok daha zor kırar."},
 	{"k": "age2", "age": 1, "cost": 4, "need": 3, "name": "Cilalı Taş Çağı", "d": "Yeni çağ: saban ve dokuma.", "up": 2},
 	{"k": "saban", "age": 2, "cost": 4, "name": "Saban", "d": "Hasat 12 yerine 18 yiyecek verir."},
 	{"k": "dokuma", "age": 2, "cost": 4, "name": "Dokuma", "d": "Giysi için 2 yerine 1 deri yeter."},
-	{"k": "bakir", "age": 2, "cost": 6, "need": 2, "name": "Bakır Çağı", "d": "Bu sürümün son hedefi.", "up": 3},
+	{"k": "bakir", "age": 2, "cost": 6, "need": 2, "name": "Bakır Çağı", "d": "6 bakır cevheri ister (yalnızca tüccarlarda bulunur).", "up": 3},
 ]
 const AGES := ["Eski Taş Çağı", "Orta Taş Çağı", "Cilalı Taş Çağı", "Bakır Çağı"]
 const TOOLN := ["Ahşap", "Kemik", "Çakmaktaşı"]
@@ -128,6 +134,41 @@ var goals_done: Array = []
 var goal_t := 0.0
 var tut := -1                      # öğretici adımı; -1 kapalı
 var last_death := -99
+var event = null                   # bekleyen seçimli olay
+var last_event := 0
+var moods: Array = []              # geçici mutluluk: {n, until}
+var trader = null
+var trader_next := 12
+var arrows: Array = []
+var scen := ""                     # senaryo; "" serbest oyun
+var won := false
+var stats := {}
+const SCEN := {
+	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen kazanırsın.", "need": 0},
+	"vadi": {"name": "Barışçıl vadi", "d": "Tehlike yok. Hedef: nüfusu 30'a çıkar.", "need": 0},
+	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 3 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
+	"mamut": {"name": "Mamut göçü", "d": "Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, gergedan, domuz).", "need": 10},
+	"surgun": {"name": "Sürgün", "d": "3 kişi, kulübesiz başlarsın; akınlar erken gelir. Hedef: 3 akını püskürt.", "need": 15},
+}
+const RESN := {"w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "p": "çömlek", "kp": "bilgi"}
+const OFFERS := [["f", 30, "kp", 2], ["w", 25, "s", 12], ["h", 8, "f", 20], ["f", 20, "h", 6], ["s", 15, "fl", 5], ["c", 3, "cu", 2], ["f", 25, "cu", 2], ["b", 15, "kp", 2], ["h", 10, "cu", 3], ["w", 30, "p", 4], ["s", 20, "cu", 2], ["f", 15, "b", 8]]
+const ACH := [
+	{"k": "kis1", "name": "İlk kış", "d": "İlk kışı atlat"},
+	{"k": "akin", "name": "Savunmacı", "d": "Bir akını püskürt"},
+	{"k": "akin5", "name": "Kale gibi", "d": "5 akını püskürt"},
+	{"k": "mamut", "name": "Mamut avcısı", "d": "Bir mamut avla"},
+	{"k": "ayi", "name": "Ayı avcısı", "d": "Bir mağara ayısını öldür"},
+	{"k": "nufus", "name": "Kalabalık kabile", "d": "Nüfusu 30'a çıkar"},
+	{"k": "bakir", "name": "Bakırın sesi", "d": "Bakır Çağı'na ulaş"},
+	{"k": "anit", "name": "Miras", "d": "Taş anıtı tamamla"},
+	{"k": "tuccar", "name": "Tüccar dostu", "d": "10 takas yap"},
+	{"k": "gocmen", "name": "Kapımız açık", "d": "10 göçmen kabul et"},
+	{"k": "zor", "name": "Zorlu yıllar", "d": "Zor'da 3 yıl ayakta kal"},
+	{"k": "kayipsiz", "name": "Kayıpsız", "d": "2 yıl hiç ölüm olmadan geçir"},
+	{"k": "hedef", "name": "Hedef avcısı", "d": "Tüm hedefleri tamamla"},
+	{"k": "senaryo", "name": "Senaryo ustası", "d": "Bir senaryoyu kazan"},
+	{"k": "hepsi", "name": "Efsane", "d": "Tüm senaryoları kazan"},
+]
 const DIFFN := ["Huzurlu", "Normal", "Zor"]
 const DIFFD := ["Akın ve ayı yok, kurtlar seyrek, hastalık az. Rahat kurmak için.", "Dengeli: tehlikeler köy büyüdükçe artar.", "Akınlar erken ve kalabalık, kurtlar ve hastalık daha sık."]
 const GOALS := [
@@ -429,11 +470,12 @@ func fresh_game() -> void:
 	seed = int(Time.get_unix_time_from_system() * 1000.0) % 2147483000 + 1
 	t = DAY * 0.3
 	day = 0
-	st = {"w": 25, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0}
+	st = {"w": 25, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0}
 	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	_reset_p4()
 	_reset_p5()
+	_reset_p6()
 	speed = 1
 	name_idx = 0
 	over = false
@@ -450,6 +492,7 @@ func fresh_game() -> void:
 	gen_world(seed)
 	bld_at = []
 	bld_at.resize(N * N)
+	_wdirty = true
 	var c := N / 2
 	add_bld("fire", c, c, true)
 	add_bld("hut", c + 2, c - 1, true)
@@ -462,6 +505,16 @@ func fresh_game() -> void:
 	spawn_herds(rng_from(seed + 7))
 	spawn_wild(rng_from(seed + 11))
 	assign_roles()
+
+func _reset_p6() -> void:
+	event = null
+	last_event = 0
+	moods = []
+	trader = null
+	trader_next = 12 + randi() % 4
+	arrows = []
+	won = false
+	stats = {"deaths": 0, "raids": 0, "trades": 0, "imm": 0, "maxpop": 5, "big": 0}
 
 func _reset_p5() -> void:
 	goals_done = []
@@ -511,6 +564,7 @@ func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
 	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false}
 	bld.append(b)
 	bld_at[j * N + i] = b
+	_wdirty = true
 	return b
 
 func add_vil(x: float, y: float, child := false) -> Dictionary:
@@ -528,7 +582,7 @@ func walk(i: int, j: int) -> bool:
 	if not inb(i, j) or T(i, j).t == "w":
 		return false
 	var b = bld_at[j * N + i]
-	return b == null or b.k == "field" or b.k == "fence" or b.k == "road"
+	return b == null or b.k == "field" or b.k == "road" or WALLS.has(b.k)
 
 ## kurtlar: çitten ve binalardan geçemez, ateşin yakınına girmez
 func walk_w(i: int, j: int) -> bool:
@@ -566,6 +620,29 @@ func _ok(m: int, i: int, j: int) -> bool:
 		return walk_r(i, j)
 	return walk(i, j)
 
+var _wdirty := true
+var _wm := [PackedByteArray(), PackedByteArray(), PackedByteArray()]
+var _ag := PackedFloat32Array()
+var _ac := PackedInt32Array()
+var _as := PackedInt32Array()
+var _cs := PackedInt32Array()
+var _gen := 0
+
+func _build_masks() -> void:
+	_wdirty = false
+	if _ag.size() != N * N:
+		_ag.resize(N * N)
+		_ac.resize(N * N)
+		_as.resize(N * N)
+		_cs.resize(N * N)
+	for m in 3:
+		var mk := PackedByteArray()
+		mk.resize(N * N)
+		for j in N:
+			for i in N:
+				mk[j * N + i] = 1 if _ok(m, i, j) else 0
+		_wm[m] = mk
+
 func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Variant:
 	if not inb(ti, tj) or T(ti, tj).t == "w":
 		return null
@@ -577,51 +654,59 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 	var E := tj * N + ti
 	if S == E:
 		return []
-	var g := PackedFloat32Array()
-	g.resize(N * N)
-	g.fill(1e9)
-	var came := PackedInt32Array()
-	came.resize(N * N)
-	came.fill(-1)
-	var cl := PackedByteArray()
-	cl.resize(N * N)
+	if _wdirty:
+		_build_masks()
+	var mk: PackedByteArray = _wm[m]
+	_gen += 1
+	var gen := _gen
+	var g := _ag
+	var came := _ac
+	var stamp := _as
 	var heap: Array = []  # [f, n] min-yığın
 	var hf := func(n: int) -> float:
 		var dx: int = absi(n % N - ti)
 		var dy: int = absi(n / N - tj)
 		return maxi(dx, dy) + 0.41 * mini(dx, dy)
 	g[S] = 0
+	came[S] = -1
+	stamp[S] = gen
 	_hpush(heap, hf.call(S), S)
 	var it := 0
+	var found := false
 	while not heap.is_empty() and it < 20000:
 		it += 1
 		var n: int = _hpop(heap)
 		if n == E:
+			found = true
 			break
-		if cl[n]:
+		if _cs[n] == gen:
 			continue
-		cl[n] = 1
+		_cs[n] = gen
 		var x := n % N
 		var y := n / N
+		var gn: float = g[n]
 		for a in range(-1, 2):
+			var nx := x + a
+			if nx < 0 or nx >= N:
+				continue
 			for b in range(-1, 2):
 				if a == 0 and b == 0:
 					continue
-				var nx := x + a
 				var ny := y + b
-				if not inb(nx, ny):
+				if ny < 0 or ny >= N:
 					continue
 				var q := ny * N + nx
-				if q != E and not _ok(m, nx, ny):
+				if q != E and mk[q] == 0:
 					continue
-				if a != 0 and b != 0 and (not _ok(m, x + a, y) or not _ok(m, x, y + b)):
+				if a != 0 and b != 0 and (mk[y * N + nx] == 0 or mk[ny * N + x] == 0):
 					continue
-				var ng := g[n] + (1.414 if a != 0 and b != 0 else 1.0) * (_tcost(q) if m == 0 else 1.0)
-				if ng < g[q]:
+				var ng := gn + (1.414 if a != 0 and b != 0 else 1.0) * (_tcost(q) if m == 0 else 1.0)
+				if stamp[q] != gen or ng < g[q]:
+					stamp[q] = gen
 					g[q] = ng
 					came[q] = n
 					_hpush(heap, ng + hf.call(q), q)
-	if came[E] < 0:
+	if not found:
 		return null
 	var p: Array = []
 	var k := E
@@ -725,10 +810,25 @@ func pick_kinds() -> Array:
 
 func find_node(v: Dictionary, k: String) -> Variant:
 	var lim := 1 if k == "bush" else 2
-	var c := res.filter(func(o): return o.k == k and o.amt > 0 and o.cl < lim and o.bad < t)
-	c.sort_custom(func(a, b): return (-1e4 if a.pri else 0.0) + d2(a.i, a.j, v.x, v.y) < (-1e4 if b.pri else 0.0) + d2(b.i, b.j, v.x, v.y))
-	for n in mini(3, c.size()):
-		var o = c[n]
+	# tüm kaynakları sıralamak yerine en yakın 3 adayı tek geçişte bul
+	var best: Array = []
+	var vx: float = v.x
+	var vy: float = v.y
+	for o in res:
+		if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t:
+			continue
+		var dx: float = o.i - vx
+		var dy: float = o.j - vy
+		var key: float = dx * dx + dy * dy - (1e4 if o.pri else 0.0)
+		if best.size() < 3 or key < best[-1][0]:
+			var at := best.size()
+			while at > 0 and best[at - 1][0] > key:
+				at -= 1
+			best.insert(at, [key, o])
+			if best.size() > 3:
+				best.pop_back()
+	for e in best:
+		var o = e[1]
 		if go_to(v, o.i, o.j):
 			return o
 		o.bad = t + 20
@@ -884,6 +984,8 @@ func go_home(v: Dictionary) -> bool:
 	return false
 
 func decide(v: Dictionary) -> void:
+	if v.role == "guard" and not v.sick and not v.child and try_watch(v):
+		return
 	var guard: bool = v.role == "hunt" and hostile_active() and not v.sick
 	if guard and try_fight(v):
 		return
@@ -963,6 +1065,7 @@ func deposit(v: Dictionary) -> void:
 
 func kill_vil(v: Dictionary, why: String) -> void:
 	last_death = day
+	stats.deaths = stats.get("deaths", 0) + 1
 	release(v)
 	if v.role != "":
 		want[v.role] = maxi(0, want[v.role] - 1)
@@ -980,6 +1083,11 @@ func kill_vil(v: Dictionary, why: String) -> void:
 
 func built(b: Dictionary) -> void:
 	say("%s tamamlandı." % BD[b.k].name, false, b.i + 0.5, b.j + 0.5)
+	if b.k == "tower" and free_count() > 0 and want.get("guard", 0) < slots("guard"):
+		want["guard"] = want.get("guard", 0) + 1
+		assign_roles()
+		jobs_changed.emit()
+		toast.emit("Kuleye bir bekçi atandı.", false)
 	if b.k != "fence" and not first_b.has(b.k):
 		first_b[b.k] = 1
 		gain_kp(1, "ilk " + BD[b.k].name.to_lower())
@@ -1133,6 +1241,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						v.carry = {"r": "f", "n": P.meat, "k": "meat"}
 						at_hint = Vector2(v.x, v.y)
 						toast.emit("%s bir %s avladı!%s" % [v.name, P.name, (" Kabileye %d et, %d deri, %d kemik." % [P.bonus + P.meat, P.h, P.b]) if P.bonus > 0 else ""], false)
+						stats.big = stats.get("big", 0) + 1
 						if not first.has("h_" + j.pt):
 							first["h_" + j.pt] = 1
 							gain_kp(2 if j.pt == "mammoth" else 1, "ilk " + P.name + " avı")
@@ -1358,6 +1467,15 @@ func update_v(v: Dictionary, dt: float) -> void:
 					first.tame = 1
 					gain_kp(1, "ilk hayvan evcilleştirildi")
 				v.job = null
+		"watch":
+			if not bld.has(j.b) or v.role != "guard" or v.sick:
+				v.job = null
+				return
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "work"
+			else:
+				v.an += dt * 0.3
 		"goto":
 			if move(v, dt):
 				v.job = null
@@ -1392,7 +1510,7 @@ func new_day() -> void:
 			var rr := randf()
 			if s == 1 and rr < 0.4:
 				set_weather("drought", 3 + randi() % 2)
-			elif s == 3 and rr < 0.45:
+			elif s == 3 and (rr < 0.45 or scen == "kuzey"):
 				set_weather("harsh", SDAYS)
 		if s == 3:
 			var lost := 0
@@ -1473,7 +1591,7 @@ func new_day() -> void:
 	for v in vil:
 		if v.hunger == 0:
 			v.hp = mini(100, v.hp + 25)
-		var target: float = 40 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0)
+		var target: float = 40 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus()
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}
@@ -1525,6 +1643,16 @@ func new_day() -> void:
 		gain_kp(1, "yaşlılar bilgilerini aktarıyor")
 	for k in wear.size():
 		wear[k] *= 0.9
+	moods = moods.filter(func(m): return m.until > day)
+	stats.maxpop = maxi(stats.get("maxpop", 0), vil.size())
+	if trader != null and day >= trader.until:
+		say("Tüccar kafilesi yola çıktı.", false, trader.x, trader.y)
+		trader = null
+		trader_next = day + 10 + randi() % 6
+	elif trader == null and day >= trader_next:
+		spawn_trader()
+	if event == null and day >= 4 and day - last_event >= 3 and randf() < 0.4:
+		roll_event()
 	if raid_at < 0 and diff > 0:
 		raid_at = (25 if diff == 1 else 17) + randi() % 8
 	if raid_at >= 0 and day == raid_at - 1 and struggling():
@@ -1605,10 +1733,12 @@ func update(dt: float) -> void:
 	if raid_at >= 0 and day >= raid_at and f >= 0.3 and f < 0.7 and raid_on == 0:
 		raid_at = day + maxi(6, (12 if diff == 1 else 8) + randi() % (10 if diff == 1 else 8) - age)
 		spawn_raid()
+	update_towers(dt)
 	goal_t -= dt
 	if goal_t <= 0:
 		goal_t = 2.0
 		check_goals()
+		check_win()
 
 
 func set_weather(k: String, days: int) -> void:
@@ -1754,11 +1884,11 @@ func can_place(i: int, j: int, k := "") -> bool:
 
 func afford(k: String) -> bool:
 	var c: Dictionary = BD[k].cost
-	return st.w >= c.w and st.s >= c.s
+	return st.w >= c.w and st.s >= c.s and (k != "anit" or st.get("cu", 0) >= 4)
 
 func place(k: String, i: int, j: int) -> Variant:
 	if not can_place(i, j, k):
-		if (k == "fence" or k == "road") and inb(i, j) and bld_at[j * N + i] != null and bld_at[j * N + i].k == k:
+		if (WALLS.has(k) or k == "road") and inb(i, j) and bld_at[j * N + i] != null and bld_at[j * N + i].k == k:
 			return null
 		toast.emit("Balıkçı kulübesi su kenarına kurulmalı." if k == "fish" and inb(i, j) and not near_water(i, j) else "Buraya inşa edilemez.", false)
 		return null
@@ -1767,8 +1897,10 @@ func place(k: String, i: int, j: int) -> Variant:
 		return null
 	st.w -= BD[k].cost.w
 	st.s -= BD[k].cost.s
+	if k == "anit":
+		st.cu -= 4
 	var b := add_bld(k, i, j, false)
-	if k != "field" and k != "fence" and k != "road":
+	if k != "field" and k != "road" and not WALLS.has(k):
 		for v in vil:
 			if v.path.is_empty() or v.job == null or v.job.type == "sleep":
 				continue
@@ -1793,6 +1925,8 @@ func ser() -> Dictionary:
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
+		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
+		"trader": trader, "event": event,
 		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
@@ -1806,6 +1940,7 @@ func load_data(d: Dictionary) -> bool:
 	st = {"w": 0, "s": 0, "f": 0, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0}
 	for k in d.st:
 		st[k] = int(d.st[k])
+	st["cu"] = int(d.st.get("cu", 0))
 	want = {"wood": 0, "stone": 0, "gather": 0, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	kp = int(d.get("kp", 0))
@@ -1816,6 +1951,21 @@ func load_data(d: Dictionary) -> bool:
 	first_b = d.get("first_b", {})
 	_reset_p4()
 	_reset_p5()
+	_reset_p6()
+	scen = d.get("scen", "")
+	won = d.get("won", false)
+	for k in d.get("stats", {}):
+		stats[k] = int(d.stats[k])
+	moods = d.get("moods", [])
+	last_event = int(d.get("last_event", 0))
+	trader_next = int(d.get("trader_next", 12))
+	trader = d.get("trader", null)
+	if trader != null:
+		trader.until = int(trader.until)
+		for o in trader.offers:
+			for q in ["gn", "gt", "left"]:
+				o[q] = int(o[q])
+	event = d.get("event", null)
 	diff = int(d.get("diff", 1))
 	goals_done = d.get("goals", [])
 	tut = int(d.get("tut", -1))
@@ -1856,6 +2006,7 @@ func load_data(d: Dictionary) -> bool:
 	bld = []
 	bld_at = []
 	bld_at.resize(N * N)
+	_wdirty = true
 	for b in d.bld:
 		var n := add_bld(b.k, int(b.i), int(b.j), b.done)
 		n.prog = b.prog
@@ -1919,6 +2070,8 @@ func tech_avail(x: Dictionary) -> bool:
 		return false
 	if x.has("need") and _age_done(x.age) < x.need:
 		return false
+	if x.k == "bakir" and st.get("cu", 0) < 6:
+		return false
 	return true
 
 func tech_why(x: Dictionary) -> String:
@@ -1932,6 +2085,8 @@ func tech_why(x: Dictionary) -> String:
 		var n := _age_done(x.age)
 		if n < x.need:
 			return "Önce bu çağdan %d gelişim (%d/%d)" % [x.need, n, x.need]
+	if x.k == "bakir" and st.get("cu", 0) < 6:
+		return "6 bakır cevheri gerekli (%d/6, tüccardan)" % st.get("cu", 0)
 	return ""
 
 func research(k: String) -> bool:
@@ -1940,6 +2095,8 @@ func research(k: String) -> bool:
 		return false
 	kp -= x.cost
 	tech[k] = 1
+	if k == "bakir":
+		st.cu -= 6
 	if x.has("up"):
 		age = x.up
 		toast.emit("Yeni çağ: %s!" % AGES[age], false)
@@ -1947,7 +2104,7 @@ func research(k: String) -> bool:
 			warm_fauna(func() -> float: return randf())
 			toast.emit("İklim ısınıyor: keçi, koyun ve yaban domuzu sürüleri göründü.", false)
 		if age == 3:
-			toast.emit("Kabilen Bakır Çağı'na ulaştı. Bu sürümün son hedefi buydu, tebrikler!", false)
+			toast.emit("Kabilen Bakır Çağı'na ulaştı! Taş anıtı dikerek mirasını tamamla.", false)
 	else:
 		toast.emit("%s öğrenildi. %s" % [x.name, x.d], false)
 	if k == "kemik":
@@ -1966,7 +2123,7 @@ func tool_mult() -> float:
 
 func faith_bonus() -> int:
 	var n := count("totem")
-	return 0 if n == 0 else 6 + (3 if n > 1 else 0)
+	return (0 if n == 0 else 6 + (3 if n > 1 else 0)) + (6 if count("anit") > 0 else 0)
 
 func hostiles() -> Array:
 	return wolves + bears + raiders
@@ -2272,6 +2429,7 @@ func steal(w: Dictionary) -> void:
 func remove_bld(b: Dictionary) -> void:
 	bld.erase(b)
 	bld_at[b.j * N + b.i] = null
+	_wdirty = true
 	for v in vil:
 		var j = v.job
 		if j != null and (j.get("b") == b or j.get("w") == b or j.get("pen") == b):
@@ -2287,9 +2445,11 @@ func remove_bld(b: Dictionary) -> void:
 
 func update_raiders(dt: float) -> void:
 	if raid_on and raiders.is_empty():
-		var won := raid_killed >= raid_on
+		var won := raid_killed * 2 >= raid_on
 		raid_on = 0
 		toast.emit("Akın püskürtüldü!" if won else "Akıncılar çekildi.", false)
+		if won:
+			stats.raids = stats.get("raids", 0) + 1
 		if won and not first.has("raid"):
 			first.raid = 1
 			gain_kp(2, "ilk akın püskürtüldü")
@@ -2324,7 +2484,7 @@ func update_raiders(dt: float) -> void:
 				w.an += dt
 				if w.brk <= 0:
 					remove_bld(w.fz)
-					say("Akıncılar bir çiti kırdı!", true, w.x, w.y)
+					say("Akıncılar bir %s kırdı!" % {"fence": "çiti", "wall": "kazık duvarı", "swall": "taş duvarı"}.get(w.fz.k, "çiti"), true, w.x, w.y)
 					w.fz = null
 					w.rt = 0.0
 				continue
@@ -2342,13 +2502,13 @@ func update_raiders(dt: float) -> void:
 					if p != null:
 						w.path = p
 					else:
-						var fs := bld.filter(func(b): return b.k == "fence")
+						var fs := bld.filter(func(b): return WALLS.has(b.k))
 						fs.sort_custom(func(a, b): return d2(a.i, a.j, w.x, w.y) < d2(b.i, b.j, w.x, w.y))
 						if not fs.is_empty():
 							var fz: Dictionary = fs[0]
 							if d2(fz.i + 0.5, fz.j + 0.5, w.x, w.y) < 2.3:
 								w.fz = fz
-								w.brk = 9.0 if tech.has("kazik") else 3.0
+								w.brk = {"fence": 9.0 if tech.has("kazik") else 3.0, "wall": 20.0, "swall": 45.0}[fz.k]
 								w.path = []
 							else:
 								var q = astar(floori(w.x), floori(w.y), fz.i, fz.j, 2)
@@ -2472,6 +2632,7 @@ func move_bld(b: Dictionary, i: int, j: int) -> bool:
 		toast.emit("Balıkçı kulübesi su kenarına kurulmalı." if b.k == "fish" and inb(i, j) and not near_water(i, j) else "Buraya taşınamaz.", false)
 		return false
 	bld_at[b.j * N + b.i] = null
+	_wdirty = true
 	for v in vil:
 		var jb = v.job
 		if jb != null and (jb.get("b") == b or jb.get("w") == b or jb.get("pen") == b):
@@ -2482,6 +2643,7 @@ func move_bld(b: Dictionary, i: int, j: int) -> bool:
 	b.i = i
 	b.j = j
 	bld_at[j * N + i] = b
+	_wdirty = true
 	b.done = false
 	b.prog = 0.0
 	b.stage = "empty"
@@ -2705,3 +2867,318 @@ func check_goals() -> void:
 		if pr[0] >= pr[1]:
 			goals_done.append(x.k)
 			gain_kp(2, "hedef tamam · " + x.name)
+
+
+
+# ---------------- bekçi ve gözetleme kulesi ----------------
+func try_watch(v: Dictionary) -> bool:
+	var taken := []
+	for o in vil:
+		if o != v and o.job != null and o.job.type == "watch":
+			taken.append(o.job.b)
+	var ts := bld.filter(func(b): return b.k == "tower" and b.done and not taken.has(b))
+	ts.sort_custom(func(a, b): return d2(a.i, a.j, v.x, v.y) < d2(b.i, b.j, v.x, v.y))
+	for b in ts:
+		if go_to(v, b.i, b.j):
+			v.job = {"type": "watch", "b": b, "ph": "go"}
+			return true
+	return false
+
+func update_towers(dt: float) -> void:
+	for a in arrows:
+		a.t -= dt
+	arrows = arrows.filter(func(a): return a.t > 0)
+	for v in vil:
+		var j = v.job
+		if j == null or j.type != "watch" or j.ph != "work":
+			continue
+		j.rt = j.get("rt", 0.0) - dt
+		if j.rt > 0:
+			continue
+		j.rt = 1.6 / mult(v, "hunt")
+		var tb: Dictionary = j.b
+		var best = null
+		var bd := 42.0
+		for w in hostiles():
+			if w.leave:
+				continue
+			var q := d2(w.x, w.y, tb.i + 0.5, tb.j + 0.5)
+			if q < bd:
+				bd = q
+				best = w
+		if best == null:
+			j.rt = 0.5
+			continue
+		arrows.append({"a": Vector2(tb.i + 0.5, tb.j + 0.5), "b": Vector2(best.x, best.y), "t": 0.35})
+		xp_add(v, "hunt")
+		best.hp -= 1
+		if best.hp <= 0:
+			kill_foe(best, v)
+
+
+# ---------------- seçimli olaylar ----------------
+func mood_bonus() -> int:
+	var n := 0
+	for m in moods:
+		n += int(m.n)
+	return n
+
+func add_mood(n: int, days: int) -> void:
+	moods.append({"n": n, "until": day + days})
+
+func prestige() -> int:
+	var kinds := {}
+	for b in bld:
+		if b.done:
+			kinds[b.k] = 1
+	return int(avg_hap() / 10) + kinds.size() + age * 3 + count("totem") * 2 + count("anit") * 5
+
+func roll_event() -> void:
+	var pool := []
+	var room := cap() - vil.size()
+	var ch_imm := clampf((prestige() - 6) * 0.06, 0.05, 0.6)
+	if room > -2 and randf() < ch_imm:
+		pool.append(["gocmen", 4])
+	if st.f >= 20:
+		pool.append(["yabanci", 2])
+	if st.f >= 15 and season() >= 2:
+		pool.append(["adak", 2])
+	if vil.any(func(v): return v.sick):
+		pool.append(["bitki", 3])
+	if vil.any(func(v): return v.role == "hunt"):
+		pool.append(["av", 2])
+	if st.f >= 20 and vil.any(func(v): return v.age >= 45):
+		pool.append(["anlatici", 2])
+	if diff > 0 and raid_at > day + 1 and raid_at - day <= 6 and st.f >= 15 and st.h >= 5:
+		pool.append(["elci", 3])
+	if pool.is_empty():
+		return
+	var tot := 0
+	for e in pool:
+		tot += e[1]
+	var r := randi() % tot
+	for e in pool:
+		r -= e[1]
+		if r < 0:
+			event = make_event(e[0])
+			last_event = day
+			return
+
+func make_event(id: String) -> Dictionary:
+	match id:
+		"gocmen":
+			var n := 2 + randi() % 3
+			var food := 5 + randi() % 15
+			var tight := vil.size() + n > cap()
+			return {"id": id, "n": n, "food": food, "t": "Göçmen aile",
+				"d": "%d kişilik bir aile ocağımıza geldi. Yanlarında %d yiyecek var.%s Aralarında hasta olabilir." % [n, food, " Kulübe yeri yetmez, sıkışık kalırlar." if tight else ""],
+				"o": ["Kabul et", "Yiyecek ver, uğurla (10)", "Geri çevir"]}
+		"yabanci":
+			return {"id": id, "t": "Aç yabancılar", "d": "Kışı zor geçirmiş birkaç yabancı yiyecek istiyor. Karşılığında bildiklerini anlatacaklarını söylüyorlar.", "o": ["Yiyecek ver (20)", "Geri çevir"]}
+		"adak":
+			return {"id": id, "t": "Ruhlara adak", "d": "Yaşlılar, kış yaklaşırken ruhlara adak sunulmasını istiyor. Kabile bunu bekliyor.", "o": ["Adak sun (15 yiyecek)", "Sunma"]}
+		"bitki":
+			return {"id": id, "t": "Şifalı bitki", "d": "Bir toplayıcı uzak bir vadide şifalı bitkiler gördüğünü söylüyor. Gidip toplamak bir gün sürer.", "o": ["Toplayıcıyı gönder", "Boş ver"]}
+		"av":
+			return {"id": id, "t": "Büyük av", "d": "Avcılar uzakta büyük bir sürü gördü. Peşine düşmek bol et getirir ama tehlikelidir.", "o": ["Ava çıkın", "Riske girme"]}
+		"anlatici":
+			return {"id": id, "t": "Yaşlı anlatıcı", "d": "Kabilenin en yaşlısı, atalarının hikâyelerini anlatmak için bir şölen istiyor.", "o": ["Şölen ver (20 yiyecek)", "Şimdi değil"]}
+		"elci":
+			return {"id": id, "t": "Komşu kabilenin elçisi", "d": "Dumanını gördüğümüz kabileden bir elçi geldi. Hediye verirsek akını erteleyeceklerini söylüyor.", "o": ["Hediye ver (15 yiyecek, 5 deri)", "Reddet"]}
+	return {}
+
+func resolve_event(k: int) -> void:
+	var e = event
+	event = null
+	if e == null:
+		return
+	var f := fire()
+	match e.id:
+		"gocmen":
+			if k == 0:
+				var sick := randf() < (0.15 if count("healer") > 0 else 0.3)
+				for n in e.n:
+					var v := add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.5 + randf())
+					if n == 0 and sick:
+						v.sick = 1
+						v.sick_d = 0
+				st.f += e.food
+				stats.imm = stats.get("imm", 0) + e.n
+				say("%d göçmen kabileye katıldı.%s" % [e.n, " Biri hasta!" if sick else ""], sick, f.i + 0.5, f.j + 1.5)
+				jobs_changed.emit()
+			elif k == 1:
+				st.f = maxi(0, st.f - 10)
+				add_mood(4, 4)
+				toast.emit("Aileye yiyecek verip uğurladık. Kabile bundan gurur duydu.", false)
+			else:
+				add_mood(-2, 3)
+				toast.emit("Aileyi geri çevirdik.", false)
+		"yabanci":
+			if k == 0:
+				st.f -= 20
+				gain_kp(2, "yabancılar bildiklerini anlattı")
+			else:
+				add_mood(-4, 3)
+				toast.emit("Yabancılar söylenerek gitti. Kabile huzursuz.", false)
+		"adak":
+			if k == 0:
+				st.f -= 15
+				add_mood(8, 5)
+				toast.emit("Adak sunuldu. Kabile umutlu.", false)
+			else:
+				add_mood(-5, 4)
+				toast.emit("Adak sunulmadı. Yaşlılar kızgın.", true)
+		"bitki":
+			if k == 0:
+				var n := 0
+				for v in vil:
+					if v.sick:
+						v.sick = 0
+						v.sick_d = 0
+						n += 1
+				toast.emit("Şifalı bitkiler %d hastayı iyileştirdi." % n, false)
+		"av":
+			if k == 0:
+				st.f += 35
+				st.h += 4
+				st.b += 4
+				var hs := vil.filter(func(v): return v.role == "hunt")
+				if not hs.is_empty() and randf() < 0.3:
+					var h: Dictionary = hs[randi() % hs.size()]
+					h.hp = maxi(10, h.hp - 45)
+					say("Büyük av: 35 et, 4 deri, 4 kemik. %s yaralandı!" % h.name, true, h.x, h.y)
+				else:
+					toast.emit("Büyük av başarılı: 35 et, 4 deri, 4 kemik.", false)
+		"anlatici":
+			if k == 0:
+				st.f -= 20
+				add_mood(4, 4)
+				gain_kp(3, "atalarımızın hikâyeleri")
+		"elci":
+			if k == 0:
+				st.f -= 15
+				st.h -= 5
+				raid_at += 10
+				toast.emit("Hediye kabul edildi. Akın en az 10 gün ertelendi.", false)
+			else:
+				raid_at = maxi(day + 2, raid_at - 3)
+				toast.emit("Elçi öfkeyle gitti. Akın yakında!", true)
+
+
+# ---------------- tüccar ----------------
+func spawn_trader() -> void:
+	var f := fire()
+	var sp = null
+	for r in range(3, 8):
+		for a in 12:
+			var i: int = f.i + roundi(cos(a * 0.52) * r)
+			var j: int = f.j + roundi(sin(a * 0.52) * r)
+			if walk(i, j) and bld_at[j * N + i] == null and res_at[j * N + i] == null:
+				sp = Vector2i(i, j)
+				break
+		if sp != null:
+			break
+	if sp == null:
+		trader_next = day + 3
+		return
+	var pool := OFFERS.duplicate()
+	pool.shuffle()
+	var offs := []
+	if age >= 2 and not tech.has("bakir") or st.get("cu", 0) < 4:
+		for o in pool:
+			if o[2] == "cu":
+				offs.append(o)
+				break
+	for o in pool:
+		if offs.size() >= 4:
+			break
+		if not offs.has(o):
+			offs.append(o)
+	var list := []
+	for o in offs:
+		list.append({"give": o[0], "gn": o[1], "get": o[2], "gt": o[3], "left": 2})
+	trader = {"x": sp.x + 0.5, "y": sp.y + 0.5, "until": day + 2, "offers": list}
+	say("Bir tüccar kafilesi geldi! 2 gün kalacak; ona dokunup takas yap.", false, trader.x, trader.y)
+
+func can_trade(o: Dictionary) -> bool:
+	return o.left > 0 and st.get(o.give, 0) >= o.gn
+
+func trade(k: int) -> bool:
+	if trader == null or k >= trader.offers.size():
+		return false
+	var o: Dictionary = trader.offers[k]
+	if not can_trade(o):
+		return false
+	st[o.give] -= o.gn
+	if o.get == "kp":
+		kp += o.gt
+	else:
+		st[o.get] = st.get(o.get, 0) + o.gt
+	o.left -= 1
+	stats.trades = stats.get("trades", 0) + 1
+	toast.emit("Takas: %d %s verdik, %d %s aldık." % [o.gn, RESN[o.give], o.gt, RESN[o.get]], false)
+	return true
+
+
+# ---------------- senaryolar, zafer, başarımlar ----------------
+func setup_scen(k: String) -> void:
+	scen = k
+	var c := N / 2
+	match k:
+		"vadi":
+			diff = 0
+		"kuzey":
+			st.w = 15
+			st.f = 20
+		"mamut":
+			var rf := func() -> float: return randf()
+			for n in 4:
+				spawn_group("mammoth", 3, rf)
+				spawn_group("rhino", 2, rf)
+			spawn_group("boar", 3, rf)
+		"surgun":
+			diff = maxi(diff, 1)
+			for b in bld.duplicate():
+				if b.k == "hut":
+					remove_bld(b)
+			while vil.size() > 3:
+				vil.pop_back()
+			st.w = 35
+			raid_at = 10
+	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0, "guard": 0}
+	assign_roles()
+
+func scen_goal() -> Array:
+	match scen:
+		"vadi": return [vil.size(), 30]
+		"kuzey": return [mini(day, 60) if vil.size() >= 8 else 0, 60]
+		"mamut": return [stats.get("big", 0), 12]
+		"surgun": return [stats.get("raids", 0), 3]
+	return [count("anit"), 1]
+
+func check_win() -> void:
+	if won or over:
+		return
+	var pr := scen_goal()
+	if pr[0] >= pr[1]:
+		won = true
+		toast.emit("Kazandın! %s tamamlandı." % SCEN[scen].name, false)
+
+func ach_ok(k: String, meta: Dictionary) -> bool:
+	match k:
+		"kis1": return goals_done.has("winter")
+		"akin": return stats.get("raids", 0) >= 1
+		"akin5": return stats.get("raids", 0) >= 5
+		"mamut": return first.has("h_mammoth")
+		"ayi": return first.has("bear")
+		"nufus": return vil.size() >= 30
+		"bakir": return age >= 3
+		"anit": return count("anit") > 0
+		"tuccar": return stats.get("trades", 0) >= 10
+		"gocmen": return stats.get("imm", 0) >= 10
+		"zor": return diff == 2 and day >= 60
+		"kayipsiz": return day >= 40 and stats.get("deaths", 0) == 0
+		"hedef": return goals_done.size() >= GOALS.size() - (1 if diff == 0 else 0)
+		"senaryo": return meta.get("won", []).any(func(x): return x != "")
+		"hepsi": return SCEN.keys().all(func(x): return x == "" or meta.get("won", []).has(x))
+	return false
