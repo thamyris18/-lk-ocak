@@ -1,0 +1,70 @@
+extends Node2D
+## Gece ışıkları: ocak, kulübe kapıları, yanan ağaçlar. CanvasModulate'in karartmadığı ayrı katmanda,
+## toplamalı karışımla tek dokuyla çizilir.
+
+var g: Game
+var cam: Camera2D
+var tex: Texture2D
+var dark := 0.0
+
+func _ready() -> void:
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 1, 1, 1))
+	gr.set_color(1, Color(1, 1, 1, 0))
+	gr.add_point(0.35, Color(1, 1, 1, 0.45))
+	var gt := GradientTexture2D.new()
+	gt.gradient = gr
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64
+	gt.height = 64
+	tex = gt
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	material = m
+
+var rd := 0.0
+func _process(dt: float) -> void:
+	if g == null or g.tiles.is_empty():
+		return
+	var f := g.day_frac()
+	var l := 0.5 - 0.5 * cos(f * TAU)
+	dark = clampf((0.32 - l) / 0.22, 0, 1)
+	rd -= dt
+	if rd <= 0:
+		rd = 1.0 / 20.0
+		queue_redraw()
+
+func _glow(p: Vector2, r: float, col: Color) -> void:
+	draw_texture_rect(tex, Rect2(p.x - r, p.y - r * 0.6, r * 2, r * 1.2), false, col)
+
+func _draw() -> void:
+	if g == null or g.tiles.is_empty():
+		return
+	var rt := Time.get_ticks_msec() / 1000.0
+	var vs := get_viewport_rect().size / cam.zoom
+	var vr := Rect2(cam.position - vs / 2, vs).grow(120)
+	var on: bool = dark > 0.02
+	for b in g.bld:
+		if not b.done:
+			continue
+		var p := Game.iso(b.i + 0.5, b.j + 0.5)
+		if not vr.has_point(p):
+			continue
+		if b.k == "fire" and on:
+			var fl := 1.0 + 0.06 * sin(rt * 7.0) + 0.04 * sin(rt * 13.0)
+			_glow(p + Vector2(0, -6), 150 * fl, Color(1.0, 0.55, 0.2, 0.55 * dark))
+			_glow(p + Vector2(0, -6), 45 * fl, Color(1.0, 0.8, 0.45, 0.6 * dark))
+		elif on and (b.k == "hut" or b.k == "shaman" or b.k == "lodge"):
+			_glow(p + Vector2(4, 0), 46, Color(1.0, 0.6, 0.25, 0.32 * dark))
+		if b.get("burn", 0.0) > 0.0:
+			_glow(p + Vector2(0, -16), 90, Color(1.0, 0.45, 0.15, 0.25 + 0.4 * dark))
+	for o in g.burning:
+		var q := Game.iso(o.i + 0.5, o.j + 0.5)
+		if vr.has_point(q):
+			_glow(q + Vector2(0, -24), 100, Color(1.0, 0.45, 0.15, 0.25 + 0.45 * dark))
+	if on and g.camp != null and g.is_seen(g.camp.x, g.camp.y):
+		var cq := Game.iso(g.camp.x, g.camp.y)
+		if vr.has_point(cq):
+			_glow(cq + Vector2(0, 8), 80, Color(1.0, 0.5, 0.2, 0.4 * dark))

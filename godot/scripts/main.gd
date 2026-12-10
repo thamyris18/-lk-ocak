@@ -9,6 +9,8 @@ var bg_paused := false
 var g := Game.new()
 var ground: Node2D
 var fog: Node2D
+var glow: Node2D
+var photo: CanvasLayer
 var view: Node2D
 var ui: CanvasLayer
 var cam: Camera2D
@@ -77,9 +79,18 @@ func _ready() -> void:
 	fog.set_script(load("res://scripts/fog.gd"))
 	fog.g = g
 	add_child(fog)
+	var gl := CanvasLayer.new()
+	gl.layer = 1
+	gl.follow_viewport_enabled = true
+	glow = Node2D.new()
+	glow.set_script(load("res://scripts/glow.gd"))
+	glow.g = g
+	gl.add_child(glow)
+	add_child(gl)
 	cam = Camera2D.new()
 	add_child(cam)
 	cam.make_current()
+	glow.cam = cam
 	light = CanvasModulate.new()
 	add_child(light)
 	var wl := CanvasLayer.new()
@@ -113,6 +124,15 @@ func _ready() -> void:
 			g.event = g.make_event("gocmen")
 		elif hs == "#demowin":
 			g.won = true
+		elif hs == "#demogece":
+			g.t = (g.day + 0.95) * Game.DAY
+			g.set_weather("rain", 1)
+			g.wet = 0.9
+		elif hs == "#demoyagmur":
+			g.set_weather("rain", 1)
+			g.wet = 0.9
+		elif hs == "#demokar":
+			g.snow = 0.6
 		elif hs == "#demokosu":
 			meta.legacy = maxi(meta.legacy, 12)
 			ui.open_newg()
@@ -367,6 +387,40 @@ func _process(dt: float) -> void:
 	if save_t <= 0:
 		save_t = 10.0
 		save_game()
+
+# ---------------- fotoğraf kipi ----------------
+func photo_mode(on: bool) -> void:
+	if photo == null:
+		photo = CanvasLayer.new()
+		photo.layer = 5
+		var hb := HBoxContainer.new()
+		hb.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		hb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		hb.position += Vector2(-10, 10)
+		hb.add_theme_constant_override("separation", 6)
+		var sv: Button = ui._button("Kaydet")
+		sv.pressed.connect(_photo_save)
+		var cl: Button = ui._button("Kapat")
+		cl.pressed.connect(func(): photo_mode(false))
+		hb.add_child(sv)
+		hb.add_child(cl)
+		photo.add_child(hb)
+		add_child(photo)
+	photo.visible = on
+	ui.visible = not on
+	if on:
+		view.sel = null
+		set_mode("")
+
+func _photo_save() -> void:
+	photo.visible = false
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	photo.visible = true
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), "ilk-ocak-gun%d.png" % (g.day + 1), "image/png")
+	else:
+		img.save_png("user://ilk-ocak-foto.png")
 
 func _light() -> void:
 	var f := g.day_frac()

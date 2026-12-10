@@ -260,7 +260,9 @@ var prio := {"build": 1, "water": 1, "food": 1, "wood": 1, "stone": 1}   # boşt
 var zones: Array = []              # {k: nocut|gather, i0, j0, i1, j1}
 var zmask := PackedByteArray()     # 1: kesme yasağı, 2: toplama alanı
 var has_gz := false
-var fog_full := true               # sis dokusu baştan kurulsun
+var fog_full := true
+var snow := 0.0                    # kar örtüsü (görsel)
+var wet := 0.0                     # su birikintileri (görsel)               # sis dokusu baştan kurulsun
 var specs: Array = []              # özel yerler
 var spec_at := {}
 var mtype := "vadi"                # harita türü
@@ -355,6 +357,12 @@ static func d2(ax: float, ay: float, bx: float, by: float) -> float:
 
 func season() -> int:
 	return int(day / SDAYS) % 4
+
+func vis_season() -> int:
+	# görünen mevsim: kar birikene kadar sonbahar, eriyene kadar kış
+	if snow >= 0.5:
+		return 3
+	return 2 if season() == 3 else season()
 
 func day_frac() -> float:
 	return fmod(t / DAY, 1.0)
@@ -1588,6 +1596,8 @@ func fresh_game() -> void:
 	fog_ver += 1
 	fog_full = true
 	exped = null
+	snow = 0.0
+	wet = 0.0
 	prio = {"build": 1, "water": 1, "food": 1, "wood": 1, "stone": 1}
 	zones = []
 	zone_rebuild()
@@ -3245,6 +3255,15 @@ func new_day() -> void:
 
 func update(dt: float) -> void:
 	t += dt
+	# görsel: kar birikir/erir, yağmurda su birikintisi
+	if season() == 3:
+		snow = minf(1.0, snow + dt / (DAY * 1.5))
+	elif snow > 0.0:
+		snow = maxf(0.0, snow - dt / (DAY * 1.2))
+	if wk() == "rain":
+		wet = minf(1.0, wet + dt / (DAY * 0.5))
+	elif wet > 0.0:
+		wet = maxf(0.0, wet - dt / (DAY * 0.8))
 	var d := int(t / DAY)
 	if d != day:
 		day = d
@@ -3634,6 +3653,8 @@ func load_data(d: Dictionary) -> bool:
 	fog_ver += 1
 	fog_full = true
 	exped = d.get("exped", null)
+	snow = 1.0 if season() == 3 else 0.0
+	wet = 0.0
 	prio = {"build": 1, "water": 1, "food": 1, "wood": 1, "stone": 1}
 	for pk in d.get("prio", {}):
 		prio[pk] = int(d.prio[pk])

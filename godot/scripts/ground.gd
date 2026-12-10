@@ -39,12 +39,21 @@ func _ready() -> void:
 				add_child(c)
 				chunks.append(c)
 
+var mixq := 0
+
+func _mixq() -> int:
+	return 0 if g.snow >= 0.999 else ceili(g.snow * 4.0)
+
+func _gkey() -> int:
+	return (3 if g.snow >= 0.999 else (2 if g.season() == 3 else g.season())) * 10 + _mixq()
+
 func refresh() -> void:
 	season = -1
 
 func _process(_dt: float) -> void:
-	if g and not g.tiles.is_empty() and g.season() != season:
-		season = g.season()
+	if g and not g.tiles.is_empty() and _gkey() != season * 10 + mixq:
+		mixq = _mixq()
+		season = 3 if g.snow >= 0.999 else (2 if g.season() == 3 else g.season())
 		wday = g.day
 		for c in chunks:
 			c.queue_redraw()
@@ -84,6 +93,9 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 						if g.mtype == "tundra" and s != 3:
 							gt *= Color(1.0, 0.93, 0.74)
 						_put(ci, tex["g%d" % s], c, 1.5, fl, gt)
+						if mixq > 0 and s != 3:
+							# kar örtüsü yavaş yavaş birikir / erir
+							_put(ci, tex["g3"], c, 1.5, fl, Color(1, 1, 1, mixq / 4.0 * (0.6 + 0.4 * float((i * 7 + j * 3) % 5) / 4.0)))
 				1:
 					if t.t == "d": _put(ci, tex["d%d" % s], c, 1.6, fl)
 					elif t.t == "g" and g.wear[j * N + i] > 25:

@@ -136,7 +136,7 @@ func _draw_all() -> void:
 		return
 	lod = get_viewport().get_canvas_transform().get_scale().x < 0.7
 	var vr := _view_rect()
-	var s := g.season()
+	var s := g.vis_season()
 	var N := Game.N
 	# ekranda görünen kare aralığı
 	var i0 := N
@@ -207,6 +207,8 @@ func _draw_all() -> void:
 			var o = g.res_at[j * N + i]
 			if o != null:
 				L.append([i + j + 1.0, 0, o, p])
+			elif g.wet > 0.05 and not lod and (i * 7 + j * 13) % 11 == 0 and g.bld_at[j * N + i] == null and g.T(i, j).t != "w":
+				puddle(p, i * 3 + j, s)
 			var b = g.bld_at[j * N + i]
 			if b != null:
 				if (b.k == "field" and b.stage != "ripe") or b.k == "road":
@@ -281,6 +283,8 @@ func _draw_all() -> void:
 					flag(p + Vector2(8, -20))
 			1:
 				draw_bld(o, p, s)
+				if o.done and not lod and (o.k == "hut" or o.k == "fire"):
+					smoke(p + (Vector2(6, -40) if o.k == "hut" else Vector2(0, -16)), o.i * 0.37 + o.j * 0.11, 1.0 if o.k == "hut" else 1.4)
 				if o.get("burn", 0.0) > 0.0:
 					flame(p + Vector2(-6, -26), 1.0, o.i)
 					flame(p + Vector2(10, -16), 0.85, o.j + 1)
@@ -365,7 +369,7 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				flame(p + Vector2(0, -30 * z), 1.1 * z, o.i)
 				flame(p + Vector2(-8, -14 * z), 0.8 * z, o.j + 2)
 			else:
-				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02)
+				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02, tree_tint(o, s))
 		"rock":
 			if o.amt <= 0:
 				ellipse(p, 6, 3, Color("8d8a83"))
@@ -376,6 +380,47 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 		"bush":
 			ellipse(p + Vector2(3, 1), 11 * z, 4 * z, SHADOW)
 			spr("r_bush1" if o.amt > 0 else "r_bush0", p, 0.42 * z, o.v == 1)
+
+const AUTUMN := [Color(1, 1, 1), Color(1.0, 0.8, 0.62), Color(1.0, 0.92, 0.7), Color(0.95, 0.72, 0.6)]
+
+func tree_tint(o: Dictionary, s: int) -> Color:
+	# mevsim renkleri: sonbaharda her meşe biraz farklı, ilkbaharda taze yeşil, kışın çam kar altında
+	var h: int = (o.i * 7 + o.j * 13) % 4
+	if o.v == 0:
+		if s == 3:
+			return Color(0.86, 0.9, 0.95)
+		return Color(0.92, 1.0, 0.9) if s == 0 else Color.WHITE
+	if s == 2:
+		return AUTUMN[h]
+	if s == 0:
+		return Color(0.9 + h * 0.03, 1.0, 0.86)
+	return Color.WHITE
+
+func smoke(p: Vector2, seed: float, k: float) -> void:
+	# bacadan yükselen duman: kışın ve gece daha yoğun
+	var dens := 0.42 + (0.15 if g.season() == 3 else 0.0) + (0.1 if g.is_night() else 0.0)
+	for q in 4:
+		var ph := fmod(rt * 0.22 + q * 0.25 + seed, 1.0)
+		var c := p + Vector2(sin(ph * 5.0 + seed * 3.0) * 3.0 + ph * 14.0, -ph * 44.0 * k)
+		var r := (3.0 + ph * 8.0) * k
+		oval(c, r, r * 0.8, Color(0.72, 0.7, 0.68, dens * (1.0 - ph) * minf(1.0, ph * 6.0)), 8)
+
+func puddle(p: Vector2, seed: int, s: int) -> void:
+	# yağmur sonrası su birikintisi; yağarken halkalar
+	var w: float = g.wet
+	var sz := 0.7 + float(seed % 5) * 0.12
+	var off := Vector2(float(seed % 9) - 4.0, float(seed % 5) - 2.0)
+	var col := Color(0.62, 0.72, 0.8, 0.5 * w) if s != 3 else Color(0.8, 0.88, 0.95, 0.5 * w)
+	oval(p + off, 11.0 * sz * w, 4.2 * sz * w, Color(0.25, 0.3, 0.32, 0.25 * w), 10)
+	oval(p + off + Vector2(-1, -0.5), 8.5 * sz * w, 3.0 * sz * w, col, 10)
+	if g.wk() == "rain":
+		var ph := fmod(rt * 1.3 + seed * 0.17, 1.0)
+		var rr := 1.0 + ph * 6.0 * sz
+		var pts := PackedVector2Array()
+		for k in 9:
+			var a := TAU * k / 8.0
+			pts.append(p + off + Vector2(cos(a) * rr, sin(a) * rr * 0.4))
+		draw_polyline(pts, Color(0.9, 0.95, 1.0, 0.5 * (1.0 - ph) * w), 1.0)
 
 func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	var prog: float = 1.0 if b.done else b.prog / maxf(0.01, Game.BD[b.k].work)

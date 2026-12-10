@@ -101,6 +101,9 @@ func _ready() -> void:
 	tday = Label.new()
 	tday.add_theme_font_size_override("font_size", 15)
 	tday.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tday.clip_text = true
+	tday.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	tday.custom_minimum_size = Vector2(170, 0)
 	tsea = Label.new()
 	tsea.add_theme_font_size_override("font_size", 12)
 	tsea.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -725,7 +728,13 @@ func _refresh() -> void:
 		danger = " · ayı!"
 	elif g.wolves_active():
 		danger = " · kurtlar!"
-	tday.text = "Gün %d%s%s%s" % [g.day + 1, " · " + Game.WEATHER[g.weather.k] if g.weather != null else "", " · gece" if g.is_night() else "", danger]
+	# en çok iki ek: tehlike önce, sonra hava, sonra gece (şerit ekrandan taşmasın)
+	var ex := danger
+	if g.weather != null and ex.count(" · ") < 2:
+		ex = " · " + Game.WEATHER[g.weather.k] + ex
+	if g.is_night() and ex.count(" · ") < 2:
+		ex = " · gece" + ex
+	tday.text = "Gün %d%s" % [g.day + 1, ex]
 	var fc := g.forecast()
 	tsea.text = "%s, yıl %d · %s" % [Game.SEASONS[g.season()], g.day / (Game.SDAYS * 4) + 1, ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)]
 	tsea.add_theme_color_override("font_color", Color("ffb08f") if fc.s == 2 and not (fc.ok_food and fc.ok_wood) else INK)
@@ -1987,6 +1996,7 @@ func _ready_d(root: Control) -> void:
 	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true)
 	_mbtn(mv, "İstatistik", func(): menu_box.visible = false; render_stats(); stat_box.visible = true)
 	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true)
+	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true))
 	root.add_child(menu_box)
 	# kayıt yuvaları
 	m = _modal(460)
