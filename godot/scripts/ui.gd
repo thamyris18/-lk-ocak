@@ -757,6 +757,8 @@ func _card() -> void:
 				"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"
 				"bury": task = "Ölüyü gömüyor"
 				"douse": task = "Yangın söndürüyor"
+				"scout": task = "Keşfe çıktı, bilinmeyen yerlere gidiyor"
+				"paint": task = "Mağara duvarına resim yapıyor" if j.ph == "work" else "Mağaraya gidiyor"
 		if v.child:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
 		else:
@@ -775,6 +777,14 @@ func _card() -> void:
 		var nr := g.rivals_of(v).size()
 		if nf + nr > 0:
 			d += " · %s%s" % [("%d dost" % nf) if nf else "", (("%s%d küs" % [", " if nf else "", nr]) if nr else "")]
+	elif sel.has("spk"):
+		var sp: Dictionary = sel
+		t = Game.SPECS[sp.spk].n
+		d = Game.SPECS[sp.spk].d
+		if sp.spk == "cave":
+			d += " Duvarlar resimli: her gün +1 kültür." if sp.done else " Duvarlar henüz boş."
+		elif (sp.spk == "obsidian" or sp.spk == "copper") and g.want.get("stone", 0) == 0:
+			d += " (Şu an taşçı yok.)"
 	elif sel.has("camp"):
 		if g.camp != sel:
 			main.view.sel = null
@@ -985,6 +995,13 @@ func render_acts(sel) -> void:
 		if not v.child:
 			_act("Gönder", func(): main.set_mode("goto"))
 			_act("İş ver", func(): acts_role = true)
+			_act("Keşfe gönder", func():
+				if not g.send_scout(v):
+					show_toast("Yakında keşfedilecek yer kalmadı.", false), v.job != null and v.job.type == "scout")
+	elif sel.has("spk"):
+		var sp: Dictionary = sel
+		if sp.spk == "cave" and not sp.done:
+			_act("Duvar resmi yap", func(): show_toast(g.order_paint(sp), false))
 	elif sel.has("camp"):
 		var cp: Dictionary = sel
 		_act("Geri çağır" if cp.atk else "Saldır!", func(): g.camp_order(not cp.atk), cp.atk)
@@ -1067,6 +1084,21 @@ func render_kab() -> void:
 		var sp := g.scen_goal()
 		rows.push_front("Senaryo: %s · %s (%d/%d)%s%s" % [Game.SCEN[g.scen].name, g.goal_text(), sp[0], sp[1], " · kazanıldı" if g.won else (" · süre doldu" if g.lost else ""), (" · %d gün kaldı" % maxi(0, g.time_limit() - g.day)) if g.time_limit() > 0 and not g.won and not g.lost else ""])
 	kab_trade.visible = g.trader != null
+	var seen_n := 0
+	for q in g.seen:
+		seen_n += q
+	var fl := []
+	for sp in g.specs:
+		if sp.found:
+			fl.append(Game.SPECS[sp.spk].n + (" (resimli)" if sp.spk == "cave" and sp.done else ""))
+	var xt := "Harita: %s · %%%d keşfedildi · bulunan yerler: %s" % [Game.MAPS[g.mtype].n, roundi(100.0 * seen_n / (Game.N * Game.N)), ", ".join(fl) if not fl.is_empty() else "henüz yok"]
+	if g.exped != null:
+		xt += "\nSefer yolda: %d kişi, %d gün sonra dönecek." % [g.exped.m.size(), maxi(0, g.exped.ret - g.day)]
+	else:
+		xt += "\nBir köylüye dokunup \"Keşfe gönder\" de ya da uzak diyarlara sefer yolla (4 gün; bilgi, ganimet, göçmen ya da tehlike getirir)."
+	exped_lbl.text = xt
+	for k in exped_btns.size():
+		exped_btns[k].disabled = g.exped_why(k + 2) != "ok"
 	var ar := []
 	for a in Game.ACH:
 		ar.append("%s%s · %s" % ["[x] " if main.meta.ach.has(a.k) else "[ ] ", a.name, a.d])
@@ -1131,6 +1163,7 @@ class Mini extends Control:
 		var img := Image.create(N * 2, N, false, Image.FORMAT_RGBA8)
 		var s := g.season()
 		var gc: Color = [Color("6f9a45"), Color("86a447"), Color("a08a45"), Color("dfe5e2")][s]
+		var fogged := g.seen.size() == N * N
 		var cols := {"g": gc, "d": Color("8a6a46"), "s": Color("cdb886"), "w": Color("2f6f93") if s != 3 else Color("a9c3cf")}
 		for y in N:
 			for x in N * 2:
@@ -1138,10 +1171,13 @@ class Mini extends Control:
 				var j := (2 * y - x + N) / 2
 				if i < 0 or j < 0 or i >= N or j >= N:
 					continue
-				img.set_pixel(x, y, cols[g.T(i, j).t])
+				if fogged and g.seen[j * N + i] == 0:
+					img.set_pixel(x, y, Color(0.07, 0.08, 0.06))
+				else:
+					img.set_pixel(x, y, cols[g.T(i, j).t])
 		var tc := Color("2f5a2a") if s != 3 else Color("5a6f5a")
 		for o in g.res:
-			if o.k == "tree" and o.amt > 0:
+			if o.k == "tree" and o.amt > 0 and (not fogged or g.seen[o.j * N + o.i] == 1):
 				var x: int = o.i - o.j + N
 				var y: int = (o.i + o.j) / 2
 				if x >= 0 and x < N * 2 and y >= 0 and y < N:
@@ -1154,13 +1190,18 @@ class Mini extends Control:
 		return Vector2((x - y) * k + W / 2, (x + y) * k / 2)
 
 	var rd := 0.0
+	var fog_v := -1
+	var fog_cd := 0.0
 
 	func _process(dt: float) -> void:
 		if ui.g == null or ui.g.tiles.is_empty() or not visible:
 			return
 		var key: int = ui.g.season() * 100000 + ui.g.day
-		if key != built:
+		fog_cd -= dt
+		if key != built or (ui.g.fog_ver != fog_v and fog_cd <= 0):
 			built = key
+			fog_v = ui.g.fog_ver
+			fog_cd = 1.0
 			_build()
 		rd -= dt
 		if rd <= 0:
@@ -1183,6 +1224,11 @@ class Mini extends Control:
 		for arr in [g.wolves, g.bears, g.raiders]:
 			for w in arr:
 				draw_rect(Rect2(w2m(w.x, w.y) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("ff4a2a"))
+		for sp in g.specs:
+			if sp.found:
+				draw_rect(Rect2(w2m(sp.i + 0.5, sp.j + 0.5) - Vector2(2, 2), Vector2(4, 4)), Color("c78bff"))
+		if g.camp != null and g.is_seen(g.camp.x, g.camp.y):
+			draw_rect(Rect2(w2m(g.camp.x, g.camp.y) - Vector2(2.5, 2.5), Vector2(5, 5)), Color("b0201a"))
 		# kameranın gördüğü alan
 		var cam: Camera2D = ui.main.cam
 		var vs: Vector2 = get_viewport_rect().size / cam.zoom
@@ -1309,6 +1355,19 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	newg_tut.text = "Öğretici (İlk kış)"
 	newg_tut.focus_mode = Control.FOCUS_NONE
 	nv.add_child(newg_tut)
+	var mr := HBoxContainer.new()
+	mr.add_theme_constant_override("separation", 4)
+	nv.add_child(mr)
+	for mk in Game.MAPS:
+		var mb := _button(MAPSHORT[mk])
+		mb.toggle_mode = true
+		mb.custom_minimum_size = Vector2(0, 38)
+		mb.add_theme_font_size_override("font_size", 13)
+		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var mk2: String = mk
+		mb.pressed.connect(func(): newg_map = mk2; _sync_newg())
+		mr.add_child(mb)
+		map_btns[mk] = mb
 	var nb := HBoxContainer.new()
 	nb.add_theme_constant_override("separation", 8)
 	nv.add_child(nb)
@@ -1348,7 +1407,13 @@ func _sync_newg() -> void:
 		scen_btns[k].button_pressed = k == newg_scen
 		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else "")
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
+	var free_map := newg_scen == ""
+	for mk in map_btns:
+		map_btns[mk].button_pressed = mk == (newg_map if free_map else "vadi")
+		map_btns[mk].disabled = not free_map
 	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + " Şimdiki oyun silinir."
+	if free_map:
+		newg_desc.text += "\nHarita: %s. %s" % [Game.MAPS[newg_map].n, Game.MAPS[newg_map].d]
 	if newg_scen == "gunluk":
 		var dk := Time.get_date_string_from_system()
 		var dg: Array = Game.DAILY[Game.daily_seed_for(dk) % Game.DAILY.size()]
@@ -1453,12 +1518,17 @@ var trade_sheet: PanelContainer
 var trade_rows: VBoxContainer
 var scen_btns := {}
 var newg_scen := ""
+var newg_map := "vadi"
+var map_btns := {}
+const MAPSHORT := {"vadi": "Vadi", "kiyi": "Göl", "dag": "Dağlık", "orman": "Orman", "tundra": "Bozkır"}
 var newg_perks: Array = []
 var perk_box: VBoxContainer
 var perk_lbl: Label
 var perk_btns := {}
 var ach_lbl: Label
 var kab_trade: Button
+var exped_lbl: Label
+var exped_btns: Array = []
 var edges: Edges
 
 func _modal(w: float) -> Array:
@@ -1544,6 +1614,33 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	kab_trade.pressed.connect(func(): open_trade())
 	kb.add_child(kab_trade)
 	kb.move_child(kab_trade, 0)
+	var xh := Label.new()
+	xh.text = "Keşif"
+	xh.add_theme_font_size_override("font_size", 15)
+	xh.add_theme_color_override("font_color", FIRE)
+	kb.add_child(xh)
+	kb.move_child(xh, 1)
+	exped_lbl = Label.new()
+	exped_lbl.add_theme_font_size_override("font_size", 13)
+	exped_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	kb.add_child(exped_lbl)
+	kb.move_child(exped_lbl, 2)
+	var xr := HBoxContainer.new()
+	xr.add_theme_constant_override("separation", 6)
+	kb.add_child(xr)
+	kb.move_child(xr, 3)
+	for n in [2, 3]:
+		var eb := _button("Sefer: %d kişi (%d yiyecek)" % [n, n * 6])
+		eb.add_theme_font_size_override("font_size", 13)
+		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var nn: int = n
+		eb.pressed.connect(func():
+			var r := g.start_exped(nn)
+			if r != "ok":
+				show_toast("Sefer çıkamaz: " + r, false)
+			render_kab())
+		xr.add_child(eb)
+		exped_btns.append(eb)
 	var ah := Label.new()
 	ah.text = "Başarımlar"
 	ah.add_theme_font_size_override("font_size", 15)

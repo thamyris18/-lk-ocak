@@ -113,6 +113,21 @@ const FAITHS := {
 	"kartal": {"n": "Kartal Ruhu", "d": "bekçiler uzağı vurur, yapılar hızlı biter, kışlar daha soğuk"},
 }
 const CULT_WIN := 300
+const MAPS := {
+	"vadi": {"n": "Ilıman vadi", "d": "Dengeli: orman, kaya, dere.", "w": 0.34, "tt": 0.56, "tp": 0.6, "rt": 0.66, "rp": 0.2, "ts": 0.025, "bm": 1.0},
+	"kiyi": {"n": "Göl kıyısı", "d": "Bol su ve balık; kara daha dar.", "w": 0.41, "tt": 0.56, "tp": 0.6, "rt": 0.66, "rp": 0.2, "ts": 0.025, "bm": 1.0},
+	"dag": {"n": "Dağlık", "d": "Bol taş; ağaç ve su az.", "w": 0.29, "tt": 0.6, "tp": 0.45, "rt": 0.58, "rp": 0.35, "ts": 0.02, "bm": 0.9},
+	"orman": {"n": "Sık orman", "d": "Bol odun ve meyve; taş az.", "w": 0.33, "tt": 0.47, "tp": 0.75, "rt": 0.7, "rp": 0.12, "ts": 0.05, "bm": 1.4},
+	"tundra": {"n": "Soğuk bozkır", "d": "Az ağaç ve meyve, sert kışlar; mamutlar bol.", "w": 0.33, "tt": 0.6, "tp": 0.3, "rt": 0.64, "rp": 0.22, "ts": 0.01, "bm": 0.5},
+}
+const SPECS := {
+	"cave": {"n": "Mağara", "d": "Kayaya oyulmuş derin bir mağara. Duvarlarına resim yapılırsa her gün kültür verir."},
+	"ruin": {"n": "Eski kalıntı", "d": "Çok eski bir yerleşimin yıkık taşları. Bulunduğunda bilgi verdi."},
+	"ochre": {"n": "Okra ocağı", "d": "Kırmızı boya toprağı: her gün biraz kültür, şenlikler daha görkemli."},
+	"salt": {"n": "Tuz kaynağı", "d": "Tuz yiyecekleri korur: bozulma %30 azaldı."},
+	"obsidian": {"n": "Obsidyen yatağı", "d": "Kara cam taşı: taşçı varsa iki günde bir çakmaktaşı gelir."},
+	"copper": {"n": "Bakır damarı", "d": "Yeşil damarlı kayalar: taşçı varsa üç günde bir bakır cevheri gelir."},
+}
 const FRIEND := 50
 const RIVAL := -40
 const TRAITS := {
@@ -233,6 +248,15 @@ var alarm := false                 # silah başı: herkes savaşır
 var horde_at := -1                 # büyük akın günü
 var horde_on := false
 var war_t := 0.0
+var seen := PackedByteArray()      # sis: keşfedilen kareler
+var fog_new: Array = []            # yeni açılan kareler (çizim için)
+var fog_ver := 0
+var fog_t := 0.0
+var fog_full := true               # sis dokusu baştan kurulsun
+var specs: Array = []              # özel yerler
+var spec_at := {}
+var mtype := "vadi"                # harita türü
+var exped = null                   # keşif seferi: {m, ret, hunt}
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
 	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 300 kültür biriktirirsen kazanırsın.", "need": 0},
@@ -509,6 +533,259 @@ func upd_wet() -> void:
 					w = true
 					break
 		b.wet = w
+
+# ---------------- keşif: sis, izci, sefer, özel yerler ----------------
+func is_seen(x: float, y: float) -> bool:
+	var i := floori(x)
+	var j := floori(y)
+	return inb(i, j) and seen[j * N + i] == 1
+
+func reveal(cx: float, cy: float, r: int) -> void:
+	if seen.size() != N * N:
+		return
+	var ci := floori(cx)
+	var cj := floori(cy)
+	var any := false
+	for dj in range(-r, r + 1):
+		var j := cj + dj
+		if j < 0 or j >= N:
+			continue
+		for di in range(-r, r + 1):
+			if di * di + dj * dj > r * r:
+				continue
+			var i := ci + di
+			if i < 0 or i >= N:
+				continue
+			var q := j * N + i
+			if seen[q] == 0:
+				seen[q] = 1
+				fog_new.append(q)
+				any = true
+				if spec_at.has(q):
+					discover(spec_at[q])
+	if any:
+		fog_ver += 1
+
+func spec_found(k: String) -> bool:
+	for sp in specs:
+		if sp.spk == k and sp.found:
+			return true
+	return false
+
+func discover(sp: Dictionary) -> void:
+	if sp.found:
+		return
+	sp.found = true
+	stats.found = stats.get("found", 0) + 1
+	say("Keşif: %s bulundu! %s" % [SPECS[sp.spk].n, SPECS[sp.spk].d], false, sp.i + 0.5, sp.j + 0.5)
+	if sp.spk == "ruin":
+		sp.done = true
+		gain_kp(2, "eski kalıntılar")
+
+func send_scout(v: Dictionary) -> bool:
+	release(v)
+	v.job = {"type": "scout", "leg": 0, "ph": "go"}
+	if scout_leg(v, 0):
+		vlog(v, "Keşfe çıktı.")
+		return true
+	v.job = null
+	return false
+
+func scout_leg(v: Dictionary, leg: int) -> bool:
+	var best := Vector2(-1, -1)
+	var bs := 0.0
+	for k in 16:
+		var a := TAU * k / 16.0 + randf() * 0.3
+		for dist in [14.0, 20.0, 26.0]:
+			var px: float = v.x + cos(a) * float(dist)
+			var py: float = v.y + sin(a) * dist
+			if not inb(floori(px), floori(py)):
+				continue
+			var u := 0
+			for q in [Vector2(0, 0), Vector2(4, 0), Vector2(-4, 0), Vector2(0, 4), Vector2(0, -4)]:
+				var qi := floori(px + q.x)
+				var qj := floori(py + q.y)
+				if inb(qi, qj) and seen[qj * N + qi] == 0:
+					u += 1
+			var sc: float = u - dist * 0.03 + randf() * 0.5
+			if u > 0 and sc > bs:
+				bs = sc
+				best = Vector2(px, py)
+	if best.x < 0:
+		return false
+	for k in 12:
+		var i := floori(best.x + (randf() - 0.5) * 6)
+		var j := floori(best.y + (randf() - 0.5) * 6)
+		if walk(i, j) and go_to(v, i, j):
+			v.job.ph = "go"
+			return true
+	return false
+
+func order_paint(sp: Dictionary) -> String:
+	if sp.done:
+		return "duvarlar zaten resimli"
+	var c := adults().filter(func(v): return not v.sick and (v.role == "" or v.role == "gather" or v.role == "shaman") and (v.job == null or v.job.type != "paint"))
+	if c.is_empty():
+		return "boşta bir köylü (ya da toplayıcı) gerek"
+	c.sort_custom(func(a, b): return d2(a.x, a.y, sp.i, sp.j) < d2(b.x, b.y, sp.i, sp.j))
+	var v: Dictionary = c[0]
+	release(v)
+	for dv in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 1)]:
+		if walk(sp.i + dv.x, sp.j + dv.y) and go_to(v, sp.i + dv.x, sp.j + dv.y):
+			v.job = {"type": "paint", "sp": sp, "ph": "go"}
+			return "%s mağaraya yola çıktı" % v.name
+	return "mağaraya yol bulunamadı"
+
+func exped_why(n: int) -> String:
+	if exped != null:
+		return "bir sefer zaten yolda"
+	if st.f < n * 6:
+		return "%d yiyecek gerek" % (n * 6)
+	if adults().filter(func(v): return not v.sick).size() < n + 2:
+		return "köyde en az 2 kişi kalmalı"
+	return "ok"
+
+func start_exped(n: int) -> String:
+	var why := exped_why(n)
+	if why != "ok":
+		return why
+	var basic := ["", "gather", "wood", "stone", "water", "hunt"]
+	var c := adults().filter(func(v): return not v.sick)
+	c.sort_custom(func(a, b): return basic.find(a.role) * (1 if basic.has(a.role) else 99) + (0 if a.role != "" else -1) < basic.find(b.role) * (1 if basic.has(b.role) else 99) + (0 if b.role != "" else -1))
+	var mem: Array = []
+	var hunter := false
+	for k in n:
+		var v: Dictionary = c[k]
+		release(v)
+		if v.role == "hunt":
+			hunter = true
+		if v.role != "":
+			want[v.role] = maxi(0, want.get(v.role, 0) - 1)
+		v.role = ""
+		v.job = null
+		v.carry = null
+		vlog(v, "Keşif seferine çıktı.")
+		mem.append(vser(v))
+		vil.erase(v)
+	st.f -= n * 6
+	exped = {"m": mem, "ret": day + 4, "hunt": hunter}
+	assign_roles()
+	jobs_changed.emit()
+	toast.emit("%d kişilik keşif seferi yola çıktı. 4 gün sonra dönecekler." % n, false)
+	return "ok"
+
+func exped_return() -> void:
+	var e: Dictionary = exped
+	exped = null
+	var f := fire()
+	var back: Array = []
+	for x in e.m:
+		var v := vload(x)
+		v.x = f.i + 0.5 + (randf() - 0.5) * 3
+		v.y = f.j + 1.5 + randf()
+		v.path = []
+		v.job = null
+		back.append(v)
+	var pool := [["bilgi", 25], ["ganimet", 25], ["bakir", 20 if age >= 2 else 8], ["gocmen", 15], ["yer", 15], ["tehlike", 8 if e.hunt else 16]]
+	var tot := 0
+	for p in pool:
+		tot += p[1]
+	var r := randi() % tot
+	var out := "bilgi"
+	for p in pool:
+		r -= p[1]
+		if r < 0:
+			out = p[0]
+			break
+	var msg := ""
+	match out:
+		"bilgi":
+			var n := 2 + randi() % 3
+			gain_kp(n, "keşif seferi")
+			msg = "Uzak bir kabilenin ateşinde yeni şeyler öğrendiler (+%d bilgi)." % n
+		"ganimet":
+			var fn := 20 + randi() % 21
+			var hn := 3 + randi() % 4
+			var ln := 1 + randi() % 3
+			st.f += fn
+			st.h += hn
+			st.fl += ln
+			msg = "Sırtları dolu döndüler: %d yiyecek, %d deri, %d çakmaktaşı." % [fn, hn, ln]
+		"bakir":
+			var cn := 2 + randi() % 2
+			st.cu += cn
+			msg = "Dağların ardında yeşil taşlar buldular: %d bakır cevheri!" % cn
+		"gocmen":
+			var gn := 1 + randi() % 2
+			for k in gn:
+				var nv := add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.8)
+				vlog(nv, "Keşif seferiyle gelip kabileye katıldı.")
+			stats.imm = stats.get("imm", 0) + gn
+			msg = "Yolda karşılaştıkları %d kişi onlarla birlikte geldi." % gn
+		"yer":
+			var hid := specs.filter(func(sp): return not sp.found)
+			if hid.is_empty():
+				gain_kp(2, "keşif seferi")
+				msg = "Uzak diyarları gezip anlattılar (+2 bilgi)."
+			else:
+				var sp: Dictionary = hid[randi() % hid.size()]
+				reveal(sp.i + 0.5, sp.j + 0.5, 6)
+				msg = "Uzakta bir %s buldular; yerini haritaya işlediler." % SPECS[sp.spk].n.to_lower()
+		"tehlike":
+			if randf() < 0.5 and back.size() > 1:
+				var lost: Dictionary = back[randi() % back.size()]
+				back.erase(lost)
+				vil.erase(lost)
+				stats.deaths = stats.get("deaths", 0) + 1
+				if not stats.has("dc"):
+					stats.dc = {}
+				stats.dc.sefer = int(stats.dc.get("sefer", 0)) + 1
+				add_mood(-5, 3)
+				msg = "Yolda bir ayıyla karşılaştılar. %s geri dönemedi." % lost.name
+			else:
+				for v in back:
+					v.hp = mini(v.hp, 45)
+				msg = "Kurtlar yolu kesti; hepsi yaralı ama sağ döndü."
+	for v in back:
+		xp_add(v, "hunt", 2)
+		xp_add(v, "gather", 2)
+		vlog(v, "Keşif seferinden döndü: " + msg)
+	stats.exped = stats.get("exped", 0) + 1
+	assign_roles()
+	jobs_changed.emit()
+	toast.emit("Keşif seferi döndü. " + msg, out == "tehlike")
+
+func vser(v: Dictionary) -> Dictionary:
+	return {"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
+		"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
+		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti}
+
+func vload(x: Dictionary) -> Dictionary:
+	var v := add_vil(float(x.x), float(x.y), x.child)
+	for k in ["name", "role", "color", "age", "grow", "hap", "xp"]:
+		v[k] = x[k]
+	v.hunger = int(x.hunger)
+	v.th = int(x.get("th", 0))
+	v.id = int(x.get("id", vid_next))
+	vid_next = maxi(vid_next, v.id + 1)
+	v.rel = {}
+	for q in x.get("rel", {}):
+		v.rel[q] = int(x.rel[q])
+	v.log = []
+	for e in x.get("log", []):
+		v.log.append([int(e[0]), str(e[1])])
+	v.gr = int(x.get("gr", -1))
+	v.ti = x.get("ti", "")
+	v.sick = int(x.get("sick", 0))
+	v.sick_d = int(x.get("sick_d", 0))
+	v.tr = x.get("tr", "")
+	v.hp = int(x.hp)
+	v.carry = x.carry
+	if v.carry != null:
+		v.carry.n = int(v.carry.n)
+		if v.carry.r == "clay" or v.carry.r == "body":
+			v.carry = null
+	return v
 
 # ---------------- savaş: kamp, tuzak, silah başı, büyük akın ----------------
 func make_camp() -> void:
@@ -873,6 +1150,27 @@ func do_ritual(k: String, v: Dictionary) -> void:
 
 func culture_day() -> void:
 	var c0 := cult
+	var stoner := vil.any(func(v): return v.role == "stone")
+	for sp in specs:
+		if not sp.found:
+			continue
+		match sp.spk:
+			"cave":
+				if sp.done:
+					cult += 1.0
+			"ochre":
+				cult += 0.5
+			"obsidian":
+				if stoner and day % 2 == 0:
+					st.fl += 1
+			"copper":
+				if stoner and day % 3 == 0:
+					st.cu += 1
+					if not first.has("cu_mine"):
+						first.cu_mine = 1
+						toast.emit("Taşçılar bakır damarından ilk cevheri getirdi.", false)
+	if exped != null and day >= int(exped.ret):
+		exped_return()
 	cult += mini(5, count("menhir")) * 1.0 + count("totem") * 0.5 + (3.0 if count("anit") > 0 else 0.0)
 	if c0 < CULT_WIN and cult >= CULT_WIN and scen == "":
 		stats.cwin = 1
@@ -1134,6 +1432,7 @@ static func make_noise(r: Callable) -> Callable:
 		return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy
 
 func gen_world(sd: int) -> void:
+	var M: Dictionary = MAPS.get(mtype, MAPS.vadi)
 	var r := rng_from(sd)
 	var n1 := make_noise(r)
 	var n2 := make_noise(r)
@@ -1147,7 +1446,7 @@ func gen_world(sd: int) -> void:
 			var e: float = n1.call(i, j, 7.0) * 0.5 + n2.call(i, j, 3.0) * 0.2 + n4.call(i + 300, j + 300, 18.0) * 0.3
 			if d < 7:
 				e += 0.3 * (1 - d / 7.0)
-			tiles.append({"t": "w" if e < 0.34 else "g", "n": n3.call(i, j, 1.6), "e": e})
+			tiles.append({"t": "w" if e < M.w else "g", "n": n3.call(i, j, 1.6), "e": e})
 	for j in N:
 		for i in N:
 			var tt := T(i, j)
@@ -1209,13 +1508,13 @@ func gen_world(sd: int) -> void:
 			if tt.t != "g" or d < 3.2:
 				continue
 			var f: float = n4.call(i, j, 4.5)
-			if f > 0.56 and r.call() < 0.6:
+			if f > M.tt and r.call() < M.tp:
 				add.call("tree", i, j)
-			elif tt.e > 0.66 and r.call() < 0.2:
+			elif tt.e > M.rt and r.call() < M.rp:
 				add.call("rock", i, j)
-			elif r.call() < 0.025:
+			elif r.call() < M.ts:
 				add.call("tree", i, j)
-			elif r.call() < (0.09 if f > 0.45 else 0.04):
+			elif r.call() < (0.09 if f > 0.45 else 0.04) * M.bm:
 				add.call("bush", i, j)
 	for spec in [["rock", 4, 4.0, 8.0], ["bush", 9, 3.5, 8.0], ["tree", 8, 4.0, 7.0]]:
 		var left: int = spec[1]
@@ -1229,6 +1528,19 @@ func gen_world(sd: int) -> void:
 			if inb(i, j) and T(i, j).t == "g" and res_at[j * N + i] == null:
 				add.call(spec[0], i, j)
 				left -= 1
+	specs = []
+	spec_at = {}
+	for k in ["cave", "cave", "ruin", "ruin", "ochre", "salt", "obsidian", "copper"]:
+		for tries in 300:
+			var a: float = r.call() * TAU
+			var dd: float = 22.0 + r.call() * 30.0
+			var i := roundi(c + cos(a) * dd)
+			var j := roundi(c + sin(a) * dd)
+			if inb(i, j) and T(i, j).t == "g" and res_at[j * N + i] == null and not spec_at.has(j * N + i):
+				var sp := {"spk": k, "i": i, "j": j, "found": false, "done": false}
+				specs.append(sp)
+				spec_at[j * N + i] = sp
+				break
 
 
 func fresh_game() -> void:
@@ -1262,6 +1574,13 @@ func fresh_game() -> void:
 	bld_at.resize(N * N)
 	_wdirty = true
 	var c := N / 2
+	seen = PackedByteArray()
+	seen.resize(N * N)
+	fog_new = []
+	fog_ver += 1
+	fog_full = true
+	exped = null
+	reveal(c + 0.5, c + 0.5, 15)
 	add_bld("fire", c, c, true)
 	add_bld("hut", c + 2, c - 1, true)
 	var ks := SKN.keys()
@@ -1614,7 +1933,7 @@ func find_node(v: Dictionary, k: String) -> Variant:
 	var vx: float = v.x
 	var vy: float = v.y
 	for o in res:
-		if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t:
+		if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t or seen[o.j * N + o.i] == 0:
 			continue
 		var dx: float = o.i - vx
 		var dy: float = o.j - vy
@@ -1682,7 +2001,7 @@ func try_hunt(v: Dictionary) -> bool:
 	var bd := 1e9
 	for d in deer:
 		var q := d2(d.x, d.y, v.x, v.y)
-		if q < bd:
+		if q < bd and is_seen(d.x, d.y):
 			bd = q
 			best = d
 			bt = "deer"
@@ -1693,6 +2012,8 @@ func try_hunt(v: Dictionary) -> bool:
 		if a.t != "boar" and v.hp < 70:
 			continue
 		if a.t == "mammoth" and hn < 3:
+			continue
+		if not is_seen(a.x, a.y):
 			continue
 		var q: float = d2(a.x, a.y, v.x, v.y) * (0.8 if a.t == "mammoth" else 1.3)
 		if q < bd:
@@ -1901,11 +2222,12 @@ func deposit(v: Dictionary) -> void:
 				say("Depolar dolu: %s sığmıyor. Depo kur ya da ambara yükselt." % RESN[c.r], false, v.x, v.y)
 	st[c.r] += n
 
-const DEATHN := {"aclik": "Açlık", "susuz": "Susuzluk", "soguk": "Soğuk", "hastalik": "Hastalık", "kurt": "Kurtlar", "ayi": "Ayı", "akin": "Akıncılar", "av": "Av hayvanları", "yas": "Yaşlılık", "diger": "Diğer"}
+const DEATHN := {"aclik": "Açlık", "susuz": "Susuzluk", "sefer": "Seferde kayıp", "soguk": "Soğuk", "hastalik": "Hastalık", "kurt": "Kurtlar", "ayi": "Ayı", "akin": "Akıncılar", "av": "Av hayvanları", "yas": "Yaşlılık", "diger": "Diğer"}
 
 static func death_kind(why: String) -> String:
 	if "açlık" in why: return "aclik"
 	if "susuz" in why: return "susuz"
+	if "sefer" in why: return "sefer"
 	if "soğuk" in why: return "soguk"
 	if "hastalık" in why: return "hastalik"
 	if "kurt" in why: return "kurt"
@@ -1955,6 +2277,7 @@ func kill_vil(v: Dictionary, why: String) -> void:
 			lost = true
 
 func built(b: Dictionary) -> void:
+	reveal(b.i + 0.5, b.j + 0.5, 13 if b.k == "tower" else 5)
 	if b.k == "trap" and b.get("sprung", false):
 		b.sprung = false
 		return
@@ -2192,6 +2515,27 @@ func update_v(v: Dictionary, dt: float) -> void:
 						first.fish = 1
 						toast.emit("%s ilk balığı tuttu." % v.name, false)
 					to_drop(v)
+		"scout":
+			if j.ph == "go":
+				if move(v, dt):
+					j.leg += 1
+					if j.leg >= 4 or not scout_leg(v, j.leg):
+						vlog(v, "Keşiften döndü.")
+						v.job = null
+		"paint":
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "work"
+					v.timer = 12.0
+			else:
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					j.sp.done = true
+					cult += 5.0
+					vlog(v, "Mağara duvarına av sahneleri çizdi.")
+					say("%s mağara duvarını resimlerle süsledi. Her gün kültür gelecek." % v.name, false, v.x, v.y)
+					v.job = null
 		"assault":
 			if camp == null or not camp.atk:
 				v.job = null
@@ -2553,7 +2897,7 @@ func new_day() -> void:
 			var rr := randf()
 			if s == 1 and rr < 0.4:
 				set_weather("drought", 3 + randi() % 2)
-			elif s == 3 and (rr < 0.45 or scen == "kuzey"):
+			elif s == 3 and (rr < (0.75 if mtype == "tundra" else 0.45) or scen == "kuzey"):
 				set_weather("harsh", SDAYS)
 		if s == 3:
 			var lost := 0
@@ -2631,7 +2975,7 @@ func new_day() -> void:
 			for v in vil:
 				v.hunger += 1
 			toast.emit("Odun bitti. Kabile üşüyor!", true)
-	var rate := 0.1 if s == 1 else (0.02 if s == 3 else 0.06)
+	var rate := (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.7 if spec_found("salt") else 1.0)
 	var loss := floori(maxi(0, st.f - st.p * 10 - count("rack") * 15 - count_lv("store", 2) * 25) * rate)
 	if loss > 0:
 		st.f -= loss
@@ -2840,6 +3184,14 @@ func update(dt: float) -> void:
 		if fire_t <= 0:
 			fire_t = 0.5
 			fire_tick()
+	fog_t -= dt
+	if fog_t <= 0:
+		fog_t = 0.5
+		for v in vil:
+			var lt := floori(v.x) * 1000 + floori(v.y)
+			if v.get("lt", -1) != lt:
+				v.lt = lt
+				reveal(v.x, v.y, (9 if v.job != null and v.job.type == "scout" else 6) + (3 if faith == "kartal" else 0))
 	war_t -= dt
 	if war_t <= 0:
 		war_t = 0.25
@@ -3007,7 +3359,7 @@ func update_wolves(dt: float) -> void:
 
 # ---------------- inşa ----------------
 func can_place(i: int, j: int, k := "") -> bool:
-	return inb(i, j) and T(i, j).t != "w" and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
+	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and T(i, j).t != "w" and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
 
 func afford(k: String) -> bool:
 	var c: Dictionary = BD[k].cost
@@ -3046,16 +3398,15 @@ func ser() -> Dictionary:
 		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest, "moved": b.get("moved", false), "wy": b.get("wy", 0), "gn": b.get("gn", 0)})
 	var vv := []
 	for v in vil:
-		vv.append({"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
-			"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
-			"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti})
+		vv.append(vser(v))
 	return {"v": 2, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped,
+		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
@@ -3162,7 +3513,25 @@ func load_data(d: Dictionary) -> bool:
 	deer = []
 	for x in d.get("deer", []):
 		deer.append(_deer(x[0], x[1], int(x[2])))
+	mtype = d.get("mtype", "vadi")
 	gen_world(seed)
+	var sf: Array = d.get("specs", [])
+	for k in mini(sf.size(), specs.size()):
+		specs[k].found = sf[k][0]
+		specs[k].done = sf[k][1]
+	seen = PackedByteArray()
+	if d.has("seen"):
+		seen = Marshalls.base64_to_raw(d.seen).decompress(N * N, FileAccess.COMPRESSION_DEFLATE)
+	if seen.size() != N * N:
+		seen = PackedByteArray()
+		seen.resize(N * N)
+		seen.fill(1)
+	fog_new = []
+	fog_ver += 1
+	fog_full = true
+	exped = d.get("exped", null)
+	if exped != null:
+		exped.ret = int(exped.ret)
 	for k in res.size():
 		if k < d.res.size():
 			res[k].amt = int(d.res[k][0])
@@ -3190,30 +3559,7 @@ func load_data(d: Dictionary) -> bool:
 		n.gn = int(b.get("gn", 0))
 	vil = []
 	for x in d.vil:
-		var v := add_vil(x.x, x.y, x.child)
-		for k in ["name", "role", "color", "age", "grow", "hap", "xp"]:
-			v[k] = x[k]
-		v.hunger = int(x.hunger)
-		v.th = int(x.get("th", 0))
-		v.id = int(x.get("id", vid_next))
-		vid_next = maxi(vid_next, v.id + 1)
-		v.rel = {}
-		for q in x.get("rel", {}):
-			v.rel[q] = int(x.rel[q])
-		v.log = []
-		for e in x.get("log", []):
-			v.log.append([int(e[0]), str(e[1])])
-		v.gr = int(x.get("gr", -1))
-		v.ti = x.get("ti", "")
-		v.sick = int(x.get("sick", 0))
-		v.sick_d = int(x.get("sick_d", 0))
-		v.tr = x.get("tr", "")
-		v.hp = int(x.hp)
-		v.carry = x.carry
-		if v.carry != null:
-			v.carry.n = int(v.carry.n)
-			if v.carry.r == "clay":
-				v.carry = null
+		vload(x)
 	name_idx = int(d.name_idx)
 	upd_pack()
 	upd_wet()
@@ -4365,7 +4711,7 @@ func _resolve_event(k: int) -> void:
 				st.f -= int(e.cost)
 				fest_day = day
 				add_mood(8, 8)
-				cult += 10.0
+				cult += 10.0 + (5.0 if spec_found("ochre") else 0.0)
 				gain_kp(1, e.t.to_lower())
 				for n in vil.size() * 2:
 					var a: Dictionary = vil[randi() % vil.size()]

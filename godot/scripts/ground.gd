@@ -80,7 +80,10 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 					if t.t != "w":
 						# geniş, yumuşak çayır lekeleri: zemin tek düze olmasın ama gürültü de yapmasın
 						var v := clampf((t.e - 0.42) / 0.45, 0.0, 1.0)
-						_put(ci, tex["g%d" % s], c, 1.5, fl, Color(0.88 + 0.12 * v, 0.9 + 0.1 * v, 0.84 + 0.1 * v))
+						var gt := Color(0.88 + 0.12 * v, 0.9 + 0.1 * v, 0.84 + 0.1 * v)
+						if g.mtype == "tundra" and s != 3:
+							gt *= Color(1.0, 0.93, 0.74)
+						_put(ci, tex["g%d" % s], c, 1.5, fl, gt)
 				1:
 					if t.t == "d": _put(ci, tex["d%d" % s], c, 1.6, fl)
 					elif t.t == "g" and g.wear[j * N + i] > 25:

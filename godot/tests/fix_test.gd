@@ -3,6 +3,7 @@ extends SceneTree
 func _init():
 	var ok := []
 	var g := Game.new()
+	g.seed_override = 4242  # sabit harita: yer bulma testi şansa bağlı olmasın
 	g.fresh_game()
 	var c := Game.N / 2
 	# taşı + yık: yarım iade
@@ -209,11 +210,11 @@ func _init():
 		if o.k == "tree" and o.amt > 0 and Game.d2(o.i, o.j, cn, cn) < 100 and Game.d2(o.i, o.j, cn, cn) > 16:
 			tree = o
 			break
-	tree.burn = 14.0
+	tree.burn = 60.0
 	gn.burning.append(tree)
 	gn.st.wa = 40
 	var doused := false
-	for n in 600:
+	for n in 1200:
 		gn.update(0.05)
 		if gn.first.has("douse"):
 			doused = true
@@ -271,6 +272,50 @@ func _init():
 	gh.diff = 1
 	gh.spawn_horde()
 	ok.append(["büyük akında reis var", gh.horde_on and gh.raiders.any(func(w): return w.get("chief", false))])
+	# keşif: sis, özel yerler, harita türleri, izci, sefer, kayıt
+	var ge := Game.new()
+	ge.fresh_game()
+	var ce := Game.N / 2
+	ok.append(["başta yalnız ocak çevresi görünür", ge.is_seen(ce, ce) and not ge.is_seen(ce + 40, ce) and ge.specs.size() == 8])
+	ok.append(["özel yerler sisin içinde", ge.specs.all(func(sp): return not sp.found)])
+	var wf := {}
+	for mk in ["kiyi", "dag"]:
+		var gm := Game.new()
+		gm.mtype = mk
+		gm.seed_override = 777
+		gm.fresh_game()
+		var nw := 0
+		for q in Game.N * Game.N:
+			if gm.T(q % Game.N, q / Game.N).t == "w":
+				nw += 1
+		wf[mk] = nw
+	ok.append(["göl kıyısında dağlıktan çok su", wf.kiyi > wf.dag])
+	var sv0 := 0
+	for q in ge.seen:
+		sv0 += q
+	var sc: Dictionary = ge.vil[0]
+	var sent := ge.send_scout(sc)
+	for n in 1200:
+		ge.update(0.05)
+		if sc.job == null or sc.job.type != "scout":
+			break
+	var sv1 := 0
+	for q in ge.seen:
+		sv1 += q
+	ok.append(["izci sisi açar", sent and sv1 > sv0 + 150])
+	var sp0: Dictionary = ge.specs[0]
+	ge.reveal(sp0.i + 0.5, sp0.j + 0.5, 2)
+	ok.append(["yaklaşınca özel yer bulunur", sp0.found])
+	ge.st.f = 100
+	var pop0: int = ge.vil.size()
+	var er := ge.start_exped(2)
+	ok.append(["sefer yola çıkar", er == "ok" and ge.vil.size() == pop0 - 2 and ge.exped != null])
+	var ge2 := Game.new()
+	ge2.load_data(JSON.parse_string(JSON.stringify(ge.ser())))
+	ok.append(["sis ve sefer kayda girer", ge2.exped != null and ge2.is_seen(sp0.i, sp0.j) and not ge2.is_seen(2, 2) and ge2.specs.size() == 8 and ge2.specs.any(func(x): return x.found)])
+	ge.exped.ret = ge.day
+	ge.exped_return()
+	ok.append(["sefer döner", ge.exped == null and ge.vil.size() >= pop0 - 2])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

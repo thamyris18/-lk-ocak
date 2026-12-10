@@ -232,6 +232,12 @@ func _draw_all() -> void:
 		var cq := Game.iso(g.camp.x, g.camp.y)
 		if vr.grow(60).has_point(cq):
 			L.append([g.camp.x + g.camp.y, 11, g.camp, cq])
+	for sp in g.specs:
+		if not g.is_seen(sp.i + 0.5, sp.j + 0.5):
+			continue
+		var sq := Game.iso(sp.i + 0.5, sp.j + 0.5)
+		if vr.grow(40).has_point(sq):
+			L.append([sp.i + sp.j + 1.0, 12, sp, sq])
 	if g.trader != null:
 		var tp := Game.iso(g.trader.x, g.trader.y)
 		if vr.has_point(tp):
@@ -290,6 +296,10 @@ func _draw_all() -> void:
 				draw_trader(p)
 			10:
 				draw_body(p)
+			12:
+				draw_spec(o, p, s)
+				if sel == o:
+					ring(p + Vector2(0, 2), 26, 12)
 			11:
 				draw_camp(o, p)
 				if sel == o:
@@ -833,6 +843,46 @@ func draw_camp(c: Dictionary, p: Vector2) -> void:
 	draw_line(p + Vector2(-2, 12), p + Vector2(-2, -46), Color(0.3, 0.2, 0.12), 2.0)
 	poly([p + Vector2(-2, -46), p + Vector2(14, -42), p + Vector2(-2, -36)], Color(0.65, 0.12, 0.08))
 	poly([p + Vector2(-5, -32), p + Vector2(1, -32), p + Vector2(1, -27), p + Vector2(-5, -27)], Color(0.9, 0.88, 0.8))
+
+func draw_spec(sp: Dictionary, p: Vector2, s: int) -> void:
+	# özel yerler: kodla çizilir
+	var snow := s == 3
+	match sp.spk:
+		"cave":
+			ellipse(p + Vector2(6, 4), 30, 11, SHADOW)
+			var rk := Color(0.5, 0.47, 0.43) if not snow else Color(0.8, 0.82, 0.84)
+			poly([p + Vector2(-28, 6), p + Vector2(-22, -18), p + Vector2(-6, -32), p + Vector2(12, -28), p + Vector2(26, -12), p + Vector2(28, 6), p + Vector2(0, 12)], rk.darkened(0.15))
+			poly([p + Vector2(-22, -18), p + Vector2(-6, -32), p + Vector2(12, -28), p + Vector2(4, -14), p + Vector2(-12, -10)], rk)
+			poly([p + Vector2(-10, 8), p + Vector2(-9, -6), p + Vector2(0, -14), p + Vector2(9, -6), p + Vector2(10, 8)], Color(0.07, 0.05, 0.04))
+			if sp.done:
+				for q in [Vector2(-18, -6), Vector2(16, -8), Vector2(20, -2)]:
+					poly([p + q + Vector2(-3, 0), p + q + Vector2(0, -3), p + q + Vector2(4, 0), p + q + Vector2(0, 2)], Color(0.72, 0.25, 0.12))
+		"ruin":
+			ellipse(p + Vector2(5, 3), 26, 9, SHADOW)
+			var st := Color(0.6, 0.57, 0.5)
+			for e in [[Vector2(-16, 2), 18.0], [Vector2(-4, -6), 26.0], [Vector2(12, 0), 12.0], [Vector2(18, 6), 6.0]]:
+				var q: Vector2 = p + e[0]
+				var h: float = e[1]
+				poly([q + Vector2(-4, 2), q + Vector2(4, 2), q + Vector2(4, -h), q + Vector2(-4, -h)], st.darkened(0.12))
+				poly([q + Vector2(-4, -h), q + Vector2(4, -h), q + Vector2(6, -h - 2), q + Vector2(-2, -h - 2)], st.lightened(0.1))
+			poly([p + Vector2(-8, -30), p + Vector2(18, -26), p + Vector2(18, -22), p + Vector2(-8, -26)], st)
+		"ochre":
+			poly([p + Vector2(0, -12), p + Vector2(22, 0), p + Vector2(0, 12), p + Vector2(-22, 0)], Color(0.68, 0.28, 0.14, 0.85))
+			poly([p + Vector2(-4, -5), p + Vector2(8, -1), p + Vector2(2, 5), p + Vector2(-10, 1)], Color(0.82, 0.4, 0.18))
+		"salt":
+			poly([p + Vector2(0, -12), p + Vector2(22, 0), p + Vector2(0, 12), p + Vector2(-22, 0)], Color(0.9, 0.9, 0.86, 0.85))
+			oval(p + Vector2(2, 0), 8, 3.5, Color(0.45, 0.62, 0.7, 0.9), 10)
+			for q in [Vector2(-12, -2), Vector2(12, 3), Vector2(-4, 6)]:
+				poly([p + q + Vector2(-3, 0), p + q + Vector2(0, -6), p + q + Vector2(3, 0)], Color(0.97, 0.97, 0.95))
+		"obsidian", "copper":
+			var base := Color(0.16, 0.15, 0.18) if sp.spk == "obsidian" else Color(0.45, 0.4, 0.34)
+			var vein := Color(0.42, 0.42, 0.55) if sp.spk == "obsidian" else Color(0.25, 0.7, 0.55)
+			ellipse(p + Vector2(5, 3), 22, 8, SHADOW)
+			for e in [[Vector2(-10, 2), 12.0], [Vector2(6, -2), 16.0], [Vector2(14, 5), 8.0]]:
+				var q: Vector2 = p + e[0]
+				var h: float = e[1]
+				poly([q + Vector2(-9, 2), q + Vector2(-6, -h), q + Vector2(4, -h - 3), q + Vector2(9, 2)], base)
+				draw_line(q + Vector2(-4, -2), q + Vector2(2, -h + 2), vein, 2.0)
 
 func _carried(bd: Dictionary) -> bool:
 	for v in g.vil:

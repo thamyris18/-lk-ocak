@@ -8,6 +8,7 @@ var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": tr
 var bg_paused := false
 var g := Game.new()
 var ground: Node2D
+var fog: Node2D
 var view: Node2D
 var ui: CanvasLayer
 var cam: Camera2D
@@ -72,6 +73,10 @@ func _ready() -> void:
 	view.set_script(load("res://scripts/world_view.gd"))
 	view.g = g
 	add_child(view)
+	fog = Node2D.new()
+	fog.set_script(load("res://scripts/fog.gd"))
+	fog.g = g
+	add_child(fog)
 	cam = Camera2D.new()
 	add_child(cam)
 	cam.make_current()
@@ -198,6 +203,10 @@ func _demo() -> void:
 			break
 	g.add_bld("forester", c - 8, c - 2, true) if g.can_place(c - 8, c - 2, "forester") else null
 	g.camp = {"x": c + 14.5, "y": c - 6.5, "atk": false, "sp": false, "camp": true}
+	g.reveal(c + 0.5, c + 0.5, 22)
+	var cave := {"spk": "cave", "i": c - 10, "j": c + 6, "found": true, "done": false}
+	g.specs.append(cave)
+	g.spec_at[cave.j * Game.N + cave.i] = cave
 	for e in [[c + 7, c + 4], [c + 8, c + 4]]:
 		if g.can_place(e[0], e[1], "trap"):
 			var tb = g.add_bld("trap", e[0], e[1], true)
@@ -233,6 +242,7 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 	var dk := Time.get_date_string_from_system()
 	if scen == "gunluk":
 		g.seed_override = Game.daily_seed_for(dk)
+	g.mtype = ui.newg_map if scen == "" and ui.newg_map != "" else "vadi"
 	g.fresh_game()
 	g.diff = diff
 	g.tut = 0 if tut else -1
@@ -469,9 +479,13 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 		if tq.distance_to(w) < 26:
 			ui.open_trade()
 			return
-	if g.camp != null and (Game.iso(g.camp.x, g.camp.y) - Vector2(0, 14)).distance_to(w) < 34:
+	if g.camp != null and g.is_seen(g.camp.x, g.camp.y) and (Game.iso(g.camp.x, g.camp.y) - Vector2(0, 14)).distance_to(w) < 34:
 		view.sel = g.camp
 		return
+	for sp in g.specs:
+		if sp.found and (Game.iso(sp.i + 0.5, sp.j + 0.5) - Vector2(0, 10)).distance_to(w) < 26:
+			view.sel = sp
+			return
 	var best = null
 	var bd := 18.0 * 18.0
 	for v in g.vil:
@@ -484,7 +498,7 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	if best != null:
 		view.sel = best
 		return
-	if g.inb(i, j):
+	if g.inb(i, j) and g.is_seen(i, j):
 		if g.bld_at[j * Game.N + i] != null:
 			view.sel = g.bld_at[j * Game.N + i]
 			return
@@ -493,7 +507,7 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 			return
 	for o in g.res:
 		var q := Game.iso(o.i + 0.5, o.j + 0.5)
-		if absf(q.x - w.x) < 14 and w.y < q.y and w.y > q.y - 40:
+		if absf(q.x - w.x) < 14 and w.y < q.y and w.y > q.y - 40 and g.is_seen(o.i, o.j):
 			view.sel = o
 			return
 	view.sel = null
