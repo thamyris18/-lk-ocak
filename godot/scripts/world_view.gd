@@ -50,6 +50,7 @@ func _ready() -> void:
 	for k in sp2:
 		SP2[k] = true
 		SP[k] = sp2[k]
+	count_looks()
 	for k in SP:  # yürüyen sprite'lar ayak ortasından tutturulur
 		if k.begins_with("v_walk") or k.begins_with("deer_") or k.begins_with("wolf_"):
 			var s: Array = SP[k]
@@ -356,7 +357,8 @@ func draw_rig_gallery() -> void:
 		var P := Rig.pose(gq[0], rt * (0.6 if gq.size() > 2 else 1.0))
 		var p := base + Vector2((q % 5) * 44, (q / 5) * 40)
 		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
-		var pre: String = "px_" + ["m", "f", "c"][q % 3]
+		var cl: String = ["m", "f", "c"][q % 3]
+		var pre: String = ("p%s%02d" % [cl, q % rig_looks[cl]]) if rig_looks.get(cl, 0) > 0 else "px_" + cl
 		var tl: float = float(P.tool)
 		if gq[0] == "elder":
 			tl = 3.14
@@ -614,10 +616,20 @@ const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": 
 
 func rig_prefix(v: Dictionary) -> String:
 	var cls: String = "c" if v.child else str(v.get("sx", "m"))
-	if rig_demo:
+	if rig_demo and rig_looks.get(cls, 0) == 0:
 		return "px_" + cls
-	var pre := "p%s%02d" % [cls, int(v.get("lk", 0))]
-	return pre if SP.has(pre + "_body") else ""
+	var nl: int = rig_looks.get(cls, 0)
+	if nl == 0:
+		return ""
+	return "p%s%02d" % [cls, int(v.get("lk", 0)) % nl]
+
+var rig_looks := {}   # sınıf başına kaç görünüş parçası var (m, f, c)
+func count_looks() -> void:
+	for cls in ["m", "f", "c"]:
+		var nl := 0
+		while SP.has("p%s%02d_body" % [cls, nl]):
+			nl += 1
+		rig_looks[cls] = nl
 
 func rig_pose(v: Dictionary) -> Array:
 	# [poz, eşya, hareket ediyor mu]

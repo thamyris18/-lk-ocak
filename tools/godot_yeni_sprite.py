@@ -201,12 +201,88 @@ placeholder("px_m", (198, 142, 102, 255), (128, 86, 50, 255), (52, 34, 22, 255),
 placeholder("px_f", (214, 160, 120, 255), (150, 104, 66, 255), (40, 26, 18, 255), (96, 72, 48, 255), True)
 placeholder("px_c", (220, 166, 126, 255), (160, 120, 72, 255), (70, 46, 28, 255), (100, 76, 50, 255), False)
 
+# 21+: eklemli köylü parçaları. Her satır bir kişi: baş, gövde, üst kol, ön kol, uyluk, baldır.
+# Beyaz arka plan kenardan taşma doldurmayla silinir. Kayda 8. alan eklenir: eklemler arası uzunluk (sayfa pikseli);
+# ax, ay dönme noktasıdır (baş: boyun dibi, gövde: kalça, kol/bacak: üst eklem).
+RIG_S = 0.3   # kaynak → sayfa küçültmesi
+def unwhite(name):
+    im = np.array(Image.open(SRC + name).convert("RGBA")).astype(float)
+    if (im[..., 3] < 10).mean() > 0.2:   # zaten şeffaf
+        im[..., 3] = np.clip((im[..., 3] - 30) / 160, 0, 1) * 255
+        return im
+    rgb = im[..., :3]
+    mn = rgb.min(2); sat = rgb.max(2) - mn
+    nearw = (mn > 226) & (sat < 22)
+    lab, _ = ndimage.label(nearw)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    bg = np.isin(lab, list(border))
+    a = (~bg).astype(float)
+    # kenar yumuşatma: arka plana komşu açık pikseller yarı saydam
+    edge = ndimage.binary_dilation(bg, iterations=2) & ~bg
+    soft = np.clip((255 - mn) / 40, 0, 1)
+    a[edge] = np.minimum(a[edge], soft[edge])
+    im[..., 3] = a * 255
+    return im
+
+def rig_sheet(name, cls, start):
+    im = unwhite(name)
+    cs = cells(im, 6, 5)
+    names = ["head", "body", "uarm", "farm", "thigh", "shin"]
+    for ri in range(5):
+        for ci in range(6):
+            c = cs[(ri, ci)]
+            ys, xs = np.nonzero(c[..., 3] > 60)
+            c = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            al = c[..., 3] > 60
+            H, W = al.shape
+            def cx_at(y):
+                xx = np.nonzero(al[int(np.clip(y, 0, H - 1))])[0]
+                return (xx.min() + xx.max()) / 2 if len(xx) else W / 2
+            nm = names[ci]
+            if nm == "head":
+                # boyun: sağ-orta şeritte en alttaki ten rengi satır (örgü ve saç hariç)
+                rgb = c[..., :3]
+                skin = al & (rgb[..., 0] > 110) & (rgb[..., 0] - rgb[..., 2] > 30) & (rgb[..., 1] > 70)
+                band = skin[:, int(W * 0.42):int(W * 0.72)]
+                rows_ = np.nonzero(band.sum(1) > band.shape[1] * 0.3)[0]
+                ay = float(rows_.max()) if len(rows_) else H * 0.88
+                xx = np.nonzero(skin[int(ay) - 2])[0]
+                xx = xx[(xx > W * 0.35) & (xx < W * 0.8)]
+                ax = float(xx.mean()) if len(xx) else W * 0.55
+                ln = ay - np.nonzero(al.any(1))[0].min()
+            elif nm == "body":
+                ax, ay = cx_at(H * 0.8), H * 0.8; ln = H * 0.74
+            elif nm in ("uarm", "farm"):
+                ax = cx_at(W * 0.4); ay = W * 0.4
+                ln = (H - W * 0.45 - ay) if nm == "uarm" else (H * 0.8 - ay)
+            elif nm == "thigh":
+                # bacak alt uçta: oradaki genişliğin ortası, dönme ekseni ona göre dik
+                xx = np.nonzero(al[H - 3])[0]
+                ax = (xx.min() + xx.max()) / 2; ay = H * 0.1
+                lw = xx.max() - xx.min()
+                ln = H - lw * 0.35 - ay
+            else:
+                xx = np.nonzero(al[3])[0]
+                ax = (xx.min() + xx.max()) / 2; ay = (xx.max() - xx.min()) * 0.35
+                ln = H - ay
+            # premultiplied küçültme (kenarda beyaz hale kalmasın)
+            pm = c.copy(); pm[..., :3] *= pm[..., 3:] / 255
+            w2, h2 = max(1, round(W * RIG_S)), max(1, round(H * RIG_S))
+            r = np.array(Image.fromarray(pm.astype(np.uint8), "RGBA").resize((w2, h2), Image.LANCZOS)).astype(float)
+            aa = np.maximum(r[..., 3:], 1)
+            r[..., :3] = np.clip(r[..., :3] * 255 / aa, 0, 255)
+            img = Image.fromarray(r.astype(np.uint8), "RGBA")
+            out["p%s%02d_%s" % (cls, start + ri, nm)] = (img, ax * RIG_S, ay * RIG_S, ln * RIG_S)
+
+rig_sheet("21-kadinlar-1.webp", "f", 0)
+
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
 W = 2048
 x = y = rowh = 0
 pos = {}
-for n, (img, ax, ay) in items:
+for n, it in items:
+    img = it[0]
     if x + img.width + 2 > W:
         x = 0; y += rowh + 2; rowh = 0
     pos[n] = (x, y)
@@ -214,10 +290,11 @@ for n, (img, ax, ay) in items:
     rowh = max(rowh, img.height)
 sheet = Image.new("RGBA", (W, y + rowh + 2))
 meta = {}
-for n, (img, ax, ay) in items:
+for n, it in items:
+    img, ax, ay = it[0], it[1], it[2]
     px, py = pos[n]
     sheet.paste(img, (px, py))
-    meta[n] = [px, py, img.width, img.height, round(ax, 1), round(ay, 1), K]
+    meta[n] = [px, py, img.width, img.height, round(ax, 1), round(ay, 1), K] + ([round(it[3], 1)] if len(it) > 3 else [])
 sheet.save(os.path.join(ROOT, "godot/assets/atlas2.png"))
 json.dump(meta, open(os.path.join(ROOT, "godot/assets/atlas2.json"), "w"))
 print("ok", len(meta), sheet.size)

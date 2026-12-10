@@ -232,6 +232,10 @@ static func _part(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at:
 			ax = w * 0.45
 			ay = h - w * 0.06
 			src = h - w * 0.06
+	if s.size() > 7:   # gerçek parça: dönme noktası ve eklem uzunluğu kayıtta
+		ax = s[4]
+		ay = s[5]
+		src = s[7]
 	var sc := ln / maxf(1.0, src) * k
 	var cr := cos(r)
 	var sr := sin(r)
