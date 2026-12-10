@@ -3,20 +3,28 @@ extends Node2D
 
 var g: Game
 var atlas: Texture2D
+var atlas2: Texture2D
+var SP2 := {}   # ikinci sayfadaki (3. aşama) sprite adları
 var SP := {}
 var sel = null          # seçili nesne (Dictionary) ya da null
 var hover := Vector2i(-1, -1)
 var mode := ""          # inşa kipi
 var rt := 0.0
-const VEC := {"workshop": 1, "tailor": 1, "rack": 1, "healer": 1, "totem": 1, "pen": 1}
+const VEC := {}   # kodla çizilen bina kalmadı; b_* fonksiyonları yedek olarak duruyor
 var _al := 1.0
 const SHADOW := Color(0.04, 0.07, 0.02, 0.34)
+const SHB := {"rack": [20, 7], "totem": [9, 3.5], "pen": [0, 0], "tailor": [30, 12]}
 const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot"}
 
 func _ready() -> void:
 	atlas = load("res://assets/atlas.png")
+	atlas2 = load("res://assets/atlas2.png")
 	var f := FileAccess.open("res://assets/atlas.json", FileAccess.READ)
 	SP = JSON.parse_string(f.get_as_text())
+	var sp2: Dictionary = JSON.parse_string(FileAccess.open("res://assets/atlas2.json", FileAccess.READ).get_as_text())
+	for k in sp2:
+		SP2[k] = true
+		SP[k] = sp2[k]
 	for k in SP:  # yürüyen sprite'lar ayak ortasından tutturulur
 		if k.begins_with("v_walk") or k.begins_with("deer_") or k.begins_with("wolf_"):
 			var s: Array = SP[k]
@@ -33,12 +41,13 @@ func spr(n: String, p: Vector2, k := 1.0, flip := false, col := Color.WHITE) -> 
 	var s: Array = SP[n]
 	var f: float = k / s[6]
 	var src := Rect2(s[0], s[1], s[2], s[3])
+	var tx: Texture2D = atlas2 if SP2.has(n) else atlas
 	if flip:
 		draw_set_transform(p, 0, Vector2(-1, 1))
-		draw_texture_rect_region(atlas, Rect2(-s[4] * f, -s[5] * f, s[2] * f, s[3] * f), src, col)
+		draw_texture_rect_region(tx, Rect2(-s[4] * f, -s[5] * f, s[2] * f, s[3] * f), src, col)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 	else:
-		draw_texture_rect_region(atlas, Rect2(p.x - s[4] * f, p.y - s[5] * f, s[2] * f, s[3] * f), src, col)
+		draw_texture_rect_region(tx, Rect2(p.x - s[4] * f, p.y - s[5] * f, s[2] * f, s[3] * f), src, col)
 
 func ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	draw_set_transform(c, 0, Vector2(1, ry / rx))
@@ -177,7 +186,7 @@ func _draw() -> void:
 			8:
 				ellipse(p + Vector2(1, 0), 7, 2.4, Color(0.08, 0.12, 0.04, 0.25))
 				var mv: bool = not o.path.is_empty()
-				spr(("wolf_run" if o.run else "wolf_walk") + str(int(o.an * (10 if o.run else 7)) % 4 if mv else 0), p, 0.68, o.face < 0, Color(1, 0.78, 0.5))
+				spr("dog_run%d" % (int(o.an * (10 if o.run else 7)) % 4) if mv else "dog_sit", p, 1.0, o.face < 0)
 
 func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 	var z: float = o.sz
@@ -236,7 +245,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		if not b.done:
 			bar(p + Vector2(0, -50), prog)
 		return
-	ellipse(p + Vector2(7, 7), 36, 14, SHADOW)
+	var bs: Array = SHB.get(b.k, [36, 14])
+	if bs[0] > 0:
+		ellipse(p + Vector2(bs[0] * 0.2, bs[1] * 0.5), bs[0], bs[1], SHADOW)
 	if b.done:
 		spr("b_" + b.k, p + Vector2(0, 4))
 	else:
@@ -409,104 +420,59 @@ func b_pen(b: Dictionary, p: Vector2, s: int) -> void:
 # ---------------- hayvanlar ve düşmanlar ----------------
 const WCOL := {"goat": ["d9d2c4", "a08a6a"], "sheep": ["ece6d8", "3b332c"], "boar": ["4a3a2c", "2e241b"]}
 
+const WSH := {"mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 3], "goat": [9, 3], "sheep": [9, 3]}
+const WPRE := {"mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep"}
+
 func draw_wild(a: Dictionary, p: Vector2) -> void:
-	var f: float = a.face
 	var mv: bool = a.tx != null or a.follow != null
-	var sw := sin(a.an * 9) * 2 if mv else 0.0
-	var x := p.x
-	var y := p.y
-	var P := func(dx: float, dy: float) -> Vector2: return Vector2(x + dx * f, y + dy)
-	match a.t:
-		"mammoth":
-			var s2 := sin(a.an * 5) * 2.5 if mv else 0.0
-			ellipse(Vector2(x + 2, y + 1), 26, 7, Color(0.08, 0.12, 0.04, 0.3))
-			for e in [[-15, s2], [-7, -s2], [6, -s2], [14, s2]]:
-				draw_rect(Rect2(x + e[0] * f - 3 + e[1], y - 18, 6.5, 18), Color("3e2616"))
-			ellipse(P.call(-3, -28), 23, 15, Color("5b3a24"))
-			ellipse(P.call(-3, -35), 19, 8, Color("7a5032"))
-			ellipse(P.call(4, -38), 14, 10, Color("6e4630"))
-			ellipse(P.call(4, -42), 10, 5, Color("86593a"))
-			ellipse(P.call(16, -33), 9.5, 11, Color("5b3a24"))
-			ellipse(P.call(14, -42), 6, 5, Color("7a5236"))
-			for k in range(-24, 21, 3):
-				var L := 6 + ((k * 7) & 3)
-				draw_line(P.call(k, -17), P.call(k + 1.5, -17 + L), Color("33200f"), 1.5)
-			qcurve(P.call(22, -28), P.call(28, -16), P.call(24, -5 + sin(a.an * 2) * 1.5), Color("4a2e1c"), 4.5)
-			qcurve(P.call(20, -24), P.call(34, -18), P.call(31, -31), Color("efe6cf"), 2.8)
-			ellipse(P.call(19, -35), 1.3, 1.3, Color("160d07"))
-			if a.hp < Game.WILDP.mammoth.hp:
-				hpbar(Vector2(x, y - 56), 20, a.hp / float(Game.WILDP.mammoth.hp))
-		"rhino":
-			ellipse(Vector2(x + 2, y + 1), 18, 5, Color(0.08, 0.12, 0.04, 0.3))
-			for e in [[-10, sw], [-5, -sw], [5, -sw], [10, sw]]:
-				draw_rect(Rect2(x + e[0] * f - 2.5 + e[1], y - 11, 5, 11), Color("4a3a2c"))
-			ellipse(P.call(-2, -17), 17, 9, Color("76604a"))
-			ellipse(P.call(2, -23), 10, 5, Color("8a7158"))
-			ellipse(P.call(15, -15), 7, 5.5, Color("6d5844"))
-			poly([P.call(19, -17), P.call(27, -28), P.call(22, -14)], Color("d8ccb0"))
-			poly([P.call(15, -19), P.call(18, -25), P.call(18, -18)], Color("d8ccb0"))
-			ellipse(P.call(14, -17), 1, 1, Color("160d07"))
-			for k in range(-14, 11, 4):
-				draw_line(P.call(k, -10), P.call(k + 1, -6), Color("5c4a38"), 1.2)
-			if a.hp < Game.WILDP.rhino.hp:
-				hpbar(Vector2(x, y - 36), 16, a.hp / float(Game.WILDP.rhino.hp))
-		_:
-			var c1 := Color(WCOL[a.t][0])
-			var c2 := Color(WCOL[a.t][1])
-			ellipse(Vector2(x + 2, y + 1), 9, 3, Color(0.08, 0.12, 0.04, 0.25))
-			for e in [[-5, sw], [-2, -sw], [3, -sw], [6, sw]]:
-				draw_line(P.call(e[0], -7), Vector2(x + e[0] * f + e[1], y), Color("3b332c") if a.t == "sheep" else c2, 1.6)
-			if a.t == "sheep":
-				for e in [[-4, -10], [0, -12], [4, -10], [-1, -8], [3, -8]]:
-					ellipse(P.call(e[0], e[1]), 4.5, 3.6, c1)
-				ellipse(P.call(8, -11), 3, 2.4, c2)
-			elif a.t == "goat":
-				ellipse(Vector2(x, y - 10), 7.5, 4.5, c1)
-				poly([P.call(5, -12), P.call(8, -18), P.call(11, -16), P.call(9, -10)], c1)
-				ellipse(P.call(10, -17), 2.6, 2, c1)
-				qcurve(P.call(9, -19), P.call(6, -25), P.call(3, -21), Color("5a4a38"), 1.3)
-				poly([P.call(10, -15), P.call(11, -12), P.call(12, -15)], Color("f2ece0"))
-			else:
-				ellipse(Vector2(x, y - 9), 10, 6, c1)
-				poly([P.call(-8, -14), P.call(6, -16), P.call(4, -12)], Color("2e241b"))
-				ellipse(P.call(10, -9), 4.5, 3.5, c1)
-				ellipse(P.call(14, -9), 1.8, 1.6, Color("6b4f3c"))
-				draw_line(P.call(12, -8), P.call(14, -12), Color("efe6cf"), 1.4)
-				if a.hp < Game.WILDP.boar.hp:
-					hpbar(Vector2(x, y - 22), 12, a.hp / float(Game.WILDP.boar.hp))
+	var pre: String = WPRE[a.t]
+	var sh: Array = WSH[a.t]
+	ellipse(p + Vector2(3, 1), sh[0], sh[1], Color(0.06, 0.09, 0.03, 0.3))
+	var n: String
+	var big: bool = a.t == "mammoth" or a.t == "rhino"
+	if big and a.hit > (1.9 if a.t == "mammoth" else 1.2):
+		n = "%s_atk%d" % [pre, int(a.hit * 4) % 2]
+	elif mv:
+		n = "%s_walk%d" % [pre, int(a.an * (4.0 if a.t == "mammoth" else 6.0)) % 4]
+	elif a.t == "mammoth":
+		n = "mam_graze%d" % (int(rt * 0.7 + a.x) % 2)
+	elif a.t == "rhino":
+		n = "rhino_walk0"
+	else:
+		n = ("%s_graze" % pre) if int(rt * 0.25 + a.x * 3) % 3 != 0 else "%s_walk0" % pre
+	spr(n, p, 1.0, a.face < 0)
+	if a.t != "goat" and a.t != "sheep" and a.hp < Game.WILDP[a.t].hp:
+		var top: float = {"mammoth": 66.0, "rhino": 42.0, "boar": 25.0}[a.t]
+		hpbar(Vector2(p.x, p.y - top), 20.0 if a.t == "mammoth" else 14.0, a.hp / float(Game.WILDP[a.t].hp))
 
 func draw_bear(w: Dictionary, p: Vector2) -> void:
-	var f: float = w.face
-	var sw := sin(w.an * 8) * 2.5 if not w.path.is_empty() else 0.0
-	var x := p.x
-	var y := p.y
-	var P := func(dx: float, dy: float) -> Vector2: return Vector2(x + dx * f, y + dy)
-	ellipse(Vector2(x + 2, y + 1), 17, 5, Color(0.08, 0.12, 0.04, 0.3))
-	for e in [[-10, sw], [-5, -sw], [5, -sw], [10, sw]]:
-		draw_rect(Rect2(x + e[0] * f - 3 + e[1], y - 12, 6, 12), Color("3d2a1b"))
-	ellipse(P.call(-2, -19), 17, 10.5, Color("5a3f2a"))
-	ellipse(P.call(3, -26), 10, 6, Color("6b4c33"))
-	ellipse(P.call(14, -20), 7.5, 6.5, Color("5a3f2a"))
-	ellipse(P.call(19, -18), 3.6, 2.8, Color("7a5a40"))
-	ellipse(P.call(11, -26), 2.4, 2.4, Color("4a3322"))
-	ellipse(P.call(17, -26), 2.2, 2.2, Color("4a3322"))
-	ellipse(P.call(16, -21), 1.1, 1.1, Color("ffd34a") if g.is_night() else Color("120a05"))
+	ellipse(p + Vector2(3, 1), 17, 5, Color(0.06, 0.09, 0.03, 0.3))
+	var n: String
 	if w.bite > 1.2:
-		poly([P.call(20, -17), P.call(24, -15), P.call(20, -14)], Color("f2ece0"))
+		n = "bear_atk%d" % (int(w.bite * 4) % 2)
+	elif not w.path.is_empty():
+		n = "bear_walk%d" % (int(w.an * 6) % 4)
+	else:
+		n = "bear_walk0"
+	spr(n, p, 1.0, w.face < 0)
+	if g.is_night():
+		ellipse(p + Vector2(14 * w.face, -26), 1.4, 1.2, Color("ffd34a"))
 	if w.hp < 6:
-		hpbar(Vector2(x, y - 36), 16, w.hp / 6.0)
+		hpbar(Vector2(p.x, p.y - 46), 16, w.hp / 6.0)
 
 func draw_raider(w: Dictionary, p: Vector2) -> void:
-	var f: float = w.face
 	ellipse(p + Vector2(0, 1), 9, 3.5, Color(0.75, 0.12, 0.08, 0.35))
-	var n: String = "v_walk%d" % (int(w.an * 8) % 4) if not w.path.is_empty() else "v_hunter"
-	spr(n, p, 1.0, f < 0, Color(1, 0.62, 0.55))
-	draw_line(p + Vector2(-7 * f, -2), p + Vector2(-9 * f, -36), Color("6b4a2b"), 1.6)
-	poly([p + Vector2(-9 * f, -36), p + Vector2(-6 * f, -33), p + Vector2(-9 * f, -30)], Color("c0281c"))
-	if w.loot != null:
-		ellipse(p + Vector2(6 * f, -16), 4, 3, Color("d8b04a"))
+	var n: String
 	if w.fz != null:
-		var a := sin(w.an * 10)
-		draw_line(p + Vector2(4 * f, -14), p + Vector2((10 + a * 3) * f, -22 + a * 4), Color("9d998f"), 2)
+		n = "rd_break"
+	elif w.bite > 0.7:
+		n = "rd_atk%d" % (int(w.bite * 5) % 2)
+	elif w.loot != null and not w.path.is_empty():
+		n = "rd_flee"
+	elif not w.path.is_empty():
+		n = "rd_walk%d" % (int(w.an * 8) % 4)
+	else:
+		n = "rd_walk0"
+	spr(n, p, 1.0, w.face < 0)
 	if w.hp < 4:
-		hpbar(Vector2(p.x, p.y - 40), 12, w.hp / 4.0)
+		hpbar(Vector2(p.x, p.y - 42), 12, w.hp / 4.0)

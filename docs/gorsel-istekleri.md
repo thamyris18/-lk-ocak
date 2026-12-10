@@ -51,7 +51,7 @@ Her biri için hem bitmiş hâli hem de iskeleli inşaat hâli:
 
 ## 7. Yeni binalar ve Buz Çağı hayvanları
 
-Bunlar şimdilik kodla çiziliyor. Aynı tarzda (izometrik, sıcak renkli, şeffaf arka plan) çizilirse oyuna bağlarım.
+Godot sürümünde çizildi ve bağlandı (bkz. `docs/chatgpt-yeni-gorseller.md`). Patika karosu ile hasta/üşüyen simgeleri henüz yok.
 
 > - Binalar (bitmiş ve iskelet hâli): alet atölyesi (kemik ve taş yığınlı), dikimevi (gerilmiş deriler), kurutma çardağı (asılı et şeritleri), şifacı kulübesi (kurutulmuş otlar), oymalı totem direği, ağıl (çitle çevrili küçük alan), patika karosu
 > - Mamut: yünlü, kıvrık dişli; yürüme (4 kare), otlama (2 kare), saldırı (2 kare). Büyük: 96×64

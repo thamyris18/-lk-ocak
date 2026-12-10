@@ -86,6 +86,11 @@ func _demo() -> void:
 	if not g.bears.is_empty():
 		g.bears[0].x = x0 - 6
 		g.bears[0].y = y0 - 2
+	g.t = (g.day + 0.4) * Game.DAY
+	g.spawn_raid()
+	for k in g.raiders.size():
+		g.raiders[k].x = x0 + 2 + k * 0.7
+		g.raiders[k].y = y0 - 6 + k * 0.3
 	g.vil[1].sick = 1
 	g.vil[2].cold = true
 	g.speed = 0
