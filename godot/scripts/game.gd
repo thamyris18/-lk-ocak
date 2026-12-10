@@ -32,12 +32,13 @@ const BD := {
 	"healer": {"name": "Şifacı kulübesi", "cost": {"w": 18, "s": 6}, "work": 7.0, "desc": "Şifacı hastaları iyileştirir.", "tech": "otlar"},
 	"totem": {"name": "Totem", "cost": {"w": 15, "s": 15}, "work": 8.0, "desc": "Atalara saygı: mutluluk ve bilgi verir.", "tech": "ruhlar"},
 	"pen": {"name": "Ağıl", "cost": {"w": 20, "s": 0}, "work": 6.0, "desc": "Çoban yabani keçi ve koyunları evcilleştirir. Keçi süt, koyun yün verir.", "tech": "evcil"},
+	"forester": {"name": "Fidanlık", "cost": {"w": 10, "s": 2}, "work": 5.0, "desc": "Çevresindeki kesik ağaçlara fidan diker: 10 kare içinde ağaçlar 4 kat hızlı büyür."},
 	"grave": {"name": "Mezarlık", "cost": {"w": 6, "s": 12}, "work": 5.0, "desc": "Ölüler buraya gömülür: yas kısalır, hastalık yayılmaz."},
 	"shaman": {"name": "Şaman çadırı", "cost": {"w": 15, "s": 5}, "work": 7.0, "desc": "Şaman ritüel yapar (yağmur duası, av büyüsü, şifa töreni, atalara saygı) ve kültür üretir.", "tech": "ruhlar"},
 	"menhir": {"name": "Dikili taş", "cost": {"w": 0, "s": 30}, "work": 12.0, "desc": "Kabilenin gururu: her gün kültür ve biraz mutluluk verir.", "tech": "sanat"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "well", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "anit"]
+const BORDER := ["hut", "field", "store", "well", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "anit"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar"},
@@ -221,6 +222,10 @@ var buffs := {}                    # geçici etkiler: {"av": gün, "sifa": gün}
 var faith := ""                    # kabile inancı
 var faith_ask := false
 var cult := 0.0                    # kültür puanı
+var hunt_p := 0.0                  # av baskısı: çok avlanınca hayvanlar azalır
+var burning: Array = []            # yanan ağaçlar
+var bburn: Array = []              # yanan binalar
+var fire_t := 0.0
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
 	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 300 kültür biriktirirsen kazanırsın.", "need": 0},
@@ -497,6 +502,148 @@ func upd_wet() -> void:
 					w = true
 					break
 		b.wet = w
+
+# ---------------- canlı doğa: av baskısı, yangın, sel, göç ----------------
+func add_hunt_p(n: float) -> void:
+	var h0 := hunt_p
+	hunt_p += n
+	if h0 <= 5.0 and hunt_p > 5.0 and warned.get("hunt", -1) <= day:
+		warned.hunt = day + 10
+		toast.emit("Çok avlandık: hayvanlar ürküyor, sürüler azalacak. Avcılara bir süre başka iş ver.", true)
+
+func hunt_word() -> String:
+	return "yüksek, hayvanlar azalıyor" if hunt_p > 5 else ("orta" if hunt_p > 2.5 else "düşük")
+
+func nature_day() -> void:
+	var s := season()
+	hunt_p *= 0.9
+	# çok avlanınca bir sürü uzaklara göç eder
+	if hunt_p > 7.0 and not herds.is_empty() and randf() < 0.5:
+		var h: Dictionary = herds[randi() % herds.size()]
+		var f := fire()
+		var a := randf() * TAU
+		var nx: float = f.i + cos(a) * 48
+		var ny: float = f.j + sin(a) * 48
+		if inb(floori(nx), floori(ny)) and walk(floori(nx), floori(ny)):
+			h.x = nx
+			h.y = ny
+			toast.emit("Bir geyik sürüsü avcılardan kaçıp uzaklara göç etti.", false)
+	# yaz kuraklığında yıldırım ormanı tutuşturabilir
+	if s == 1 and day > SDAYS * 4 and burning.is_empty() and randf() < (0.12 if wk() == "drought" else 0.025):
+		start_wildfire()
+	# bahar yağmurunda dere taşabilir
+	if s == 0 and wk() == "rain" and randf() < 0.3:
+		flood()
+	# sonbaharda mamut sürüsü köyün yakınından göç eder
+	if s == 2 and day % SDAYS == 0 and age < 2 and randf() < 0.7:
+		mammoth_migration()
+	if wk() == "rain" and (not burning.is_empty() or not bburn.is_empty()):
+		for o in burning + bburn:
+			o.burn = 0.0
+		burning = []
+		bburn = []
+		toast.emit("Yağmur yangını söndürdü.", false)
+
+func start_wildfire() -> void:
+	var f := fire()
+	var c := res.filter(func(o): return o.k == "tree" and o.amt > 0 and d2(o.i, o.j, f.i, f.j) > 14 * 14 and d2(o.i, o.j, f.i, f.j) < 34 * 34)
+	if c.is_empty():
+		return
+	var o: Dictionary = c[randi() % c.size()]
+	o.burn = 9.0
+	burning.append(o)
+	at_hint = Vector2(o.i + 0.5, o.j + 0.5)
+	toast.emit("Yıldırım düştü, orman yanıyor! Köye yaklaşırsa köylüler söndürmeye koşar.", true)
+
+func fire_tick() -> void:
+	for o in burning.duplicate():
+		o.burn -= 0.5
+		if burning.size() < 40 and randf() < 0.14:
+			var dv: Vector2i = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(2, 0), Vector2i(0, 2)][randi() % 10]
+			var i: int = o.i + dv.x
+			var j: int = o.j + dv.y
+			if inb(i, j):
+				var n = res_at[j * N + i]
+				if n != null and n.k == "tree" and n.amt > 0 and n.get("burn", 0.0) <= 0.0:
+					n.burn = 9.0
+					burning.append(n)
+				var b = bld_at[j * N + i]
+				if b != null and b.k != "fire" and b.k != "road" and b.k != "grave" and not WALLS.has(b.k) and b.get("burn", 0.0) <= 0.0 and randf() < 0.5:
+					b.burn = 14.0
+					bburn.append(b)
+					say("%s alev aldı! Söndürün!" % bname(b), true, b.i + 0.5, b.j + 0.5)
+		if o.burn <= 0.0:
+			o.burn = 0.0
+			o.amt = 0
+			o.rg = -6
+			o.burnt = true
+			o.cl = 0
+			burning.erase(o)
+	for b in bburn.duplicate():
+		b.burn -= 0.5
+		if b.burn <= 0.0:
+			bburn.erase(b)
+			if b.k == "field":
+				b.stage = "empty"
+				b.g = 0.0
+				say("Tarla yandı, ekin kül oldu.", true, b.i + 0.5, b.j + 0.5)
+			elif bld.has(b):
+				say("%s yanıp kül oldu!" % bname(b), true, b.i + 0.5, b.j + 0.5)
+				remove_bld(b)
+				stats.burnt = stats.get("burnt", 0) + 1
+
+func try_douse(v: Dictionary) -> bool:
+	var f := fire()
+	var tg: Array = bburn.duplicate()
+	for o in burning:
+		if d2(o.i, o.j, f.i, f.j) < 18 * 18 or bld.any(func(b): return absi(b.i - o.i) <= 3 and absi(b.j - o.j) <= 3):
+			tg.append(o)
+	if tg.is_empty() or vil.filter(func(o): return o.job != null and o.job.type == "douse").size() >= 8:
+		return false
+	tg.sort_custom(func(a, b): return d2(a.i, a.j, v.x, v.y) < d2(b.i, b.j, v.x, v.y))
+	for o in tg.slice(0, 3):
+		for dv in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1), Vector2i(1, 0), Vector2i(0, 1)]:
+			if walk(o.i + dv.x, o.j + dv.y) and go_to(v, o.i + dv.x, o.j + dv.y):
+				v.job = {"type": "douse", "o": o, "ph": "go"}
+				return true
+	return false
+
+func flood() -> void:
+	var lost := 0
+	for b in bld:
+		if b.k != "field" or not near_water(b.i, b.j):
+			continue
+		b.fl = day
+		b.fert = minf(1.2, b.fert + 0.15)
+		if b.stage != "empty":
+			b.stage = "empty"
+			b.g = 0.0
+			lost += 1
+			for v in vil:
+				if v.job != null and v.job.type == "farm" and v.job.b == b:
+					release(v)
+					v.job = null
+	if lost > 0:
+		toast.emit("Dere taştı! %d tarlanın ekini sular altında kaldı; çamur toprağı verimlendirdi." % lost, true)
+
+func mammoth_migration() -> void:
+	var f := fire()
+	var a := randf() * TAU
+	var sx: float = f.i + cos(a) * 42
+	var sy: float = f.j + sin(a) * 42
+	var tx: float = f.i - cos(a) * 42 + (randf() - 0.5) * 20
+	var ty: float = f.j - sin(a) * 42 + (randf() - 0.5) * 20
+	sx = clampf(sx, 3, N - 4)
+	sy = clampf(sy, 3, N - 4)
+	if not walk(floori(sx), floori(sy)):
+		return
+	var n := 4 + randi() % 3
+	for k in n:
+		var m := _wild("mammoth", sx + (randf() - 0.5) * 3, sy + (randf() - 0.5) * 3)
+		m.mig = Vector2(clampf(tx, 2, N - 3), clampf(ty, 2, N - 3))
+		wild.append(m)
+	at_hint = Vector2(sx, sy)
+	toast.emit("%d mamutluk bir sürü göç ediyor ve köyün yakınından geçecek: büyük av fırsatı!" % n, false)
 
 # ---------------- inanç ve kültür ----------------
 func try_bury(v: Dictionary) -> bool:
@@ -1019,6 +1166,9 @@ func _reset_p4() -> void:
 	faith = ""
 	faith_ask = false
 	cult = 0.0
+	hunt_p = 0.0
+	burning = []
+	bburn = []
 	auto_add = {}
 
 func _reset_p3() -> void:
@@ -1512,6 +1662,8 @@ func decide(v: Dictionary) -> void:
 			return
 	if r == "shaman" and try_shaman(v):
 		return
+	if (not bburn.is_empty() or not burning.is_empty()) and ["", "wood", "stone", "gather", "water", "farm", "herd", "potter", "fish"].has(r) and try_douse(v):
+		return
 	if not bodies.is_empty() and ["", "wood", "stone", "gather", "water", "farm", "herd", "potter"].has(r) and try_bury(v):
 		return
 	if r == "hunt" and try_hunt(v):
@@ -1796,6 +1948,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			var dd := d2(d.x, d.y, v.x, v.y)
 			if not big and dd < (4.0 if tech.has("yay") else 0.8):
 				deer.erase(d)
+				add_hunt_p(1.0)
 				xp_add(v, "hunt")
 				st.h += 1
 				st.b += 2
@@ -1825,6 +1978,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						at_hint = Vector2(v.x, v.y)
 						toast.emit("%s bir %s avladı!%s" % [v.name, P.name, (" Kabileye %d et, %d deri, %d kemik." % [P.bonus + P.meat, P.h, P.b]) if P.bonus > 0 else ""], false)
 						stats.big = stats.get("big", 0) + 1
+						add_hunt_p(1.5)
 						vlog(v, "Bir %s avladı." % P.name)
 						if not first.has("h_" + j.pt):
 							first["h_" + j.pt] = 1
@@ -1884,6 +2038,31 @@ func update_v(v: Dictionary, dt: float) -> void:
 						first.fish = 1
 						toast.emit("%s ilk balığı tuttu." % v.name, false)
 					to_drop(v)
+		"douse":
+			var tg: Dictionary = j.o
+			if tg.get("burn", 0.0) <= 0.0:
+				v.job = null
+				return
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "work"
+					v.timer = 2.0 if st.wa >= 1 else 4.0
+			else:
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					if st.wa >= 1:
+						st.wa -= 1
+					tg.burn -= 7.0
+					if tg.burn <= 0.0:
+						tg.burn = 0.0
+						burning.erase(tg)
+						bburn.erase(tg)
+						if not first.has("douse"):
+							first.douse = 1
+							say("%s ateşi söndürdü." % v.name, false, v.x, v.y)
+						vlog(v, "Bir yangını söndürdü.")
+					v.job = null
 		"dance":
 			if j.ph == "go":
 				if move(v, dt):
@@ -2204,6 +2383,8 @@ func new_day() -> void:
 				toast.emit("Kışa hazırlık: kış bitene kadar %d yiyecek ve %d odun gerekiyor." % [fc.need_food, fc.winter_wood], true)
 		if s == 0:
 			for h in herds.size():
+				if hunt_p > 5.0:
+					break
 				if deer.filter(func(d): return d.h == h).size() < 6:
 					for k in 2:
 						deer.append(_deer(herds[h].x, herds[h].y, h))
@@ -2231,6 +2412,7 @@ func new_day() -> void:
 	upd_pack()
 	social_day()
 	culture_day()
+	nature_day()
 	hist.append([day, vil.size(), int(st.f), int(st.w), int(st.s)])
 	if hist.size() > 400:
 		hist = hist.slice(hist.size() - 400)
@@ -2432,13 +2614,19 @@ func new_day() -> void:
 		jobs_changed.emit()
 	elif vil.size() >= cap() and day % 3 == 0:
 		toast.emit("Yeni doğum için kulübe gerek.", false)
+	var foresters := bld.filter(func(b): return b.k == "forester" and b.done)
 	for o in res:
 		if o.k == "bush" and s != 3 and wk() != "drought":
 			o.amt = mini(o.max, o.amt + (1 if s == 2 else 2) + (1 if wk() == "rain" else 0))
 		if o.k == "tree" and o.amt <= 0:
 			o.rg += 1
-			if o.rg >= 10 and s != 3:
+			for fb in foresters:
+				if d2(fb.i, fb.j, o.i, o.j) <= 100:
+					o.rg += 3
+					break
+			if o.rg >= 20 and s != 3:
 				o.amt = o.max
+				o.burnt = false
 
 func update(dt: float) -> void:
 	t += dt
@@ -2480,6 +2668,11 @@ func update(dt: float) -> void:
 	if over:
 		return
 	update_dogs(dt)
+	if not burning.is_empty() or not bburn.is_empty():
+		fire_t -= dt
+		if fire_t <= 0:
+			fire_t = 0.5
+			fire_tick()
 	soc_t -= dt
 	if soc_t <= 0:
 		soc_t = 2.0
@@ -2686,7 +2879,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p,
 		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
@@ -2734,6 +2927,7 @@ func load_data(d: Dictionary) -> bool:
 	faith = d.get("faith", "")
 	faith_ask = d.get("faith_ask", false)
 	cult = float(d.get("cult", 0.0))
+	hunt_p = float(d.get("hunt_p", 0.0))
 	daily_key = d.get("daily_key", "")
 	daily_g = int(d.get("daily_g", 0))
 	for k in d.get("stats", {}):
@@ -3056,6 +3250,9 @@ func warm_fauna(r: Callable) -> void:
 		spawn_group(tp, 3, r)
 
 func respawn_wild() -> void:
+	if hunt_p > 5.0:
+		toast.emit("Aşırı avdan ürken hayvanlar bu bahar geri dönmedi.", true)
+		return
 	var rf := func() -> float: return randf()
 	var cnt := func(tp: String) -> int: return wild.filter(func(a): return a.t == tp and a.pen == null).size()
 	if age < 2:
@@ -3075,6 +3272,8 @@ func respawn_wild() -> void:
 				spawn_group(tp, 3, rf)
 
 func update_wild(dt: float) -> void:
+	if wild.any(func(a): return a.get("gone", false)):
+		wild = wild.filter(func(a): return not a.get("gone", false))
 	for a in wild:
 		if a.pen != null:
 			a.hx = a.pen.i + 0.5
@@ -3095,6 +3294,24 @@ func update_wild(dt: float) -> void:
 				a.an += dt
 				if absf(dx - dy) > 0.01:
 					a.face = 1 if dx - dy > 0 else -1
+			continue
+		if a.has("mig") and a.tx == null:
+			var mg: Vector2 = a.mig
+			var to := Vector2(mg.x - a.x, mg.y - a.y)
+			if to.length() < 3.0:
+				a.gone = true
+				continue
+			var stp := to.normalized() * minf(5.0, to.length())
+			for k in 6:
+				var nx: float = a.x + stp.x + (randf() - 0.5) * 3
+				var ny: float = a.y + stp.y + (randf() - 0.5) * 3
+				if walk(floori(nx), floori(ny)):
+					a.tx = nx
+					a.ty = ny
+					break
+			if a.tx == null:
+				a.x += stp.x * 0.3
+				a.y += stp.y * 0.3
 			continue
 		if a.tx == null:
 			a.wait -= dt
@@ -3830,6 +4047,10 @@ func roll_event() -> void:
 		pool.append(["elci", 3])
 	if not rival_pair().is_empty():
 		pool.append(["kavga", 3])
+	if vil.size() >= 10 and day > 20:
+		pool.append(["salgin", 1])
+	if season() == 1 and bld.filter(func(b): return b.k == "field" and b.stage == "growing").size() >= 2:
+		pool.append(["cekirge", 2])
 	if pool.is_empty():
 		return
 	var tot := 0
@@ -3845,6 +4066,15 @@ func roll_event() -> void:
 
 func make_event(id: String) -> Dictionary:
 	match id:
+		"salgin":
+			var n := 2 + vil.size() / 8
+			return {"id": id, "n": n, "t": "Salgın",
+				"d": "Komşu topraklardan gelen bir öksürük ocağımıza ulaştı. %d köylü hastalandı ve yayılıyor." % n,
+				"o": ["Hastaları ayrı çadıra al (yayılmaz, kabile üzülür)", "Şamana dua ettir (10 yiyecek)", "Bir şey yapma"]}
+		"cekirge":
+			return {"id": id, "t": "Çekirge sürüsü",
+				"d": "Gökyüzü karardı: bir çekirge sürüsü tarlalara iniyor.",
+				"o": ["Duman yakıp kovala (10 odun)", "Bekle, geçip gitsin"]}
 		"senlik":
 			var harvest: bool = season() == 2
 			var cost := maxi(10, vil.size() * 2)
@@ -3894,6 +4124,33 @@ func _resolve_event(k: int) -> void:
 		return
 	var f := fire()
 	match e.id:
+		"salgin":
+			var n: int = int(e.n) + (2 if k == 2 else 0) - (1 if k == 1 and count("shaman") > 0 else 0)
+			if k == 1:
+				st.f -= 10
+				cult += 2.0
+			var pool2 := vil.filter(func(v): return not v.sick)
+			pool2.shuffle()
+			for q in mini(n, pool2.size()):
+				pool2[q].sick = 1
+				pool2[q].sick_d = 0
+				vlog(pool2[q], "Salgında hastalandı.")
+			if k == 0:
+				buffs.sifa = day + 4
+				add_mood(-3, 3)
+			toast.emit("Salgın: %d köylü hasta.%s" % [n, " Hastalar ayrı tutuluyor." if k == 0 else ""], true)
+		"cekirge":
+			var kf := 0.8 if k == 0 else 0.4
+			if k == 0:
+				st.w -= 10
+			for b in bld:
+				if b.k == "field" and b.stage == "growing":
+					b.g *= kf
+			if k == 1:
+				for o in res:
+					if o.k == "bush":
+						o.amt = o.amt / 2
+			toast.emit("Çekirgeler %s." % ("dumandan kaçtı; zarar az" if k == 0 else "tarlaları ve çalıları yiyip gitti"), k == 1)
 		"senlik":
 			if k == 0:
 				st.f -= int(e.cost)

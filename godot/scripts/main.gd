@@ -191,6 +191,12 @@ func _demo() -> void:
 			var nb = g.add_bld(e[0], c + e[1], c + e[2], true)
 			nb.gn = 3
 	g.bodies.append({"x": c + 3.5, "y": c + 4.5, "name": "Yaşlı Ata", "d": 0, "cl": false})
+	for o in g.res:
+		if o.k == "tree" and o.amt > 0 and absi(o.i - (c + 9)) <= 2 and absi(o.j - (c + 1)) <= 3:
+			o.burn = 9999.0
+			g.burning.append(o)
+			break
+	g.add_bld("forester", c - 8, c - 2, true) if g.can_place(c - 8, c - 2, "forester") else null
 	g.vil[0].ti = "hunt"
 	g.vlog(g.vil[0], "Bir mamut avladı.")
 	for dx in range(2, 9):

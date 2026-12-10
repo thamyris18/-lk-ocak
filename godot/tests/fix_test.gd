@@ -199,6 +199,43 @@ func _init():
 	gc.add_bld("menhir", cc + 2, cc + 6, true)
 	gc.culture_day()
 	ok.append(["300 kültür zafer", gc.scen_goal()[0] == 1])
+	# canlı doğa: yangın, söndürme, sel, göç, av baskısı
+	var gn := Game.new()
+	gn.fresh_game()
+	gn.t = Game.DAY * 0.3
+	var cn := Game.N / 2
+	var tree = null
+	for o in gn.res:
+		if o.k == "tree" and o.amt > 0 and Game.d2(o.i, o.j, cn, cn) < 100 and Game.d2(o.i, o.j, cn, cn) > 16:
+			tree = o
+			break
+	tree.burn = 9.0
+	gn.burning.append(tree)
+	gn.st.wa = 40
+	var doused := false
+	for n in 600:
+		gn.update(0.05)
+		if gn.burning.is_empty():
+			doused = tree.amt > 0
+			break
+	ok.append(["köy yakınındaki yangın söndürülür", doused])
+	var fl = null
+	for sp in gn.shore:
+		if gn.can_place(sp.i, sp.j, "field"):
+			fl = gn.add_bld("field", sp.i, sp.j, true)
+			break
+	fl.stage = "growing"
+	gn.flood()
+	ok.append(["sel ekini götürür, toprağı besler", fl.stage == "empty" and fl.fert > 1.0])
+	gn.mammoth_migration()
+	var mig := gn.wild.filter(func(a): return a.has("mig")).size()
+	for n in 6000:
+		gn.update_wild(0.1)
+	ok.append(["mamut sürüsü göç edip gider", mig >= 4 and gn.wild.filter(func(a): return a.has("mig")).size() < mig])
+	gn.add_hunt_p(6.0)
+	var dn: int = gn.deer.size()
+	gn.respawn_wild()
+	ok.append(["aşırı avda hayvan dönmez", gn.hunt_p > 5.0 and gn.deer.size() == dn])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

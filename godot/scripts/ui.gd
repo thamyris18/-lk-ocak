@@ -748,6 +748,7 @@ func _card() -> void:
 				"dance": task = "Şenlikte dans ediyor"
 				"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"
 				"bury": task = "Ölüyü gömüyor"
+				"douse": task = "Yangın söndürüyor"
 		if v.child:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
 		else:
@@ -770,7 +771,7 @@ func _card() -> void:
 		var o: Dictionary = sel
 		t = {"tree": "Ağaç", "rock": "Kaya", "bush": "Meyve çalısı"}[o.k]
 		if o.k == "tree":
-			d = "%d odun kaldı" % o.amt if o.amt > 0 else "Kesildi, %d gün sonra yeniden büyür" % maxi(0, 10 - o.rg)
+			d = ("%d odun kaldı" % o.amt + (" · YANIYOR" if o.get("burn", 0.0) > 0 else "")) if o.amt > 0 else ("%s, yaklaşık %d gün sonra yeniden büyür (fidanlık hızlandırır)" % ["Yandı" if o.get("burnt", false) else "Kesildi", maxi(0, 20 - o.rg)])
 		elif o.k == "rock":
 			d = "%d taş kaldı" % o.amt
 		else:
@@ -1037,6 +1038,7 @@ func render_kab() -> void:
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
 		"Kültür: %d / %d (kültür zaferi) · İnanç: %s" % [int(g.cult), Game.CULT_WIN, (Game.FAITHS[g.faith].n + " (" + Game.FAITHS[g.faith].d + ")") if g.faith != "" else "henüz seçilmedi (Gelişim: Atalar ruhu)"],
 		"Ölüler: %d gömülmeyi bekliyor · %d mezarlık" % [g.bodies.size(), g.count("grave")],
+		"Av baskısı: %s · %d fidanlık%s" % [g.hunt_word(), g.count("forester"), " · yangın var!" if not g.burning.is_empty() or not g.bburn.is_empty() else ""],
 	]
 	rows.append("Zorluk: %s · tehlike: %s" % [Game.DIFFN[g.diff], g.threat_word()])
 	if g.scen != "":

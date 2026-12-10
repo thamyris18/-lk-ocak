@@ -251,6 +251,9 @@ func _draw_all() -> void:
 					flag(p + Vector2(8, -20))
 			1:
 				draw_bld(o, p, s)
+				if o.get("burn", 0.0) > 0.0:
+					spr("fire%d" % (int(rt * 8 + o.i) % 4), p + Vector2(-6, -26), 1.0)
+					spr("fire%d" % (int(rt * 8 + o.j + 1) % 4), p + Vector2(10, -16), 0.85)
 				if sel == o:
 					ring(p + Vector2(0, 2), 24, 11)
 				if o.pri:
@@ -307,7 +310,7 @@ func draw_ghost() -> void:
 	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
 	if k == "field":
 		spr("f_empty", p + Vector2(0, 6), 1.0, false, col)
-	elif k == "tower" or k == "anit" or k == "well" or k == "grave" or k == "shaman" or k == "menhir":
+	elif k == "tower" or k == "anit" or k == "well" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
 		dia(p, col * Color(1, 1, 1, 0.6))
 	else:
 		spr("b_" + k, p + Vector2(0, 4), 1.0, false, col)
@@ -318,7 +321,11 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 		"tree":
 			ellipse(p + Vector2(7, 2), 22 * z, 8 * z, SHADOW)
 			if o.amt <= 0:
-				spr("r_stump", p, 0.42 * z)
+				spr("r_stump", p, 0.42 * z, false, Color(0.35, 0.3, 0.28) if o.get("burnt", false) else Color.WHITE)
+			elif o.get("burn", 0.0) > 0.0:
+				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02, Color(0.45, 0.32, 0.25))
+				spr("fire%d" % (int(rt * 8 + o.i) % 4), p + Vector2(0, -30 * z), 1.1 * z)
+				spr("fire%d" % (int(rt * 8 + o.j + 2) % 4), p + Vector2(-8, -14 * z), 0.8 * z)
 			else:
 				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02)
 		"rock":
@@ -344,6 +351,10 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 			var fk: float = clampf((1.0 - b.fert) / 0.6, 0.0, 1.0)
 			col = Color(1.0 - 0.15 * fk, 1.0 - 0.25 * fk, 1.0 - 0.4 * fk)
 		spr(n, p + Vector2(0, 6), 1.0, false, col)
+		if b.get("fl", -9) == g.day:
+			dia(p, Color(0.3, 0.45, 0.6, 0.45))
+		if b.get("burn", 0.0) > 0.0:
+			spr("fire%d" % (int(rt * 8 + b.i) % 4), p + Vector2(0, -6), 0.9)
 		if b.rest:
 			dia(p, Color(0.42, 0.62, 0.28, 0.4))
 		elif b.done and b.fert > 1.05:
@@ -380,6 +391,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if b.k == "grave":
 		draw_grave(b, p, prog, s)
 		return
+	if b.k == "forester":
+		draw_forester(b, p, prog, s)
+		return
 	if b.k == "shaman":
 		draw_shaman(b, p, prog, s)
 		return
@@ -409,6 +423,8 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		if not b.done:
 			bar(p + Vector2(0, -50), prog)
 		return
+	if b.get("burn", 0.0) > 0.0:
+		_flames_after = true
 	var bs: Array = SHB.get(b.k, [36, 14])
 	if bs[0] > 0:
 		ellipse(p + Vector2(bs[0] * 0.2, bs[1] * 0.5), bs[0], bs[1], SHADOW)
@@ -745,6 +761,21 @@ func draw_well(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		draw_colored_polygon(PackedVector2Array([p + Vector2(-3.5, -H - 10), p + Vector2(3.5, -H - 10), p + Vector2(2.6, -H - 4), p + Vector2(-2.6, -H - 4)]), Color(0.5, 0.33, 0.18, a))
 	else:
 		bar(p + Vector2(0, -H - 16), prog)
+
+var _flames_after := false
+
+func draw_forester(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	var a := 0.35 + 0.65 * prog
+	ellipse(p + Vector2(6, 3), 26, 10, SHADOW)
+	if b.done:
+		spr("b_hut", p + Vector2(-6, 2), 0.7)
+	else:
+		spr("s_hut", p + Vector2(-6, 2), 0.7)
+		bar(p + Vector2(0, -44), prog)
+	var g1 := Color(0.3, 0.5, 0.22, a) if s != 3 else Color(0.5, 0.58, 0.5, a)
+	for q in [Vector2(16, 4), Vector2(22, -2), Vector2(10, 10)]:
+		draw_line(p + q, p + q - Vector2(0, 6), Color(0.4, 0.28, 0.16, a), 1.2)
+		poly([p + q - Vector2(0, 16), p + q + Vector2(4, -5), p + q + Vector2(-4, -5)], g1)
 
 func _carried(bd: Dictionary) -> bool:
 	for v in g.vil:
