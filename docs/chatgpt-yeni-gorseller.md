@@ -184,3 +184,46 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 1. satır: mağara (iri gri kaya kütlesi, ortasında karanlık mağara ağzı, ekteki kayanın yaklaşık 2 katı); resimli mağara (aynı mağara, ağzının çevresindeki kaya yüzeyinde kırmızı ve siyah boyalı mamut, geyik ve el izi resimleri, ağzında küçük meşale ışığı); eski kalıntı (yosun tutmuş, yarı yıkık iri yontulmuş taşlar, devrilmiş bir taş kapı, aralarından çimen çıkıyor); okra ocağı (yerde kazılmış, içi parlak kırmızı-turuncu toprakla dolu sığ çukur, kenarında kırmızı boya izi olan taş havan).
 2. satır: tuz kaynağı (beyaz tuz kabuğuyla çevrili küçük mavimsi su gözü, kenarlarda beyaz kristal tümsekler); obsidyen yatağı (siyah, camsı, keskin kenarlı parlak kayalar, yer yer mor yansıma); bakır damarı (gri kayalar üzerinde yeşil ve turkuaz damarlar, dibinde yeşil taş kırıntıları); kazılmış bakır damarı (aynı kaya, kırılmış parçalar ve yanında küçük bir yığın yeşil cevher).
 ```
+
+---
+
+## 20–24. Farklı görünüşlü köylüler (20 erkek, 20 kadın, 10 çocuk)
+
+Şu an bütün köylüler aynı adam. Her köylüye kendi görünüşünü vermek için 6 resim gerekiyor.
+Her erkek, kadın ve çocuk için **iki kare** isteniyor: duruş ve adım. Oyun bu ikisini değiştirerek yürütür.
+Çalışma pozları (odun kesme, balık, taşıma…) erkeklerde mevcut sayfadan, kadınlarda 20. resimden gelir.
+Hepsine `ornek-koyluler.png` ekle. Her resim için **yeni bir sohbet** aç.
+Bir resim beğenilince sonrakini aynı sohbette istemek tarzı daha tutarlı tutar ("aynı tarzda şimdi şunu çiz").
+
+### 20. Kadın köylü: çalışma pozları
+```
+Ekteki resim benim taş devri köy kurma oyunumun köylüleri. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı açıda ve aynı boyda bir KADIN köylü çiz: uzun koyu saç örgüsü, deri elbise, kürk kenarlı çizmeler, kemik kolye. Ekteki erkek köylünün yaptığı her pozu aynı sırayla bu kadın yapsın.
+
+Tek bir resim, şeffaf arka plan (PNG). 5 sütun × 4 satır ızgara, hücreler eşit boyutta, figürler birbirine değmesin, aralarında boşluk olsun. Her figürün ayakları hücrenin alt ortasında dursun. Hepsi sağa bakar. Yazı, çerçeve, gölge zemini yok. Kenarlarda renkli hale ya da leke olmasın.
+
+1. satır: yürüme 4 kare, 5. hücrede yaşlı kadın (ak saçlı, değnekli).
+2. satır: taş tokmakla vurma, baltayla kütük yarma, diz çöküp taşta tahıl öğütme, oturup deri dikme, mızrakla bekleyen avcı.
+3. satır: olta atma, oltayla balık çekme, sırtında odun demeti, kucağında taş, kucağında dut sepeti.
+4. satır: omzunda et budu, omzunda sırık ve iki balık, kucağında tahıl demeti, kucağında çömlek, sırtında post ve elinde mızrak.
+```
+
+### 21. Erkekler 1–10 / 22. Erkekler 11–20
+```
+Ekteki resim benim taş devri köy kurma oyunumun köylüleri. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı açıda ve aynı boyda 10 FARKLI erkek köylü çiz. Her biri ötekilerden kolayca ayırt edilsin: farklı yaş (genç, orta yaşlı, yaşlıca), farklı ten tonu, farklı saç (topuz, uzun dağınık, kısa, kel, örgülü, kızıl, sarımsı, kır), farklı sakal (yok, kısa, uzun, örgülü), farklı giysi (açık ya da koyu deri, kürk yelek, omuzda post, tek omuzlu, desenli boyalı deri), farklı süs (kemik kolye, diş kolye, tüy, yüz boyası, bilek bağı). Hepsi taş devrine uygun, sade.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 5 satır ızgara, hücreler eşit boyutta, figürler birbirine değmesin, aralarında boşluk olsun. Her satırda iki köylü: 1. hücre birinci köylü ayakta duruyor, 2. hücre aynı köylü yürürken adım atmış; 3. hücre ikinci köylü duruyor, 4. hücre aynı köylü adım atmış. Hepsi sağa bakar, ayakları hücrenin alt ortasında. Yazı, çerçeve, gölge zemini yok. Kenarlarda renkli hale ya da leke olmasın.
+```
+22 için aynı metni gönder, başına şunu ekle: "Önceki 10 erkekten de farklı 10 yeni erkek."
+
+### 23. Kadınlar 1–10 / 24. Kadınlar 11–20
+21'deki metnin aynısı, "erkek" yerine **KADIN** yaz ve görünüş satırını şununla değiştir:
+```
+farklı yaş (genç kız, orta yaşlı, yaşlıca), farklı ten tonu, farklı saç (tek örgü, çift örgü, topuz, uzun dalgalı, kısa, kızıl, sarımsı, kır, saça takılmış tüy ya da kemik tarak), farklı giysi (uzun deri elbise, kürk kenarlı kısa elbise, omuzda şal gibi post, boyalı desenli deri, sırtta bebek kundağı olan bir anne), farklı süs (deniz kabuğu kolye, boncuk, yüz boyası, bilezik).
+```
+24 için başına "Önceki 10 kadından da farklı 10 yeni kadın." ekle.
+
+### 25. Çocuklar 1–10
+21'deki metnin aynısı, "10 FARKLI erkek köylü" yerine **10 FARKLI çocuk (5 kız, 5 erkek, 5–12 yaş)** yaz. Boyları ekteki çocuk kadar (yetişkinin yarısından biraz fazla) olsun. Görünüş satırı:
+```
+farklı saç (dağınık, topuz, örgü, kısa), farklı ten tonu, farklı giysi (kısa deri tunik, kürk yelek, büyüğünden kalma bol giysi), farklı oyuncak ya da süs (tahta oyuncak hayvan, çubuk, boncuk kolye, tüy). Neşeli, oyun çağında.
+```
