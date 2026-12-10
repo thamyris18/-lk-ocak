@@ -139,6 +139,21 @@ func _init():
 	var g9 := Game.new()
 	g9.load_data(JSON.parse_string(JSON.stringify(sv)))
 	ok.append(["eski kayıtta su başlangıç değeri", g9.st.wa == 25 and g9.want.has("water")])
+	# köylüler: unvan, dostluk, yas, kayıt
+	var ga := Game.new()
+	ga.fresh_game()
+	var va: Dictionary = ga.vil[0]
+	var vb: Dictionary = ga.vil[1]
+	ga.xp_add(va, "hunt", 48)
+	ok.append(["4. seviyede unvan", va.ti == "hunt" and ga.mult(va, "hunt") > ga.mult(vb, "hunt")])
+	ga.rel_add(va, vb, 60)
+	ok.append(["dostluk iki yönlü", ga.friends_of(va).has(vb) and ga.friends_of(vb).has(va)])
+	var sva := ga.ser()
+	var gb := Game.new()
+	gb.load_data(JSON.parse_string(JSON.stringify(sva)))
+	ok.append(["dostluk ve unvan kayıtta kalır", gb.vil[0].ti == "hunt" and gb.friends_of(gb.vil[0]).size() == 1 and gb.vil[0].log.size() > 0])
+	ga.kill_vil(vb, "kurtların saldırısında öldü")
+	ok.append(["dost ölünce yas", va.gr > ga.day and ga.friends_of(va).is_empty()])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

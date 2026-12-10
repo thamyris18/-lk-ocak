@@ -92,6 +92,10 @@ const UPG := {
 	"hut": {"name": "Uzun ev", "tech": "yerlesik", "cost": {"w": 30, "s": 15}, "work": 12.0, "d": "5 kişilik"},
 	"store": {"name": "Ambar", "tech": "ambar", "cost": {"w": 25, "s": 20}, "work": 10.0, "d": "25 yiyeceği bozulmaktan korur"},
 }
+const TITLES := {"wood": "Usta Oduncu", "stone": "Taş Ustası", "gather": "Bilge Toplayıcı", "farm": "Usta Çiftçi", "hunt": "Usta Avcı",
+	"fish": "Usta Balıkçı", "pottery": "Usta Çömlekçi", "build": "Usta Yapıcı", "craft": "Usta Zanaatkâr", "heal": "Bilge Şifacı", "herd": "Usta Çoban"}
+const FRIEND := 50
+const RIVAL := -40
 const TRAITS := {
 	"cesur": {"n": "Cesur", "d": "savaşta az yaralanır, kaçmaz"},
 	"caliskan": {"n": "Çalışkan", "d": "işleri %15 hızlı"},
@@ -190,6 +194,8 @@ var seed_override := 0
 var daily_key := ""
 var daily_g := 0
 var pack := false
+var vid_next := 1                  # köylü kimliği (isimler tekrar edebilir)
+var soc_t := 0.0
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
 	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen kazanırsın.", "need": 0},
@@ -464,6 +470,125 @@ func upd_wet() -> void:
 					break
 		b.wet = w
 
+# ---------------- köylüler arası: günlük, dostluk, küslük ----------------
+func vlog(v: Dictionary, txt: String) -> void:
+	if not v.has("log"):
+		return
+	v.log.append([day, txt])
+	if v.log.size() > 14:
+		v.log.pop_front()
+
+func vil_by_id(id: int):
+	for v in vil:
+		if v.get("id", -1) == id:
+			return v
+	return null
+
+func rel_set(a: Dictionary, b: Dictionary, val: int) -> void:
+	a.rel[str(b.id)] = val
+	b.rel[str(a.id)] = val
+
+func rel_add(a: Dictionary, b: Dictionary, n: int) -> void:
+	if a == b:
+		return
+	var r0: int = a.rel.get(str(b.id), 0)
+	var r1 := clampi(r0 + n, -100, 100)
+	rel_set(a, b, r1)
+	if r0 < FRIEND and r1 >= FRIEND:
+		vlog(a, "%s ile dost oldu." % b.name)
+		vlog(b, "%s ile dost oldu." % a.name)
+		say("%s ile %s dost oldu." % [a.name, b.name], false, a.x, a.y)
+	elif r0 > RIVAL and r1 <= RIVAL:
+		vlog(a, "%s ile küstü." % b.name)
+		vlog(b, "%s ile küstü." % a.name)
+		say("%s ile %s birbirine küstü." % [a.name, b.name], false, a.x, a.y)
+
+func friends_of(v: Dictionary) -> Array:
+	var out: Array = []
+	for k in v.rel:
+		if v.rel[k] >= FRIEND:
+			var o = vil_by_id(int(k))
+			if o != null:
+				out.append(o)
+	return out
+
+func rivals_of(v: Dictionary) -> Array:
+	var out: Array = []
+	for k in v.rel:
+		if v.rel[k] <= RIVAL:
+			var o = vil_by_id(int(k))
+			if o != null:
+				out.append(o)
+	return out
+
+func social_hap(v: Dictionary) -> float:
+	var f := 0
+	var r := 0
+	for k in v.rel:
+		if v.rel[k] >= FRIEND:
+			f += 1
+		elif v.rel[k] <= RIVAL:
+			r += 1
+	return mini(f, 2) * 3.0 - mini(r, 2) * 4.0 - (12.0 if v.get("gr", -1) > day else 0.0)
+
+func rival_pair() -> Array:
+	for v in vil:
+		for k in v.rel:
+			if v.rel[k] <= -60:
+				var o = vil_by_id(int(k))
+				if o != null:
+					return [v, o]
+	return []
+
+func social_day() -> void:
+	# her köylü bugün birkaç kişiyle vakit geçirdi: çoğu zaman yakınlaşır, bazen tartışır
+	if vil.size() < 2:
+		return
+	for v in vil:
+		var mates: Array = []
+		if v.role != "":
+			mates = vil.filter(func(o): return o != v and o.role == v.role)
+		var others: Array = []
+		if not mates.is_empty():
+			others.append(mates[randi() % mates.size()])
+		others.append(vil[randi() % vil.size()])
+		for o in others:
+			if o == v:
+				continue
+			var hv: bool = v.tr == "huysuz" or o.tr == "huysuz"
+			if randf() < (0.13 if hv else 0.06):
+				rel_add(v, o, -(14 + randi() % 10))
+				vlog(v, "%s ile tartıştı." % o.name)
+				continue
+			var n := 3 + randi() % 4
+			if hv:
+				n -= 3
+			if v.tr == "neseli" or o.tr == "neseli":
+				n += 2
+			if v.tr != "" and v.tr == o.tr:
+				n += 2
+			rel_add(v, o, n)
+
+func social_tick() -> void:
+	# yakında çalışan dost işi hızlandırır, küs olduğu biri yavaşlatır
+	var ids := {}
+	for v in vil:
+		ids[str(v.id)] = v
+	for v in vil:
+		var sf := 1.0
+		for k in v.rel:
+			var r: int = v.rel[k]
+			if r > RIVAL and r < FRIEND:
+				continue
+			var o = ids.get(k)
+			if o == null or d2(o.x, o.y, v.x, v.y) > 16:
+				continue
+			if r <= RIVAL:
+				sf = 0.9
+				break
+			sf = 1.1
+		v.sf = sf
+
 func near_water(i: int, j: int) -> bool:
 	for a in range(-1, 2):
 		for b in range(-1, 2):
@@ -483,13 +608,21 @@ func xp_add(v: Dictionary, k: String, n := 1) -> void:
 	var now := lvl(v, k)
 	if now > before and now >= 2:
 		toast.emit("%s %s becerisinde %d. seviyeye çıktı." % [v.name, SKN[k].to_lower(), now], false)
+		vlog(v, "%s becerisinde %d. seviyeye çıktı." % [SKN[k], now])
+	if now >= 4 and v.get("ti", "") == "" and TITLES.has(k):
+		v.ti = k
+		vlog(v, "\"%s\" unvanını aldı." % TITLES[k])
+		say("%s artık %s! Bu işte daha da hızlı." % [v.name, TITLES[k]], false, v.x, v.y)
+		gain_kp(1, "kabilenin yeni ustası")
 
 func mult(v: Dictionary, k: String) -> float:
 	var tr: String = v.get("tr", "")
 	var tm := 1.15 if tr == "caliskan" else (0.85 if tr == "tembel" else 1.0)
 	if tr == "sifali" and k == "heal":
 		tm = 1.6
-	return tm * (1.0 + 0.1 * lvl(v, k)) * (1.1 if v.hap > 70 else (0.8 if v.hap < 30 else 1.0)) * (0.85 if v.age >= 55 else 1.0) * tool_mult()
+	if v.get("ti", "") == k:
+		tm *= 1.1
+	return tm * v.get("sf", 1.0) * (1.0 + 0.1 * lvl(v, k)) * (1.1 if v.hap > 70 else (0.8 if v.hap < 30 else 1.0)) * (0.85 if v.age >= 55 else 1.0) * tool_mult()
 
 func best_skill(v: Dictionary) -> String:
 	var b := ""
@@ -715,8 +848,10 @@ func fresh_game() -> void:
 	add_bld("fire", c, c, true)
 	add_bld("hut", c + 2, c - 1, true)
 	var ks := SKN.keys()
+	vid_next = 1
 	for k in 5:
 		var v := add_vil(c + 0.5 + cos(k * 1.3) * 1.4, c + 0.5 + sin(k * 1.3) * 1.4)
+		vlog(v, "Kabilenin ilk ateşini yakanlardandı.")
 		for n in 2:
 			var s: String = ks[randi() % ks.size()]
 			v.xp[s] = v.xp.get(s, 0) + 3 + randi() % 10
@@ -796,7 +931,9 @@ func add_vil(x: float, y: float, child := false) -> Dictionary:
 		"hunger": 0, "th": 0, "cool": randf(), "role": "", "hidden": false, "an": randf() * 5, "face": 1,
 		"color": TUNIC[(name_idx + 1) % TUNIC.size()], "age": 0.0 if child else 18.0 + randi() % 16,
 		"child": child, "grow": 0.0, "hp": 100, "hap": 60.0, "xp": {}, "sick": 0, "sick_d": 0, "cold": false,
-		"tr": "" if randf() < 0.25 else TRAITS.keys()[randi() % TRAITS.size()]}
+		"tr": "" if randf() < 0.25 else TRAITS.keys()[randi() % TRAITS.size()],
+		"id": vid_next, "rel": {}, "log": [], "gr": -1, "ti": "", "sf": 1.0}
+	vid_next += 1
 	name_idx += 1
 	vil.append(v)
 	return v
@@ -1339,9 +1476,18 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	if i < 0:
 		return
 	vil.remove_at(i)
+	var vk := str(v.get("id", 0))
 	for o in vil:
 		o.hap = maxf(0, o.hap - 10)
+		var r: int = o.rel.get(vk, 0)
+		if r >= FRIEND:
+			o.gr = day + 5
+			vlog(o, "Dostu %s öldü. Çok üzgün." % v.name)
+		o.rel.erase(vk)
 	add_mood(-5, 3)
+	if v.get("ti", "") != "":
+		add_mood(-3, 4)
+		toast.emit("Kabile bir ustasını yitirdi: %s, %s." % [v.name, TITLES[v.ti]], true)
 	say("%s %s. Kabile yasta." % [v.name, why], true, v.x, v.y)
 	assign_roles()
 	jobs_changed.emit()
@@ -1374,6 +1520,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			v.child = false
 			v.age = 14.0
 			toast.emit("%s büyüdü, artık çalışabilir." % v.name, false)
+			vlog(v, "Büyüdü, çalışmaya başladı.")
 			jobs_changed.emit()
 	else:
 		v.age += dt / YEAR
@@ -1523,6 +1670,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						at_hint = Vector2(v.x, v.y)
 						toast.emit("%s bir %s avladı!%s" % [v.name, P.name, (" Kabileye %d et, %d deri, %d kemik." % [P.bonus + P.meat, P.h, P.b]) if P.bonus > 0 else ""], false)
 						stats.big = stats.get("big", 0) + 1
+						vlog(v, "Bir %s avladı." % P.name)
 						if not first.has("h_" + j.pt):
 							first["h_" + j.pt] = 1
 							gain_kp(2 if j.pt == "mammoth" else 1, "ilk " + P.name + " avı")
@@ -1758,6 +1906,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 					pt.sick_d = 0
 					xp_add(v, "heal")
 					toast.emit("%s, %s adlı köylüyü iyileştirdi." % [v.name, pt.name], false)
+					vlog(pt, "%s onu iyileştirdi." % v.name)
+					rel_add(pt, v, 12)
 					v.job = null
 		"tame":
 			var an = j.a
@@ -1859,6 +2009,7 @@ func new_day() -> void:
 	if weather == null and (s == 0 or s == 2) and day % SDAYS != 0 and randf() < 0.22:
 		set_weather("rain", 1 + (1 if randf() < 0.5 else 0))
 	upd_pack()
+	social_day()
 	hist.append([day, vil.size(), int(st.f), int(st.w), int(st.s)])
 	if hist.size() > 400:
 		hist = hist.slice(hist.size() - 400)
@@ -1948,7 +2099,7 @@ func new_day() -> void:
 	for v in vil:
 		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
-		var target: float = 40 - v.th * 15 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v)
+		var target: float = 40 - v.th * 15 + social_hap(v) + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v)
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}
@@ -1964,6 +2115,7 @@ func new_day() -> void:
 				v.sick = 0
 				v.sick_d = 0
 				toast.emit("%s kendi kendine iyileşti." % v.name, false)
+				vlog(v, "Hastalığı geçti.")
 			elif v.sick_d >= 2 and randf() < 0.12:
 				kill_vil(v, "hastalıktan öldü")
 				if over:
@@ -1974,6 +2126,7 @@ func new_day() -> void:
 				v.sick = 1
 				v.sick_d = 0
 				at_hint = Vector2(v.x, v.y)
+				vlog(v, "Hastalandı.")
 				if dirty > 0.008 and not first.has("dirty"):
 					first.dirty = 1
 					toast.emit("Dere suyu hastalık taşıyabilir. Kuyu suyu temizdir.%s" % ("" if tech.has("kuyu") else " Gelişim: Kuyu kazma."), true)
@@ -2045,6 +2198,7 @@ func new_day() -> void:
 		var f := fire()
 		var v := add_vil(f.i + 0.5, f.j + 1.2, true)
 		say("Yeni bir bebek doğdu: %s" % v.name, false, v.x, v.y)
+		vlog(v, "Ocağın başında doğdu.")
 		jobs_changed.emit()
 	elif vil.size() >= cap() and day % 3 == 0:
 		toast.emit("Yeni doğum için kulübe gerek.", false)
@@ -2096,6 +2250,10 @@ func update(dt: float) -> void:
 	if over:
 		return
 	update_dogs(dt)
+	soc_t -= dt
+	if soc_t <= 0:
+		soc_t = 2.0
+		social_tick()
 	auto_t -= dt
 	if auto_t <= 0:
 		auto_t = 5.0
@@ -2290,7 +2448,8 @@ func ser() -> Dictionary:
 	var vv := []
 	for v in vil:
 		vv.append({"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
-			"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th})
+			"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
+			"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti})
 	return {"v": 2, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
@@ -2416,6 +2575,16 @@ func load_data(d: Dictionary) -> bool:
 			v[k] = x[k]
 		v.hunger = int(x.hunger)
 		v.th = int(x.get("th", 0))
+		v.id = int(x.get("id", vid_next))
+		vid_next = maxi(vid_next, v.id + 1)
+		v.rel = {}
+		for q in x.get("rel", {}):
+			v.rel[q] = int(x.rel[q])
+		v.log = []
+		for e in x.get("log", []):
+			v.log.append([int(e[0]), str(e[1])])
+		v.gr = int(x.get("gr", -1))
+		v.ti = x.get("ti", "")
 		v.sick = int(x.get("sick", 0))
 		v.sick_d = int(x.get("sick_d", 0))
 		v.tr = x.get("tr", "")
@@ -2741,7 +2910,10 @@ func hurt(tg: Dictionary, dmg: int) -> void:
 				toast.emit("Son zırh da parçalandı.", true)
 	if tg.get("tr", "") == "cesur":
 		dm *= 0.75
+	var hp0: int = tg.hp
 	tg.hp -= roundi(dm)
+	if hp0 >= 40 and tg.hp < 40 and tg.hp > 0:
+		vlog(tg, "Ağır yaralandı.")
 
 func bite_check(w: Dictionary, dmg: int, cool: float, why: String) -> void:
 	var tg = w.tgt
@@ -2943,6 +3115,8 @@ func update_raiders(dt: float) -> void:
 
 func kill_foe(w: Dictionary, v) -> void:
 	var who: String = v.name if v != null else ""
+	if v != null:
+		vlog(v, {"bear": "Bir mağara ayısını öldürdü.", "raider": "Bir akıncıyı yere serdi."}.get(w.kind, "Bir kurdu öldürdü."))
 	if w.kind == "bear":
 		bears.erase(w)
 		st.h += 2
@@ -3405,6 +3579,8 @@ func roll_event() -> void:
 		pool.append(["anlatici", 2])
 	if diff > 0 and raid_at > day + 1 and raid_at - day <= 6 and st.f >= 15 and st.h >= 5:
 		pool.append(["elci", 3])
+	if not rival_pair().is_empty():
+		pool.append(["kavga", 3])
 	if pool.is_empty():
 		return
 	var tot := 0
@@ -3420,6 +3596,11 @@ func roll_event() -> void:
 
 func make_event(id: String) -> Dictionary:
 	match id:
+		"kavga":
+			var pr := rival_pair()
+			return {"id": id, "a": pr[0].id, "b": pr[1].id, "t": "Kavga",
+				"d": "%s ile %s yine kavga etti. Köy ikiye bölünüyor; herkes bir tarafı tutuyor." % [pr[0].name, pr[1].name],
+				"o": ["Barıştır: şölen ver (8 yiyecek)", "Yaşlılar konuşsun", "Karışma"]}
 		"gocmen":
 			var n := 2 + randi() % 3
 			var food := 5 + randi() % 15
@@ -3454,11 +3635,39 @@ func _resolve_event(k: int) -> void:
 		return
 	var f := fire()
 	match e.id:
+		"kavga":
+			var a = vil_by_id(int(e.a))
+			var b = vil_by_id(int(e.b))
+			if a == null or b == null:
+				return
+			if k == 0:
+				st.f -= 8
+				rel_set(a, b, 10)
+				vlog(a, "%s ile şölende barıştı." % b.name)
+				vlog(b, "%s ile şölende barıştı." % a.name)
+				add_mood(3, 3)
+				toast.emit("Şölende %s ile %s barıştı." % [a.name, b.name], false)
+			elif k == 1:
+				if randf() < 0.6:
+					rel_set(a, b, -10)
+					toast.emit("Yaşlılar araya girdi; %s ile %s artık selamlaşıyor." % [a.name, b.name], false)
+				else:
+					toast.emit("Yaşlıların sözü dinlenmedi. Küslük sürüyor.", false)
+			else:
+				if randf() < 0.5:
+					for x in [a, b]:
+						x.hp = maxi(10, x.hp - 20)
+					rel_add(a, b, -15)
+					vlog(a, "%s ile yumruk yumruğa kavga etti." % b.name)
+					vlog(b, "%s ile yumruk yumruğa kavga etti." % a.name)
+					say("%s ile %s kavga edip birbirini yaraladı!" % [a.name, b.name], true, a.x, a.y)
+				add_mood(-2, 3)
 		"gocmen":
 			if k == 0:
 				var sick := randf() < (0.15 if count("healer") > 0 else 0.3)
 				for n in e.n:
 					var v := add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.5 + randf())
+					vlog(v, "Kabileye göçmen olarak katıldı.")
 					if n == 0 and sick:
 						v.sick = 1
 						v.sick_d = 0

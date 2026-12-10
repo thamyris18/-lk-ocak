@@ -722,7 +722,7 @@ func _card() -> void:
 			main.view.sel = null
 			card.visible = false
 			return
-		t = "%s · çocuk" % v.name if v.child else "%s · %s · %d yaşında" % [v.name, _rn(v.role), int(v.age)]
+		t = "%s · çocuk" % v.name if v.child else "%s%s · %s · %d yaşında" % [v.name, (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else "", _rn(v.role), int(v.age)]
 		var j = v.job
 		var task := "Bekliyor"
 		if j != null:
@@ -758,6 +758,10 @@ func _card() -> void:
 			d += " · hasta"
 		if v.cold:
 			d += " · giysisi yok, üşüyor"
+		var nf := g.friends_of(v).size()
+		var nr := g.rivals_of(v).size()
+		if nf + nr > 0:
+			d += " · %s%s" % [("%d dost" % nf) if nf else "", (("%s%d küs" % [", " if nf else "", nr]) if nr else "")]
 	elif sel.has("amt"):
 		var o: Dictionary = sel
 		t = {"tree": "Ağaç", "rock": "Kaya", "bush": "Meyve çalısı"}[o.k]
@@ -955,6 +959,7 @@ func render_acts(sel) -> void:
 					_act(R.name, func(): g.set_role(v, rk); acts_role = false, v.role == rk)
 			return
 		_act("Takibi bırak" if main.view.follow == v else "Takip et", func(): main.view.follow = null if main.view.follow == v else v)
+		_act("Günlük", func(): render_vlog(v); vlog_box.visible = true)
 		if not v.child:
 			_act("Gönder", func(): main.set_mode("goto"))
 			_act("İş ver", func(): acts_role = true)
@@ -1571,7 +1576,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	perk_box.visible = false
 
 func modal_open() -> bool:
-	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or cfg_box.visible or stat_box.visible))
+	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 func show_back(head: String) -> void:
 	g.speed = 0
@@ -1750,6 +1755,9 @@ var slot_rows: VBoxContainer
 var cfg_box: PanelContainer
 var cfg_rows: VBoxContainer
 var stat_box: PanelContainer
+var vlog_box: PanelContainer
+var vlog_t: Label
+var vlog_lbl: Label
 var stat_lbl2: Label
 var stat_graph: Graph
 
@@ -1808,7 +1816,22 @@ func _ready_d(root: Control) -> void:
 	m[1].move_child(stat_graph, 1)
 	_back_row(m[1], stat_box)
 	root.add_child(stat_box)
-	for b in [menu_box, slot_box, cfg_box, stat_box]:
+	m = _modal(480)
+	vlog_box = m[0]
+	vlog_t = m[2]
+	m[3].visible = false
+	var vsc := ScrollContainer.new()
+	vsc.custom_minimum_size = Vector2(480, 210)
+	vsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vlog_lbl = Label.new()
+	vlog_lbl.add_theme_font_size_override("font_size", 13)
+	vlog_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vlog_lbl.custom_minimum_size = Vector2(460, 0)
+	vsc.add_child(vlog_lbl)
+	m[1].add_child(vsc)
+	_back_row(m[1], vlog_box)
+	root.add_child(vlog_box)
+	for b in [menu_box, slot_box, cfg_box, stat_box, vlog_box]:
 		root.move_child(b, root.get_child_count() - 1)
 	root.move_child(newg, root.get_child_count() - 1)
 	root.move_child(turn, root.get_child_count() - 1)
@@ -1819,6 +1842,28 @@ func open_menu() -> void:
 	open_sheet(null)
 	back_box.visible = false
 	menu_box.visible = not menu_box.visible
+
+func render_vlog(v: Dictionary) -> void:
+	vlog_t.text = "%s%s" % [v.name, (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else ""]
+	var ls: Array = []
+	var head := "%s · %d yaşında" % ["çocuk" if v.child else _rn(v.role), int(v.age)]
+	if v.get("tr", "") != "":
+		head += " · %s (%s)" % [Game.TRAITS[v.tr].n, Game.TRAITS[v.tr].d]
+	ls.append(head)
+	var fs: Array = g.friends_of(v).map(func(o): return o.name)
+	var rs: Array = g.rivals_of(v).map(func(o): return o.name)
+	ls.append("Dostları: %s" % (", ".join(fs) if not fs.is_empty() else "henüz yok"))
+	if not rs.is_empty():
+		ls.append("Küs olduğu: %s (yakınında çalışınca işi yavaşlar)" % ", ".join(rs))
+	if v.get("sf", 1.0) > 1.0:
+		ls.append("Şu an bir dostunun yanında çalışıyor: işi %10 hızlı.")
+	ls.append("")
+	var lg: Array = v.get("log", [])
+	if lg.is_empty():
+		ls.append("Günlüğü henüz boş.")
+	for k in range(lg.size() - 1, -1, -1):
+		ls.append("Gün %d: %s" % [lg[k][0] + 1, lg[k][1]])
+	vlog_lbl.text = "\n".join(ls)
 
 func render_slots() -> void:
 	for c in slot_rows.get_children():
