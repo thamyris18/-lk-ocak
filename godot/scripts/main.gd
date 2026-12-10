@@ -50,9 +50,7 @@ func _ready() -> void:
 	ui.build_chosen.connect(func(k): set_mode(k); view.sel = null)
 	ui.new_game.connect(new_game)
 	if not _load():
-		_start_fresh()
-		ui.show_toast("Kabilen ocağın başında toplandı. İlk iş: yeni bir kulübe.", false)
-		get_tree().create_timer(1.8).timeout.connect(func(): ui.show_toast("İşçiler düğmesinden köylülere iş ver.", false))
+		_start_fresh(1, true)
 	else:
 		ui.show_toast("Kaldığın yerden devam ediyorsun.", false)
 	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.hash")) == "#demo":
@@ -63,7 +61,7 @@ func _ready() -> void:
 ## deneme kipi (adres sonuna #demo): kayıt yapılmaz, hayvanlar ve yeni binalar ocağın yanına konur
 func _demo() -> void:
 	demo = true
-	_start_fresh()
+	_start_fresh(1, false)
 	var c := Game.N / 2
 	g.kp = 30
 	for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar", "kopek", "age1", "evcil"]:
@@ -107,20 +105,22 @@ func _demo() -> void:
 	cam.zoom = Vector2.ONE * 1.1
 	ground.refresh()
 
-func _start_fresh() -> void:
+func _start_fresh(diff := 1, tut := false) -> void:
 	g.fresh_game()
+	g.diff = diff
+	g.tut = 0 if tut else -1
 	ground.refresh()
 	cam.position = Game.iso(Game.N / 2.0, Game.N / 2.0) + Vector2(0, 16)
 	cam.zoom = Vector2.ONE * 1.35
 
-func new_game() -> void:
+func new_game(diff := 1, tut := false) -> void:
 	DirAccess.remove_absolute(SAVE)
-	_start_fresh()
+	_start_fresh(diff, tut)
 	set_mode("")
 	view.sel = null
 	ui.open_sheet(null)
 	ui._sync_speed()
-	ui.show_toast("Kabilen ocağın başında toplandı. İlk iş: yeni bir kulübe.", false)
+	ui.show_toast("Kabilen ocağın başında toplandı (%s)." % Game.DIFFN[diff], false)
 
 func set_mode(k: String) -> void:
 	view.mode = k

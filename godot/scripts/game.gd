@@ -123,6 +123,34 @@ var auto := {}
 var auto_add := {}
 var auto_t := 0.0
 var at_hint = null                 # bir sonraki bildirimin haritadaki yeri
+var diff := 1                      # 0 huzurlu, 1 normal, 2 zor
+var goals_done: Array = []
+var goal_t := 0.0
+var tut := -1                      # öğretici adımı; -1 kapalı
+var last_death := -99
+const DIFFN := ["Huzurlu", "Normal", "Zor"]
+const DIFFD := ["Akın ve ayı yok, kurtlar seyrek, hastalık az. Rahat kurmak için.", "Dengeli: tehlikeler köy büyüdükçe artar.", "Akınlar erken ve kalabalık, kurtlar ve hastalık daha sık."]
+const GOALS := [
+	{"k": "hut2", "age": 0, "name": "İkinci kulübeyi kur"},
+	{"k": "field", "age": 0, "name": "Bir tarla aç"},
+	{"k": "store", "age": 0, "name": "Depo kur"},
+	{"k": "lodge", "age": 0, "name": "Av kulübesi kur"},
+	{"k": "pop8", "age": 0, "name": "Nüfusu 8'e çıkar"},
+	{"k": "tech1", "age": 0, "name": "İlk buluşu öğren"},
+	{"k": "winter", "age": 0, "name": "İlk kışı atlat"},
+	{"k": "pots", "age": 1, "name": "10 çömlek biriktir"},
+	{"k": "workshop", "age": 1, "name": "Alet atölyesi kur"},
+	{"k": "cloth", "age": 1, "name": "Herkese giysi yap"},
+	{"k": "tame", "age": 1, "name": "2 hayvan evcilleştir"},
+	{"k": "raid", "age": 1, "name": "Bir akını püskürt"},
+	{"k": "pop15", "age": 1, "name": "Nüfusu 15'e çıkar"},
+	{"k": "totem", "age": 2, "name": "Totem dik"},
+	{"k": "food300", "age": 2, "name": "300 yiyecek biriktir"},
+	{"k": "pop22", "age": 2, "name": "Nüfusu 22'ye çıkar"},
+	{"k": "copper", "age": 2, "name": "Bakır Çağı'na ulaş"},
+	{"k": "years5", "age": 3, "name": "5 yıl ayakta kal"},
+	{"k": "pop30", "age": 3, "name": "Nüfusu 30'a çıkar"},
+]
 
 func _init() -> void:
 	toast.connect(_on_toast)
@@ -405,6 +433,7 @@ func fresh_game() -> void:
 	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	_reset_p4()
+	_reset_p5()
 	speed = 1
 	name_idx = 0
 	over = false
@@ -433,6 +462,11 @@ func fresh_game() -> void:
 	spawn_herds(rng_from(seed + 7))
 	spawn_wild(rng_from(seed + 11))
 	assign_roles()
+
+func _reset_p5() -> void:
+	goals_done = []
+	goal_t = 0.0
+	last_death = -99
 
 func _reset_p4() -> void:
 	wear = PackedFloat32Array()
@@ -928,6 +962,7 @@ func deposit(v: Dictionary) -> void:
 	st[c.r] += c.n
 
 func kill_vil(v: Dictionary, why: String) -> void:
+	last_death = day
 	release(v)
 	if v.role != "":
 		want[v.role] = maxi(0, want[v.role] - 1)
@@ -1455,7 +1490,7 @@ func new_day() -> void:
 				if over:
 					return
 		else:
-			var ch: float = (0.12 if v.cold else 0.0) + (0.03 if variety <= 1 else 0.0) + (0.025 if any_sick else 0.0) + (0.02 if harsh else 0.0)
+			var ch: float = ((0.12 if v.cold else 0.0) + (0.03 if variety <= 1 else 0.0) + (0.025 if any_sick else 0.0) + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0)
 			if randf() < ch:
 				v.sick = 1
 				v.sick_d = 0
@@ -1490,11 +1525,13 @@ func new_day() -> void:
 		gain_kp(1, "yaşlılar bilgilerini aktarıyor")
 	for k in wear.size():
 		wear[k] *= 0.9
-	if raid_at < 0:
-		raid_at = 25 + randi() % 8
-	if day == raid_at - 1:
+	if raid_at < 0 and diff > 0:
+		raid_at = (25 if diff == 1 else 17) + randi() % 8
+	if raid_at >= 0 and day == raid_at - 1 and struggling():
+		raid_at += 3   # köy zor durumda: akın birkaç gün gecikir
+	elif raid_at >= 0 and day == raid_at - 1:
 		toast.emit("Uzakta yabancı bir kabilenin dumanı görüldü. Yarın akın olabilir!", true)
-	if day >= 8 and s < 2 and bears.is_empty() and randf() < 0.12:
+	if diff > 0 and day >= 8 and s < 2 and bears.is_empty() and not struggling() and randf() < (0.12 if diff == 1 else 0.2):
 		spawn_bear()
 	for v in vil.duplicate():
 		if v.hunger >= 3:
@@ -1535,9 +1572,9 @@ func update(dt: float) -> void:
 	var f := day_frac()
 	if day >= 3 and f >= 0.72 and f < 0.8 and wolf_roll != day:
 		wolf_roll = day
-		var ch: float = [0.15, 0.15, 0.35, 0.55][season()] + (0.25 if wk() == "harsh" else 0.0)
+		var ch: float = ([0.15, 0.15, 0.35, 0.55][season()] + (0.25 if wk() == "harsh" else 0.0)) * [0.35, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0)
 		if randf() < ch:
-			spawn_wolves(mini(5, 2 + day / 20 + (1 if season() == 3 else 0)))
+			spawn_wolves(wolf_pack())
 	var gm := 1.5 if wk() == "rain" else (0.5 if wk() == "drought" else 1.0)
 	if season() != 3:
 		for b in bld:
@@ -1566,8 +1603,12 @@ func update(dt: float) -> void:
 		auto_t = 5.0
 		auto_tick()
 	if raid_at >= 0 and day >= raid_at and f >= 0.3 and f < 0.7 and raid_on == 0:
-		raid_at = day + 12 + randi() % 10
+		raid_at = day + maxi(6, (12 if diff == 1 else 8) + randi() % (10 if diff == 1 else 8) - age)
 		spawn_raid()
+	goal_t -= dt
+	if goal_t <= 0:
+		goal_t = 2.0
+		check_goals()
 
 
 func set_weather(k: String, days: int) -> void:
@@ -1752,6 +1793,7 @@ func ser() -> Dictionary:
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
+		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
 
@@ -1773,6 +1815,11 @@ func load_data(d: Dictionary) -> bool:
 	raid_at = int(d.get("raid_at", -1))
 	first_b = d.get("first_b", {})
 	_reset_p4()
+	_reset_p5()
+	diff = int(d.get("diff", 1))
+	goals_done = d.get("goals", [])
+	tut = int(d.get("tut", -1))
+	last_death = int(d.get("last_death", -99))
 	elog = d.get("log", [])
 	for e in elog:
 		e.d = int(e.d)
@@ -2203,9 +2250,9 @@ func spawn_raid() -> void:
 	var sp = _spot(20, 28, 2)
 	if sp == null:
 		return
-	var n := mini(8, 2 + vil.size() / 5 + age)
+	var n := raid_size()
 	for k in n:
-		raiders.append({"kind": "raider", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 4, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 40.0})
+		raiders.append({"kind": "raider", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 4 + age / 2, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 40.0})
 	raid_on = n
 	raid_killed = 0
 	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
@@ -2583,3 +2630,78 @@ func auto_tick() -> void:
 	if ch:
 		assign_roles()
 		jobs_changed.emit()
+
+
+
+# ---------------- tempo: tehlikeler köyün durumuna göre ----------------
+func struggling() -> bool:
+	# köy zor durumdaysa yeni tehlikeler biraz bekler
+	var pop := vil.size()
+	if pop == 0:
+		return false
+	var sick := vil.filter(func(v): return v.sick).size()
+	return st.f < pop * 2 or day - last_death <= 3 or sick * 3 >= pop or avg_hap() < 30
+
+func strength() -> int:
+	# kabaca savunma gücü: avcılar, köpekler, çitler
+	return vil.filter(func(v): return v.role == "hunt").size() * 2 + dogs.size() + mini(6, count("fence") / 4)
+
+func wolf_pack() -> int:
+	var n := 2 + vil.size() / 8 + age + (1 if season() == 3 else 0)
+	return clampi(n + (1 if diff == 2 else 0) - (1 if diff == 0 else 0), 1, 8 if diff == 2 else 6)
+
+func raid_size() -> int:
+	var n := 2 + vil.size() / 5 + age + strength() / 4 + (2 if diff == 2 else 0)
+	return clampi(n, 2, 12 if diff == 2 else 9)
+
+func threat_word() -> String:
+	if diff == 0:
+		return "huzurlu"
+	if struggling():
+		return "köy zor durumda, tehlikeler bekliyor"
+	var n := raid_size()
+	return "düşük" if n <= 3 else ("orta" if n <= 6 else "yüksek")
+
+
+# ---------------- hedefler ----------------
+func goal_prog(k: String) -> Array:
+	var pop := vil.size()
+	match k:
+		"hut2": return [count("hut"), 2]
+		"field": return [count("field"), 1]
+		"store": return [count("store"), 1]
+		"lodge": return [count("lodge"), 1]
+		"pop8": return [pop, 8]
+		"tech1": return [tech.size(), 1]
+		"winter": return [mini(day, 20), 20]
+		"pots": return [st.p, 10]
+		"workshop": return [count("workshop"), 1]
+		"cloth": return [mini(st.c, maxi(1, pop)), maxi(1, pop)]
+		"tame": return [wild.filter(func(a): return a.pen != null).size(), 2]
+		"raid": return [1 if first.has("raid") else 0, 1]
+		"pop15": return [pop, 15]
+		"totem": return [count("totem"), 1]
+		"food300": return [int(st.f), 300]
+		"pop22": return [pop, 22]
+		"copper": return [1 if age >= 3 else 0, 1]
+		"years5": return [mini(day, 100), 100]
+		"pop30": return [pop, 30]
+	return [0, 1]
+
+func goal_list() -> Array:
+	return GOALS.filter(func(x): return x.age <= age and not (x.k == "raid" and diff == 0))
+
+func next_goal():
+	for x in goal_list():
+		if not goals_done.has(x.k):
+			return x
+	return null
+
+func check_goals() -> void:
+	for x in goal_list():
+		if goals_done.has(x.k):
+			continue
+		var pr := goal_prog(x.k)
+		if pr[0] >= pr[1]:
+			goals_done.append(x.k)
+			gain_kp(2, "hedef tamam · " + x.name)

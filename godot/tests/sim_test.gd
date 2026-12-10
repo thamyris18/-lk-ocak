@@ -117,6 +117,14 @@ func _init() -> void:
 	var d4 := g.ser()
 	var g4 := Game.new()
 	print("kayıt-yükleme 2: ", g4.load_data(JSON.parse_string(JSON.stringify(d4))), " günlük ", g4.elog.size(), " öncelikli ", g4.res.filter(func(o): return o.pri).size(), " oto ", g4.auto.wood, " yerli olay ", g4.elog.filter(func(e): return e.at != null).size())
+	g.check_goals()
+	print("hedefler ", g.goals_done.size(), "/", g.goal_list().size(), " sıradaki ", g.next_goal(), " tehlike ", g.threat_word(), " akın boyu ", g.raid_size())
+	var g5 := Game.new()
+	g5.fresh_game()
+	g5.diff = 0
+	for k in 600:
+		g5.update(0.5)
+	print("huzurlu: gün ", g5.day, " akın zamanı ", g5.raid_at, " ayı ", g5.bears.size(), " köylü ", g5.vil.size(), " hedef ", g5.goals_done)
 	var bad := log.filter(func(m): return "öldü" in m)
 	print("ölümler: ", bad)
 	print("bilgi kazancı: ", log.filter(func(m): return m.begins_with("+")).size(), " · son: ", log.slice(-6))

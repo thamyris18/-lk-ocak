@@ -14,6 +14,7 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - Web dışa aktarma: `godot --headless --path godot --export-release Web ../docs/oyun/index.html`. Şablon: tek iş parçacıklı (`web_nothreads`), böylece GitHub Pages'te özel başlık gerekmez.
 - Yayın: GitHub Pages, `main` dalı `docs/` klasörü. Oyun adresi: https://thamyris18.github.io/-lk-ocak/oyun/
 - Bulut oturumunda Godot yoksa: `Godot_v4.4.1-stable_linux.x86_64.zip` ve export şablonlarından `web_nothreads_release.zip` GitHub sürümlerinden indirilir, `~/.local/share/godot/export_templates/4.4.1.stable/` içine konur.
+- Zorluk (`Game.diff`: Huzurlu/Normal/Zor), hedefler (`GOALS`, her biri +2 bilgi), öğretici "İlk kış" (`Game.tut`, adımlar `ui.gd` içinde `TUT`) ve tempo (`struggling()`: köy zor durumdaysa akın/ayı/kurt bekler; akın boyu nüfus, çağ ve savunmayla büyür). Ses ve müzik kullanıcı isteğiyle en sona bırakıldı.
 - Harita 128×128 kare (`Game.N`). Zemin 16×16 parçalara bölünür, ekran dışı parçalar çizilmez.
 - Taşıma sırası: 1) temel (dünya, köylüler, kulübe/tarla/depo, mevsimler) ✓ 2) av, balık, çömlek, kurtlar, hava ✓ 3) gelişim ağacı, alet/giysi, hastalık, buzul çağı hayvanları, ayı, akınlar, köpekler ✓ 4) komutlar (takip, gönder, iş ver, öncelik, taşı, yık), patika ve çiğnenen yollar, küçük harita, olay günlüğü, kış tahmini, otomatik kurallar, Kabile paneli ✓ Godot, HTML sürümüne yetişti ve ana oyun oldu.
 

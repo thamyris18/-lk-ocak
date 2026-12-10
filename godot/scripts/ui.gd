@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Arayüz: kaynaklar, zaman, hız, inşa ve işçi panelleri, bilgi kartı, bildirimler.
 
 signal build_chosen(k: String)
-signal new_game
+signal new_game(diff: int, tut: bool)
 
 var g: Game
 var main: Node
@@ -119,15 +119,7 @@ func _ready() -> void:
 	var mb := _button("Yeni")
 	mb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	mb.custom_minimum_size = Vector2(60, 44)
-	var confirm := [0]
-	mb.pressed.connect(func():
-		if Time.get_ticks_msec() - confirm[0] < 3000:
-			confirm[0] = 0
-			mb.text = "Yeni"
-			new_game.emit()
-		else:
-			confirm[0] = Time.get_ticks_msec()
-			mb.text = "Emin?")
+	mb.pressed.connect(func(): open_newg())
 	top.add_child(mb)
 
 	# üst orta: ipucu ve bildirimler
@@ -374,7 +366,7 @@ func _ready() -> void:
 	over_lbl = Label.new()
 	ov.add_child(over_lbl)
 	var ob := _button("Yeni kabile kur")
-	ob.pressed.connect(func(): new_game.emit())
+	ob.pressed.connect(func(): open_newg())
 	ov.add_child(ob)
 	root.add_child(over_box)
 
@@ -393,6 +385,7 @@ func _ready() -> void:
 	root.add_child(turn)
 	get_viewport().size_changed.connect(_check_turn)
 	_check_turn()
+	_ready_p5(mid, kab_sheet.get_meta("body"))
 
 func _check_turn() -> void:
 	var sz := get_viewport().get_visible_rect().size
@@ -650,7 +643,8 @@ func refresh() -> void:
 		render_jobs()
 	else:
 		free_badge.text = str(g.free_count())
-	over_box.visible = g.over
+	over_box.visible = g.over and not newg.visible
+	render_guide()
 	if g.over:
 		over_lbl.text = "Kabile %d gün yaşadı." % g.day
 	_card()
@@ -830,7 +824,7 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 	var kbn := _button("Kabile")
 	kbn.custom_minimum_size = Vector2(0, 50)
 	kbn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	kbn.pressed.connect(func(): main.set_mode(""); open_sheet(kab_sheet); render_kab())
+	kbn.pressed.connect(func(): main.set_mode(""); open_sheet(kab_sheet); kab_seen = true; render_kab())
 	mainrow.add_child(kbn)
 	for b in mainrow.get_children():
 		b.add_theme_font_size_override("font_size", 15)
@@ -937,7 +931,9 @@ func render_kab() -> void:
 		"Tehlike: %s" % (", ".join(hz) if not hz.is_empty() else "yok"),
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
 	]
+	rows.append("Zorluk: %s · tehlike: %s" % [Game.DIFFN[g.diff], g.threat_word()])
 	stat_lbl.text = "\n".join(rows)
+	render_goals()
 	var role_n := {"wood": "oduncu", "stone": "taşçı", "food": "yiyecek işçisi"}
 	for key in auto_rows:
 		var row: Dictionary = auto_rows[key]
@@ -1058,3 +1054,190 @@ class Mini extends Control:
 			cam.position = Vector2((e.position.x - W / 2) / k, e.position.y / k)
 			ui.main._clamp_cam()
 			accept_event()
+
+
+# ---------------- hedefler, öğretici, yeni oyun ----------------
+var guide: PanelContainer
+var guide_lbl: Label
+var guide_ok: Button
+var guide_skip: Button
+var goal_lbl: Label
+var newg: PanelContainer
+var newg_diff := 1
+var newg_btns := []
+var newg_desc: Label
+var newg_tut: CheckButton
+var kab_seen := false
+const TUT := [
+	"Hoş geldin! Haritayı bir parmakla sürükle, iki parmakla yakınlaş. Ocağın çevresindeki 5 köylü senin kabilen.",
+	"Kabile büyümek için kulübe ister. Sağ alttan İnşa → Kulübe'ye bas ve ocağın yakınında bir kareye dokun.",
+	"Köylüler kulübeyi kendileri yapar. Şimdi İşçiler panelini aç ve + ile bir taşçı ekle.",
+	"Yiyecek için bir tarla aç (İnşa → Tarla), sonra İşçiler'den bir çiftçi ata.",
+	"Bir köylüye dokun: ne yaptığını görürsün. Kartındaki düğmelerle onu takip edebilir, bir yere gönderebilir ya da işini değiştirebilirsin.",
+	"Kış zorludur: yiyecek ve odun azalır, soğuk ve kurtlar gelir. Saatin altında kışa kaç gün kaldığı yazar. Kabile panelini açıp neyin eksik olduğuna bak.",
+	"Hedefleri tamamladıkça bilgi puanı kazanırsın. Gelişim panelinden ilk buluşunu öğren.",
+	"Son adım: ilk kışı atlat! Yiyecek ve odun biriktir, kulübeleri tamamla.",
+]
+
+func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
+	guide = _panel(Color(0.2, 0.13, 0.06, 0.94))
+	guide.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var sb: StyleBoxFlat = guide.get_theme_stylebox("panel")
+	sb.border_color = FIRE
+	var gh := HBoxContainer.new()
+	gh.add_theme_constant_override("separation", 6)
+	guide.add_child(gh)
+	guide_lbl = Label.new()
+	guide_lbl.add_theme_font_size_override("font_size", 13)
+	guide_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide_lbl.custom_minimum_size = Vector2(300, 0)
+	guide_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	guide_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
+	guide_lbl.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and g.tut < 0:
+			main.set_mode("")
+			open_sheet(kab_sheet)
+			render_kab())
+	gh.add_child(guide_lbl)
+	guide_ok = _button("Tamam")
+	guide_ok.add_theme_font_size_override("font_size", 13)
+	guide_ok.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	guide_ok.pressed.connect(func(): _tut_next())
+	gh.add_child(guide_ok)
+	guide_skip = _button("Atla")
+	guide_skip.add_theme_font_size_override("font_size", 13)
+	guide_skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	guide_skip.pressed.connect(func():
+		g.tut = -1
+		show_toast("Öğretici atlandı. Hedefler Kabile panelinde.", false))
+	gh.add_child(guide_skip)
+	mid.add_child(guide)
+	mid.move_child(guide, 0)
+	# kabile panelinde hedefler
+	var hh := Label.new()
+	hh.text = "Hedefler (her biri +2 bilgi)"
+	hh.add_theme_font_size_override("font_size", 15)
+	hh.add_theme_color_override("font_color", FIRE)
+	kb.add_child(hh)
+	kb.move_child(hh, 0)
+	goal_lbl = Label.new()
+	goal_lbl.add_theme_font_size_override("font_size", 13)
+	goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	kb.add_child(goal_lbl)
+	kb.move_child(goal_lbl, 1)
+	# yeni oyun paneli
+	newg = _panel()
+	newg.visible = false
+	newg.set_anchors_preset(Control.PRESET_CENTER)
+	newg.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	newg.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var nv := VBoxContainer.new()
+	nv.add_theme_constant_override("separation", 8)
+	nv.custom_minimum_size = Vector2(420, 0)
+	newg.add_child(nv)
+	var nt := Label.new()
+	nt.text = "Yeni kabile"
+	nt.add_theme_font_size_override("font_size", 20)
+	nv.add_child(nt)
+	var nr := HBoxContainer.new()
+	nr.add_theme_constant_override("separation", 6)
+	nv.add_child(nr)
+	for k in 3:
+		var b := _button(Game.DIFFN[k])
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(0, 44)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var kk := k
+		b.pressed.connect(func(): newg_diff = kk; _sync_newg())
+		nr.add_child(b)
+		newg_btns.append(b)
+	newg_desc = Label.new()
+	newg_desc.add_theme_font_size_override("font_size", 13)
+	newg_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	newg_desc.modulate = Color(1, 1, 1, 0.8)
+	nv.add_child(newg_desc)
+	newg_tut = CheckButton.new()
+	newg_tut.text = "Öğretici (İlk kış)"
+	newg_tut.focus_mode = Control.FOCUS_NONE
+	nv.add_child(newg_tut)
+	var nb := HBoxContainer.new()
+	nb.add_theme_constant_override("separation", 8)
+	nv.add_child(nb)
+	var cancel := _button("Vazgeç")
+	cancel.custom_minimum_size = Vector2(0, 44)
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel.pressed.connect(func(): newg.visible = false)
+	var go := _button("Başla")
+	go.custom_minimum_size = Vector2(0, 44)
+	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	go.pressed.connect(func():
+		newg.visible = false
+		new_game.emit(newg_diff, newg_tut.button_pressed))
+	nb.add_child(cancel)
+	nb.add_child(go)
+	over_box.get_parent().add_child(newg)
+	over_box.get_parent().move_child(newg, over_box.get_index() + 1)
+
+func open_newg() -> void:
+	newg_diff = g.diff
+	newg_tut.button_pressed = g.day < 25 and g.tut >= 0
+	_sync_newg()
+	newg.visible = true
+
+func _sync_newg() -> void:
+	for k in 3:
+		newg_btns[k].button_pressed = k == newg_diff
+	newg_desc.text = Game.DIFFD[newg_diff] + "\nŞimdiki oyun silinir."
+
+func _tut_next() -> void:
+	g.tut += 1
+	if g.tut >= TUT.size():
+		g.tut = -1
+		show_toast("Öğretici bitti. Artık kabile senin! Hedefler Kabile panelinde.", false)
+	else:
+		show_toast("Güzel!", false)
+
+func _tut_done() -> bool:
+	var vs = main.view.sel
+	match g.tut:
+		1: return g.bld.filter(func(b): return b.k == "hut").size() >= 2
+		2: return g.want.get("stone", 0) >= 1
+		3: return g.bld.any(func(b): return b.k == "field") and g.want.get("farm", 0) >= 1
+		4: return vs != null and vs.has("hunger")
+		5: return kab_seen
+		6: return not g.tech.is_empty()
+		7: return g.day >= 20
+	return false
+
+func render_guide() -> void:
+	if g.tut >= 0 and g.tut < TUT.size() and _tut_done():
+		_tut_next()
+	var busy: bool = main.view.mode != "" or newg.visible
+	if g.tut >= 0:
+		guide_lbl.text = "Öğretici %d/%d · %s" % [g.tut + 1, TUT.size(), TUT[g.tut]]
+		guide_ok.visible = g.tut == 0
+		guide_skip.visible = true
+		guide.visible = not busy
+		return
+	guide_ok.visible = false
+	guide_skip.visible = false
+	var x = g.next_goal()
+	if x == null or any_sheet() or busy:
+		guide.visible = false
+		return
+	var pr := g.goal_prog(x.k)
+	guide_lbl.text = "Hedef: %s (%d/%d) · +2 bilgi" % [x.name, pr[0], pr[1]]
+	guide.visible = true
+
+func render_goals() -> void:
+	var rows := []
+	for x in g.goal_list():
+		if g.goals_done.has(x.k):
+			rows.append("%s · tamam" % x.name)
+		else:
+			var pr := g.goal_prog(x.k)
+			rows.append("%s · %d/%d" % [x.name, mini(pr[0], pr[1]), pr[1]])
+	var left := Game.GOALS.filter(func(x): return x.age > g.age).size()
+	if left > 0:
+		rows.append("Yeni çağda %d hedef daha açılır." % left)
+	goal_lbl.text = "\n".join(rows)
