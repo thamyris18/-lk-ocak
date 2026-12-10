@@ -187,43 +187,53 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 
 ---
 
-## 20–25. Farklı görünüşlü köylüler (20 erkek, 20 kadın, 10 çocuk)
+## 20–26. Eklemli köylüler (parça parça: 20 erkek, 20 kadın, 10 çocuk + eşyalar)
 
-Şu an bütün köylüler aynı adam. Her köylüye kendi görünüşünü vermek için 6 resim gerekiyor.
-Her erkek, kadın ve çocuk için **iki kare** isteniyor: duruş ve adım. Oyun bu ikisini değiştirerek yürütür.
-Çalışma pozları (odun kesme, balık, taşıma…) erkeklerde mevcut sayfadan, kadınlarda 20. resimden gelir.
-Hepsine `ornek-koyluler.png` ekle. Her resim için **yeni bir sohbet** aç.
-Bir resim beğenilince sonrakini aynı sohbette istemek tarzı daha tutarlı tutar ("aynı tarzda şimdi şunu çiz").
+Köylüler artık tek parça resim değil, **kukla gibi parçalardan** çiziliyor: baş, gövde, üst kol, ön kol (el dahil), uyluk, baldır (ayak dahil).
+Oyun bu parçaları eklemlerden döndürür; yürürken diz bükülür, odun keserken kol kalkar, eğilir, diz çöker, oturur.
+Böylece ileride yeni bir hareket için yeni resim gerekmez.
 
-### 20. Kadın köylü: çalışma pozları
+Her resimde **5 kişi**, her kişi bir satırda, satırda 6 parça. Toplam: erkekler 4 resim (20), kadınlar 4 resim (21), çocuklar 2 resim (22), eşyalar 1 resim (23).
+Hepsine `ornek-koyluler.png` (tarz) ve `ornek-parcalar.png` (parça düzeni) ekle. Bir resim beğenilince sonrakini aynı sohbette iste ("aynı düzende 5 yeni kişi daha, öncekilerden farklı").
+
+### 20. Erkekler (4 resim × 5 kişi)
 ```
-Ekteki resim benim taş devri köy kurma oyunumun köylüleri. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı açıda ve aynı boyda bir KADIN köylü çiz: uzun koyu saç örgüsü, deri elbise, kürk kenarlı çizmeler, kemik kolye. Ekteki erkek köylünün yaptığı her pozu aynı sırayla bu kadın yapsın.
+Ekteki ilk resim benim taş devri köy kurma oyunumun köylüleri: çizim tarzı, ışık (sol üstten) ve renkler bu olsun. İkinci resim parça düzeni: köylüleri kukla gibi parçalara ayrılmış çiziyorum, oyun parçaları eklemlerden döndürecek.
 
-Tek bir resim, şeffaf arka plan (PNG). 5 sütun × 4 satır ızgara, hücreler eşit boyutta, figürler birbirine değmesin, aralarında boşluk olsun. Her figürün ayakları hücrenin alt ortasında dursun. Hepsi sağa bakar. Yazı, çerçeve, gölge zemini yok. Kenarlarda renkli hale ya da leke olmasın.
+5 FARKLI erkek köylü çiz, her biri parçalara ayrılmış. Tek resim, şeffaf arka plan (PNG). 6 sütun × 5 satır ızgara, hücreler eşit; her satır bir kişi. Satırdaki sıra:
+1. baş (boyun dahil, yandan, sağa bakıyor),
+2. gövde (omuzdan kalçaya, kolsuz ve bacaksız, yandan, giysisiyle),
+3. üst kol (omuzdan dirseğe),
+4. ön kol ve el (dirsekten parmak ucuna),
+5. uyluk (kalçadan dize, giysinin etek ya da kürk kenarı dahil),
+6. baldır ve ayak (dizden ayağa, çizme dahil; ayak sağa bakıyor).
+Kol ve bacak parçaları DİMDİK aşağı sarkıyor, uçları yuvarlak (eklemlerde üst üste binecek). Parçalar birbirine değmesin, her parça hücresinin ortasında. Bütün kişilerde parça boyları aynı ölçekte, ekteki köylü boyunda bir yetişkin.
 
-1. satır: yürüme 4 kare, 5. hücrede yaşlı kadın (ak saçlı, değnekli).
-2. satır: taş tokmakla vurma, baltayla kütük yarma, diz çöküp taşta tahıl öğütme, oturup deri dikme, mızrakla bekleyen avcı.
-3. satır: olta atma, oltayla balık çekme, sırtında odun demeti, kucağında taş, kucağında dut sepeti.
-4. satır: omzunda et budu, omzunda sırık ve iki balık, kucağında tahıl demeti, kucağında çömlek, sırtında post ve elinde mızrak.
+Kişiler birbirinden kolayca ayırt edilsin: farklı yaş (genç, orta yaşlı, yaşlıca), farklı ten tonu, farklı saç (topuz, uzun dağınık, kısa, kel, örgülü, kızıl, kır), farklı sakal (yok, kısa, uzun, örgülü), farklı giysi (açık ya da koyu deri, kürk yelek, omuzda post, desenli boyalı deri), farklı süs (kemik ya da diş kolye, saçta tüy, yüz boyası, bilek bağı). Giysinin rengi ve deseni gövde, kol ve bacak parçalarında aynı olsun.
+
+Yazı, çerçeve, gölge yok. Kenarlarda renkli hale ya da leke olmasın.
+```
+Sonraki 3 resim için: "Aynı düzende 5 yeni erkek, öncekilerin hepsinden farklı."
+
+### 21. Kadınlar (4 resim × 5 kişi)
+20'deki metnin aynısı, "erkek" yerine **KADIN** yaz ve görünüş paragrafını şununla değiştir:
+```
+Kişiler birbirinden kolayca ayırt edilsin: farklı yaş (genç kız, orta yaşlı, yaşlıca), farklı ten tonu, farklı saç (tek örgü, çift örgü, topuz, uzun dalgalı, kısa, kızıl, kır, saçta tüy ya da kemik tarak; saç baş parçasında), farklı giysi (uzun deri elbise: eteği uyluk parçasında; kürk kenarlı kısa elbise, omuzda şal gibi post, boyalı desenli deri), farklı süs (deniz kabuğu kolye, boncuk, yüz boyası, bilezik). Giysinin rengi ve deseni gövde, kol ve bacak parçalarında aynı olsun.
 ```
 
-### 21. Erkekler 1–10 / 22. Erkekler 11–20
+### 22. Çocuklar (2 resim × 5 kişi)
+20'deki metnin aynısı, "5 FARKLI erkek köylü" yerine **5 FARKLI çocuk (kız ve erkek karışık, 5–12 yaş)** yaz; "ekteki köylü boyunda bir yetişkin" yerine **yetişkinin üçte ikisi boyunda, başı vücuduna göre biraz iri** yaz. Görünüş paragrafı:
 ```
-Ekteki resim benim taş devri köy kurma oyunumun köylüleri. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı açıda ve aynı boyda 10 FARKLI erkek köylü çiz. Her biri ötekilerden kolayca ayırt edilsin: farklı yaş (genç, orta yaşlı, yaşlıca), farklı ten tonu, farklı saç (topuz, uzun dağınık, kısa, kel, örgülü, kızıl, sarımsı, kır), farklı sakal (yok, kısa, uzun, örgülü), farklı giysi (açık ya da koyu deri, kürk yelek, omuzda post, tek omuzlu, desenli boyalı deri), farklı süs (kemik kolye, diş kolye, tüy, yüz boyası, bilek bağı). Hepsi taş devrine uygun, sade.
+Farklı saç (dağınık, topuz, örgü, kısa), farklı ten tonu, farklı giysi (kısa deri tunik, kürk yelek, büyüğünden kalma bol giysi), farklı süs (boncuk kolye, saçta tüy). Neşeli, oyun çağında.
+```
 
-Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 5 satır ızgara, hücreler eşit boyutta, figürler birbirine değmesin, aralarında boşluk olsun. Her satırda iki köylü: 1. hücre birinci köylü ayakta duruyor, 2. hücre aynı köylü yürürken adım atmış; 3. hücre ikinci köylü duruyor, 4. hücre aynı köylü adım atmış. Hepsi sağa bakar, ayakları hücrenin alt ortasında. Yazı, çerçeve, gölge zemini yok. Kenarlarda renkli hale ya da leke olmasın.
+### 23. Eşyalar (köylünün elinde ya da kucağında)
 ```
-22 için aynı metni gönder, başına şunu ekle: "Önceki 10 erkekten de farklı 10 yeni erkek."
+Ekteki resim benim taş devri köy kurma oyunumun köylüleri. Aynı çizim tarzında, aynı ışıkla, aynı ölçekte köylülerin elinde tutacağı eşyaları ayrı ayrı çiz (köylü yok, yalnız eşya).
 
-### 23. Kadınlar 1–10 / 24. Kadınlar 11–20
-21'deki metnin aynısı, "erkek" yerine **KADIN** yaz ve görünüş satırını şununla değiştir:
-```
-farklı yaş (genç kız, orta yaşlı, yaşlıca), farklı ten tonu, farklı saç (tek örgü, çift örgü, topuz, uzun dalgalı, kısa, kızıl, sarımsı, kır, saça takılmış tüy ya da kemik tarak), farklı giysi (uzun deri elbise, kürk kenarlı kısa elbise, omuzda şal gibi post, boyalı desenli deri, sırtta bebek kundağı olan bir anne), farklı süs (deniz kabuğu kolye, boncuk, yüz boyası, bilezik).
-```
-24 için başına "Önceki 10 kadından da farklı 10 yeni kadın." ekle.
-
-### 25. Çocuklar 1–10
-21'deki metnin aynısı, "10 FARKLI erkek köylü" yerine **10 FARKLI çocuk (5 kız, 5 erkek, 5–12 yaş)** yaz. Boyları ekteki çocuk kadar (yetişkinin yarısından biraz fazla) olsun. Görünüş satırı:
-```
-farklı saç (dağınık, topuz, örgü, kısa), farklı ten tonu, farklı giysi (kısa deri tunik, kürk yelek, büyüğünden kalma bol giysi), farklı oyuncak ya da süs (tahta oyuncak hayvan, çubuk, boncuk kolye, tüy). Neşeli, oyun çağında.
+Tek resim, şeffaf arka plan (PNG). 5 sütun × 3 satır ızgara, hücreler eşit, her hücrede tek eşya, ortada, birbirine değmesin.
+1. satır (aletler DİMDİK duruyor: taş başı ya da sivri ucu yukarıda, sapı aşağıda): taş balta, taş tokmak, mızrak, olta (ipi ve iğnesi sarkık), uzun yürüme değneği.
+2. satır (taşınan yükler): sırtta taşınacak bağlı odun demeti, iri taş blok, dut dolu örgü sepet, et budu, iki balık.
+3. satır: tahıl demeti, toprak çömlek, su dolu çömlek (ağzında su parıltısı), katlanmış post, sepette kil.
+Yazı, çerçeve, gölge yok. Kenarlarda renkli hale ya da leke olmasın.
 ```

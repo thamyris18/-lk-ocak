@@ -11,7 +11,10 @@ const SDAYS := 5
 const GROW := 2.0
 const YEAR := DAY * SDAYS * 4
 const SEASONS := ["İlkbahar", "Yaz", "Sonbahar", "Kış"]
-const NAMES := ["Arka", "Tuna", "Ulu", "Kaya", "Ayla", "Bora", "Sungur", "Altay", "Yaren", "Toygar", "Ilgın", "Börü", "Aras", "Gökçe", "Tolun", "Elçin", "Oruç", "Suna", "Batu", "Ece", "Kartal", "Nehir", "Alp", "Dolun", "Yaz", "Atlas", "Umay", "Kopuz", "Çağa", "Tarkan"]
+const NAMES_M := ["Arka", "Tuna", "Ulu", "Kaya", "Bora", "Sungur", "Altay", "Toygar", "Börü", "Aras", "Tolun", "Oruç", "Batu", "Kartal", "Alp", "Yaz", "Atlas", "Kopuz", "Tarkan", "Oğuz", "Tekin", "Ertuğ", "Bilge", "Ozan", "Tamay", "Erk", "Yalın", "Kür", "Tunç", "Aybars"]
+const NAMES_F := ["Ayla", "Yaren", "Ilgın", "Gökçe", "Elçin", "Suna", "Ece", "Nehir", "Umay", "Dolun", "Çağa", "Asena", "Tomris", "Alara", "Aysu", "Bengisu", "Çiçek", "Duru", "Işıl", "Sera", "Tansu", "Yağmur", "Yıldız", "Ilkın", "Börte", "Ülker", "Aybike", "Defne", "Eda", "Gülay"]
+const LOOKS := 20       # yetişkin görünüş sayısı (cinsiyet başına)
+const LOOKS_C := 10     # çocuk görünüş sayısı
 const BD := {
 	"hut": {"name": "Kulübe", "cost": {"w": 18, "s": 4}, "work": 10.0, "desc": "Nüfus kapasitesini 3 artırır."},
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Çiftçiler eker ve hasat eder. Kışın ekim olmaz."},
@@ -775,7 +778,7 @@ func exped_return() -> void:
 func vser(v: Dictionary) -> Dictionary:
 	return {"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
 		"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
-		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti}
+		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti, "sx": v.sx, "lk": v.lk}
 
 func vload(x: Dictionary) -> Dictionary:
 	var v := add_vil(float(x.x), float(x.y), x.child)
@@ -793,6 +796,9 @@ func vload(x: Dictionary) -> Dictionary:
 		v.log.append([int(e[0]), str(e[1])])
 	v.gr = int(x.get("gr", -1))
 	v.ti = x.get("ti", "")
+	# eski kayıtlarda cinsiyet yok: isimden tahmin, görünüş rastgele
+	v.sx = str(x.get("sx", "f" if NAMES_F.has(v.name) else "m"))
+	v.lk = int(x.get("lk", randi() % (LOOKS_C if v.child else LOOKS)))
 	v.sick = int(x.get("sick", 0))
 	v.sick_d = int(x.get("sick_d", 0))
 	v.tr = x.get("tr", "")
@@ -1702,8 +1708,18 @@ func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
 	_wdirty = true
 	return b
 
+func pick_name(nl: Array, start: int) -> String:
+	# kabilede aynı isim iki kez olmasın
+	for k in nl.size():
+		var n: String = nl[(start + k) % nl.size()]
+		if not vil.any(func(o): return o.name == n):
+			return n
+	return nl[start % nl.size()]
+
 func add_vil(x: float, y: float, child := false) -> Dictionary:
-	var v := {"name": NAMES[name_idx % NAMES.size()], "x": x, "y": y, "job": null, "path": [], "carry": null, "timer": 0.0,
+	var sx := "m" if (name_idx % 2 == 0 if name_idx < 6 else randf() < 0.5) else "f"
+	var nl: Array = NAMES_M if sx == "m" else NAMES_F
+	var v := {"name": pick_name(nl, name_idx / 2 if name_idx < 6 else randi() % nl.size()), "sx": sx, "lk": randi() % (LOOKS_C if child else LOOKS), "x": x, "y": y, "job": null, "path": [], "carry": null, "timer": 0.0,
 		"hunger": 0, "th": 0, "cool": randf(), "role": "", "hidden": false, "an": randf() * 5, "face": 1,
 		"color": TUNIC[(name_idx + 1) % TUNIC.size()], "age": 0.0 if child else 18.0 + randi() % 16,
 		"child": child, "grow": 0.0, "hp": 100, "hap": 60.0, "xp": {}, "sick": 0, "sick_d": 0, "cold": false,
@@ -2419,6 +2435,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 		v.grow += dt / YEAR
 		if v.grow >= 1:
 			v.child = false
+			v.lk = randi() % LOOKS   # büyüyünce yetişkin görünüşü
 			v.age = 14.0
 			toast.emit("%s büyüdü, artık çalışabilir." % v.name, false)
 			vlog(v, "Büyüdü, çalışmaya başladı.")

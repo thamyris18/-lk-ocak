@@ -155,6 +155,51 @@ for n in ["b_well", "s_well", "b_well_snow", "b_well_dry"]:
     img, ax, ay = out[n]
     out[n] = (img, img.width * 0.47, img.height - img.width * 0.24)   # taş bileziğin ortası karenin ortası
 group(cs, {(1, 0): "v_c_water", (1, 1): "v_c_water2", (1, 2): "v_fill", (1, 3): "v_pull"}, 40, (1, 1), 0)
+# Eklemli köylü için geçici parçalar (px_m, px_f, px_c): ChatGPT parçaları gelene kadar #demorig'de hareketi denemek için.
+from PIL import ImageDraw
+def capsule(d, box, col):
+    x0, y0, x1, y1 = box
+    r = (x1 - x0) / 2
+    d.rounded_rectangle(box, radius=r, fill=col)
+
+def placeholder(pre, skin, tunic, hair, boot, female):
+    dk = tuple(int(c * 0.8) for c in tunic[:3]) + (255,)
+    # baş (boyun altta)
+    im = Image.new("RGBA", (26, 34)); d = ImageDraw.Draw(im)
+    d.rectangle((9, 24, 16, 34), fill=skin)
+    d.ellipse((2, 4, 24, 28), fill=skin)
+    d.pieslice((1, 1, 25, 25), 160, 360, fill=hair)
+    d.ellipse((0, 6, 9, 22), fill=hair)
+    if female:
+        d.rounded_rectangle((0, 14, 7, 34), radius=3, fill=hair)
+    d.ellipse((17, 13, 20, 16), fill=(30, 20, 15, 255))
+    d.polygon([(23, 15), (26, 19), (22, 20)], fill=skin)
+    out[pre + "_head"] = (im, 12, 34)
+    # gövde (kalça altta)
+    im = Image.new("RGBA", (28, 46)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((3, 0, 25, 46), radius=9, fill=tunic)
+    d.rectangle((3, 30, 25, 33), fill=dk)
+    if female:
+        d.polygon([(2, 33), (26, 33), (28, 46), (0, 46)], fill=tunic)
+    d.polygon([(10, 0), (18, 0), (14, 7)], fill=skin)
+    out[pre + "_body"] = (im, 14, 40)
+    # üst kol, alt kol + el, üst bacak, alt bacak + ayak
+    im = Image.new("RGBA", (10, 28)); d = ImageDraw.Draw(im)
+    capsule(d, (0, 0, 10, 28), skin); d.rounded_rectangle((0, 0, 10, 13), radius=5, fill=tunic)
+    out[pre + "_uarm"] = (im, 5, 4)
+    im = Image.new("RGBA", (9, 30)); d = ImageDraw.Draw(im)
+    capsule(d, (0, 0, 9, 26), skin); d.ellipse((0, 21, 9, 30), fill=tuple(int(c * 0.93) for c in skin[:3]) + (255,))
+    out[pre + "_farm"] = (im, 4, 4)
+    im = Image.new("RGBA", (13, 34)); d = ImageDraw.Draw(im)
+    capsule(d, (0, 0, 13, 34), dk if not female else skin); d.rounded_rectangle((0, 0, 13, 16), radius=6, fill=tunic)
+    out[pre + "_thigh"] = (im, 6, 5)
+    im = Image.new("RGBA", (11, 38)); d = ImageDraw.Draw(im)
+    capsule(d, (0, 0, 11, 30), skin); d.rounded_rectangle((0, 18, 11, 38), radius=4, fill=boot)
+    out[pre + "_shin"] = (im, 5, 5)
+
+placeholder("px_m", (198, 142, 102, 255), (128, 86, 50, 255), (52, 34, 22, 255), (88, 66, 44, 255), False)
+placeholder("px_f", (214, 160, 120, 255), (150, 104, 66, 255), (40, 26, 18, 255), (96, 72, 48, 255), True)
+placeholder("px_c", (220, 166, 126, 255), (160, 120, 72, 255), (70, 46, 28, 255), (100, 76, 50, 255), False)
 
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)

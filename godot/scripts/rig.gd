@@ -1,0 +1,249 @@
+class_name Rig
+## Eklemli köylü: baş, gövde, üst kol, alt kol, üst bacak, alt bacak parçaları kemiklere takılır.
+## Pozlar açılarla tanımlanır (0 = aşağı sarkık, + = baktığı yöne doğru). Kalça yüksekliği, en alttaki
+## ayak yere değecek şekilde hesaplanır; böylece adımda iniş çıkış ve çömelme kendiliğinden doğar.
+## Parça resimleri: <ön ek>_head, _body, _uarm, _farm, _thigh, _shin (kollar ve bacaklar dik sarkık çizilir).
+
+# kemik boyları (oyun pikseli, yetişkin; çocuk 0.68 katı)
+const SHIN := 8.6
+const THIGH := 7.4
+const TORSO := 10.0
+const HEAD := 8.4
+const UARM := 5.6
+const FARM := 6.6
+const FAR := Color(0.74, 0.72, 0.7)   # arkadaki kol ve bacak biraz koyu
+
+static func pose(kind: String, t: float) -> Dictionary:
+	# açı sözlüğü: lean (gövde), thn/thf (üst bacak: yakın/uzak), knn/knf (diz bükümü), uan/uaf (üst kol),
+	# eln/elf (dirsek bükümü), hd (baş eğimi), hop (zıplama), tool (elde tutulan şeyin açısı, kola göre)
+	var P := {"lean": 0.03, "thn": 0.04, "thf": -0.04, "knn": 0.06, "knf": 0.06, "uan": 0.06, "uaf": -0.04,
+		"eln": 0.18, "elf": 0.18, "hd": 0.0, "hop": 0.0, "tool": 1.4}
+	match kind:
+		"idle":
+			var b := sin(t * 1.6)
+			P.uan = 0.06 + 0.03 * b
+			P.uaf = -0.04 - 0.03 * b
+			P.hd = 0.03 * sin(t * 0.7)
+		"walk", "elder", "carry", "carryb", "spear", "dance":
+			var ph := t * (5.2 if kind == "elder" else 7.0)
+			_legs(P, ph, 0.3 if kind == "elder" else 0.42)
+			var s := sin(ph)
+			P.uan = -0.36 * s
+			P.uaf = 0.36 * s
+			P.eln = 0.28 + 0.22 * maxf(0.0, -s)
+			P.elf = 0.28 + 0.22 * maxf(0.0, s)
+			P.lean = 0.07
+			if kind == "elder":
+				P.lean = 0.3
+				P.uan = 0.55
+				P.eln = 0.6
+				P.hd = 0.15
+			elif kind == "carry":
+				P.uan = 0.38
+				P.uaf = 0.38
+				P.eln = 1.35
+				P.elf = 1.35
+				P.lean = -0.04
+			elif kind == "carryb":
+				P.uan = -0.15
+				P.uaf = -0.15
+				P.eln = 2.1
+				P.elf = 2.1
+				P.lean = 0.2
+			elif kind == "spear":
+				P.uan = 0.25 - 0.1 * s
+				P.eln = 1.45
+			elif kind == "dance":
+				P.uan = 2.5 + 0.35 * sin(t * 6.0)
+				P.uaf = 2.5 - 0.35 * sin(t * 6.0)
+				P.eln = 0.5
+				P.elf = 0.5
+				P.hop = absf(sin(ph)) * 2.2
+				P.hd = 0.12 * sin(t * 3.0)
+		"chop", "mine":
+			# kaldır (yavaş), indir (hızlı), toparlan
+			var u := fmod(t / (0.95 if kind == "chop" else 0.8), 1.0)
+			var a: float
+			if u < 0.55:
+				a = lerpf(0.7, 2.85, _ease(u / 0.55))
+			elif u < 0.68:
+				a = lerpf(2.85, 0.75, (u - 0.55) / 0.13)
+			else:
+				a = 0.75 - 0.05 * (1.0 - (u - 0.68) / 0.32)
+			P.uan = a
+			P.uaf = a - 0.15
+			P.eln = 0.35 if u < 0.55 else 0.1
+			P.elf = P.eln + 0.2
+			P.lean = 0.12 + (0.38 if u >= 0.55 and u < 0.8 else 0.0)
+			P.thn = 0.3
+			P.thf = -0.28
+			P.knn = 0.25
+			P.knf = 0.15
+			P.tool = 1.45
+			if kind == "mine":
+				P.thn = 0.85
+				P.knn = 1.55
+				P.thf = 0.15
+				P.knf = 1.75
+				P.lean = 0.35 + (0.3 if u >= 0.55 and u < 0.8 else 0.0)
+		"bend":
+			# yerden toplama, ekin, öğütme: eğilip uzanma
+			var w := sin(t * 3.2)
+			P.lean = 1.05 + 0.08 * w
+			P.thn = 0.38
+			P.thf = -0.05
+			P.knn = 0.45
+			P.knf = 0.3
+			P.uan = 0.95 + 0.35 * w
+			P.uaf = 0.8 - 0.3 * w
+			P.eln = 0.25
+			P.elf = 0.3
+			P.hd = 0.25
+		"kneel":
+			# diz çöküp el işi (şifa, çömlek, gömme)
+			var w2 := sin(t * 2.6)
+			P.thn = 1.2
+			P.knn = 2.2
+			P.thf = 0.1
+			P.knf = 1.95
+			P.lean = 0.42
+			P.uan = 0.9 + 0.25 * w2
+			P.uaf = 0.75 - 0.2 * w2
+			P.eln = 0.6
+			P.elf = 0.7
+			P.hd = 0.2
+		"sit":
+			# oturup dikme ya da alet yapma
+			var w3 := sin(t * 4.0)
+			P.thn = 1.5
+			P.thf = 1.4
+			P.knn = 1.55
+			P.knf = 1.45
+			P.lean = 0.22
+			P.uan = 0.55 + 0.12 * w3
+			P.uaf = 0.6 - 0.12 * w3
+			P.eln = 1.1
+			P.elf = 1.2
+			P.hd = 0.18
+		"fish":
+			var pull := 1.0 if fmod(t, 4.8) > 3.9 else 0.0
+			P.uan = 0.85 + 0.5 * pull
+			P.uaf = 0.75 + 0.45 * pull
+			P.eln = 0.55 - 0.3 * pull
+			P.elf = 0.6
+			P.lean = 0.05 - 0.12 * pull
+			P.thn = 0.18
+			P.thf = -0.15
+			P.tool = 1.1
+		"fight":
+			var u2 := fmod(t / 0.7, 1.0)
+			var thrust := 1.0 if u2 > 0.6 and u2 < 0.8 else 0.0
+			P.thn = 0.4 + 0.15 * thrust
+			P.thf = -0.38
+			P.knn = 0.35
+			P.knf = 0.2
+			P.lean = 0.12 + 0.2 * thrust
+			P.uan = 0.3 + 0.7 * thrust
+			P.eln = 1.45 - 1.2 * thrust
+			P.uaf = 0.6
+			P.elf = 1.0
+			P.tool = 1.57 - 0.4 * thrust
+	return P
+
+static func _legs(P: Dictionary, ph: float, amp: float) -> void:
+	# yürüyüş: bacaklar karşılıklı salınır; öne gelen bacağın dizi bükülür, arkadaki gerilir
+	P.thn = amp * sin(ph)
+	P.thf = amp * sin(ph + PI)
+	P.knn = 0.08 + 0.95 * pow(maxf(0.0, cos(ph)), 1.6)
+	P.knf = 0.08 + 0.95 * pow(maxf(0.0, cos(ph + PI)), 1.6)
+
+static func _ease(x: float) -> float:
+	return x * x * (3.0 - 2.0 * x)
+
+static func _dir(a: float) -> Vector2:
+	return Vector2(sin(a), cos(a))
+
+## Köylüyü çizer. pre: parça ön eki (ör. "pm03"). f: 1 sağa, -1 sola bakar. k: boy katı.
+## Dönüş: başın tepesi (rol işareti için).
+static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P: Dictionary, p: Vector2, f: float, k: float, col: Color, prop: String, tp: float) -> Vector2:
+	var thn: float = P.thn
+	var thf: float = P.thf
+	var shn := thn - float(P.knn)
+	var shf := thf - float(P.knf)
+	# kalça yüksekliği: en alttaki ayak yerde
+	var dn := THIGH * cos(thn) + SHIN * cos(shn)
+	var df := THIGH * cos(thf) + SHIN * cos(shf)
+	var hip := Vector2(0, -maxf(dn, df) - float(P.hop))
+	var lean: float = P.lean
+	var up := Vector2(sin(lean), -cos(lean))
+	var neck := hip + up * TORSO
+	var sh := hip + up * (TORSO - 1.3)
+	var uan: float = P.uan
+	var uaf: float = P.uaf
+	var fan := uan + float(P.eln)
+	var faf := uaf + float(P.elf)
+	var el_n := sh + _dir(uan) * UARM
+	var el_f := sh + _dir(uaf) * UARM
+	var kn_n := hip + _dir(thn) * THIGH
+	var kn_f := hip + _dir(thf) * THIGH
+	var dark := Color(col.r * FAR.r, col.g * FAR.g, col.b * FAR.b, col.a)
+	# arka kol, arka bacak, gövde, ön bacak, baş, ön kol
+	_part(ci, tex, sp, pre + "_uarm", sh, -uaf, UARM, 1, p, f, k, dark)
+	_part(ci, tex, sp, pre + "_farm", el_f, -faf, FARM, 2, p, f, k, dark)
+	_part(ci, tex, sp, pre + "_thigh", hip, -thf, THIGH, 1, p, f, k, dark)
+	_part(ci, tex, sp, pre + "_shin", kn_f, -shf, SHIN, 2, p, f, k, dark)
+	_part(ci, tex, sp, pre + "_body", hip, lean, TORSO, 3, p, f, k, col)
+	_part(ci, tex, sp, pre + "_thigh", hip, -thn, THIGH, 1, p, f, k, col)
+	_part(ci, tex, sp, pre + "_shin", kn_n, -shn, SHIN, 2, p, f, k, col)
+	var ha := lean + float(P.hd)
+	_part(ci, tex, sp, pre + "_head", neck, ha, HEAD, 4, p, f, k, col)
+	var hand := el_n + _dir(fan) * (FARM - 1.2)
+	if prop != "" and prop.begins_with("b_"):
+		Props.draw(ci, tex, sp, prop, sh + Vector2(-3.0, 1.0), lean, p, f, k)   # sırtta
+	_part(ci, tex, sp, pre + "_uarm", sh, -uan, UARM, 1, p, f, k, col)
+	_part(ci, tex, sp, pre + "_farm", el_n, -fan, FARM, 2, p, f, k, col)
+	if prop != "" and not prop.begins_with("b_"):
+		Props.draw(ci, tex, sp, prop, hand, -(fan + tp), p, f, k)
+	var top := neck + Vector2(sin(ha), -cos(ha)) * HEAD
+	return p + Vector2(top.x * f, top.y) * k
+
+## Bir parçayı döndürülmüş dörtgen olarak çizer. mode: 1 iki uçta eklem (üst kol, üst bacak),
+## 2 tek eklem (alt kol, alt bacak: el ve ayak ucu), 3 gövde (kalçadan yukarı), 4 baş (boyundan yukarı).
+static func _part(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: Vector2, r: float, ln: float, mode: int, p: Vector2, f: float, k: float, col: Color) -> void:
+	if not sp.has(n):
+		return
+	var s: Array = sp[n]
+	var w: float = s[2]
+	var h: float = s[3]
+	var ax := w * 0.5
+	var ay: float
+	var src: float
+	match mode:
+		1:
+			ay = w * 0.42
+			src = h - w * 0.84
+		2:
+			ay = w * 0.42
+			src = h - w * 0.42
+		3:
+			ay = h - w * 0.22
+			src = h - w * 0.38
+		_:
+			ax = w * 0.45
+			ay = h - w * 0.06
+			src = h - w * 0.06
+	var sc := ln / maxf(1.0, src) * k
+	var cr := cos(r)
+	var sr := sin(r)
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	for c in [Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]:
+		var lx: float = (c.x - ax) * sc
+		var ly: float = (c.y - ay) * sc
+		var x := at.x * k + lx * cr - ly * sr
+		var y := at.y * k + lx * sr + ly * cr
+		pts.append(p + Vector2(x * f, y))
+		uvs.append(Vector2((float(s[0]) + c.x) / tw, (float(s[1]) + c.y) / th))
+	ci.draw_polygon(pts, PackedColorArray([col]), uvs, tex)

@@ -341,8 +341,27 @@ func _draw_all() -> void:
 		poly([q + Vector2(0, -5.5), q + Vector2(5.5, 0), q + Vector2(0, 5.5), q + Vector2(-5.5, 0)], Color(0.1, 0.07, 0.04, 0.85))
 		poly([q + Vector2(0, -3.8), q + Vector2(3.8, 0), q + Vector2(0, 3.8), q + Vector2(-3.8, 0)], bd[1])
 	badges = []
+	if rig_demo and not lod:
+		draw_rig_gallery()
 
 var badges: Array = []
+
+const GALLERY := [["walk", ""], ["walk", "", 0.25], ["carry", "c_berry"], ["carryb", "b_wood"], ["spear", "spear"], ["elder", "staff"], ["chop", "axe"], ["mine", "hammer"], ["bend", ""], ["kneel", ""], ["sit", ""], ["fish", "rod"], ["dance", ""], ["fight", "spear"], ["idle", ""]]
+
+func draw_rig_gallery() -> void:
+	var vr := _view_rect()
+	var base := vr.get_center() + Vector2(-88, -40)
+	for q in GALLERY.size():
+		var gq: Array = GALLERY[q]
+		var P := Rig.pose(gq[0], rt * (0.6 if gq.size() > 2 else 1.0))
+		var p := base + Vector2((q % 5) * 44, (q / 5) * 40)
+		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+		var pre: String = "px_" + ["m", "f", "c"][q % 3]
+		var tl: float = float(P.tool)
+		if gq[0] == "elder":
+			tl = 3.14
+		Rig.draw(self, atlas2, SP, pre, P, p, 1.0, 0.68 if q % 3 == 2 else 1.0, Color.WHITE, gq[1], tl)
+		draw_string(ThemeDB.fallback_font, p + Vector2(-14, 10), gq[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color.WHITE)
 var ghost_ok := false
 
 ## inşa kipinde seçilen karede binanın yarı saydam hayaleti
@@ -590,7 +609,74 @@ func vil_sprite(v: Dictionary) -> Array:
 		return ["v_walk%d" % (int(v.an * 7) % 4), false]
 	return ["v_walk0", false]
 
+var rig_demo := false   # #demorig: herkes geçici parçalarla eklemli çizilir
+const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_pot", "wa": "c_water", "body": "c_hide", "hide": "c_hide"}
+
+func rig_prefix(v: Dictionary) -> String:
+	var cls: String = "c" if v.child else str(v.get("sx", "m"))
+	if rig_demo:
+		return "px_" + cls
+	var pre := "p%s%02d" % [cls, int(v.get("lk", 0))]
+	return pre if SP.has(pre + "_body") else ""
+
+func rig_pose(v: Dictionary) -> Array:
+	# [poz, eşya, hareket ediyor mu]
+	var j = v.job
+	var walking: bool = not v.path.is_empty()
+	if v.child:
+		return ["walk" if walking else "idle", "", walking]
+	if v.carry != null:
+		var it: String = RIG_CARRY.get(v.carry.get("k", ""), RIG_CARRY.get(v.carry.r, "c_berry"))
+		return ["carryb" if it.begins_with("b_") else "carry", it, walking]
+	if j != null and not walking:
+		match j.type:
+			"gather":
+				if j.ph == "work":
+					return ["chop", "axe", false] if j.node.k == "tree" else (["mine", "hammer", false] if j.node.k == "rock" else ["bend", "", false])
+			"build":
+				if j.ph == "work":
+					return ["chop", "hammer", false]
+			"farm":
+				if j.ph == "work":
+					return ["bend", "", false]
+			"fish":
+				if j.ph == "work":
+					return ["fish", "rod", false]
+			"dance":
+				if j.ph == "work":
+					return ["dance", "", true]
+			"shaman":
+				if j.ph != "go" and j.ph != "back":
+					return ["kneel", "", false]
+			"bury":
+				if j.ph != "go" and j.ph != "back":
+					return ["bend", "", false]
+			"water":
+				if j.ph == "draw":
+					return ["bend", "", false]
+			"clay":
+				return ["sit" if j.ph == "shape" else "bend", "", false]
+			"fight":
+				return ["fight", "spear", false]
+			"craft":
+				if j.ph == "work":
+					return ["sit", "", false]
+			"watch":
+				return ["idle", "spear", false]
+			"heal", "tame":
+				if j.ph == "work":
+					return ["kneel", "", false]
+	if v.role == "hunt" or v.role == "guard":
+		return ["spear" if walking else "idle", "spear", walking]
+	if v.age >= 55:
+		return ["elder" if walking else "idle", "staff", walking]
+	return ["walk" if walking else "idle", "", walking]
+
 func draw_vil(v: Dictionary, p: Vector2) -> void:
+	var pre := "" if lod else rig_prefix(v)
+	if pre != "":
+		draw_vil_rig(v, p, pre)
+		return
 	var r := vil_sprite(v)
 	var bob := 0.0
 	if r[1]:
@@ -621,6 +707,44 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 			var o := Vector2(cos(a), sin(a)) * 3.5
 			draw_line(p + Vector2(9, -38) - o, p + Vector2(9, -38) + o, Color("bfe3ff"), 1.2)
 
+
+func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
+	var rp := rig_pose(v)
+	var kind: String = rp[0]
+	var t: float = v.an if (rp[2] or kind != "idle") else rt + float(v.get("id", 0)) * 0.37
+	var P := Rig.pose(kind, t)
+	if not rp[2] and kind in ["carry", "carryb", "spear", "elder"]:
+		# durarken yük taşıyan: bacaklar dik
+		P.thn = 0.04
+		P.thf = -0.04
+		P.knn = 0.06
+		P.knf = 0.06
+	if kind == "idle" and rp[1] == "spear":
+		P.uan = 0.3
+		P.eln = 1.2
+		P.tool = 3.0   # mızrak dik
+	if kind == "elder" or (kind == "idle" and rp[1] == "staff"):
+		P.tool = 3.14
+	var k := 0.68 if v.child else 1.0
+	if sel == v:
+		ring(p, 10, 5)
+	if follow == v:
+		ring(p, 14, 7)
+	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool))
+	if v.role != "" and not v.child:
+		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
+	if v.hp < 60:
+		draw_rect(Rect2(p.x - 6, top.y - 6, 12 * v.hp / 100.0, 2.5), Color("e5481d"))
+	if v.sick:
+		for q in 3:
+			var a := rt * 2 + q * 2.1
+			draw_circle(top + Vector2(cos(a) * 5, -6 + sin(a) * 2), 1.6, Color("8fd14f"))
+	elif v.cold:
+		for q in 3:
+			var a2 := q * 1.047
+			var o := Vector2(cos(a2), sin(a2)) * 3.5
+			draw_line(top + Vector2(9, -2) - o, top + Vector2(9, -2) + o, Color("bfe3ff"), 1.2)
 
 # ---------------- vektör çizim yardımcıları ----------------
 func C(h: String, a := 1.0) -> Color:

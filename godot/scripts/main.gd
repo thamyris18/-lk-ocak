@@ -122,6 +122,10 @@ func _ready() -> void:
 		_demo()
 		if hs == "#demoev":
 			g.event = g.make_event("gocmen")
+		elif hs == "#demorig":
+			view.rig_demo = true
+			for k in g.vil.size():
+				g.vil[k].sx = "m" if k % 2 == 0 else "f"
 		elif hs == "#demowin":
 			g.won = true
 		elif hs == "#demogece":
