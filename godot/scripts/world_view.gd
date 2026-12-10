@@ -252,8 +252,8 @@ func _draw_all() -> void:
 			1:
 				draw_bld(o, p, s)
 				if o.get("burn", 0.0) > 0.0:
-					spr("fire%d" % (int(rt * 8 + o.i) % 4), p + Vector2(-6, -26), 1.0)
-					spr("fire%d" % (int(rt * 8 + o.j + 1) % 4), p + Vector2(10, -16), 0.85)
+					flame(p + Vector2(-6, -26), 1.0, o.i)
+					flame(p + Vector2(10, -16), 0.85, o.j + 1)
 				if sel == o:
 					ring(p + Vector2(0, 2), 24, 11)
 				if o.pri:
@@ -324,8 +324,8 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				spr("r_stump", p, 0.42 * z, false, Color(0.35, 0.3, 0.28) if o.get("burnt", false) else Color.WHITE)
 			elif o.get("burn", 0.0) > 0.0:
 				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02, Color(0.45, 0.32, 0.25))
-				spr("fire%d" % (int(rt * 8 + o.i) % 4), p + Vector2(0, -30 * z), 1.1 * z)
-				spr("fire%d" % (int(rt * 8 + o.j + 2) % 4), p + Vector2(-8, -14 * z), 0.8 * z)
+				flame(p + Vector2(0, -30 * z), 1.1 * z, o.i)
+				flame(p + Vector2(-8, -14 * z), 0.8 * z, o.j + 2)
 			else:
 				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02)
 		"rock":
@@ -354,7 +354,7 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		if b.get("fl", -9) == g.day:
 			dia(p, Color(0.3, 0.45, 0.6, 0.45))
 		if b.get("burn", 0.0) > 0.0:
-			spr("fire%d" % (int(rt * 8 + b.i) % 4), p + Vector2(0, -6), 0.9)
+			flame(p + Vector2(0, -6), 0.9, b.i)
 		if b.rest:
 			dia(p, Color(0.42, 0.62, 0.28, 0.4))
 		elif b.done and b.fert > 1.05:
@@ -763,6 +763,17 @@ func draw_well(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		bar(p + Vector2(0, -H - 16), prog)
 
 var _flames_after := false
+
+func flame(p: Vector2, sc: float, seed: float) -> void:
+	# kodla çizilen titrek alev: üç dil, dışı turuncu içi sarı
+	for k in 3:
+		var ph := rt * 9.0 + seed * 1.7 + k * 2.1
+		var h := (16.0 + sin(ph) * 4.0 + k * 3.0) * sc
+		var w := (6.0 - k * 1.2) * sc
+		var x := (k - 1) * 5.0 * sc + sin(ph * 0.7) * 1.5
+		var b := p + Vector2(x, 0)
+		poly([b + Vector2(-w, 0), b + Vector2(-w * 0.6, -h * 0.5), b + Vector2(sin(ph) * 2.0, -h), b + Vector2(w * 0.6, -h * 0.5), b + Vector2(w, 0)], Color(0.95, 0.42, 0.1, 0.85))
+		poly([b + Vector2(-w * 0.5, 0), b + Vector2(sin(ph) * 1.2, -h * 0.62), b + Vector2(w * 0.5, 0)], Color(1.0, 0.85, 0.35, 0.9))
 
 func draw_forester(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	var a := 0.35 + 0.65 * prog
