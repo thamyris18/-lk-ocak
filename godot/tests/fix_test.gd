@@ -1,0 +1,114 @@
+extends SceneTree
+# Oyun testinde bulunan hataların düzeltmelerini doğrular
+func _init():
+	var ok := []
+	var g := Game.new()
+	g.fresh_game()
+	var c := Game.N / 2
+	# taşı + yık: yarım iade
+	g.st.w = 100
+	g.st.s = 100
+	var h = null
+	for dx in range(3, 12):
+		h = g.place("hut", c + dx, c + 4)
+		if h != null:
+			break
+	h.done = true
+	var w0: int = g.st.w
+	var moved := false
+	for dx in range(3, 12):
+		if g.move_bld(h, c + dx, c + 7):
+			moved = true
+			break
+	g.demolish(h)
+	ok.append(["taşı+yık yarım iade", moved and g.st.w - w0 == 10])
+	# taşınırken yükseltme iptal ve iade
+	var h2 = null
+	for dx in range(3, 12):
+		h2 = g.place("hut", c - dx, c + 4)
+		if h2 != null:
+			break
+	h2.done = true
+	g.tech["yerlesik"] = 1
+	g.st.w = 100
+	g.st.s = 100
+	g.upgrade(h2)
+	var wu: int = g.st.w
+	for dx in range(3, 12):
+		if g.move_bld(h2, c - dx, c + 8):
+			break
+	ok.append(["taşınınca yükseltme iadesi", not h2.up and g.st.w == wu + 30])
+	# zırh kurtta da çalışır
+	var v = g.vil[0]
+	v.role = "hunt"
+	v.tr = ""
+	v.hp = 100
+	g.st.ar = 5
+	g.hurt(v, 25)
+	ok.append(["zırh yarı hasar", v.hp == 88 or v.hp == 87])
+	# yükleme adları kaydırmaz
+	var n0 := g.name_idx
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["ad sayacı sabit", g2.name_idx == n0])
+	# olay sayıları int
+	g.event = g.make_event("gocmen")
+	var g3 := Game.new()
+	g3.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["olay sayıları int", typeof(g3.event.n) == TYPE_INT])
+	# olay bedeli eksiye düşürmez
+	g.event = g.make_event("yabanci")
+	g.st.f = 5
+	g.resolve_event(0)
+	ok.append(["olay sonrası yiyecek >= 0", g.st.f >= 0])
+	# dinlenen büyüyen tarla verim kazanmaz
+	var f = g.add_bld("field", c - 4, c - 6, true)
+	f.stage = "growing"
+	f.fert = 0.5
+	f.rest = true
+	g.new_day()
+	ok.append(["büyüyen tarla dinlenmez", f.fert == 0.5])
+	# öğretici sürerken olay yok
+	var g4 := Game.new()
+	g4.fresh_game()
+	g4.tut = 0
+	var ev := 0
+	for k in 600:
+		g4.update(0.5)
+		if g4.event != null:
+			ev += 1
+			g4.event = null
+	ok.append(["öğreticide olay yok (ilk 10 gün)", ev == 0])
+	# koşuda kabile ölürse lost
+	var g5 := Game.new()
+	g5.fresh_game()
+	g5.setup_scen("kosu")
+	for x in g5.vil.duplicate():
+		g5.kill_vil(x, "test")
+	ok.append(["koşu: kabile ölünce bitti", g5.lost and g5.legacy_gain() >= 0])
+	# hayvan, işi bozulan çobanı takip etmeyi bırakır
+	var g6 := Game.new()
+	g6.fresh_game()
+	g6.wild.append({"t": "goat", "x": c + 3.0, "y": c + 3.0, "hx": c + 3.0, "hy": c + 3.0, "hp": 2, "pen": null, "follow": g6.vil[0], "hit": 0.0, "an": 0.0, "face": 1, "path": [], "rt": 0.0})
+	g6.vil[0].job = null
+	g6.update_wild(0.1)
+	ok.append(["hayvan takibi bırakır", g6.wild[-1].follow == null])
+	# zanaat: malzeme iş başında harcanmaz
+	var g7 := Game.new()
+	g7.fresh_game()
+	g7.st.h = 4
+	var tl = g7.add_bld("tailor", c + 2, c + 2, true)
+	var cv = g7.vil[1]
+	cv.x = tl.i + 0.5
+	cv.y = tl.j + 0.5
+	cv.path = []
+	cv.job = {"type": "craft", "kind": "tailor", "b": tl, "ph": "go"}
+	g7.update_v(cv, 0.05)
+	var h_mid: int = g7.st.h
+	cv.job = null
+	ok.append(["zanaat yarıda kalınca deri gitmez", h_mid == 4 and g7.st.h == 4])
+	var bad := ok.filter(func(x): return not x[1])
+	for x in ok:
+		print(("OK   " if x[1] else "HATA ") + x[0])
+	print("sonuç: %d/%d" % [ok.size() - bad.size(), ok.size()])
+	quit()

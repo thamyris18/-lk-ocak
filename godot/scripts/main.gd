@@ -227,6 +227,9 @@ func set_mode(k: String) -> void:
 		h = "Çit için karelere art arda dokun"
 	elif k != "":
 		h = "%s için bir kareye dokun" % Game.BD[k].name
+	if Game.BD.has(k):
+		# telefonda açıklama başka yerde görünmez: yerleştirirken göster
+		h = Game.BD[k].desc.replace(" Art arda dokunarak çiz.", "") + "\n" + h
 	ui.set_hint(h)
 
 var perf_t := 0.0
@@ -455,7 +458,7 @@ func _meta_save() -> void:
 		f.store_string(JSON.stringify(meta))
 
 func _meta_tick() -> void:
-	if demo or g.vil.is_empty():
+	if demo or (g.vil.is_empty() and not g.lost):
 		return
 	var ch := false
 	for k in g.goals_done:
@@ -469,6 +472,7 @@ func _meta_tick() -> void:
 		g.stats.legacy = g.legacy_gain()
 		meta.legacy += g.stats.legacy
 		ch = true
+		save_game()   # puan iki kez verilmesin diye oyun kaydı da hemen yazılır
 	if g.scen == "gunluk" and g.won and g.daily_key != "":
 		var best: int = int(meta.daily.get(g.daily_key, 9999))
 		if g.day + 1 < best:

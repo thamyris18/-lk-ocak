@@ -1199,6 +1199,8 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	jobs_changed.emit()
 	if vil.is_empty():
 		over = true
+		if time_limit() > 0 and not won:
+			lost = true
 
 func built(b: Dictionary) -> void:
 	say("%s tamamlandı." % BD[b.k].name, false, b.i + 0.5, b.j + 0.5)
@@ -1278,7 +1280,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if j.ph == "go":
 				if move(v, dt):
 					j.ph = "work"
-			elif b.up:
+			elif b.up and b.done:
 				v.an += dt
 				b.uprog += dt * mult(v, "build")
 				if b.uprog >= UPG[b.k].work:
@@ -1379,7 +1381,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				d.hit -= dt
 				if d.hit <= 0 and dd < (1.6 if j.pt == "mammoth" else 1.2):
 					d.hit = 2.6 if j.pt == "mammoth" else 1.8
-					v.hp -= P.dmg
+					hurt(v, P.dmg)
 					if v.hp <= 0:
 						kill_vil(v, P.name + " tarafından öldürüldü")
 						return
@@ -1515,19 +1517,28 @@ func update_v(v: Dictionary, dt: float) -> void:
 						return
 					j.ph = "work"
 					v.timer = (6.0 if j.kind == "tool" else 7.0) / mult(v, "craft")
+					if j.kind != "tool":
+						j.item = "c" if st.c < vil.size() + 2 else "ar"
+			else:
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					# malzeme iş bitince harcanır: yarıda kalan iş malzeme yakmaz
 					if j.kind == "tool":
+						if st.w < 1 or (st.fl < 1 and st.b < 1):
+							v.job = null
+							return
 						st.w -= 1
 						if tool_tier >= 2 and st.fl >= 1:
 							st.fl -= 1
 						else:
 							st.b -= 1
 					else:
-						j.item = "c" if st.c < vil.size() + 2 else "ar"
-						st.h -= (1 if tech.has("dokuma") else 2) if j.item == "c" else 2
-			else:
-				v.timer -= dt
-				v.an += dt
-				if v.timer <= 0:
+						var hn: int = (1 if tech.has("dokuma") else 2) if j.get("item", "c") == "c" else 2
+						if st.h < hn:
+							v.job = null
+							return
+						st.h -= hn
 					if j.kind == "tool":
 						st.t += 1
 						if not first.has("tool"):
@@ -1658,6 +1669,10 @@ func new_day() -> void:
 					lost += 1
 					b.stage = "empty"
 					b.g = 0.0
+					for v in vil:
+						if v.job != null and v.job.type == "farm" and v.job.b == b:
+							release(v)
+							v.job = null
 			if lost:
 				toast.emit("Hasat edilmeyen ekinler dondu.", true)
 	if weather == null and (s == 0 or s == 2) and day % SDAYS != 0 and randf() < 0.22:
@@ -1670,7 +1685,7 @@ func new_day() -> void:
 		if b.k != "field" or not b.done:
 			continue
 		var fmax := 1.0
-		var add := 0.12 if b.rest else (0.02 if b.stage == "empty" else 0.0)
+		var add := (0.12 if b.rest else 0.02) if b.stage == "empty" else 0.0
 		for p in pens:
 			if d2(p.i, p.j, b.i, b.j) < 64:
 				add += 0.04
@@ -1808,7 +1823,7 @@ func new_day() -> void:
 		trader_next = day + 10 + randi() % 6
 	elif trader == null and day >= trader_next:
 		spawn_trader()
-	if event == null and day >= 4 and day - last_event >= 3 and randf() < 0.4:
+	if event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= 3 and randf() < 0.4:
 		roll_event()
 	if raid_at < 0 and diff > 0:
 		raid_at = (25 if diff == 1 else 17) + randi() % 8
@@ -2026,10 +2041,10 @@ func update_wolves(dt: float) -> void:
 		var t2 = w.tgt
 		if t2 != null and vil.has(t2) and not t2.hidden and not fire_safe(t2.x, t2.y) and d2(t2.x, t2.y, w.x, w.y) < 0.5 and w.bite <= 0:
 			w.bite = 1.5
-			t2.hp -= 25
+			hurt(t2, 25)
 			if t2.hp <= 0:
 				kill_vil(t2, "kurtların saldırısında öldü")
-			elif t2.role != "hunt" and not (t2.job != null and t2.job.type == "flee"):
+			elif t2.role != "hunt" and t2.get("tr", "") != "cesur" and not (t2.job != null and t2.job.type == "flee"):
 				start_flee(t2)
 			if over:
 				return
@@ -2073,7 +2088,7 @@ func ser() -> Dictionary:
 		rr.append([o.amt, o.rg])
 	var bb := []
 	for b in bld:
-		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest})
+		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest, "moved": b.get("moved", false)})
 	var vv := []
 	for v in vil:
 		vv.append({"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
@@ -2127,6 +2142,10 @@ func load_data(d: Dictionary) -> bool:
 			for q in ["gn", "gt", "left"]:
 				o[q] = int(o[q])
 	event = d.get("event", null)
+	if event != null:
+		for k in event:
+			if typeof(event[k]) == TYPE_FLOAT and event[k] == floorf(event[k]):
+				event[k] = int(event[k])
 	diff = int(d.get("diff", 1))
 	goals_done = d.get("goals", [])
 	tut = int(d.get("tut", -1))
@@ -2179,6 +2198,7 @@ func load_data(d: Dictionary) -> bool:
 		n.uprog = float(b.get("uprog", 0.0))
 		n.fert = float(b.get("fert", 1.0))
 		n.rest = b.get("rest", false)
+		n.moved = b.get("moved", false)
 	vil = []
 	for x in d.vil:
 		var v := add_vil(x.x, x.y, x.child)
@@ -2194,6 +2214,8 @@ func load_data(d: Dictionary) -> bool:
 			v.carry.n = int(v.carry.n)
 			if v.carry.r == "clay":
 				v.carry = null
+	name_idx = int(d.name_idx)
+	upd_pack()
 	if vil.is_empty():
 		return false
 	if herds.is_empty():
@@ -2429,7 +2451,8 @@ func update_wild(dt: float) -> void:
 			a.hy = a.pen.j + 0.5
 		if a.follow != null:
 			var fo: Dictionary = a.follow
-			if not vil.has(fo):
+			var fj = fo.job
+			if not vil.has(fo) or fj == null or fj.type != "tame" or fj.get("a") != a:
 				a.follow = null
 				continue
 			var dx: float = fo.x - a.x
@@ -2495,20 +2518,24 @@ func _leave_path(w: Dictionary, m: int) -> Variant:
 	var sp = _spot(30, 36, m)
 	return astar(floori(w.x), floori(w.y), sp.x, sp.y, m, true) if sp != null else null
 
+# zırh ve "cesur" özelliği her hasarda (kurt, ayı, akıncı, av hayvanı) geçerli
+func hurt(tg: Dictionary, dmg: int) -> void:
+	var dm := float(dmg)
+	if (tg.role == "hunt" or tg.role == "guard") and st.get("ar", 0) > 0:
+		dm *= 0.34 if tech.has("bakir_zirh") else 0.5
+		if randf() < 0.08:
+			st.ar -= 1
+			if st.ar == 0:
+				toast.emit("Son zırh da parçalandı.", true)
+	if tg.get("tr", "") == "cesur":
+		dm *= 0.75
+	tg.hp -= roundi(dm)
+
 func bite_check(w: Dictionary, dmg: int, cool: float, why: String) -> void:
 	var tg = w.tgt
 	if tg != null and vil.has(tg) and not tg.hidden and not fire_safe(tg.x, tg.y) and d2(tg.x, tg.y, w.x, w.y) < 0.6 and w.bite <= 0:
 		w.bite = cool
-		var dm := float(dmg)
-		if (tg.role == "hunt" or tg.role == "guard") and st.get("ar", 0) > 0:
-			dm *= 0.34 if tech.has("bakir_zirh") else 0.5
-			if randf() < 0.08:
-				st.ar -= 1
-				if st.ar == 0:
-					toast.emit("Son zırh da parçalandı.", true)
-		if tg.get("tr", "") == "cesur":
-			dm *= 0.75
-		tg.hp -= roundi(dm)
+		hurt(tg, dmg)
 		if tg.hp <= 0:
 			kill_vil(tg, why)
 		elif tg.role != "hunt" and tg.get("tr", "") != "cesur" and not (tg.job != null and tg.job.type == "flee"):
@@ -2795,14 +2822,20 @@ func demolish(b: Dictionary) -> void:
 	if b.k == "fire" or not bld.has(b):
 		return
 	var c: Dictionary = BD[b.k].cost
-	var f := 0.5 if b.done else 1.0
+	var half: bool = b.done or b.get("moved", false)
+	var f := 0.5 if half else 1.0
 	st.w += floori(c.w * f)
 	st.s += floori(c.s * f)
+	if UPG.has(b.k) and (b.up or b.lv >= 2):
+		var uc: Dictionary = UPG[b.k].cost
+		var uf := 1.0 if b.up else 0.5
+		st.w += floori(uc.w * uf)
+		st.s += floori(uc.s * uf)
 	remove_bld(b)
 	for v in vil:
 		if v.carry != null and v.carry.r == "clay" and v.job == null:
 			v.carry = null
-	say("%s yıkıldı.%s" % [BD[b.k].name, " Malzemenin yarısı geri alındı." if b.done else " Malzeme geri alındı."], false, b.i + 0.5, b.j + 0.5)
+	say("%s yıkıldı.%s" % [BD[b.k].name, " Malzemenin yarısı geri alındı." if half else " Malzeme geri alındı."], false, b.i + 0.5, b.j + 0.5)
 	assign_roles()
 	jobs_changed.emit()
 
@@ -2823,6 +2856,13 @@ func move_bld(b: Dictionary, i: int, j: int) -> bool:
 	b.j = j
 	bld_at[j * N + i] = b
 	_wdirty = true
+	if b.up:
+		st.w += UPG[b.k].cost.w
+		st.s += UPG[b.k].cost.s
+		b.up = false
+		b.uprog = 0.0
+	if b.done:
+		b.moved = true
 	b.done = false
 	b.prog = 0.0
 	b.stage = "empty"
@@ -3167,6 +3207,12 @@ func make_event(id: String) -> Dictionary:
 	return {}
 
 func resolve_event(k: int) -> void:
+	_resolve_event(k)
+	for r in st:
+		if st[r] < 0:
+			st[r] = 0
+
+func _resolve_event(k: int) -> void:
 	var e = event
 	event = null
 	if e == null:

@@ -138,6 +138,9 @@ func _ready() -> void:
 	hint.add_child(hh)
 	hint_lbl = Label.new()
 	hint_lbl.add_theme_color_override("font_color", Color("2a1a0a"))
+	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_lbl.custom_minimum_size = Vector2(380, 0)
+	hint_lbl.add_theme_font_size_override("font_size", 14)
 	hh.add_child(hint_lbl)
 	var hx := _button("İptal")
 	hx.pressed.connect(func(): main.set_mode(""))
@@ -200,7 +203,9 @@ func _ready() -> void:
 		var b := _button("")
 		b.custom_minimum_size = Vector2(0, 54)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 13)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.clip_text = true
 		var c: Dictionary = Game.BD[k].cost
 		b.text = "%s\n%s" % [Game.BD[k].name, _cost_s(c)]
 		b.tooltip_text = Game.BD[k].desc
@@ -734,6 +739,8 @@ func _card() -> void:
 		t = g.bname(b)
 		if b.up:
 			d = "Yükseltiliyor: %s · %%%d" % [Game.UPG[b.k].name, int(b.uprog / Game.UPG[b.k].work * 100)]
+		elif not b.done:
+			d = "%s: %%%d%s" % ["Taşınıyor" if b.get("moved", false) else "İnşa ediliyor", int(b.prog / Game.BD[b.k].work * 100), " · öncelikli" if b.pri else ""]
 		elif b.k == "hut":
 			d = "%d kişilik%s" % [5 if b.lv >= 2 else 3, "" if b.lv >= 2 else (" · Yerleşik yaşam ile uzun eve yükseltilebilir" if not g.tech.has("yerlesik") else " · uzun eve yükseltilebilir (5 kişi)")]
 		elif b.k == "store" and b.lv >= 2:
