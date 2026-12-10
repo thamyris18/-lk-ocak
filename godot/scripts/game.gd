@@ -2761,6 +2761,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 					v.timer = (1.5 if j.b != null else (4.0 if frozen else 2.0)) / mult(v, "gather")
 					if j.b == null:
 						v.face = 1 if j.spot.wa - j.spot.wb >= 0 else -1
+					else:   # ip çeken köylü kuyuya döner
+						v.face = 1 if (j.b.i - j.b.j) - (v.x - v.y) >= 0 else -1
 					if frozen and not first.has("ice"):
 						first.ice = 1
 						say("Dere dondu: %s buzu kırıp su alıyor, uzun sürüyor. Kuyu kışın da akar." % v.name, false, v.x, v.y)

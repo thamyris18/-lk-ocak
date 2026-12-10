@@ -551,6 +551,9 @@ func vil_sprite(v: Dictionary) -> Array:
 	if v.child:
 		return ["v_child", walking]
 	if v.carry != null:
+		if v.carry.r == "wa" and SP.has("v_c_water"):
+			# su: kimi omzunda testiyle, kimi başında kapla taşır
+			return ["v_c_water2" if int(v.get("id", 0)) % 2 == 1 else "v_c_water", walking]
 		return [CARRY_SPR.get(v.carry.k, CARRY_SPR.get(v.carry.r, "v_c_berry")), walking]
 	if j != null and not walking:
 		if j.type == "gather" and j.ph == "work":
@@ -566,6 +569,8 @@ func vil_sprite(v: Dictionary) -> Array:
 		if (j.type == "shaman" or j.type == "bury") and j.ph != "go" and j.ph != "back":
 			return ["v_craft" if j.type == "shaman" else "v_build", false, true]
 		if j.type == "water" and j.ph == "draw":
+			if SP.has("v_pull"):
+				return ["v_pull" if j.b != null else "v_fill", false, true]
 			return ["v_grind", false, true]
 		if j.type == "clay":
 			return ["v_craft" if j.ph == "shape" else "v_grind", false, true]
@@ -844,7 +849,20 @@ func oval(c: Vector2, rx: float, ry: float, col: Color, n := 16) -> PackedVector
 	return pts
 
 func draw_well(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
-	# taş bilezikli kuyu: iki direk, makara, ip ve kova
+	if SP.has("b_well"):
+		# ChatGPT resmi: inşaat, bitmiş; kışın karlı, kuraklıkta ya da su bitince kuru hali
+		ellipse(p + Vector2(5, 3), 21, 8, SHADOW)
+		if not b.done:
+			spr("s_well", p, 1.0, false, Color(1, 1, 1, _al * (0.55 + 0.45 * prog)))
+			bar(p + Vector2(0, -40), prog)
+		elif s == 3:
+			spr("b_well_snow", p, 1.0, false, Color(1, 1, 1, _al))
+		elif g.wk() == "drought" or int(b.get("wy", 30)) <= 0:
+			spr("b_well_dry", p, 1.0, false, Color(1, 1, 1, _al))
+		else:
+			spr("b_well", p, 1.0, false, Color(1, 1, 1, _al))
+		return
+	# resim yoksa: taş bilezikli kuyu, iki direk, makara, ip ve kova
 	var a := 0.35 + 0.65 * prog
 	ellipse(p + Vector2(5, 3), 22, 9, SHADOW)
 	var H := 9.0 * (0.4 + 0.6 * prog)

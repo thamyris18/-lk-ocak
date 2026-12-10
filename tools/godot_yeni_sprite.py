@@ -1,4 +1,4 @@
-"""3. aşama görsellerini (assets/kaynak/8..12) keser ve Godot için ikinci sprite sayfasını üretir:
+"""3. aşama ve sonraki görselleri (assets/kaynak/8..20) keser ve Godot için ikinci sprite sayfasını üretir:
 godot/assets/atlas2.png + atlas2.json. Kayıt biçimi atlas.json ile aynı: [sx, sy, w, h, ax, ay, K].
 Her hücredeki parçalar ızgaraya göre toplanır; bir hayvanın tüm kareleri aynı ölçekle küçültülür.
 Çalıştır: python3 tools/godot_yeni_sprite.py"""
@@ -134,6 +134,27 @@ for n in ["b_trap", "s_trap", "camp_tent", "camp_tent2", "camp_fire", "camp_pole
           "sp_cave", "sp_cave_done", "sp_ruin", "sp_ochre", "sp_salt", "sp_obsidian", "sp_copper", "sp_copper_done"]:
     img, ax, ay = out[n]
     out[n] = (img, ax, img.height - img.width * 0.14)   # dipteki toprak yuvarlağının ortası
+
+
+# 20: kuyu (4×2): bitmiş, inşaat, karlı, kuraklık; su taşıyan köylüler (omuzda testi, başta kap, dereden doldurma, ip çekme).
+# Bu resmin kenarlarında yarı saydam beyaz hale var: düşük saydamlıklar atılır.
+def load_hard(name):
+    im = np.array(Image.open(SRC + name).convert("RGBA")).astype(float)
+    im[..., 3] = np.clip((im[..., 3] - 120) / 110, 0, 1) * 255
+    im[..., :3] *= im[..., 3:] > 0
+    return im
+
+im20 = load_hard("20-kuyu.webp")
+a20 = im20[..., 3] > 30
+lab20, n20 = ndimage.label(a20)
+sz20 = ndimage.sum(a20, lab20, range(1, n20 + 1))
+im20[..., 3] *= np.isin(lab20, np.nonzero(sz20 >= 1500)[0] + 1)
+cs = cells(im20, 4, 2)
+group(cs, {(0, 0): "b_well", (0, 1): "s_well", (0, 2): "b_well_snow", (0, 3): "b_well_dry"}, 38, (0, 0), 1)
+for n in ["b_well", "s_well", "b_well_snow", "b_well_dry"]:
+    img, ax, ay = out[n]
+    out[n] = (img, img.width * 0.47, img.height - img.width * 0.24)   # taş bileziğin ortası karenin ortası
+group(cs, {(1, 0): "v_c_water", (1, 1): "v_c_water2", (1, 2): "v_fill", (1, 3): "v_pull"}, 40, (1, 1), 0)
 
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)

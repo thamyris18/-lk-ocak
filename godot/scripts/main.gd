@@ -148,6 +148,17 @@ func _ready() -> void:
 		elif hs == "#demolost":
 			g.scen = "kosu"
 			g.lost = true
+		elif hs.begins_with("#demokuyu"):
+			for b in g.bld:
+				if b.k == "well" and b.done:
+					cam.position = Game.iso(b.i + 0.5, b.j + 1.5)
+					cam.zoom = Vector2.ONE * 2.6
+			if hs == "#demokuyukis":
+				g.day = Game.SDAYS * 3 + 1
+				g.t = (g.day + 0.4) * Game.DAY
+				g.snow = 1.0
+			elif hs == "#demokuyukurak":
+				g.set_weather("drought", 3)
 		elif hs == "#demoanit":
 			for b in g.bld:
 				if b.k == ("tower" if hs.ends_with("t") and false else "anit"):
@@ -252,10 +263,30 @@ func _demo() -> void:
 				tb.sprung = true
 	g.vil[0].ti = "hunt"
 	g.vlog(g.vil[0], "Bir mamut avladı.")
-	for dx in range(2, 9):
-		if g.can_place(c - dx, c + 2, "well"):
-			var wb = g.add_bld("well", c - dx, c + 2, true)
+	var wspots: Array = []
+	for dy in [2, 3, 1, 4, 5, -3, 6]:
+		for dx in range(2, 10):
+			wspots.append([c - dx, c + dy])
+	for ws in wspots:
+		if g.can_place(ws[0], ws[1], "well"):
+			var wi: int = ws[0]
+			var wj: int = ws[1]
+			var wb = g.add_bld("well", wi, wj, true)
 			wb.wy = 30
+			# sucular: biri ip çekiyor, ikisi su taşıyor (omuzda / başta)
+			var wv: Array = g.vil.filter(func(o): return not o.child)
+			if wv.size() >= 4:
+				wv[3].x = wi + 0.4; wv[3].y = wj + 1.4; wv[3].path = []; wv[3].face = 1
+				wv[3].job = {"type": "water", "b": wb, "spot": null, "ph": "draw"}
+				for q in 2:
+					var o = wv[1 + q]
+					o.x = wi - 0.6 + q * 1.4; o.y = wj + 2.6 + q * 0.4; o.path = []; o.job = null
+					o.carry = {"r": "wa", "n": 3, "k": "well"}
+			for e in [[wi - 2, wj + 2], [wi + 2, wj + 2], [wi - 2, wj], [wi, wj + 3]]:
+				if g.can_place(e[0], e[1], "well"):
+					var wb2 = g.add_bld("well", e[0], e[1], false)
+					wb2.prog = 4.0
+					break
 			break
 	g.vil[1].sick = 1
 	g.vil[2].cold = true
