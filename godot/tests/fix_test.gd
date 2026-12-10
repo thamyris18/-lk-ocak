@@ -345,6 +345,47 @@ func _init():
 	gz.st.f = 2
 	var adv: Array = gz.advice()
 	ok.append(["danışman yiyecek azlığını söyler", adv.size() > 0 and adv[0].begins_with("Yiyecek")])
+	# --- hata taraması (Aralık 2026) ---
+	var gq := Game.new()
+	gq.seed_override = 4242
+	gq.fresh_game()
+	# işi iptal olan köylü yükünü bırakır (kaybolmaz)
+	var qhv: Dictionary = gq.vil[0]
+	qhv.carry = {"r": "w", "n": 3}
+	qhv.job = null
+	var qw0: int = gq.st.w
+	for q in 400:
+		gq.update(0.05)
+		if qhv.carry == null:
+			break
+	ok.append(["iptal edilen işin yükü depoya gider", qhv.carry == null and gq.st.w >= qw0 + 3 - 1])
+	# olay bedeli yetmezse bedava fayda yok
+	gq.st.f = 3
+	gq.event = gq.make_event("adak")
+	gq.resolve_event(0)
+	ok.append(["bedeli yetmeyen olay seçeneği uygulanmaz", gq.st.f == 3])
+	# ödenmiş ritüel şaman kaçarsa sıraya döner
+	gq.rit_q = ""
+	var qsv: Dictionary = gq.vil[1]
+	qsv.job = {"type": "shaman", "rit": "yagmur", "ph": "go", "b": gq.fire()}
+	gq.release(qsv)
+	ok.append(["yarım kalan ritüel kaybolmaz", gq.rit_q == "yagmur"])
+	# seferdekilerin kimliği yüklemeden sonra tekrar verilmez
+	var qe2 := Game.new()
+	qe2.seed_override = 4242
+	qe2.fresh_game()
+	qe2.exped = {"m": [qe2.vser(qe2.vil[3]), qe2.vser(qe2.vil[4])], "ret": qe2.day + 4, "hunt": false}
+	var qids := [qe2.vil[3].id, qe2.vil[4].id]
+	qe2.vil.remove_at(4)
+	qe2.vil.remove_at(3)
+	var qe3 := Game.new()
+	qe3.load_data(JSON.parse_string(JSON.stringify(qe2.ser())))
+	var qnv: Dictionary = qe3.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 0.5)
+	ok.append(["seferdekilerin kimliği yeni doğana verilmez", not qids.has(qnv.id)])
+	# köy boşalınca sefer döner, oyun bitmez
+	for kv in qe3.vil.duplicate():
+		qe3.kill_vil(kv, "açlıktan öldü")
+	ok.append(["köy boşalırken seferdekiler döner", qe3.exped == null and qe3.vil.size() >= 2 and not qe3.over])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

@@ -604,6 +604,7 @@ func discover(sp: Dictionary) -> void:
 
 func send_scout(v: Dictionary) -> bool:
 	release(v)
+	v.hidden = false
 	v.job = {"type": "scout", "leg": 0, "ph": "go"}
 	if scout_leg(v, 0):
 		vlog(v, "Keşfe çıktı.")
@@ -650,6 +651,7 @@ func order_paint(sp: Dictionary) -> String:
 	c.sort_custom(func(a, b): return d2(a.x, a.y, sp.i, sp.j) < d2(b.x, b.y, sp.i, sp.j))
 	var v: Dictionary = c[0]
 	release(v)
+	v.hidden = false
 	for dv in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 1)]:
 		if walk(sp.i + dv.x, sp.j + dv.y) and go_to(v, sp.i + dv.x, sp.j + dv.y):
 			v.job = {"type": "paint", "sp": sp, "ph": "go"}
@@ -1104,6 +1106,14 @@ func try_bury(v: Dictionary) -> bool:
 			v.job = {"type": "bury", "body": bd, "g": gs[0], "ph": "go"}
 			return true
 	return false
+
+func _pending_rit() -> String:
+	if rit_q != "":
+		return rit_q
+	for v in vil:
+		if v.job != null and v.job.type == "shaman" and str(v.job.get("rit", "")) != "":
+			return v.job.rit
+	return ""
 
 func try_shaman(v: Dictionary) -> bool:
 	var hs := bld.filter(func(b): return b.k == "shaman" and b.done)
@@ -2150,6 +2160,9 @@ func go_home(v: Dictionary) -> bool:
 	return false
 
 func decide(v: Dictionary) -> void:
+	if v.carry != null and st.has(str(v.carry.get("r", ""))):
+		to_drop(v)   # işi iptal olmuş (depo yıkıldı vb.): yükü kaybetme
+		return
 	if v.role == "guard" and not v.sick and not v.child and try_watch(v):
 		return
 	var guard: bool = (v.role == "hunt" or (alarm and not v.child)) and hostile_active() and not v.sick
@@ -2314,6 +2327,8 @@ func release(v: Dictionary) -> void:
 	if j == null or j.get("rel", false):
 		return
 	j.rel = true
+	if j.type == "shaman" and str(j.get("rit", "")) != "" and rit_q == "":
+		rit_q = j.rit   # parası ödenmiş ritüel sıraya döner
 	if j.has("node"):
 		j.node.cl = maxi(0, j.node.cl - 1)
 	if j.type == "farm":
@@ -2404,6 +2419,8 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	say("%s %s. Kabile yasta." % [v.name, why], true, v.x, v.y)
 	assign_roles()
 	jobs_changed.emit()
+	if vil.is_empty() and exped != null:
+		exped_return()   # köyde kimse kalmadı: seferdekiler hemen döner
 	if vil.is_empty():
 		over = true
 		if time_limit() > 0 and not won:
@@ -2894,7 +2911,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				if v.timer <= 0:
 					# malzeme iş bitince harcanır: yarıda kalan iş malzeme yakmaz
 					if j.kind == "tool":
-						if st.w < 1 or (st.fl < 1 and st.b < 1):
+						if st.w < 1 or not ((tool_tier >= 2 and st.fl >= 1) or st.b >= 1):
 							v.job = null
 							return
 						st.w -= 1
@@ -3550,7 +3567,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
@@ -3638,6 +3655,8 @@ func load_data(d: Dictionary) -> bool:
 		auto = d.auto
 		if not auto.has("water"):
 			auto.water = {"on": false, "thr": 20}
+		if not auto.has("winter"):
+			auto.winter = {"on": false}
 		for k in ["wood", "stone", "food", "water"]:
 			auto[k].thr = int(auto[k].thr)
 	auto_add = d.get("auto_add", {})
@@ -3714,6 +3733,9 @@ func load_data(d: Dictionary) -> bool:
 	vil = []
 	for x in d.vil:
 		vload(x)
+	if exped != null:   # seferdekilerin kimlikleri yeni doğanlara verilmesin
+		for x in exped.m:
+			vid_next = maxi(vid_next, int(x.get("id", 0)) + 1)
 	name_idx = int(d.name_idx)
 	upd_pack()
 	upd_wet()
@@ -4716,7 +4738,7 @@ func update_towers(dt: float) -> void:
 		xp_add(v, "hunt")
 		best.hp -= 1
 		if best.hp <= 0:
-			kill_foe(best, v)
+			kill_foe(best, null)
 
 
 # ---------------- seçimli olaylar ----------------
@@ -4831,6 +4853,25 @@ func _resolve_event(k: int) -> void:
 	event = null
 	if e == null:
 		return
+	var short := false
+	match e.id:
+		"salgin":
+			short = k == 1 and st.f < 10
+		"cekirge":
+			short = k == 0 and st.w < 10
+		"kavga":
+			short = k == 0 and st.f < 8
+		"senlik":
+			short = k == 0 and st.f < int(e.get("cost", 0))
+		"yabanci":
+			short = k == 0 and st.f < 20
+		"adak":
+			short = k == 0 and st.f < 15
+		"elci":
+			short = k == 0 and (st.f < 15 or st.h < 5)
+	if short:
+		toast.emit("Bunun için yeterli malımız yok; hiçbir şey yapılamadı.", true)
+		k = e.o.size() - 1
 	var f := fire()
 	match e.id:
 		"salgin":
@@ -5002,7 +5043,7 @@ func spawn_trader() -> void:
 	var pool := OFFERS.duplicate()
 	pool.shuffle()
 	var offs := []
-	if age >= 2 and not tech.has("bakir") or st.get("cu", 0) < 4:
+	if age >= 2 and (not tech.has("bakir") or st.get("cu", 0) < 4):
 		for o in pool:
 			if o[2] == "cu":
 				offs.append(o)
