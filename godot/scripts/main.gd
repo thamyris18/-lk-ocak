@@ -186,6 +186,13 @@ func _demo() -> void:
 				wb.done = true
 	g.spawn_trader()
 	g.tech["kuyu"] = 1
+	for e in [["grave", 4, 6], ["shaman", 6, 3], ["menhir", -6, 5]]:
+		if g.can_place(c + e[1], c + e[2], e[0]):
+			var nb = g.add_bld(e[0], c + e[1], c + e[2], true)
+			nb.gn = 3
+	g.bodies.append({"x": c + 3.5, "y": c + 4.5, "name": "Yaşlı Ata", "d": 0, "cl": false})
+	g.vil[0].ti = "hunt"
+	g.vlog(g.vil[0], "Bir mamut avladı.")
 	for dx in range(2, 9):
 		if g.can_place(c - dx, c + 2, "well"):
 			var wb = g.add_bld("well", c - dx, c + 2, true)

@@ -15,7 +15,7 @@ const VEC := {}   # kodla çizilen bina kalmadı; b_* fonksiyonları yedek olara
 var _al := 1.0
 const SHADOW := Color(0.04, 0.07, 0.02, 0.34)
 const SHB := {"rack": [20, 7], "totem": [9, 3.5], "pen": [0, 0], "tailor": [30, 12]}
-const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot", "wa": "v_c_pot"}
+const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot", "wa": "v_c_pot", "body": "v_c_grain"}
 
 var shadow_tex: Texture2D
 var draw_us := 0
@@ -218,6 +218,12 @@ func _draw_all() -> void:
 			if vr.has_point(p):
 				L.append([o.x + o.y, kk, o, p])
 		kk += 1
+	for bd in g.bodies:
+		if bd.cl and bd.get("x", 0) >= 0 and _carried(bd):
+			continue
+		var bp := Game.iso(bd.x, bd.y)
+		if vr.has_point(bp):
+			L.append([bd.x + bd.y - 0.01, 10, bd, bp])
 	if g.trader != null:
 		var tp := Game.iso(g.trader.x, g.trader.y)
 		if vr.has_point(tp):
@@ -271,6 +277,8 @@ func _draw_all() -> void:
 				draw_raider(o, p)
 			9:
 				draw_trader(p)
+			10:
+				draw_body(p)
 			8:
 				ellipse(p + Vector2(1, 0), 7, 2.4, Color(0.08, 0.12, 0.04, 0.25))
 				var mv: bool = not o.path.is_empty()
@@ -299,7 +307,7 @@ func draw_ghost() -> void:
 	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
 	if k == "field":
 		spr("f_empty", p + Vector2(0, 6), 1.0, false, col)
-	elif k == "tower" or k == "anit" or k == "well":
+	elif k == "tower" or k == "anit" or k == "well" or k == "grave" or k == "shaman" or k == "menhir":
 		dia(p, col * Color(1, 1, 1, 0.6))
 	else:
 		spr("b_" + k, p + Vector2(0, 4), 1.0, false, col)
@@ -369,6 +377,15 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if b.k == "well":
 		draw_well(b, p, prog, s)
 		return
+	if b.k == "grave":
+		draw_grave(b, p, prog, s)
+		return
+	if b.k == "shaman":
+		draw_shaman(b, p, prog, s)
+		return
+	if b.k == "menhir":
+		draw_menhir(b, p, prog, s)
+		return
 	if b.k == "fence":
 		var a := 0.35 + 0.65 * prog
 		var any := false
@@ -425,6 +442,10 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_grind", false, true]
 		if j.type == "fish" and j.ph == "work":
 			return ["v_fish1" if int(v.an / 1.6) % 3 == 2 else "v_fish0", false]
+		if j.type == "dance" and j.ph == "work":
+			return ["v_walk%d" % (int(v.an * 6) % 4), true]
+		if (j.type == "shaman" or j.type == "bury") and j.ph != "go" and j.ph != "back":
+			return ["v_craft" if j.type == "shaman" else "v_build", false, true]
 		if j.type == "water" and j.ph == "draw":
 			return ["v_grind", false, true]
 		if j.type == "clay":
@@ -724,6 +745,81 @@ func draw_well(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		draw_colored_polygon(PackedVector2Array([p + Vector2(-3.5, -H - 10), p + Vector2(3.5, -H - 10), p + Vector2(2.6, -H - 4), p + Vector2(-2.6, -H - 4)]), Color(0.5, 0.33, 0.18, a))
 	else:
 		bar(p + Vector2(0, -H - 16), prog)
+
+func _carried(bd: Dictionary) -> bool:
+	for v in g.vil:
+		if v.job != null and v.job.type == "bury" and v.job.body == bd and v.carry != null:
+			return true
+	return false
+
+func draw_body(p: Vector2) -> void:
+	# deriye sarılı ölü
+	ellipse(p + Vector2(2, 2), 13, 4, SHADOW)
+	poly([p + Vector2(-12, -1), p + Vector2(-2, -6), p + Vector2(12, -1), p + Vector2(2, 4)], Color(0.55, 0.4, 0.26))
+	poly([p + Vector2(-9, -1), p + Vector2(-1, -4.5), p + Vector2(9, -1), p + Vector2(1, 2.5)], Color(0.66, 0.5, 0.33))
+	draw_line(p + Vector2(-4, -3.6), p + Vector2(-1, 1.6), Color(0.35, 0.24, 0.14), 1.0)
+	draw_line(p + Vector2(4, -3.2), p + Vector2(6, 0.8), Color(0.35, 0.24, 0.14), 1.0)
+
+func draw_grave(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	var a := 0.35 + 0.65 * prog
+	poly([p + Vector2(0, -15), p + Vector2(30, 0), p + Vector2(0, 15), p + Vector2(-30, 0)], Color(0.42, 0.33, 0.22, 0.55 * a))
+	# köşelerde küçük sınır taşları
+	for q in [Vector2(0, -13), Vector2(27, 0), Vector2(0, 13), Vector2(-27, 0)]:
+		poly([p + q + Vector2(-2.5, 0), p + q + Vector2(0, -5), p + q + Vector2(2.5, 0)], Color(0.62, 0.6, 0.56, a))
+	var n := mini(6, int(b.get("gn", 0)))
+	var spots := [Vector2(-12, -2), Vector2(4, -6), Vector2(14, 2), Vector2(-3, 5), Vector2(-16, 6), Vector2(8, 8)]
+	var earth := Color(0.36, 0.26, 0.16, a) if s != 3 else Color(0.88, 0.89, 0.9, a)
+	for k in n:
+		var c: Vector2 = p + spots[k]
+		poly([c + Vector2(-7, 0), c + Vector2(-3, -3.5), c + Vector2(4, -3.5), c + Vector2(7, 0), c + Vector2(3, 2.5), c + Vector2(-4, 2.5)], earth)
+		poly([c + Vector2(-1.8, -2), c + Vector2(-1.4, -10), c + Vector2(1.6, -11), c + Vector2(2, -2)], Color(0.6, 0.58, 0.53, a))
+	if not b.done:
+		bar(p + Vector2(0, -24), prog)
+
+func draw_shaman(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	# deri gergili konik çadır, üstünde boya işaretleri, tepesinde sırıklar
+	var a := 0.35 + 0.65 * prog
+	ellipse(p + Vector2(6, 3), 26, 10, SHADOW)
+	var H := 46.0 * (0.4 + 0.6 * prog)
+	var top := p - Vector2(0, H)
+	var hide := Color(0.72, 0.58, 0.4, a)
+	var dark := Color(0.55, 0.42, 0.28, a)
+	if s == 3:
+		hide = hide.lerp(Color(0.92, 0.92, 0.9, a), 0.25)
+	poly([top, p + Vector2(20, 2), p + Vector2(0, 9), p + Vector2(-20, 2)], hide)
+	poly([top, p + Vector2(0, 9), p + Vector2(-20, 2)], dark)
+	for q in [Vector2(-5, -3), Vector2(5, -3), Vector2(0, -6)]:
+		draw_line(top, top + q * 1.6 + Vector2(0, -6), Color(0.35, 0.24, 0.14, a), 1.5)
+	if b.done:
+		poly([p + Vector2(-4, 6), p + Vector2(0, -12), p + Vector2(4, 6)], Color(0.18, 0.12, 0.08, a))
+		var c1 := Color(0.75, 0.25, 0.15, a)
+		draw_line(p + Vector2(8, -14), p + Vector2(14, -8), c1, 2.0)
+		draw_line(p + Vector2(14, -14), p + Vector2(8, -8), c1, 2.0)
+		draw_line(p + Vector2(-8, -20), p + Vector2(-13, -14), Color(0.95, 0.9, 0.8, a), 2.0)
+		draw_line(p + Vector2(-13, -20), p + Vector2(-8, -14), Color(0.95, 0.9, 0.8, a), 2.0)
+		draw_line(p + Vector2(-6, -28), p + Vector2(6, -28), c1, 1.5)
+	else:
+		bar(p + Vector2(0, -H - 10), prog)
+
+func draw_menhir(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	var a := 0.35 + 0.65 * prog
+	ellipse(p + Vector2(8, 2), 18, 6, SHADOW)
+	var H := 50.0 * (0.25 + 0.75 * prog)
+	var lit := Color(0.66, 0.65, 0.62, a)
+	var sh := Color(0.48, 0.47, 0.45, a)
+	poly([p + Vector2(-9, 2), p + Vector2(-8, -H * 0.7), p + Vector2(-3, -H), p + Vector2(4, -H * 0.95), p + Vector2(8, -H * 0.5), p + Vector2(9, 2)], lit)
+	poly([p + Vector2(1, 3), p + Vector2(3, -H * 0.97), p + Vector2(8, -H * 0.5), p + Vector2(9, 2)], sh)
+	if s == 3:
+		poly([p + Vector2(-8, -H * 0.7), p + Vector2(-3, -H - 1), p + Vector2(4, -H * 0.96), p + Vector2(0, -H * 0.85)], Color(0.95, 0.96, 0.97, a))
+	if b.done:
+		var cv := Color(0.38, 0.37, 0.35, a)
+		draw_arc(p + Vector2(-2, -H * 0.55), 4.0, 0, TAU * 0.85, 12, cv, 1.2)
+		draw_arc(p + Vector2(-2, -H * 0.55), 7.0, 0.5, TAU * 0.8, 14, cv, 1.0)
+		draw_line(p + Vector2(-5, -H * 0.3), p + Vector2(2, -H * 0.33), cv, 1.2)
+		for q in [Vector2(-14, 3), Vector2(13, 4)]:
+			poly([p + q + Vector2(-4, 0), p + q + Vector2(-2, -4), p + q + Vector2(3, -3), p + q + Vector2(4, 1)], sh)
+	else:
+		bar(p + Vector2(0, -H - 10), prog)
 
 func draw_tower(b: Dictionary, p: Vector2, prog: float) -> void:
 	var a := 0.35 + 0.65 * prog

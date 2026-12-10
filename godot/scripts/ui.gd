@@ -744,6 +744,10 @@ func _card() -> void:
 				"watch": task = "Kulede nöbet tutuyor"
 				"fish": task = "Balık tutuyor"
 				"clay": task = "Çömlek yapıyor"
+				"water": task = "Su taşıyor"
+				"dance": task = "Şenlikte dans ediyor"
+				"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"
+				"bury": task = "Ölüyü gömüyor"
 		if v.child:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
 		else:
@@ -985,6 +989,12 @@ func render_acts(sel) -> void:
 					show_toast("%s (%d odun, %d taş): %s" % [Game.UPG[b.k].name, Game.UPG[b.k].cost.w, Game.UPG[b.k].cost.s, why], false))
 		if b.k == "field" and b.done:
 			_act("Dinleniyor" if b.rest else "Dinlendir", func(): g.toggle_rest(b), b.rest)
+		if b.k == "shaman" and b.done:
+			for rk2 in Game.RITUALS:
+				var rkey: String = rk2
+				_act("%s (%d)" % [Game.RITUALS[rkey].n, Game.RITUALS[rkey].f], func():
+					var why := g.order_ritual(rkey)
+					show_toast(("Şaman %s için hazırlanıyor: %s" % [Game.RITUALS[rkey].n.to_lower(), Game.RITUALS[rkey].d]) if why == "ok" else "%s: %s" % [Game.RITUALS[rkey].n, why], false))
 		var rk := _need_role(b.k)
 		if b.done and rk != "":
 			_act("+ İşçi", func(): g.add_worker(rk))
@@ -1025,6 +1035,8 @@ func render_kab() -> void:
 		"Hayvanlar: %d ağılda · %d köpek" % [pens, g.dogs.size()],
 		"Tehlike: %s" % (", ".join(hz) if not hz.is_empty() else "yok"),
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
+		"Kültür: %d / %d (kültür zaferi) · İnanç: %s" % [int(g.cult), Game.CULT_WIN, (Game.FAITHS[g.faith].n + " (" + Game.FAITHS[g.faith].d + ")") if g.faith != "" else "henüz seçilmedi (Gelişim: Atalar ruhu)"],
+		"Ölüler: %d gömülmeyi bekliyor · %d mezarlık" % [g.bodies.size(), g.count("grave")],
 	]
 	rows.append("Zorluk: %s · tehlike: %s" % [Game.DIFFN[g.diff], g.threat_word()])
 	if g.scen != "":
@@ -1629,7 +1641,7 @@ func render_win() -> void:
 	win_lbl.text = "\n".join([
 		"%d gün, %d yıl yaşadınız · %s" % [g.day, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],
 		"Nüfus %d (en çok %d) · %s" % [g.vil.size(), st.get("maxpop", 0), Game.AGES[g.age]],
-		"%d hedef · %d buluş · %d büyük av" % [g.goals_done.size(), g.tech.size(), st.get("big", 0)],
+		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), " (kültür zaferi)" if st.get("cwin", 0) == 1 else ""],
 		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
 		"",
 		"İstersen bu köyle oynamaya devam edebilirsin.",

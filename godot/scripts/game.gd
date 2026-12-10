@@ -32,9 +32,12 @@ const BD := {
 	"healer": {"name": "Şifacı kulübesi", "cost": {"w": 18, "s": 6}, "work": 7.0, "desc": "Şifacı hastaları iyileştirir.", "tech": "otlar"},
 	"totem": {"name": "Totem", "cost": {"w": 15, "s": 15}, "work": 8.0, "desc": "Atalara saygı: mutluluk ve bilgi verir.", "tech": "ruhlar"},
 	"pen": {"name": "Ağıl", "cost": {"w": 20, "s": 0}, "work": 6.0, "desc": "Çoban yabani keçi ve koyunları evcilleştirir. Keçi süt, koyun yün verir.", "tech": "evcil"},
+	"grave": {"name": "Mezarlık", "cost": {"w": 6, "s": 12}, "work": 5.0, "desc": "Ölüler buraya gömülür: yas kısalır, hastalık yayılmaz."},
+	"shaman": {"name": "Şaman çadırı", "cost": {"w": 15, "s": 5}, "work": 7.0, "desc": "Şaman ritüel yapar (yağmur duası, av büyüsü, şifa töreni, atalara saygı) ve kültür üretir.", "tech": "ruhlar"},
+	"menhir": {"name": "Dikili taş", "cost": {"w": 0, "s": 30}, "work": 12.0, "desc": "Kabilenin gururu: her gün kültür ve biraz mutluluk verir.", "tech": "sanat"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "well", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "totem", "pen", "wall", "swall", "tower", "anit"]
+const BORDER := ["hut", "field", "store", "well", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "anit"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar"},
@@ -48,14 +51,15 @@ const ROLES := [
 	{"k": "tailor", "name": "Dikişçi", "need": "tailor", "per": 2, "note": "Deriden giysi diker"},
 	{"k": "heal", "name": "Şifacı", "need": "healer", "per": 1, "note": "Hastaları iyileştirir"},
 	{"k": "herd", "name": "Çoban", "need": "pen", "per": 1, "note": "Hayvan evcilleştirir"},
+	{"k": "shaman", "name": "Şaman", "need": "shaman", "per": 1, "note": "Ritüel yapar, kültür üretir"},
 	{"k": "guard", "name": "Bekçi", "need": "tower", "per": 1, "note": "Kulede nöbet tutar, okla vurur"},
 ]
 const WALLS := ["fence", "wall", "swall"]
 # köylünün başındaki rol işareti (İşçiler panelinde de aynı renk)
 const ROLE_COL := {"wood": "c98a3a", "stone": "a7a9ad", "gather": "d0405a", "water": "6fd0f0", "farm": "e8c547", "hunt": "8a2b1d", "fish": "3f8fd6",
-	"potter": "d77a45", "tool": "6f7f8f", "tailor": "9a62c9", "heal": "5fbf5a", "herd": "f2efe6", "guard": "2b2b2b"}
+	"potter": "d77a45", "tool": "6f7f8f", "tailor": "9a62c9", "heal": "5fbf5a", "herd": "f2efe6", "guard": "2b2b2b", "shaman": "ffb84d"}
 const ROLE_KIND := {"wood": "tree", "stone": "rock", "gather": "bush"}
-const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "water": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery", "tool": "craft", "tailor": "craft", "heal": "heal", "herd": "herd", "guard": "hunt"}
+const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "water": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery", "tool": "craft", "tailor": "craft", "heal": "heal", "herd": "herd", "guard": "hunt", "shaman": "heal"}
 const KIND_SKILL := {"tree": "wood", "rock": "stone", "bush": "gather"}
 const SKN := {"wood": "Odun", "stone": "Taş", "gather": "Toplama", "farm": "Tarım", "hunt": "Avcılık", "fish": "Balıkçılık", "pottery": "Çömlek", "build": "İnşaat", "craft": "Zanaat", "heal": "Şifa", "herd": "Çobanlık"}
 const WEATHER := {"rain": "Yağmur", "drought": "Kuraklık", "harsh": "Sert kış"}
@@ -75,6 +79,7 @@ const TECH := [
 	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30."},
 	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun."},
 	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Avcılar iki kat hasar verir ve uzaktan vurur. Gözetleme kulesi açılır."},
+	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; 300 kültür kültür zaferi getirir."},
 	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar açılır; akıncılar çitleri de çok daha zor kırar."},
 	{"k": "age2", "age": 1, "cost": 4, "need": 3, "name": "Cilalı Taş Çağı", "d": "Yeni çağ: saban ve dokuma.", "up": 2},
 	{"k": "saban", "age": 2, "cost": 4, "name": "Saban", "d": "Hasat 12 yerine 18 yiyecek verir."},
@@ -94,6 +99,18 @@ const UPG := {
 }
 const TITLES := {"wood": "Usta Oduncu", "stone": "Taş Ustası", "gather": "Bilge Toplayıcı", "farm": "Usta Çiftçi", "hunt": "Usta Avcı",
 	"fish": "Usta Balıkçı", "pottery": "Usta Çömlekçi", "build": "Usta Yapıcı", "craft": "Usta Zanaatkâr", "heal": "Bilge Şifacı", "herd": "Usta Çoban"}
+const RITUALS := {
+	"yagmur": {"n": "Yağmur duası", "f": 10, "d": "Kuraklığı bitirir, yağmur getirir."},
+	"av": {"n": "Av büyüsü", "f": 8, "d": "3 gün avcılar %30 hızlı."},
+	"sifa": {"n": "Şifa töreni", "f": 8, "d": "Bir hastayı iyileştirir, 3 gün hastalık azalır."},
+	"ata": {"n": "Atalara saygı", "f": 12, "d": "Kabile mutlu olur, bilgi ve kültür gelir."},
+}
+const FAITHS := {
+	"ayi": {"n": "Ayı Ruhu", "d": "avcılar güçlü ve hızlı, tarım biraz zayıf"},
+	"toprak": {"n": "Toprak Ana", "d": "hasat bol, doğumlar sık, av biraz zayıf"},
+	"kartal": {"n": "Kartal Ruhu", "d": "bekçiler uzağı vurur, yapılar hızlı biter, kışlar daha soğuk"},
+}
+const CULT_WIN := 300
 const FRIEND := 50
 const RIVAL := -40
 const TRAITS := {
@@ -196,9 +213,17 @@ var daily_g := 0
 var pack := false
 var vid_next := 1                  # köylü kimliği (isimler tekrar edebilir)
 var soc_t := 0.0
+var bodies: Array = []             # gömülmeyi bekleyen ölüler: {x, y, name, d, cl}
+var fest_day := -1                 # şenlik günü
+var rit_q := ""                    # şamanın yapacağı ritüel
+var rit_cd := {}                   # ritüel -> yeniden yapılabileceği gün
+var buffs := {}                    # geçici etkiler: {"av": gün, "sifa": gün}
+var faith := ""                    # kabile inancı
+var faith_ask := false
+var cult := 0.0                    # kültür puanı
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
-	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen kazanırsın.", "need": 0},
+	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 300 kültür biriktirirsen kazanırsın.", "need": 0},
 	"vadi": {"name": "Barışçıl vadi", "d": "Tehlike yok. Hedef: nüfusu 30'a çıkar.", "need": 0},
 	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 3 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
 	"mamut": {"name": "Mamut göçü", "d": "Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, gergedan, domuz).", "need": 10},
@@ -349,8 +374,11 @@ func fighters() -> int:
 			n += 1
 	return n
 
+func wdmg_faith() -> int:
+	return 1 if faith == "ayi" else 0
+
 func wdmg() -> int:
-	return (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0)
+	return (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0) + wdmg_faith()
 
 func upd_pack() -> void:
 	pack = tech.has("yuk") and wild.any(func(a): return a.pen != null)
@@ -469,6 +497,97 @@ func upd_wet() -> void:
 					w = true
 					break
 		b.wet = w
+
+# ---------------- inanç ve kültür ----------------
+func try_bury(v: Dictionary) -> bool:
+	var gs := bld.filter(func(b): return b.k == "grave" and b.done)
+	if gs.is_empty():
+		return false
+	for bd in bodies:
+		if bd.cl:
+			continue
+		gs.sort_custom(func(a, b): return d2(a.i, a.j, bd.x, bd.y) < d2(b.i, b.j, bd.x, bd.y))
+		if go_to(v, floori(bd.x), floori(bd.y)):
+			bd.cl = true
+			v.job = {"type": "bury", "body": bd, "g": gs[0], "ph": "go"}
+			return true
+	return false
+
+func try_shaman(v: Dictionary) -> bool:
+	var hs := bld.filter(func(b): return b.k == "shaman" and b.done)
+	if hs.is_empty():
+		return false
+	hs.sort_custom(func(a, b): return d2(a.i, a.j, v.x, v.y) < d2(b.i, b.j, v.x, v.y))
+	if go_to(v, hs[0].i, hs[0].j):
+		var rk := rit_q
+		rit_q = ""
+		v.job = {"type": "shaman", "b": hs[0], "rit": rk, "ph": "go"}
+		return true
+	return false
+
+func ritual_why(k: String) -> String:
+	if count("shaman") == 0:
+		return "şaman çadırı yok"
+	if not vil.any(func(v): return v.role == "shaman"):
+		return "önce bir şaman ata (+ İşçi)"
+	if rit_q != "" or vil.any(func(v): return v.job != null and v.job.type == "shaman" and v.job.rit != ""):
+		return "şaman başka bir ritüelle meşgul"
+	if rit_cd.get(k, -1) > day:
+		return "%d gün sonra yeniden yapılabilir" % (rit_cd[k] - day)
+	if st.f < RITUALS[k].f:
+		return "%d yiyecek gerek" % RITUALS[k].f
+	if k == "yagmur" and season() == 3:
+		return "kışın yağmur duası tutmaz"
+	if k == "sifa" and not vil.any(func(v): return v.sick):
+		return "hasta yok"
+	return "ok"
+
+func order_ritual(k: String) -> String:
+	var why := ritual_why(k)
+	if why != "ok":
+		return why
+	st.f -= RITUALS[k].f
+	rit_cd[k] = day + 8
+	rit_q = k
+	for v in vil:
+		if v.role == "shaman" and (v.job == null or v.job.type != "shaman"):
+			release(v)
+			v.job = null
+			v.cool = 0.0
+	return "ok"
+
+func do_ritual(k: String, v: Dictionary) -> void:
+	cult += 5.0 if k == "ata" else 2.0
+	vlog(v, "%s yaptı." % RITUALS[k].n)
+	match k:
+		"yagmur":
+			set_weather("rain", 2)
+			say("%s yağmur duası etti; gökyüzü karardı." % v.name, false, v.x, v.y)
+		"av":
+			buffs.av = day + 3
+			say("%s av büyüsü yaptı: avcılar 3 gün hızlı." % v.name, false, v.x, v.y)
+		"sifa":
+			for o in vil:
+				if o.sick:
+					o.sick = 0
+					o.sick_d = 0
+					vlog(o, "Şifa töreninde iyileşti.")
+					break
+			buffs.sifa = day + 3
+			say("%s şifa töreni yaptı." % v.name, false, v.x, v.y)
+		"ata":
+			add_mood(6, 5)
+			gain_kp(1, "atalara saygı töreni")
+			say("%s atalara saygı töreni yaptı." % v.name, false, v.x, v.y)
+
+func culture_day() -> void:
+	var c0 := cult
+	cult += mini(5, count("menhir")) * 1.0 + count("totem") * 0.5 + (3.0 if count("anit") > 0 else 0.0)
+	if c0 < CULT_WIN and cult >= CULT_WIN and scen == "":
+		stats.cwin = 1
+		toast.emit("Kabilenin kültürü efsane oldu: 300 kültür! Kültür zaferi.", false)
+	# çok eski ölüler toprağa karışır
+	bodies = bodies.filter(func(bd): return day - bd.d < 8 or bd.cl)
 
 # ---------------- köylüler arası: günlük, dostluk, küslük ----------------
 func vlog(v: Dictionary, txt: String) -> void:
@@ -614,6 +733,7 @@ func xp_add(v: Dictionary, k: String, n := 1) -> void:
 		vlog(v, "\"%s\" unvanını aldı." % TITLES[k])
 		say("%s artık %s! Bu işte daha da hızlı." % [v.name, TITLES[k]], false, v.x, v.y)
 		gain_kp(1, "kabilenin yeni ustası")
+		cult += 3.0
 
 func mult(v: Dictionary, k: String) -> float:
 	var tr: String = v.get("tr", "")
@@ -622,6 +742,12 @@ func mult(v: Dictionary, k: String) -> float:
 		tm = 1.6
 	if v.get("ti", "") == k:
 		tm *= 1.1
+	if k == "hunt":
+		tm *= (1.2 if faith == "ayi" else (0.85 if faith == "toprak" else 1.0)) * (1.3 if buffs.get("av", -1) >= day else 1.0)
+	elif k == "farm":
+		tm *= 0.9 if faith == "ayi" else 1.0
+	elif k == "build" and faith == "kartal":
+		tm *= 1.15
 	return tm * v.get("sf", 1.0) * (1.0 + 0.1 * lvl(v, k)) * (1.1 if v.hap > 70 else (0.8 if v.hap < 30 else 1.0)) * (0.85 if v.age >= 55 else 1.0) * tool_mult()
 
 func best_skill(v: Dictionary) -> String:
@@ -885,6 +1011,14 @@ func _reset_p4() -> void:
 	elog = []
 	auto = {"wood": {"on": false, "thr": 40}, "stone": {"on": false, "thr": 20}, "food": {"on": false, "thr": 40}, "water": {"on": false, "thr": 20}, "winter": {"on": false}}
 	water_src = {}
+	bodies = []
+	fest_day = -1
+	rit_q = ""
+	rit_cd = {}
+	buffs = {}
+	faith = ""
+	faith_ask = false
+	cult = 0.0
 	auto_add = {}
 
 func _reset_p3() -> void:
@@ -1370,6 +1504,16 @@ func decide(v: Dictionary) -> void:
 		v.cool = 3.0
 		return
 	var r: String = v.role
+	if fest_day == day and not (r == "hunt" and hostile_active()):
+		var fc := fire()
+		var a := randf() * TAU
+		if go_to(v, floori(fc.i + 0.5 + cos(a) * 2.2), floori(fc.j + 0.5 + sin(a) * 2.2)):
+			v.job = {"type": "dance", "ph": "go"}
+			return
+	if r == "shaman" and try_shaman(v):
+		return
+	if not bodies.is_empty() and ["", "wood", "stone", "gather", "water", "farm", "herd", "potter"].has(r) and try_bury(v):
+		return
 	if r == "hunt" and try_hunt(v):
 		return
 	if r == "fish" and try_fish(v):
@@ -1417,6 +1561,12 @@ func release(v: Dictionary) -> void:
 		j.node.cl = maxi(0, j.node.cl - 1)
 	if j.type == "farm":
 		j.b.cl = maxi(0, j.b.cl - 1)
+	if j.type == "bury":
+		j.body.cl = false
+		if v.carry != null and v.carry.r == "body":
+			v.carry = null
+			j.body.x = v.x
+			j.body.y = v.y
 
 func to_drop(v: Dictionary) -> void:
 	var b = nearest_drop(v)
@@ -1476,6 +1626,11 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	if i < 0:
 		return
 	vil.remove_at(i)
+	if not vil.is_empty():
+		bodies.append({"x": v.x, "y": v.y, "name": v.name, "d": day, "cl": false})
+		if count("grave") == 0 and not first.has("nograve"):
+			first.nograve = 1
+			toast.emit("Ölüyü gömecek yer yok. Mezarlık kur: gömülmeyen ölü hastalık ve huzursuzluk getirir.", true)
 	var vk := str(v.get("id", 0))
 	for o in vil:
 		o.hap = maxf(0, o.hap - 10)
@@ -1729,6 +1884,71 @@ func update_v(v: Dictionary, dt: float) -> void:
 						first.fish = 1
 						toast.emit("%s ilk balığı tuttu." % v.name, false)
 					to_drop(v)
+		"dance":
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "work"
+					v.timer = 5.0
+			else:
+				v.timer -= dt
+				v.an += dt
+				v.face = 1 if int(v.an * 1.5) % 2 == 0 else -1
+				if v.timer <= 0 or fest_day != day:
+					v.job = null
+		"shaman":
+			if not bld.has(j.b):
+				v.job = null
+				return
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "work"
+					v.timer = (8.0 if j.rit != "" else 10.0) / mult(v, "heal")
+			else:
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					xp_add(v, "heal")
+					if j.rit != "":
+						do_ritual(j.rit, v)
+					else:
+						cult += 1.0
+					v.job = null
+		"bury":
+			var bd: Dictionary = j.body
+			if not bodies.has(bd):
+				release(v)
+				v.job = null
+				return
+			if j.ph == "go":
+				if move(v, dt):
+					v.carry = {"r": "body", "n": 1, "k": "body"}
+					if go_to(v, j.g.i, j.g.j):
+						j.ph = "back"
+					else:
+						release(v)
+						v.job = null
+			elif j.ph == "back":
+				bd.x = v.x
+				bd.y = v.y
+				if not bld.has(j.g):
+					release(v)
+					v.job = null
+				elif move(v, dt):
+					j.ph = "dig"
+					v.timer = 4.0
+			else:
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					v.carry = null
+					bodies.erase(bd)
+					j.g.gn = int(j.g.get("gn", 0)) + 1
+					j.rel = true
+					add_mood(4, 3)
+					cult += 1.0
+					vlog(v, "%s'yı toprağa verdi." % bd.name)
+					say("%s toprağa verildi. Kabile biraz rahatladı." % bd.name, false, j.g.i + 0.5, j.g.j + 0.5)
+					v.job = null
 		"water":
 			if j.b != null and not bld.has(j.b):
 				v.job = null
@@ -1825,7 +2045,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					else:
 						f.stage = "empty"
 						f.g = 0.0
-						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * f.fert)), "k": "grain"}
+						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * f.fert * (1.2 if faith == "toprak" else 1.0))), "k": "grain"}
 						f.fert = maxf(0.4, f.fert - 0.1)
 						if f.fert < 0.6 and warned.get("fert", -1) <= day:
 							warned["fert"] = day + 5
@@ -2010,6 +2230,7 @@ func new_day() -> void:
 		set_weather("rain", 1 + (1 if randf() < 0.5 else 0))
 	upd_pack()
 	social_day()
+	culture_day()
 	hist.append([day, vil.size(), int(st.f), int(st.w), int(st.s)])
 	if hist.size() > 400:
 		hist = hist.slice(hist.size() - 400)
@@ -2058,7 +2279,7 @@ func new_day() -> void:
 				br += 1
 		st.c -= br
 	if s == 3:
-		var wn := ceili(pop * 0.5 * (2.0 if harsh else 1.0))
+		var wn := ceili(pop * 0.5 * (2.0 if harsh else 1.0) * (1.25 if faith == "kartal" else 1.0))
 		if st.w >= wn:
 			st.w -= wn
 		else:
@@ -2096,10 +2317,11 @@ func new_day() -> void:
 		if not food_today.has(k):
 			variety += 1
 	var shelter := pop <= cap()
+	var old_bodies := bodies.filter(func(bd): return day - bd.d >= 2).size()
 	for v in vil:
 		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
-		var target: float = 40 - v.th * 15 + social_hap(v) + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v)
+		var target: float = 40 - v.th * 15 + social_hap(v) - mini(3, old_bodies) * 3 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v)
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}
@@ -2107,6 +2329,9 @@ func new_day() -> void:
 	var wr: int = water_src.get("river", 0)
 	var wt: int = wr + int(water_src.get("well", 0))
 	var dirty: float = (0.015 * float(wr) / wt * (1.6 if wk() == "drought" else 1.0)) if wt > 0 else 0.0
+	dirty += 0.012 * bodies.filter(func(bd): return day - bd.d >= 2).size()
+	if buffs.get("sifa", -1) >= day:
+		dirty *= 0.5
 	water_src = {}
 	for v in vil.duplicate():
 		if v.sick:
@@ -2121,7 +2346,7 @@ func new_day() -> void:
 				if over:
 					return
 		else:
-			var ch: float = (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.03 if variety <= 1 else 0.0) + (0.025 if any_sick else 0.0) + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0)
+			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.03 if variety <= 1 else 0.0) + (0.025 if any_sick else 0.0) + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0)
 			if randf() < ch:
 				v.sick = 1
 				v.sick_d = 0
@@ -2168,7 +2393,12 @@ func new_day() -> void:
 		trader_next = day + 10 + randi() % 6
 	elif trader == null and day >= trader_next:
 		spawn_trader()
-	if event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= 3 and randf() < 0.4:
+	if event == null and faith_ask:
+		faith_ask = false
+		event = make_event("inanc")
+	elif event == null and day > 0 and vil.size() >= 3 and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and ((s == 2 and day % SDAYS == SDAYS - 1) or (s == 0 and day % SDAYS == 0)):
+		event = make_event("senlik")
+	elif event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= 3 and randf() < 0.4:
 		roll_event()
 	if raid_at < 0 and diff > 0:
 		raid_at = (25 if diff == 1 else 17) + randi() % 8
@@ -2194,7 +2424,7 @@ func new_day() -> void:
 	if over:
 		return
 	var ah := avg_hap()
-	if vil.size() < cap() and st.f >= vil.size() * 4 and day % 2 == 0 and ah >= 40:
+	if vil.size() < cap() and st.f >= vil.size() * 4 and (day % 2 == 0 or faith == "toprak") and ah >= 40:
 		var f := fire()
 		var v := add_vil(f.i + 0.5, f.j + 1.2, true)
 		say("Yeni bir bebek doğdu: %s" % v.name, false, v.x, v.y)
@@ -2444,7 +2674,7 @@ func ser() -> Dictionary:
 		rr.append([o.amt, o.rg])
 	var bb := []
 	for b in bld:
-		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest, "moved": b.get("moved", false), "wy": b.get("wy", 0)})
+		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest, "moved": b.get("moved", false), "wy": b.get("wy", 0), "gn": b.get("gn", 0)})
 	var vv := []
 	for v in vil:
 		vv.append({"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
@@ -2456,6 +2686,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult,
 		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
@@ -2489,6 +2720,20 @@ func load_data(d: Dictionary) -> bool:
 	hist = []
 	for h in d.get("hist", []):
 		hist.append(h.map(func(x): return int(x)))
+	bodies = []
+	for bd in d.get("bodies", []):
+		bodies.append({"x": float(bd.x), "y": float(bd.y), "name": bd.name, "d": int(bd.d), "cl": false})
+	fest_day = int(d.get("fest_day", -1))
+	rit_q = d.get("rit_q", "")
+	rit_cd = {}
+	for q in d.get("rit_cd", {}):
+		rit_cd[q] = int(d.rit_cd[q])
+	buffs = {}
+	for q in d.get("buffs", {}):
+		buffs[q] = int(d.buffs[q])
+	faith = d.get("faith", "")
+	faith_ask = d.get("faith_ask", false)
+	cult = float(d.get("cult", 0.0))
 	daily_key = d.get("daily_key", "")
 	daily_g = int(d.get("daily_g", 0))
 	for k in d.get("stats", {}):
@@ -2568,6 +2813,7 @@ func load_data(d: Dictionary) -> bool:
 		n.rest = b.get("rest", false)
 		n.moved = b.get("moved", false)
 		n.wy = int(b.get("wy", 30))
+		n.gn = int(b.get("gn", 0))
 	vil = []
 	for x in d.vil:
 		var v := add_vil(x.x, x.y, x.child)
@@ -2684,6 +2930,9 @@ func research(k: String) -> bool:
 		tool_tier = 2
 	if k == "kopek":
 		sync_dogs(false)
+	if k == "ruhlar" and faith == "":
+		faith_ask = true
+		toast.emit("Yaşlılar kabilenin yolunu konuşuyor. Yarın bir inanç seçeceksin.", false)
 	jobs_changed.emit()
 	return true
 
@@ -2694,7 +2943,7 @@ func tool_mult() -> float:
 
 func faith_bonus() -> int:
 	var n := count("totem")
-	return (0 if n == 0 else 6 + (3 if n > 1 else 0)) + (6 if count("anit") > 0 else 0)
+	return (0 if n == 0 else 6 + (3 if n > 1 else 0)) + (6 if count("anit") > 0 else 0) + mini(3, count("menhir")) * 2
 
 func hostiles() -> Array:
 	return wolves + bears + raiders
@@ -3526,7 +3775,7 @@ func update_towers(dt: float) -> void:
 		j.rt = 1.6 / mult(v, "hunt")
 		var tb: Dictionary = j.b
 		var best = null
-		var bd := 42.0
+		var bd := 42.0 * (1.6 if faith == "kartal" else 1.0)
 		for w in hostiles():
 			if w.leave:
 				continue
@@ -3596,6 +3845,16 @@ func roll_event() -> void:
 
 func make_event(id: String) -> Dictionary:
 	match id:
+		"senlik":
+			var harvest: bool = season() == 2
+			var cost := maxi(10, vil.size() * 2)
+			return {"id": id, "cost": cost, "t": "Hasat şenliği" if harvest else "Bahar şenliği",
+				"d": ("Ürün toplandı, kış kapıda. " if harvest else "Kar eridi, sürüler döndü. ") + "Kabile ocağın başında dans etmek istiyor. Bir gün iş durur; mutluluk, dostluk ve kültür gelir.",
+				"o": ["Şenlik yap (%d yiyecek)" % cost, "Bu yıl yapma"]}
+		"inanc":
+			return {"id": id, "t": "Kabilenin yolu",
+				"d": "Yaşlılar hangi ruhu izleyeceğimizi soruyor. Bu seçim kalıcıdır.",
+				"o": ["%s: %s" % [FAITHS.ayi.n, FAITHS.ayi.d], "%s: %s" % [FAITHS.toprak.n, FAITHS.toprak.d], "%s: %s" % [FAITHS.kartal.n, FAITHS.kartal.d]]}
 		"kavga":
 			var pr := rival_pair()
 			return {"id": id, "a": pr[0].id, "b": pr[1].id, "t": "Kavga",
@@ -3635,6 +3894,30 @@ func _resolve_event(k: int) -> void:
 		return
 	var f := fire()
 	match e.id:
+		"senlik":
+			if k == 0:
+				st.f -= int(e.cost)
+				fest_day = day
+				add_mood(8, 8)
+				cult += 10.0
+				gain_kp(1, e.t.to_lower())
+				for n in vil.size() * 2:
+					var a: Dictionary = vil[randi() % vil.size()]
+					var b: Dictionary = vil[randi() % vil.size()]
+					rel_add(a, b, 4)
+				for v in vil:
+					release(v)
+					v.job = null
+					vlog(v, "%s'nde dans etti." % e.t)
+				stats.fest = stats.get("fest", 0) + 1
+				toast.emit("%s başladı! Bugün herkes ocağın başında." % e.t, false)
+			else:
+				add_mood(-3, 4)
+				toast.emit("Şenlik yapılmadı. Kabile biraz küskün.", false)
+		"inanc":
+			faith = ["ayi", "toprak", "kartal"][clampi(k, 0, 2)]
+			cult += 5.0
+			toast.emit("Kabile %s yolunu seçti: %s." % [FAITHS[faith].n, FAITHS[faith].d], false)
 		"kavga":
 			var a = vil_by_id(int(e.a))
 			var b = vil_by_id(int(e.b))
@@ -3840,7 +4123,7 @@ func scen_goal() -> Array:
 				"huts": nv = count("hut")
 				"tech": nv = tech.size()
 			return [mini(nv, dg[1]), dg[1]]
-	return [count("anit"), 1]
+	return [1 if count("anit") > 0 or cult >= CULT_WIN else 0, 1]
 
 func goal_text() -> String:
 	if scen == "gunluk":

@@ -154,6 +154,51 @@ func _init():
 	ok.append(["dostluk ve unvan kayıtta kalır", gb.vil[0].ti == "hunt" and gb.friends_of(gb.vil[0]).size() == 1 and gb.vil[0].log.size() > 0])
 	ga.kill_vil(vb, "kurtların saldırısında öldü")
 	ok.append(["dost ölünce yas", va.gr > ga.day and ga.friends_of(va).is_empty()])
+	# inanç ve kültür: gömme, ritüel, şenlik, inanç
+	var gc := Game.new()
+	gc.fresh_game()
+	gc.t = Game.DAY * 0.3
+	var cc := Game.N / 2
+	var gv = null
+	for dx in range(3, 12):
+		if gc.can_place(cc - dx, cc - 4, "grave"):
+			gv = gc.add_bld("grave", cc - dx, cc - 4, true)
+			break
+	var dead: Dictionary = gc.vil[4]
+	gc.kill_vil(dead, "kurtların saldırısında öldü")
+	var buried := false
+	for n in 1500:
+		gc.update(0.05)
+		if gc.bodies.is_empty():
+			buried = true
+			break
+	ok.append(["ölü mezarlığa gömülür", buried and int(gv.get("gn", 0)) == 1])
+	var sh = null
+	for dx in range(3, 12):
+		if gc.can_place(cc + dx, cc - 4, "shaman"):
+			sh = gc.add_bld("shaman", cc + dx, cc - 4, true)
+			break
+	gc.want.shaman = 1
+	gc.assign_roles()
+	gc.st.f = 100
+	var c0: float = gc.cult
+	var why := gc.order_ritual("ata")
+	for n in 1500:
+		gc.update(0.05)
+		if gc.cult >= c0 + 5:
+			break
+	ok.append(["şaman ritüeli yapar", why == "ok" and gc.cult >= c0 + 5 and gc.rit_cd.get("ata", 0) > gc.day])
+	gc.event = gc.make_event("senlik")
+	gc.resolve_event(0)
+	ok.append(["şenlik günü", gc.fest_day == gc.day])
+	gc.event = gc.make_event("inanc")
+	gc.resolve_event(0)
+	ok.append(["inanç seçimi etkiler", gc.faith == "ayi" and gc.wdmg() >= 2])
+	gc.cult = 299.5
+	gc.culture_day()
+	gc.add_bld("menhir", cc + 2, cc + 6, true)
+	gc.culture_day()
+	ok.append(["300 kültür zafer", gc.scen_goal()[0] == 1])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
