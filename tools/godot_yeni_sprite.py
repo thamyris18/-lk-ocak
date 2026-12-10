@@ -275,6 +275,41 @@ def rig_sheet(name, cls, start):
             out["p%s%02d_%s" % (cls, start + ri, nm)] = (img, ax * RIG_S, ay * RIG_S, ln * RIG_S)
 
 rig_sheet("21-kadinlar-1.webp", "f", 0)
+rig_sheet("21-erkekler-1.webp", "m", 0)
+
+# 23: eldeki eşyalar (5×3). Aletler 180° çevrilir (baş +y ucunda, bıçak +x yönünde), tutma noktası sap ucu.
+def put_prop(name, c, size, dim, grip=None, rot=0):
+    al = c[..., 3] > 60
+    ys, xs = np.nonzero(al); c = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    img = Image.fromarray(c.astype(np.uint8), "RGBA")
+    if rot:
+        img = img.rotate(rot, expand=True)
+    sc = size * K / (img.height if dim == 0 else img.width)
+    img = img.convert("RGBa").resize((max(1, round(img.width * sc)), max(1, round(img.height * sc))), Image.LANCZOS).convert("RGBA")
+    a = np.array(img)[..., 3] > 60
+    if grip is None:
+        ax, ay = img.width / 2, img.height * 0.45
+    else:
+        ay = img.height * grip
+        xx = np.nonzero(a[int(ay)])[0]
+        ax = (xx.min() + xx.max()) / 2 if len(xx) else img.width / 2
+    out["pp_" + name] = (img, ax, ay)
+
+cs = cells(load("23-esyalar.webp"), 5, 3)
+put_prop("axe", cs[(0, 0)], 11.5, 0, 0.1, 180)
+put_prop("hammer", cs[(0, 1)], 10, 0, 0.1, 180)
+put_prop("spear", cs[(0, 2)], 25, 0, 0.3, 180)
+put_prop("staff", cs[(0, 4)], 19, 0, 0.05)
+put_prop("b_wood", cs[(1, 0)], 13, 1, None, 90)
+put_prop("c_stone", cs[(1, 1)], 7, 1)
+put_prop("c_berry", cs[(1, 2)], 7, 1)
+put_prop("c_meat", cs[(1, 3)], 7, 0)
+put_prop("c_fish", cs[(1, 4)], 8, 0)
+put_prop("c_grain", cs[(2, 0)], 9, 0)
+put_prop("c_pot", cs[(2, 1)], 6.5, 1)
+put_prop("c_water", cs[(2, 2)], 6.5, 1)
+put_prop("c_hide", cs[(2, 3)], 7, 1)
+put_prop("c_clay", cs[(2, 4)], 7, 1)
 
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)

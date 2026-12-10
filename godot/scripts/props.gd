@@ -9,7 +9,11 @@ const STONE := Color(0.6, 0.58, 0.54)
 static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: Vector2, r: float, p: Vector2, f: float, k: float) -> void:
 	var key := "pp_" + n
 	if sp.has(key):
-		_spr(ci, tex, sp[key], at, r if not (n.begins_with("c_") or n.begins_with("b_")) else 0.0, p, f, k)
+		var rr := r if not (n.begins_with("c_") or n.begins_with("b_")) else 0.0
+		if n == "staff":   # değnek elden yere doğru
+			var d := Vector2(1.5, -at.y)
+			rr = atan2(-d.x, d.y)
+		_spr(ci, tex, sp[key], at, rr, p, f, k)
 		return
 	var T := func(q: Vector2) -> Vector2:
 		var rr := r if not n.begins_with("c_") else 0.0

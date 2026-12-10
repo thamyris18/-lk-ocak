@@ -612,7 +612,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	return ["v_walk0", false]
 
 var rig_demo := false   # #demorig: herkes geçici parçalarla eklemli çizilir
-const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_pot", "wa": "c_water", "body": "c_hide", "hide": "c_hide"}
+const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide"}
 
 func rig_prefix(v: Dictionary) -> String:
 	var cls: String = "c" if v.child else str(v.get("sx", "m"))
