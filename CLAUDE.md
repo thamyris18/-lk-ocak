@@ -1,22 +1,8 @@
 # İlk Ocak: Claude için notlar
 
-Kullanıcıyla Türkçe konuş. Oyun tek dosya: `index.html` (kendi yazdığımız küçük bir motor, dış kütüphane yok).
+Kullanıcıyla Türkçe konuş. **Ana oyun Godot sürümü** (`godot/`). Eski tek dosyalık HTML sürümü (`index.html`) kullanıcıyla anlaşılarak donduruldu: ona yeni özellik ekleme, artifact'ını yeniden yayınlama. Yeni işlerin hepsi Godot'da yapılır.
 
-## Motor geçişi uyarısı (önemli)
-
-Kullanıcıyla anlaştık: oyun belli bir aşamaya gelene kadar bu küçük motorla devam ediyoruz, sonra Godot gibi hazır bir motora geçiyoruz. Kullanıcı, o aşamaya gelince **uyarılmak** istiyor.
-
-Her oturumda iş yaparken aşağıdaki işaretleri kontrol et. Biri görünürse, işin sonunda kullanıcıya açıkça söyle: "Motor geçişini konuşma zamanı gelmiş olabilir", hangi işaret olduğunu ve neden olduğunu anlat.
-
-1. **Performans**: telefonda kasma, saniyede kare sayısının düşmesi, köylü sayısının yüzlere çıkması.
-2. **Mağaza**: kullanıcı App Store / Google Play'e çıkmak, ses, bildirim ya da uygulama içi satın alma istiyor.
-3. **Ses ve animasyon**: müzik, ses efektleri, karmaşık animasyonlar istenmeye başladı.
-4. **Kod büyüklüğü**: `index.html` içindeki oyun kodu (görsel verisi hariç) yaklaşık 2000 satırı geçti, ya da bir değişiklik başka yerleri sık sık bozuyor.
-5. **Gerçek 3D**: kamerayı döndürmek ya da 3D modeller isteniyor.
-
-Ara adım: oyun eğlenceli hâle gelince önce kodu dosyalara bölmek ve telefona kurulabilir hâle getirmek (ör. Capacitor) önerilebilir.
-
-## Godot sürümü (geçiş başladı)
+## Godot sürümü
 
 Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web linkiyle deneniyor). Oyun yalnızca **yatay** oynanır: taban 844×390; dik tutulunca "yan çevir" ekranı çıkar ve oyun durur, Android'de ilk dokunuşta tam ekran + yatay kilit (`export_presets.cfg` içindeki `head_include`). Dikey düzen yapılmayacak.
 
@@ -29,10 +15,10 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - Yayın: GitHub Pages, `main` dalı `docs/` klasörü. Oyun adresi: https://thamyris18.github.io/-lk-ocak/oyun/
 - Bulut oturumunda Godot yoksa: `Godot_v4.4.1-stable_linux.x86_64.zip` ve export şablonlarından `web_nothreads_release.zip` GitHub sürümlerinden indirilir, `~/.local/share/godot/export_templates/4.4.1.stable/` içine konur.
 - Harita 128×128 kare (`Game.N`). Zemin 16×16 parçalara bölünür, ekran dışı parçalar çizilmez.
-- Taşıma sırası: 1) temel (dünya, köylüler, kulübe/tarla/depo, mevsimler) ✓ 2) av, balık, çömlek, kurtlar, hava ✓ 3) gelişim ağacı, alet/giysi, hastalık, buzul çağı hayvanları, ayı, akınlar, köpekler ✓ 4) komutlar (takip, gönder, iş ver, öncelik, taşı, yık), patika ve çiğnenen yollar, küçük harita, olay günlüğü, kış tahmini, otomatik kurallar, Kabile paneli ✓ HTML sürümü, Godot ona yetişene kadar ana oyun olarak kalır.
+- Taşıma sırası: 1) temel (dünya, köylüler, kulübe/tarla/depo, mevsimler) ✓ 2) av, balık, çömlek, kurtlar, hava ✓ 3) gelişim ağacı, alet/giysi, hastalık, buzul çağı hayvanları, ayı, akınlar, köpekler ✓ 4) komutlar (takip, gönder, iş ver, öncelik, taşı, yık), patika ve çiğnenen yollar, küçük harita, olay günlüğü, kış tahmini, otomatik kurallar, Kabile paneli ✓ Godot, HTML sürümüne yetişti ve ana oyun oldu.
 
 ## Çalışma düzeni
 
-- Oyun ayrıca bir claude.ai artifact'ı olarak yayınlanıyor; güncellemeden sonra yeniden yayınla.
-- Görseller: `assets/kaynak/` içindeki ChatGPT çizimleri `tools/sprite_paketle.py` ile `assets/atlas.*` sayfasına paketlenir; `atlas.webp` base64 olarak `index.html` içindeki `ATLAS_SRC` satırına gömülür.
-- Değişiklikten sonra oyunu tarayıcıda (Playwright) dene: konsol hatası olmasın, telefon boyutunda ekran görüntüsüne bak.
+- Değişiklikten sonra: `chk.sh` benzeri ekransız açılış (hata çıktısı olmasın), simülasyon testi, web dışa aktarma, Playwright ile 844×390 ekran görüntüsü (konsol hatası olmasın). Sonra commit, push; GitHub Pages yayınını bekle.
+- Kökteki `docs/index.html` oyuna (`docs/oyun/`) yönlendirir.
+- Eski HTML sürümü notu (donduruldu): görseller `tools/sprite_paketle.py` ile `assets/atlas.*` sayfasına paketlenip `index.html` içine gömülüydü; claude.ai artifact'ı son hâlinde (v9) bırakıldı.
