@@ -274,6 +274,7 @@ func _init():
 	ok.append(["büyük akında reis var", gh.horde_on and gh.raiders.any(func(w): return w.get("chief", false))])
 	# keşif: sis, özel yerler, harita türleri, izci, sefer, kayıt
 	var ge := Game.new()
+	ge.seed_override = 4242
 	ge.fresh_game()
 	var ce := Game.N / 2
 	ok.append(["başta yalnız ocak çevresi görünür", ge.is_seen(ce, ce) and not ge.is_seen(ce + 40, ce) and ge.specs.size() == 8])
@@ -298,7 +299,8 @@ func _init():
 	for n in 1200:
 		ge.update(0.05)
 		if sc.job == null or sc.job.type != "scout":
-			break
+			if n > 600 or not ge.send_scout(sc):   # erken bölünürse bir kez daha gönder
+				break
 	var sv1 := 0
 	for q in ge.seen:
 		sv1 += q

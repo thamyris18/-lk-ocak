@@ -246,6 +246,10 @@ func _draw_all() -> void:
 		var cpp := Game.iso(o.x, o.y)
 		if vr.has_point(cpp):
 			L.append([o.x + o.y, 7, o, cpp])
+	if g.camp_ruin != null and g.day < g.camp_ruin.until:
+		var rq := Game.iso(g.camp_ruin.x, g.camp_ruin.y)
+		if vr.grow(60).has_point(rq):
+			L.append([g.camp_ruin.x + g.camp_ruin.y, 13, g.camp_ruin, rq])
 	if g.camp != null:
 		var cq := Game.iso(g.camp.x, g.camp.y)
 		if vr.grow(60).has_point(cq):
@@ -316,6 +320,8 @@ func _draw_all() -> void:
 				draw_trader(p)
 			10:
 				draw_body(p)
+			13:
+				spr("camp_ruin", p, 1.0)
 			12:
 				draw_spec(o, p, s)
 				if sel == o:
@@ -369,7 +375,7 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				flame(p + Vector2(0, -30 * z), 1.1 * z, o.i)
 				flame(p + Vector2(-8, -14 * z), 0.8 * z, o.j + 2)
 			else:
-				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02, tree_tint(o, s))
+				spr(tree_spr(o, s), p, 0.78 * z, z > 1.02, tree_tint(o, s))
 		"rock":
 			if o.amt <= 0:
 				ellipse(p, 6, 3, Color("8d8a83"))
@@ -381,20 +387,31 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 			ellipse(p + Vector2(3, 1), 11 * z, 4 * z, SHADOW)
 			spr("r_bush1" if o.amt > 0 else "r_bush0", p, 0.42 * z, o.v == 1)
 
-const AUTUMN := [Color(1, 1, 1), Color(1.0, 0.8, 0.62), Color(1.0, 0.92, 0.7), Color(0.95, 0.72, 0.6)]
+
+func tree_spr(o: Dictionary, s: int) -> String:
+	# mevsim resimleri: karlı/taze/kuru çam; kızıl, sarı, dökülen meşe; çiçekli ağaç
+	var h: int = (o.i * 7 + o.j * 13) % 4
+	if o.v == 0:
+		if s == 3:
+			return "r_pine_snow" if g.snow > 0.85 else "r_pine_snow1"
+		if g.wk() == "drought" and h == 0:
+			return "r_pine_dry"
+		return "r_pine_spring" if s == 0 else "r_pine"
+	if s == 2:
+		if g.day % Game.SDAYS >= 3 and h != 0:
+			return "r_oak_fall"   # sonbahar sonu: yapraklar dökülüyor
+		return ["r_oak2", "r_oak_red", "r_oak_yellow", "r_oak_red"][h]
+	if s == 0 and h == 1:
+		return "r_oak_bloom"
+	return "r_oak%d" % s
 
 func tree_tint(o: Dictionary, s: int) -> Color:
 	# mevsim renkleri: sonbaharda her meşe biraz farklı, ilkbaharda taze yeşil, kışın çam kar altında
 	var h: int = (o.i * 7 + o.j * 13) % 4
-	if o.v == 0:
-		if s == 3:
-			return Color(0.86, 0.9, 0.95)
-		return Color(0.92, 1.0, 0.9) if s == 0 else Color.WHITE
-	if s == 2:
-		return AUTUMN[h]
-	if s == 0:
-		return Color(0.9 + h * 0.03, 1.0, 0.86)
-	return Color.WHITE
+	# resimler artık mevsimi taşıyor; yalnız hafif ton farkı kalsın
+	if o.v == 0 or s == 3:
+		return Color.WHITE
+	return Color(0.94 + h * 0.02, 1.0, 0.95 + h * 0.01)
 
 func smoke(p: Vector2, seed: float, k: float) -> void:
 	# bacadan yükselen duman: kışın ve gece daha yoğun
@@ -761,7 +778,11 @@ func draw_raider(w: Dictionary, p: Vector2) -> void:
 		n = "rd_walk%d" % (int(w.an * 8) % 4)
 	else:
 		n = "rd_walk0"
-	spr(n, p, 1.25 if w.get("chief", false) else 1.0, w.face < 0)
+	if w.get("chief", false) and SP.has("rd_chief") and n.begins_with("rd_walk"):
+		var bob := absf(sin(w.an * 8.0)) * 1.5 if not w.path.is_empty() else 0.0
+		spr("rd_chief", p - Vector2(0, bob), 1.0, w.face < 0)
+	else:
+		spr(n, p, 1.25 if w.get("chief", false) else 1.0, w.face < 0)
 	if w.get("chief", false):
 		flag(p + Vector2(6, -44))
 	if w.hp < 4:
@@ -864,6 +885,8 @@ func flame(p: Vector2, sc: float, seed: float) -> void:
 		poly([b + Vector2(-w * 0.5, 0), b + Vector2(sin(ph) * 1.2, -h * 0.62), b + Vector2(w * 0.5, 0)], Color(1.0, 0.85, 0.35, 0.9))
 
 func draw_forester(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	if sprite_bld(b, p, prog, s, "forester", 56):
+		return
 	var a := 0.35 + 0.65 * prog
 	ellipse(p + Vector2(6, 3), 26, 10, SHADOW)
 	if b.done:
@@ -877,6 +900,12 @@ func draw_forester(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		poly([p + q - Vector2(0, 16), p + q + Vector2(4, -5), p + q + Vector2(-4, -5)], g1)
 
 func draw_trap(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	if SP.has("b_trap"):
+		var tc := Color(0.93, 0.95, 1.0) if s == 3 else Color.WHITE
+		spr("b_trap" if b.done else "s_trap", p, 1.0, false, tc)
+		if not b.done and not b.get("sprung", false):
+			bar(p + Vector2(0, -18), prog)
+		return
 	# kurt çukuru: kuruluyken dalla örtülü, tetiklenince açık çukur ve kazıklar
 	if b.done:
 		poly([p + Vector2(0, -8), p + Vector2(16, 0), p + Vector2(0, 8), p + Vector2(-16, 0)], Color(0.45, 0.36, 0.22, 0.85) if s != 3 else Color(0.85, 0.86, 0.86, 0.85))
@@ -892,6 +921,13 @@ func draw_trap(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		bar(p + Vector2(0, -16), prog)
 
 func draw_camp(c: Dictionary, p: Vector2) -> void:
+	if SP.has("camp_tent"):
+		spr("camp_tent2", p + Vector2(-16, -6), 1.0)
+		spr("camp_pole", p + Vector2(4, -14), 1.0)
+		spr("camp_tent", p + Vector2(18, 4), 1.0, true)
+		spr("camp_fire", p + Vector2(-2, 12), 1.0)
+		flame(p + Vector2(-2, 10), 0.45, 3.0)
+		return
 	# akıncı kampı: iki koyu çadır, ocak, kafatası direği
 	for e in [[Vector2(-18, -4), 1.0], [Vector2(16, 2), 0.85]]:
 		var q: Vector2 = p + e[0]
@@ -906,8 +942,16 @@ func draw_camp(c: Dictionary, p: Vector2) -> void:
 	poly([p + Vector2(-5, -32), p + Vector2(1, -32), p + Vector2(1, -27), p + Vector2(-5, -27)], Color(0.9, 0.88, 0.8))
 
 func draw_spec(sp: Dictionary, p: Vector2, s: int) -> void:
-	# özel yerler: kodla çizilir
+	# özel yerler: resim varsa resim, yoksa kodla çizim
 	var snow := s == 3
+	if SP.has("sp_cave"):
+		var n: String = "sp_" + str(sp.spk)
+		if sp.spk == "cave" and sp.done:
+			n = "sp_cave_done"
+		elif sp.spk == "copper" and g.want.get("stone", 0) > 0:
+			n = "sp_copper_done"
+		spr(n, p, 1.0, false, Color(0.93, 0.95, 1.0) if snow else Color.WHITE)
+		return
 	match sp.spk:
 		"cave":
 			ellipse(p + Vector2(6, 4), 30, 11, SHADOW)
@@ -959,7 +1003,23 @@ func draw_body(p: Vector2) -> void:
 	draw_line(p + Vector2(-4, -3.6), p + Vector2(-1, 1.6), Color(0.35, 0.24, 0.14), 1.0)
 	draw_line(p + Vector2(4, -3.2), p + Vector2(6, 0.8), Color(0.35, 0.24, 0.14), 1.0)
 
+func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: float) -> bool:
+	# ChatGPT resmi varsa onu kullan (bitmiş: b_, inşaat: s_); yoksa kodla çizim sürer
+	if not SP.has("b_" + k):
+		return false
+	var col := Color(1, 1, 1, _al)
+	if s == 3:
+		col = Color(0.93, 0.95, 1.0, _al)
+	if b.done:
+		spr("b_" + k, p, 1.0, false, col)
+	else:
+		spr("s_" + k, p, 1.0, false, Color(col, _al * (0.55 + 0.45 * prog)))
+		bar(p + Vector2(0, -h - 8), prog)
+	return true
+
 func draw_grave(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	if sprite_bld(b, p, prog, s, "grave", 30):
+		return
 	var a := 0.35 + 0.65 * prog
 	poly([p + Vector2(0, -15), p + Vector2(30, 0), p + Vector2(0, 15), p + Vector2(-30, 0)], Color(0.42, 0.33, 0.22, 0.55 * a))
 	# köşelerde küçük sınır taşları
@@ -976,6 +1036,8 @@ func draw_grave(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		bar(p + Vector2(0, -24), prog)
 
 func draw_shaman(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	if sprite_bld(b, p, prog, s, "shaman", 56):
+		return
 	# deri gergili konik çadır, üstünde boya işaretleri, tepesinde sırıklar
 	var a := 0.35 + 0.65 * prog
 	ellipse(p + Vector2(6, 3), 26, 10, SHADOW)
@@ -1001,6 +1063,8 @@ func draw_shaman(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		bar(p + Vector2(0, -H - 10), prog)
 
 func draw_menhir(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	if sprite_bld(b, p, prog, s, "menhir", 58):
+		return
 	var a := 0.35 + 0.65 * prog
 	ellipse(p + Vector2(8, 2), 18, 6, SHADOW)
 	var H := 50.0 * (0.25 + 0.75 * prog)

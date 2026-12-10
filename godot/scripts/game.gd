@@ -246,6 +246,7 @@ var hunt_p := 0.0                  # av baskısı: çok avlanınca hayvanlar aza
 var burning: Array = []            # yanan ağaçlar
 var bburn: Array = []              # yanan binalar
 var fire_t := 0.0
+var camp_ruin = null               # dağıtılan kampın yıkıntısı (görsel)
 var camp = null                    # akıncı kampı: {x, y, atk, sp}
 var campers: Array = []            # kamp savunucuları
 var alarm := false                 # silah başı: herkes savaşır
@@ -886,6 +887,7 @@ func war_tick() -> void:
 			cult += 5.0
 			stats.camps = stats.get("camps", 0) + 1
 			raid_at = day + 30 + randi() % 10
+			camp_ruin = {"x": camp.x, "y": camp.y, "until": day + 12}
 			camp = null
 			for v in vil:
 				if v.job != null and v.job.type == "assault":
@@ -1653,6 +1655,7 @@ func _reset_p4() -> void:
 	hunt_p = 0.0
 	burning = []
 	bburn = []
+	camp_ruin = null
 	camp = null
 	campers = []
 	alarm = false

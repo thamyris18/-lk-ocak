@@ -83,6 +83,58 @@ group(cs, {(3, c): f"dog_run{c}" for c in range(4)} | {(4, 3): "dog_sit"}, 16, (
 cs = cells(load("12-akinci.webp"), 4, 2)
 group(cs, {(0, c): f"rd_walk{c}" for c in range(4)} | {(1, 0): "rd_atk0", (1, 1): "rd_atk1", (1, 2): "rd_break", (1, 3): "rd_flee"}, 35, (0, 0), 0)
 
+# 16: mevsim ağaçları (4×2). ChatGPT kenarlara saf kırmızı/sarı lekeler bırakıyor: silinir,
+# her hücrede yalnız büyük parçalar kalır.
+def load_clean(name):
+    im = load(name)
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    bad = ((r > 200) & (g < 60) & (b < 60)) | ((r > 200) & (g > 200) & (b < 70)) | ((g > 200) & (r < 80) & (b < 80))
+    im[bad, 3] = 0
+    a = im[..., 3] > 30
+    lab, n = ndimage.label(a)
+    sizes = ndimage.sum(a, lab, range(1, n + 1))
+    big = np.isin(lab, np.nonzero(sizes >= 1500)[0] + 1)
+    im[..., 3] *= big
+    return im
+
+cs = cells(load_clean("16-mevsim-agaclari.png"), 4, 2)
+group(cs, {(0, 0): "r_pine_snow", (0, 1): "r_pine_snow1", (0, 2): "r_pine_spring", (0, 3): "r_pine_dry"}, 62, (0, 2), 0)
+group(cs, {(1, 0): "r_oak_red", (1, 1): "r_oak_yellow", (1, 2): "r_oak_fall", (1, 3): "r_oak_bloom"}, 61, (1, 1), 0)
+for n in ["r_pine_snow", "r_pine_snow1", "r_pine_spring", "r_pine_dry", "r_oak_red", "r_oak_yellow", "r_oak_fall", "r_oak_bloom"]:
+    img, ax, ay = out[n]
+    out[n] = (img, ax, img.height * 0.875)   # eski ağaçlar gibi: dipteki çimen yuvarlağının ortası karenin ortasında
+
+# 17: inanç yapıları (4×2): mezarlık, şaman çadırı, dikili taş, fidanlık (bitmiş + inşaat)
+cs = cells(load_clean("17-inanc-yapilari.png"), 4, 2)
+group(cs, {(0, 0): "b_grave", (0, 1): "s_grave"}, 62, (0, 0), 1)
+group(cs, {(0, 2): "b_shaman", (0, 3): "s_shaman"}, 58, (0, 2), 1)
+group(cs, {(1, 0): "b_menhir"}, 54, (1, 0), 0)
+group(cs, {(1, 1): "s_menhir"}, 50, (1, 1), 1)
+group(cs, {(1, 2): "b_forester", (1, 3): "s_forester"}, 60, (1, 2), 1)
+for n in ["b_grave", "s_grave"]:
+    img, ax, ay = out[n]
+    out[n] = (img, img.width / 2, img.height - img.width * 0.25)   # eşkenar dörtgen: ortası karenin ortası
+for n in ["b_shaman", "s_shaman", "b_menhir", "s_menhir", "b_forester", "s_forester"]:
+    img, ax, ay = out[n]
+    out[n] = (img, ax, img.height - img.width * 0.14)   # dipteki çimen yuvarlağının ortası
+
+# 18: savaş (4×2): kurt çukuru (kurulu, tetiklenmiş), akıncı çadırları, kamp ateşi, kafatası direği, dağıtılmış kamp, reis
+cs = cells(load_clean("18-savas.png"), 4, 2)
+group(cs, {(0, 0): "b_trap", (0, 1): "s_trap"}, 40, (0, 0), 1)
+group(cs, {(0, 2): "camp_tent", (0, 3): "camp_tent2"}, 44, (0, 2), 1)
+group(cs, {(1, 0): "camp_fire"}, 34, (1, 0), 1)
+group(cs, {(1, 1): "camp_pole"}, 48, (1, 1), 0)
+group(cs, {(1, 2): "camp_ruin"}, 60, (1, 2), 1)
+group(cs, {(1, 3): "rd_chief"}, 44, (1, 3), 0)
+# 19: özel yerler (4×2)
+cs = cells(load_clean("19-ozel-yerler.png"), 4, 2)
+group(cs, {(0, 0): "sp_cave", (0, 1): "sp_cave_done"}, 66, (0, 0), 1)
+group(cs, {(0, 2): "sp_ruin", (0, 3): "sp_ochre", (1, 0): "sp_salt", (1, 1): "sp_obsidian", (1, 2): "sp_copper", (1, 3): "sp_copper_done"}, 56, (0, 2), 1)
+for n in ["b_trap", "s_trap", "camp_tent", "camp_tent2", "camp_fire", "camp_pole", "camp_ruin",
+          "sp_cave", "sp_cave_done", "sp_ruin", "sp_ochre", "sp_salt", "sp_obsidian", "sp_copper", "sp_copper_done"]:
+    img, ax, ay = out[n]
+    out[n] = (img, ax, img.height - img.width * 0.14)   # dipteki toprak yuvarlağının ortası
+
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
 W = 2048

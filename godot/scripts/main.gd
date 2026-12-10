@@ -131,6 +131,13 @@ func _ready() -> void:
 		elif hs == "#demoyagmur":
 			g.set_weather("rain", 1)
 			g.wet = 0.9
+		elif hs == "#demosonbahar":
+			g.day = Game.SDAYS * 2 + 1
+			g.t = (g.day + 0.4) * Game.DAY
+		elif hs == "#demokis":
+			g.day = Game.SDAYS * 3 + 1
+			g.t = (g.day + 0.4) * Game.DAY
+			g.snow = 1.0
 		elif hs == "#demokar":
 			g.snow = 0.6
 		elif hs == "#demokosu":
@@ -227,6 +234,14 @@ func _demo() -> void:
 	var cave := {"spk": "cave", "i": c - 10, "j": c + 6, "found": true, "done": false}
 	g.specs.append(cave)
 	g.spec_at[cave.j * Game.N + cave.i] = cave
+	g.camp_ruin = {"x": c - 4.5, "y": c + 9.5, "until": g.day + 12}
+	for e in [["ochre", c + 4, c + 9], ["copper", c - 9, c + 1], ["salt", c - 2, c + 10]]:
+		var spx := {"spk": e[0], "i": e[1], "j": e[2], "found": true, "done": false}
+		g.specs.append(spx)
+		g.spec_at[spx.j * Game.N + spx.i] = spx
+	if not g.raiders.is_empty():
+		g.raiders[0].chief = true
+		g.raiders[0].hp = 16
 	g.add_zone("nocut", c - 12, c - 6, c - 7, c - 1)
 	g.add_zone("gather", c + 6, c + 7, c + 11, c + 11)
 	for e in [[c + 7, c + 4], [c + 8, c + 4]]:
