@@ -179,6 +179,7 @@ func _ready() -> void:
 	var cx := _button("×")
 	cx.custom_minimum_size = Vector2(40, 40)
 	cx.pressed.connect(func(): main.view.sel = null)
+	cx.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	ch.add_child(cx)
 	lay.add_child(card)
 
@@ -209,7 +210,7 @@ func _ready() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 14)
 		var c: Dictionary = Game.BD[k].cost
-		b.text = "%s\n%d odun%s" % [Game.BD[k].name, c.w, (", %d taş" % c.s) if c.s > 0 else ""]
+		b.text = "%s\n%s" % [Game.BD[k].name, _cost_s(c)]
 		b.tooltip_text = Game.BD[k].desc
 		var kk: String = k
 		b.pressed.connect(func():
@@ -218,7 +219,7 @@ func _ready() -> void:
 				show_toast("%s için Gelişim panelinden “%s” öğren." % [Game.BD[kk].name, g.tech_def(tk).name], false)
 				return
 			if not g.afford(kk):
-				show_toast("%s: %d odun%s gerekli." % [Game.BD[kk].name, c.w, (", %d taş" % c.s) if c.s > 0 else ""], false)
+				show_toast("%s: %s gerekli." % [Game.BD[kk].name, _cost_s(c)], false)
 				return
 			open_sheet(null)
 			build_chosen.emit(kk))
@@ -356,6 +357,9 @@ func _ready() -> void:
 	mainrow.add_child(jb)
 	mainrow.add_child(tbn)
 	side.add_child(mainrow)
+	_ready_p4(lay, cv, mainrow)
+	mid.offset_left = 165
+	side.offset_left = -350
 
 	# oyun bitti
 	over_box = _panel()
@@ -484,13 +488,14 @@ func _icon(n: String) -> TextureRect:
 	return tr
 
 func any_sheet() -> bool:
-	return build_sheet.visible or jobs_sheet.visible or tech_sheet.visible
+	return build_sheet.visible or jobs_sheet.visible or tech_sheet.visible or kab_sheet.visible
 
 func open_sheet(s) -> void:
 	var show: bool = s != null and not s.visible
 	build_sheet.visible = false
 	jobs_sheet.visible = false
 	tech_sheet.visible = false
+	kab_sheet.visible = false
 	if show:
 		s.visible = true
 	side_gap.visible = not show
@@ -598,7 +603,7 @@ func show_toast(msg: String, warn: bool) -> void:
 func set_hint(t: String) -> void:
 	hint.visible = t != ""
 	hint_lbl.text = t
-	hint.get_child(0).get_child(1).text = "Bitti" if t.begins_with("Çit") else "İptal"
+	hint.get_child(0).get_child(1).text = "Bitti" if t.begins_with("Çit") or t.begins_with("Patika") else "İptal"
 
 func refresh() -> void:
 	var st := g.st
@@ -619,13 +624,18 @@ func refresh() -> void:
 		danger = " · ayı!"
 	elif g.wolves_active():
 		danger = " · kurtlar!"
-	tday.text = "Gün %d%s%s" % [g.day + 1, " · gece" if g.is_night() else "", danger]
-	tsea.text = "%s, yıl %d%s" % [Game.SEASONS[g.season()], g.day / (Game.SDAYS * 4) + 1, " · " + Game.WEATHER[g.weather.k] if g.weather != null else ""]
+	tday.text = "Gün %d%s%s%s" % [g.day + 1, " · " + Game.WEATHER[g.weather.k] if g.weather != null else "", " · gece" if g.is_night() else "", danger]
+	var fc := g.forecast()
+	tsea.text = "%s, yıl %d · %s" % [Game.SEASONS[g.season()], g.day / (Game.SDAYS * 4) + 1, ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)]
+	tsea.add_theme_color_override("font_color", Color("ffb08f") if fc.s == 2 and not (fc.ok_food and fc.ok_wood) else INK)
+	if kab_sheet.visible:
+		render_kab()
+	mini.visible = not any_sheet() or kab_sheet.visible
 	for k in build_btns:
 		var tk: String = Game.BD[k].get("tech", "")
 		var lock: bool = tk != "" and not g.tech.has(tk)
 		var c: Dictionary = Game.BD[k].cost
-		build_btns[k].text = "%s\n%s" % [Game.BD[k].name, ("Kilitli · " + g.tech_def(tk).name) if lock else "%d odun%s" % [c.w, (", %d taş" % c.s) if c.s > 0 else ""]]
+		build_btns[k].text = "%s\n%s" % [Game.BD[k].name, ("Kilitli · " + g.tech_def(tk).name) if lock else _cost_s(c)]
 		build_btns[k].modulate = Color(1, 1, 1, 0.4 if lock else (1.0 if g.afford(k) else 0.45))
 	var any_tech: bool = not g.tech.is_empty() or st.h + st.b + st.t + st.c > 0
 	mats.visible = any_tech
@@ -649,6 +659,7 @@ func _card() -> void:
 	var sel = main.view.sel
 	if sel == null or main.view.mode != "" or any_sheet():
 		card.visible = false
+		acts_role = false
 		return
 	var t := ""
 	var d := ""
@@ -676,6 +687,7 @@ func _card() -> void:
 				"heal": task = "Hasta iyileştiriyor"
 				"tame": task = "Hayvan evcilleştiriyor"
 				"hide": task = "Saklanıyor"
+				"goto": task = "Gönderildiği yere gidiyor"
 				"fish": task = "Balık tutuyor"
 				"clay": task = "Çömlek yapıyor"
 		if v.child:
@@ -699,6 +711,8 @@ func _card() -> void:
 			d = "%d taş kaldı" % o.amt
 		else:
 			d = "%d meyve · kış dışında her gün yenilenir" % o.amt
+		if o.pri:
+			d += " · öncelikli"
 	else:
 		var b: Dictionary = sel
 		if not g.bld.has(b):
@@ -707,7 +721,7 @@ func _card() -> void:
 			return
 		t = Game.BD[b.k].name
 		if not b.done:
-			d = "İnşa ediliyor: %%%d" % int(b.prog / Game.BD[b.k].work * 100)
+			d = "İnşa ediliyor: %%%d%s" % [int(b.prog / Game.BD[b.k].work * 100), " · öncelikli" if b.pri else ""]
 		elif b.k == "pottery":
 			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, g.st.p * 10]
 		elif b.k == "workshop":
@@ -733,6 +747,314 @@ func _card() -> void:
 	card_t.text = t
 	card_d.text = d
 	card.visible = true
+	render_acts(sel)
 
 func _rn(r: String) -> String:
 	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban"}.get(r, r)
+
+
+func _cost_s(c: Dictionary) -> String:
+	var a := []
+	if c.w > 0:
+		a.append("%d odun" % c.w)
+	if c.s > 0:
+		a.append("%d taş" % c.s)
+	return ", ".join(a) if not a.is_empty() else "bedava"
+
+
+# ---------------- 4. aşama: kart komutları, kabile paneli, küçük harita ----------------
+var acts: HFlowContainer
+var acts_key := ""
+var acts_role := false
+var del_t := 0
+var kab_sheet: PanelContainer
+var stat_lbl: Label
+var auto_rows := {}
+var log_box: VBoxContainer
+var log_key := ""
+var mini: Mini
+
+func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
+	acts = HFlowContainer.new()
+	acts.add_theme_constant_override("h_separation", 6)
+	acts.add_theme_constant_override("v_separation", 6)
+	cv.add_child(acts)
+	# kabile paneli
+	kab_sheet = _sheet("Kabile")
+	var kb: VBoxContainer = kab_sheet.get_meta("body")
+	stat_lbl = Label.new()
+	stat_lbl.add_theme_font_size_override("font_size", 13)
+	stat_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	kb.add_child(stat_lbl)
+	var ah := Label.new()
+	ah.text = "Otomatik kurallar"
+	ah.add_theme_font_size_override("font_size", 15)
+	ah.add_theme_color_override("font_color", FIRE)
+	kb.add_child(ah)
+	for e in [["wood", "Odun"], ["stone", "Taş"], ["food", "Yiyecek"], ["winter", ""]]:
+		var key: String = e[0]
+		var r := HBoxContainer.new()
+		var l := Label.new()
+		l.add_theme_font_size_override("font_size", 12)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(l)
+		var row := {"l": l, "name": e[1]}
+		if key != "winter":
+			var mi := _button("−")
+			mi.custom_minimum_size = Vector2(36, 36)
+			mi.pressed.connect(func(): g.auto[key].thr = maxi(10, g.auto[key].thr - 10); render_kab())
+			var pl := _button("+")
+			pl.custom_minimum_size = Vector2(36, 36)
+			pl.pressed.connect(func(): g.auto[key].thr = mini(300, g.auto[key].thr + 10); render_kab())
+			r.add_child(mi)
+			r.add_child(pl)
+		var tg := _button("")
+		tg.custom_minimum_size = Vector2(66, 36)
+		tg.toggle_mode = true
+		tg.pressed.connect(func(): g.auto[key].on = tg.button_pressed; g.auto_t = 0.0; render_kab())
+		r.add_child(tg)
+		row.tg = tg
+		kb.add_child(r)
+		auto_rows[key] = row
+	var lh := Label.new()
+	lh.text = "Olaylar (dokun: oraya git)"
+	lh.add_theme_font_size_override("font_size", 15)
+	lh.add_theme_color_override("font_color", FIRE)
+	kb.add_child(lh)
+	log_box = VBoxContainer.new()
+	log_box.add_theme_constant_override("separation", 3)
+	kb.add_child(log_box)
+	side.add_child(kab_sheet)
+	side.move_child(kab_sheet, side.get_child_count() - 2)
+	var kbn := _button("Kabile")
+	kbn.custom_minimum_size = Vector2(0, 50)
+	kbn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kbn.pressed.connect(func(): main.set_mode(""); open_sheet(kab_sheet); render_kab())
+	mainrow.add_child(kbn)
+	for b in mainrow.get_children():
+		b.add_theme_font_size_override("font_size", 15)
+	# küçük harita
+	mini = Mini.new()
+	mini.ui = self
+	mini.position = Vector2(0, 64)
+	mini.size = Vector2(Mini.W, Mini.W / 2)
+	mini.custom_minimum_size = mini.size
+	lay.add_child(mini)
+
+func _act(t: String, f: Callable, on := false) -> Button:
+	var b := _button(t)
+	b.custom_minimum_size = Vector2(0, 38)
+	b.add_theme_font_size_override("font_size", 14)
+	if on:
+		b.toggle_mode = true
+		b.button_pressed = true
+	b.pressed.connect(f)
+	acts.add_child(b)
+	return b
+
+func _need_role(k: String) -> String:
+	for R in Game.ROLES:
+		if R.get("need", "") == k:
+			return R.k
+	return ""
+
+func render_acts(sel) -> void:
+	var key := ""
+	if sel != null:
+		key = "%d|%s|%s|%s|%s|%d" % [sel.get_instance_id() if sel is Object else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)), sel.get("pri", false), main.view.follow == sel, sel.get("done", false), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 else 0]
+		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count())
+	if key == acts_key:
+		return
+	acts_key = key
+	for c in acts.get_children():
+		acts.remove_child(c)
+		c.queue_free()
+	if sel == null:
+		return
+	if sel.has("hunger"):
+		var v: Dictionary = sel
+		if acts_role:
+			_act("‹", func(): acts_role = false)
+			_act("Serbest", func(): g.set_role(v, ""); acts_role = false, v.role == "")
+			for R in Game.ROLES:
+				var rk: String = R.k
+				if v.role == rk or g.want.get(rk, 0) < g.slots(rk):
+					_act(R.name, func(): g.set_role(v, rk); acts_role = false, v.role == rk)
+			return
+		_act("Takibi bırak" if main.view.follow == v else "Takip et", func(): main.view.follow = null if main.view.follow == v else v)
+		if not v.child:
+			_act("Gönder", func(): main.set_mode("goto"))
+			_act("İş ver", func(): acts_role = true)
+	elif sel.has("amt"):
+		var o: Dictionary = sel
+		if o.amt > 0:
+			_act("Öncelikli" if o.pri else "Öncelik ver", func(): o.pri = not o.pri, o.pri)
+			_act("Çevredekiler de", func():
+				var n := g.mark_area(o)
+				show_toast("%d kaynak daha öncelikli." % n if n > 0 else "Çevrede başka yok.", false))
+	else:
+		var b: Dictionary = sel
+		if b.k == "fire":
+			return
+		if not b.done:
+			_act("Öncelikli" if b.pri else "Önce bunu yap", func(): b.pri = not b.pri, b.pri)
+		var rk := _need_role(b.k)
+		if b.done and rk != "":
+			_act("+ İşçi", func(): g.add_worker(rk))
+		if b.k != "fence" and b.k != "road":
+			_act("Taşı", func(): main.set_mode("move"))
+		var armed := Time.get_ticks_msec() - del_t < 3000
+		_act("Emin misin?" if armed else "Yık", func():
+			if Time.get_ticks_msec() - del_t < 3000:
+				del_t = 0
+				g.demolish(b)
+				main.view.sel = null
+			else:
+				del_t = Time.get_ticks_msec())
+
+func render_kab() -> void:
+	if g == null or g.auto.is_empty():
+		return
+	var fc := g.forecast()
+	var pop := g.vil.size()
+	var sick := g.vil.filter(func(v): return v.sick).size()
+	var cold := g.vil.filter(func(v): return v.cold).size()
+	var pens := g.wild.filter(func(a): return a.pen != null).size()
+	var hz := []
+	if not g.raiders.is_empty(): hz.append("akın")
+	if g.bears.any(func(w): return not w.leave): hz.append("ayı")
+	if g.wolves_active(): hz.append("kurtlar")
+	var rows := [
+		"Mevsim: %s · %s" % [Game.SEASONS[fc.s], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)],
+		"Yiyecek: %d · günde %d yenir · %d gün yeter" % [int(g.st.f), fc.eat_now, fc.food_days],
+		"Kış hazırlığı: %d yiyecek %s · %d odun %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "yeter" if fc.ok_wood else "eksik"],
+		"Bozulma: günde ~%d yiyecek (çömlek ve çardak korur)" % fc.spoil,
+		"Giysi: %d / %d köylü · Alet: %d (%s)" % [g.st.c, pop, g.st.t, Game.TOOLN[g.tool_tier]],
+		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
+		"Malzeme: deri %d · kemik %d · çakmaktaşı %d" % [g.st.h, g.st.b, g.st.fl],
+		"Hayvanlar: %d ağılda · %d köpek" % [pens, g.dogs.size()],
+		"Tehlike: %s" % (", ".join(hz) if not hz.is_empty() else "yok"),
+		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
+	]
+	stat_lbl.text = "\n".join(rows)
+	var role_n := {"wood": "oduncu", "stone": "taşçı", "food": "yiyecek işçisi"}
+	for key in auto_rows:
+		var row: Dictionary = auto_rows[key]
+		var on: bool = g.auto[key].on
+		if key == "winter":
+			row.l.text = "Sonbaharda kış için yiyecek ve odun işçisi ekle"
+		else:
+			row.l.text = "%s %d altına düşerse %s ekle" % [row.name, g.auto[key].thr, role_n[key]]
+		row.tg.button_pressed = on
+		row.tg.text = "Açık" if on else "Kapalı"
+	var lk := "%d|%s" % [g.elog.size(), g.elog[-1].m if not g.elog.is_empty() else ""]
+	if lk != log_key:
+		log_key = lk
+		for c in log_box.get_children():
+			log_box.remove_child(c)
+			c.queue_free()
+		if g.elog.is_empty():
+			var l := Label.new()
+			l.text = "Henüz olay yok."
+			l.add_theme_font_size_override("font_size", 12)
+			log_box.add_child(l)
+		var n := 0
+		for k in range(g.elog.size() - 1, -1, -1):
+			var e: Dictionary = g.elog[k]
+			var b := _button("Gün %d · %s" % [e.d + 1, e.m])
+			b.add_theme_font_size_override("font_size", 12)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size = Vector2(0, 30)
+			if e.w:
+				b.add_theme_color_override("font_color", Color("ffb08f"))
+			var at = e.at
+			if at != null:
+				b.pressed.connect(func(): open_sheet(null); main.jump_to(at[0], at[1]))
+			else:
+				b.disabled = true
+				b.add_theme_color_override("font_disabled_color", Color(INK, 0.75) if not e.w else Color("ffb08f"))
+			log_box.add_child(b)
+			n += 1
+			if n >= 40:
+				break
+
+
+class Mini extends Control:
+	const W := 150.0
+	var ui
+	var tex: ImageTexture
+	var built := -1
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _build() -> void:
+		var g: Game = ui.g
+		var N := Game.N
+		var img := Image.create(N * 2, N, false, Image.FORMAT_RGBA8)
+		var s := g.season()
+		var gc: Color = [Color("6f9a45"), Color("86a447"), Color("a08a45"), Color("dfe5e2")][s]
+		var cols := {"g": gc, "d": Color("8a6a46"), "s": Color("cdb886"), "w": Color("2f6f93") if s != 3 else Color("a9c3cf")}
+		for y in N:
+			for x in N * 2:
+				var i := (x - N + 2 * y) / 2
+				var j := (2 * y - x + N) / 2
+				if i < 0 or j < 0 or i >= N or j >= N:
+					continue
+				img.set_pixel(x, y, cols[g.T(i, j).t])
+		var tc := Color("2f5a2a") if s != 3 else Color("5a6f5a")
+		for o in g.res:
+			if o.k == "tree" and o.amt > 0:
+				var x: int = o.i - o.j + N
+				var y: int = (o.i + o.j) / 2
+				if x >= 0 and x < N * 2 and y >= 0 and y < N:
+					img.set_pixel(x, y, tc)
+		tex = ImageTexture.create_from_image(img)
+
+	func w2m(x: float, y: float) -> Vector2:
+		# kare koordinatı -> küçük harita noktası
+		var k := W / (Game.N * 2.0)
+		return Vector2((x - y) * k + W / 2, (x + y) * k / 2)
+
+	func _process(_dt: float) -> void:
+		if ui.g == null or ui.g.tiles.is_empty():
+			return
+		var key: int = ui.g.season() * 100000 + ui.g.day
+		if key != built:
+			built = key
+			_build()
+		queue_redraw()
+
+	func _draw() -> void:
+		if tex == null:
+			return
+		var g: Game = ui.g
+		var h := W / 2
+		draw_colored_polygon(PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2)]), Color(0.16, 0.11, 0.07, 0.85))
+		draw_texture_rect(tex, Rect2(0, 0, W, h), false)
+		for b in g.bld:
+			if b.k == "fence" or b.k == "road":
+				continue
+			draw_rect(Rect2(w2m(b.i + 0.5, b.j + 0.5) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("f0a63a") if b.k == "fire" else Color("e9d3a8"))
+		for v in g.vil:
+			draw_rect(Rect2(w2m(v.x, v.y) - Vector2(1, 1), Vector2(2, 2)), Color.WHITE)
+		for arr in [g.wolves, g.bears, g.raiders]:
+			for w in arr:
+				draw_rect(Rect2(w2m(w.x, w.y) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("ff4a2a"))
+		# kameranın gördüğü alan
+		var cam: Camera2D = ui.main.cam
+		var vs: Vector2 = get_viewport_rect().size / cam.zoom
+		var k := W / (Game.N * 2.0) / 32.0
+		var c: Vector2 = Vector2(cam.position.x * k + W / 2, cam.position.y * k)
+		draw_rect(Rect2(c - vs * k / 2, vs * k), Color(1, 1, 1, 0.8), false, 1.0)
+
+	func _gui_input(e: InputEvent) -> void:
+		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+			var k := W / (Game.N * 2.0) / 32.0
+			var cam: Camera2D = ui.main.cam
+			ui.main.view.follow = null
+			cam.position = Vector2((e.position.x - W / 2) / k, e.position.y / k)
+			ui.main._clamp_cam()
+			accept_event()

@@ -8,6 +8,7 @@ const PASSES := 6  # 0 çimen, 1 toprak, 2 kum, 3 su rengi, 4 su dokusu, 5 su de
 
 var g: Game
 var season := -1
+var wday := -1
 var tex := {}
 var blob: Texture2D
 var chunks: Array = []
@@ -44,8 +45,14 @@ func refresh() -> void:
 func _process(_dt: float) -> void:
 	if g and not g.tiles.is_empty() and g.season() != season:
 		season = g.season()
+		wday = g.day
 		for c in chunks:
 			c.queue_redraw()
+	elif g and not g.tiles.is_empty() and g.day != wday:
+		wday = g.day
+		for c in chunks:
+			if c.pass_i == 1:
+				c.queue_redraw()
 
 func _put(ci: CanvasItem, t: Texture2D, c: Vector2, k: float, flip: bool, col := Color.WHITE) -> void:
 	var w := 68.0 * k
@@ -76,6 +83,8 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 						_put(ci, tex["g%d" % s], c, 1.5, fl, Color(0.88 + 0.12 * v, 0.9 + 0.1 * v, 0.84 + 0.1 * v))
 				1:
 					if t.t == "d": _put(ci, tex["d%d" % s], c, 1.6, fl)
+					elif t.t == "g" and g.wear[j * N + i] > 25:
+						_put(ci, tex["d%d" % s], c, 1.25, fl, Color(1, 1, 1, minf(0.8, (g.wear[j * N + i] - 25) / 35.0)))
 				2:
 					if t.t == "s": _put(ci, tex["s%d" % s], c, 1.5, fl)
 				3:

@@ -29,7 +29,7 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - Yayın: GitHub Pages, `main` dalı `docs/` klasörü. Oyun adresi: https://thamyris18.github.io/-lk-ocak/oyun/
 - Bulut oturumunda Godot yoksa: `Godot_v4.4.1-stable_linux.x86_64.zip` ve export şablonlarından `web_nothreads_release.zip` GitHub sürümlerinden indirilir, `~/.local/share/godot/export_templates/4.4.1.stable/` içine konur.
 - Harita 128×128 kare (`Game.N`). Zemin 16×16 parçalara bölünür, ekran dışı parçalar çizilmez.
-- Taşıma sırası: 1) temel (dünya, köylüler, kulübe/tarla/depo, mevsimler) ✓ 2) av, balık, çömlek, kurtlar, hava ✓ 3) gelişim ağacı, alet/giysi, hastalık, buzul çağı hayvanları, ayı, akınlar, köpekler ✓ 4) komutlar, patika, küçük harita, günlük. HTML sürümü, Godot ona yetişene kadar ana oyun olarak kalır.
+- Taşıma sırası: 1) temel (dünya, köylüler, kulübe/tarla/depo, mevsimler) ✓ 2) av, balık, çömlek, kurtlar, hava ✓ 3) gelişim ağacı, alet/giysi, hastalık, buzul çağı hayvanları, ayı, akınlar, köpekler ✓ 4) komutlar (takip, gönder, iş ver, öncelik, taşı, yık), patika ve çiğnenen yollar, küçük harita, olay günlüğü, kış tahmini, otomatik kurallar, Kabile paneli ✓ HTML sürümü, Godot ona yetişene kadar ana oyun olarak kalır.
 
 ## Çalışma düzeni
 

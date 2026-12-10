@@ -9,6 +9,7 @@ var SP := {}
 var sel = null          # seçili nesne (Dictionary) ya da null
 var hover := Vector2i(-1, -1)
 var mode := ""          # inşa kipi
+var follow = null       # kameranın izlediği köylü
 var rt := 0.0
 const VEC := {}   # kodla çizilen bina kalmadı; b_* fonksiyonları yedek olarak duruyor
 var _al := 1.0
@@ -110,7 +111,14 @@ func _draw() -> void:
 	# inşa önizlemesi
 	if mode != "" and g.inb(hover.x, hover.y):
 		var c := Vector2((hover.x - hover.y) * 32, (hover.x + hover.y + 1) * 16)
-		dia(c, Color(1, 0.83, 0.29, 0.45) if g.can_place(hover.x, hover.y, mode) and g.afford(mode) else Color(0.9, 0.27, 0.2, 0.45))
+		var ok := false
+		if mode == "goto":
+			ok = g.walk(hover.x, hover.y)
+		elif mode == "move":
+			ok = sel != null and sel.has("k") and Game.BD.has(sel.k) and g.can_place(hover.x, hover.y, sel.k)
+		else:
+			ok = g.can_place(hover.x, hover.y, mode) and g.afford(mode)
+		dia(c, Color(1, 0.83, 0.29, 0.45) if ok else Color(0.9, 0.27, 0.2, 0.45))
 	var L := []
 	var flat := []
 	for j in range(j0, j1 + 1):
@@ -123,7 +131,7 @@ func _draw() -> void:
 				L.append([i + j + 1.0, 0, o, p])
 			var b = g.bld_at[j * N + i]
 			if b != null:
-				if b.k == "field" and b.stage != "ripe":
+				if (b.k == "field" and b.stage != "ripe") or b.k == "road":
 					flat.append([b, p])
 				else:
 					L.append([i + j + 1.0, 1, b, p])
@@ -150,6 +158,8 @@ func _draw() -> void:
 		kk += 1
 	for e in flat:
 		draw_bld(e[0], e[1], s)
+		if e[0].pri:
+			flag(e[1])
 	L.sort_custom(func(a, b): return a[0] < b[0])
 	for e in L:
 		var o = e[2]
@@ -159,10 +169,14 @@ func _draw() -> void:
 				draw_res(o, p, s)
 				if sel == o:
 					ring(p, 16, 8)
+				if o.pri:
+					flag(p + Vector2(8, -20))
 			1:
 				draw_bld(o, p, s)
 				if sel == o:
 					ring(p + Vector2(0, 2), 24, 11)
+				if o.pri:
+					flag(p + Vector2(18, -30))
 			2:
 				draw_vil(o, p)
 			3:
@@ -221,6 +235,18 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 			dia(p, Color(0.9, 0.93, 0.93, 0.5))
 		if not b.done:
 			bar(p + Vector2(0, -26), prog)
+		return
+	if b.k == "road":
+		var a := 0.45 + 0.55 * prog
+		var pts := PackedVector2Array([p + Vector2(0, -16), p + Vector2(32, 0), p + Vector2(0, 16), p + Vector2(-32, 0)])
+		draw_colored_polygon(pts, Color(0.5, 0.38, 0.25, 0.7 * a))
+		var pts2 := PackedVector2Array([p + Vector2(0, -10), p + Vector2(20, 0), p + Vector2(0, 10), p + Vector2(-20, 0)])
+		draw_colored_polygon(pts2, Color(0.66, 0.53, 0.37, 0.7 * a) if s != 3 else Color(0.86, 0.86, 0.84, 0.7 * a))
+		for q in 4:
+			var h: int = (b.i * 31 + b.j * 17 + q * 13) % 97
+			ellipse(p + Vector2((h % 30) - 15, ((h / 7) % 12) - 6), 2.2, 1.2, Color(0.42, 0.4, 0.36, 0.8 * a))
+		if not b.done:
+			bar(p + Vector2(0, -18), prog)
 		return
 	if b.k == "fence":
 		var a := 0.35 + 0.65 * prog
@@ -297,6 +323,8 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		bob = absf(sin(v.an * 7)) * 1.2
 	if sel == v:
 		ring(p, 10, 5)
+	if follow == v:
+		ring(p, 14, 7)
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	spr(r[0], p - Vector2(0, bob), 1.0, v.face < 0)
 	if v.hp < 60:
@@ -476,3 +504,8 @@ func draw_raider(w: Dictionary, p: Vector2) -> void:
 	spr(n, p, 1.0, w.face < 0)
 	if w.hp < 4:
 		hpbar(Vector2(p.x, p.y - 42), 12, w.hp / 4.0)
+
+
+func flag(p: Vector2) -> void:
+	draw_line(p, p + Vector2(0, -16), Color("3a2a1a"), 1.5)
+	draw_colored_polygon(PackedVector2Array([p + Vector2(0, -16), p + Vector2(10, -12.5), p + Vector2(0, -9)]), Color("f0a63a"))

@@ -91,6 +91,15 @@ func _demo() -> void:
 	for k in g.raiders.size():
 		g.raiders[k].x = x0 + 2 + k * 0.7
 		g.raiders[k].y = y0 - 6 + k * 0.3
+	for d in range(-4, 5):
+		var rb = g.place("road", c + d, c + 2) if g.can_place(c + d, c + 2, "road") else null
+		if rb != null:
+			rb.done = true
+	for d in range(1, 8):
+		g.wear[(c - 1) * Game.N + c + d] = 60
+	var tr = g.res.filter(func(o): return o.k == "tree" and o.amt > 0)
+	tr.sort_custom(func(a, b): return g.d2(a.i, a.j, c, c) < g.d2(b.i, b.j, c, c))
+	tr[0].pri = true
 	g.vil[1].sick = 1
 	g.vil[2].cold = true
 	g.speed = 0
@@ -116,7 +125,13 @@ func new_game() -> void:
 func set_mode(k: String) -> void:
 	view.mode = k
 	var h := ""
-	if k == "fish":
+	if k == "goto":
+		h = "Gideceği yere dokun"
+	elif k == "move":
+		h = "Yeni yere dokun"
+	elif k == "road":
+		h = "Patika için karelere art arda dokun"
+	elif k == "fish":
 		h = "Su kenarında bir kareye dokun"
 	elif k == "fence":
 		h = "Çit için karelere art arda dokun"
@@ -134,6 +149,12 @@ func _process(dt: float) -> void:
 			s -= h
 			if g.over:
 				break
+	var f = view.follow
+	if f != null:
+		if g.vil.has(f):
+			cam.position = cam.position.lerp(Game.iso(f.x, f.y) - Vector2(0, 14), minf(1.0, dt * 5))
+		else:
+			view.follow = null
 	_light()
 	hud_t -= dt
 	if hud_t <= 0:
@@ -209,6 +230,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if e.position.distance_to(down_pos) > 8:
 				moved = true
 			if moved:
+				view.follow = null
 				cam.position -= e.relative / cam.zoom
 				_clamp_cam()
 
@@ -219,12 +241,21 @@ func _tap(p: Vector2) -> void:
 	var t := _tile_at(p)
 	var i := floori(t.x)
 	var j := floori(t.y)
+	if view.mode == "goto":
+		if view.sel != null and view.sel.has("hunger") and g.vil.has(view.sel):
+			g.send_to(view.sel, i, j)
+		set_mode("")
+		return
+	if view.mode == "move":
+		if view.sel == null or not g.bld.has(view.sel) or g.move_bld(view.sel, i, j):
+			set_mode("")
+		return
 	if view.mode != "":
 		var b = g.place(view.mode, i, j)
-		if view.mode == "fence":
-			if not g.afford("fence"):
+		if view.mode == "fence" or view.mode == "road":
+			if not g.afford(view.mode):
+				ui.show_toast("Odun bitti, çit çizimi durdu." if view.mode == "fence" else "Taş bitti, patika çizimi durdu.", false)
 				set_mode("")
-				ui.show_toast("Odun bitti, çit çizimi durdu.", false)
 		elif b != null:
 			view.sel = b
 			set_mode("")
@@ -283,3 +314,9 @@ func _load() -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		save_game()
+
+
+func jump_to(x: float, y: float) -> void:
+	view.follow = null
+	cam.position = Game.iso(x, y)
+	_clamp_cam()

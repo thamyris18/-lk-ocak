@@ -71,6 +71,52 @@ func _init() -> void:
 	var d := g.ser()
 	var g2 := Game.new()
 	print("kayıt-yükleme: ", g2.load_data(JSON.parse_string(JSON.stringify(d))), " köylü ", g2.vil.size(), " vahşi ", g2.wild.size(), " çağ ", g2.age, " köpek ", g2.dogs.size())
+	# 4. aşama: patika, komutlar, öncelik, otomatik kurallar, günlük
+	var c0 := Vector2i(Game.N / 2, Game.N / 2)
+	g.st.s += 20
+	g.st.w += 60
+	var roads := 0
+	for dx in range(3, 9):
+		if g.place("road", c0.x + dx, c0.y + 3) != null:
+			roads += 1
+	var hut = null
+	for dx in range(-6, 6):
+		hut = g.place("hut", c0.x + dx, c0.y - 5)
+		if hut != null:
+			break
+	hut.pri = true
+	var free = null
+	for v in g.vil:
+		if not v.child:
+			free = v
+			break
+	g.set_role(free, "")
+	var sent := g.send_to(free, c0.x + 6, c0.y + 3)
+	var tr0 = g.res.filter(func(o): return o.k == "tree" and o.amt > 0)[0]
+	var marked := g.mark_area(tr0) + 1
+	tr0.pri = true
+	g.auto.wood.on = true
+	g.auto.wood.thr = 9999
+	run(120)
+	print("patika ", roads, " · gönder ", sent, " (", free.job.type if free.job != null else "boş", ") · kulübe bitti ", hut.done, " · işaretli ", marked, " · çiğnenen kare ", Array(g.wear).filter(func(x): return x > 25).size(), " · oduncu ", g.vil.filter(func(v): return v.role == "wood").size(), " ek ", g.auto_add.get("wood", []).size())
+	var mv = null
+	for b0 in g.bld:
+		if b0.k == "store" or b0.k == "lodge":
+			mv = b0
+			break
+	if mv != null:
+		var moved := false
+		for dx in range(-8, 8):
+			if g.move_bld(mv, c0.x + dx, c0.y + 8):
+				moved = true
+				break
+		print("taşındı ", moved)
+	var w0: int = g.st.w
+	g.demolish(hut)
+	print("yıkım iadesi odun +", g.st.w - w0, " · tahmin ", g.forecast())
+	var d4 := g.ser()
+	var g4 := Game.new()
+	print("kayıt-yükleme 2: ", g4.load_data(JSON.parse_string(JSON.stringify(d4))), " günlük ", g4.elog.size(), " öncelikli ", g4.res.filter(func(o): return o.pri).size(), " oto ", g4.auto.wood, " yerli olay ", g4.elog.filter(func(e): return e.at != null).size())
 	var bad := log.filter(func(m): return "öldü" in m)
 	print("ölümler: ", bad)
 	print("bilgi kazancı: ", log.filter(func(m): return m.begins_with("+")).size(), " · son: ", log.slice(-6))
