@@ -316,6 +316,33 @@ func _init():
 	ge.exped.ret = ge.day
 	ge.exped_return()
 	ok.append(["sefer döner", ge.exped == null and ge.vil.size() >= pop0 - 2])
+	# kolaylıklar: bölgeler, öncelik, danışman
+	var gz := Game.new()
+	gz.fresh_game()
+	var cz := Game.N / 2
+	gz.add_zone("nocut", cz - 15, cz - 15, cz + 15, cz + 15)
+	var zv: Dictionary = gz.vil[0]
+	zv.x = cz + 0.5
+	zv.y = cz + 0.5
+	var zt = gz.find_node(zv, "tree")
+	ok.append(["kesme yasağında ağaç kesilmez", zt == null or absi(zt.i - cz) > 15 or absi(zt.j - cz) > 15])
+	gz.del_zone_at(cz, cz)
+	var far = null
+	for o in gz.res:
+		if o.k == "bush" and o.amt > 0 and gz.is_seen(o.i, o.j) and Game.d2(o.i, o.j, cz, cz) > 64:
+			far = o
+			break
+	if far != null:
+		gz.add_zone("gather", far.i - 1, far.j - 1, far.i + 1, far.j + 1)
+	var gbu = gz.find_node(zv, "bush")
+	ok.append(["toplama alanı öncelikli", far == null or (gbu != null and absi(gbu.i - far.i) <= 1 and absi(gbu.j - far.j) <= 1)])
+	gz.prio.wood = 2
+	var gz2 := Game.new()
+	gz2.load_data(JSON.parse_string(JSON.stringify(gz.ser())))
+	ok.append(["öncelik ve bölgeler kayda girer", gz2.prio.wood == 2 and gz2.zones.size() == 1 and gz2.has_gz])
+	gz.st.f = 2
+	var adv: Array = gz.advice()
+	ok.append(["danışman yiyecek azlığını söyler", adv.size() > 0 and adv[0].begins_with("Yiyecek")])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

@@ -103,6 +103,14 @@ func ring(c: Vector2, rx: float, ry: float) -> void:
 	draw_arc(Vector2.ZERO, rx, 0, TAU, 32, Color("ffd34a"), 2.0 * rx / ry * 0.5 + 1.0)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
+var zone_a := Vector2i(-1, -1)
+
+func zquad(i0: int, j0: int, i1: int, j1: int, fill: Color, edge: Color) -> void:
+	var pts := PackedVector2Array([Game.iso(i0, j0), Game.iso(i1 + 1, j0), Game.iso(i1 + 1, j1 + 1), Game.iso(i0, j1 + 1)])
+	draw_colored_polygon(pts, fill)
+	pts.append(pts[0])
+	draw_polyline(pts, edge, 1.5)
+
 func dia(c: Vector2, col: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -16), c + Vector2(32, 0), c + Vector2(0, 16), c + Vector2(-32, 0)]), col)
 
@@ -177,10 +185,18 @@ func _draw_all() -> void:
 			ok = g.walk(hover.x, hover.y)
 		elif mode == "move":
 			ok = sel != null and sel.has("k") and Game.BD.has(sel.k) and g.can_place(hover.x, hover.y, sel.k)
+		elif mode.begins_with("zone_"):
+			ok = true
+			if zone_a.x >= 0:
+				zquad(mini(zone_a.x, hover.x), mini(zone_a.y, hover.y), maxi(zone_a.x, hover.x), maxi(zone_a.y, hover.y), Color(1, 1, 1, 0.18), Color(1, 1, 1, 0.8))
 		else:
 			ok = g.can_place(hover.x, hover.y, mode) and g.afford(mode)
 		dia(c, Color(0.45, 0.9, 0.35, 0.45) if ok else Color(0.9, 0.27, 0.2, 0.45))
 		ghost_ok = ok
+	var zon: bool = mode.begins_with("zone_")
+	for z in g.zones:
+		var zc := Color(0.9, 0.3, 0.2) if z.k == "nocut" else Color(0.35, 0.8, 0.95)
+		zquad(z.i0, z.j0, z.i1, z.j1, Color(zc, 0.2 if zon else 0.11), Color(zc, 0.9 if zon else 0.6))
 	var L := []
 	var flat := []
 	for j in range(j0, j1 + 1):

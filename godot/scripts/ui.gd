@@ -78,6 +78,7 @@ func _ready() -> void:
 	mats.add_theme_font_size_override("font_size", 12)
 	mats.modulate = Color(1, 1, 1, 0.8)
 	mats.visible = false
+	mats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # uzarsa üst şeridi ekran dışına itmesin
 	rv.add_child(mats)
 	for e in [["w", "ic_wood"], ["s", "ic_stone"], ["f", "ic_berry"], ["wa", "ic_drop"], ["p", "ic_people"], ["h", "ic_happy"]]:
 		var box := HBoxContainer.new()
@@ -234,6 +235,17 @@ func _ready() -> void:
 			build_chosen.emit(kk))
 		grid.add_child(b)
 		build_btns[k] = b
+	for zk in [["zone_nocut", "Kesme yasağı\nağaç kesilmez"], ["zone_gather", "Toplama alanı\nönce burası"], ["zone_del", "Bölge sil\niçine dokun"]]:
+		var zb := _button(zk[1])
+		zb.custom_minimum_size = Vector2(0, 54)
+		zb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		zb.add_theme_font_size_override("font_size", 13)
+		zb.modulate = Color(0.85, 0.95, 1.0)
+		var zm: String = zk[0]
+		zb.pressed.connect(func():
+			open_sheet(null)
+			main.set_mode(zm))
+		grid.add_child(zb)
 	side.add_child(build_sheet)
 
 	# işçi paneli
@@ -258,6 +270,8 @@ func _ready() -> void:
 		var note := Label.new()
 		note.add_theme_font_size_override("font_size", 12)
 		note.modulate = Color(1, 1, 1, 0.7)
+		note.clip_text = true   # uzun not paneli ekran dışına genişletmesin
+		note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		v.add_child(n)
 		v.add_child(note)
 		r.add_child(v)
@@ -276,6 +290,34 @@ func _ready() -> void:
 		r.add_child(plus)
 		jobs_sheet.get_meta("body").add_child(r)
 		job_rows[rk] = {"note": note, "cnt": cnt, "minus": minus, "plus": plus, "row": r}
+	var ph := Label.new()
+	ph.text = "Boştakilerin önceliği"
+	ph.add_theme_font_size_override("font_size", 15)
+	ph.add_theme_color_override("font_color", FIRE)
+	jobs_sheet.get_meta("body").add_child(ph)
+	var pn := Label.new()
+	pn.text = "İşi olmayan köylüler hangi işe önce koşsun? Dokunarak Az / Normal / Yüksek arasında değiştir."
+	pn.add_theme_font_size_override("font_size", 12)
+	pn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pn.modulate = Color(1, 1, 1, 0.7)
+	jobs_sheet.get_meta("body").add_child(pn)
+	for pk in Game.PRIOK:
+		var pr := HBoxContainer.new()
+		var pl := Label.new()
+		pl.text = Game.PRION[pk]
+		pl.add_theme_font_size_override("font_size", 14)
+		pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pr.add_child(pl)
+		var pb := _button("")
+		pb.custom_minimum_size = Vector2(96, 38)
+		pb.add_theme_font_size_override("font_size", 13)
+		var pk2: String = pk
+		pb.pressed.connect(func():
+			g.prio[pk2] = (int(g.prio[pk2]) + 1) % 3
+			_sync_prio())
+		pr.add_child(pb)
+		jobs_sheet.get_meta("body").add_child(pr)
+		prio_btns[pk] = pb
 	side.add_child(jobs_sheet)
 
 	# gelişim paneli
@@ -558,9 +600,18 @@ func _change_job(r: String, d: int) -> void:
 	g.assign_roles()
 	render_jobs()
 
+var prio_btns := {}
+
+func _sync_prio() -> void:
+	for pk in prio_btns:
+		var lv: int = g.prio.get(pk, 1)
+		prio_btns[pk].text = Game.PRIOW[lv]
+		prio_btns[pk].modulate = [Color(0.75, 0.75, 0.75), Color.WHITE, Color(1.0, 0.8, 0.45)][lv]
+
 func render_jobs() -> void:
 	if g == null:
 		return
+	_sync_prio()
 	var cnt := {}
 	for R in Game.ROLES:
 		cnt[R.k] = 0
@@ -692,7 +743,7 @@ func _refresh() -> void:
 	if not any_tech:
 		mats.text = "Çömlek %d · Su yeri %d" % [st.p, g.wcap()]
 	else:
-		mats.text = "Çömlek %d · Deri %d · Kemik %d · Çakmaktaşı %d · Alet %d (%s) · Giysi %d%s" % [st.p, st.h, st.b, st.fl, st.t, Game.TOOLN[g.tool_tier], st.c, ((" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else "") + ((" · Zırh %d" % st.ar) if g.tech.has("deri_zirh") else "")]
+		mats.text = "Çömlek %d · Deri %d · Kemik %d · Çakmak %d · Alet %d · Giysi %d%s" % [st.p, st.h, st.b, st.fl, st.t, st.c, ((" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else "") + ((" · Zırh %d" % st.ar) if g.tech.has("deri_zirh") else "")]
 	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
 	kp_badge.text = str(g.kp)
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
@@ -1097,6 +1148,9 @@ func render_kab() -> void:
 	else:
 		xt += "\nBir köylüye dokunup \"Keşfe gönder\" de ya da uzak diyarlara sefer yolla (4 gün; bilgi, ganimet, göçmen ya da tehlike getirir)."
 	exped_lbl.text = xt
+	adv_lbl.visible = adv_on
+	if adv_on:
+		adv_lbl.text = "\n".join(g.advice().map(func(a): return "• " + a))
 	for k in exped_btns.size():
 		exped_btns[k].disabled = g.exped_why(k + 2) != "ok"
 	var ar := []
@@ -1528,6 +1582,8 @@ var perk_btns := {}
 var ach_lbl: Label
 var kab_trade: Button
 var exped_lbl: Label
+var adv_lbl: Label
+var adv_on := false
 var exped_btns: Array = []
 var edges: Edges
 
@@ -1614,21 +1670,35 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	kab_trade.pressed.connect(func(): open_trade())
 	kb.add_child(kab_trade)
 	kb.move_child(kab_trade, 0)
+	var adv := _button("Şimdi ne yapmalıyım?")
+	adv.add_theme_font_size_override("font_size", 14)
+	adv.add_theme_color_override("font_color", FIRE)
+	adv.pressed.connect(func():
+		adv_on = true
+		render_kab())
+	kb.add_child(adv)
+	kb.move_child(adv, 0)
+	adv_lbl = Label.new()
+	adv_lbl.add_theme_font_size_override("font_size", 13)
+	adv_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	adv_lbl.visible = false
+	kb.add_child(adv_lbl)
+	kb.move_child(adv_lbl, 1)
 	var xh := Label.new()
 	xh.text = "Keşif"
 	xh.add_theme_font_size_override("font_size", 15)
 	xh.add_theme_color_override("font_color", FIRE)
 	kb.add_child(xh)
-	kb.move_child(xh, 1)
+	kb.move_child(xh, 3)
 	exped_lbl = Label.new()
 	exped_lbl.add_theme_font_size_override("font_size", 13)
 	exped_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	kb.add_child(exped_lbl)
-	kb.move_child(exped_lbl, 2)
+	kb.move_child(exped_lbl, 4)
 	var xr := HBoxContainer.new()
 	xr.add_theme_constant_override("separation", 6)
 	kb.add_child(xr)
-	kb.move_child(xr, 3)
+	kb.move_child(xr, 5)
 	for n in [2, 3]:
 		var eb := _button("Sefer: %d kişi (%d yiyecek)" % [n, n * 6])
 		eb.add_theme_font_size_override("font_size", 13)

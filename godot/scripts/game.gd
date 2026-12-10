@@ -129,6 +129,10 @@ const SPECS := {
 	"copper": {"n": "Bakır damarı", "d": "Yeşil damarlı kayalar: taşçı varsa üç günde bir bakır cevheri gelir."},
 }
 const FRIEND := 50
+const PRIOK := ["build", "water", "food", "wood", "stone"]
+const PRION := {"build": "İnşaat", "water": "Su taşıma", "food": "Yiyecek toplama", "wood": "Odun kesme", "stone": "Taş kırma"}
+const PRIOW := ["Az", "Normal", "Yüksek"]
+const PM := [0.15, 1.0, 3.0]
 const RIVAL := -40
 const TRAITS := {
 	"cesur": {"n": "Cesur", "d": "savaşta az yaralanır, kaçmaz"},
@@ -252,6 +256,10 @@ var seen := PackedByteArray()      # sis: keşfedilen kareler
 var fog_new: Array = []            # yeni açılan kareler (çizim için)
 var fog_ver := 0
 var fog_t := 0.0
+var prio := {"build": 1, "water": 1, "food": 1, "wood": 1, "stone": 1}   # boştakilerin iş önceliği
+var zones: Array = []              # {k: nocut|gather, i0, j0, i1, j1}
+var zmask := PackedByteArray()     # 1: kesme yasağı, 2: toplama alanı
+var has_gz := false
 var fog_full := true               # sis dokusu baştan kurulsun
 var specs: Array = []              # özel yerler
 var spec_at := {}
@@ -1580,6 +1588,9 @@ func fresh_game() -> void:
 	fog_ver += 1
 	fog_full = true
 	exped = null
+	prio = {"build": 1, "water": 1, "food": 1, "wood": 1, "stone": 1}
+	zones = []
+	zone_rebuild()
 	reveal(c + 0.5, c + 0.5, 15)
 	add_bld("fire", c, c, true)
 	add_bld("hut", c + 2, c - 1, true)
@@ -1914,6 +1925,9 @@ func pick_kinds() -> Array:
 				if k != o.k:
 					out0.append(k)
 			return out0
+	w *= PM[prio.wood]
+	r *= PM[prio.stone]
+	f *= PM[prio.food]
 	var cp := scap()
 	if st.w >= cp: w *= 0.05
 	if st.s >= cp: r *= 0.05
@@ -1935,9 +1949,12 @@ func find_node(v: Dictionary, k: String) -> Variant:
 	for o in res:
 		if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t or seen[o.j * N + o.i] == 0:
 			continue
+		var zm: int = zmask[o.j * N + o.i] if zmask.size() == N * N else 0
+		if k == "tree" and zm & 1:
+			continue
 		var dx: float = o.i - vx
 		var dy: float = o.j - vy
-		var key: float = dx * dx + dy * dy - (1e4 if o.pri else 0.0)
+		var key: float = dx * dx + dy * dy - (1e4 if o.pri else 0.0) + (900.0 if has_gz and not (zm & 2) else 0.0)
 		if best.size() < 3 or key < best[-1][0]:
 			var at := best.size()
 			while at > 0 and best[at - 1][0] > key:
@@ -2165,16 +2182,103 @@ func decide(v: Dictionary) -> void:
 			return
 		if try_gather(v, [ROLE_KIND[r]]):
 			return
-	if try_build(v):
-		return
-	if st.wa < water_need() * 2 and water_busy() < 2 and try_water(v):
-		return
-	if try_gather(v, pick_kinds()):
+	if free_tail(v):
 		return
 	var c := N / 2.0
 	if go_to(v, floori(c + (randf() - 0.5) * 6), floori(c + (randf() - 0.5) * 6)):
 		v.job = {"type": "wander", "ph": "go"}
 	v.cool = 2.0
+
+func free_tail(v: Dictionary) -> bool:
+	# boştaki köylü: öncelik tablosuna göre inşaat, su, toplama
+	var pb: int = prio.build
+	var pw: int = prio.water
+	if pw == 2 and st.wa < wcap() * 0.8 and water_busy() < maxi(2, vil.size() / 4) and try_water(v):
+		return true
+	if pb == 2 and try_build(v):
+		return true
+	if (prio.food == 2 or prio.wood == 2 or prio.stone == 2) and try_gather(v, pick_kinds()):
+		return true
+	if pb == 1 and try_build(v):
+		return true
+	if pw >= 1 and st.wa < water_need() * 2 and water_busy() < 2 and try_water(v):
+		return true
+	if try_gather(v, pick_kinds()):
+		return true
+	if pb == 0 and try_build(v):
+		return true
+	return false
+
+# ---------------- bölgeler ----------------
+func zone_rebuild() -> void:
+	zmask = PackedByteArray()
+	zmask.resize(N * N)
+	has_gz = false
+	for z in zones:
+		var bit := 1 if z.k == "nocut" else 2
+		if bit == 2:
+			has_gz = true
+		for j in range(z.j0, z.j1 + 1):
+			for i in range(z.i0, z.i1 + 1):
+				zmask[j * N + i] |= bit
+
+func add_zone(k: String, a: int, b: int, c: int, d: int) -> Dictionary:
+	var z := {"k": k, "i0": clampi(mini(a, c), 0, N - 1), "j0": clampi(mini(b, d), 0, N - 1), "i1": clampi(maxi(a, c), 0, N - 1), "j1": clampi(maxi(b, d), 0, N - 1)}
+	zones.append(z)
+	zone_rebuild()
+	return z
+
+func del_zone_at(i: int, j: int) -> bool:
+	for k in range(zones.size() - 1, -1, -1):
+		var z: Dictionary = zones[k]
+		if i >= z.i0 and i <= z.i1 and j >= z.j0 and j <= z.j1:
+			zones.remove_at(k)
+			zone_rebuild()
+			return true
+	return false
+
+func advice() -> Array:
+	# danışman: şu an en önemli birkaç iş
+	var out := []
+	var fc := forecast()
+	var pop := vil.size()
+	if fc.food_days < 4:
+		out.append("Yiyecek %d gün yeter: İşçiler'den toplayıcı, avcı ya da çiftçi ekle." % fc.food_days)
+	if st.wa < water_need() * 2:
+		out.append("Su azalıyor: sucu ata%s." % ("" if count("well") > 0 else " ya da Gelişim'den kuyu kazmayı öğren"))
+	if season() < 3 and fc.to_winter <= 10 and not (fc.ok_food and fc.ok_wood):
+		out.append("Kışa %d gün var, %s eksik: Kabile panelinden kış kuralını aç." % [fc.to_winter, "yiyecek" if not fc.ok_food else "odun"])
+	if pop >= cap() and not bld.any(func(b): return b.k == "hut" and not b.done):
+		out.append("Kulübelerde yer kalmadı (%d/%d): yeni kulübe kur ya da uzun eve yükselt." % [pop, cap()])
+	var sick := vil.filter(func(x): return x.sick).size()
+	if sick > 0 and want.get("heal", 0) == 0:
+		out.append("%d hasta var: şifacı ata (Gelişim: Şifalı otlar)." % sick)
+	var cold := vil.filter(func(x): return x.cold).size()
+	if cold > 0 and season() >= 2:
+		out.append("%d köylünün giysisi yok: dikimevi kur, dikişçi ata." % cold)
+	if not bodies.is_empty() and count("grave") == 0:
+		out.append("%d ölü gömülmeyi bekliyor: mezarlık kur." % bodies.size())
+	var cp := scap()
+	if st.w >= cp or st.s >= cp or st.f >= cp:
+		out.append("Depo dolu: yeni depo kur ya da ambara yükselt.")
+	var cheap := 99
+	for x in TECH:
+		if tech_avail(x):
+			cheap = mini(cheap, x.cost)
+	if kp >= cheap:
+		out.append("%d bilgi puanın var: Gelişim panelinden bir buluş öğren." % kp)
+	var fr := free_count()
+	if fr >= 3:
+		out.append("%d köylü boşta: İşçiler panelinden iş ver." % fr)
+	if hostile_active():
+		out.append("Tehlike var: \"Silah başı!\" ile herkesi savaşa çağırabilirsin.")
+	elif camp != null and fighters() < 4:
+		out.append("Akıncı kampı yakında ama savaşçın az: avcı ekle, duvar ve kule kur.")
+	if day >= 8 and exped == null and not specs.any(func(sp): return sp.found):
+		out.append("Çevre hâlâ bilinmiyor: bir köylüyü keşfe gönder.")
+	if out.is_empty():
+		out.append("Her şey yolunda. Sıradaki hedefler bu panelin başında.")
+	return out.slice(0, 4)
 
 func release(v: Dictionary) -> void:
 	var j = v.job
@@ -3405,7 +3509,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": rit_q, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
@@ -3530,6 +3634,13 @@ func load_data(d: Dictionary) -> bool:
 	fog_ver += 1
 	fog_full = true
 	exped = d.get("exped", null)
+	prio = {"build": 1, "water": 1, "food": 1, "wood": 1, "stone": 1}
+	for pk in d.get("prio", {}):
+		prio[pk] = int(d.prio[pk])
+	zones = []
+	for z in d.get("zones", []):
+		zones.append({"k": z.k, "i0": int(z.i0), "j0": int(z.j0), "i1": int(z.i1), "j1": int(z.j1)})
+	zone_rebuild()
 	if exped != null:
 		exped.ret = int(exped.ret)
 	for k in res.size():

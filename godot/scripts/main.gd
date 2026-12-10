@@ -207,6 +207,8 @@ func _demo() -> void:
 	var cave := {"spk": "cave", "i": c - 10, "j": c + 6, "found": true, "done": false}
 	g.specs.append(cave)
 	g.spec_at[cave.j * Game.N + cave.i] = cave
+	g.add_zone("nocut", c - 12, c - 6, c - 7, c - 1)
+	g.add_zone("gather", c + 6, c + 7, c + 11, c + 11)
 	for e in [[c + 7, c + 4], [c + 8, c + 4]]:
 		if g.can_place(e[0], e[1], "trap"):
 			var tb = g.add_bld("trap", e[0], e[1], true)
@@ -278,7 +280,7 @@ var mouse_hover := false
 ## tek kareye konan bina kipi (duvar/patika gibi art arda çizilenler değil)
 func single_mode() -> bool:
 	var k: String = view.mode
-	return k != "" and k != "goto" and not Game.WALLS.has(k) and k != "road"
+	return k != "" and k != "goto" and not Game.WALLS.has(k) and k != "road" and not k.begins_with("zone_")
 
 func _sync_ghost() -> void:
 	var hv: Vector2i = view.hover
@@ -298,8 +300,13 @@ func confirm_place() -> void:
 func set_mode(k: String) -> void:
 	view.mode = k
 	view.hover = Vector2i(-1, -1)
+	view.zone_a = Vector2i(-1, -1)
 	var h := ""
-	if Game.WALLS.has(k):
+	if k == "zone_nocut" or k == "zone_gather":
+		h = "%s: alanın bir köşesine, sonra karşı köşesine dokun" % ("Kesme yasağı (ağaç kesilmez)" if k == "zone_nocut" else "Toplama alanı (toplayıcılar önce buraya gider)")
+	elif k == "zone_del":
+		h = "Silinecek bölgenin içine dokun"
+	elif Game.WALLS.has(k):
 		h = "%s için karelere art arda dokun" % Game.BD[k].name
 	elif k == "goto":
 		h = "Gideceği yere dokun"
@@ -460,6 +467,22 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	if view.mode == "move":
 		if view.sel == null or not g.bld.has(view.sel) or g.move_bld(view.sel, i, j):
 			set_mode("")
+		return
+	if view.mode.begins_with("zone_"):
+		if view.mode == "zone_del":
+			ui.show_toast("Bölge silindi." if g.del_zone_at(i, j) else "Burada bölge yok.", false)
+			set_mode("")
+			return
+		if not g.inb(i, j):
+			return
+		if view.zone_a.x < 0:
+			view.zone_a = Vector2i(i, j)
+			view.hover = Vector2i(i, j)
+			ui.set_hint("Şimdi karşı köşeye dokun")
+			return
+		var z := g.add_zone("nocut" if view.mode == "zone_nocut" else "gather", view.zone_a.x, view.zone_a.y, i, j)
+		ui.show_toast("%s çizildi (%d×%d)." % ["Kesme yasağı" if z.k == "nocut" else "Toplama alanı", z.i1 - z.i0 + 1, z.j1 - z.j0 + 1], false)
+		set_mode("")
 		return
 	if view.mode != "":
 		var b = g.place(view.mode, i, j)
