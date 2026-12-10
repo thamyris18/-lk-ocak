@@ -224,6 +224,14 @@ def unwhite(name):
     im[..., 3] = a * 255
     return im
 
+def rig_name(cls, start, ri):
+    """cls tek harf ise bütün satırlar o sınıf; liste ise satır başına sınıf, numaralar start sözlüğünden sırayla."""
+    if isinstance(cls, str):
+        return "p%s%02d" % (cls, start + ri)
+    c = cls[ri]
+    k = start[c] + cls[:ri].count(c)
+    return "p%s%02d" % (c, k)
+
 def rig_sheet(name, cls, start):
     im = unwhite(name)
     cs = cells(im, 6, 5)
@@ -272,10 +280,11 @@ def rig_sheet(name, cls, start):
             aa = np.maximum(r[..., 3:], 1)
             r[..., :3] = np.clip(r[..., :3] * 255 / aa, 0, 255)
             img = Image.fromarray(r.astype(np.uint8), "RGBA")
-            out["p%s%02d_%s" % (cls, start + ri, nm)] = (img, ax * RIG_S, ay * RIG_S, ln * RIG_S)
+            out[rig_name(cls, start, ri) + "_" + nm] = (img, ax * RIG_S, ay * RIG_S, ln * RIG_S)
 
 rig_sheet("21-kadinlar-1.webp", "f", 0)
 rig_sheet("21-erkekler-1.webp", "m", 0)
+rig_sheet("21-karisik-1.webp", ["f", "m", "f", "m", "f"], {"f": 5, "m": 5})
 
 # 23: eldeki eşyalar (5×3). Aletler 180° çevrilir (baş +y ucunda, bıçak +x yönünde), tutma noktası sap ucu.
 def put_prop(name, c, size, dim, grip=None, rot=0):
