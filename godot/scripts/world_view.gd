@@ -15,7 +15,7 @@ const VEC := {}   # kodla çizilen bina kalmadı; b_* fonksiyonları yedek olara
 var _al := 1.0
 const SHADOW := Color(0.04, 0.07, 0.02, 0.34)
 const SHB := {"rack": [20, 7], "totem": [9, 3.5], "pen": [0, 0], "tailor": [30, 12]}
-const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot"}
+const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot", "wa": "v_c_pot"}
 
 var shadow_tex: Texture2D
 var draw_us := 0
@@ -299,7 +299,7 @@ func draw_ghost() -> void:
 	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
 	if k == "field":
 		spr("f_empty", p + Vector2(0, 6), 1.0, false, col)
-	elif k == "tower" or k == "anit":
+	elif k == "tower" or k == "anit" or k == "well":
 		dia(p, col * Color(1, 1, 1, 0.6))
 	else:
 		spr("b_" + k, p + Vector2(0, 4), 1.0, false, col)
@@ -366,6 +366,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if b.k == "anit":
 		draw_anit(b, p, prog, s)
 		return
+	if b.k == "well":
+		draw_well(b, p, prog, s)
+		return
 	if b.k == "fence":
 		var a := 0.35 + 0.65 * prog
 		var any := false
@@ -422,6 +425,8 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_grind", false, true]
 		if j.type == "fish" and j.ph == "work":
 			return ["v_fish1" if int(v.an / 1.6) % 3 == 2 else "v_fish0", false]
+		if j.type == "water" and j.ph == "draw":
+			return ["v_grind", false, true]
 		if j.type == "clay":
 			return ["v_craft" if j.ph == "shape" else "v_grind", false, true]
 		if j.type == "fight":
@@ -683,6 +688,42 @@ func draw_wall(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		draw_rect(Rect2(p.x - 3, p.y - h - 4, 6, 3), c2)
 	if not b.done:
 		bar(p + Vector2(0, -h - 12), prog)
+
+func oval(c: Vector2, rx: float, ry: float, col: Color, n := 16) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in n:
+		var a := TAU * k / n
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	draw_colored_polygon(pts, col)
+	return pts
+
+func draw_well(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	# taş bilezikli kuyu: iki direk, makara, ip ve kova
+	var a := 0.35 + 0.65 * prog
+	ellipse(p + Vector2(5, 3), 22, 9, SHADOW)
+	var H := 9.0 * (0.4 + 0.6 * prog)
+	var side := Color(0.5, 0.48, 0.44, a)
+	var top := Color(0.68, 0.66, 0.61, a)
+	if s == 3:
+		top = top.lerp(Color(0.95, 0.96, 0.97, a), 0.55)
+	oval(p, 17, 8.5, side.darkened(0.15))
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-17, 0), p + Vector2(17, 0), p + Vector2(17, -H), p + Vector2(-17, -H)]), side)
+	oval(p - Vector2(0, H), 17, 8.5, top)
+	oval(p - Vector2(0, H), 11, 5.2, Color(0.12, 0.2, 0.27, a) if b.done else Color(0.25, 0.2, 0.15, a))
+	if b.done:
+		oval(p - Vector2(0, H - 0.6), 8, 3.4, Color(0.25, 0.45, 0.6, 0.9))
+		for q in 5:   # taş dokusu
+			var x := -14.0 + q * 7.0
+			draw_line(p + Vector2(x, -2), p + Vector2(x + 3, -H + 2), Color(0.38, 0.36, 0.33, a), 1.0)
+		var wood := Color(0.42, 0.29, 0.17, a)
+		draw_line(p + Vector2(-15, -H), p + Vector2(-13, -H - 26), wood, 3.0)
+		draw_line(p + Vector2(15, -H), p + Vector2(13, -H - 26), wood, 3.0)
+		draw_line(p + Vector2(-15, -H - 24), p + Vector2(15, -H - 24), Color(0.55, 0.39, 0.22, a), 3.0)
+		draw_rect(Rect2(p.x - 3, p.y - H - 27, 6, 6), Color(0.33, 0.22, 0.12, a))
+		draw_line(p + Vector2(0, -H - 22), p + Vector2(0, -H - 9), Color(0.82, 0.74, 0.55, a), 1.0)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-3.5, -H - 10), p + Vector2(3.5, -H - 10), p + Vector2(2.6, -H - 4), p + Vector2(-2.6, -H - 4)]), Color(0.5, 0.33, 0.18, a))
+	else:
+		bar(p + Vector2(0, -H - 16), prog)
 
 func draw_tower(b: Dictionary, p: Vector2, prog: float) -> void:
 	var a := 0.35 + 0.65 * prog

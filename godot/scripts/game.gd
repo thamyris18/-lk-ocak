@@ -15,6 +15,7 @@ const NAMES := ["Arka", "Tuna", "Ulu", "Kaya", "Ayla", "Bora", "Sungur", "Altay"
 const BD := {
 	"hut": {"name": "Kulübe", "cost": {"w": 18, "s": 4}, "work": 10.0, "desc": "Nüfus kapasitesini 3 artırır."},
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Çiftçiler eker ve hasat eder. Kışın ekim olmaz."},
+	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 30 su verir (kuraklıkta 15). Yakın tarlaları sular.", "tech": "kuyu"},
 	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Odun, taş ve yiyecek sığacak yeri 80 artırır; toplayıcılar buraya da bırakır."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
@@ -33,11 +34,12 @@ const BD := {
 	"pen": {"name": "Ağıl", "cost": {"w": 20, "s": 0}, "work": 6.0, "desc": "Çoban yabani keçi ve koyunları evcilleştirir. Keçi süt, koyun yün verir.", "tech": "evcil"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "totem", "pen", "wall", "swall", "tower", "anit"]
+const BORDER := ["hut", "field", "store", "well", "road", "fence", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "totem", "pen", "wall", "swall", "tower", "anit"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar"},
 	{"k": "gather", "name": "Toplayıcı", "note": "Çalılardan meyve toplar"},
+	{"k": "water", "name": "Sucu", "note": "Dereden ya da kuyudan su taşır"},
 	{"k": "farm", "name": "Çiftçi", "need": "field", "per": 2, "note": "Tarlaları eker, hasat eder"},
 	{"k": "hunt", "name": "Avcı", "need": "lodge", "per": 2, "note": "Geyik avlar, kurtlarla savaşır"},
 	{"k": "fish", "name": "Balıkçı", "need": "fish", "per": 2, "note": "Balık tutar, 3 yiyecek"},
@@ -50,10 +52,10 @@ const ROLES := [
 ]
 const WALLS := ["fence", "wall", "swall"]
 # köylünün başındaki rol işareti (İşçiler panelinde de aynı renk)
-const ROLE_COL := {"wood": "c98a3a", "stone": "a7a9ad", "gather": "d0405a", "farm": "e8c547", "hunt": "8a2b1d", "fish": "3f8fd6",
+const ROLE_COL := {"wood": "c98a3a", "stone": "a7a9ad", "gather": "d0405a", "water": "6fd0f0", "farm": "e8c547", "hunt": "8a2b1d", "fish": "3f8fd6",
 	"potter": "d77a45", "tool": "6f7f8f", "tailor": "9a62c9", "heal": "5fbf5a", "herd": "f2efe6", "guard": "2b2b2b"}
 const ROLE_KIND := {"wood": "tree", "stone": "rock", "gather": "bush"}
-const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery", "tool": "craft", "tailor": "craft", "heal": "heal", "herd": "herd", "guard": "hunt"}
+const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "water": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery", "tool": "craft", "tailor": "craft", "heal": "heal", "herd": "herd", "guard": "hunt"}
 const KIND_SKILL := {"tree": "wood", "rock": "stone", "bush": "gather"}
 const SKN := {"wood": "Odun", "stone": "Taş", "gather": "Toplama", "farm": "Tarım", "hunt": "Avcılık", "fish": "Balıkçılık", "pottery": "Çömlek", "build": "İnşaat", "craft": "Zanaat", "heal": "Şifa", "herd": "Çobanlık"}
 const WEATHER := {"rain": "Yağmur", "drought": "Kuraklık", "harsh": "Sert kış"}
@@ -66,6 +68,7 @@ const TECH := [
 	{"k": "deri", "age": 0, "cost": 2, "name": "Deri giysiler", "d": "Dikimevi açılır. Giysiler kış soğuğundan korur."},
 	{"k": "kurutma", "age": 0, "cost": 2, "name": "Yiyecek kurutma", "d": "Kurutma çardağı açılır."},
 	{"k": "otlar", "age": 0, "cost": 2, "name": "Şifalı otlar", "d": "Şifacı kulübesi açılır."},
+	{"k": "kuyu", "age": 0, "cost": 2, "name": "Kuyu kazma", "d": "Kuyu açılır: temiz su, kısa yol; yakındaki tarlalar sulanır."},
 	{"k": "ruhlar", "age": 0, "cost": 2, "name": "Atalar ruhu", "d": "Totem açılır."},
 	{"k": "kopek", "age": 0, "cost": 3, "req": "kemik", "name": "Köpek evcilleştirme", "d": "Her av kulübesine bir köpek gelir; köpekler avcılarla birlikte savaşır."},
 	{"k": "age1", "age": 0, "cost": 3, "need": 4, "name": "Orta Taş Çağı", "d": "Yeni çağ: çakmaktaşı, hayvan evcilleştirme, yay ve ok.", "up": 1},
@@ -187,6 +190,7 @@ var seed_override := 0
 var daily_key := ""
 var daily_g := 0
 var pack := false
+var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
 	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen kazanırsın.", "need": 0},
 	"vadi": {"name": "Barışçıl vadi", "d": "Tehlike yok. Hedef: nüfusu 30'a çıkar.", "need": 0},
@@ -196,7 +200,7 @@ const SCEN := {
 	"gunluk": {"name": "Günlük meydan okuma", "d": "Bugün herkese aynı harita ve aynı hedef; her gün değişir. Hedef: günün hedefini 30 günde tamamla.", "need": 3, "mode": true},
 	"kosu": {"name": "Çağ koşusu", "d": "40 gün içinde Cilalı Taş Çağı'na ulaş. Kazandıkça miras puanı birikir, sonraki koşularda avantaj alırsın. Hedef: 40 günde Cilalı Taş Çağı.", "need": 8, "mode": true},
 }
-const RESN := {"w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "p": "çömlek", "kp": "bilgi"}
+const RESN := {"w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "p": "çömlek", "kp": "bilgi", "wa": "su"}
 const OFFERS := [["f", 30, "kp", 2], ["w", 25, "s", 12], ["h", 8, "f", 20], ["f", 20, "h", 6], ["s", 15, "fl", 5], ["c", 3, "cu", 2], ["f", 25, "cu", 2], ["b", 15, "kp", 2], ["h", 10, "cu", 3], ["w", 30, "p", 4], ["s", 20, "cu", 2], ["f", 15, "b", 8]]
 const ACH := [
 	{"k": "kis1", "name": "İlk kış", "d": "İlk kışı atlat"},
@@ -225,6 +229,7 @@ const GOALS := [
 	{"k": "hut2", "age": 0, "name": "İkinci kulübeyi kur"},
 	{"k": "field", "age": 0, "name": "Bir tarla aç"},
 	{"k": "store", "age": 0, "name": "Depo kur"},
+	{"k": "well", "age": 0, "name": "Kuyu kaz"},
 	{"k": "lodge", "age": 0, "name": "Av kulübesi kur"},
 	{"k": "pop8", "age": 0, "name": "Nüfusu 8'e çıkar"},
 	{"k": "tech1", "age": 0, "name": "İlk buluşu öğren"},
@@ -360,6 +365,104 @@ func fire_safe(x: float, y: float) -> bool:
 
 func wk() -> String:
 	return weather.k if weather != null else ""
+
+# ---------------- su ----------------
+func wcap() -> int:
+	# su kapları: ocak başında 40, her depo 30 (ambar 60), her çömlek 2
+	var n := 40 + 2 * int(st.p)
+	for b in bld:
+		if b.k == "store" and b.done:
+			n += 60 if b.lv >= 2 else 30
+	return n
+
+func water_need() -> int:
+	var kids := vil.filter(func(v): return v.child).size()
+	var base := (vil.size() - kids) + kids * 0.5
+	var s := season()
+	var m := (1.4 if s == 1 else (0.8 if s == 3 else 1.0)) * (1.4 if wk() == "drought" else 1.0)
+	return ceili(base * 0.7 * m)
+
+func water_carry() -> int:
+	return 5 if st.p > 0 else 3   # çömlekle (testi) daha çok taşınır
+
+func water_busy() -> int:
+	return vil.filter(func(o): return o.job != null and o.job.type == "water").size()
+
+func try_water(v: Dictionary) -> bool:
+	var best_b = null
+	var bd := 1e9
+	for b in bld:
+		if b.k == "well" and b.done and b.wy > 0:
+			var q := d2(b.i, b.j, v.x, v.y) * 0.5   # kuyu temiz: biraz uzak da olsa seçilir
+			if q < bd:
+				bd = q
+				best_b = b
+	var near: Array = []
+	for sp in shore:
+		var q := d2(sp.i, sp.j, v.x, v.y)
+		if q >= bd:
+			continue
+		if near.size() < 3 or q < near[-1][0]:
+			var at := near.size()
+			while at > 0 and near[at - 1][0] > q:
+				at -= 1
+			near.insert(at, [q, sp])
+			if near.size() > 3:
+				near.pop_back()
+	for e in near:
+		if e[0] < bd and walk(e[1].i, e[1].j) and go_to(v, e[1].i, e[1].j):
+			v.job = {"type": "water", "b": null, "spot": e[1], "ph": "go"}
+			return true
+	if best_b != null and go_to(v, best_b.i, best_b.j):
+		v.job = {"type": "water", "b": best_b, "spot": null, "ph": "go"}
+		return true
+	return false
+
+func day_water() -> void:
+	# günlük su: kuyular dolar, yağmur çömleklere birikir, kabile içer
+	var dr := wk() == "drought"
+	for b in bld:
+		if b.k == "well":
+			b.wy = 15 if dr else 30
+	if wk() == "rain" and st.p > 0:
+		var add := mini(int(st.p) * 2, maxi(0, wcap() - st.wa))
+		if add > 0:
+			st.wa += add
+			if not first.has("rainw"):
+				first.rainw = 1
+				toast.emit("Çömlekler yağmur suyuyla doldu: +%d su." % add, false)
+	upd_wet()
+	var need := water_need()
+	if st.wa >= need:
+		st.wa -= need
+		for v in vil:
+			v.th = maxi(0, v.th - 1)
+		if st.wa < need * 2 and warned.get("water", -1) <= day:
+			warned.water = day + 2
+			toast.emit("Su azalıyor (%d, günde %d içiliyor). Sucu ata%s." % [st.wa, need, " ya da kuyu kaz" if tech.has("kuyu") and count("well") == 0 else ""], true)
+	else:
+		st.wa = 0
+		for v in vil:
+			v.th += 1
+		toast.emit("Su bitti! Kabile susuz. Sucu ata%s." % (", kuyu kaz" if tech.has("kuyu") else ""), true)
+
+func upd_wet() -> void:
+	# su kenarındaki ya da kuyu yakınındaki tarlalar sulanır: daha hızlı büyür, kuraklığa dayanır
+	var wells := bld.filter(func(b): return b.k == "well" and b.done)
+	for b in bld:
+		if b.k != "field":
+			continue
+		var w := false
+		for a in range(-2, 3):
+			for c in range(-2, 3):
+				if is_water(b.i + a, b.j + c):
+					w = true
+		if not w:
+			for k in wells:
+				if d2(k.i, k.j, b.i, b.j) <= 16:
+					w = true
+					break
+		b.wet = w
 
 func near_water(i: int, j: int) -> bool:
 	for a in range(-1, 2):
@@ -585,8 +688,8 @@ func fresh_game() -> void:
 		seed_override = 0
 	t = DAY * 0.25
 	day = 0
-	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "ar": 0}
-	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
+	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "ar": 0, "wa": 25}
+	want = {"wood": 1, "stone": 0, "gather": 1, "water": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	_reset_p4()
 	_reset_p5()
@@ -645,7 +748,8 @@ func _reset_p4() -> void:
 	wear = PackedFloat32Array()
 	wear.resize(N * N)
 	elog = []
-	auto = {"wood": {"on": false, "thr": 40}, "stone": {"on": false, "thr": 20}, "food": {"on": false, "thr": 40}, "winter": {"on": false}}
+	auto = {"wood": {"on": false, "thr": 40}, "stone": {"on": false, "thr": 20}, "food": {"on": false, "thr": 40}, "water": {"on": false, "thr": 20}, "winter": {"on": false}}
+	water_src = {}
 	auto_add = {}
 
 func _reset_p3() -> void:
@@ -681,7 +785,7 @@ func _deer(x: float, y: float, h: int) -> Dictionary:
 	return {"x": x, "y": y, "h": h, "tx": null, "ty": null, "wait": randf() * 3, "face": 1, "an": 0.0}
 
 func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
-	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false, "lv": 1, "up": false, "uprog": 0.0, "fert": 1.0, "rest": false}
+	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false, "lv": 1, "up": false, "uprog": 0.0, "fert": 1.0, "rest": false, "wy": 30, "wet": false}
 	bld.append(b)
 	bld_at[j * N + i] = b
 	_wdirty = true
@@ -689,7 +793,7 @@ func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
 
 func add_vil(x: float, y: float, child := false) -> Dictionary:
 	var v := {"name": NAMES[name_idx % NAMES.size()], "x": x, "y": y, "job": null, "path": [], "carry": null, "timer": 0.0,
-		"hunger": 0, "cool": randf(), "role": "", "hidden": false, "an": randf() * 5, "face": 1,
+		"hunger": 0, "th": 0, "cool": randf(), "role": "", "hidden": false, "an": randf() * 5, "face": 1,
 		"color": TUNIC[(name_idx + 1) % TUNIC.size()], "age": 0.0 if child else 18.0 + randi() % 16,
 		"child": child, "grow": 0.0, "hp": 100, "hap": 60.0, "xp": {}, "sick": 0, "sick_d": 0, "cold": false,
 		"tr": "" if randf() < 0.25 else TRAITS.keys()[randi() % TRAITS.size()]}
@@ -1141,6 +1245,10 @@ func decide(v: Dictionary) -> void:
 		return
 	if r == "herd" and try_herd(v):
 		return
+	if r == "water" and st.wa < wcap() and try_water(v):
+		return
+	if (r == "" or ROLE_KIND.has(r)) and st.wa < water_need() and water_busy() < maxi(2, vil.size() / 3) and try_water(v):
+		return   # su bitmek üzere: boştaki ve toplayıcı köylüler yardıma koşar
 	if r == "farm":
 		if try_farm(v):
 			return
@@ -1153,6 +1261,8 @@ func decide(v: Dictionary) -> void:
 		if try_gather(v, [ROLE_KIND[r]]):
 			return
 	if try_build(v):
+		return
+	if st.wa < water_need() * 2 and water_busy() < 2 and try_water(v):
 		return
 	if try_gather(v, pick_kinds()):
 		return
@@ -1187,8 +1297,11 @@ func deposit(v: Dictionary) -> void:
 	if c.r == "f":
 		food_today[c.k if c.get("k", "") != "" else "berry"] = 1
 	var n: int = c.n
-	if pack and (c.r == "w" or c.r == "s" or c.r == "f"):
+	if pack and (c.r == "w" or c.r == "s" or c.r == "f" or c.r == "wa"):
 		n += maxi(1, n / 2)
+	if c.r == "wa":
+		water_src[c.get("k", "river")] = int(water_src.get(c.get("k", "river"), 0)) + n
+		n = mini(n, maxi(0, wcap() - st.wa))
 	if STORE_R.has(c.r):
 		var room := maxi(0, scap() - st[c.r])
 		if n > room:
@@ -1198,10 +1311,11 @@ func deposit(v: Dictionary) -> void:
 				say("Depolar dolu: %s sığmıyor. Depo kur ya da ambara yükselt." % RESN[c.r], false, v.x, v.y)
 	st[c.r] += n
 
-const DEATHN := {"aclik": "Açlık", "soguk": "Soğuk", "hastalik": "Hastalık", "kurt": "Kurtlar", "ayi": "Ayı", "akin": "Akıncılar", "av": "Av hayvanları", "yas": "Yaşlılık", "diger": "Diğer"}
+const DEATHN := {"aclik": "Açlık", "susuz": "Susuzluk", "soguk": "Soğuk", "hastalik": "Hastalık", "kurt": "Kurtlar", "ayi": "Ayı", "akin": "Akıncılar", "av": "Av hayvanları", "yas": "Yaşlılık", "diger": "Diğer"}
 
 static func death_kind(why: String) -> String:
 	if "açlık" in why: return "aclik"
+	if "susuz" in why: return "susuz"
 	if "soğuk" in why: return "soguk"
 	if "hastalık" in why: return "hastalik"
 	if "kurt" in why: return "kurt"
@@ -1238,6 +1352,8 @@ func kill_vil(v: Dictionary, why: String) -> void:
 
 func built(b: Dictionary) -> void:
 	say("%s tamamlandı." % BD[b.k].name, false, b.i + 0.5, b.j + 0.5)
+	if b.k == "well" or b.k == "field":
+		upd_wet()
 	if b.k == "tower" and free_count() > 0 and want.get("guard", 0) < slots("guard"):
 		want["guard"] = want.get("guard", 0) + 1
 		assign_roles()
@@ -1464,6 +1580,37 @@ func update_v(v: Dictionary, dt: float) -> void:
 					if not first.has("fish"):
 						first.fish = 1
 						toast.emit("%s ilk balığı tuttu." % v.name, false)
+					to_drop(v)
+		"water":
+			if j.b != null and not bld.has(j.b):
+				v.job = null
+				return
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "draw"
+					var frozen: bool = j.b == null and season() == 3
+					v.timer = (1.5 if j.b != null else (4.0 if frozen else 2.0)) / mult(v, "gather")
+					if j.b == null:
+						v.face = 1 if j.spot.wa - j.spot.wb >= 0 else -1
+					if frozen and not first.has("ice"):
+						first.ice = 1
+						say("Dere dondu: %s buzu kırıp su alıyor, uzun sürüyor. Kuyu kışın da akar." % v.name, false, v.x, v.y)
+			else:
+				v.timer -= dt
+				v.an += dt
+				if v.timer <= 0:
+					var n := water_carry()
+					if j.b != null:
+						n = mini(n, j.b.wy)
+						j.b.wy -= n
+					xp_add(v, "gather")
+					if n <= 0:
+						v.job = null
+						return
+					v.carry = {"r": "wa", "n": n, "k": "well" if j.b != null else "river"}
+					if not first.has("water"):
+						first.water = 1
+						say("%s %s su getiriyor." % [v.name, "kuyudan" if j.b != null else "dereden"], false, v.x, v.y)
 					to_drop(v)
 		"clay":
 			if not bld.has(j.w):
@@ -1733,6 +1880,7 @@ func new_day() -> void:
 			b.rest = false
 			say("Dinlenen tarla yeniden ekime hazır.", false, b.i + 0.5, b.j + 0.5)
 	var harsh := wk() == "harsh"
+	day_water()
 	var kids := vil.filter(func(v): return v.child).size()
 	var need := ceili((pop - kids + kids * 0.5) * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + maxi(0, pop - 20) * 0.01))
 	var hungry := false
@@ -1798,13 +1946,17 @@ func new_day() -> void:
 			variety += 1
 	var shelter := pop <= cap()
 	for v in vil:
-		if v.hunger == 0:
+		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
-		var target: float = 40 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v)
+		var target: float = 40 - v.th * 15 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v)
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}
 	var any_sick := vil.any(func(v): return v.sick)
+	var wr: int = water_src.get("river", 0)
+	var wt: int = wr + int(water_src.get("well", 0))
+	var dirty: float = (0.015 * float(wr) / wt * (1.6 if wk() == "drought" else 1.0)) if wt > 0 else 0.0
+	water_src = {}
 	for v in vil.duplicate():
 		if v.sick:
 			v.sick_d += 1
@@ -1817,11 +1969,14 @@ func new_day() -> void:
 				if over:
 					return
 		else:
-			var ch: float = (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + (0.03 if variety <= 1 else 0.0) + (0.025 if any_sick else 0.0) + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0)
+			var ch: float = (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.03 if variety <= 1 else 0.0) + (0.025 if any_sick else 0.0) + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0)
 			if randf() < ch:
 				v.sick = 1
 				v.sick_d = 0
 				at_hint = Vector2(v.x, v.y)
+				if dirty > 0.008 and not first.has("dirty"):
+					first.dirty = 1
+					toast.emit("Dere suyu hastalık taşıyabilir. Kuyu suyu temizdir.%s" % ("" if tech.has("kuyu") else " Gelişim: Kuyu kazma."), true)
 				toast.emit("%s hastalandı.%s" % [v.name, "" if count("healer") else (" Şifacı kulübesi kur." if tech.has("otlar") else " Gelişim: Şifalı otlar.")], true)
 	for b in bld:
 		if b.k != "pen" or not b.done:
@@ -1874,6 +2029,9 @@ func new_day() -> void:
 		if v.hunger >= 3:
 			kill_vil(v, "soğuktan öldü" if cold and not hungry else "açlıktan öldü")
 			break
+		if v.th >= 3:
+			kill_vil(v, "susuzluktan öldü")
+			break
 	if over:
 		return
 	for v in vil.duplicate():
@@ -1915,10 +2073,11 @@ func update(dt: float) -> void:
 		if randf() < ch:
 			spawn_wolves(wolf_pack())
 	var gm := 1.5 if wk() == "rain" else (0.5 if wk() == "drought" else 1.0)
+	var gw := 1.5 if wk() == "rain" else (0.9 if wk() == "drought" else 1.2)
 	if season() != 3:
 		for b in bld:
 			if b.k == "field" and b.stage == "growing":
-				b.g += dt / DAY * gm
+				b.g += dt / DAY * (gw if b.wet else gm)
 				if b.g >= GROW:
 					b.stage = "ripe"
 	for v in vil.duplicate():
@@ -2127,11 +2286,11 @@ func ser() -> Dictionary:
 		rr.append([o.amt, o.rg])
 	var bb := []
 	for b in bld:
-		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest, "moved": b.get("moved", false)})
+		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest, "moved": b.get("moved", false), "wy": b.get("wy", 0)})
 	var vv := []
 	for v in vil:
 		vv.append({"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
-			"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr})
+			"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th})
 	return {"v": 2, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
@@ -2153,7 +2312,8 @@ func load_data(d: Dictionary) -> bool:
 		st[k] = int(d.st[k])
 	st["cu"] = int(d.st.get("cu", 0))
 	st["ar"] = int(d.st.get("ar", 0))
-	want = {"wood": 0, "stone": 0, "gather": 0, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
+	st["wa"] = int(d.st.get("wa", 25))
+	want = {"wood": 0, "stone": 0, "gather": 0, "water": 0, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	kp = int(d.get("kp", 0))
 	tech = d.get("tech", {})
@@ -2202,7 +2362,9 @@ func load_data(d: Dictionary) -> bool:
 		e.d = int(e.d)
 	if d.has("auto"):
 		auto = d.auto
-		for k in ["wood", "stone", "food"]:
+		if not auto.has("water"):
+			auto.water = {"on": false, "thr": 20}
+		for k in ["wood", "stone", "food", "water"]:
 			auto[k].thr = int(auto[k].thr)
 	auto_add = d.get("auto_add", {})
 	for k in d.want:
@@ -2246,12 +2408,14 @@ func load_data(d: Dictionary) -> bool:
 		n.fert = float(b.get("fert", 1.0))
 		n.rest = b.get("rest", false)
 		n.moved = b.get("moved", false)
+		n.wy = int(b.get("wy", 30))
 	vil = []
 	for x in d.vil:
 		var v := add_vil(x.x, x.y, x.child)
 		for k in ["name", "role", "color", "age", "grow", "hap", "xp"]:
 			v[k] = x[k]
 		v.hunger = int(x.hunger)
+		v.th = int(x.get("th", 0))
 		v.sick = int(x.get("sick", 0))
 		v.sick_d = int(x.get("sick_d", 0))
 		v.tr = x.get("tr", "")
@@ -2263,6 +2427,7 @@ func load_data(d: Dictionary) -> bool:
 				v.carry = null
 	name_idx = int(d.name_idx)
 	upd_pack()
+	upd_wet()
 	if vil.is_empty():
 		return false
 	if herds.is_empty():
@@ -3017,8 +3182,10 @@ func auto_tick() -> void:
 	var fc := forecast()
 	var win: bool = auto.winter.on and season() == 2
 	var ch := false
-	for e in [["wood", "w"], ["stone", "s"], ["food", "f"]]:
+	for e in [["wood", "w"], ["stone", "s"], ["food", "f"], ["water", "wa"]]:
 		var key: String = e[0]
+		if not auto.has(key):
+			continue
 		var rule: Dictionary = auto[key]
 		var extra := 0
 		if win:
@@ -3118,6 +3285,7 @@ func goal_prog(k: String) -> Array:
 		"hut2": return [count("hut"), 2]
 		"field": return [count("field"), 1]
 		"store": return [count("store"), 1]
+		"well": return [count("well"), 1]
 		"lodge": return [count("lodge"), 1]
 		"pop8": return [pop, 8]
 		"tech1": return [tech.size(), 1]
@@ -3442,7 +3610,7 @@ func setup_scen(k: String) -> void:
 			daily_g = seed % DAILY.size()
 		"kosu":
 			diff = 1
-	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0, "guard": 0}
+	want = {"wood": 1, "stone": 0, "gather": 1, "water": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0, "guard": 0}
 	assign_roles()
 
 func scen_goal() -> Array:

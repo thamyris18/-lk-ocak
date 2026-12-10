@@ -107,6 +107,38 @@ func _init():
 	var h_mid: int = g7.st.h
 	cv.job = null
 	ok.append(["zanaat yarıda kalınca deri gitmez", h_mid == 4 and g7.st.h == 4])
+	# su: susuzluk, kuyu dolumu, su yeri sınırı, eski kayıt
+	var g8 := Game.new()
+	g8.fresh_game()
+	g8.st.wa = 0
+	g8.day_water()
+	g8.day_water()
+	ok.append(["su bitince susuzluk birikir", g8.vil.all(func(v): return v.th == 2)])
+	g8.st.wa = 100
+	g8.day_water()
+	ok.append(["su gelince susuzluk azalır", g8.vil.all(func(v): return v.th == 1)])
+	g8.tech["kuyu"] = 1
+	g8.st.w = 100
+	g8.st.s = 100
+	var wl = null
+	for dx in range(2, 10):
+		wl = g8.place("well", Game.N / 2 - dx, Game.N / 2 + 3)
+		if wl != null:
+			break
+	wl.done = true
+	wl.wy = 0
+	g8.day_water()
+	ok.append(["kuyu her gün dolar", wl != null and wl.wy == 30])
+	g8.st.wa = g8.wcap() - 1
+	var cv8: Dictionary = g8.vil[0]
+	cv8.carry = {"r": "wa", "n": 5, "k": "river"}
+	g8.deposit(cv8)
+	ok.append(["su yeri aşılmaz", g8.st.wa == g8.wcap()])
+	var sv := g8.ser()
+	sv.st.erase("wa")
+	var g9 := Game.new()
+	g9.load_data(JSON.parse_string(JSON.stringify(sv)))
+	ok.append(["eski kayıtta su başlangıç değeri", g9.st.wa == 25 and g9.want.has("water")])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

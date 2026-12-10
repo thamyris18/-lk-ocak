@@ -114,3 +114,17 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 1. satır: taş anıt bitmiş hali (çember şeklinde dizilmiş iri gri dikili taşlar, ortada üstüne yatay taş konmuş iki dikili taştan bir kapı, taşların dibinde biraz yosun; ekteki kulübenin yaklaşık 2 katı genişliğinde); anıtın inşaat hali (yarısı dikilmiş taşlar, yerde yatan taşlar, ahşap kaldıraç ve kütük kızak); anıtın yanında yanan küçük tören ateşi (ayrı nesne); taş anıtın önünde dans eden iki köylü (ayrı nesne, ekteki köylüler boyunda).
 2. satır: uzun ev (ekteki kulübenin büyümüş hali: yaklaşık 2 kat uzun, dal ve kerpiç duvarlı, sazdan sırtlı çatı, iki kapılı, çatıdan duman çıkıyor); uzun evin inşaat hali (iskelet ve yarım çatı); ambar (ekteki deponun büyümüş hali: yerden yükseltilmiş ahşap platform üstünde saz çatılı depo, önünde çömlekler ve tahıl çuvalları); ambarın inşaat hali.
 ```
+
+---
+
+## 15. Kuyu ve su taşıyan köylü
+Ekle: `ornek-binalar.png` ve `ornek-koyluler.png`
+
+```
+Ekteki resimler benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte yeni nesneler çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun. Yazı, çerçeve, gölge zemini yok.
+
+1. satır: kuyu bitmiş hali (harçsız yassı gri taşlardan diz boyu yuvarlak bilezik, içinde koyu su, iki ahşap direk üstünde yatay kütük makara, ipe bağlı deri kova; ekteki kulübenin yarısı genişliğinde); kuyunun inşaat hali (kazılmış çukur, yanında taş yığını ve toprak); kışın kuyu (bileziğin üstü karlı); kuraklıkta kuyu (taşlar soluk, kova boş).
+2. satır: omzunda testi taşıyan köylü, yürürken (ekteki köylüler boyunda, sağa bakan); başında su kabı taşıyan köylü, yürürken; dere kenarında eğilip testiyi dolduran köylü; kuyunun ipini çeken köylü (yalnızca figür, kuyunun yanına konacak).
+```

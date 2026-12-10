@@ -185,6 +185,12 @@ func _demo() -> void:
 				var wb = g.place(k, c + d, jj)
 				wb.done = true
 	g.spawn_trader()
+	g.tech["kuyu"] = 1
+	for dx in range(2, 9):
+		if g.can_place(c - dx, c + 2, "well"):
+			var wb = g.add_bld("well", c - dx, c + 2, true)
+			wb.wy = 30
+			break
 	g.vil[1].sick = 1
 	g.vil[2].cold = true
 	for b in g.bld:

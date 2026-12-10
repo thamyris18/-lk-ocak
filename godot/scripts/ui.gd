@@ -79,7 +79,7 @@ func _ready() -> void:
 	mats.modulate = Color(1, 1, 1, 0.8)
 	mats.visible = false
 	rv.add_child(mats)
-	for e in [["w", "ic_wood"], ["s", "ic_stone"], ["f", "ic_berry"], ["pot", "ic_pot"], ["p", "ic_people"], ["h", "ic_happy"]]:
+	for e in [["w", "ic_wood"], ["s", "ic_stone"], ["f", "ic_berry"], ["wa", "ic_drop"], ["p", "ic_people"], ["h", "ic_happy"]]:
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 3)
 		box.add_child(_icon(e[1]))
@@ -491,7 +491,7 @@ func _icon(n: String) -> TextureRect:
 	if atlas == null:
 		atlas = load("res://assets/atlas.png")
 		SP = JSON.parse_string(FileAccess.open("res://assets/atlas.json", FileAccess.READ).get_as_text())
-	var s: Array = SP[n]
+	var s: Array = SP[n] if n != "ic_drop" else [1558, 1256, 48, 72]   # damla: yağmur simgesinin kırpılmışı
 	var at := AtlasTexture.new()
 	at.atlas = atlas
 	at.region = Rect2(s[0], s[1], s[2], s[3])
@@ -653,7 +653,8 @@ func _refresh() -> void:
 	lbl.f.text = str(int(st.f))
 	lbl.p.text = "%d/%d" % [pop, g.cap()]
 	lbl.h.text = str(ah)
-	lbl.pot.text = str(int(st.p))
+	lbl.wa.text = str(int(st.get("wa", 0)))
+	lbl.wa.add_theme_color_override("font_color", Color("ff9b7a") if st.get("wa", 0) < g.water_need() else (Color("ffd75e") if st.get("wa", 0) >= g.wcap() else INK))
 	var cp := g.scap()
 	var FULL := Color("ffd75e")
 	lbl.f.add_theme_color_override("font_color", Color("ff9b7a") if st.f < pop * 2 else (FULL if st.f >= cp else INK))
@@ -680,9 +681,11 @@ func _refresh() -> void:
 		build_btns[k].text = "%s\n%s" % [Game.BD[k].name, ("Kilitli · " + g.tech_def(tk).name) if lock else _cost_s(c)]
 		build_btns[k].modulate = Color(1, 1, 1, 0.4 if lock else (1.0 if g.afford(k) else 0.45))
 	var any_tech: bool = not g.tech.is_empty() or st.h + st.b + st.t + st.c > 0
-	mats.visible = any_tech
-	if any_tech:
-		mats.text = "Deri %d · Kemik %d · Çakmaktaşı %d · Alet %d (%s) · Giysi %d%s" % [st.h, st.b, st.fl, st.t, Game.TOOLN[g.tool_tier], st.c, ((" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else "") + ((" · Zırh %d" % st.ar) if g.tech.has("deri_zirh") else "")]
+	mats.visible = true
+	if not any_tech:
+		mats.text = "Çömlek %d · Su yeri %d" % [st.p, g.wcap()]
+	else:
+		mats.text = "Çömlek %d · Deri %d · Kemik %d · Çakmaktaşı %d · Alet %d (%s) · Giysi %d%s" % [st.p, st.h, st.b, st.fl, st.t, Game.TOOLN[g.tool_tier], st.c, ((" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else "") + ((" · Zırh %d" % st.ar) if g.tech.has("deri_zirh") else "")]
 	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
 	kp_badge.text = str(g.kp)
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
@@ -860,7 +863,7 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 	ah.add_theme_font_size_override("font_size", 15)
 	ah.add_theme_color_override("font_color", FIRE)
 	kb.add_child(ah)
-	for e in [["wood", "Odun"], ["stone", "Taş"], ["food", "Yiyecek"], ["winter", ""]]:
+	for e in [["wood", "Odun"], ["stone", "Taş"], ["food", "Yiyecek"], ["water", "Su"], ["winter", ""]]:
 		var key: String = e[0]
 		var r := HBoxContainer.new()
 		var l := Label.new()
@@ -1009,6 +1012,7 @@ func render_kab() -> void:
 		"Kış hazırlığı: %d yiyecek %s · %d odun %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "yeter" if fc.ok_wood else "eksik"],
 		"Bozulma: günde ~%d yiyecek (çömlek ve çardak korur)" % fc.spoil,
 		"Depo yeri: %d (odun, taş, yiyecek her biri) · sarı sayı = dolu" % g.scap(),
+		"Su: %d / %d · günde %d içilir · %d kuyu%s" % [int(g.st.get("wa", 0)), g.wcap(), g.water_need(), g.count("well"), " · dere kışın donar" if g.count("well") == 0 else ""],
 		"Giysi: %d / %d köylü · Alet: %d (%s)" % [g.st.c, pop, g.st.t, Game.TOOLN[g.tool_tier]],
 		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
 		"Malzeme: deri %d · kemik %d · çakmaktaşı %d · bakır %d" % [g.st.h, g.st.b, g.st.fl, g.st.get("cu", 0)],
@@ -1028,7 +1032,7 @@ func render_kab() -> void:
 	ach_lbl.text = "%d/%d kazanıldı\n" % [main.meta.ach.size(), Game.ACH.size()] + "\n".join(ar)
 	stat_lbl.text = "\n".join(rows)
 	render_goals()
-	var role_n := {"wood": "oduncu", "stone": "taşçı", "food": "yiyecek işçisi"}
+	var role_n := {"wood": "oduncu", "stone": "taşçı", "food": "yiyecek işçisi", "water": "sucu"}
 	for key in auto_rows:
 		var row: Dictionary = auto_rows[key]
 		var on: bool = g.auto[key].on
