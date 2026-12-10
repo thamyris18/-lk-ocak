@@ -4,6 +4,7 @@ extends Node2D
 var g: Game
 var drops := []
 var rt := 0.0
+var vig: Texture2D
 
 func _ready() -> void:
 	for k in 160:
@@ -13,7 +14,13 @@ func _process(dt: float) -> void:
 	rt += dt
 	queue_redraw()
 
+var us := 0
 func _draw() -> void:
+	var t0 := Time.get_ticks_usec()
+	_d()
+	us = Time.get_ticks_usec() - t0
+
+func _d() -> void:
 	if g == null or g.tiles.is_empty():
 		return
 	var sz := get_viewport_rect().size
@@ -41,7 +48,17 @@ func _draw() -> void:
 	var gh := maxf(0, 1 - absf(f - 0.2) / 0.09) + maxf(0, 1 - absf(f - 0.79) / 0.09)
 	var c := sz / 2
 	# kenar gölgesi (vinyet)
-	var R := sz.length() / 2
-	for q in 6:
-		var a := 0.05 * (q + 1) / 6.0
-		draw_arc(c, R * (0.75 + q * 0.06), 0, TAU, 48, Color(0.04, 0.03, 0.02, a), R * 0.08)
+	if vig == null:
+		var gt := GradientTexture2D.new()
+		var gr := Gradient.new()
+		gr.set_color(0, Color(0.04, 0.03, 0.02, 0))
+		gr.set_color(1, Color(0.04, 0.03, 0.02, 0.32))
+		gr.add_point(0.7, Color(0.04, 0.03, 0.02, 0))
+		gt.gradient = gr
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(1.0, 1.0)
+		gt.width = 128
+		gt.height = 64
+		vig = gt
+	draw_texture_rect(vig, Rect2(Vector2.ZERO, sz), false)

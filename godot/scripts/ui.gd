@@ -600,7 +600,13 @@ func set_hint(t: String) -> void:
 	hint_lbl.text = t
 	hint.get_child(0).get_child(1).text = "Bitti" if "art arda" in t else "İptal"
 
+var ref_us := 0
 func refresh() -> void:
+	var t0 := Time.get_ticks_usec()
+	_refresh()
+	ref_us = Time.get_ticks_usec() - t0
+
+func _refresh() -> void:
 	var st := g.st
 	var pop := g.vil.size()
 	var ah := roundi(g.avg_hap())
@@ -1036,14 +1042,19 @@ class Mini extends Control:
 		var k := W / (Game.N * 2.0)
 		return Vector2((x - y) * k + W / 2, (x + y) * k / 2)
 
-	func _process(_dt: float) -> void:
-		if ui.g == null or ui.g.tiles.is_empty():
+	var rd := 0.0
+
+	func _process(dt: float) -> void:
+		if ui.g == null or ui.g.tiles.is_empty() or not visible:
 			return
 		var key: int = ui.g.season() * 100000 + ui.g.day
 		if key != built:
 			built = key
 			_build()
-		queue_redraw()
+		rd -= dt
+		if rd <= 0:
+			rd = 0.15
+			queue_redraw()
 
 	func _draw() -> void:
 		if tex == null:
@@ -1539,7 +1550,13 @@ class Edges extends Control:
 				return h[1]
 		return null
 
+	var us := 0
 	func _draw() -> void:
+		var t0 := Time.get_ticks_usec()
+		_d()
+		us = Time.get_ticks_usec() - t0
+
+	func _d() -> void:
 		hits = []
 		var g: Game = ui.g
 		if g == null or g.vil.is_empty() or ui.modal_open():

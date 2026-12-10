@@ -22,7 +22,23 @@ var meta := {"goals": [], "ach": [], "won": []}
 var meta_t := 2.0
 var away_ms := 0
 
+func _fit_ui() -> void:
+	# bilgisayar ve tablette arayüz dev görünmesin: ekran yüksekliğine göre taban boyutu büyür
+	var h := float(get_window().size.y) / maxf(1.0, get_window().content_scale_factor)
+	if OS.has_feature("web"):
+		h = float(JavaScriptBridge.eval("window.innerHeight", true))
+	var H := 390.0
+	if h >= 560:
+		H = clampf(h / 1.3, 390, 820)
+	base_h = H
+	var want := Vector2i(roundi(H * 844.0 / 390.0), roundi(H))
+	if get_window().content_scale_size != want:
+		get_window().content_scale_size = want
+
 func _ready() -> void:
+	Engine.max_fps = 60
+	_fit_ui()
+	get_window().size_changed.connect(_fit_ui)
 	ground = Node2D.new()
 	ground.set_script(load("res://scripts/ground.gd"))
 	ground.g = g
@@ -41,6 +57,7 @@ func _ready() -> void:
 	var wx := Node2D.new()
 	wx.set_script(load("res://scripts/weather.gd"))
 	wx.g = g
+	wx_node = wx
 	wl.add_child(wx)
 	add_child(wl)
 	ui = CanvasLayer.new()
@@ -59,6 +76,7 @@ func _ready() -> void:
 	else:
 		ui.show_back("Kaldığın yerden devam ediyorsun.")
 	var hs := str(JavaScriptBridge.eval("location.hash")) if OS.has_feature("web") else ""
+	perf_on = hs.contains("perf")
 	if hs.begins_with("#demo"):
 		_demo()
 		if hs == "#demoev":
@@ -148,7 +166,7 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 	g.setup_scen(scen)
 	ground.refresh()
 	cam.position = Game.iso(Game.N / 2.0, Game.N / 2.0) + Vector2(0, 16)
-	cam.zoom = Vector2.ONE * 1.35
+	cam.zoom = Vector2.ONE * 1.35 * clampf(base_h / 390.0 * 0.75, 1.0, 1.6)
 
 func new_game(diff := 1, tut := false, scen := "") -> void:
 	DirAccess.remove_absolute(SAVE)
@@ -178,7 +196,17 @@ func set_mode(k: String) -> void:
 		h = "%s için bir kareye dokun" % Game.BD[k].name
 	ui.set_hint(h)
 
+var perf_t := 0.0
+var perf_on := false
+var base_h := 390.0
+var wx_node
+
 func _process(dt: float) -> void:
+	if perf_on:
+		perf_t -= dt
+		if perf_t <= 0:
+			perf_t = 2.0
+			print("PERF fps=%d proc=%.1fms world=%.1fms draws=%d objs=%d zoom=%.2f wx=%.1f edge=%.1f ref=%.1f" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000, view.draw_us / 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), cam.zoom.x, wx_node.us / 1000.0, ui.edges.us / 1000.0, ui.ref_us / 1000.0])
 	dt = minf(dt, 0.1)
 	if not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open():
 		var s := dt * g.speed
@@ -227,7 +255,7 @@ func _tile_at(p: Vector2) -> Vector2:
 	return Vector2((w.x / 32.0 + w.y / 16.0) / 2.0, (w.y / 16.0 - w.x / 32.0) / 2.0)
 
 func _clamp_cam() -> void:
-	var z := clampf(cam.zoom.x, 0.3, 2.4)
+	var z := clampf(cam.zoom.x, 0.45, 2.4)
 	cam.zoom = Vector2(z, z)
 	cam.position.x = clampf(cam.position.x, -Game.N * 32, Game.N * 32)
 	cam.position.y = clampf(cam.position.y, 0, Game.N * 32)

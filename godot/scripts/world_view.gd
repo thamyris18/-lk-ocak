@@ -17,7 +17,31 @@ const SHADOW := Color(0.04, 0.07, 0.02, 0.34)
 const SHB := {"rack": [20, 7], "totem": [9, 3.5], "pen": [0, 0], "tailor": [30, 12]}
 const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot"}
 
+var shadow_tex: Texture2D
+var draw_us := 0
+var lod := false   # uzaktan bakarken küçük ayrıntılar atlanır
+
+func _make_shadow() -> void:
+	# yumuşak kenarlı yuvarlak gölge dokusu: her gölge tek bir doku çizimi olur
+	var gt := GradientTexture2D.new()
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 1, 1, 1))
+	gr.set_color(1, Color(1, 1, 1, 0))
+	gr.add_point(0.55, Color(1, 1, 1, 0.9))
+	gt.gradient = gr
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64
+	gt.height = 64
+	shadow_tex = gt
+
 func _ready() -> void:
+	_make_shadow()
+	shadow_layer = ShadowLayer.new()
+	shadow_layer.wv = self
+	shadow_layer.show_behind_parent = true
+	add_child(shadow_layer)
 	atlas = load("res://assets/atlas.png")
 	atlas2 = load("res://assets/atlas2.png")
 	var f := FileAccess.open("res://assets/atlas.json", FileAccess.READ)
@@ -32,9 +56,18 @@ func _ready() -> void:
 			s[4] = s[2] / 2.0
 			s[5] = s[3] - s[6]
 
+var acc := 0.0
+var last_zoom := 0.0
+
 func _process(dt: float) -> void:
 	rt += dt
-	queue_redraw()
+	acc += dt
+	# dünya saniyede 30 kez çizilir; kamera kaydırması çizimi gerektirmez, yakınlaştırınca hemen çizilir
+	var z := get_viewport().get_canvas_transform().get_scale().x
+	if acc >= 1.0 / 30.0 or absf(z - last_zoom) > 0.001:
+		acc = 0.0
+		last_zoom = z
+		queue_redraw()
 
 func spr(n: String, p: Vector2, k := 1.0, flip := false, col := Color.WHITE) -> void:
 	if not SP.has(n):
@@ -44,16 +77,25 @@ func spr(n: String, p: Vector2, k := 1.0, flip := false, col := Color.WHITE) -> 
 	var src := Rect2(s[0], s[1], s[2], s[3])
 	var tx: Texture2D = atlas2 if SP2.has(n) else atlas
 	if flip:
-		draw_set_transform(p, 0, Vector2(-1, 1))
-		draw_texture_rect_region(tx, Rect2(-s[4] * f, -s[5] * f, s[2] * f, s[3] * f), src, col)
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+		draw_texture_rect_region(tx, Rect2(p.x + s[4] * f, p.y - s[5] * f, -s[2] * f, s[3] * f), src, col)
 	else:
 		draw_texture_rect_region(tx, Rect2(p.x - s[4] * f, p.y - s[5] * f, s[2] * f, s[3] * f), src, col)
 
+var shq: Array = []   # bu karenin gölgeleri: arkadaki katman tek seferde çizer
+var shq_draw: Array = []
+var shadow_layer: Node2D
+
+class ShadowLayer extends Node2D:
+	var wv
+	func _draw() -> void:
+		var t: Texture2D = wv.shadow_tex
+		for e in wv.shq_draw:
+			draw_texture_rect(t, e[0], false, e[1])
+
 func ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
-	draw_set_transform(c, 0, Vector2(1, ry / rx))
-	draw_circle(Vector2.ZERO, rx, col)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	if lod and rx < 12:
+		return
+	shq.append([Rect2(c.x - rx * 1.15, c.y - ry * 1.15, rx * 2.3, ry * 2.3), col])
 
 func ring(c: Vector2, rx: float, ry: float) -> void:
 	draw_set_transform(c, 0, Vector2(1, ry / rx))
@@ -73,8 +115,17 @@ func _view_rect() -> Rect2:
 	return Rect2(cam.get_screen_center_position() - vs / 2 - Vector2(80, 80), vs + Vector2(160, 200))
 
 func _draw() -> void:
+	var t0 := Time.get_ticks_usec()
+	shq = []
+	_draw_all()
+	shq_draw = shq
+	shadow_layer.queue_redraw()
+	draw_us = Time.get_ticks_usec() - t0
+
+func _draw_all() -> void:
 	if not g or g.tiles.is_empty():
 		return
+	lod = get_viewport().get_canvas_transform().get_scale().x < 0.7
 	var vr := _view_rect()
 	var s := g.season()
 	var N := Game.N
@@ -90,24 +141,33 @@ func _draw() -> void:
 		j0 = mini(j0, floori(tj)); j1 = maxi(j1, ceili(tj))
 	i0 = clampi(i0 - 1, 0, N - 1); i1 = clampi(i1 + 1, 0, N - 1)
 	j0 = clampi(j0 - 1, 0, N - 1); j1 = clampi(j1 + 1, 0, N - 1)
-	# canlı su dalgaları
-	if s != 3:
+	# canlı su dalgaları: hepsi tek çizim komutunda
+	if s != 3 and not lod:
+		var segs := PackedVector2Array()
+		var cols := PackedColorArray()
 		for j in range(j0, j1 + 1):
 			for i in range(i0, i1 + 1):
+				if (i * 7 + j * 13) % 3 != 0:
+					continue
 				var tt := g.T(i, j)
-				if tt.t != "w" or (i * 7 + j * 13) % 3 != 0:
+				if tt.t != "w":
 					continue
 				var c := Vector2((i - j) * 32, (i + j + 1) * 16)
 				if not vr.has_point(c):
 					continue
 				var ph: float = tt.n * 20.0
-				var a := 0.12 + 0.12 * sin(rt * 1.3 + ph)
+				var col := Color(0.88, 0.96, 1, 0.12 + 0.12 * sin(rt * 1.3 + ph))
 				var o := sin(rt * 0.5 + ph) * 6
-				var pts := PackedVector2Array()
-				for q in 7:
+				var prev := c + Vector2(-10.0 + o, 1)
+				for q in range(1, 7):
 					var x := -10.0 + q * 22.0 / 6.0
-					pts.append(c + Vector2(x + o, sin(q / 6.0 * TAU) * -2.0 + 1))
-				draw_polyline(pts, Color(0.88, 0.96, 1, a), 1.2, true)
+					var pt := c + Vector2(x + o, sin(q / 6.0 * TAU) * -2.0 + 1)
+					segs.append(prev)
+					segs.append(pt)
+					cols.append(col)
+					prev = pt
+		if not segs.is_empty():
+			draw_multiline_colors(segs, cols, 1.2)
 	# inşa önizlemesi
 	if mode != "" and g.inb(hover.x, hover.y):
 		var c := Vector2((hover.x - hover.y) * 32, (hover.x + hover.y + 1) * 16)
@@ -164,8 +224,14 @@ func _draw() -> void:
 		draw_bld(e[0], e[1], s)
 		if e[0].pri:
 			flag(e[1])
-	L.sort_custom(func(a, b): return a[0] < b[0])
-	for e in L:
+	# derinlik sırası: yerleşik (hızlı) sayı sıralamasıyla
+	var keys := PackedFloat64Array()
+	keys.resize(L.size())
+	for n in L.size():
+		keys[n] = roundf(L[n][0] * 100.0) * 100000.0 + n
+	keys.sort()
+	for kq in keys:
+		var e: Array = L[int(fmod(kq, 100000.0))]
 		var o = e[2]
 		var p: Vector2 = e[3]
 		match e[1]:
