@@ -49,6 +49,9 @@ const ROLES := [
 	{"k": "guard", "name": "Bekçi", "need": "tower", "per": 1, "note": "Kulede nöbet tutar, okla vurur"},
 ]
 const WALLS := ["fence", "wall", "swall"]
+# köylünün başındaki rol işareti (İşçiler panelinde de aynı renk)
+const ROLE_COL := {"wood": "c98a3a", "stone": "a7a9ad", "gather": "d0405a", "farm": "e8c547", "hunt": "8a2b1d", "fish": "3f8fd6",
+	"potter": "d77a45", "tool": "6f7f8f", "tailor": "9a62c9", "heal": "5fbf5a", "herd": "f2efe6", "guard": "2b2b2b"}
 const ROLE_KIND := {"wood": "tree", "stone": "rock", "gather": "bush"}
 const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery", "tool": "craft", "tailor": "craft", "heal": "heal", "herd": "herd", "guard": "hunt"}
 const KIND_SKILL := {"tree": "wood", "rock": "stone", "bush": "gather"}
@@ -276,7 +279,7 @@ func day_frac() -> float:
 
 func is_night() -> bool:
 	var f := day_frac()
-	return f >= 0.86 or f < 0.14
+	return f >= 0.9 or f < 0.12
 
 func count(k: String) -> int:
 	var n := 0
@@ -578,7 +581,7 @@ func fresh_game() -> void:
 	if seed_override > 0:
 		seed = seed_override
 		seed_override = 0
-	t = DAY * 0.3
+	t = DAY * 0.25
 	day = 0
 	st = {"w": 25, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "ar": 0}
 	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
@@ -1735,7 +1738,7 @@ func new_day() -> void:
 	var loss := floori(maxi(0, st.f - st.p * 10 - count("rack") * 15 - count_lv("store", 2) * 25) * rate)
 	if loss > 0:
 		st.f -= loss
-		if not first.has("decay") or loss >= 6:
+		if (not first.has("decay") and loss >= 3) or loss >= 6:
 			first.decay = 1
 			toast.emit("%d yiyecek bozuldu.%s" % [loss, " Çömlek yap!" if st.p < 3 else " Daha çok çömlek gerek."], false)
 	var cover: int = st.c

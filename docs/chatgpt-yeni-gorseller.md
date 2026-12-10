@@ -81,3 +81,36 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 1. satır: yürüme animasyonu, 4 kare.
 2. satır: mızrakla saldırı 2 kare, mızrakla çit kırma 1 kare (mızrağı yukarıdan aşağı vuruyor), sırtında çalınmış yiyecek çuvalıyla kaçma 1 kare.
 ```
+
+---
+
+## 13. Duvarlar ve gözetleme kulesi
+Ekle: `ornek-binalar.png`
+
+Şu an bunlar kodla çiziliyor ve çizilmiş binaların yanında düz duruyor; bu resim gelince yerlerine konur.
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte savunma yapıları çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 3 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun. Yazı, çerçeve, gölge zemini yok.
+
+Duvar parçaları bir zemin karesinin bir kenarı boyunca uzanır; yan yana konunca kesintisiz duvar oluşturacak şekilde uçları düz kesilsin. Bir zemin karesi ekteki kulübenin tabanı kadardır.
+
+1. satır: kazık duvar, sağ-aşağı çapraz yönde uzanan parça (sivri uçlu, iple bağlanmış kalın ağaç kazıklar, insan boyunun biraz üstünde); aynı kazık duvarın sol-aşağı çapraz yönde uzanan parçası; tek başına duran köşe kazığı (biraz daha kalın); kazık duvarın kırık hali (iki kazık devrilmiş).
+2. satır: taş duvar, sağ-aşağı çapraz yönde uzanan parça (üst üste konmuş yassı gri taşlar, harçsız, insan boyunda); taş duvarın sol-aşağı çapraz yönde uzanan parçası; taş duvar köşe parçası; taş duvarın yıkık hali (üst taşlar yere dökülmüş).
+3. satır: gözetleme kulesi bitmiş hali (dört uzun ağaç direk üstünde dal örgü platform, çatısı deri gergi, merdiveni olan, kulübenin 2 katı yüksekliğinde); kulenin inşaat hali (yalnızca direkler ve yarım platform); kulenin üstünde yayıyla nöbet tutan bekçi (yalnızca figür, platformun üstüne konacak boyda); okun uçtuğu kısa iz (ince kahverengi ok, yatay).
+```
+
+---
+
+## 14. Taş anıt, uzun ev ve ambar
+Ekle: `ornek-binalar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte yeni yapılar çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun. Yazı, çerçeve, gölge zemini yok.
+
+1. satır: taş anıt bitmiş hali (çember şeklinde dizilmiş iri gri dikili taşlar, ortada üstüne yatay taş konmuş iki dikili taştan bir kapı, taşların dibinde biraz yosun; ekteki kulübenin yaklaşık 2 katı genişliğinde); anıtın inşaat hali (yarısı dikilmiş taşlar, yerde yatan taşlar, ahşap kaldıraç ve kütük kızak); anıtın yanında yanan küçük tören ateşi (ayrı nesne); taş anıtın önünde dans eden iki köylü (ayrı nesne, ekteki köylüler boyunda).
+2. satır: uzun ev (ekteki kulübenin büyümüş hali: yaklaşık 2 kat uzun, dal ve kerpiç duvarlı, sazdan sırtlı çatı, iki kapılı, çatıdan duman çıkıyor); uzun evin inşaat hali (iskelet ve yarım çatı); ambar (ekteki deponun büyümüş hali: yerden yükseltilmiş ahşap platform üstünde saz çatılı depo, önünde çömlekler ve tahıl çuvalları); ambarın inşaat hali.
+```

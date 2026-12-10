@@ -30,6 +30,9 @@ var over_box: PanelContainer
 var over_lbl: Label
 var build_btns := {}
 var side: VBoxContainer
+var hint_ok: Button
+var mid_box: VBoxContainer
+const MINOR := ["becerisinde", "büyüdü, artık", "Otomatik kural"]
 var side_gap: Control
 var turn: ColorRect
 var tech_sheet: PanelContainer
@@ -130,6 +133,7 @@ func _ready() -> void:
 	mid.offset_top = 58
 	mid.offset_left = 120
 	mid.offset_right = -120
+	mid_box = mid
 	lay.add_child(mid)
 	hint = _panel(FIRE)
 	hint.visible = false
@@ -142,6 +146,10 @@ func _ready() -> void:
 	hint_lbl.custom_minimum_size = Vector2(380, 0)
 	hint_lbl.add_theme_font_size_override("font_size", 14)
 	hh.add_child(hint_lbl)
+	hint_ok = _button("Kur")
+	hint_ok.visible = false
+	hint_ok.pressed.connect(func(): main.confirm_place())
+	hh.add_child(hint_ok)
 	var hx := _button("İptal")
 	hx.pressed.connect(func(): main.set_mode(""))
 	hh.add_child(hx)
@@ -149,7 +157,11 @@ func _ready() -> void:
 	toasts = VBoxContainer.new()
 	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toasts.add_theme_constant_override("separation", 6)
-	mid.add_child(toasts)
+	toasts.add_theme_constant_override("separation", 4)
+	toasts.position = Vector2(0, 148)
+	toasts.custom_minimum_size = Vector2(270, 0)
+	toasts.size = Vector2(270, 10)
+	lay.add_child(toasts)
 
 	# sol alt: bilgi kartı
 	card = _panel()
@@ -238,6 +250,11 @@ func _ready() -> void:
 		var n := Label.new()
 		n.text = R.name
 		n.add_theme_font_size_override("font_size", 15)
+		var sw := ColorRect.new()
+		sw.color = Color(Game.ROLE_COL[R.k])
+		sw.custom_minimum_size = Vector2(8, 8)
+		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r.add_child(sw)
 		var note := Label.new()
 		note.add_theme_font_size_override("font_size", 12)
 		note.modulate = Color(1, 1, 1, 0.7)
@@ -499,6 +516,9 @@ func open_sheet(s) -> void:
 	if show:
 		s.visible = true
 	side_gap.visible = not show
+	mid_box.offset_right = -372 if show else -120
+	if guide_lbl != null:
+		guide_lbl.custom_minimum_size = Vector2(170 if show else 300, 0)
 	render_jobs()
 
 func _sync_speed() -> void:
@@ -579,19 +599,27 @@ func render_tech() -> void:
 		r.row.modulate = Color(1, 1, 1, 0.5 if (why != "" and not done) else 1.0)
 
 func show_toast(msg: String, warn: bool) -> void:
-	var p := _panel(Color(0.27, 0.08, 0.04, 0.92) if warn else PANEL)
-	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# önemsiz haberler yalnızca olay günlüğüne yazılır (Kabile paneli)
+	if not warn and MINOR.any(func(m): return m in msg):
+		return
+	var p := _panel(Color(0.27, 0.08, 0.04, 0.9) if warn else Color(PANEL.r, PANEL.g, PANEL.b, 0.86))
+	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.custom_minimum_size = Vector2(0, 0)
+	var sb: StyleBoxFlat = p.get_theme_stylebox("panel").duplicate()
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	p.add_theme_stylebox_override("panel", sb)
 	var l := Label.new()
 	l.text = msg
-	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_font_size_override("font_size", 12)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.custom_minimum_size = Vector2(min(440, 9 * msg.length()), 0)
+	l.custom_minimum_size = Vector2(min(262, 7 * msg.length()), 0)
 	p.add_child(l)
 	toasts.add_child(p)
-	while toasts.get_child_count() > 3:
+	while toasts.get_child_count() > 4:
 		var o := toasts.get_child(0)
 		toasts.remove_child(o)
 		o.queue_free()
@@ -603,7 +631,12 @@ func show_toast(msg: String, warn: bool) -> void:
 func set_hint(t: String) -> void:
 	hint.visible = t != ""
 	hint_lbl.text = t
-	hint.get_child(0).get_child(1).text = "Bitti" if "art arda" in t else "İptal"
+	hint.get_child(0).get_child(2).text = "Bitti" if "art arda" in t else "İptal"
+
+func set_hint_ok(show: bool, ok: bool) -> void:
+	hint_ok.visible = show
+	hint_ok.disabled = not ok
+	hint_ok.text = "Kur" if ok else "Olmaz"
 
 var ref_us := 0
 func refresh() -> void:
@@ -1133,9 +1166,9 @@ var newg_scroll: ScrollContainer
 var kab_seen := false
 const TUT := [
 	"Hoş geldin! Haritayı bir parmakla sürükle, iki parmakla yakınlaş. Ocağın çevresindeki 5 köylü senin kabilen.",
-	"Kabile büyümek için kulübe ister. Sağ alttan İnşa → Kulübe'ye bas ve ocağın yakınında bir kareye dokun.",
+	"Kabile büyümek için kulübe ister. Sağ alttan İnşa'ya, sonra Kulübe'ye bas; ocağın yakınında bir yer seçip Kur'a dokun.",
 	"Köylüler kulübeyi kendileri yapar. Şimdi İşçiler panelini aç ve + ile bir taşçı ekle.",
-	"Yiyecek için bir tarla aç (İnşa → Tarla), sonra İşçiler'den bir çiftçi ata.",
+	"Yiyecek için bir tarla aç (İnşa, sonra Tarla), sonra İşçiler'den bir çiftçi ata.",
 	"Bir köylüye dokun: ne yaptığını görürsün. Kartındaki düğmelerle onu takip edebilir, bir yere gönderebilir ya da işini değiştirebilirsin.",
 	"Kış zorludur: yiyecek ve odun azalır, soğuk ve kurtlar gelir. Saatin altında kışa kaç gün kaldığı yazar. Kabile panelini açıp neyin eksik olduğuna bak.",
 	"Hedefleri tamamladıkça bilgi puanı kazanırsın. Gelişim panelinden ilk buluşunu öğren.",
@@ -1618,7 +1651,7 @@ func render_trade() -> void:
 		var o: Dictionary = g.trader.offers[k]
 		var r := HBoxContainer.new()
 		var l := Label.new()
-		l.text = "%d %s ver → %d %s al\n%d kez kaldı · sende %d" % [o.gn, Game.RESN[o.give], o.gt, Game.RESN[o.get], o.left, g.st.get(o.give, 0)]
+		l.text = "%d %s ver, %d %s al\n%d kez kaldı · sende %d" % [o.gn, Game.RESN[o.give], o.gt, Game.RESN[o.get], o.left, g.st.get(o.give, 0)]
 		l.add_theme_font_size_override("font_size", 13)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(l)

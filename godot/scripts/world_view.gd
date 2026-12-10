@@ -77,7 +77,8 @@ func spr(n: String, p: Vector2, k := 1.0, flip := false, col := Color.WHITE) -> 
 	var src := Rect2(s[0], s[1], s[2], s[3])
 	var tx: Texture2D = atlas2 if SP2.has(n) else atlas
 	if flip:
-		draw_texture_rect_region(tx, Rect2(p.x + s[4] * f, p.y - s[5] * f, -s[2] * f, s[3] * f), src, col)
+		# eksi genişlik resmi aynalar ama sol kenarı yerinde bırakır: aynalanmış resmin sol kenarı buraya
+		draw_texture_rect_region(tx, Rect2(p.x + s[4] * f - s[2] * f, p.y - s[5] * f, -s[2] * f, s[3] * f), src, col)
 	else:
 		draw_texture_rect_region(tx, Rect2(p.x - s[4] * f, p.y - s[5] * f, s[2] * f, s[3] * f), src, col)
 
@@ -178,7 +179,8 @@ func _draw_all() -> void:
 			ok = sel != null and sel.has("k") and Game.BD.has(sel.k) and g.can_place(hover.x, hover.y, sel.k)
 		else:
 			ok = g.can_place(hover.x, hover.y, mode) and g.afford(mode)
-		dia(c, Color(1, 0.83, 0.29, 0.45) if ok else Color(0.9, 0.27, 0.2, 0.45))
+		dia(c, Color(0.45, 0.9, 0.35, 0.45) if ok else Color(0.9, 0.27, 0.2, 0.45))
+		ghost_ok = ok
 	var L := []
 	var flat := []
 	for j in range(j0, j1 + 1):
@@ -274,6 +276,33 @@ func _draw_all() -> void:
 				var mv: bool = not o.path.is_empty()
 				spr("dog_run%d" % (int(o.an * (10 if o.run else 7)) % 4) if mv else "dog_sit", p, 1.0, o.face < 0)
 	draw_arrows()
+	draw_ghost()
+	for bd in badges:
+		var q: Vector2 = bd[0]
+		poly([q + Vector2(0, -5.5), q + Vector2(5.5, 0), q + Vector2(0, 5.5), q + Vector2(-5.5, 0)], Color(0.1, 0.07, 0.04, 0.85))
+		poly([q + Vector2(0, -3.8), q + Vector2(3.8, 0), q + Vector2(0, 3.8), q + Vector2(-3.8, 0)], bd[1])
+	badges = []
+
+var badges: Array = []
+var ghost_ok := false
+
+## inşa kipinde seçilen karede binanın yarı saydam hayaleti
+func draw_ghost() -> void:
+	if mode == "" or mode == "goto" or Game.WALLS.has(mode) or mode == "road" or not g.inb(hover.x, hover.y):
+		return
+	var k: String = mode
+	if mode == "move":
+		if sel == null or not sel.has("k"):
+			return
+		k = sel.k
+	var p := Game.iso(hover.x + 0.5, hover.y + 0.5)
+	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
+	if k == "field":
+		spr("f_empty", p + Vector2(0, 6), 1.0, false, col)
+	elif k == "tower" or k == "anit":
+		dia(p, col * Color(1, 1, 1, 0.6))
+	else:
+		spr("b_" + k, p + Vector2(0, 4), 1.0, false, col)
 
 func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 	var z: float = o.sz
@@ -424,6 +453,12 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		ring(p, 14, 7)
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	spr(r[0], p - Vector2(0, bob), 1.0, v.face < 0)
+	if v.role != "" and not lod and not v.child and SP.has(r[0]):
+		# işaret, çizilen resmin başının sol yanına konur (resimlerin çizim noktası farklı olabiliyor)
+		var sd: Array = SP[r[0]]
+		var f: float = 1.0 / sd[6]
+		var cx: float = (p.x + sd[4] * f - sd[2] * f * 0.5) if v.face < 0 else (p.x - sd[4] * f + sd[2] * f * 0.5)
+		badges.append([Vector2(cx - 9, p.y - sd[5] * f + 8 - bob), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
 	if v.hp < 60:
 		draw_rect(Rect2(p.x - 6, p.y - 38, 12 * v.hp / 100.0, 2.5), Color("e5481d"))
 	if v.sick:

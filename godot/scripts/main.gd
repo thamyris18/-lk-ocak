@@ -210,8 +210,31 @@ func new_game(diff := 1, tut := false, scen := "") -> void:
 	ui._sync_speed()
 	ui.show_toast("%s · %s. %s" % [Game.SCEN[scen].name, Game.DIFFN[g.diff], Game.SCEN[scen].d if scen != "gunluk" else "Bugünün hedefi: " + g.goal_text()], false)
 
+var mouse_hover := false
+
+## tek kareye konan bina kipi (duvar/patika gibi art arda çizilenler değil)
+func single_mode() -> bool:
+	var k: String = view.mode
+	return k != "" and k != "goto" and not Game.WALLS.has(k) and k != "road"
+
+func _sync_ghost() -> void:
+	var hv: Vector2i = view.hover
+	var ok := false
+	if single_mode() and g.inb(hv.x, hv.y):
+		if view.mode == "move":
+			ok = view.sel != null and view.sel.has("k") and g.can_place(hv.x, hv.y, view.sel.k)
+		else:
+			ok = g.can_place(hv.x, hv.y, view.mode) and g.afford(view.mode)
+	ui.set_hint_ok(single_mode() and not mouse_hover and g.inb(hv.x, hv.y), ok)
+
+func confirm_place() -> void:
+	var hv: Vector2i = view.hover
+	if g.inb(hv.x, hv.y):
+		_tap_tile(hv.x, hv.y)
+
 func set_mode(k: String) -> void:
 	view.mode = k
+	view.hover = Vector2i(-1, -1)
 	var h := ""
 	if Game.WALLS.has(k):
 		h = "%s için karelere art arda dokun" % Game.BD[k].name
@@ -230,7 +253,10 @@ func set_mode(k: String) -> void:
 	if Game.BD.has(k):
 		# telefonda açıklama başka yerde görünmez: yerleştirirken göster
 		h = Game.BD[k].desc.replace(" Art arda dokunarak çiz.", "") + "\n" + h
+	if single_mode() and not mouse_hover:
+		h = h.replace("bir kareye dokun", "yer seç, sonra Kur").replace("Yeni yere dokun", "Yeni yeri seç, sonra Kur")
 	ui.set_hint(h)
+	_sync_ghost()
 
 var perf_t := 0.0
 var perf_on := false
@@ -275,8 +301,8 @@ func _process(dt: float) -> void:
 func _light() -> void:
 	var f := g.day_frac()
 	var l := 0.5 - 0.5 * cos(f * TAU)
-	var dark := clampf((0.42 - l) / 0.32, 0, 1)
-	var c := Color.WHITE.lerp(Color(0.32, 0.36, 0.58), dark * 0.62)
+	var dark := clampf((0.3 - l) / 0.25, 0, 1)
+	var c := Color.WHITE.lerp(Color(0.36, 0.4, 0.6), dark * 0.5)
 	var gh := maxf(0, 1 - absf(f - 0.2) / 0.09) + maxf(0, 1 - absf(f - 0.79) / 0.09)
 	if gh > 0:
 		c = c.lerp(Color(1, 0.75, 0.55), 0.18 * minf(1, gh))
@@ -298,6 +324,7 @@ func _clamp_cam() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
+		mouse_hover = false
 		if e.pressed:
 			touches[e.index] = e.position
 		else:
@@ -330,7 +357,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			cam.zoom /= 1.1
 			_clamp_cam()
 	elif e is InputEventMouseMotion:
-		if view.mode != "":
+		if e.button_mask == 0:
+			mouse_hover = true
+		if view.mode != "" and (mouse_hover or not single_mode()):
 			var t := _tile_at(e.position)
 			view.hover = Vector2i(floori(t.x), floori(t.y))
 		if pressed and touches.size() < 2:
@@ -352,6 +381,14 @@ func _tap(p: Vector2) -> void:
 	var t := _tile_at(p)
 	var i := floori(t.x)
 	var j := floori(t.y)
+	if single_mode() and not mouse_hover:
+		if view.hover != Vector2i(i, j):
+			view.hover = Vector2i(i, j)
+			_sync_ghost()
+			return
+	_tap_tile(i, j, p)
+
+func _tap_tile(i: int, j: int, p = null) -> void:
 	if view.mode == "goto":
 		if view.sel != null and view.sel.has("hunger") and g.vil.has(view.sel):
 			g.send_to(view.sel, i, j)
@@ -370,6 +407,8 @@ func _tap(p: Vector2) -> void:
 		elif b != null:
 			view.sel = b
 			set_mode("")
+		return
+	if p == null:
 		return
 	var w := _to_world(p)
 	if g.trader != null and view.mode == "":
