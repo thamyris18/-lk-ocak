@@ -187,7 +187,7 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 
 ---
 
-## 20–24. Farklı görünüşlü köylüler (20 erkek, 20 kadın, 10 çocuk)
+## 20–25. Farklı görünüşlü köylüler (20 erkek, 20 kadın, 10 çocuk)
 
 Şu an bütün köylüler aynı adam. Her köylüye kendi görünüşünü vermek için 6 resim gerekiyor.
 Her erkek, kadın ve çocuk için **iki kare** isteniyor: duruş ve adım. Oyun bu ikisini değiştirerek yürütür.
