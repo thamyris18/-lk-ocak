@@ -181,6 +181,51 @@ func _init() -> void:
 		for k in 400:
 			gs.update(0.5)
 		print("senaryo ", sc, ": köylü ", gs.vil.size(), " zorluk ", gs.diff, " vahşi ", gs.wild.size(), " hedef ", gs.scen_goal(), " akın ", gs.raid_at)
+	# 3. kademe
+	g.kp += 60
+	g.st.cu += 20
+	var t3 := []
+	for k in ["deri_zirh", "yerlesik", "ambar", "gubre", "yuk", "bakir_silah", "bakir_zirh"]:
+		if not g.tech.has(k):
+			t3.append("%s:%s" % [k, g.research(k)])
+	print("3. kademe gelişimler ", t3, " çağ ", g.age, " vuruş ", g.wdmg())
+	var hut3 = g.bld.filter(func(b): return b.k == "hut" and b.done)[0]
+	var cap0 := g.cap()
+	g.st.w += 100
+	g.st.s += 100
+	print("yükselt ", g.can_upgrade(hut3), " ", g.upgrade(hut3))
+	run(60)
+	print("uzun ev lv ", hut3.lv, " kapasite ", cap0, "->", g.cap(), " ad ", g.bname(hut3))
+	var fld = g.bld.filter(func(b): return b.k == "field")
+	if not fld.is_empty():
+		fld[0].fert = 0.5
+		g.toggle_rest(fld[0])
+		g.new_day()
+		print("tarla dinlen ", fld[0].rest, " verim ", fld[0].fert)
+	g.upd_pack()
+	g.st.ar = 3
+	var trs := {}
+	for v in g.vil:
+		trs[v.tr] = trs.get(v.tr, 0) + 1
+	print("yük ", g.pack, " özellikler ", trs)
+	var dk := Game.daily_seed_for("2026-12-10")
+	print("günlük tohum aynı ", dk == Game.daily_seed_for("2026-12-10"), " farklı ", dk != Game.daily_seed_for("2026-12-11"))
+	var gd := Game.new()
+	gd.seed_override = dk
+	gd.fresh_game()
+	gd.setup_scen("gunluk")
+	print("günlük seed ", gd.seed == dk, " hedef ", gd.goal_text(), " ", gd.scen_goal())
+	var gk := Game.new()
+	gk.fresh_game()
+	gk.setup_scen("kosu")
+	gk.apply_perks(["erzak", "kalabalik", "bilge", "usta"])
+	print("koşu köylü ", gk.vil.size(), " bilgi ", gk.kp, " yiyecek ", gk.st.f)
+	gk.day = 40
+	gk.check_win()
+	print("koşu süre doldu ", gk.lost, " miras ", gk.legacy_gain())
+	var d7 := g.ser()
+	var g7 := Game.new()
+	print("kayıt-yükleme 4: ", g7.load_data(JSON.parse_string(JSON.stringify(d7))), " zırh ", g7.st.ar, " lv ", g7.bld.filter(func(b): return b.lv >= 2).size(), " özellik ", g7.vil[0].tr)
 	var bad := log.filter(func(m): return "öldü" in m)
 	print("ölümler: ", bad)
 	print("bilgi kazancı: ", log.filter(func(m): return m.begins_with("+")).size(), " · son: ", log.slice(-6))

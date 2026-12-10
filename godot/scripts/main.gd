@@ -18,7 +18,7 @@ var save_t := 10.0
 var hud_t := 0.0
 var demo := false
 const META := "user://ilk-ocak-meta.json"
-var meta := {"goals": [], "ach": [], "won": []}
+var meta := {"goals": [], "ach": [], "won": [], "legacy": 0, "daily": {}}
 var meta_t := 2.0
 var away_ms := 0
 
@@ -83,6 +83,14 @@ func _ready() -> void:
 			g.event = g.make_event("gocmen")
 		elif hs == "#demowin":
 			g.won = true
+		elif hs == "#demokosu":
+			meta.legacy = maxi(meta.legacy, 12)
+			ui.open_newg()
+			ui.newg_scen = "kosu"
+			ui._sync_newg()
+		elif hs == "#demolost":
+			g.scen = "kosu"
+			g.lost = true
 		elif hs == "#demoanit":
 			for b in g.bld:
 				if b.k == ("tower" if hs.ends_with("t") and false else "anit"):
@@ -154,16 +162,41 @@ func _demo() -> void:
 	g.spawn_trader()
 	g.vil[1].sick = 1
 	g.vil[2].cold = true
+	for b in g.bld:
+		if b.k == "hut" and b.done:
+			b.lv = 2
+			break
+	for b in g.bld:
+		if b.k == "field":
+			b.rest = true
+			b.fert = 0.6
+			break
 	g.speed = 0
 	cam.position = Game.iso(x0, y0)
 	cam.zoom = Vector2.ONE * 1.1
 	ground.refresh()
 
 func _start_fresh(diff := 1, tut := false, scen := "") -> void:
+	var dk := Time.get_date_string_from_system()
+	if scen == "gunluk":
+		g.seed_override = Game.daily_seed_for(dk)
 	g.fresh_game()
 	g.diff = diff
 	g.tut = 0 if tut else -1
 	g.setup_scen(scen)
+	if scen == "gunluk":
+		g.daily_key = dk
+	if scen == "kosu" and not demo:
+		var pk: Array = ui.newg_perks.duplicate()
+		var cost := 0
+		for p in Game.PERKS:
+			if pk.has(p.k):
+				cost += p.cost
+		if cost <= meta.legacy:
+			meta.legacy -= cost
+			g.apply_perks(pk)
+			_meta_save()
+		ui.newg_perks = []
 	ground.refresh()
 	cam.position = Game.iso(Game.N / 2.0, Game.N / 2.0) + Vector2(0, 16)
 	cam.zoom = Vector2.ONE * 1.35 * clampf(base_h / 390.0 * 0.75, 1.0, 1.6)
@@ -175,7 +208,7 @@ func new_game(diff := 1, tut := false, scen := "") -> void:
 	view.sel = null
 	ui.open_sheet(null)
 	ui._sync_speed()
-	ui.show_toast("%s · %s. %s" % [Game.SCEN[scen].name, Game.DIFFN[g.diff], Game.SCEN[scen].d], false)
+	ui.show_toast("%s · %s. %s" % [Game.SCEN[scen].name, Game.DIFFN[g.diff], Game.SCEN[scen].d if scen != "gunluk" else "Bugünün hedefi: " + g.goal_text()], false)
 
 func set_mode(k: String) -> void:
 	view.mode = k
@@ -413,7 +446,8 @@ func _meta_load() -> void:
 		var d = JSON.parse_string(FileAccess.get_file_as_string(META))
 		if typeof(d) == TYPE_DICTIONARY:
 			for k in meta:
-				meta[k] = d.get(k, [])
+				meta[k] = d.get(k, meta[k])
+			meta.legacy = int(meta.legacy)
 
 func _meta_save() -> void:
 	var f := FileAccess.open(META, FileAccess.WRITE)
@@ -431,6 +465,15 @@ func _meta_tick() -> void:
 	if g.won and not meta.won.has(g.scen):
 		meta.won.append(g.scen)
 		ch = true
+	if g.scen == "kosu" and (g.won or g.lost) and g.stats.get("legacy", -1) < 0:
+		g.stats.legacy = g.legacy_gain()
+		meta.legacy += g.stats.legacy
+		ch = true
+	if g.scen == "gunluk" and g.won and g.daily_key != "":
+		var best: int = int(meta.daily.get(g.daily_key, 9999))
+		if g.day + 1 < best:
+			meta.daily[g.daily_key] = g.day + 1
+			ch = true
 	for a in Game.ACH:
 		if not meta.ach.has(a.k) and g.ach_ok(a.k, meta):
 			meta.ach.append(a.k)

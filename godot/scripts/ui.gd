@@ -270,7 +270,7 @@ func _ready() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.modulate = Color(1, 1, 1, 0.7)
 	tb.add_child(note)
-	for a in 3:
+	for a in 4:
 		var ah := Label.new()
 		ah.add_theme_font_size_override("font_size", 15)
 		ah.add_theme_color_override("font_color", FIRE)
@@ -562,7 +562,7 @@ func render_tech() -> void:
 	if g == null:
 		return
 	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
-	for a in 3:
+	for a in 4:
 		tech_rows["age%d" % a].text = Game.AGES[a] + (" · şimdiki çağ" if a == g.age else (" · geçildi" if a < g.age else ""))
 	for x in Game.TECH:
 		var r: Dictionary = tech_rows[x.k]
@@ -641,7 +641,7 @@ func _refresh() -> void:
 	var any_tech: bool = not g.tech.is_empty() or st.h + st.b + st.t + st.c > 0
 	mats.visible = any_tech
 	if any_tech:
-		mats.text = "Deri %d · Kemik %d · Çakmaktaşı %d · Alet %d (%s) · Giysi %d%s" % [st.h, st.b, st.fl, st.t, Game.TOOLN[g.tool_tier], st.c, (" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else ""]
+		mats.text = "Deri %d · Kemik %d · Çakmaktaşı %d · Alet %d (%s) · Giysi %d%s" % [st.h, st.b, st.fl, st.t, Game.TOOLN[g.tool_tier], st.c, ((" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else "") + ((" · Zırh %d" % st.ar) if g.tech.has("deri_zirh") else "")]
 	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
 	kp_badge.text = str(g.kp)
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
@@ -704,6 +704,8 @@ func _card() -> void:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
 		else:
 			d = "%s · %s (%d) · en iyi: %s" % [task, Game.mood_word(v.hap), roundi(v.hap), g.best_skill(v)]
+		if v.get("tr", "") != "":
+			d += " · %s: %s" % [Game.TRAITS[v.tr].n, Game.TRAITS[v.tr].d]
 		if v.hp < 100:
 			d += " · can %d" % v.hp
 		if v.hunger > 0:
@@ -729,8 +731,14 @@ func _card() -> void:
 			main.view.sel = null
 			card.visible = false
 			return
-		t = Game.BD[b.k].name
-		if not b.done:
+		t = g.bname(b)
+		if b.up:
+			d = "Yükseltiliyor: %s · %%%d" % [Game.UPG[b.k].name, int(b.uprog / Game.UPG[b.k].work * 100)]
+		elif b.k == "hut":
+			d = "%d kişilik%s" % [5 if b.lv >= 2 else 3, "" if b.lv >= 2 else (" · Yerleşik yaşam ile uzun eve yükseltilebilir" if not g.tech.has("yerlesik") else " · uzun eve yükseltilebilir (5 kişi)")]
+		elif b.k == "store" and b.lv >= 2:
+			d = "Toplayıcılar buraya bırakır · 25 yiyeceği bozulmaktan korur"
+		elif not b.done:
 			d = "İnşa ediliyor: %%%d%s" % [int(b.prog / Game.BD[b.k].work * 100), " · öncelikli" if b.pri else ""]
 		elif b.k == "pottery":
 			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, g.st.p * 10]
@@ -738,6 +746,8 @@ func _card() -> void:
 			d = "%d alet · %s aletler · iş hızı +%%%d" % [g.st.t, Game.TOOLN[g.tool_tier], roundi((g.tool_mult() - 1) * 100)]
 		elif b.k == "tailor":
 			d = "%d giysi · %d köylü · her giysi %d deri" % [g.st.c, g.vil.size(), 1 if g.tech.has("dokuma") else 2]
+			if g.tech.has("deri_zirh"):
+				d += " · %d zırh (%d savaşçı)" % [g.st.get("ar", 0), g.fighters()]
 		elif b.k == "healer":
 			d = "%d hasta · %d şifacı" % [g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.role == "heal").size()]
 		elif b.k == "pen":
@@ -752,10 +762,12 @@ func _card() -> void:
 		elif b.k == "totem":
 			d = "Mutluluk +%d · 8 günde bir bilgi verir" % g.faith_bonus()
 		elif b.k == "field":
-			if b.stage == "ripe": d = "Hasada hazır: 12 yiyecek"
-			elif b.stage == "growing": d = "Büyüyor: %%%d" % int(b.g / Game.GROW * 100)
+			var fz := " · toprak %%%d" % roundi(b.fert * 100)
+			if b.rest: d = "Dinleniyor" + fz
+			elif b.stage == "ripe": d = "Hasada hazır: %d yiyecek%s" % [roundi((18 if g.tech.has("saban") else 12) * b.fert), fz]
+			elif b.stage == "growing": d = "Büyüyor: %%%d%s" % [int(b.g / Game.GROW * 100), fz]
 			elif g.season() == 3: d = "Kış: ekim baharda"
-			else: d = "Ekim bekliyor" if g.vil.any(func(v): return v.role == "farm") else "Ekim için İşçiler panelinden çiftçi ata"
+			else: d = ("Ekim bekliyor" if g.vil.any(func(v): return v.role == "farm") else "Ekim için İşçiler panelinden çiftçi ata") + fz
 		else:
 			d = Game.BD[b.k].desc
 	card_t.text = t
@@ -876,7 +888,7 @@ func _need_role(k: String) -> String:
 func render_acts(sel) -> void:
 	var key := ""
 	if sel != null:
-		key = "%d|%s|%s|%s|%s|%d" % [sel.get_instance_id() if sel is Object else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)), sel.get("pri", false), main.view.follow == sel, sel.get("done", false), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 else 0]
+		key = "%d|%s|%s|%s|%s|%d" % [sel.get_instance_id() if sel is Object else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)), sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 else 0]
 		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count())
 	if key == acts_key:
 		return
@@ -911,8 +923,17 @@ func render_acts(sel) -> void:
 		var b: Dictionary = sel
 		if b.k == "fire":
 			return
-		if not b.done:
+		if not b.done or b.up:
 			_act("Öncelikli" if b.pri else "Önce bunu yap", func(): b.pri = not b.pri, b.pri)
+		if Game.UPG.has(b.k) and b.done and b.lv < 2 and not b.up:
+			_act("Yükselt: %s" % Game.UPG[b.k].name, func():
+				var why := g.can_upgrade(b)
+				if why == "ok":
+					g.upgrade(b)
+				else:
+					show_toast("%s (%d odun, %d taş): %s" % [Game.UPG[b.k].name, Game.UPG[b.k].cost.w, Game.UPG[b.k].cost.s, why], false))
+		if b.k == "field" and b.done:
+			_act("Dinleniyor" if b.rest else "Dinlendir", func(): g.toggle_rest(b), b.rest)
 		var rk := _need_role(b.k)
 		if b.done and rk != "":
 			_act("+ İşçi", func(): g.add_worker(rk))
@@ -946,7 +967,8 @@ func render_kab() -> void:
 		"Bozulma: günde ~%d yiyecek (çömlek ve çardak korur)" % fc.spoil,
 		"Giysi: %d / %d köylü · Alet: %d (%s)" % [g.st.c, pop, g.st.t, Game.TOOLN[g.tool_tier]],
 		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
-		"Malzeme: deri %d · kemik %d · çakmaktaşı %d" % [g.st.h, g.st.b, g.st.fl],
+		"Malzeme: deri %d · kemik %d · çakmaktaşı %d · bakır %d" % [g.st.h, g.st.b, g.st.fl, g.st.get("cu", 0)],
+		"Savaş: %d savaşçı · %d zırh · vuruş %d%s" % [g.fighters(), g.st.get("ar", 0), g.wdmg(), " · yük hayvanları çalışıyor" if g.pack else ""],
 		"Hayvanlar: %d ağılda · %d köpek" % [pens, g.dogs.size()],
 		"Tehlike: %s" % (", ".join(hz) if not hz.is_empty() else "yok"),
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
@@ -954,7 +976,7 @@ func render_kab() -> void:
 	rows.append("Zorluk: %s · tehlike: %s" % [Game.DIFFN[g.diff], g.threat_word()])
 	if g.scen != "":
 		var sp := g.scen_goal()
-		rows.push_front("Senaryo: %s · %s (%d/%d)%s" % [Game.SCEN[g.scen].name, Game.SCEN[g.scen].d.split("Hedef: ")[-1], sp[0], sp[1], " · kazanıldı" if g.won else ""])
+		rows.push_front("Senaryo: %s · %s (%d/%d)%s%s" % [Game.SCEN[g.scen].name, g.goal_text(), sp[0], sp[1], " · kazanıldı" if g.won else (" · süre doldu" if g.lost else ""), (" · %d gün kaldı" % maxi(0, g.time_limit() - g.day)) if g.time_limit() > 0 and not g.won and not g.lost else ""])
 	kab_trade.visible = g.trader != null
 	var ar := []
 	for a in Game.ACH:
@@ -1100,6 +1122,7 @@ var newg_diff := 1
 var newg_btns := []
 var newg_desc: Label
 var newg_tut: CheckButton
+var newg_scroll: ScrollContainer
 var kab_seen := false
 const TUT := [
 	"Hoş geldin! Haritayı bir parmakla sürükle, iki parmakla yakınlaş. Ocağın çevresindeki 5 köylü senin kabilen.",
@@ -1167,7 +1190,11 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	var nv := VBoxContainer.new()
 	nv.add_theme_constant_override("separation", 8)
 	nv.custom_minimum_size = Vector2(420, 0)
-	newg.add_child(nv)
+	nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	newg_scroll = ScrollContainer.new()
+	newg_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	newg.add_child(newg_scroll)
+	newg_scroll.add_child(nv)
 	var nt := Label.new()
 	nt.text = "Yeni kabile"
 	nt.add_theme_font_size_override("font_size", 20)
@@ -1233,6 +1260,32 @@ func _sync_newg() -> void:
 		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else "")
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
 	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + " Şimdiki oyun silinir."
+	if newg_scen == "gunluk":
+		var dk := Time.get_date_string_from_system()
+		var dg: Array = Game.DAILY[Game.daily_seed_for(dk) % Game.DAILY.size()]
+		newg_desc.text = "Bugün (%s): %s, 30 gün içinde.%s\nZorluk Normal. Şimdiki oyun silinir." % [dk, dg[2], (" En iyin: %d gün." % int(main.meta.daily[dk])) if main.meta.daily.has(dk) else ""]
+	perk_box.visible = newg_scen == "kosu"
+	if perk_box.visible:
+		var spent := 0
+		for p in Game.PERKS:
+			if newg_perks.has(p.k):
+				spent += p.cost
+		perk_lbl.text = "Miras puanı: %d (seçilen %d) · avantajlar yalnız bu koşuda geçerli" % [main.meta.legacy, spent]
+		for p in Game.PERKS:
+			var pb: Button = perk_btns[p.k]
+			pb.button_pressed = newg_perks.has(p.k)
+			pb.disabled = not newg_perks.has(p.k) and spent + p.cost > main.meta.legacy
+	for k in 3:
+		newg_btns[k].disabled = newg_btns[k].disabled or ((newg_scen == "gunluk" or newg_scen == "kosu") and k != 1)
+	if newg_scen == "gunluk" or newg_scen == "kosu":
+		newg_diff = 1
+		for k in 3:
+			newg_btns[k].button_pressed = k == 1
+	_fit_newg.call_deferred()
+
+func _fit_newg() -> void:
+	var nv: Control = newg_scroll.get_child(0)
+	newg_scroll.custom_minimum_size = Vector2(460, minf(nv.get_combined_minimum_size().y, newg.get_viewport_rect().size.y - 36))
 
 func _tut_next() -> void:
 	g.tut += 1
@@ -1271,7 +1324,7 @@ func render_guide() -> void:
 		return
 	if g.scen != "" and not g.won:
 		var sp := g.scen_goal()
-		guide_lbl.text = "%s · %s (%d/%d)" % [Game.SCEN[g.scen].name, Game.SCEN[g.scen].d.split("Hedef: ")[-1], sp[0], sp[1]]
+		guide_lbl.text = "%s · %s (%d/%d)%s" % [Game.SCEN[g.scen].name, g.goal_text(), sp[0], sp[1], (" · %d gün kaldı" % maxi(0, g.time_limit() - g.day)) if g.time_limit() > 0 else ""]
 		guide.visible = true
 		return
 	var x = g.next_goal()
@@ -1311,6 +1364,10 @@ var trade_sheet: PanelContainer
 var trade_rows: VBoxContainer
 var scen_btns := {}
 var newg_scen := ""
+var newg_perks: Array = []
+var perk_box: VBoxContainer
+var perk_lbl: Label
+var perk_btns := {}
 var ach_lbl: Label
 var kab_trade: Button
 var edges: Edges
@@ -1434,6 +1491,35 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		sf.add_child(b)
 		scen_btns[k] = b
 	newg.custom_minimum_size = Vector2(460, 0)
+	perk_box = VBoxContainer.new()
+	perk_box.add_theme_constant_override("separation", 4)
+	nv.add_child(perk_box)
+	nv.move_child(perk_box, 3)
+	perk_lbl = Label.new()
+	perk_lbl.add_theme_font_size_override("font_size", 13)
+	perk_lbl.add_theme_color_override("font_color", FIRE)
+	perk_box.add_child(perk_lbl)
+	var pf := HFlowContainer.new()
+	pf.add_theme_constant_override("h_separation", 6)
+	pf.add_theme_constant_override("v_separation", 6)
+	perk_box.add_child(pf)
+	for p in Game.PERKS:
+		var b := _button("%s · %d" % [p.name, p.cost])
+		b.toggle_mode = true
+		b.tooltip_text = p.d
+		b.add_theme_font_size_override("font_size", 12)
+		b.custom_minimum_size = Vector2(0, 34)
+		var pk: String = p.k
+		b.pressed.connect(func():
+			if newg_perks.has(pk):
+				newg_perks.erase(pk)
+			else:
+				newg_perks.append(pk)
+				show_toast("%s: %s" % [p.name, p.d], false)
+			_sync_newg())
+		pf.add_child(b)
+		perk_btns[pk] = b
+	perk_box.visible = false
 
 func modal_open() -> bool:
 	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible)
@@ -1448,7 +1534,7 @@ func show_back(head: String) -> void:
 	var x = g.next_goal()
 	if g.scen != "" and not g.won:
 		var pr := g.scen_goal()
-		rows.append("Senaryo hedefi: %s (%d/%d)" % [Game.SCEN[g.scen].d.split("Hedef: ")[-1], pr[0], pr[1]])
+		rows.append("Senaryo hedefi: %s (%d/%d)" % [g.goal_text(), pr[0], pr[1]])
 	elif x != null:
 		var pr := g.goal_prog(x.k)
 		rows.append("Sıradaki hedef: %s (%d/%d)" % [x.name, pr[0], pr[1]])
@@ -1482,9 +1568,9 @@ func render_event() -> void:
 	ev_box.visible = true
 
 func render_win() -> void:
-	if not g.won or g.stats.get("ack", 0) == 1 or win_box.visible:
+	if not (g.won or g.lost) or g.stats.get("ack", 0) == 1 or win_box.visible:
 		return
-	win_t.text = "Kabilenin mirası" if g.scen == "" else "%s kazanıldı!" % Game.SCEN[g.scen].name
+	win_t.text = "Kabilenin mirası" if g.scen == "" else ("%s kazanıldı!" % Game.SCEN[g.scen].name if g.won else "Süre doldu: %s" % Game.SCEN[g.scen].name)
 	var st := g.stats
 	win_lbl.text = "\n".join([
 		"%d gün, %d yıl yaşadınız · %s" % [g.day, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],
@@ -1494,6 +1580,10 @@ func render_win() -> void:
 		"",
 		"İstersen bu köyle oynamaya devam edebilirsin.",
 	])
+	if g.scen == "kosu":
+		win_lbl.text += "\nMiras puanı: +%d (toplam %d). Yeni koşuda avantaj alabilirsin." % [g.legacy_gain(), main.meta.legacy + (0 if g.stats.get("legacy", -1) >= 0 else g.legacy_gain())]
+	elif g.scen == "gunluk" and g.won:
+		win_lbl.text += "\nBugünün hedefi %d günde tamamlandı. En iyin: %d gün." % [g.day + 1, int(main.meta.daily.get(g.daily_key, g.day + 1))]
 	win_box.visible = true
 
 func open_trade() -> void:

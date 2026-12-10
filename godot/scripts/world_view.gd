@@ -303,7 +303,14 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if b.k == "field":
 		var col := Color(1, 1, 1, 1.0 if b.done else 0.4 + 0.6 * prog)
 		var n := "f_empty" if not b.done or b.stage == "empty" else ("f_ripe" if b.stage == "ripe" else "f_grow")
+		if b.done and b.fert < 0.95:
+			var fk: float = clampf((1.0 - b.fert) / 0.6, 0.0, 1.0)
+			col = Color(1.0 - 0.15 * fk, 1.0 - 0.25 * fk, 1.0 - 0.4 * fk)
 		spr(n, p + Vector2(0, 6), 1.0, false, col)
+		if b.rest:
+			dia(p, Color(0.42, 0.62, 0.28, 0.4))
+		elif b.done and b.fert > 1.05:
+			dia(p, Color(0.3, 0.2, 0.1, 0.18))
 		if s == 3:
 			dia(p, Color(0.9, 0.93, 0.93, 0.5))
 		if not b.done:
@@ -357,7 +364,13 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if bs[0] > 0:
 		ellipse(p + Vector2(bs[0] * 0.2, bs[1] * 0.5), bs[0], bs[1], SHADOW)
 	if b.done:
-		spr("b_" + b.k, p + Vector2(0, 4))
+		if b.lv >= 2:
+			spr("b_" + b.k, p + Vector2(-18, -4), 0.78)
+			spr("b_" + b.k, p + Vector2(4, 6), 1.08)
+		else:
+			spr("b_" + b.k, p + Vector2(0, 4))
+		if b.up:
+			bar(p + Vector2(0, -60), b.uprog / Game.UPG[b.k].work)
 	else:
 		spr("s_" + b.k, p + Vector2(0, 4))
 		if prog > 0.55:
