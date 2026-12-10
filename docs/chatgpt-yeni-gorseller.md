@@ -128,3 +128,59 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 1. satır: kuyu bitmiş hali (harçsız yassı gri taşlardan diz boyu yuvarlak bilezik, içinde koyu su, iki ahşap direk üstünde yatay kütük makara, ipe bağlı deri kova; ekteki kulübenin yarısı genişliğinde); kuyunun inşaat hali (kazılmış çukur, yanında taş yığını ve toprak); kışın kuyu (bileziğin üstü karlı); kuraklıkta kuyu (taşlar soluk, kova boş).
 2. satır: omzunda testi taşıyan köylü, yürürken (ekteki köylüler boyunda, sağa bakan); başında su kabı taşıyan köylü, yürürken; dere kenarında eğilip testiyi dolduran köylü; kuyunun ipini çeken köylü (yalnızca figür, kuyunun yanına konacak).
 ```
+
+---
+
+## 16. Mevsim ağaçları
+Ekle: `ornek-doga.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumun ağaçları ve kayaları. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte yeni ağaçlar çiz. Her ağacın dibinde ekteki gibi küçük, yuvarlak bir çimen toprağı olsun.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir ağaç, hücreler eşit boyutta, ağaçlar birbirine değmesin, aralarında boşluk olsun. Her ağacın tabanı hücrenin alt ortasında dursun. Yazı, çerçeve, gölge zemini yok. Kenarlarda renkli hale ya da leke olmasın.
+
+1. satır: karlı çam (ekteki çamın aynısı, dallarının üstünde kalın beyaz kar tabakası, dibi karlı); hafif karlı çam (dalların uçlarında az kar, dibi karlı); ilkbahar çamı (ekteki çam, uçlarında açık yeşil taze sürgünler); kuru, kahverengileşmiş çam (kuraklıkta).
+2. satır: kızıl sonbahar meşesi (ekteki sonbahar meşesinin aynı biçimi, yaprakları koyu kırmızı ve bordo); sarı sonbahar meşesi (yaprakları altın sarısı, yer yer yeşil); yaprağı dökülmekte olan meşe (seyrek turuncu yapraklar, dibinde dökülmüş yaprak halısı); çiçekli ilkbahar ağacı (ekteki meşe biçiminde, tacı beyaz ve açık pembe çiçeklerle dolu, dibinde dökülmüş çiçek yaprakları).
+```
+
+---
+
+## 17. İnanç yapıları: mezarlık, şaman çadırı, dikili taş, fidanlık
+Ekle: `ornek-binalar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte yeni yapılar çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun. Yazı, çerçeve, gölge zemini yok.
+
+1. satır: mezarlık bitmiş hali (yerde eşkenar dörtgen biçimli, köşelerinde küçük sınır taşları olan toprak alan; içinde taş yığınlarıyla örtülmüş üç mezar tümseği, birinin başında dikili küçük taş ve kemik kolye; ekteki kulübe genişliğinde, alçak); mezarlığın inşaat hali (yalnızca sınır taşları ve kazılmış tek çukur); şaman çadırı bitmiş hali (koyu deri çadır, üstünde kırmızı-beyaz boyalı spiral desenler, tepesinde boynuzlu geyik kafatası, kapısında asılı kuş tüyleri ve kemik çıngıraklar, önünde dumanı tüten küçük tütsü ateşi); şaman çadırının inşaat hali (sırık iskelet, yarım gerilmiş deri).
+2. satır: dikili taş bitmiş hali (tek, uzun, insan boyunun iki katı gri taş; üstünde kırmızı okra ile çizilmiş el izleri ve hayvan figürleri, dibinde küçük taş halkası; dar ve yüksek); dikili taşın inşaat hali (yere yatırılmış taş, yanında kütük kızak ve ip); fidanlık bitmiş hali (küçük ahşap kulübe, önünde sıra sıra dikilmiş genç ağaç fidanları ve tohum dolu deri torbalar, bir sulama testisi); fidanlığın inşaat hali.
+```
+
+---
+
+## 18. Savaş: kurt çukuru ve akıncı kampı
+Ekle: `ornek-binalar.png` ve `ornek-hayvanlar.png`
+
+```
+Ekteki resimler benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte yeni nesneler çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun. Yazı, çerçeve, gölge zemini yok.
+
+1. satır: kurulu kurt çukuru (yerde eşkenar dörtgen biçimli, ince dallar ve yapraklarla örtülmüş, zor fark edilen bir alan; yere yassı); tetiklenmiş kurt çukuru (örtü çökmüş, açık karanlık çukur, içinden sivri ahşap kazıklar görünüyor, kenarlarda dağılmış dallar); akıncı çadırı (koyu kahverengi, yamalı, yıpranmış deri çadır, önünde asılı kırmızı bez şerit, ekteki kulübeden biraz küçük); büyük akıncı çadırı (reisin çadırı: daha geniş, kapısında iki mızrak çapraz dikili, tepesinde kurt postu).
+2. satır: akıncı kamp ateşi (taş halka içinde ateş, yanında şişe geçirilmiş et, yerde kemikler); kafatası direği (uzun ahşap direk, tepesinde kırmızı bayrak, ortasında asılı hayvan kafatası); kampın dağıtılmış hali (yıkılmış çadır, devrilmiş direk, sönmüş ateş külü); akıncı reisi (ekteki akıncıların daha iri ve daha süslü hali: kurt postu pelerin, boynuzlu başlık, büyük taş baltalı, sağ-aşağı çapraza bakan).
+```
+
+---
+
+## 19. Keşif: mağara ve özel yerler
+Ekle: `ornek-doga.png` ve `ornek-binalar.png`
+
+```
+Ekteki resimler benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte haritada bulunabilecek özel yerler çiz. Bunlar ekteki kaya gibi doğal nesneler, dibinde küçük çimen ya da toprak olsun.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun. Yazı, çerçeve, gölge zemini yok. Kenarlarda renkli hale ya da leke olmasın.
+
+1. satır: mağara (iri gri kaya kütlesi, ortasında karanlık mağara ağzı, ekteki kayanın yaklaşık 2 katı); resimli mağara (aynı mağara, ağzının çevresindeki kaya yüzeyinde kırmızı ve siyah boyalı mamut, geyik ve el izi resimleri, ağzında küçük meşale ışığı); eski kalıntı (yosun tutmuş, yarı yıkık iri yontulmuş taşlar, devrilmiş bir taş kapı, aralarından çimen çıkıyor); okra ocağı (yerde kazılmış, içi parlak kırmızı-turuncu toprakla dolu sığ çukur, kenarında kırmızı boya izi olan taş havan).
+2. satır: tuz kaynağı (beyaz tuz kabuğuyla çevrili küçük mavimsi su gözü, kenarlarda beyaz kristal tümsekler); obsidyen yatağı (siyah, camsı, keskin kenarlı parlak kayalar, yer yer mor yansıma); bakır damarı (gri kayalar üzerinde yeşil ve turkuaz damarlar, dibinde yeşil taş kırıntıları); kazılmış bakır damarı (aynı kaya, kırılmış parçalar ve yanında küçük bir yığın yeşil cevher).
+```
