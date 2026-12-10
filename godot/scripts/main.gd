@@ -2,6 +2,10 @@ extends Node2D
 ## Ana sahne: oyunu kurar, kamerayı ve dokunmatik girişi yönetir, gece-gündüz ışığını ve kaydı yapar.
 
 const SAVE := "user://ilk-ocak.json"
+const CFG := "user://ilk-ocak-ayar.json"
+const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
+var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true}
+var bg_paused := false
 var g := Game.new()
 var ground: Node2D
 var view: Node2D
@@ -30,13 +34,34 @@ func _fit_ui() -> void:
 	var H := 390.0
 	if h >= 560:
 		H = clampf(h / 1.3, 390, 820)
+	H *= UIK[clampi(int(cfg.ui), 0, 2)]
 	base_h = H
 	var want := Vector2i(roundi(H * 844.0 / 390.0), roundi(H))
 	if get_window().content_scale_size != want:
 		get_window().content_scale_size = want
 
+func _cfg_load() -> void:
+	if FileAccess.file_exists(CFG):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(CFG))
+		if typeof(d) == TYPE_DICTIONARY:
+			for k in cfg:
+				if d.has(k):
+					cfg[k] = d[k]
+	cfg.ui = int(cfg.ui)
+
+func cfg_set(k: String, v) -> void:
+	cfg[k] = v
+	var f := FileAccess.open(CFG, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(cfg))
+	if k == "ui":
+		_fit_ui()
+	if k == "edges" and ui != null:
+		ui.edges.visible = v
+
 func _ready() -> void:
 	Engine.max_fps = 60
+	_cfg_load()
 	_fit_ui()
 	get_window().size_changed.connect(_fit_ui)
 	ground = Node2D.new()
@@ -171,6 +196,8 @@ func _demo() -> void:
 			b.rest = true
 			b.fert = 0.6
 			break
+	for i in 40:  # istatistik grafiği için örnek geçmiş
+		g.hist.append([i + 1, 5 + i / 3, 30 + int(abs(sin(i * 0.3)) * 120) + i * 3, 20 + i * 4, i * 2])
 	g.speed = 0
 	cam.position = Game.iso(x0, y0)
 	cam.zoom = Vector2.ONE * 1.1
@@ -306,7 +333,7 @@ func _light() -> void:
 	var gh := maxf(0, 1 - absf(f - 0.2) / 0.09) + maxf(0, 1 - absf(f - 0.79) / 0.09)
 	if gh > 0:
 		c = c.lerp(Color(1, 0.75, 0.55), 0.18 * minf(1, gh))
-	light.color = c
+	light.color = c if cfg.night else Color.WHITE.lerp(c, 0.25)
 
 # ---------------- giriş ----------------
 func _to_world(p: Vector2) -> Vector2:
@@ -454,10 +481,49 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify(d))
 
-func _load() -> bool:
-	if not FileAccess.file_exists(SAVE):
+var bg_speed := 1
+
+# ---------------- kayıt yuvaları ----------------
+func slot_path(k: int) -> String:
+	return "user://ilk-ocak-yuva%d.json" % k
+
+func slot_info(k: int) -> String:
+	if not FileAccess.file_exists(slot_path(k)):
+		return "Boş"
+	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(k)))
+	if typeof(d) != TYPE_DICTIONARY:
+		return "Bozuk kayıt"
+	var sc: String = d.get("scen", "")
+	return "Gün %d · %d kişi · %s · %s" % [int(d.get("day", 0)) + 1, d.get("vil", []).size(), Game.SCEN.get(sc, Game.SCEN[""]).name, d.get("saved_at", "")]
+
+func slot_save(k: int) -> bool:
+	if demo or g.over or g.vil.is_empty():
 		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	var d := g.ser()
+	d.cam = [cam.position.x, cam.position.y, cam.zoom.x]
+	d.saved_at = Time.get_datetime_string_from_system().replace("T", " ").substr(0, 16)
+	var f := FileAccess.open(slot_path(k), FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(d))
+	return true
+
+func slot_load(k: int) -> bool:
+	if not FileAccess.file_exists(slot_path(k)) or not _load(slot_path(k)):
+		return false
+	save_game()
+	set_mode("")
+	view.sel = null
+	view.follow = null
+	ui.open_sheet(null)
+	ui._sync_speed()
+	ui.render_jobs()
+	return true
+
+func _load(path := SAVE) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(d) != TYPE_DICTIONARY or not g.load_data(d):
 		return false
 	ground.refresh()
@@ -470,8 +536,19 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		save_game()
 		away_ms = Time.get_ticks_msec()
+		if cfg.pause_bg and g.speed > 0 and not bg_paused:
+			bg_paused = true
+			bg_speed = g.speed
+			g.speed = 0
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
-		if away_ms > 0 and Time.get_ticks_msec() - away_ms > 30000 and ui != null and not g.over:
+		var long_away: bool = away_ms > 0 and Time.get_ticks_msec() - away_ms > 30000
+		if bg_paused:
+			bg_paused = false
+			if not long_away:
+				g.speed = bg_speed
+			if ui != null:
+				ui._sync_speed()
+		if long_away and ui != null and not g.over:
 			ui.show_back("Tekrar hoş geldin!")
 		away_ms = 0
 

@@ -21,7 +21,7 @@ func _init():
 			moved = true
 			break
 	g.demolish(h)
-	ok.append(["taşı+yık yarım iade", moved and g.st.w - w0 == 10])
+	ok.append(["taşı+yık yarım iade", moved and g.st.w - w0 == Game.BD.hut.cost.w / 2])
 	# taşınırken yükseltme iptal ve iade
 	var h2 = null
 	for dx in range(3, 12):

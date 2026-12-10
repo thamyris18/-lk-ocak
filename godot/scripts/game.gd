@@ -13,9 +13,9 @@ const YEAR := DAY * SDAYS * 4
 const SEASONS := ["İlkbahar", "Yaz", "Sonbahar", "Kış"]
 const NAMES := ["Arka", "Tuna", "Ulu", "Kaya", "Ayla", "Bora", "Sungur", "Altay", "Yaren", "Toygar", "Ilgın", "Börü", "Aras", "Gökçe", "Tolun", "Elçin", "Oruç", "Suna", "Batu", "Ece", "Kartal", "Nehir", "Alp", "Dolun", "Yaz", "Atlas", "Umay", "Kopuz", "Çağa", "Tarkan"]
 const BD := {
-	"hut": {"name": "Kulübe", "cost": {"w": 20, "s": 5}, "work": 10.0, "desc": "Nüfus kapasitesini 3 artırır."},
+	"hut": {"name": "Kulübe", "cost": {"w": 18, "s": 4}, "work": 10.0, "desc": "Nüfus kapasitesini 3 artırır."},
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Çiftçiler eker ve hasat eder. Kışın ekim olmaz."},
-	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Toplayıcılar kaynakları buraya da bırakır."},
+	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Odun, taş ve yiyecek sığacak yeri 80 artırır; toplayıcılar buraya da bırakır."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
 	"swall": {"name": "Taş duvar", "cost": {"w": 0, "s": 4}, "work": 4.0, "desc": "Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.", "tech": "age2"},
@@ -158,6 +158,7 @@ var dogs: Array = []
 var raid_at := -1
 var raid_on := 0
 var raid_killed := 0
+var raid_stole := false
 var warned := {}
 var first_b := {}
 var wear := PackedFloat32Array()   # köylülerin çiğnediği kareler: zamanla patikaya döner
@@ -181,6 +182,7 @@ var scen := ""                     # senaryo; "" serbest oyun
 var won := false
 var stats := {}
 var lost := false                  # koşu/günlük: süre doldu
+var hist: Array = []               # istatistik: her gün [gün, nüfus, yiyecek, odun, taş]
 var seed_override := 0
 var daily_key := ""
 var daily_g := 0
@@ -583,7 +585,7 @@ func fresh_game() -> void:
 		seed_override = 0
 	t = DAY * 0.25
 	day = 0
-	st = {"w": 25, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "ar": 0}
+	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "ar": 0}
 	want = {"wood": 1, "stone": 0, "gather": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	_reset_p4()
@@ -629,6 +631,7 @@ func _reset_p6() -> void:
 	won = false
 	stats = {"deaths": 0, "raids": 0, "trades": 0, "imm": 0, "maxpop": 5, "big": 0}
 	lost = false
+	hist = []
 	daily_key = ""
 	daily_g = 0
 	pack = false
@@ -918,6 +921,10 @@ func pick_kinds() -> Array:
 				if k != o.k:
 					out0.append(k)
 			return out0
+	var cp := scap()
+	if st.w >= cp: w *= 0.05
+	if st.s >= cp: r *= 0.05
+	if st.f >= cp: f *= 0.05
 	var x := randf() * (w + r + f)
 	var fst := "tree" if x < w else ("rock" if x < w + r else "bush")
 	var out := [fst]
@@ -1140,7 +1147,7 @@ func decide(v: Dictionary) -> void:
 		if season() != 3 and bld.any(func(b): return b.k == "field" and b.done and b.stage == "growing"):
 			v.cool = 2.5
 			return
-	if ROLE_KIND.has(r):
+	if ROLE_KIND.has(r) and st[RK[ROLE_KIND[r]]] < scap():
 		if free_count() == 0 and (r == "wood" or r == "stone") and try_build(v):
 			return
 		if try_gather(v, [ROLE_KIND[r]]):
@@ -1182,11 +1189,35 @@ func deposit(v: Dictionary) -> void:
 	var n: int = c.n
 	if pack and (c.r == "w" or c.r == "s" or c.r == "f"):
 		n += maxi(1, n / 2)
+	if STORE_R.has(c.r):
+		var room := maxi(0, scap() - st[c.r])
+		if n > room:
+			n = room
+			if warned.get("full" + c.r, -1) <= day:
+				warned["full" + c.r] = day + 3
+				say("Depolar dolu: %s sığmıyor. Depo kur ya da ambara yükselt." % RESN[c.r], false, v.x, v.y)
 	st[c.r] += n
+
+const DEATHN := {"aclik": "Açlık", "soguk": "Soğuk", "hastalik": "Hastalık", "kurt": "Kurtlar", "ayi": "Ayı", "akin": "Akıncılar", "av": "Av hayvanları", "yas": "Yaşlılık", "diger": "Diğer"}
+
+static func death_kind(why: String) -> String:
+	if "açlık" in why: return "aclik"
+	if "soğuk" in why: return "soguk"
+	if "hastalık" in why: return "hastalik"
+	if "kurt" in why: return "kurt"
+	if "ayı" in why: return "ayi"
+	if "akıncı" in why: return "akin"
+	if "yaşlılık" in why: return "yas"
+	if "tarafından" in why: return "av"
+	return "diger"
 
 func kill_vil(v: Dictionary, why: String) -> void:
 	last_death = day
 	stats.deaths = stats.get("deaths", 0) + 1
+	var dk := death_kind(why)
+	if not stats.has("dc"):
+		stats.dc = {}
+	stats.dc[dk] = int(stats.dc.get(dk, 0)) + 1
 	release(v)
 	if v.role != "":
 		want[v.role] = maxi(0, want[v.role] - 1)
@@ -1681,6 +1712,9 @@ func new_day() -> void:
 	if weather == null and (s == 0 or s == 2) and day % SDAYS != 0 and randf() < 0.22:
 		set_weather("rain", 1 + (1 if randf() < 0.5 else 0))
 	upd_pack()
+	hist.append([day, vil.size(), int(st.f), int(st.w), int(st.s)])
+	if hist.size() > 400:
+		hist = hist.slice(hist.size() - 400)
 	var pens: Array = []
 	if tech.has("gubre"):
 		pens = bld.filter(func(b): return b.k == "pen" and b.done and wild.any(func(a): return a.pen == b))
@@ -1700,7 +1734,7 @@ func new_day() -> void:
 			say("Dinlenen tarla yeniden ekime hazır.", false, b.i + 0.5, b.j + 0.5)
 	var harsh := wk() == "harsh"
 	var kids := vil.filter(func(v): return v.child).size()
-	var need := ceili((pop - kids + kids * 0.5) * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0))
+	var need := ceili((pop - kids + kids * 0.5) * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + maxi(0, pop - 20) * 0.01))
 	var hungry := false
 	var cold := false
 	if st.f >= need:
@@ -1875,7 +1909,9 @@ func update(dt: float) -> void:
 	var f := day_frac()
 	if day >= 3 and f >= 0.72 and f < 0.8 and wolf_roll != day:
 		wolf_roll = day
-		var ch: float = ([0.15, 0.15, 0.35, 0.55][season()] + (0.25 if wk() == "harsh" else 0.0)) * [0.35, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0)
+		var ch: float = ([0.15, 0.15, 0.35, 0.55][season()] + (0.25 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0)
+		if diff == 0 and day < SDAYS * 4:
+			ch = 0.0   # huzurlu: ilk yıl kurt yok
 		if randf() < ch:
 			spawn_wolves(wolf_pack())
 	var gm := 1.5 if wk() == "rain" else (0.5 if wk() == "drought" else 1.0)
@@ -2044,7 +2080,7 @@ func update_wolves(dt: float) -> void:
 		var t2 = w.tgt
 		if t2 != null and vil.has(t2) and not t2.hidden and not fire_safe(t2.x, t2.y) and d2(t2.x, t2.y, w.x, w.y) < 0.5 and w.bite <= 0:
 			w.bite = 1.5
-			hurt(t2, 25)
+			hurt(t2, wolf_dmg())
 			if t2.hp <= 0:
 				kill_vil(t2, "kurtların saldırısında öldü")
 			elif t2.role != "hunt" and t2.get("tr", "") != "cesur" and not (t2.job != null and t2.job.type == "flee"):
@@ -2101,7 +2137,7 @@ func ser() -> Dictionary:
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
-		"trader": trader, "event": event, "lost": lost, "daily_key": daily_key, "daily_g": daily_g,
+		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
@@ -2131,10 +2167,18 @@ func load_data(d: Dictionary) -> bool:
 	scen = d.get("scen", "")
 	won = d.get("won", false)
 	lost = d.get("lost", false)
+	hist = []
+	for h in d.get("hist", []):
+		hist.append(h.map(func(x): return int(x)))
 	daily_key = d.get("daily_key", "")
 	daily_g = int(d.get("daily_g", 0))
 	for k in d.get("stats", {}):
-		stats[k] = int(d.stats[k])
+		if k == "dc":
+			stats.dc = {}
+			for q in d.stats.dc:
+				stats.dc[q] = int(d.stats.dc[q])
+		else:
+			stats[k] = int(d.stats[k])
 	moods = d.get("moods", [])
 	last_event = int(d.get("last_event", 0))
 	trader_next = int(d.get("trader_next", 12))
@@ -2621,6 +2665,7 @@ func spawn_raid() -> void:
 		raiders.append({"kind": "raider", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0) + (2 if tech.has("bakir_silah") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 40.0})
 	raid_on = n
 	raid_killed = 0
+	raid_stole = false
 	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
 	toast.emit("Akın! %d yabancı savaşçı köye saldırıyor.%s" % [n, " Avcılar savunmaya çıkıyor." if vil.any(func(v): return v.role == "hunt") else " Köylüler kulübelere sığınacak."], true)
 
@@ -2630,6 +2675,8 @@ func steal(w: Dictionary) -> void:
 	st.f -= f
 	st.w -= wd
 	w.loot = {"f": f, "w": wd}
+	if f + wd > 0:
+		raid_stole = true
 	if f + wd > 0:
 		say("Akıncılar %d yiyecek ve %d odun çaldı!" % [f, wd], true, w.x, w.y)
 	w.leave = true
@@ -2654,9 +2701,10 @@ func remove_bld(b: Dictionary) -> void:
 
 func update_raiders(dt: float) -> void:
 	if raid_on and raiders.is_empty():
-		var won := raid_killed * 2 >= raid_on
+		# üçte biri düşürülürse ya da hiçbir şey çalamadan dönerlerse püskürtülmüş sayılır
+		var won := raid_killed * 3 >= raid_on or not raid_stole
 		raid_on = 0
-		toast.emit("Akın püskürtüldü!" if won else "Akıncılar çekildi.", false)
+		toast.emit("Akın püskürtüldü!" if won else "Akıncılar yağmalayıp çekildi. Daha çok avcı, kule ve duvar gerek.", not won)
 		if won:
 			stats.raids = stats.get("raids", 0) + 1
 		if won and not first.has("raid"):
@@ -3032,10 +3080,26 @@ func strength() -> int:
 
 func wolf_pack() -> int:
 	var n := 2 + vil.size() / 8 + age + (1 if season() == 3 else 0)
-	return clampi(n + (1 if diff == 2 else 0) - (1 if diff == 0 else 0), 1, 8 if diff == 2 else 6)
+	var mx := 8 if diff == 2 else (3 if diff == 0 else 6)
+	if day < SDAYS * 4 and diff < 2:
+		mx = 2   # ilk yıl küçük sürüler
+	return clampi(n + (1 if diff == 2 else 0) - (1 if diff == 0 else 0), 1, mx)
+
+func wolf_dmg() -> int:
+	return [14, 22, 28][diff]
+
+# ---------------- depolama ----------------
+const STORE_R := ["w", "s", "f"]
+## odun, taş ve yiyecek için yer: ocak 100, her depo +80, her ambar +200
+func scap() -> int:
+	var n := 100
+	for b in bld:
+		if b.k == "store" and b.done:
+			n += 200 if b.lv >= 2 else 80
+	return n
 
 func raid_size() -> int:
-	var n := 2 + vil.size() / 5 + age + strength() / 4 + (2 if diff == 2 else 0)
+	var n := 1 + vil.size() / 6 + age + strength() / 5 + (2 if diff == 2 else 0)
 	return clampi(n, 2, 12 if diff == 2 else 9)
 
 func threat_word() -> String:

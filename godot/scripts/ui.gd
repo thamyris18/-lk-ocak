@@ -119,10 +119,10 @@ func _ready() -> void:
 		seg.add_child(b)
 		speed_btns.append(b)
 	top.add_child(seg)
-	var mb := _button("Yeni")
+	var mb := _button("Menü")
 	mb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	mb.custom_minimum_size = Vector2(60, 44)
-	mb.pressed.connect(func(): open_newg())
+	mb.custom_minimum_size = Vector2(64, 44)
+	mb.pressed.connect(func(): open_menu())
 	top.add_child(mb)
 
 	# üst orta: ipucu ve bildirimler
@@ -600,7 +600,7 @@ func render_tech() -> void:
 
 func show_toast(msg: String, warn: bool) -> void:
 	# önemsiz haberler yalnızca olay günlüğüne yazılır (Kabile paneli)
-	if not warn and MINOR.any(func(m): return m in msg):
+	if not warn and main.cfg.quiet and MINOR.any(func(m): return m in msg):
 		return
 	var p := _panel(Color(0.27, 0.08, 0.04, 0.9) if warn else Color(PANEL.r, PANEL.g, PANEL.b, 0.86))
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -654,8 +654,11 @@ func _refresh() -> void:
 	lbl.p.text = "%d/%d" % [pop, g.cap()]
 	lbl.h.text = str(ah)
 	lbl.pot.text = str(int(st.p))
-	lbl.f.add_theme_color_override("font_color", Color("ff9b7a") if st.f < pop * 2 else INK)
-	lbl.w.add_theme_color_override("font_color", Color("ff9b7a") if g.season() >= 2 and st.w < pop * 3 else INK)
+	var cp := g.scap()
+	var FULL := Color("ffd75e")
+	lbl.f.add_theme_color_override("font_color", Color("ff9b7a") if st.f < pop * 2 else (FULL if st.f >= cp else INK))
+	lbl.w.add_theme_color_override("font_color", Color("ff9b7a") if g.season() >= 2 and st.w < pop * 3 else (FULL if st.w >= cp else INK))
+	lbl.s.add_theme_color_override("font_color", FULL if st.s >= cp else INK)
 	var danger := ""
 	if not g.raiders.is_empty():
 		danger = " · akın!"
@@ -1005,6 +1008,7 @@ func render_kab() -> void:
 		"Yiyecek: %d · günde %d yenir · %d gün yeter" % [int(g.st.f), fc.eat_now, fc.food_days],
 		"Kış hazırlığı: %d yiyecek %s · %d odun %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "yeter" if fc.ok_wood else "eksik"],
 		"Bozulma: günde ~%d yiyecek (çömlek ve çardak korur)" % fc.spoil,
+		"Depo yeri: %d (odun, taş, yiyecek her biri) · sarı sayı = dolu" % g.scap(),
 		"Giysi: %d / %d köylü · Alet: %d (%s)" % [g.st.c, pop, g.st.t, Game.TOOLN[g.tool_tier]],
 		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
 		"Malzeme: deri %d · kemik %d · çakmaktaşı %d · bakır %d" % [g.st.h, g.st.b, g.st.fl, g.st.get("cu", 0)],
@@ -1413,7 +1417,7 @@ var kab_trade: Button
 var edges: Edges
 
 func _modal(w: float) -> Array:
-	var p := _panel()
+	var p := _panel(Color(PANEL.r, PANEL.g, PANEL.b, 0.97))
 	p.visible = false
 	p.set_anchors_preset(Control.PRESET_CENTER)
 	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -1531,6 +1535,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		sf.add_child(b)
 		scen_btns[k] = b
 	newg.custom_minimum_size = Vector2(460, 0)
+	_ready_d(root)
 	perk_box = VBoxContainer.new()
 	perk_box.add_theme_constant_override("separation", 4)
 	nv.add_child(perk_box)
@@ -1562,7 +1567,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	perk_box.visible = false
 
 func modal_open() -> bool:
-	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible)
+	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or cfg_box.visible or stat_box.visible))
 
 func show_back(head: String) -> void:
 	g.speed = 0
@@ -1732,3 +1737,197 @@ class Edges extends Control:
 			draw_colored_polygon(PackedVector2Array([tip, pos + dir * 13 + side, pos + dir * 13 - side]), it[1])
 			draw_string(font, pos + Vector2(-5, 6), it[2], HORIZONTAL_ALIGNMENT_CENTER, 10, 16, Color(0.1, 0.06, 0.03))
 			hits.append([pos, it[0]])
+
+
+# ---------------- menü, kayıt yuvaları, ayarlar, istatistik ----------------
+var menu_box: PanelContainer
+var slot_box: PanelContainer
+var slot_rows: VBoxContainer
+var cfg_box: PanelContainer
+var cfg_rows: VBoxContainer
+var stat_box: PanelContainer
+var stat_lbl2: Label
+var stat_graph: Graph
+
+func _mbtn(parent: Control, t: String, f: Callable) -> Button:
+	var b := _button(t)
+	b.custom_minimum_size = Vector2(0, 44)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(f)
+	parent.add_child(b)
+	return b
+
+func _back_row(parent: Control, box: PanelContainer) -> void:
+	_mbtn(parent, "Geri", func(): box.visible = false; menu_box.visible = true)
+
+func _ready_d(root: Control) -> void:
+	var m := _modal(360)
+	menu_box = m[0]
+	m[2].text = "Menü"
+	m[3].visible = false
+	var mv: VBoxContainer = m[1]
+	_mbtn(mv, "Devam et", func(): menu_box.visible = false)
+	_mbtn(mv, "Yeni kabile", func(): menu_box.visible = false; open_newg())
+	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true)
+	_mbtn(mv, "İstatistik", func(): menu_box.visible = false; render_stats(); stat_box.visible = true)
+	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true)
+	root.add_child(menu_box)
+	# kayıt yuvaları
+	m = _modal(460)
+	slot_box = m[0]
+	m[2].text = "Kayıt yuvaları"
+	m[3].text = "Oyun her 10 saniyede kendiliğinden kaydedilir. Yuvalara ayrı köyler saklayabilirsin."
+	slot_rows = VBoxContainer.new()
+	slot_rows.add_theme_constant_override("separation", 6)
+	m[1].add_child(slot_rows)
+	_back_row(m[1], slot_box)
+	root.add_child(slot_box)
+	# ayarlar
+	m = _modal(460)
+	cfg_box = m[0]
+	m[2].text = "Ayarlar"
+	m[3].visible = false
+	cfg_rows = VBoxContainer.new()
+	cfg_rows.add_theme_constant_override("separation", 6)
+	m[1].add_child(cfg_rows)
+	_back_row(m[1], cfg_box)
+	root.add_child(cfg_box)
+	# istatistik
+	m = _modal(520)
+	stat_box = m[0]
+	m[2].text = "İstatistik"
+	stat_lbl2 = m[3]
+	stat_lbl2.add_theme_font_size_override("font_size", 13)
+	stat_graph = Graph.new()
+	stat_graph.custom_minimum_size = Vector2(500, 150)
+	m[1].add_child(stat_graph)
+	m[1].move_child(stat_graph, 1)
+	_back_row(m[1], stat_box)
+	root.add_child(stat_box)
+	for b in [menu_box, slot_box, cfg_box, stat_box]:
+		root.move_child(b, root.get_child_count() - 1)
+	root.move_child(newg, root.get_child_count() - 1)
+	root.move_child(turn, root.get_child_count() - 1)
+	edges.visible = main.cfg.edges
+
+func open_menu() -> void:
+	main.set_mode("")
+	open_sheet(null)
+	back_box.visible = false
+	menu_box.visible = not menu_box.visible
+
+func render_slots() -> void:
+	for c in slot_rows.get_children():
+		slot_rows.remove_child(c)
+		c.queue_free()
+	for k in range(1, 4):
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 6)
+		var l := Label.new()
+		l.text = "Yuva %d: %s" % [k, main.slot_info(k)]
+		l.add_theme_font_size_override("font_size", 13)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(l)
+		var kk := k
+		var sb := _button("Kaydet")
+		sb.custom_minimum_size = Vector2(76, 40)
+		sb.pressed.connect(func():
+			show_toast("Yuva %d kaydedildi." % kk if main.slot_save(kk) else "Kaydedilemedi.", false)
+			render_slots())
+		r.add_child(sb)
+		var lb := _button("Yükle")
+		lb.custom_minimum_size = Vector2(70, 40)
+		lb.disabled = main.slot_info(k) == "Boş"
+		lb.pressed.connect(func():
+			if main.slot_load(kk):
+				slot_box.visible = false
+				show_toast("Yuva %d yüklendi." % kk, false)
+			else:
+				show_toast("Yüklenemedi.", false))
+		r.add_child(lb)
+		slot_rows.add_child(r)
+
+func _cfg_row(t: String, opts: Array, cur: int, f: Callable) -> void:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", 14)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(l)
+	for k in opts.size():
+		var b := _button(opts[k])
+		b.toggle_mode = true
+		b.button_pressed = k == cur
+		b.custom_minimum_size = Vector2(0, 38)
+		b.add_theme_font_size_override("font_size", 13)
+		var kk: int = k
+		b.pressed.connect(func(): f.call(kk); render_cfg())
+		r.add_child(b)
+	cfg_rows.add_child(r)
+
+func render_cfg() -> void:
+	for c in cfg_rows.get_children():
+		cfg_rows.remove_child(c)
+		c.queue_free()
+	var c: Dictionary = main.cfg
+	_cfg_row("Arayüz boyutu", ["Küçük", "Normal", "Büyük"], int(c.ui), func(k): main.cfg_set("ui", k))
+	_cfg_row("Ekran kenarı okları", ["Açık", "Kapalı"], 0 if c.edges else 1, func(k): main.cfg_set("edges", k == 0))
+	_cfg_row("Uygulamadan çıkınca duraklat", ["Açık", "Kapalı"], 0 if c.pause_bg else 1, func(k): main.cfg_set("pause_bg", k == 0))
+	_cfg_row("Bildirimler", ["Önemliler", "Hepsi"], 0 if c.quiet else 1, func(k): main.cfg_set("quiet", k == 0))
+	_cfg_row("Gece karanlığı", ["Açık", "Hafif"], 0 if c.night else 1, func(k): main.cfg_set("night", k == 0))
+
+func render_stats() -> void:
+	var st: Dictionary = g.stats
+	var rows := [
+		"Gün %d · %s · en kalabalık %d kişi" % [g.day + 1, Game.AGES[g.age], st.get("maxpop", 0)],
+		"%d buluş · %d hedef · %d büyük av · %d akın püskürtüldü · %d takas · %d göçmen" % [g.tech.size(), g.goals_done.size(), st.get("big", 0), st.get("raids", 0), st.get("trades", 0), st.get("imm", 0)],
+	]
+	var dc: Dictionary = st.get("dc", {})
+	if st.get("deaths", 0) == 0:
+		rows.append("Kayıp yok.")
+	else:
+		var parts := []
+		for k in Game.DEATHN:
+			if dc.get(k, 0) > 0:
+				parts.append("%s %d" % [Game.DEATHN[k], dc[k]])
+		rows.append("Kayıplar (%d): %s" % [st.get("deaths", 0), ", ".join(parts) if not parts.is_empty() else "kayıt öncesi"])
+	stat_lbl2.text = "\n".join(rows)
+	stat_graph.hist = g.hist
+	stat_graph.queue_redraw()
+
+
+## nüfus, yiyecek ve odunun günlere göre çizgisi
+class Graph extends Control:
+	var hist: Array = []
+	const COLS := [Color("f2efe6"), Color("e8c547"), Color("c98a3a")]
+	const NAMES := ["Nüfus", "Yiyecek", "Odun"]
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(0, 0), size)
+		draw_rect(r, Color(0, 0, 0, 0.25))
+		var font := get_theme_default_font()
+		for k in 3:
+			var nm: String = NAMES[k]
+			if hist.size() >= 2:
+				var m0 := 0
+				for e in hist:
+					m0 = maxi(m0, int(e[k + 1]))
+				nm += " (en çok %d)" % m0
+			draw_rect(Rect2(8 + k * 150, 6, 10, 10), COLS[k])
+			draw_string(font, Vector2(22 + k * 150, 16), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+		if hist.size() < 2:
+			draw_string(font, Vector2(8, size.y / 2), "Grafik birkaç gün sonra görünür.", HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+			return
+		var top := 24.0
+		var h := size.y - top - 6
+		for k in 3:
+			var mx := 1.0
+			for e in hist:
+				mx = maxf(mx, float(e[k + 1]))
+			var pts := PackedVector2Array()
+			for i in hist.size():
+				var x := 6 + (size.x - 12) * float(i) / float(hist.size() - 1)
+				pts.append(Vector2(x, top + h - h * float(hist[i][k + 1]) / mx))
+			draw_polyline(pts, COLS[k], 2.0, true)
