@@ -25,7 +25,7 @@ const BD := {
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
 	"swall": {"name": "Taş duvar", "cost": {"w": 0, "s": 4}, "work": 4.0, "desc": "Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.", "tech": "age2"},
-	"tower": {"name": "Gözetleme kulesi", "cost": {"w": 25, "s": 10}, "work": 8.0, "desc": "Bekçi tehlikeleri uzaktan okla vurur.", "tech": "yay"},
+	"tower": {"name": "Gözetleme kulesi", "cost": {"w": 25, "s": 10}, "work": 8.0, "desc": "Bekçi tehlikeleri uzaktan okla vurur. Kurtları uzak tutar.", "tech": "yay"},
 	"anit": {"name": "Taş anıt", "cost": {"w": 60, "s": 120}, "work": 40.0, "desc": "Kabilenin mirası. Ayrıca 4 bakır cevheri ister. Tamamlanınca oyunu kazanırsın.", "tech": "age2"},
 	"trap": {"name": "Kurt çukuru", "cost": {"w": 3, "s": 0}, "work": 2.0, "desc": "Üstüne basan kurt ya da akıncı ağır yaralanır, ayı da canından olur. Sonra yeniden kurulur."},
 	"fence": {"name": "Çit", "cost": {"w": 2, "s": 0}, "work": 1.5, "desc": "Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz."},
@@ -3406,7 +3406,8 @@ func new_day() -> void:
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}
-	var any_sick := vil.any(func(v): return v.sick)
+	# bulaşma hasta oranıyla büyür: kalabalık köyde tek hasta salgın başlatmasın
+	var any_sick: float = minf(0.04, 0.1 * vil.filter(func(v): return v.sick).size() / maxf(1.0, vil.size()))
 	var wr: int = water_src.get("river", 0)
 	var wt: int = wr + int(water_src.get("well", 0))
 	var dirty: float = (0.015 * float(wr) / wt * (1.6 if wk() == "drought" else 1.0)) if wt > 0 else 0.0
@@ -3422,12 +3423,12 @@ func new_day() -> void:
 				v.sick_d = 0
 				toast.emit("%s kendi kendine iyileşti." % v.name, false)
 				vlog(v, "Hastalığı geçti.")
-			elif v.sick_d >= 2 and randf() < 0.12:
+			elif v.sick_d >= 2 and randf() < (0.05 if count("healer") > 0 else 0.09):
 				kill_vil(v, "hastalıktan öldü")
 				if over:
 					return
 		else:
-			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.03 if variety <= 1 else 0.0) + (0.025 if any_sick else 0.0) + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0)
+			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0)
 			if randf() < ch:
 				v.sick = 1
 				v.sick_d = 0
@@ -3523,7 +3524,8 @@ func new_day() -> void:
 	if over:
 		return
 	var ah := avg_hap()
-	if vil.size() < cap() and st.f >= vil.size() * 4 and (day % 2 == 0 or faith == "toprak") and ah >= 40:
+	# doğum: kışa yetecek yiyecek yoksa bebek olmaz (köy kendi yiyeceğinden hızlı büyüyüp çökmesin)
+	if vil.size() < cap() and s != 3 and st.f >= vil.size() * 6 and (s < 2 or forecast().ok_food) and day % (2 if faith == "toprak" else 3) == 0 and ah >= 40:
 		var f := fire()
 		var v := add_vil(f.i + 0.5, f.j + 1.2, true)
 		say("Yeni bir bebek doğdu: %s" % v.name, false, v.x, v.y)
@@ -3565,7 +3567,8 @@ func update(dt: float) -> void:
 	var f := day_frac()
 	if day >= 3 and f >= 0.72 and f < 0.8 and wolf_roll != day:
 		wolf_roll = day
-		var ch: float = ([0.15, 0.15, 0.35, 0.55][season()] + (0.25 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0)
+		# kurtlar kışın sık gelir; gözetleme kuleleri onları uzak tutar
+		var ch: float = ([0.08, 0.1, 0.22, 0.38][season()] + (0.2 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0) * (1.0 - 0.15 * mini(3, count("tower")))
 		if diff == 0 and day < SDAYS * 4:
 			ch = 0.0   # huzurlu: ilk yıl kurt yok
 		if randf() < ch:
@@ -4982,8 +4985,9 @@ func mgr_target() -> Dictionary:
 	if fn > 0:
 		give.call("gather", fn)
 	# şifa
-	if vil.any(func(v): return v.sick):
-		give.call("heal", 1)
+	var n_sick := vil.filter(func(v): return v.sick).size()
+	if n_sick > 0:
+		give.call("heal", ceili(n_sick / 3.0))
 	# odun ve taş
 	var wd_n := ceili(A * (0.2 if f == "yapi" else 0.13))
 	if season() == 2 and not fc.ok_wood:
@@ -5120,13 +5124,13 @@ func strength() -> int:
 
 func wolf_pack() -> int:
 	var n := 2 + vil.size() / 8 + age + (1 if season() == 3 else 0)
-	var mx := 8 if diff == 2 else (3 if diff == 0 else 6)
+	var mx := 7 if diff == 2 else (3 if diff == 0 else 5)
 	if day < SDAYS * 4 and diff < 2:
 		mx = 2   # ilk yıl küçük sürüler
 	return clampi(n + (1 if diff == 2 else 0) - (1 if diff == 0 else 0), 1, mx)
 
 func wolf_dmg() -> int:
-	return [14, 22, 28][diff]
+	return [10, 16, 24][diff]
 
 # ---------------- depolama ----------------
 const STORE_R := ["w", "s", "f"]

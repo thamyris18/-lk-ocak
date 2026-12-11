@@ -1,0 +1,135 @@
+extends SceneTree
+## Denge testi: oyunu kendi kendine oynayan basit bir oyuncu (yönetim açık, ev ve çağ yapıları kurar,
+## gelişim alır, tüccardan bakır/kalay alır, kartlarda ilk seçeneği seçer).
+## godot --headless --path godot --script res://tests/bal_test.gd -- <gün> <oyun> [tohum] [zorluk]
+
+var g: Game
+var age_day := {}
+
+func spot(k: String) -> Vector2i:
+	var f := g.fire()
+	for r in range(2, 26):
+		for a in 48:
+			var i: int = f.i + roundi(cos(a * TAU / 48.0) * r)
+			var j: int = f.j + roundi(sin(a * TAU / 48.0) * r)
+			if g.can_place(i, j, k):
+				return Vector2i(i, j)
+	return Vector2i(-1, -1)
+
+func try_build(k: String) -> bool:
+	if Game.BD[k].has("tech") and not g.tech.has(Game.BD[k].tech):
+		return false
+	if not g.afford(k):
+		return false
+	var p := spot(k)
+	if p.x < 0:
+		return false
+	return g.place(k, p.x, p.y) != null
+
+func pending() -> int:
+	return g.bld.filter(func(b): return not b.done and b.k != "field").size()
+
+func want_list() -> Array:
+	var pop := g.vil.size()
+	var w := []
+	if g.cap() - pop <= 1:
+		w.append("hut")
+	if g.count("store") < 1 + pop / 12:
+		w.append("store")
+	if g.count("field") < mini(14, 2 + pop / 3) and g.age >= 1:
+		w.append("field")
+	for k in ["healer", "well", "workshop", "tailor", "rack", "lodge", "shaman", "grave", "totem"]:
+		if g.count(k) < 1:
+			w.append(k)
+	if g.count("fish") < 1:
+		w.append("fish")
+	if g.count("pen") < 2:
+		w.append("pen")
+	if g.count("tower") < (2 if g.age >= 3 else 1):
+		w.append("tower")
+	if g.count("menhir") < 2:
+		w.append("menhir")
+	if g.age >= 3 and g.count("workshop") < 2:
+		w.append("workshop")
+	if g.count("well") < 1 + pop / 20 and g.tech.has("kuyu"):
+		w.append("well")
+	if g.count("healer") < 1 + pop / 25:
+		w.append("healer")
+	if g.count("pottery") < 1:
+		w.append("pottery")
+	return w
+
+func player_day() -> void:
+	# gelişim: önce çağ, sonra en ucuz
+	var av := Game.TECH.filter(func(x): return g.tech_avail(x))
+	av.sort_custom(func(a, b): return (0 if a.has("up") else 100) + a.cost < (0 if b.has("up") else 100) + b.cost)
+	for x in av:
+		if g.kp >= x.cost:
+			g.research(x.k)
+			break
+	# yükseltme
+	for b in g.bld:
+		if b.done and not b.up and (b.k == "hut" or b.k == "store") and b.lv < 2 and g.can_upgrade(b) == "ok":
+			g.upgrade(b)
+			break
+	# yapı
+	if pending() < 2:
+		for k in want_list():
+			if try_build(k):
+				break
+	# tüccar: bakır ve kalay
+	if g.trader != null:
+		for q in g.trader.offers.size():
+			var o: Dictionary = g.trader.offers[q]
+			if (o.get == "cu" and g.st.cu < 12) or (o.get == "sn" and g.st.sn < 8):
+				g.trade(q)
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	var days := int(args[0]) if args.size() > 0 else 200
+	var games := int(args[1]) if args.size() > 1 else 2
+	var sd := int(args[2]) if args.size() > 2 else 100
+	var df := int(args[3]) if args.size() > 3 else 1
+	for gi in games:
+		seed(sd + gi * 7)
+		g = Game.new()
+		g.seed_override = sd + gi * 7
+		g.fresh_game()
+		g.diff = df
+		g.tut = -1
+		g.mgr = {"on": true, "f": "denge"}
+		age_day = {}
+		var last := -1
+		var rows := []
+		var t0 := Time.get_ticks_msec()
+		while g.day < days and not g.over:
+			g.update(0.1)
+			if g.event != null:
+				g.resolve_event(0)
+			if g.day != last:
+				last = g.day
+				player_day()
+				if not age_day.has(g.age):
+					age_day[g.age] = g.day
+				if g.day % 10 == 0:
+					rows.append("g%d k%d y%d o%d t%d su%d bil%d kül%d çağ%d hasta%d soğuk%d ceset%d şifacı%d kuyu%d giysi%d" % [g.day, g.vil.size(), int(g.st.f), int(g.st.w), int(g.st.s), int(g.st.wa), g.kp, int(g.cult), g.age, g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.cold).size(), g.bodies.size(), g.vil.filter(func(v): return v.role == "heal").size(), g.count("well"), int(g.st.get("c", 0))])
+					var rc := {}
+					for v in g.vil:
+						if not v.child:
+							rc[v.role] = rc.get(v.role, 0) + 1
+					rows.append("      roller %s tarla%d çocuk%d" % [str(rc), g.count("field"), g.vil.filter(func(v): return v.child).size()])
+		print("=== oyun %d (tohum %d, zorluk %d) %.0f sn ===" % [gi, sd + gi * 7, df, (Time.get_ticks_msec() - t0) / 1000.0])
+		for r in rows:
+			print("  ", r)
+		print("  bitti: gün %d, köylü %d (en çok %d), çağ %d, dağıldı %s" % [g.day, g.vil.size(), g.stats.get("maxpop", 0), g.age, g.over])
+		print("  çağ günleri: ", age_day)
+		print("  ölümler: ", g.stats.get("dc", {}), " toplam ", g.stats.get("deaths", 0))
+		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
+		var reqs := []
+		for x in Game.TECH:
+			if x.has("up") and x.up == g.age + 1:
+				for r in g.age_reqs(x):
+					if not r[1]:
+						reqs.append("%s %s/%s" % [r[0], r[2], r[3]])
+		print("  sonraki çağ eksik: ", reqs)
+	quit()
