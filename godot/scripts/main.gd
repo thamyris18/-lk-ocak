@@ -143,6 +143,8 @@ func _ready() -> void:
 				g.great.next = g.day
 				g.great.last = "g_savas"
 				g.great_day()
+			elif hs == "#demobuyuktutulma":
+				g.event = g.make_event("g_tutulma")
 			else:
 				g.event = g.make_event("g_deprem")
 		elif hs == "#demokart":
@@ -483,6 +485,7 @@ func _process(dt: float) -> void:
 			cam.position = cam.position.lerp(Game.iso(f.x, f.y) - Vector2(0, 14), minf(1.0, dt * 5))
 		else:
 			view.follow = null
+	_big_fx(dt)
 	_light()
 	hud_t -= dt
 	if hud_t <= 0:
@@ -533,6 +536,26 @@ func _photo_save() -> void:
 	else:
 		img.save_png("user://ilk-ocak-foto.png")
 
+var fx_ev = null
+var fx_shake := 0.0
+var fx_ecl := 0.0
+
+func _big_fx(dt: float) -> void:
+	# büyük olay görsel etkileri: depremde sarsıntı, tutulmada kararma
+	var ev = g.event
+	if ev != null and ev != fx_ev and str(ev.get("id", "")) == "g_deprem":
+		fx_shake = 1.6
+	fx_ev = ev
+	var ecl_on: bool = ev != null and str(ev.get("id", "")) == "g_tutulma"
+	fx_ecl = move_toward(fx_ecl, 1.0 if ecl_on else 0.0, dt * (0.6 if ecl_on else 0.2))
+	glow.ecl = fx_ecl
+	if fx_shake > 0.0:
+		fx_shake = maxf(0.0, fx_shake - dt)
+		var a := 7.0 * minf(1.0, fx_shake)
+		cam.offset = Vector2(randf_range(-a, a), randf_range(-a, a) * 0.6)
+	elif cam.offset != Vector2.ZERO:
+		cam.offset = Vector2.ZERO
+
 func _light() -> void:
 	var f := g.day_frac()
 	var l := 0.5 - 0.5 * cos(f * TAU)
@@ -542,6 +565,8 @@ func _light() -> void:
 	if gh > 0:
 		c = c.lerp(Color(1, 0.75, 0.55), 0.18 * minf(1, gh))
 	light.color = c if cfg.night else Color.WHITE.lerp(c, 0.25)
+	if fx_ecl > 0.0:
+		light.color = light.color.lerp(Color(0.3, 0.3, 0.45), fx_ecl * 0.75)
 
 # ---------------- giriş ----------------
 func _to_world(p: Vector2) -> Vector2:

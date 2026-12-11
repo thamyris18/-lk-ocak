@@ -6,6 +6,7 @@ var g: Game
 var cam: Camera2D
 var tex: Texture2D
 var dark := 0.0
+var ecl := 0.0                     # güneş tutulması (main ayarlar)
 
 func _ready() -> void:
 	var gr := Gradient.new()
@@ -30,7 +31,7 @@ func _process(dt: float) -> void:
 		return
 	var f := g.day_frac()
 	var l := 0.5 - 0.5 * cos(f * TAU)
-	dark = clampf((0.32 - l) / 0.22, 0, 1)
+	dark = maxf(clampf((0.32 - l) / 0.22, 0, 1), ecl * 0.85)
 	rd -= dt
 	if rd <= 0:
 		rd = 1.0 / 20.0

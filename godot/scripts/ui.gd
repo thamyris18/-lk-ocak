@@ -1627,6 +1627,9 @@ func render_guide() -> void:
 
 func goal_lines() -> Array:
 	var out := []
+	var gw: String = g.great_warn()
+	if gw != "":
+		out.append("• İşaret: %s" % gw)
 	var x = g.next_goal()
 	if x != null:
 		var pr := g.goal_prog(x.k)
