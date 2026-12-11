@@ -277,3 +277,101 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 - Balıkçı kulübesi, CİLALI TAŞ ÇAĞI: çamur sıvalı duvar, saz çatı, önünde oyma kütük kayık ve ağlar.
 - Balıkçı kulübesi, BAKIR ÇAĞI: kerpiç duvar, düz dam, önünde kayık, bakır kancalı oltalar ve büyük tuzlama küpleri.
 ```
+
+---
+
+## 26. Tunç Çağı binaları
+Ekle: `ornek-binalar.png`
+Dosya adı: `26-tunc-binalar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve AYNI ÖLÇEKTE bu binaların TUNÇ ÇAĞI hâllerini çiz. Her bina ekteki karşılığıyla aynı boyutta ve aynı yere oturacak şekilde olsun. Tunç Çağı: zanaatkârlar ve savaşçılar çağı; evler sağlam ve süslü.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun, tabanında küçük bir toprak yuvarlağı olsun. Yazı, çerçeve, gölge zemini yok.
+
+Ortak görünüş: taş temel üstünde dikdörtgen kerpiç duvarlar, ahşap kirişli düz dam ya da kısa saz saçak, kapı çevresinde ve köşelerde altın-kahverengi parlak TUNÇ levhalar ve çiviler, duvarlarda koyu kırmızı ve lacivert boyalı bantlar, kapı önünde düz taş basamak.
+
+1. satır (soldan sağa):
+- Kulübe: küçük kerpiç ev, tunç süslü ahşap kapı, damda kurutulan kumaş.
+- Depo: iki bölmeli kerpiç depo, önünde mühürlü büyük küpler ve tunç kulplu sandık.
+- Av kulübesi: duvarda tunç uçlu mızraklar ve bir kalkan, kapıda gerilmiş ayı postu.
+- Çömlekçi: büyük kubbeli fırın, dumanı tütüyor, önünde ince boyalı çömlekler ve bir çark.
+2. satır (yalnız ilk üç hücre, dördüncüsü boş):
+- Uzun ev: ekteki kulübenin yaklaşık 1,5 katı genişliğinde, iki kapılı uzun kerpiç ev, tunç süslü kapılar, çatıdan ince duman.
+- Ambar: ekteki deponun yaklaşık 1,2 katı genişliğinde, taş ayaklar üstünde yükseltilmiş büyük ambar, önünde çuvallar ve mühürlü küpler.
+- Balıkçı kulübesi: kerpiç kulübe, önünde tahta iskele parçası, kayık, ağlar ve tunç kancalar.
+```
+
+---
+
+## 27. Zanaat binaları çağlara göre (atölye, dikimevi, şifacı, kurutma çardağı)
+Ekle: `ornek-binalar.png`
+Dosya adı: `27-zanaat-cag.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan; içindeki binalar Eski Taş Çağı hâlleri. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve AYNI ÖLÇEKTE, aşağıdaki binaların sonraki çağlardaki hâllerini çiz. Her bina ekteki karşılığıyla aynı boyutta olsun.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 3 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun, tabanında küçük bir toprak yuvarlağı olsun. Yazı, çerçeve, gölge zemini yok.
+
+Sütunlar (soldan sağa): 1) alet atölyesi (taş yontma ve alet yapma yeri), 2) dikimevi (deri ve giysi dikilen yer), 3) şifacı kulübesi (otlar ve ilaçlar), 4) kurutma çardağı (et ve balık kurutulan açık ahşap çatkı).
+
+1. satır, ORTA TAŞ ÇAĞI: deri ve saz örtülü sağlam çatılar, taş temel. Atölyede önünde örs taşı ve yonga yığını; dikimevinde gerilmiş postlar ve kemik iğneler; şifacıda kapıda asılı ot demetleri; çardakta daha geniş dal çatkı ve asılı et şeritleri.
+2. satır, CİLALI TAŞ ÇAĞI: dal örgü üstüne çamur sıvalı (kerpiç) duvarlar, kalın saz çatı, kırmızı-beyaz geometrik desenler. Atölyede cilalı taş baltalar ve bileği taşı; dikimevinde dokuma tezgâhı; şifacıda önünde küçük ot bahçesi ve havan; çardakta saz örtülü çatkı, altında küpler.
+3. satır, BAKIR ÇAĞI: dikdörtgen kerpiç yapılar, düz toprak dam, oker bantlar, bakır süsler. Atölyede küçük eritme ocağı, körük ve bakır külçeler; dikimevinde boyalı kumaşlar ve iplik yumakları; şifacıda raflarda küçük çömlekler; çardakta ahşap direkli çatı, altında tuzlama küpleri.
+```
+
+---
+
+## 28. İnanç ve köy yapıları çağlara göre (şaman çadırı, mezarlık, ocak, totem)
+Ekle: `ornek-binalar.png`
+Dosya adı: `28-inanc-cag.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan; içindeki yapılar Eski Taş Çağı hâlleri. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve AYNI ÖLÇEKTE, aşağıdaki yapıların sonraki çağlardaki hâllerini çiz. Her yapı ekteki karşılığıyla aynı boyutta olsun.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 3 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun, tabanında küçük bir toprak yuvarlağı olsun. Yazı, çerçeve, gölge zemini yok.
+
+Sütunlar (soldan sağa): 1) şaman çadırı, 2) mezarlık (birkaç mezar bir arada), 3) köyün ortasındaki ocak (ateş yanıyor), 4) totem direği.
+
+1. satır, ORTA TAŞ ÇAĞI: şaman çadırı boyalı postlarla örtülü, önünde kemik çıngıraklar; mezarlık küçük taş yığınları ve dikili kemikler; ocak düzgün dizilmiş taş halka, yanında odun yığını; totem oyulmuş kalın kütük, tepesinde ayı başı.
+2. satır, CİLALI TAŞ ÇAĞI: şaman çadırı çamur sıvalı yuvarlak yapı, kapıda boynuzlar ve kırmızı el izleri; mezarlık iki dikili taş üstüne yatık taş (küçük dolmen) ve çevresinde taş halka; ocak yükseltilmiş taş kenarlı, üstünde pişirme taşı; totem boyalı, kanatları açık kuş oyması.
+3. satır, BAKIR ÇAĞI: şaman çadırı dikdörtgen kerpiç tapınakçık, kapıda bakır güneş kursu; mezarlık toprak örtülü küçük höyük, önünde dikili taş ve sunu çömlekleri; ocak kerpiç sekili büyük ateş yeri, bakır kazan asılı; totem üstünde bakır levhalar parlayan yüksek direk.
+```
+
+---
+
+## 29. Zanaat ve inanç yapılarının Tunç Çağı hâlleri
+Ekle: `ornek-binalar.png`
+Dosya adı: `29-tunc-yapilar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve AYNI ÖLÇEKTE aşağıdaki yapıların TUNÇ ÇAĞI hâllerini çiz. Ortak görünüş: taş temel üstünde kerpiç duvarlar, düz dam, altın-kahverengi parlak tunç levhalar ve çiviler, koyu kırmızı ve lacivert boyalı bantlar.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun, tabanında küçük bir toprak yuvarlağı olsun. Yazı, çerçeve, gölge zemini yok.
+
+1. satır (soldan sağa):
+- Alet atölyesi: tunç döküm ocağı, kalıplar, körük, önünde tunç baltalar ve kılıç.
+- Dikimevi: dokuma tezgâhı, boyalı kumaş topları, tunç iğneler.
+- Şifacı kulübesi: raflarda çömlekler, kapıda ot demetleri, önünde havan ve küçük ot bahçesi.
+- Kurutma çardağı: ahşap direkli geniş çardak, tunç kancalarda asılı et ve balık.
+2. satır (soldan sağa):
+- Şaman çadırı: küçük kerpiç tapınak, kapıda tunç güneş kursu ve boynuzlar.
+- Mezarlık: taş kaplı höyük, önünde oyulmuş dikili taş ve tunç sunu kapları.
+- Ocak: taş sekili büyük ateş yeri, üstünde tunç kazan, ateş yanıyor.
+- Totem: yüksek oyma direk, tepesinde tunç kartal, gövdesinde tunç levhalar.
+```
+
+---
+
+## 30. Kayalık tepeler
+Ekle: `ornek-doga.png`
+Dosya adı: `30-tepeler.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte haritadaki kayalık tepeler için parçalar çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Yazı, çerçeve, gölge zemini yok.
+
+1. satır: 4 farklı ZEMİN KAROSU. Her biri yukarıdan bakılan eşkenar dörtgen (genişliği yüksekliğinin 2 katı) izometrik karo; gri-kahverengi taşlı, çakıllı, yer yer kuru ot tutamlı kayalık toprak. Karolar yan yana konunca birleşecek gibi kenarları sade olsun, karonun dışına hiçbir şey taşmasın.
+2. satır: 4 farklı KAYA ÇIKINTISI. Ekteki kayalardan 1,5–2 kat büyük, toprağa gömülü sivri ve yassı kaya kümeleri; aralarında az ot ve yosun; biri üstünde küçük cılız bir çam, biri yarık kaya. Tabanları hücrenin alt ortasında dursun.
+```
