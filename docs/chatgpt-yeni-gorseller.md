@@ -237,3 +237,43 @@ Tek resim, şeffaf arka plan (PNG). 5 sütun × 3 satır ızgara, hücreler eşi
 3. satır: tahıl demeti, toprak çömlek, su dolu çömlek (ağzında su parıltısı), katlanmış post, sepette kil.
 Yazı, çerçeve, gölge yok. Kenarlarda renkli hale ya da leke olmasın.
 ```
+
+---
+
+## 24. Çağlara göre binalar (kulübe, depo, av kulübesi, çömlekçi)
+Ekle: `ornek-binalar.png`
+Dosya adı: `24-cag-binalar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan; bu binalar Eski Taş Çağı hâlleri. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve AYNI ÖLÇEKTE, bu binaların sonraki çağlardaki hâllerini çiz. Her bina ekteki karşılığıyla aynı boyutta ve aynı yere oturacak şekilde olsun; kabile zamanla geliştikçe evleri daha sağlam ve süslü hâle geliyor.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 3 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun, tabanında ekteki gibi küçük bir toprak yuvarlağı olsun. Yazı, çerçeve, gölge zemini yok.
+
+Sütunlar (soldan sağa): 1) kulübe, 2) depo, 3) av kulübesi, 4) çömlekçi.
+
+1. satır, ORTA TAŞ ÇAĞI: deri ve sazın karıştığı daha sağlam çatılar, tabanda dizili taş temel, kapı üstünde boynuz ve kemik süsler. Depoda sepetler ve asılı kurutulmuş balık; av kulübesinde kapıda gerilmiş post ve mızraklar; çömlekçide önünde küçük açık ateş çukuru ve kuruyan çömlekler.
+2. satır, CİLALI TAŞ ÇAĞI: dal örgü üstüne çamurla sıvanmış (kerpiç) yuvarlak duvarlar, kalın saz çatı, duvarlarda kırmızı-beyaz boyalı geometrik desenler, kapı yanında cilalı taş balta. Depo yerden biraz yükseltilmiş, önünde tahıl dolu büyük küpler; av kulübesinin önünde boynuzlu bir geyik kafası; çömlekçinin yanında kubbeli küçük çamur fırın.
+3. satır, BAKIR ÇAĞI: dikdörtgen kerpiç evler, düz toprak dam, ahşap kapı, duvarlarda oker ve kırmızı bantlar, kapı ve direklerde parlak bakır süsler ve levhalar. Depo iki bölmeli, önünde mühürlü küpler; av kulübesinde duvarda bakır uçlu mızraklar; çömlekçide büyük kubbeli fırın, dumanı tütüyor, önünde süslü boyalı çömlekler.
+```
+
+---
+
+## 25. Uzun ev, ambar ve balıkçı kulübesi (çağlara göre)
+Ekle: `ornek-binalar.png`
+Dosya adı: `25-uzun-ev-ambar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte yeni yapılar çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Her nesnenin tabanı hücrenin alt ortasında dursun, tabanında küçük bir toprak yuvarlağı olsun. Yazı, çerçeve, gölge zemini yok.
+
+1. satır:
+- Uzun ev, CİLALI TAŞ ÇAĞI: ekteki kulübenin yaklaşık 1,5 katı genişliğinde uzun, dal örgü ve çamur sıvalı duvarlı, sazdan sırtlı çatılı ev; iki kapı, çatıdan ince duman, duvarlarda kırmızı-beyaz desenler.
+- Uzun ev, BAKIR ÇAĞI: aynı genişlikte, dikdörtgen kerpiç duvarlı, düz toprak damlı uzun ev; ahşap kapılar, oker bantlar, kapı üstünde bakır süs.
+- Ambar, CİLALI TAŞ ÇAĞI: ekteki deponun yaklaşık 1,2 katı genişliğinde, taş ayaklar üstünde yükseltilmiş ahşap platform, üstünde saz çatılı depo, önünde tahıl küpleri ve çuvallar.
+- Ambar, BAKIR ÇAĞI: aynı genişlikte, kerpiç duvarlı iki bölmeli ambar, düz dam, önünde mühürlü küpler ve bakır levhalı kapı.
+2. satır (yalnız ilk üç hücre, dördüncüsü boş):
+- Balıkçı kulübesi, ORTA TAŞ ÇAĞI: ekteki balıkçı kulübesinin biraz daha sağlam hâli, önünde asılı ağlar ve kurutulan balıklar.
+- Balıkçı kulübesi, CİLALI TAŞ ÇAĞI: çamur sıvalı duvar, saz çatı, önünde oyma kütük kayık ve ağlar.
+- Balıkçı kulübesi, BAKIR ÇAĞI: kerpiç duvar, düz dam, önünde kayık, bakır kancalı oltalar ve büyük tuzlama küpleri.
+```

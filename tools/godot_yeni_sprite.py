@@ -320,6 +320,37 @@ put_prop("c_water", cs[(2, 2)], 6.5, 1)
 put_prop("c_hide", cs[(2, 3)], 7, 1)
 put_prop("c_clay", cs[(2, 4)], 7, 1)
 
+# 24: çağlara göre binalar (4×3). Sütunlar: kulübe, depo, av kulübesi, çömlekçi; satırlar: Orta Taş, Cilalı Taş, Bakır.
+# 25: uzun ev ve ambar (Cilalı, Bakır) + balıkçı kulübesi (Orta, Cilalı, Bakır).
+# Dosya yoksa atlanır; oyun o zaman eski resimleri kullanır.
+def base_anchor(names, k=0.2):
+    for n in names:
+        img, ax, ay = out[n]
+        out[n] = (img, ax, img.height - img.width * k)   # tabandaki toprak yuvarlağının ortası karenin ortası
+
+for f24 in ["24-cag-binalar.png", "24-cag-binalar.webp"]:
+    if os.path.exists(SRC + f24):
+        cs = cells(load_clean(f24), 4, 3)
+        nm = []
+        for r in range(3):
+            for c, (k, w) in enumerate([("hut", 62), ("store", 60), ("lodge", 63), ("pottery", 61)]):
+                if (r, c) in cs:
+                    n = f"b_{k}_a{r + 1}"
+                    group(cs, {(r, c): n}, w, (r, c), 1)
+                    nm.append(n)
+        base_anchor(nm)
+for f25 in ["25-uzun-ev-ambar.png", "25-uzun-ev-ambar.webp"]:
+    if os.path.exists(SRC + f25):
+        cs = cells(load_clean(f25), 4, 2)
+        sp = {(0, 0): ("b_longhouse_a2", 92), (0, 1): ("b_longhouse_a3", 92), (0, 2): ("b_granary_a2", 74), (0, 3): ("b_granary_a3", 74),
+              (1, 0): ("b_fish_a1", 61), (1, 1): ("b_fish_a2", 61), (1, 2): ("b_fish_a3", 61)}
+        nm = []
+        for key, (n, w) in sp.items():
+            if key in cs:
+                group(cs, {key: n}, w, key, 1)
+                nm.append(n)
+        base_anchor(nm)
+
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
 W = 2048

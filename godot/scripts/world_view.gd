@@ -468,6 +468,37 @@ func puddle(p: Vector2, seed: int, s: int) -> void:
 			pts.append(p + off + Vector2(cos(a) * rr, sin(a) * rr * 0.4))
 		draw_polyline(pts, Color(0.9, 0.95, 1.0, 0.5 * (1.0 - ph) * w), 1.0)
 
+# Çağa göre bina resmi: b_<tür>_a<çağ> varsa onu, yoksa bir önceki çağınkini, en sonda b_<tür>.
+# Yükseltilmiş kulübe/depo için b_longhouse / b_granary (çağlı ya da çağsız) aranır.
+const UPG_SP := {"hut": "b_longhouse", "store": "b_granary"}
+var _bn_cache := {}
+var _bn_age := -1
+
+func bname(b: Dictionary) -> String:
+	if _bn_age != g.age:
+		_bn_age = g.age
+		_bn_cache.clear()
+	var key: String = b.k + ("+" if b.lv >= 2 else "")
+	if _bn_cache.has(key):
+		return _bn_cache[key]
+	var res: String = "b_" + b.k
+	var found := false
+	if b.lv >= 2 and UPG_SP.has(b.k):
+		for a in range(g.age, -1, -1):
+			var n: String = UPG_SP[b.k] + ("_a%d" % a if a > 0 else "")
+			if SP.has(n):
+				res = n
+				found = true
+				break
+	if not found:
+		for a in range(g.age, 0, -1):
+			var n: String = "b_%s_a%d" % [b.k, a]
+			if SP.has(n):
+				res = n
+				break
+	_bn_cache[key] = res
+	return res
+
 func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	var prog: float = 1.0 if b.done else b.prog / maxf(0.01, Game.BD[b.k].work)
 	if b.k == "fire":
@@ -561,17 +592,19 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if bs[0] > 0:
 		ellipse(p + Vector2(bs[0] * 0.2, bs[1] * 0.5), bs[0], bs[1], SHADOW)
 	if b.done:
-		if b.lv >= 2:
-			spr("b_" + b.k, p + Vector2(-18, -4), 0.78)
-			spr("b_" + b.k, p + Vector2(4, 6), 1.08)
+		var bn := bname(b)
+		if b.lv >= 2 and bn.begins_with("b_" + b.k):
+			# uzun ev / ambar resmi yoksa: iki bina yan yana
+			spr(bn, p + Vector2(-18, -4), 0.78)
+			spr(bn, p + Vector2(4, 6), 1.08)
 		else:
-			spr("b_" + b.k, p + Vector2(0, 4))
+			spr(bn, p + Vector2(0, 4))
 		if b.up:
 			bar(p + Vector2(0, -60), b.uprog / Game.UPG[b.k].work)
 	else:
 		spr("s_" + b.k, p + Vector2(0, 4))
 		if prog > 0.55:
-			spr("b_" + b.k, p + Vector2(0, 4), 1.0, false, Color(1, 1, 1, (prog - 0.55) / 0.45))
+			spr(bname(b), p + Vector2(0, 4), 1.0, false, Color(1, 1, 1, (prog - 0.55) / 0.45))
 		bar(p + Vector2(0, -60), prog)
 
 func vil_sprite(v: Dictionary) -> Array:

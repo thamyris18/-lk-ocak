@@ -125,6 +125,12 @@ func _ready() -> void:
 		_demo()
 		if hs == "#demoev":
 			g.event = g.make_event("gocmen")
+		elif hs.begins_with("#democag") and hs.length() == 9:
+			# çağa göre bina görünüşleri: #democag1, #democag2, #democag3
+			g.age = clampi(int(hs.substr(8)), 0, 3)
+			for b in g.bld:
+				if b.k == "hut" and b.done and randf() < 0.3 and g.age >= 2:
+					b.lv = 2
 		elif hs == "#demokart":
 			g.event = g.make_event("h_geyik")
 		elif hs == "#demorig":
