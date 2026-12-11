@@ -241,13 +241,21 @@ def rig_name(cls, start, ri):
     k = start[c] + cls[:ri].count(c)
     return "p%s%02d" % (c, k)
 
-def rig_sheet(name, cls, start):
+def rig_sheet(name, cls, start, rows=5, body_h=None):
+    """body_h verilirse her satır, gövde yüksekliği bu kadar (kaynak pikseli) olacak şekilde ölçeklenir."""
     im = unwhite(name)
-    cs = cells(im, 6, 5)
+    cs = cells(im, 6, rows)
     names = ["head", "body", "uarm", "farm", "thigh", "shin"]
-    for ri in range(5):
+    for ri in range(rows):
+        rs = 1.0
+        if body_h:
+            bys = np.nonzero(cs[(ri, 1)][..., 3] > 60)[0]
+            rs = body_h / (bys.max() - bys.min() + 1)
         for ci in range(6):
             c = cs[(ri, ci)]
+            if rs != 1.0:
+                h0, w0 = c.shape[:2]
+                c = np.array(Image.fromarray(c.astype(np.uint8), "RGBA").resize((max(1, round(w0 * rs)), max(1, round(h0 * rs))), Image.LANCZOS)).astype(float)
             ys, xs = np.nonzero(c[..., 3] > 60)
             c = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
             al = c[..., 3] > 60
@@ -297,6 +305,10 @@ rig_sheet("21-karisik-1.webp", ["f", "m", "f", "m", "f"], {"f": 5, "m": 5})
 for fn, cl, st0 in [("21-kadinlar-2.webp", "f", 8), ("21-erkekler-2.webp", "m", 7), ("22-cocuklar-1.webp", "c", 0)]:
     if os.path.exists(SRC + fn):
         rig_sheet(fn, cl, st0)
+# tek satırlık çocuk resimleri (öncekilerden büyük çizilmiş): gövde boyu ilk çocuk sayfasınınkine eşitlenir
+for k, fn in enumerate(["22-cocuk-tek-1.webp", "22-cocuk-tek-2.webp"]):
+    if os.path.exists(SRC + fn):
+        rig_sheet(fn, "c", 5 + k, rows=1, body_h=out["pc00_body"][0].height / RIG_S)
 
 # 23: eldeki eşyalar (5×3). Aletler 180° çevrilir (baş +y ucunda, bıçak +x yönünde), tutma noktası sap ucu.
 def put_prop(name, c, size, dim, grip=None, rot=0):

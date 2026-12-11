@@ -152,7 +152,7 @@ func _ready() -> void:
 			var fc := g.fire()
 			for k in 5:
 				var c := g.add_vil(fc.i + 1.5 + k * 0.7, fc.j + 2.5 + (k % 2) * 0.6, true)
-				c.lk = k
+				c.lk = k + 2   # 5 ve 6: tombik çocuklar
 			for k in g.vil.size():
 				g.vil[k].lk = k + 7
 			cam.position = Game.iso(fc.i + 2.0, fc.j + 2.5)
