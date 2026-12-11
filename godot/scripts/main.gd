@@ -114,11 +114,12 @@ func _ready() -> void:
 	_meta_load()
 	if OS.has_feature("web"):   # tarayıcıdan kalıcı depolama iste (Safari'nin 7 günlük silmesine karşı)
 		JavaScriptBridge.eval("try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}", true)
+	var hs := str(JavaScriptBridge.eval("decodeURIComponent(location.hash)")) if OS.has_feature("web") else ""
+	hs = hs.replace(" ", "").to_lower()   # "# demoharita", "#DemoHarita" de çalışsın
 	if not _load():
 		_start_fresh(1, true)
-	else:
+	elif not hs.begins_with("#demo"):
 		ui.show_back("Kaldığın yerden devam ediyorsun.")
-	var hs := str(JavaScriptBridge.eval("location.hash")) if OS.has_feature("web") else ""
 	perf_on = hs.contains("perf")
 	if hs.begins_with("#demo"):
 		_demo()
@@ -196,6 +197,7 @@ func _demo() -> void:
 	demo = true
 	_start_fresh(1, false)
 	var c := Game.N / 2
+	g.age_free = true   # deneme: çağlar köy şartı aranmadan açılsın
 	g.kp = 60
 	for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar", "kopek", "age1", "evcil", "yay", "kazik", "cakmak", "age2"]:
 		g.research(k)
