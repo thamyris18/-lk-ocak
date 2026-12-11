@@ -36,7 +36,7 @@ func want_list() -> Array:
 		w.append("hut")
 	if g.count("store") < 1 + pop / 12:
 		w.append("store")
-	if g.count("field") < mini(14, 2 + pop / 3) and g.age >= 1:
+	if g.count("field") < mini(30, 2 + pop / 3) and g.age >= 1:
 		w.append("field")
 	for k in ["healer", "well", "workshop", "tailor", "rack", "lodge", "shaman", "grave", "totem"]:
 		if g.count(k) < 1:
@@ -105,13 +105,15 @@ func _init() -> void:
 		while g.day < days and not g.over:
 			g.update(0.1)
 			if g.event != null:
-				g.resolve_event(0)
+				# göçmen: yiyecek kışa yetmiyorsa geri çevir (akıllı oyuncu)
+				var gc: bool = str(g.event.get("id", "")) == "gocmen" and not g.forecast().ok_food
+				g.resolve_event(2 if gc else 0)
 			if g.day != last:
 				last = g.day
 				player_day()
 				if not age_day.has(g.age):
 					age_day[g.age] = g.day
-				if g.day % 10 == 0:
+				if g.day % (10 if days <= 400 else 50) == 0:
 					rows.append("g%d k%d y%d o%d t%d su%d bil%d kül%d çağ%d hasta%d soğuk%d ceset%d şifacı%d kuyu%d giysi%d" % [g.day, g.vil.size(), int(g.st.f), int(g.st.w), int(g.st.s), int(g.st.wa), g.kp, int(g.cult), g.age, g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.cold).size(), g.bodies.size(), g.vil.filter(func(v): return v.role == "heal").size(), g.count("well"), int(g.st.get("c", 0))])
 					var rc := {}
 					for v in g.vil:

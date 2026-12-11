@@ -404,7 +404,7 @@ func _init():
 	ok.append(["çağ atlamak için köy hazır olmalı", not qa.research("age1") and qa.age == 0])
 	qa.research("kopek")
 	qa.kp = 60
-	qa.day = 60
+	qa.day = 120
 	while qa.vil.size() < 12:
 		qa.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 0.5)
 	var qneed := ["totem", "grave", "shaman", "hut", "hut", "hut", "hut"]

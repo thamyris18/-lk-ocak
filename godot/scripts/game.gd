@@ -26,7 +26,7 @@ const BD := {
 	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
 	"swall": {"name": "Taş duvar", "cost": {"w": 0, "s": 4}, "work": 4.0, "desc": "Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.", "tech": "age2"},
 	"tower": {"name": "Gözetleme kulesi", "cost": {"w": 25, "s": 10}, "work": 8.0, "desc": "Bekçi tehlikeleri uzaktan okla vurur. Kurtları uzak tutar.", "tech": "yay"},
-	"anit": {"name": "Taş anıt", "cost": {"w": 60, "s": 120}, "work": 40.0, "desc": "Kabilenin mirası. Ayrıca 4 bakır cevheri ister. Tamamlanınca oyunu kazanırsın.", "tech": "age2"},
+	"anit": {"name": "Taş anıt", "cost": {"w": 60, "s": 120}, "work": 40.0, "desc": "Kabilenin mirası. Ayrıca 4 bakır cevheri ister. Tamamlanınca oyunu kazanırsın.", "tech": "tunc"},
 	"trap": {"name": "Kurt çukuru", "cost": {"w": 3, "s": 0}, "work": 2.0, "desc": "Üstüne basan kurt ya da akıncı ağır yaralanır, ayı da canından olur. Sonra yeniden kurulur."},
 	"fence": {"name": "Çit", "cost": {"w": 2, "s": 0}, "work": 1.5, "desc": "Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz."},
 	"lodge": {"name": "Av kulübesi", "cost": {"w": 20, "s": 8}, "work": 8.0, "desc": "2 avcıya yer açar. Avcılar geyik ve mamut avlar, tehlikelere karşı savaşır."},
@@ -86,7 +86,7 @@ const TECH := [
 	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30."},
 	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun."},
 	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Avcılar iki kat hasar verir ve uzaktan vurur. Gözetleme kulesi açılır."},
-	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; 1500 kültür kültür zaferi getirir."},
+	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; 30000 kültür kültür zaferi getirir."},
 	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar açılır; akıncılar çitleri de çok daha zor kırar."},
 	{"k": "age2", "age": 1, "cost": 4, "need": 3, "name": "Cilalı Taş Çağı", "d": "Yeni çağ: saban ve dokuma. Kabile çiftçi ve çoban olur: tarlalar tam verir, toplama ve av hız kaybeder.", "up": 2},
 	{"k": "saban", "age": 2, "cost": 4, "name": "Saban", "d": "Hasat 12 yerine 18 yiyecek verir."},
@@ -130,7 +130,7 @@ const FAITHS := {
 	"toprak": {"n": "Toprak Ana", "d": "hasat bol, doğumlar sık, av biraz zayıf"},
 	"kartal": {"n": "Kartal Ruhu", "d": "bekçiler uzağı vurur, yapılar hızlı biter, kışlar daha soğuk"},
 }
-const CULT_WIN := 1500
+const CULT_WIN := 30000
 const MAPS := {
 	"vadi": {"n": "Ilıman vadi", "d": "Dengeli: orman, kaya, dere.", "w": 0.34, "tt": 0.56, "tp": 0.6, "rt": 0.66, "rp": 0.2, "ts": 0.025, "bm": 1.0},
 	"kiyi": {"n": "Göl kıyısı", "d": "Bol su ve balık; kara daha dar.", "w": 0.41, "tt": 0.56, "tp": 0.6, "rt": 0.66, "rp": 0.2, "ts": 0.025, "bm": 1.0},
@@ -301,7 +301,7 @@ var mtype := "vadi"                # harita türü
 var exped = null                   # keşif seferi: {m, ret, hunt}
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
-	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 1500 kültür biriktirirsen kazanırsın.", "need": 0},
+	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 30000 kültür biriktirirsen kazanırsın.", "need": 0},
 	"vadi": {"name": "Barışçıl vadi", "d": "Tehlike yok. Hedef: nüfusu 30'a çıkar.", "need": 0},
 	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 3 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
 	"mamut": {"name": "Mamut göçü", "d": "Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, gergedan, domuz).", "need": 10},
@@ -1253,7 +1253,7 @@ func culture_day() -> void:
 	cult += mini(5, count("menhir")) * 1.0 + count("totem") * 0.5 + (3.0 if count("anit") > 0 else 0.0)
 	if c0 < CULT_WIN and cult >= CULT_WIN and scen == "":
 		stats.cwin = 1
-		toast.emit("Kabilenin kültürü efsane oldu: 1500 kültür! Kültür zaferi.", false)
+		toast.emit("Kabilenin kültürü efsane oldu: %d kültür! Kültür zaferi." % CULT_WIN, false)
 	# çok eski ölüler toprağa karışır
 	bodies = bodies.filter(func(bd): return day - bd.d < 8 or bd.cl)
 
@@ -3322,7 +3322,8 @@ func new_day() -> void:
 		if b.k != "field" or not b.done:
 			continue
 		var fmax := 1.0
-		var add := (0.12 if b.rest else 0.02) if b.stage == "empty" else 0.0
+		# kış nadası: kışın ekim olmaz, toprak kendini toparlar
+		var add := (0.12 if b.rest else (0.08 if season() == 3 else 0.02)) if b.stage == "empty" else 0.0
 		for p in pens:
 			if d2(p.i, p.j, b.i, b.j) < 64:
 				add += 0.04
@@ -4076,7 +4077,7 @@ func age_reqs(x: Dictionary) -> Array:
 	match int(x.up):
 		1:
 			out.append(["Bu çağdan gelişim", _age_done(0) >= 6, _age_done(0), 6])
-			out.append(["Kış atlat", winters >= 3, winters, 3])
+			out.append(["Kış atlat", winters >= 6, winters, 6])
 			out.append(["Nüfus", vil.size() >= 12, vil.size(), 12])
 			out.append(["Kulübe", hut_n >= 4, hut_n, 4])
 			out.append(["Mezarlık", count("grave") >= 1, count("grave"), 1])
@@ -4084,18 +4085,18 @@ func age_reqs(x: Dictionary) -> Array:
 			out.append(["Totem dik (çağın büyük işi)", count("totem") >= 1, count("totem"), 1])
 		2:
 			out.append(["Bu çağdan gelişim", _age_done(1) >= 5, _age_done(1), 5])
-			out.append(["Kış atlat", winters >= 8, winters, 8])
-			out.append(["Nüfus", vil.size() >= 20, vil.size(), 20])
+			out.append(["Kış atlat", winters >= 30, winters, 30])
+			out.append(["Nüfus", vil.size() >= 25, vil.size(), 25])
 			out.append(["Ağıl", count("pen") >= 2, count("pen"), 2])
 			out.append(["Gözetleme kulesi", count("tower") >= 1, count("tower"), 1])
-			out.append(["Kültür", cult >= 150, int(cult), 150])
+			out.append(["Kültür", cult >= 400, int(cult), 400])
 			out.append(["2 dikili taş (çağın büyük işi)", count("menhir") >= 2, count("menhir"), 2])
 		3:
 			var lh := count_lv("hut", 2)
 			var am := count_lv("store", 2)
 			out.append(["Bu çağdan gelişim", _age_done(2) >= 4, _age_done(2), 4])
-			out.append(["Kış atlat", winters >= 15, winters, 15])
-			out.append(["Nüfus", vil.size() >= 30, vil.size(), 30])
+			out.append(["Kış atlat", winters >= 75, winters, 75])
+			out.append(["Nüfus", vil.size() >= 40, vil.size(), 40])
 			out.append(["Tarla", count("field") >= 8, count("field"), 8])
 			out.append(["Kuyu", count("well") >= 1, count("well"), 1])
 			out.append(["Ambar", am >= 2, am, 2])
@@ -4103,9 +4104,9 @@ func age_reqs(x: Dictionary) -> Array:
 		4:
 			var lh4 := count_lv("hut", 2)
 			out.append(["Bu çağdan gelişim", _age_done(3) >= 2, _age_done(3), 2])
-			out.append(["Kış atlat", winters >= 22, winters, 22])
-			out.append(["Nüfus", vil.size() >= 40, vil.size(), 40])
-			out.append(["Kültür", cult >= 400, int(cult), 400])
+			out.append(["Kış atlat", winters >= 140, winters, 140])
+			out.append(["Nüfus", vil.size() >= 55, vil.size(), 55])
+			out.append(["Kültür", cult >= 5000, int(cult), 5000])
 			out.append(["Uzun ev", lh4 >= 6, lh4, 6])
 			out.append(["Gözetleme kulesi", count("tower") >= 2, count("tower"), 2])
 			out.append(["2 alet atölyesi (çağın büyük işi)", count("workshop") >= 2, count("workshop"), 2])
@@ -5485,8 +5486,9 @@ func make_event(id: String, ti := -1) -> Dictionary:
 			var n := 2 + randi() % 3
 			var food := 5 + randi() % 15
 			var tight := vil.size() + n > cap()
+			var lean: bool = not forecast().ok_food
 			return {"id": id, "n": n, "food": food, "t": "Göçmen aile",
-				"d": "%d kişilik bir aile ocağımıza geldi. Yanlarında %d yiyecek var.%s Aralarında hasta olabilir." % [n, food, " Kulübe yeri yetmez, sıkışık kalırlar." if tight else ""],
+				"d": "%d kişilik bir aile ocağımıza geldi. Yanlarında %d yiyecek var.%s%s Aralarında hasta olabilir." % [n, food, " Kulübe yeri yetmez, sıkışık kalırlar." if tight else "", " Dikkat: yiyeceğimiz kışa yetmiyor." if lean else ""],
 				"o": ["Kabul et", "Yiyecek ver, uğurla (10)", "Geri çevir"]}
 		"yabanci":
 			return {"id": id, "t": "Aç yabancılar", "d": "Kışı zor geçirmiş birkaç yabancı yiyecek istiyor. Karşılığında bildiklerini anlatacaklarını söylüyorlar.", "o": ["Yiyecek ver (20)", "Geri çevir"]}
