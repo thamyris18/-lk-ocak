@@ -147,6 +147,20 @@ func _ready() -> void:
 						bw = Vector2i(q % Game.N, q / Game.N)
 			cam.position = Game.iso(bw.x, bw.y)
 			cam.zoom = Vector2.ONE * 0.5
+		elif hs.begins_with("#demokomsu"):
+			# komşu kabileler: hepsi bulunmuş, kamera ilk köyde; "#demokomsupanel" Kabile panelini açar
+			g.seen.fill(1)
+			g.fog_full = true
+			for tb in g.tribes:
+				tb.found = true
+				tb.met = true
+			if not g.tribes.is_empty():
+				cam.position = Game.iso(g.tribes[0].i + 0.5, g.tribes[0].j + 0.5)
+				cam.zoom = Vector2.ONE * 0.9
+			if hs == "#demokomsupanel":
+				ui.call_deferred("open_kab")
+			elif hs == "#demokomsuev" and not g.tribes.is_empty():
+				g.event = g.make_event("komsu_ilk", int(g.tribes[0].id))
 		elif hs == "#demogece":
 			g.t = (g.day + 0.95) * Game.DAY
 			g.set_weather("rain", 1)
@@ -638,6 +652,10 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	if g.camp != null and g.is_seen(g.camp.x, g.camp.y) and (Game.iso(g.camp.x, g.camp.y) - Vector2(0, 14)).distance_to(w) < 34:
 		view.sel = g.camp
 		return
+	for tb in g.tribes:
+		if tb.found and (Game.iso(tb.i + 0.5, tb.j + 0.5) - Vector2(0, 14)).distance_to(w) < 70:
+			ui.open_kab()
+			return
 	for sp in g.specs:
 		if sp.found and (Game.iso(sp.i + 0.5, sp.j + 0.5) - Vector2(0, 10)).distance_to(w) < 26:
 			view.sel = sp

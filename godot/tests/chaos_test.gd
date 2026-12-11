@@ -47,7 +47,7 @@ func place_rand(k: String) -> void:
 			return
 
 func act() -> void:
-	match rng.randi() % 9:
+	match rng.randi() % 10:
 		0, 1:
 			var av := []
 			for x in Game.TECH:
@@ -79,6 +79,16 @@ func act() -> void:
 				var b = g.bld[rng.randi() % g.bld.size()]
 				if b.k == "hut" and b.get("lv", 1) == 1 and g.UPG.has("hut"):
 					b.up = true
+		9:
+			# komşular: bul, hediye, barış, saldırı
+			if not g.tribes.is_empty():
+				var tb: Dictionary = g.tribes[rng.randi() % g.tribes.size()]
+				tb.found = true
+				match rng.randi() % 4:
+					0: g.tribe_gift(tb)
+					1: g.tribe_peace(tb)
+					2: g.tribe_attack(tb)
+					3: tb.rel = rng.randi_range(-60, 60)
 
 func reload() -> void:
 	var d := g.ser()

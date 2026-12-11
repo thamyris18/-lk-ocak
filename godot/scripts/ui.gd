@@ -1229,6 +1229,7 @@ func render_kab() -> void:
 		adv_lbl.text = "\n".join(g.advice().map(func(a): return "• " + a))
 	for k in exped_btns.size():
 		exped_btns[k].disabled = g.exped_why(k + 2) != "ok"
+	render_tribes()
 	var ar := []
 	for a in Game.ACH:
 		ar.append("%s%s · %s" % ["[x] " if main.meta.ach.has(a.k) else "[ ] ", a.name, a.d])
@@ -1360,6 +1361,11 @@ class Mini extends Control:
 				draw_rect(Rect2(w2m(sp.i + 0.5, sp.j + 0.5) - Vector2(2, 2), Vector2(4, 4)), Color("c78bff"))
 		if g.camp != null and g.is_seen(g.camp.x, g.camp.y):
 			draw_rect(Rect2(w2m(g.camp.x, g.camp.y) - Vector2(2.5, 2.5), Vector2(5, 5)), Color("b0201a"))
+		for tb in g.tribes:
+			if tb.found:
+				var tp := w2m(tb.i + 0.5, tb.j + 0.5)
+				draw_rect(Rect2(tp - Vector2(3.5, 3.5), Vector2(7, 7)), Color(0, 0, 0, 0.7))
+				draw_rect(Rect2(tp - Vector2(2.5, 2.5), Vector2(5, 5)), Color(str(tb.col)))
 		# kameranın gördüğü alan
 		var cam: Camera2D = ui.main.cam
 		var vs: Vector2 = get_viewport_rect().size / cam.zoom
@@ -1675,6 +1681,8 @@ var exped_lbl: Label
 var adv_lbl: Label
 var adv_on := false
 var exped_btns: Array = []
+var tribe_box: VBoxContainer
+var tribe_key := ""
 var edges: Edges
 
 func _modal(w: float) -> Array:
@@ -1803,6 +1811,10 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 			render_kab())
 		xr.add_child(eb)
 		exped_btns.append(eb)
+	tribe_box = VBoxContainer.new()
+	tribe_box.add_theme_constant_override("separation", 4)
+	kb.add_child(tribe_box)
+	kb.move_child(tribe_box, 3)
 	var ah := Label.new()
 	ah.text = "Başarımlar"
 	ah.add_theme_font_size_override("font_size", 15)
@@ -2315,3 +2327,89 @@ class Graph extends Control:
 				var x := 6 + (size.x - 12) * float(i) / float(hist.size() - 1)
 				pts.append(Vector2(x, top + h - h * float(hist[i][k + 1]) / mx))
 			draw_polyline(pts, COLS[k], 2.0, true)
+
+
+# ---------------- komşular (Kabile paneli) ----------------
+func render_tribes() -> void:
+	tribe_box.visible = not g.tribes.is_empty()
+	if g.tribes.is_empty():
+		return
+	var key := ""
+	for tb in g.tribes:
+		key += "%s%d%d%d%d|" % [tb.found, tb.rel, tb.pop, tb.gd, tb.ad]
+	key += "%d" % g.day
+	if key == tribe_key:
+		return
+	tribe_key = key
+	for c in tribe_box.get_children():
+		c.queue_free()
+	var h := Label.new()
+	h.text = "Komşular"
+	h.add_theme_font_size_override("font_size", 15)
+	h.add_theme_color_override("font_color", FIRE)
+	tribe_box.add_child(h)
+	var unk := 0
+	for tb in g.tribes:
+		if not tb.found:
+			unk += 1
+			continue
+		var l := Label.new()
+		l.add_theme_font_size_override("font_size", 13)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.text = "%s · %s · %d kişi · %s yönde\nİlişki: %s (%d) · güçleri %d, bizim gücümüz %d" % [tb.n, Game.TATT[tb.att].n, tb.pop, g.dir_word(tb.i + 0.5, tb.j + 0.5), g.tribe_rel_word(tb.rel), tb.rel, g.tribe_power(tb), g.tribe_str()]
+		l.add_theme_color_override("font_color", Color(tb.col).lerp(INK, 0.55))
+		tribe_box.add_child(l)
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 6)
+		tribe_box.add_child(r)
+		var bt: Array = [["Hediye (20 yiyecek)", "gift"]]
+		if tb.rel < -20:
+			bt.append(["Barış (30 yiy., 10 deri)", "peace"])
+		bt.append(["Emin misin?" if tribe_arm == int(tb.id) else "Saldır!", "atk"])
+		for e in bt:
+			var b := _button(e[0])
+			b.add_theme_font_size_override("font_size", 13)
+			b.clip_text = true
+			b.custom_minimum_size = Vector2(60, 38)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var act: String = e[1]
+			var t: Dictionary = tb
+			b.pressed.connect(func(): _tribe_act(t, act))
+			r.add_child(b)
+	var nl := Label.new()
+	nl.add_theme_font_size_override("font_size", 12)
+	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nl.text = ("%d kabile henüz bulunmadı: haritanın köşelerine izci ya da sefer gönder." % unk) if unk > 0 else "Akınlar en düşman komşudan gelir; hepsi dostsa akın olmaz."
+	tribe_box.add_child(nl)
+
+var tribe_arm := -1
+
+func _tribe_act(tb: Dictionary, act: String) -> void:
+	if act == "atk":
+		# iki dokunuş: önce "Emin misin?"
+		if tribe_arm != int(tb.id):
+			tribe_arm = int(tb.id)
+			show_toast("%s kabilesine saldırmak için tekrar dokun. Kaybedersek savaşçı ölebilir." % tb.n, false)
+			tribe_key = ""
+			render_kab()
+			return
+		tribe_arm = -1
+		var r0: String = g.tribe_attack(tb)
+		if r0 != "":
+			show_toast(r0, false)
+		tribe_key = ""
+		render_kab()
+		return
+	tribe_arm = -1
+	var r: String = g.tribe_gift(tb) if act == "gift" else g.tribe_peace(tb)
+	if r != "":
+		show_toast(r, false)
+	tribe_key = ""
+	render_kab()
+
+func open_kab() -> void:
+	main.set_mode("")
+	open_sheet(kab_sheet)
+	kab_seen = true
+	tribe_key = ""
+	render_kab()

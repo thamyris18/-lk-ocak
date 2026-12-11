@@ -443,6 +443,32 @@ func _init():
 	var qm2 := Game.new()
 	qm2.load_data(JSON.parse_string(JSON.stringify(qm.ser())))
 	ok.append(["yönetim kayda girer", qm2.mgr.on and qm2.mgr.f == "yapi"])
+	# komşu kabileler: büyük haritada dört köşede, kayda girer, bulununca tanışma kartı gelir
+	var kt := Game.new()
+	kt.fresh_game()
+	ok.append(["büyük haritada 4 komşu kabile kurulur", kt.tribes.size() == 4 and kt.tribes.all(func(t): return not t.found and Vector2(t.i - Game.N / 2, t.j - Game.N / 2).length() > 60)])
+	var tb0: Dictionary = kt.tribes[0]
+	kt.seen[tb0.j * Game.N + tb0.i] = 1
+	kt.event = null
+	kt.tribe_day()
+	ok.append(["görülen kabile bulunur, tanışma kartı gelir", tb0.found and kt.event != null and kt.event.id == "komsu_ilk"])
+	var r0: int = tb0.rel
+	kt.st.f = 50
+	kt.resolve_event(0)
+	ok.append(["tanışma hediyesi ilişkiyi artırır", tb0.rel == r0 + 15 and kt.st.f == 40])
+	kt.tribe_gift(tb0)
+	ok.append(["hediye ilişkiyi artırır, yiyecek düşer", tb0.rel == r0 + 27 and kt.st.f == 20 and kt.tribe_gift(tb0) != ""])
+	ok.append(["komşu yerine bina kurulamaz", not kt.can_place(tb0.i, tb0.j, "hut")])
+	var kt2 := Game.new()
+	kt2.load_data(JSON.parse_string(JSON.stringify(kt.ser())))
+	ok.append(["komşular kayda girer", kt2.tribes.size() == 4 and kt2.tribes[0].found and typeof(kt2.tribes[0].rel) == TYPE_INT and kt2.tribes[0].rel == tb0.rel])
+	for t in kt.tribes:
+		t.rel = 50
+	kt.tribes[2].rel = -40
+	ok.append(["akın en düşman komşudan gelir", kt.raid_tribe() == kt.tribes[2]])
+	var ko := Game.new()
+	ko.load_data(JSON.parse_string(JSON.stringify(kt.ser())).merged({"tribes": []}, true))
+	ok.append(["komşusuz eski kayıt açılır", ko.tribes.is_empty() and ko.raid_tribe() == null])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

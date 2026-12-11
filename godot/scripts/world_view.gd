@@ -255,6 +255,12 @@ func _draw_all() -> void:
 		var cq := Game.iso(g.camp.x, g.camp.y)
 		if vr.grow(60).has_point(cq):
 			L.append([g.camp.x + g.camp.y, 11, g.camp, cq])
+	for tb in g.tribes:
+		if not g.is_seen(tb.i + 0.5, tb.j + 0.5):
+			continue
+		var tq := Game.iso(tb.i + 0.5, tb.j + 0.5)
+		if vr.grow(140).has_point(tq):
+			L.append([tb.i + tb.j + 1.0, 14, tb, tq])
 	for sp in g.specs:
 		if not g.is_seen(sp.i + 0.5, sp.j + 0.5):
 			continue
@@ -327,6 +333,8 @@ func _draw_all() -> void:
 				draw_spec(o, p, s)
 				if sel == o:
 					ring(p + Vector2(0, 2), 26, 12)
+			14:
+				draw_tribe(o, p)
 			11:
 				draw_camp(o, p)
 				if sel == o:
@@ -1073,6 +1081,37 @@ func draw_trap(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 			var x := -9.0 + q * 4.5
 			draw_line(p + Vector2(x, 2), p + Vector2(x + 1, -6), Color(0.62, 0.48, 0.3), 1.5)
 		bar(p + Vector2(0, -16), prog)
+
+const TRIBE_HUTS := [Vector2(-1.6, -1.4), Vector2(1.4, -1.8), Vector2(-2.2, 0.6), Vector2(2.0, 0.2), Vector2(-0.6, 1.9), Vector2(1.2, 2.0), Vector2(-2.6, -2.4), Vector2(2.8, -2.6)]
+
+func draw_tribe(tb: Dictionary, p: Vector2) -> void:
+	# komşu köy: çember şeklinde kulübeler, ortada ocak, kabile renginde sancak
+	var n := clampi(2 + int(tb.pop) / 6, 3, TRIBE_HUTS.size())
+	var items := []
+	for k in n:
+		var o: Vector2 = TRIBE_HUTS[k]
+		items.append([o.x + o.y, Game.iso(o.x, o.y) - Game.iso(0, 0)])
+	items.sort_custom(func(a, b): return a[0] < b[0])
+	var col := Color(str(tb.col))
+	var back := true
+	for it in items:
+		if back and it[0] > 0:
+			back = false
+			_tribe_mid(tb, p, col)
+		spr("b_hut", p + it[1] + Vector2(0, 4), 0.85)
+	if back:
+		_tribe_mid(tb, p, col)
+	if sel == tb:
+		ring(p + Vector2(0, 2), 70, 34)
+
+func _tribe_mid(tb: Dictionary, p: Vector2, col: Color) -> void:
+	spr("b_fire", p + Vector2(0, 4), 0.9)
+	flame(p + Vector2(0, 0), 0.5, float(tb.id) * 1.7)
+	var q := p + Vector2(16, -2)
+	if tb.att == "savas" and SP.has("camp_pole"):
+		spr("camp_pole", q + Vector2(14, -4), 0.9)
+	draw_line(q, q + Vector2(0, -52), Color(0.3, 0.2, 0.12), 2.0)
+	poly([q + Vector2(0, -52), q + Vector2(18, -47), q + Vector2(0, -41)], col)
 
 func draw_camp(c: Dictionary, p: Vector2) -> void:
 	if SP.has("camp_tent"):

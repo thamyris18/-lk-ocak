@@ -217,6 +217,7 @@ var raid_at := -1
 var raid_on := 0
 var raid_killed := 0
 var raid_stole := false
+var raid_src := -1
 var warned := {}
 var first_b := {}
 var wear := PackedFloat32Array()   # köylülerin çiğnediği kareler: zamanla patikaya döner
@@ -228,6 +229,7 @@ var at_hint = null                 # bir sonraki bildirimin haritadaki yeri
 var diff := 1                      # 0 huzurlu, 1 normal, 2 zor
 var goals_done: Array = []
 var goal_t := 0.0
+var tribes: Array = []            # komşu kabileler (yalnız büyük haritada): {id, n, i, j, pop, att, rel, found, cd, col}
 var mgr := {"on": false, "f": "denge"}   # kendi kendine yönetim: işleri köy dağıtır, oyuncu odak seçer
 var mgr_t := 0.0
 var quests: Array = []             # değişen hedefler: {t, n, name, rw, ...}
@@ -1735,6 +1737,9 @@ func fresh_game() -> void:
 			v.xp[s] = v.xp.get(s, 0) + 3 + randi() % 10
 	spawn_herds(rng_from(seed + 7))
 	spawn_wild(rng_from(seed + 11))
+	tribes = []
+	if gv >= 2:
+		gen_tribes(rng_from(seed + 13))
 	assign_roles()
 
 func _reset_p6() -> void:
@@ -3108,6 +3113,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 
 # ---------------- gün ----------------
 func new_day() -> void:
+	tribe_day()
 	var s := season()
 	var pop := vil.size()
 	if weather != null and day >= weather.until:
@@ -3334,7 +3340,11 @@ func new_day() -> void:
 	if raid_at >= 0 and day == raid_at - 1 and struggling():
 		raid_at += 3   # köy zor durumda: akın birkaç gün gecikir
 	elif raid_at >= 0 and day == raid_at - 1:
-		toast.emit("Uzakta yabancı bir kabilenin dumanı görüldü. Yarın akın olabilir!", true)
+		var rt0 = raid_tribe()
+		if rt0 != null and rt0.found and rt0.rel < 30:
+			toast.emit("%s savaşçıları yola çıktı. Yarın akın olabilir!" % rt0.n, true)
+		elif rt0 == null or rt0.rel < 30:
+			toast.emit("Uzakta yabancı bir kabilenin dumanı görüldü. Yarın akın olabilir!", true)
 	if diff > 0 and day >= (8 if scen in ["kosu", "gunluk"] else SDAYS * 4) and s < 2 and bears.is_empty() and not struggling() and randf() < (0.12 if diff == 1 else 0.2):
 		spawn_bear()
 	for v in vil.duplicate():
@@ -3461,7 +3471,11 @@ func update(dt: float) -> void:
 		spawn_horde()
 	elif raid_at >= 0 and day >= raid_at and f >= 0.3 and f < 0.7 and raid_on == 0:
 		raid_at = day + maxi(6, (12 if diff == 1 else 8) + randi() % (10 if diff == 1 else 8) - age)
-		spawn_raid()
+		var rt = raid_tribe()
+		if rt != null and rt.rel >= 30:
+			toast.emit("Bütün komşularla barış içindeyiz; akın gelmedi.", false)
+		else:
+			spawn_raid()
 	update_towers(dt)
 	goal_t -= dt
 	if goal_t <= 0:
@@ -3609,7 +3623,7 @@ func update_wolves(dt: float) -> void:
 
 # ---------------- inşa ----------------
 func can_place(i: int, j: int, k := "") -> bool:
-	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and T(i, j).t != "w" and not T(i, j).get("hl", false) and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
+	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
 
 func afford(k: String) -> bool:
 	var c: Dictionary = BD[k].cost
@@ -3657,7 +3671,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
 
@@ -3743,6 +3757,10 @@ func load_data(d: Dictionary) -> bool:
 				q[k] = int(q[k])
 	qc = d.get("qc", {})
 	mgr = d.get("mgr", {"on": false, "f": "denge"})
+	tribes = d.get("tribes", [])
+	for tb in tribes:
+		for k in ["id", "i", "j", "pop", "rel", "cd", "gd", "ad"]:
+			tb[k] = int(tb.get(k, 0))
 	tut = int(d.get("tut", -1))
 	last_death = int(d.get("last_death", -99))
 	elog = d.get("log", [])
@@ -4320,7 +4338,16 @@ func spawn_raid() -> void:
 	if camp == null and diff > 0:
 		make_camp()
 	var sp = null
-	if camp != null:
+	var tb = raid_tribe()
+	if tb != null:
+		var f0 := fire()
+		var dv := Vector2(tb.i - f0.i, tb.j - f0.j).normalized()
+		for k in 40:
+			var q := Vector2(f0.i + 0.5, f0.j + 0.5) + dv * (22.0 + randf() * 6.0) + Vector2(randf() - 0.5, randf() - 0.5) * 8
+			if walk_r(floori(q.x), floori(q.y)):
+				sp = Vector2i(floori(q.x), floori(q.y))
+				break
+	if sp == null and camp != null:
 		var f := fire()
 		var mid := Vector2(camp.x, camp.y).lerp(Vector2(f.i + 0.5, f.j + 0.5), 0.4)
 		for k in 30:
@@ -4339,7 +4366,8 @@ func spawn_raid() -> void:
 	raid_killed = 0
 	raid_stole = false
 	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
-	toast.emit("Akın! %d yabancı savaşçı köye saldırıyor.%s" % [n, " Avcılar savunmaya çıkıyor." if vil.any(func(v): return v.role == "hunt") else " Köylüler kulübelere sığınacak."], true)
+	raid_src = int(tb.id) if tb != null else -1
+	toast.emit(("%s kabilesinden akın! " % tb.n if tb != null and tb.found else "Akın! ") + "%d yabancı savaşçı köye saldırıyor.%s" % [n, " Avcılar savunmaya çıkıyor." if vil.any(func(v): return v.role == "hunt") else " Köylüler kulübelere sığınacak."], true)
 
 func steal(w: Dictionary) -> void:
 	var f := floori(st.f * 0.12)
@@ -4379,6 +4407,12 @@ func update_raiders(dt: float) -> void:
 		toast.emit("Akın püskürtüldü!" if won else "Akıncılar yağmalayıp çekildi. Daha çok avcı, kule ve duvar gerek.", not won)
 		if won:
 			stats.raids = stats.get("raids", 0) + 1
+		var rtb = tribe_by_id(raid_src)
+		if rtb != null:
+			tribe_rel(rtb, -5 if won else 3)
+			if won:
+				rtb.pop = maxi(4, int(rtb.pop) - 1)
+		raid_src = -1
 		if horde_on:
 			horde_on = false
 			if won:
@@ -5178,6 +5212,20 @@ func roll_event() -> void:
 		pool.append(["salgin", 1])
 	if season() == 1 and bld.filter(func(b): return b.k == "field" and b.stage == "growing").size() >= 2:
 		pool.append(["cekirge", 2])
+	for tb in tribes:
+		if not tb.met or tb.cd > 0:
+			continue
+		var ti := int(tb.id)
+		if tb.rel >= 25:
+			pool.append(["komsu_hediye", 2, ti])
+		if tb.rel >= 45 and room > -2:
+			pool.append(["komsu_evlilik", 2, ti])
+		if tb.att == "tuccar" and tb.rel >= 0:
+			pool.append(["komsu_takas", 3, ti])
+		if tb.rel <= -20 and diff > 0 and st.f >= 10:
+			pool.append(["komsu_tehdit", 3, ti])
+		if tb.rel >= 30 and struggling():
+			pool.append(["komsu_yardim", 4, ti])
 	if pool.is_empty():
 		return
 	var tot := 0
@@ -5187,11 +5235,15 @@ func roll_event() -> void:
 	for e in pool:
 		r -= e[1]
 		if r < 0:
-			event = make_event(e[0])
+			event = make_event(e[0], e[2] if e.size() > 2 else -1)
+			if e.size() > 2:
+				tribe_by_id(e[2]).cd = 8
 			last_event = day
 			return
 
-func make_event(id: String) -> Dictionary:
+func make_event(id: String, ti := -1) -> Dictionary:
+	if id.begins_with("komsu"):
+		return _tribe_event(id, ti)
 	match id:
 		"salgin":
 			var n := 2 + vil.size() / 8
@@ -5265,10 +5317,21 @@ func _resolve_event(k: int) -> void:
 			short = k == 0 and st.f < 15
 		"elci":
 			short = k == 0 and (st.f < 15 or st.h < 5)
+		"komsu_ilk":
+			short = k == 0 and st.f < 10
+		"komsu_evlilik":
+			short = k == 0 and st.f < 10
+		"komsu_takas":
+			short = (k == 0 and st.f < 30) or (k == 1 and st.h < 6)
+		"komsu_tehdit":
+			short = k == 0 and (st.f < 20 or st.h < 5)
 	if short:
 		toast.emit("Bunun için yeterli malımız yok; hiçbir şey yapılamadı.", true)
 		k = e.o.size() - 1
 	var f := fire()
+	if e.id.begins_with("komsu"):
+		_tribe_resolve(e, k)
+		return
 	match e.id:
 		"salgin":
 			var n: int = int(e.n) + (2 if k == 2 else 0) - (1 if k == 1 and count("shaman") > 0 else 0)
@@ -5599,3 +5662,297 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"kosu": return meta.get("won", []).has("kosu")
 		"gunluk": return not meta.get("daily", {}).is_empty()
 	return false
+
+
+# ---------------- komşu kabileler ----------------
+# Yalnız büyük haritada (gv 2) dört köşede yaşarlar; avlanmazlar, haritaya dokunmazlar.
+# Kartlarla gelirler: tanışma, hediye, evlilik, takas, haraç, yardım. Akınlar en düşman komşudan çıkar.
+const TRIBE_NAMES := ["Kartal Kayası", "Kızıl Irmak", "Boz Kurt", "Ak Geyik", "Yıldız Tepe", "Kara Orman", "Tuz Gölü", "Sisli Vadi"]
+const TATT := {
+	"baris": {"n": "barışçıl", "r0": 20, "d": "Avcı-toplayıcı, yabancılara güler yüzlü."},
+	"tuccar": {"n": "tüccar", "r0": 5, "d": "Uzak yollarla takas yapıyor; bakır ve tuz taşıyorlar."},
+	"savas": {"n": "savaşçı", "r0": -15, "d": "Mızrakları keskin; zayıf komşuları yağmalıyorlar."},
+}
+const TRIBE_COL := ["c0392b", "2e86c1", "8e44ad", "d4ac0d"]
+
+func gen_tribes(r: Callable) -> void:
+	var atts := ["baris", "tuccar", "savas", ["baris", "tuccar", "savas"][int(r.call() * 100000.0) % 3]]
+	for q in range(atts.size() - 1, 0, -1):
+		var s := int(r.call() * 100000.0) % (q + 1)
+		var t = atts[q]
+		atts[q] = atts[s]
+		atts[s] = t
+	var names := TRIBE_NAMES.duplicate()
+	for q in range(names.size() - 1, 0, -1):
+		var s := int(r.call() * 100000.0) % (q + 1)
+		var t = names[q]
+		names[q] = names[s]
+		names[s] = t
+	var corners := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
+	for c in 4:
+		var cx: int = corners[c].x
+		var cy: int = corners[c].y
+		var best = null
+		for k in 400:
+			var dx := 14 + int(r.call() * 100000.0) % 9
+			var dy := 14 + int(r.call() * 100000.0) % 9
+			var i: int = dx if cx == 0 else N - 1 - dx
+			var j: int = dy if cy == 0 else N - 1 - dy
+			if _tribe_ok(i, j):
+				best = Vector2i(i, j)
+				break
+		if best == null:
+			continue
+		for dj in range(-3, 4):
+			for di in range(-3, 4):
+				var q: int = (best.y + dj) * N + best.x + di
+				if inb(best.x + di, best.y + dj) and res_at[q] != null:
+					var o = res_at[q]
+					res.erase(o)
+					if res_k.has(o.k):
+						res_k[o.k].erase(o)
+					res_at[q] = null
+		var at: String = atts[c]
+		tribes.append({"id": c, "n": names[c], "i": best.x, "j": best.y, "pop": 8 + int(r.call() * 100000.0) % 7,
+			"att": at, "rel": int(TATT[at].r0), "found": false, "met": false, "cd": 0, "gd": -99, "ad": -99, "col": TRIBE_COL[c]})
+
+func _tribe_ok(i: int, j: int) -> bool:
+	for dj in range(-2, 3):
+		for di in range(-2, 3):
+			var a := i + di
+			var b := j + dj
+			if not inb(a, b):
+				return false
+			var t := T(a, b)
+			if t.t == "w" or t.get("hl", false) or spec_at.has(b * N + a):
+				return false
+	return true
+
+func tribe_near(i: int, j: int, r := 3) -> bool:
+	for tb in tribes:
+		if absi(int(tb.i) - i) <= r and absi(int(tb.j) - j) <= r:
+			return true
+	return false
+
+func tribe_by_id(id: int):
+	for tb in tribes:
+		if int(tb.id) == id:
+			return tb
+	return null
+
+func tribe_rel_word(rel: int) -> String:
+	if rel >= 45:
+		return "Dost"
+	if rel >= 10:
+		return "Barışçıl"
+	if rel >= -20:
+		return "Gergin"
+	return "Düşman"
+
+func tribe_rel(tb: Dictionary, n: int) -> void:
+	tb.rel = clampi(int(tb.rel) + n, -100, 100)
+
+func tribe_day() -> void:
+	for tb in tribes:
+		if tb.cd > 0:
+			tb.cd -= 1
+		if tb.pop < 40 and randf() < 0.12:
+			tb.pop += 1
+		# ilişki zamanla kabilenin huyuna döner
+		var r0 := int(TATT[tb.att].r0)
+		if day % 3 == 0 and tb.rel != r0:
+			tb.rel += 1 if tb.rel < r0 else -1
+		if not tb.found and seen.size() == N * N and seen[int(tb.j) * N + int(tb.i)] != 0:
+			tb.found = true
+			stats.tribes = stats.get("tribes", 0) + 1
+			cult += 3.0
+			toast.emit("Yeni bir kabile bulundu: %s (%s yönde)." % [tb.n, dir_word(tb.i + 0.5, tb.j + 0.5)], false)
+		if tb.found and not tb.met and event == null:
+			tb.met = true
+			tb.cd = 4
+			event = make_event("komsu_ilk", int(tb.id))
+
+func tribe_str() -> int:
+	# kabaca savaş gücümüz
+	var fighters := vil.filter(func(v): return v.role == "hunt" or v.role == "guard").size()
+	var p := fighters * 2 + dogs.size() + age * 2
+	if st.get("ar", 0) > 0 or tech.has("deri_zirh"):
+		p += fighters
+	if tech.has("bakir_silah"):
+		p += fighters
+	return p
+
+func tribe_power(tb: Dictionary) -> int:
+	return int(tb.pop) + (5 if tb.att == "savas" else 0) + age * 2
+
+func tribe_gift(tb: Dictionary) -> String:
+	if day - int(tb.gd) < 5:
+		return "Son hediyenin üstünden 5 gün geçmeli."
+	if st.f < 20:
+		return "20 yiyecek gerek."
+	st.f -= 20
+	tb.gd = day
+	tribe_rel(tb, 12)
+	toast.emit("%s kabilesine hediye gönderildi. İlişki: %s." % [tb.n, tribe_rel_word(tb.rel)], false)
+	return ""
+
+func tribe_peace(tb: Dictionary) -> String:
+	if tb.rel >= -20:
+		return "Zaten savaşta değiliz."
+	if st.f < 30 or st.h < 10:
+		return "30 yiyecek ve 10 deri gerek."
+	st.f -= 30
+	st.h -= 10
+	tribe_rel(tb, 30)
+	add_mood(3, 3)
+	toast.emit("%s ile barış yapıldı." % tb.n, false)
+	return ""
+
+func tribe_attack(tb: Dictionary) -> String:
+	var fs := vil.filter(func(v): return v.role == "hunt" or v.role == "guard")
+	if fs.size() < 3:
+		return "En az 3 avcı ya da bekçi gerek."
+	if day - int(tb.ad) < 10:
+		return "Savaşçılar daha dinleniyor (10 gün)."
+	tb.ad = day
+	var me := tribe_str()
+	var them := tribe_power(tb)
+	var won := randf() < float(me) / float(me + them)
+	tribe_rel(tb, -40)
+	if won:
+		var lf: int = 15 + int(tb.pop) * 2
+		var lh := 4 + randi() % 4
+		st.f += lf
+		st.h += lh
+		var cu := 0
+		if tb.att == "tuccar":
+			cu = 1 + randi() % 2
+			st.cu = st.get("cu", 0) + cu
+		tb.pop = maxi(4, int(tb.pop) - 3 - randi() % 3)
+		cult += 5.0
+		add_mood(4, 4)
+		stats.twin = stats.get("twin", 0) + 1
+		toast.emit("%s yağmalandı! %d yiyecek, %d deri%s getirildi." % [tb.n, lf, lh, (", %d bakır" % cu) if cu > 0 else ""], false)
+	else:
+		fs.shuffle()
+		var n := 1 + (1 if randf() < 0.4 else 0)
+		var names := []
+		for q in mini(n, fs.size()):
+			names.append(fs[q].name)
+			kill_vil(fs[q], "savaşta öldü")
+		add_mood(-4, 4)
+		toast.emit("%s savaşçıları bizi püskürttü. %s öldü." % [tb.n, ", ".join(names)], true)
+	# saldırılan kabile öç almak ister
+	if diff > 0 and raid_at >= 0:
+		raid_at = mini(raid_at, day + 4 + randi() % 4)
+	jobs_changed.emit()
+	return ""
+
+func raid_tribe():
+	# akını en düşman komşu yapar; hepsi dostsa akın yok
+	var w = null
+	for tb in tribes:
+		if w == null or tb.rel < w.rel:
+			w = tb
+	return w
+
+func _tribe_event(id: String, ti: int) -> Dictionary:
+	var tb = tribe_by_id(ti)
+	if tb == null:
+		return {}
+	var nm: String = tb.n
+	var e := {"id": id, "tb": ti}
+	match id:
+		"komsu_ilk":
+			e.t = nm + " kabilesi"
+			e.d = "%s yönde %d kişilik bir kabile yaşıyor: %s. Gözcülerimize göre %s bir kabile. %s" % [dir_word(tb.i + 0.5, tb.j + 0.5).capitalize(), tb.pop, nm, TATT[tb.att].n, TATT[tb.att].d]
+			e.o = ["Hediye götür (10 yiyecek)", "Uzak dur", "Gözdağı ver"]
+		"komsu_hediye":
+			e.t = nm + " hediye yolladı"
+			e.d = "%s kabilesinden gelenler kuru et ve post getirdi. Karşılık verirsek dostluk pekişir." % nm
+			e.o = ["Karşılık ver (8 odun)", "Teşekkür et"]
+		"komsu_evlilik":
+			e.t = "Evlilik isteği"
+			e.d = "%s kabilesinden bir genç, bizim ocağımıza gelin ya da damat olmak istiyor. Düğün için şölen gerekir." % nm
+			e.o = ["Kabul et (10 yiyecek)", "Geri çevir"]
+		"komsu_takas":
+			e.t = nm + " tüccarları"
+			e.d = "%s kabilesinin tüccarları yük hayvanlarıyla geldi. Bakır cevheri ve taş getirmişler." % nm
+			e.o = ["30 yiyecek ver, 2 bakır cevheri al", "6 deri ver, 25 taş al", "Takas yapma"]
+		"komsu_tehdit":
+			e.t = nm + " haraç istiyor"
+			e.d = "%s savaşçıları sınırda göründü. 20 yiyecek ve 5 deri istiyorlar; vermezsek köyü yağmalayacaklarını söylüyorlar." % nm
+			e.o = ["Haracı öde", "Reddet"]
+		"komsu_yardim":
+			e.t = nm + " yardıma geldi"
+			e.d = "%s kabilesi zor günler geçirdiğimizi duymuş. Sırtlarında yiyecek ve su getirdiler." % nm
+			e.o = ["Minnetle kabul et"]
+	return e
+
+func _tribe_resolve(e: Dictionary, k: int) -> void:
+	var tb = tribe_by_id(int(e.get("tb", -1)))
+	if tb == null:
+		return
+	var nm: String = tb.n
+	match e.id:
+		"komsu_ilk":
+			if k == 0:
+				st.f -= 10
+				tribe_rel(tb, 15)
+				toast.emit("%s hediyemizi kabul etti. İlişki: %s." % [nm, tribe_rel_word(tb.rel)], false)
+			elif k == 2:
+				tribe_rel(tb, -20)
+				add_mood(2, 3)
+				toast.emit("%s bizden çekiniyor, ama bunu unutmayacaklar." % nm, true)
+			else:
+				toast.emit("%s ile aramıza mesafe koyduk." % nm, false)
+		"komsu_hediye":
+			st.f += 15
+			st.h += 3
+			if k == 0:
+				st.w = maxi(0, st.w - 8)
+				tribe_rel(tb, 8)
+			toast.emit("%s hediyesi: 15 yiyecek, 3 deri." % nm, false)
+		"komsu_evlilik":
+			if k == 0:
+				st.f -= 10
+				var f := fire()
+				var v := add_vil(f.i + 0.5 + (randf() - 0.5) * 2, f.j + 1.5 + randf())
+				vlog(v, "%s kabilesinden evlenip geldi." % nm)
+				tribe_rel(tb, 10)
+				add_mood(4, 3)
+				say("Düğün! %s kabilesinden %s aramıza katıldı." % [nm, v.name], false, v.x, v.y)
+				jobs_changed.emit()
+			else:
+				tribe_rel(tb, -8)
+				toast.emit("%s kırıldı." % nm, false)
+		"komsu_takas":
+			if k == 0:
+				st.f -= 30
+				st.cu = st.get("cu", 0) + 2
+				tribe_rel(tb, 3)
+				toast.emit("2 bakır cevheri alındı.", false)
+			elif k == 1:
+				st.h -= 6
+				st.s += 25
+				tribe_rel(tb, 3)
+				toast.emit("25 taş alındı.", false)
+		"komsu_tehdit":
+			if k == 0:
+				st.f -= 20
+				st.h -= 5
+				tribe_rel(tb, 12)
+				if raid_at >= 0:
+					raid_at += 6
+				toast.emit("Haraç ödendi. %s bir süre rahat bırakacak." % nm, false)
+			else:
+				tribe_rel(tb, -5)
+				if diff > 0:
+					raid_at = day + 3 + randi() % 3 if raid_at < 0 else mini(raid_at, day + 3 + randi() % 3)
+				toast.emit("%s öfkelendi. Akın yakında!" % nm, true)
+		"komsu_yardim":
+			st.f += 25
+			st.wa = maxi(int(st.wa), mini(wcap(), int(st.wa) + 15))
+			tribe_rel(tb, 5)
+			add_mood(3, 3)
+			toast.emit("%s yardımı: 25 yiyecek ve su." % nm, false)
