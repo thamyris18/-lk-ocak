@@ -151,33 +151,7 @@ func _draw_all() -> void:
 		j0 = mini(j0, floori(tj)); j1 = maxi(j1, ceili(tj))
 	i0 = clampi(i0 - 1, 0, N - 1); i1 = clampi(i1 + 1, 0, N - 1)
 	j0 = clampi(j0 - 1, 0, N - 1); j1 = clampi(j1 + 1, 0, N - 1)
-	# canlı su dalgaları: hepsi tek çizim komutunda
-	if s != 3 and not lod:
-		var segs := PackedVector2Array()
-		var cols := PackedColorArray()
-		for j in range(j0, j1 + 1):
-			for i in range(i0, i1 + 1):
-				if (i * 7 + j * 13) % 3 != 0:
-					continue
-				var tt := g.T(i, j)
-				if tt.t != "w":
-					continue
-				var c := Vector2((i - j) * 32, (i + j + 1) * 16)
-				if not vr.has_point(c):
-					continue
-				var ph: float = tt.n * 20.0
-				var col := Color(0.88, 0.96, 1, 0.12 + 0.12 * sin(rt * 1.3 + ph))
-				var o := sin(rt * 0.5 + ph) * 6
-				var prev := c + Vector2(-10.0 + o, 1)
-				for q in range(1, 7):
-					var x := -10.0 + q * 22.0 / 6.0
-					var pt := c + Vector2(x + o, sin(q / 6.0 * TAU) * -2.0 + 1)
-					segs.append(prev)
-					segs.append(pt)
-					cols.append(col)
-					prev = pt
-		if not segs.is_empty():
-			draw_multiline_colors(segs, cols, 1.2)
+	# su dalgaları artık su gölgelendiricisinde (scripts/water.gdshader)
 	# inşa önizlemesi
 	if mode != "" and g.inb(hover.x, hover.y):
 		var c := Vector2((hover.x - hover.y) * 32, (hover.x + hover.y + 1) * 16)

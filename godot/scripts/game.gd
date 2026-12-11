@@ -305,7 +305,8 @@ var fog_full := true
 var res_k := {}                    # kaynaklar türe göre (arama hızlı olsun)
 var _pri_l: Array = []
 var _pri_t := -1.0
-var gv := 1                        # harita sürümü: 1 eski (göller), 2 akarsu + tepeler
+var gv := 1                        # harita sürümü: 1 eski (göller), 2 akarsu + tepeler, 3 kıvrımlı akarsu
+var rflow := Vector2(0.894, 0.447) # akarsuyun ekrandaki akış yönü (su gölgelendiricisi için; kayda girmez)
 var snow := 0.0                    # kar örtüsü (görsel)
 var wet := 0.0                     # su birikintileri (görsel)               # sis dokusu baştan kurulsun
 var specs: Array = []              # özel yerler
@@ -1687,6 +1688,7 @@ func gen_world(sd: int) -> void:
 func _gen_river(r: Callable, nz: Callable) -> void:
 	var c := N / 2.0
 	var horiz: bool = r.call() < 0.5
+	rflow = Vector2(0.894, 0.447) if horiz else Vector2(-0.894, 0.447)
 	var side := 1.0 if r.call() < 0.5 else -1.0
 	var off: float = side * (15.0 + r.call() * 8.0)
 	var ph: float = r.call() * TAU
@@ -1696,9 +1698,14 @@ func _gen_river(r: Callable, nz: Callable) -> void:
 	while fk < N - 10:
 		fords.append(fk)
 		fk += 35 + int(r.call() * 25)
+	var ph2: float = r.call() * TAU if gv >= 3 else 0.0
 	for u in N:
 		var w: float = 1.2 + nz.call(u, 7, 9.0) * 1.6        # yarı genişlik
 		var mid: float = c + off + sin(u / 23.0 + ph) * amp + (nz.call(u, 50, 14.0) - 0.5) * 10.0
+		if gv >= 3:
+			# sürüm 3: daha sık kıvrılır, yer yer genişler
+			mid += sin(u / 8.5 + ph2) * 3.2
+			w = 1.0 + nz.call(u, 7, 7.0) * 2.4
 		var ford := fords.any(func(f): return absi(u - f) <= 1)
 		for k in range(floori(mid - w), ceili(mid + w) + 1):
 			var i: int = u if horiz else k
@@ -1711,6 +1718,8 @@ func _gen_river(r: Callable, nz: Callable) -> void:
 			T(i, j).t = "g" if ford else "w"
 			if ford:
 				T(i, j).fd = true
+			else:
+				T(i, j).rv = true
 
 # küçük göletleri kurut: harita her yerde göl gibi durmasın, büyük göller kalır
 func _drop_ponds(minsz: int) -> void:
@@ -1758,7 +1767,7 @@ func fresh_game() -> void:
 		seed = seed_override
 		seed_override = 0
 	N = NEW_N
-	gv = 2
+	gv = 3
 	t = DAY * 0.25
 	day = 0
 	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "sn": 0, "ar": 0, "wa": 25}
@@ -1944,6 +1953,19 @@ func walk_w(i: int, j: int) -> bool:
 	return not fire_safe(i + 0.5, j + 0.5)
 
 ## akıncılar: ateşten korkmaz ama çitten ve binalardan geçemez
+func _nudge_out(a: Dictionary, i0: int, j0: int) -> void:
+	for r in range(1, 4):
+		for dj in range(-r, r + 1):
+			for di in range(-r, r + 1):
+				if maxi(absi(di), absi(dj)) == r and walk_r(i0 + di, j0 + dj):
+					a.x = i0 + di + 0.5
+					a.y = j0 + dj + 0.5
+					a.tx = null
+					a.ty = null
+					if a.has("wp"):
+						a.wp = []
+					return
+
 func walk_r(i: int, j: int) -> bool:
 	if not inb(i, j) or T(i, j).t == "w":
 		return false
@@ -2693,6 +2715,11 @@ func forget(vk: String) -> void:
 
 func built(b: Dictionary) -> void:
 	reveal(b.i + 0.5, b.j + 0.5, 13 if b.k == "tower" else 5)
+	# inşaat biterken üstünde duran yabani hayvan binanın içinde kalmasın: en yakın boş kareye çekilir
+	if not walk_r(b.i, b.j):
+		for a in deer + wild:
+			if a.get("pen") == null and floori(a.x) == b.i and floori(a.y) == b.j:
+				_nudge_out(a, b.i, b.j)
 	if b.k == "trap" and b.get("sprung", false):
 		b.sprung = false
 		return

@@ -166,8 +166,10 @@ func _ready() -> void:
 				g.vil[k].sx = "m" if k % 2 == 0 else "f"
 		elif hs == "#demowin":
 			g.won = true
-		elif hs == "#demoharita" or hs == "#demotepe":
-			# büyük harita: sis kalkar, kamera en yakın akarsu ile tepe arasına bakar
+		elif hs.begins_with("#demoharita") or hs == "#demotepe":
+			# büyük harita: sis kalkar, kamera en yakın akarsu ile tepe arasına bakar ("#demoharitagece": gece)
+			if hs.ends_with("gece"):
+				g.t = (g.day + 0.95) * Game.DAY
 			g.seen.fill(1)
 			g.fog_full = true
 			var c := Game.N / 2
@@ -175,7 +177,7 @@ func _ready() -> void:
 			var bd := 1e9
 			for q in Game.N * Game.N:
 				var tt: Dictionary = g.tiles[q]
-				if (tt.t == "w" and hs == "#demoharita") or tt.get("hl", false):
+				if (tt.t == "w" and hs.begins_with("#demoharita")) or tt.get("hl", false):
 					var dd := Vector2(q % Game.N - c, q / Game.N - c).length()
 					if dd > 12 and dd < bd:
 						bd = dd
@@ -601,6 +603,7 @@ func _light() -> void:
 	light.color = c if cfg.night else Color.WHITE.lerp(c, 0.25)
 	if fx_ecl > 0.0:
 		light.color = light.color.lerp(Color(0.3, 0.3, 0.45), fx_ecl * 0.75)
+	ground.wmat.set_shader_parameter("tint", Vector3(light.color.r, light.color.g, light.color.b))
 
 # ---------------- giriş ----------------
 func _to_world(p: Vector2) -> Vector2:
