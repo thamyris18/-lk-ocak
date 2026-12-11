@@ -437,7 +437,7 @@ if os.path.exists(SRC + "30-tepeler.webp"):
 # alt satır kıyı taşları dc_stone0..1 ve nilüferler dc_lily0..1 (nilüfer ortasından tutturulur).
 for f31 in ["31-kiyi.png", "31-kiyi.webp"]:
     if os.path.exists(SRC + f31):
-        cs = cells(load_clean(f31), 4, 2)
+        cs = cells(load(f31), 4, 2)   # load_clean nilüferin sarı göbeğini silerdi
         sp = {(0, 0): ("dc_reed0", 36), (0, 1): ("dc_reed1", 36), (0, 2): ("dc_reed2", 36), (0, 3): ("dc_reed_w", 36),
               (1, 0): ("dc_stone0", 20), (1, 1): ("dc_stone1", 20), (1, 2): ("dc_lily0", 24), (1, 3): ("dc_lily1", 24)}
         for key, (n, w) in sp.items():
@@ -447,9 +447,68 @@ for f31 in ["31-kiyi.png", "31-kiyi.webp"]:
                     img, ax, ay = out[n]
                     out[n] = (img, ax, img.height / 2)
 
+# 32: duvarlar (3×3): satırlar çit, kazık duvar, taş duvar; sütunlar parça, köşe direği, inşaat hâli.
+# Parça sol üstten sağ alta gider; iki ucunun taban noktası bulunur, eğim tam 1/2 olacak biçimde kaydırılır,
+# uçlar arası 32 oyun pikseli (bir kare) olur, tutma noktası sol uçtur. Oyunda sağ-yukarı yön aynalanarak çizilir.
+def seg_ends(c):
+    a = c[..., 3] > 60
+    h, w = a.shape
+    res = []
+    for x0, x1 in [(0, int(w * 0.14)), (int(w * 0.86), w)]:
+        sub = a[:, x0:x1]
+        ys = np.nonzero(sub.any(1))[0]
+        yb = ys[-1]
+        band = sub[max(0, yb - int(h * 0.03)):yb + 1]
+        xs = np.nonzero(band.any(0))[0]
+        res.append((x0 + xs.mean(), float(yb)))
+    return res
+
+def shear(c, k, x_ref):
+    """y' = y + k (x - x_ref): eğimi düzeltir (k > 0 sağ taraf aşağı iner)."""
+    h, w = c.shape[:2]
+    pad = int(abs(k) * w) + 2
+    img = Image.fromarray(c.astype(np.uint8), "RGBA").convert("RGBa")
+    off = pad if k < 0 else 0
+    # çıkış (x, y) → giriş (x, y - k (x - x_ref) - off)
+    img = img.transform((w, h + pad), Image.AFFINE, (1, 0, 0, -k, 1, k * x_ref - off), Image.BICUBIC)
+    return np.array(img.convert("RGBA")).astype(float), off
+
+for f32 in ["32-duvarlar.png", "32-duvarlar.webp"]:
+    if os.path.exists(SRC + f32):
+        cs = cells(load(f32), 3, 3)
+        for r, k in enumerate(["fence", "wall", "swall"]):
+            if (r, 0) not in cs:
+                continue
+            (xl, yl), (xr, yr) = seg_ends(cs[(r, 0)])
+            sc = 32.0 / (xr - xl)
+            for col, nm in [(0, f"wl_{k}_seg"), (2, f"wl_{k}_s")]:
+                if (r, col) not in cs:
+                    continue
+                c = cs[(r, col)]
+                (al, bl), (ar, br) = seg_ends(c)
+                kk = 0.5 - (br - bl) / max(1.0, ar - al) if col == 0 else 0.5 - (yr - yl) / (xr - xl)
+                c2, off = shear(c, kk, al)
+                hh, ww = c2.shape[:2]
+                tw, th = max(1, round(ww * sc * K)), max(1, round(hh * sc * K))
+                img = Image.fromarray(c2.astype(np.uint8), "RGBA").convert("RGBa").resize((tw, th), Image.LANCZOS).convert("RGBA")
+                out[nm] = (img, al * tw / ww, (bl + off) * th / hh)
+                print(nm, "eğim", round((br - bl) / max(1.0, ar - al), 3), "boy", round(hh * sc, 1))
+            if (r, 1) in cs:
+                put(f"wl_{k}_post", cs[(r, 1)], sc)
+
+# 33: dikili taşlar (4×2): üst satır çağlara göre b_menhir_a1..a4, alt satır karlı hâlleri (_snow).
+for f33 in ["33-dikili-taslar.png", "33-dikili-taslar.webp"]:
+    if os.path.exists(SRC + f33):
+        cs = cells(load(f33), 4, 2)
+        for c, hgt in enumerate([54, 58, 56, 60]):
+            for r, suf in [(0, ""), (1, "_snow")]:
+                if (r, c) in cs and (0, c) in cs:
+                    sc = hgt / cs[(0, c)].shape[0]
+                    put(f"b_menhir_a{c + 1}{suf}", cs[(r, c)], sc)
+
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
-W = 2048
+W = 4096
 x = y = rowh = 0
 pos = {}
 for n, it in items:

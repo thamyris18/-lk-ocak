@@ -988,6 +988,9 @@ func draw_arrows() -> void:
 		draw_line(hd - (p1 - p0).normalized() * 9, hd, Color(0.95, 0.9, 0.75, 0.9), 1.5)
 
 func draw_wall(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	if SP.has("wl_%s_seg" % b.k):
+		_wall_spr(b, p, prog, s)
+		return
 	var a := 0.35 + 0.65 * prog
 	var stone: bool = b.k == "swall"
 	var h := 13.0 if stone else 17.0
@@ -1019,6 +1022,24 @@ func draw_wall(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		draw_rect(Rect2(p.x - 3, p.y - h - 4, 6, 3), c2)
 	if not b.done:
 		bar(p + Vector2(0, -h - 12), prog)
+
+## duvar resimleri: komşu duvara doğru parça (sağ-aşağı olduğu gibi, sağ-yukarı aynalanmış), ortada direk
+func _wall_spr(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	var col := Color(0.93, 0.95, 1.0) if s == 3 else Color.WHITE
+	if not b.done:
+		col.a = 0.45 + 0.4 * prog
+	for dv in [Vector2i(0, -1), Vector2i(1, 0)]:
+		var nb = g.bld_at[(b.j + dv.y) * Game.N + b.i + dv.x] if g.inb(b.i + dv.x, b.j + dv.y) else null
+		if nb == null or nb.k != b.k:
+			continue
+		var n := "wl_%s_%s" % [b.k, "seg" if b.done and nb.done else "s"]
+		if dv.x == 1:
+			spr(n, p, 1.0, false, col)
+		else:
+			spr(n, p + Vector2(32, -16), 1.0, true, col)
+	spr("wl_%s_post" % b.k, p, 1.0, false, col)
+	if not b.done:
+		bar(p + Vector2(0, -36), prog)
 
 func oval(c: Vector2, rx: float, ry: float, col: Color, n := 16) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -1240,7 +1261,11 @@ func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: fl
 	if s == 3:
 		col = Color(0.93, 0.95, 1.0, _al)
 	if b.done:
-		spr(age_sp(k), p, 1.0, false, col)
+		var n := age_sp(k)
+		if s == 3 and SP.has(n + "_snow"):
+			spr(n + "_snow", p, 1.0, false, Color(1, 1, 1, _al))
+		else:
+			spr(n, p, 1.0, false, col)
 	else:
 		spr("s_" + k, p, 1.0, false, Color(col, _al * (0.55 + 0.45 * prog)))
 		bar(p + Vector2(0, -h - 8), prog)

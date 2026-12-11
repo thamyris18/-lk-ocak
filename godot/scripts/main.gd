@@ -255,6 +255,47 @@ func _ready() -> void:
 				ui.acts_role = hs.ends_with("2")
 				cam.position = Game.iso(shb.i + 0.5, shb.j + 0.5)
 				cam.zoom = Vector2.ONE * 1.6
+		elif hs.begins_with("#demoduvar"):
+			# duvar ve dikili taş resimleri: boş bir alana iki yönde duvarlar, ortada dikili taş
+			if hs.contains("kis"):
+				g.day = Game.SDAYS * 3 + 1
+				g.t = (g.day + 0.4) * Game.DAY
+				g.snow = 1.0
+			for ch in hs:
+				if ch >= "1" and ch <= "4":
+					g.age = int(ch)
+			var fc := g.fire()
+			var spot := Vector2i(-1, -1)
+			for r in range(6, 30):
+				for dx in range(-r, r + 1, 2):
+					if spot.x >= 0:
+						break
+					var ok := true
+					for q in 36:
+						var qi: int = fc.i + dx + q % 6
+						var qj: int = fc.j + r + q / 6
+						if not g.inb(qi, qj) or g.T(qi, qj).t == "w" or g.T(qi, qj).get("hl", false) or g.bld_at[qj * Game.N + qi] != null:
+							ok = false
+							break
+					if ok:
+						spot = Vector2i(fc.i + dx, fc.j + r)
+			if spot.x >= 0:
+				for q in 36:
+					var qq: int = (spot.y + q / 6) * Game.N + spot.x + q % 6
+					if g.res_at[qq] != null:
+						g.res.erase(g.res_at[qq])
+						g.res_at[qq] = null
+				for d in 6:
+					for e in [["fence", d, 0], ["fence", 0, d], ["wall", d, 5], ["swall", 5, d]]:
+						if g.can_place(spot.x + e[1], spot.y + e[2], e[0]):
+							var wb = g.place(e[0], spot.x + e[1], spot.y + e[2])
+							if wb != null:
+								wb.done = true
+				var mb = g.add_bld("menhir", spot.x + 2, spot.y + 2, true)
+				var mb2 = g.add_bld("menhir", spot.x + 3, spot.y + 3, false)
+				mb2.prog = 2.0
+				cam.position = Game.iso(spot.x + 3, spot.y + 3) - Vector2(0, 20)
+				cam.zoom = Vector2.ONE * 2.0
 		elif hs == "#demoanit":
 			for b in g.bld:
 				if b.k == ("tower" if hs.ends_with("t") and false else "anit"):
@@ -324,6 +365,11 @@ func _demo() -> void:
 			if g.can_place(c + d, jj, k):
 				var wb = g.place(k, c + d, jj)
 				wb.done = true
+		# çit sağ-yukarı yönde (aynalanmış parça denensin)
+		if g.can_place(c - 6, c - 2 - d, "fence"):
+			var fb = g.place("fence", c - 6, c - 2 - d)
+			if fb != null:
+				fb.done = true
 	g.spawn_trader()
 	g.tech["kuyu"] = 1
 	for e in [["grave", 4, 6], ["shaman", 6, 3], ["menhir", -6, 5]]:
