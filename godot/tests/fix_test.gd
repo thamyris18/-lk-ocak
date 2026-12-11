@@ -512,6 +512,35 @@ func _init():
 	var pl: Array = []
 	xs._x_pool(pl)
 	ok.append(["başlamış hikâye bir daha gelmez", not pl.any(func(x): return x[0] == "h_tohum")])
+	# yaşlanma: 55'te ağır işi bırakır, ağır işe en son seçilir, öğretir, bilgisi kalır
+	var ya := Game.new()
+	ya.fresh_game()
+	for yv in ya.vil:
+		yv.role = ""
+	var old: Dictionary = ya.vil[0]
+	old.age = 55.2
+	old.role = "wood"
+	ya.want.wood = 1
+	ya.age_day()
+	ok.append(["55'e basan köylü ağır işi bırakır, yerine genç geçer", old.role != "wood" and old.ol and ya.vil.filter(func(v): return v.role == "wood").size() == 1])
+	ya.want.wood = 1
+	ya.want.gather = 1
+	old.role = "gather"
+	ya.assign_roles()
+	ok.append(["yaşlı hafif işte kalabilir", old.role == "gather"])
+	var ya2 := Game.new()
+	ya2.load_data(JSON.parse_string(JSON.stringify(ya.ser())))
+	ok.append(["yaşlılık kayda girer", ya2.vil.filter(func(v): return v.get("ol", false)).size() == 1])
+	ok.append(["60'tan önce yaşlılıktan ölüm yok", ya.old_death_p({"age": 59.0, "hap": 50.0}) == 0.0 and ya.old_death_p({"age": 70.0, "hap": 50.0}) > 0.05])
+	old.xp = {"wood": 30}
+	var young: Dictionary = ya.vil[1]
+	young.xp = {}
+	for n in 40:
+		ya.xp_add(young, "wood")
+	ok.append(["yaşlı usta gençlere öğretir", int(young.xp.wood) > 45])
+	var kp0: int = ya.kp
+	ya._elder_legacy(old)
+	ok.append(["usta yaşlının bilgisi kabileye kalır", ya.kp > kp0])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

@@ -856,7 +856,7 @@ func _card() -> void:
 			main.view.sel = null
 			card.visible = false
 			return
-		t = "%s · çocuk" % v.name if v.child else "%s%s · %s · %d yaşında" % [v.name, (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else "", _rn(v.role), int(v.age)]
+		t = "%s · çocuk" % v.name if v.child else "%s%s · %s · %d yaşında" % [v.name, (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else "", _rn(v.role), int(v.age)] + (" · yaşlı" if v.age >= Game.OLD_AGE else "")
 		var j = v.job
 		var task := "Bekliyor"
 		if j != null:
@@ -1196,6 +1196,7 @@ func render_kab() -> void:
 		"Su: %d / %d · günde %d içilir · %d kuyu%s" % [int(g.st.get("wa", 0)), g.wcap(), g.water_need(), g.count("well"), " · dere kışın donar" if g.count("well") == 0 else ""],
 		"Giysi: %d / %d köylü · Alet: %d (%s)" % [g.st.c, pop, g.st.t, Game.TOOLN[g.tool_tier]],
 		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
+		_ages_row(),
 		"Malzeme: deri %d · kemik %d · çakmaktaşı %d · bakır %d" % [g.st.h, g.st.b, g.st.fl, g.st.get("cu", 0)],
 		"Savaş: %d savaşçı · %d zırh · vuruş %d%s" % [g.fighters(), g.st.get("ar", 0), g.wdmg(), " · yük hayvanları çalışıyor" if g.pack else ""],
 		"Hayvanlar: %d ağılda · %d köpek" % [pens, g.dogs.size()],
@@ -2193,7 +2194,7 @@ func open_menu() -> void:
 func render_vlog(v: Dictionary) -> void:
 	vlog_t.text = "%s%s" % [v.name, (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else ""]
 	var ls: Array = []
-	var head := "%s · %d yaşında" % ["çocuk" if v.child else _rn(v.role), int(v.age)]
+	var head := "%s · %d yaşında%s" % ["çocuk" if v.child else _rn(v.role), int(v.age), " · yaşlı" if v.age >= Game.OLD_AGE else ""]
 	if v.get("tr", "") != "":
 		head += " · %s (%s)" % [Game.TRAITS[v.tr].n, Game.TRAITS[v.tr].d]
 	ls.append(head)
@@ -2413,3 +2414,11 @@ func open_kab() -> void:
 	kab_seen = true
 	tribe_key = ""
 	render_kab()
+
+func _ages_row() -> String:
+	var ag: Array = g.age_groups()
+	var old = null
+	for v in g.vil:
+		if not v.child and (old == null or v.age > old.age):
+			old = v
+	return "Yaşlar: %d çocuk · %d yetişkin · %d yaşlı%s" % [ag[0], ag[1], ag[2], (" · en yaşlı: %s (%d)" % [old.name, int(old.age)]) if old != null else ""]

@@ -131,6 +131,11 @@ func _ready() -> void:
 			for b in g.bld:
 				if (b.k == "hut" or b.k == "store") and b.done and randf() < 0.5 and g.age >= 2:
 					b.lv = 2
+		elif hs == "#demoyasli":
+			# yaşlanma: üç köylü 56, biri 71 yaşında; ağır işi bırakırlar
+			for k in mini(4, g.vil.size()):
+				g.vil[k].age = 56.0 if k < 3 else 71.0
+			g.age_day()
 		elif hs == "#demokart":
 			g.event = g.make_event("h_geyik")
 		elif hs == "#demorig":

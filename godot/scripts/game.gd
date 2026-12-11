@@ -801,7 +801,7 @@ func exped_return() -> void:
 func vser(v: Dictionary) -> Dictionary:
 	return {"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
 		"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
-		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti, "sx": v.sx, "lk": v.lk}
+		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti, "sx": v.sx, "lk": v.lk, "ol": v.get("ol", false)}
 
 func vload(x: Dictionary) -> Dictionary:
 	var v := add_vil(float(x.x), float(x.y), x.child)
@@ -819,6 +819,7 @@ func vload(x: Dictionary) -> Dictionary:
 		v.log.append([int(e[0]), str(e[1])])
 	v.gr = int(x.get("gr", -1))
 	v.ti = x.get("ti", "")
+	v.ol = bool(x.get("ol", float(x.age) >= OLD_AGE))
 	# eski kayıtlarda cinsiyet yok: isimden tahmin, görünüş rastgele
 	v.sx = str(x.get("sx", "f" if NAMES_F.has(v.name) else "m"))
 	v.lk = int(x.get("lk", randi() % (LOOKS_C if v.child else LOOKS)))
@@ -1368,6 +1369,9 @@ func lvl(v: Dictionary, k: String) -> int:
 
 func xp_add(v: Dictionary, k: String, n := 1) -> void:
 	var before := lvl(v, k)
+	# yaşlı bir usta varsa gençler o işi daha çabuk öğrenir
+	if v.age < OLD_AGE and randf() < 0.5 and _elder_teach(k):
+		n += 1
 	v.xp[k] = v.xp.get(k, 0) + n
 	var now := lvl(v, k)
 	if now > before and now >= 2:
@@ -1456,7 +1460,14 @@ func assign_roles() -> void:
 			if c.is_empty():
 				break
 			var sk: String = SKILL[R.k]
-			c.sort_custom(func(a, b): return lvl(a, sk) > lvl(b, sk))
+			var hv: bool = HEAVY.has(R.k)
+			# ağır işlere yaşlılar en son seçilir
+			c.sort_custom(func(a, b):
+				var oa: bool = hv and a.age >= OLD_AGE
+				var ob: bool = hv and b.age >= OLD_AGE
+				if oa != ob:
+					return ob
+				return lvl(a, sk) > lvl(b, sk))
 			c[0].role = R.k
 			cnt[R.k] += 1
 
@@ -1847,7 +1858,7 @@ func add_vil(x: float, y: float, child := false) -> Dictionary:
 		"color": TUNIC[(name_idx + 1) % TUNIC.size()], "age": 0.0 if child else 18.0 + randi() % 16,
 		"child": child, "grow": 0.0, "hp": 100, "hap": 60.0, "xp": {}, "sick": 0, "sick_d": 0, "cold": false,
 		"tr": "" if randf() < 0.25 else TRAITS.keys()[randi() % TRAITS.size()],
-		"id": vid_next, "rel": {}, "log": [], "gr": -1, "ti": "", "sf": 1.0}
+		"id": vid_next, "rel": {}, "log": [], "gr": -1, "ti": "", "sf": 1.0, "ol": false}
 	vid_next += 1
 	name_idx += 1
 	vil.append(v)
@@ -3311,6 +3322,7 @@ func new_day() -> void:
 		gain_kp(1, "bir yıl daha atlatıldı")
 	if day % 8 == 0 and count("totem"):
 		gain_kp(mini(2, count("totem")), "atalara saygı")
+	age_day()
 	if day % 10 == 5 and vil.any(func(v): return v.age >= 45):
 		gain_kp(1, "yaşlılar bilgilerini aktarıyor")
 	for k in wear.size():
@@ -3361,7 +3373,8 @@ func new_day() -> void:
 	if over:
 		return
 	for v in vil.duplicate():
-		if not v.child and v.age >= 60 and randf() < 0.03:
+		if not v.child and randf() < old_death_p(v):
+			_elder_legacy(v)
 			kill_vil(v, "yaşlılıktan öldü")
 			break
 	if over:
@@ -6340,3 +6353,78 @@ func _x_resolve(e: Dictionary, k: int) -> void:
 			st.fl += 5
 			gain_kp(1, "çocuğun bulduğu mağara")
 			add_mood(5, 3)
+
+
+# ---------------- yaşlanma ----------------
+# Bir oyun yılı köylünün bir yılıdır. 55'te yaşlanır: ağır işi bırakır, yavaşlar ama bildiğini öğretir.
+const OLD_AGE := 55.0
+const HEAVY := ["wood", "stone", "hunt", "guard", "farm", "water"]
+
+func _elder_teach(k: String) -> bool:
+	for o in vil:
+		if not o.child and o.age >= OLD_AGE and lvl(o, k) >= 3:
+			return true
+	return false
+
+func old_death_p(v: Dictionary) -> float:
+	if v.age < 60.0:
+		return 0.0
+	# 60'ta günde %1, her yıl biraz daha; şifacı ve iyi mutluluk biraz uzatır
+	var p: float = 0.01 + (float(v.age) - 60.0) * 0.006
+	if count("healer") > 0:
+		p *= 0.75
+	if v.hap > 70:
+		p *= 0.85
+	return minf(p, 0.12)
+
+func best_lvl(v: Dictionary) -> int:
+	var b := 0
+	for k in v.xp:
+		b = maxi(b, lvl(v, k))
+	return b
+
+func _elder_legacy(v: Dictionary) -> void:
+	var b := best_lvl(v)
+	cult += 3.0
+	if b >= 2:
+		gain_kp(mini(3, b - 1), "%s'in bildikleri kabileye kaldı" % v.name)
+	stats.elders = stats.get("elders", 0) + 1
+
+func age_day() -> void:
+	var moved := false
+	for v in vil:
+		if v.child or v.get("ol", false) or v.age < OLD_AGE:
+			continue
+		v.ol = true
+		vlog(v, "Yaşlandı; artık ağır işlere gitmiyor, bildiklerini gençlere öğretiyor.")
+		if HEAVY.has(v.role):
+			var r: String = v.role
+			v.role = ""
+			release(v)
+			v.job = null
+			moved = true
+			toast.emit("%s yaşlandı (%d) ve %s işini bıraktı; bildiklerini gençlere öğretecek." % [v.name, int(v.age), role_name(r).to_lower()], false)
+		else:
+			toast.emit("%s yaşlandı (%d); bildiklerini gençlere öğretecek." % [v.name, int(v.age)], false)
+	if moved:
+		assign_roles()
+		jobs_changed.emit()
+
+func role_name(k: String) -> String:
+	for R in ROLES:
+		if R.k == k:
+			return R.name
+	return k
+
+func age_groups() -> Array:
+	var c := 0
+	var a := 0
+	var o := 0
+	for v in vil:
+		if v.child:
+			c += 1
+		elif v.age >= OLD_AGE:
+			o += 1
+		else:
+			a += 1
+	return [c, a, o]
