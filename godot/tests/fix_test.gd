@@ -417,6 +417,21 @@ func _init():
 	for k in ["kemik", "deri", "kurutma", "otlar"]:
 		qk.research(k)
 	ok.append(["koşuda çağ şartı yok", qk.research("age1")])
+	# değişen hedefler dolar, biter, ödül verir, kayda girer
+	var qq := Game.new()
+	qq.fresh_game()
+	qq.tut = -1
+	qq.goals_done = Game.GOALS.map(func(x): return x.k)
+	qq.check_goals()
+	ok.append(["hedef yuvaları dolar", qq.quests.size() == 3])
+	qq.quests[0] = {"t": "st", "r": "w", "n": 50, "name": "50 odun biriktir", "kp": 2, "exp": 999}
+	var qkp: int = qq.kp
+	qq.st.w = 60
+	qq.check_goals()
+	ok.append(["hedef bitince bilgi verir ve yenisi gelir", qq.kp == qkp + 2 and qq.quests.size() == 3 and not qq.quests.any(func(q): return q.name == "50 odun biriktir")])
+	var qq2 := Game.new()
+	qq2.load_data(JSON.parse_string(JSON.stringify(qq.ser())))
+	ok.append(["hedefler kayda girer", qq2.quests.size() == 3 and typeof(qq2.quests[0].n) == TYPE_INT])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

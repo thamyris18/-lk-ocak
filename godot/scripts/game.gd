@@ -226,6 +226,8 @@ var at_hint = null                 # bir sonraki bildirimin haritadaki yeri
 var diff := 1                      # 0 huzurlu, 1 normal, 2 zor
 var goals_done: Array = []
 var goal_t := 0.0
+var quests: Array = []             # değişen hedefler: {t, n, name, rw, ...}
+var qc := {}                       # hedef sayaçları: av, balık, hasat, evcil, ritüel
 var tut := -1                      # öğretici adımı; -1 kapalı
 var last_death := -99
 var event = null                   # bekleyen seçimli olay
@@ -1167,6 +1169,7 @@ func order_ritual(k: String) -> String:
 	return "ok"
 
 func do_ritual(k: String, v: Dictionary) -> void:
+	qc_add("rit")
 	cult += 5.0 if k == "ata" else 2.0
 	vlog(v, "%s yaptı." % RITUALS[k].n)
 	match k:
@@ -1659,6 +1662,8 @@ func _reset_p6() -> void:
 
 func _reset_p5() -> void:
 	goals_done = []
+	quests = []
+	qc = {}
 	goal_t = 0.0
 	last_death = -99
 
@@ -2594,6 +2599,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				st.h += 1
 				st.b += 2
 				v.carry = {"r": "f", "n": roundi(8 * era_k("hunt")), "k": "meat"}
+				qc_add("hunt")
 				if not first.has("hunt"):
 					first.hunt = 1
 					toast.emit("%s ilk geyiği avladı." % v.name, false)
@@ -2616,6 +2622,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						st.b += P.b
 						st.f += P.bonus
 						v.carry = {"r": "f", "n": roundi(P.meat * era_k("hunt")), "k": "meat"}
+						qc_add("hunt")
 						at_hint = Vector2(v.x, v.y)
 						toast.emit("%s bir %s avladı!%s" % [v.name, P.name, (" Kabileye %d et, %d deri, %d kemik." % [P.bonus + P.meat, P.h, P.b]) if P.bonus > 0 else ""], false)
 						stats.big = stats.get("big", 0) + 1
@@ -2675,6 +2682,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				if v.timer <= 0:
 					xp_add(v, "fish")
 					v.carry = {"r": "f", "n": 4 if age >= 1 else 3, "k": "fish"}
+					qc_add("fish")
 					if not first.has("fish"):
 						first.fish = 1
 						toast.emit("%s ilk balığı tuttu." % v.name, false)
@@ -2896,6 +2904,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						f.stage = "empty"
 						f.g = 0.0
 						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * f.fert * (1.2 if faith == "toprak" else 1.0) * era_k("farm"))), "k": "grain"}
+						qc_add("harvest")
 						f.fert = maxf(0.4, f.fert - 0.1)
 						if f.fert < 0.6 and warned.get("fert", -1) <= day:
 							warned["fert"] = day + 5
@@ -3010,6 +3019,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			elif move(v, dt):
 				an.follow = null
 				an.pen = j.pen
+				qc_add("tame")
 				an.x = j.pen.i + 0.5
 				an.y = j.pen.j + 0.5
 				xp_add(v, "herd")
@@ -3582,7 +3592,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
 
@@ -3659,6 +3669,12 @@ func load_data(d: Dictionary) -> bool:
 				event[k] = int(event[k])
 	diff = int(d.get("diff", 1))
 	goals_done = d.get("goals", [])
+	quests = d.get("quests", [])
+	for q in quests:
+		for k in ["n", "b0", "until", "kp", "exp"]:
+			if q.has(k):
+				q[k] = int(q[k])
+	qc = d.get("qc", {})
 	tut = int(d.get("tut", -1))
 	last_death = int(d.get("last_death", -99))
 	elog = d.get("log", [])
@@ -4759,7 +4775,135 @@ func next_goal():
 			return x
 	return null
 
+# ---------------- değişen hedefler ----------------
+func qc_add(k: String) -> void:
+	qc[k] = int(qc.get(k, 0)) + 1
+
+func deaths() -> int:
+	var n := 0
+	for k in stats.get("dc", {}):
+		n += int(stats.dc[k])
+	return n
+
+func quest_val(q: Dictionary) -> int:
+	match str(q.t):
+		"pop": return vil.size()
+		"b": return count(q.b)
+		"lv": return count_lv(q.b, 2)
+		"st": return int(st.get(q.r, 0))
+		"c": return int(qc.get(q.c, 0)) if q.c != "raid" else int(stats.get("raids", 0))
+		"cult": return int(cult)
+		"tech": return tech.size()
+		"spec": return specs.filter(func(sp): return sp.found).size()
+	return 0
+
+const QB := {"hut": "Kulübe", "field": "Tarla", "store": "Depo", "lodge": "Av kulübesi", "fish": "Balıkçı kulübesi", "pottery": "Çömlekçi",
+	"rack": "Kurutma çardağı", "forester": "Fidanlık", "trap": "Kurt çukuru", "totem": "Totem", "pen": "Ağıl", "tower": "Gözetleme kulesi",
+	"menhir": "Dikili taş", "well": "Kuyu", "grave": "Mezarlık", "shaman": "Şaman çadırı", "healer": "Şifacı kulübesi"}
+
+func _quest_pool() -> Array:
+	var pop := vil.size()
+	var big := 1 + age        # çağ ilerledikçe hedefler büyür
+	var out := []
+	if pop < cap() + 3:
+		out.append({"t": "pop", "n": pop + 2 + age, "name": "Nüfusu %d kişiye çıkar"})
+	for k in QB:
+		var bd: Dictionary = BD[k]
+		if bd.has("tech") and not tech.has(bd.tech):
+			continue
+		if k in ["totem", "menhir", "tower", "well", "grave", "shaman", "healer", "pen"] and count(k) >= 2 + age:
+			continue
+		out.append({"t": "b", "b": k, "n": count(k) + 1, "name": QB[k] + " kur" + (" (%d. kez)" if count(k) > 0 else "")})
+	if tech.has("yerlesik") and count("hut") > count_lv("hut", 2):
+		out.append({"t": "lv", "b": "hut", "n": count_lv("hut", 2) + 1, "name": "Bir kulübeyi uzun eve yükselt"})
+	if tech.has("ambar") and count("store") > count_lv("store", 2):
+		out.append({"t": "lv", "b": "store", "n": count_lv("store", 2) + 1, "name": "Bir depoyu ambara yükselt"})
+	var cp := scap()
+	for r in ["f", "w", "s"]:
+		var want_n := mini(cp - 10, 60 + 40 * big + (60 if r == "f" else 0))
+		if int(st.get(r, 0)) < want_n - 20:
+			out.append({"t": "st", "r": r, "n": want_n, "name": "%d %s biriktir" % [want_n, {"f": "yiyecek", "w": "odun", "s": "taş"}[r]]})
+	if count("lodge") > 0:
+		out.append({"t": "c", "c": "hunt", "n": int(qc.get("hunt", 0)) + 3 + age, "name": "%d av getir"})
+	if count("fish") > 0:
+		out.append({"t": "c", "c": "fish", "n": int(qc.get("fish", 0)) + 6 + 2 * age, "name": "%d balık tut"})
+	if count("field") > 0:
+		out.append({"t": "c", "c": "harvest", "n": int(qc.get("harvest", 0)) + 3 + 2 * age, "name": "%d hasat kaldır"})
+	if count("pen") > 0:
+		out.append({"t": "c", "c": "tame", "n": int(qc.get("tame", 0)) + 2, "name": "%d hayvan evcilleştir"})
+	if count("shaman") > 0:
+		out.append({"t": "c", "c": "rit", "n": int(qc.get("rit", 0)) + 2, "name": "%d ritüel yap"})
+	if tech.has("sanat") or count("totem") > 0:
+		out.append({"t": "cult", "n": int(cult) + 30 * big, "name": "Kültürü %d'e çıkar"})
+	if TECH.any(func(x): return tech_avail(x)):
+		out.append({"t": "tech", "n": tech.size() + 1, "name": "Yeni bir buluş öğren"})
+	if specs.any(func(sp): return not sp.found):
+		out.append({"t": "spec", "n": specs.filter(func(sp): return sp.found).size() + 1, "name": "Yeni bir özel yer keşfet"})
+	if season() == 2 and diff > 0:
+		out.append({"t": "nodeath", "b0": deaths(), "until": (day / (SDAYS * 4) + 1) * SDAYS * 4, "n": 1, "name": "Kışı kimse ölmeden geçir"})
+	if raid_ready() and diff > 0:
+		out.append({"t": "c", "c": "raid", "n": int(stats.get("raids", 0)) + 1, "name": "Bir akını püskürt"})
+	return out
+
+func _quest_key(q: Dictionary) -> String:
+	return "%s:%s%s%s" % [q.t, q.get("b", ""), q.get("r", ""), q.get("c", "")]
+
+func quest_fill() -> void:
+	if scen in ["kosu", "gunluk"]:
+		return
+	var slots := 2 if next_goal() != null else 3
+	while quests.size() < slots:
+		var have := quests.map(func(q): return _quest_key(q))
+		var pool := _quest_pool().filter(func(q): return not have.has(_quest_key(q)) and quest_val(q) < q.n)
+		if pool.is_empty():
+			return
+		_quest_add(pool[randi() % pool.size()])
+
+func _quest_add(q: Dictionary) -> void:
+	if "%d" in q.name:
+		q.name = q.name % q.n
+	q.exp = day + SDAYS * 4 * 2
+	q.kp = 1 + (1 if age >= 1 else 0) + (1 if q.t in ["nodeath", "lv", "spec"] else 0)
+	quests.append(q)
+
+func quest_prog(q: Dictionary) -> Array:
+	if q.t == "nodeath":
+		return [0 if deaths() > int(q.b0) else 1, 1] if day >= int(q.until) else [0, 1]
+	return [mini(quest_val(q), q.n), q.n]
+
+func check_quests() -> void:
+	for q in quests.duplicate():
+		if day >= int(q.get("exp", 1 << 30)) and q.t != "nodeath" and quest_val(q) < q.n:
+			quests.erase(q)
+			toast.emit("Kabile yeni bir hedef seçti (%s yerine)." % q.name, false)
+			continue
+		if q.t == "nodeath":
+			if deaths() > int(q.b0):
+				quests.erase(q)
+				toast.emit("Hedef kaçtı: %s." % q.name, false)
+				continue
+			if day < int(q.until):
+				continue
+		elif quest_val(q) < q.n:
+			continue
+		quests.erase(q)
+		qc_add("done")
+		var r := randi() % 3
+		var extra := ""
+		if r == 0:
+			add_mood(4, 3)
+			extra = ", kabile sevinçli"
+		elif r == 1:
+			st.f += 10 + 5 * age
+			extra = ", +%d yiyecek" % (10 + 5 * age)
+		else:
+			st.w += 10 + 5 * age
+			extra = ", +%d odun" % (10 + 5 * age)
+		gain_kp(int(q.kp), "hedef tamam · " + q.name + extra)
+	quest_fill()
+
 func check_goals() -> void:
+	check_quests()
 	for x in goal_list():
 		if goals_done.has(x.k):
 			continue

@@ -1381,7 +1381,7 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	mid.move_child(guide, 0)
 	# kabile panelinde hedefler
 	var hh := Label.new()
-	hh.text = "Hedefler (her biri +2 bilgi)"
+	hh.text = "Hedefler"
 	hh.add_theme_font_size_override("font_size", 15)
 	hh.add_theme_color_override("font_color", FIRE)
 	kb.add_child(hh)
@@ -1556,13 +1556,20 @@ func render_guide() -> void:
 		guide_lbl.text = "%s · %s (%d/%d)%s" % [Game.SCEN[g.scen].name, g.goal_text(), sp[0], sp[1], (" · %d gün kaldı" % maxi(0, g.time_limit() - g.day)) if g.time_limit() > 0 else ""]
 		guide.visible = true
 		return
+	var gl := goal_lines()
+	guide_lbl.text = "\n".join(gl)
+	guide.visible = not gl.is_empty()
+
+func goal_lines() -> Array:
+	var out := []
 	var x = g.next_goal()
-	if x == null:
-		guide.visible = false
-		return
-	var pr := g.goal_prog(x.k)
-	guide_lbl.text = "Hedef: %s (%d/%d) · +2 bilgi" % [x.name, pr[0], pr[1]]
-	guide.visible = true
+	if x != null:
+		var pr := g.goal_prog(x.k)
+		out.append("• %s (%d/%d) · +2 bilgi" % [x.name, mini(pr[0], pr[1]), pr[1]])
+	for q in g.quests:
+		var qp := g.quest_prog(q)
+		out.append("• %s%s · +%d bilgi" % [q.name, "" if q.t == "nodeath" else " (%d/%d)" % [qp[0], qp[1]], q.kp])
+	return out
 
 func render_goals() -> void:
 	var rows := []
@@ -1572,6 +1579,12 @@ func render_goals() -> void:
 		else:
 			var pr := g.goal_prog(x.k)
 			rows.append("%s · %d/%d" % [x.name, mini(pr[0], pr[1]), pr[1]])
+	if not g.quests.is_empty():
+		rows.append("")
+		rows.append("Değişen hedefler (biri bitince yenisi gelir):")
+		for q in g.quests:
+			var qp := g.quest_prog(q)
+			rows.append("%s · %s" % [q.name, "kış bitince" if q.t == "nodeath" else "%d/%d" % [qp[0], qp[1]]])
 	var left := Game.GOALS.filter(func(x): return x.age > g.age).size()
 	if left > 0:
 		rows.append("Yeni çağda %d hedef daha açılır." % left)
@@ -1816,13 +1829,14 @@ func show_back(head: String) -> void:
 	var rows := [head, ""]
 	rows.append("Gün %d · %s · %s" % [g.day + 1, Game.SEASONS[g.season()], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)])
 	rows.append("%d köylü · yiyecek %d gün yeter · tehlike: %s" % [g.vil.size(), fc.food_days, g.threat_word()])
-	var x = g.next_goal()
 	if g.scen != "" and not g.won:
 		var pr := g.scen_goal()
 		rows.append("Senaryo hedefi: %s (%d/%d)" % [g.goal_text(), pr[0], pr[1]])
-	elif x != null:
-		var pr := g.goal_prog(x.k)
-		rows.append("Sıradaki hedef: %s (%d/%d)" % [x.name, pr[0], pr[1]])
+	else:
+		var gl := goal_lines()
+		if not gl.is_empty():
+			rows.append("Hedefler:")
+			rows.append_array(gl)
 	if not g.elog.is_empty():
 		rows.append("")
 		rows.append("Son olaylar:")
