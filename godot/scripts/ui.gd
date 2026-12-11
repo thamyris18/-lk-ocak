@@ -377,7 +377,7 @@ func _ready() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.modulate = Color(1, 1, 1, 0.7)
 	tb.add_child(note)
-	for a in 4:
+	for a in Game.AGES.size():
 		var ah := Label.new()
 		ah.add_theme_font_size_override("font_size", 15)
 		ah.add_theme_color_override("font_color", FIRE)
@@ -697,7 +697,7 @@ func render_tech() -> void:
 	if g == null:
 		return
 	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
-	for a in 4:
+	for a in Game.AGES.size():
 		tech_rows["_hdr%d" % a].text = Game.AGES[a] + ((" · şimdiki çağ\nYaşam biçimi: %s. %s" % [Game.ERA[a].n, Game.ERA[a].d]) if a == g.age else (" · geçildi" if a < g.age else ""))
 	for x in Game.TECH:
 		var r: Dictionary = tech_rows[x.k]
@@ -814,7 +814,7 @@ func _refresh() -> void:
 	if not any_tech:
 		mats.text = "Çömlek %d · Su yeri %d" % [st.p, g.wcap()]
 	else:
-		mats.text = "Çömlek %d · Deri %d · Kemik %d · Çakmak %d · Alet %d · Giysi %d%s" % [st.p, st.h, st.b, st.fl, st.t, st.c, ((" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else "") + ((" · Zırh %d" % st.ar) if g.tech.has("deri_zirh") else "")]
+		mats.text = "Çömlek %d · Deri %d · Kemik %d · Çakmak %d · Alet %d · Giysi %d%s" % [st.p, st.h, st.b, st.fl, st.t, st.c, ((" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else "") + ((" · Kalay %d" % st.sn) if st.get("sn", 0) > 0 else "") + ((" · Zırh %d" % st.ar) if g.tech.has("deri_zirh") else "")]
 	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
 	kp_badge.text = str(g.kp)
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
@@ -1197,7 +1197,7 @@ func render_kab() -> void:
 		"Giysi: %d / %d köylü · Alet: %d (%s)" % [g.st.c, pop, g.st.t, Game.TOOLN[g.tool_tier]],
 		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
 		_ages_row(),
-		"Malzeme: deri %d · kemik %d · çakmaktaşı %d · bakır %d" % [g.st.h, g.st.b, g.st.fl, g.st.get("cu", 0)],
+		"Malzeme: deri %d · kemik %d · çakmaktaşı %d · bakır %d%s" % [g.st.h, g.st.b, g.st.fl, g.st.get("cu", 0), (" · kalay %d" % g.st.sn) if g.age >= 3 or g.st.get("sn", 0) > 0 else ""],
 		"Savaş: %d savaşçı · %d zırh · vuruş %d%s" % [g.fighters(), g.st.get("ar", 0), g.wdmg(), " · yük hayvanları çalışıyor" if g.pack else ""],
 		"Hayvanlar: %d ağılda · %d köpek" % [pens, g.dogs.size()],
 		"Tehlike: %s" % (", ".join(hz) if not hz.is_empty() else "yok"),

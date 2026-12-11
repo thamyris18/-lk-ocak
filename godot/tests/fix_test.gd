@@ -541,6 +541,29 @@ func _init():
 	var kp0: int = ya.kp
 	ya._elder_legacy(old)
 	ok.append(["usta yaşlının bilgisi kabileye kalır", ya.kp > kp0])
+	# Tunç Çağı: kalay ister, çağ atlanır, tunç aletler ve silahlar, kalay kayda girer
+	var tn := Game.new()
+	tn.fresh_game()
+	tn.age_free = true
+	tn.age = 3
+	for k in ["age1", "age2", "bakir", "bakir_silah", "yuk", "evcil"]:
+		tn.tech[k] = 1
+	tn.kp = 100
+	tn.st.cu = 20
+	tn.st.sn = 0
+	ok.append(["Tunç Çağı kalaysız açılmaz", not tn.research("tunc") and tn.tech_why(tn.tech_def("tunc")).contains("kalay")])
+	tn.st.sn = 20
+	var d0 := tn.wdmg()
+	ok.append(["Tunç Çağı'na geçilir, kalay harcanır", tn.research("tunc") and tn.age == 4 and tn.st.sn == 14])
+	ok.append(["tunç aletler ve silahlar", tn.research("tunc_alet") and tn.tool_tier == 3 and tn.research("tunc_silah") and tn.wdmg() == d0 + 1])
+	var tn2 := Game.new()
+	tn2.load_data(JSON.parse_string(JSON.stringify(tn.ser())))
+	ok.append(["kalay ve Tunç Çağı kayda girer", tn2.age == 4 and tn2.st.sn == tn.st.sn and Game.AGES[tn2.age] == "Tunç Çağı"])
+	tn.age = 3
+	tn.st.sn = 0
+	tn.tech.erase("tunc")
+	tn.spawn_trader()
+	ok.append(["Bakır Çağı'nda tüccar kalay getirir", tn.trader == null or tn.trader.offers.any(func(o): return o.get == "sn")])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

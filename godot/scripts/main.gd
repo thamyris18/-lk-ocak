@@ -127,7 +127,7 @@ func _ready() -> void:
 			g.event = g.make_event("gocmen")
 		elif hs.begins_with("#democag") and hs.length() == 9:
 			# çağa göre bina görünüşleri: #democag1, #democag2, #democag3
-			g.age = clampi(int(hs.substr(8)), 0, 3)
+			g.age = clampi(int(hs.substr(8)), 0, 4)
 			for b in g.bld:
 				if (b.k == "hut" or b.k == "store") and b.done and randf() < 0.5 and g.age >= 2:
 					b.lv = 2

@@ -99,6 +99,11 @@ const TECH := [
 	{"k": "yuk", "age": 3, "cost": 4, "req": "evcil", "name": "Yük hayvanları", "d": "Ağılda hayvan varsa taşıyıcılar %30 hızlı yürür, yükleri yarı yarıya artar."},
 	{"k": "bakir_silah", "age": 3, "cost": 4, "cu": 3, "name": "Bakır silahlar", "d": "3 bakır cevheri ister. Avcı ve bekçilerin her vuruşu +1 hasar."},
 	{"k": "bakir_zirh", "age": 3, "cost": 4, "cu": 3, "req": "deri_zirh", "name": "Bakır pullu zırh", "d": "3 bakır cevheri ister. Zırhlılar hasarın yalnızca üçte birini alır."},
+	{"k": "tunc", "age": 3, "cost": 8, "need": 2, "cu": 6, "sn": 6, "name": "Tunç Çağı", "d": "6 bakır ve 6 kalay ister (kalay tüccarlardan, tüccar komşudan ve seferlerden gelir). Bakır kalayla eritilir: zanaatkârlar ve savaşçılar çağı; bütün işler %10 hızlı.", "up": 4},
+	{"k": "tunc_alet", "age": 4, "cost": 5, "cu": 2, "sn": 2, "name": "Tunç aletler", "d": "2 bakır, 2 kalay ister. Aletler tunç olur: iş hızı artar."},
+	{"k": "tunc_silah", "age": 4, "cost": 5, "cu": 2, "sn": 3, "name": "Tunç kılıç ve mızrak", "d": "2 bakır, 3 kalay ister. Avcı ve bekçilerin her vuruşu +1 hasar daha."},
+	{"k": "tekerlek", "age": 4, "cost": 5, "name": "Tekerlek ve kağnı", "d": "Yük taşıyan köylüler %20 hızlı yürür."},
+	{"k": "muhur", "age": 4, "cost": 5, "name": "Mühür ve işaretler", "d": "Her 5 günde +1 bilgi; tüccarlarla her takas bir kez fazla yapılır."},
 ]
 # Her çağın yaşam biçimi: çağ değişince kabilenin yaşayışı da değişir
 const ERA := [
@@ -106,6 +111,7 @@ const ERA := [
 	{"n": "Yerleşmeye başlayanlar", "d": "Toplama %10 hızlı, av %25 bol, balık 4; tarlalar biraz daha iyi."},
 	{"n": "Çiftçiler ve çobanlar", "d": "Tarlalar tam verir; ağıl ve saban köyü besler. Toplama ve av olağan."},
 	{"n": "Madenciler ve tüccarlar", "d": "Taş kırma %25 hızlı, tüccar iki kat sık gelir; tarlalar tam verir."},
+	{"n": "Zanaatkârlar ve savaşçılar", "d": "Bütün işler %10 hızlı, taş kırma hızlı, tüccar sık gelir ve kalay getirir."},
 ]
 const UPG := {
 	"hut": {"name": "Uzun ev", "tech": "yerlesik", "cost": {"w": 30, "s": 15}, "work": 12.0, "d": "5 kişilik"},
@@ -169,8 +175,8 @@ const PERKS := [
 	{"k": "bilge", "name": "Bilge", "d": "+4 bilgi", "cost": 5},
 	{"k": "usta", "name": "Usta eller", "d": "Kemik aletler ve 4 alet hazır", "cost": 5},
 ]
-const AGES := ["Eski Taş Çağı", "Orta Taş Çağı", "Cilalı Taş Çağı", "Bakır Çağı"]
-const TOOLN := ["Ahşap", "Kemik", "Çakmaktaşı"]
+const AGES := ["Eski Taş Çağı", "Orta Taş Çağı", "Cilalı Taş Çağı", "Bakır Çağı", "Tunç Çağı"]
+const TOOLN := ["Ahşap", "Kemik", "Çakmaktaşı", "Tunç"]
 const WILDP := {
 	"boar": {"hp": 3, "dmg": 15, "meat": 10, "bonus": 0, "h": 1, "b": 1, "sp": 1.1, "name": "yaban domuzu"},
 	"mammoth": {"hp": 14, "dmg": 16, "meat": 20, "bonus": 25, "h": 3, "b": 6, "sp": 0.55, "name": "mamut"},
@@ -302,8 +308,8 @@ const SCEN := {
 	"gunluk": {"name": "Günlük meydan okuma", "d": "Bugün herkese aynı harita ve aynı hedef; her gün değişir. Hedef: günün hedefini 30 günde tamamla.", "need": 3, "mode": true},
 	"kosu": {"name": "Çağ koşusu", "d": "40 gün içinde Cilalı Taş Çağı'na ulaş. Kazandıkça miras puanı birikir, sonraki koşularda avantaj alırsın. Hedef: 40 günde Cilalı Taş Çağı.", "need": 8, "mode": true},
 }
-const RESN := {"w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "p": "çömlek", "kp": "bilgi", "wa": "su"}
-const OFFERS := [["f", 30, "kp", 2], ["w", 25, "s", 12], ["h", 8, "f", 20], ["f", 20, "h", 6], ["s", 15, "fl", 5], ["c", 3, "cu", 2], ["f", 25, "cu", 2], ["b", 15, "kp", 2], ["h", 10, "cu", 3], ["w", 30, "p", 4], ["s", 20, "cu", 2], ["f", 15, "b", 8]]
+const RESN := {"w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "sn": "kalay", "p": "çömlek", "kp": "bilgi", "wa": "su"}
+const OFFERS := [["f", 30, "kp", 2], ["w", 25, "s", 12], ["h", 8, "f", 20], ["f", 20, "h", 6], ["s", 15, "fl", 5], ["c", 3, "cu", 2], ["f", 25, "cu", 2], ["b", 15, "kp", 2], ["h", 10, "cu", 3], ["w", 30, "p", 4], ["s", 20, "cu", 2], ["f", 15, "b", 8], ["f", 25, "sn", 2], ["h", 10, "sn", 3], ["s", 25, "sn", 2]]
 const ACH := [
 	{"k": "kis1", "name": "İlk kış", "d": "İlk kışı atlat"},
 	{"k": "akin", "name": "Savunmacı", "d": "Bir akını püskürt"},
@@ -316,6 +322,7 @@ const ACH := [
 	{"k": "gunluk", "name": "Günün kabilesi", "d": "Bir günlük meydan okumayı tamamla"},
 	{"k": "nufus", "name": "Kalabalık kabile", "d": "Nüfusu 30'a çıkar"},
 	{"k": "bakir", "name": "Bakırın sesi", "d": "Bakır Çağı'na ulaş"},
+	{"k": "tunc", "name": "Tunç ustası", "d": "Tunç Çağı'na ulaş"},
 	{"k": "anit", "name": "Miras", "d": "Taş anıtı tamamla"},
 	{"k": "tuccar", "name": "Tüccar dostu", "d": "10 takas yap"},
 	{"k": "gocmen", "name": "Kapımız açık", "d": "10 göçmen kabul et"},
@@ -348,6 +355,9 @@ const GOALS := [
 	{"k": "copper", "age": 2, "name": "Bakır Çağı'na ulaş"},
 	{"k": "years5", "age": 3, "name": "5 yıl ayakta kal"},
 	{"k": "pop30", "age": 3, "name": "Nüfusu 30'a çıkar"},
+	{"k": "bronze", "age": 3, "name": "Tunç Çağı'na ulaş"},
+	{"k": "pop40", "age": 4, "name": "Nüfusu 40'a çıkar"},
+	{"k": "tunc_silah", "age": 4, "name": "Tunç silahları öğren"},
 ]
 
 func _init() -> void:
@@ -455,7 +465,7 @@ func wdmg_faith() -> int:
 	return 1 if faith == "ayi" else 0
 
 func wdmg() -> int:
-	return (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0) + wdmg_faith()
+	return (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0) + (1 if tech.has("tunc_silah") else 0) + wdmg_faith()
 
 func upd_pack() -> void:
 	pack = tech.has("yuk") and wild.any(func(a): return a.pen != null)
@@ -758,6 +768,10 @@ func exped_return() -> void:
 			var cn := 2 + randi() % 2
 			st.cu += cn
 			msg = "Dağların ardında yeşil taşlar buldular: %d bakır cevheri!" % cn
+			if age >= 3:
+				var sn := 1 + randi() % 2
+				st.sn = st.get("sn", 0) + sn
+				msg += " Bir dere yatağında %d kalay da topladılar." % sn
 		"gocmen":
 			var gn := 1 + randi() % 2
 			for k in gn:
@@ -1391,6 +1405,8 @@ func mult(v: Dictionary, k: String) -> float:
 		tm = 1.6
 	if v.get("ti", "") == k:
 		tm *= 1.1
+	if age >= 4:
+		tm *= 1.1   # Tunç Çağı: zanaatkârlar
 	if k == "hunt":
 		tm *= (1.2 if faith == "ayi" else (0.85 if faith == "toprak" else 1.0)) * (1.3 if buffs.get("av", -1) >= day else 1.0)
 	elif k == "farm":
@@ -1701,7 +1717,7 @@ func fresh_game() -> void:
 	gv = 2
 	t = DAY * 0.25
 	day = 0
-	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "ar": 0, "wa": 25}
+	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "sn": 0, "ar": 0, "wa": 25}
 	want = {"wood": 1, "stone": 0, "gather": 1, "water": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	_reset_p4()
@@ -2026,7 +2042,7 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 	return o.path.is_empty()
 
 func move(v: Dictionary, dt: float) -> bool:
-	var sp := (1.25 if v.hunger > 0 else 1.7) * (0.85 if season() == 3 else 1.0) * (0.85 if wk() == "rain" else 1.0) * (0.85 if v.age >= 55 else 1.0) * (0.8 if v.child else 1.0) * (1.35 if v.job != null and v.job.type == "flee" else 1.0) * (0.6 if v.sick else 1.0) * (1.3 if pack and v.carry != null else 1.0) * tile_speed(v.x, v.y)
+	var sp := (1.25 if v.hunger > 0 else 1.7) * (0.85 if season() == 3 else 1.0) * (0.85 if wk() == "rain" else 1.0) * (0.85 if v.age >= 55 else 1.0) * (0.8 if v.child else 1.0) * (1.35 if v.job != null and v.job.type == "flee" else 1.0) * (0.6 if v.sick else 1.0) * (1.3 if pack and v.carry != null else 1.0) * (1.2 if v.carry != null and tech.has("tekerlek") else 1.0) * tile_speed(v.x, v.y)
 	if not v.path.is_empty():
 		var q := clampi(floori(v.y), 0, N - 1) * N + clampi(floori(v.x), 0, N - 1)
 		if wear[q] < 80:
@@ -3323,6 +3339,8 @@ func new_day() -> void:
 	if day % 8 == 0 and count("totem"):
 		gain_kp(mini(2, count("totem")), "atalara saygı")
 	age_day()
+	if tech.has("muhur") and day % 5 == 0:
+		gain_kp(1, "mühürlü kayıtlar")
 	if day % 10 == 5 and vil.any(func(v): return v.age >= 45):
 		gain_kp(1, "yaşlılar bilgilerini aktarıyor")
 	for k in wear.size():
@@ -3704,6 +3722,7 @@ func load_data(d: Dictionary) -> bool:
 	for k in d.st:
 		st[k] = int(d.st[k])
 	st["cu"] = int(d.st.get("cu", 0))
+	st["sn"] = int(d.st.get("sn", 0))
 	st["ar"] = int(d.st.get("ar", 0))
 	st["wa"] = int(d.st.get("wa", 25))
 	want = {"wood": 0, "stone": 0, "gather": 0, "water": 0, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
@@ -3946,15 +3965,24 @@ func age_reqs(x: Dictionary) -> Array:
 			out.append(["Kuyu", count("well") >= 1, count("well"), 1])
 			out.append(["Ambar", am >= 2, am, 2])
 			out.append(["4 uzun ev (çağın büyük işi)", lh >= 4, lh, 4])
+		4:
+			var lh4 := count_lv("hut", 2)
+			out.append(["Bu çağdan gelişim", _age_done(3) >= 2, _age_done(3), 2])
+			out.append(["Kış atlat", winters >= 22, winters, 22])
+			out.append(["Nüfus", vil.size() >= 40, vil.size(), 40])
+			out.append(["Kültür", cult >= 400, int(cult), 400])
+			out.append(["Uzun ev", lh4 >= 6, lh4, 6])
+			out.append(["Gözetleme kulesi", count("tower") >= 2, count("tower"), 2])
+			out.append(["2 alet atölyesi (çağın büyük işi)", count("workshop") >= 2, count("workshop"), 2])
 	return out
 
 # yaşam biçimi çarpanları
 func era_k(what: String) -> float:
 	match what:
-		"gather": return [0.8, 0.9, 1.0, 1.0][age]   # toplama süresi
-		"hunt": return [1.25, 1.25, 1.0, 1.0][age]   # et
-		"farm": return [0.7, 0.85, 1.0, 1.0][age]    # hasat
-		"rock": return 0.75 if age >= 3 else 1.0     # taş kırma süresi
+		"gather": return [0.8, 0.9, 1.0, 1.0, 1.0][age]   # toplama süresi
+		"hunt": return [1.25, 1.25, 1.0, 1.0, 1.0][age]   # et
+		"farm": return [0.7, 0.85, 1.0, 1.0, 1.0][age]    # hasat
+		"rock": return 0.75 if age >= 3 else 1.0     # taş kırma süresi (Bakır ve Tunç)
 	return 1.0
 
 func age_ready(x: Dictionary) -> bool:
@@ -3967,7 +3995,7 @@ func tech_avail(x: Dictionary) -> bool:
 		return false
 	if x.has("need") and _age_done(x.age) < x.need:
 		return false
-	if st.get("cu", 0) < x.get("cu", 0):
+	if st.get("cu", 0) < x.get("cu", 0) or st.get("sn", 0) < x.get("sn", 0):
 		return false
 	if not age_ready(x):
 		return false
@@ -3986,6 +4014,8 @@ func tech_why(x: Dictionary) -> String:
 			return "Önce bu çağdan %d gelişim (%d/%d)" % [x.need, n, x.need]
 	if st.get("cu", 0) < x.get("cu", 0):
 		return "%d bakır cevheri gerekli (%d/%d, tüccardan)" % [x.cu, st.get("cu", 0), x.cu]
+	if st.get("sn", 0) < x.get("sn", 0):
+		return "%d kalay gerekli (%d/%d, tüccardan ya da seferden)" % [x.sn, st.get("sn", 0), x.sn]
 	for r in age_reqs(x):
 		if not r[1]:
 			return "Köy henüz hazır değil"
@@ -3998,6 +4028,7 @@ func research(k: String) -> bool:
 	kp -= x.cost
 	tech[k] = 1
 	st.cu -= x.get("cu", 0)
+	st.sn = st.get("sn", 0) - x.get("sn", 0)
 	if k == "yuk" or k == "evcil":
 		upd_pack()
 	if x.has("up"):
@@ -4008,12 +4039,17 @@ func research(k: String) -> bool:
 			toast.emit("İklim ısınıyor: keçi, koyun ve yaban domuzu sürüleri göründü.", false)
 		if age == 3:
 			toast.emit("Kabilen Bakır Çağı'na ulaştı! Taş anıtı dikerek mirasını tamamla.", false)
+		if age == 4:
+			cult += 20.0
+			toast.emit("Ocaklarda tunç eriyor! Kabilen Tunç Çağı'na ulaştı.", false)
 	else:
 		toast.emit("%s öğrenildi. %s" % [x.name, x.d], false)
 	if k == "kemik":
 		tool_tier = maxi(tool_tier, 1)
 	if k == "cakmak":
-		tool_tier = 2
+		tool_tier = maxi(tool_tier, 2)
+	if k == "tunc_alet":
+		tool_tier = 3
 	if k == "kopek":
 		sync_dogs(false)
 	if k == "ruhlar" and faith == "":
@@ -4997,6 +5033,9 @@ func goal_prog(k: String) -> Array:
 		"copper": return [1 if age >= 3 else 0, 1]
 		"years5": return [mini(day, 100), 100]
 		"pop30": return [pop, 30]
+		"bronze": return [1 if age >= 4 else 0, 1]
+		"pop40": return [pop, 40]
+		"tunc_silah": return [1 if tech.has("tunc_silah") else 0, 1]
 	return [0, 1]
 
 func goal_list() -> Array:
@@ -5528,8 +5567,15 @@ func spawn_trader() -> void:
 		trader_next = day + 3
 		return
 	var pool := OFFERS.duplicate()
+	if age < 3:
+		pool = pool.filter(func(o): return o[2] != "sn")
 	pool.shuffle()
 	var offs := []
+	if age >= 3 and (not tech.has("tunc") or st.get("sn", 0) < 4):
+		for o in pool:
+			if o[2] == "sn":
+				offs.append(o)
+				break
 	if age >= 2 and (not tech.has("bakir") or st.get("cu", 0) < 4):
 		for o in pool:
 			if o[2] == "cu":
@@ -5542,7 +5588,7 @@ func spawn_trader() -> void:
 			offs.append(o)
 	var list := []
 	for o in offs:
-		list.append({"give": o[0], "gn": o[1], "get": o[2], "gt": o[3], "left": 2})
+		list.append({"give": o[0], "gn": o[1], "get": o[2], "gt": o[3], "left": 3 if tech.has("muhur") else 2})
 	trader = {"x": sp.x + 0.5, "y": sp.y + 0.5, "until": day + 2, "offers": list}
 	say("Bir tüccar kafilesi geldi! 2 gün kalacak; ona dokunup takas yap.", false, trader.x, trader.y)
 
@@ -5677,6 +5723,7 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"ayi": return first.has("bear")
 		"nufus": return vil.size() >= 30
 		"bakir": return age >= 3
+		"tunc": return age >= 4
 		"anit": return count("anit") > 0
 		"tuccar": return stats.get("trades", 0) >= 10
 		"gocmen": return stats.get("imm", 0) >= 10
@@ -5908,7 +5955,7 @@ func _tribe_event(id: String, ti: int) -> Dictionary:
 		"komsu_takas":
 			e.t = nm + " tüccarları"
 			e.d = "%s kabilesinin tüccarları yük hayvanlarıyla geldi. Bakır cevheri ve taş getirmişler." % nm
-			e.o = ["30 yiyecek ver, 2 bakır cevheri al", "6 deri ver, 25 taş al", "Takas yapma"]
+			e.o = ["30 yiyecek ver, 2 bakır%s al" % (" ve 2 kalay" if age >= 3 else " cevheri"), "6 deri ver, 25 taş al", "Takas yapma"]
 		"komsu_tehdit":
 			e.t = nm + " haraç istiyor"
 			e.d = "%s savaşçıları sınırda göründü. 20 yiyecek ve 5 deri istiyorlar; vermezsek köyü yağmalayacaklarını söylüyorlar." % nm
@@ -5961,7 +6008,11 @@ func _tribe_resolve(e: Dictionary, k: int) -> void:
 				st.f -= 30
 				st.cu = st.get("cu", 0) + 2
 				tribe_rel(tb, 3)
-				toast.emit("2 bakır cevheri alındı.", false)
+				if age >= 3:
+					st.sn = st.get("sn", 0) + 2
+					toast.emit("2 bakır cevheri ve 2 kalay alındı.", false)
+				else:
+					toast.emit("2 bakır cevheri alındı.", false)
 			elif k == 1:
 				st.h -= 6
 				st.s += 25
