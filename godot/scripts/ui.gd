@@ -1795,7 +1795,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	perk_box.visible = false
 
 func modal_open() -> bool:
-	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -1975,6 +1975,14 @@ class Edges extends Control:
 # ---------------- menü, kayıt yuvaları, ayarlar, istatistik ----------------
 var menu_box: PanelContainer
 var slot_box: PanelContainer
+var bak_box: PanelContainer
+
+func backup_result(err: String) -> void:
+	if err == "":
+		bak_box.visible = false
+		show_toast("Yedek geri yüklendi.", false)
+	else:
+		show_toast("Geri yüklenemedi: " + err, true)
 var slot_rows: VBoxContainer
 var cfg_box: PanelContainer
 var cfg_rows: VBoxContainer
@@ -2006,6 +2014,7 @@ func _ready_d(root: Control) -> void:
 	_mbtn(mv, "Devam et", func(): menu_box.visible = false)
 	_mbtn(mv, "Yeni kabile", func(): menu_box.visible = false; open_newg())
 	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true)
+	_mbtn(mv, "Yedekle / geri yükle", func(): menu_box.visible = false; bak_box.visible = true)
 	_mbtn(mv, "İstatistik", func(): menu_box.visible = false; render_stats(); stat_box.visible = true)
 	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true)
 	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true))
@@ -2020,6 +2029,16 @@ func _ready_d(root: Control) -> void:
 	m[1].add_child(slot_rows)
 	_back_row(m[1], slot_box)
 	root.add_child(slot_box)
+	# yedek
+	m = _modal(460)
+	bak_box = m[0]
+	m[2].text = "Yedekle / geri yükle"
+	m[3].text = "Telefon tarayıcısı uzun süre girilmeyen sitelerin kayıtlarını silebilir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir dosyaya iner, aynı kod panoya da kopyalanır. Başka telefona geçerken de işe yarar."
+	_mbtn(m[1], "Yedek al (dosya indir)", func(): main.backup_export())
+	_mbtn(m[1], "Dosyadan geri yükle", func(): main.backup_from_file())
+	_mbtn(m[1], "Panodaki koddan geri yükle", func(): main.backup_from_clip())
+	_back_row(m[1], bak_box)
+	root.add_child(bak_box)
 	# ayarlar
 	m = _modal(460)
 	cfg_box = m[0]
@@ -2070,7 +2089,7 @@ func _ready_d(root: Control) -> void:
 		g.alarm = not g.alarm
 		show_toast("Herkes silah başına! İş durdu, köylüler savaşıyor." if g.alarm else "Köylüler işlerine döndü; yalnızca avcılar savaşıyor.", g.alarm))
 	root.add_child(alarm_btn)
-	for b in [menu_box, slot_box, cfg_box, stat_box, vlog_box]:
+	for b in [menu_box, slot_box, bak_box, cfg_box, stat_box, vlog_box]:
 		root.move_child(b, root.get_child_count() - 1)
 	root.move_child(newg, root.get_child_count() - 1)
 	root.move_child(turn, root.get_child_count() - 1)

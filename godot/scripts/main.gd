@@ -112,6 +112,8 @@ func _ready() -> void:
 	ui.build_chosen.connect(func(k): set_mode(k); view.sel = null)
 	ui.new_game.connect(new_game)
 	_meta_load()
+	if OS.has_feature("web"):   # tarayıcıdan kalıcı depolama iste (Safari'nin 7 günlük silmesine karşı)
+		JavaScriptBridge.eval("try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}", true)
 	if not _load():
 		_start_fresh(1, true)
 	else:
@@ -700,6 +702,114 @@ func slot_load(k: int) -> bool:
 	ui._sync_speed()
 	ui.render_jobs()
 	return true
+
+# ---------------- yedek (dışa/içe aktarma) ----------------
+# Bütün kayıt (oyun, 3 yuva, miras/başarımlar, ayarlar) tek bir koda dönüşür: "IO1:" + base64(gzip(JSON)).
+const BACKUP_PRE := "IO1:"
+var _js_cb   # JavaScript geri çağrısı silinmesin diye tutulur
+
+func _read_text(p: String):
+	return FileAccess.get_file_as_string(p) if FileAccess.file_exists(p) else null
+
+func backup_code() -> String:
+	save_game()
+	var d := {"io": 1, "save": _read_text(SAVE), "meta": meta, "cfg": cfg, "slots": []}
+	for k in range(1, 4):
+		d.slots.append(_read_text(slot_path(k)))
+	var raw := JSON.stringify(d).to_utf8_buffer()
+	return BACKUP_PRE + Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_GZIP))
+
+func backup_export() -> void:
+	var code := backup_code()
+	DisplayServer.clipboard_set(code)
+	var name := "ilk-ocak-yedek-gun%d.txt" % (g.day + 1)
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(code.to_utf8_buffer(), name, "text/plain")
+	else:
+		var f := FileAccess.open("user://" + name, FileAccess.WRITE)
+		if f:
+			f.store_string(code)
+	ui.show_toast("Yedek indirildi ve panoya kopyalandı (%s). Güvenli bir yerde sakla." % name, false)
+
+func backup_restore(code: String) -> String:
+	code = code.strip_edges().replace("\n", "").replace(" ", "")
+	var i := code.find(BACKUP_PRE)
+	if i < 0:
+		return "Bu bir İlk Ocak yedeği değil."
+	var bytes := Marshalls.base64_to_raw(code.substr(i + BACKUP_PRE.length()))
+	if bytes.size() < 20 or bytes[0] != 0x1f or bytes[1] != 0x8b:
+		return "Yedek kodu bozuk ya da eksik."
+	var raw := bytes.decompress_dynamic(64 * 1024 * 1024, FileAccess.COMPRESSION_GZIP)
+	var js := JSON.new()
+	if raw.is_empty() or js.parse(raw.get_string_from_utf8()) != OK:
+		return "Yedek kodu bozuk ya da eksik."
+	var d = js.data
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("io", 0)) != 1:
+		return "Yedek kodu bozuk ya da eksik."
+	# önce oyun kaydı gerçekten yükleniyor mu dene
+	if d.save != null:
+		var gd = JSON.parse_string(str(d.save))
+		if typeof(gd) != TYPE_DICTIONARY or not Game.new().load_data(gd):
+			return "Yedekteki oyun kaydı okunamadı."
+	_write_text(SAVE, d.save)
+	var sl: Array = d.get("slots", [])
+	for k in range(1, 4):
+		_write_text(slot_path(k), sl[k - 1] if sl.size() >= k else null)
+	if typeof(d.get("meta")) == TYPE_DICTIONARY:
+		for k in meta:
+			meta[k] = d.meta.get(k, meta[k])
+		meta.legacy = int(meta.legacy)
+		_meta_save()
+	if typeof(d.get("cfg")) == TYPE_DICTIONARY:
+		for k in cfg:
+			if d.cfg.has(k):
+				cfg[k] = d.cfg[k]
+		cfg.ui = int(cfg.ui)
+		cfg_set("ui", cfg.ui)
+		_fit_ui()
+	demo = false
+	if d.save != null and _load():
+		ui.kab_seen = false
+		ui.adv_on = false
+		set_mode("")
+		view.sel = null
+		view.follow = null
+		ui.open_sheet(null)
+		ui._sync_speed()
+		ui.render_jobs()
+	return ""
+
+func _write_text(p: String, t) -> void:
+	if t == null:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+		return
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	if f:
+		f.store_string(str(t))
+
+func _backup_done(code: String) -> void:
+	var err := backup_restore(code)
+	ui.backup_result(err)
+
+func _on_js_text(args: Array) -> void:
+	_backup_done(str(args[0]) if args.size() > 0 else "")
+
+func backup_from_file() -> void:
+	if not OS.has_feature("web"):
+		ui.backup_result("Dosyadan yükleme yalnız tarayıcıda çalışır.")
+		return
+	_js_cb = JavaScriptBridge.create_callback(_on_js_text)
+	JavaScriptBridge.get_interface("window").ioCb = _js_cb
+	JavaScriptBridge.eval("(function(){var i=document.createElement('input');i.type='file';i.accept='.txt,text/plain';i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;f.text().then(function(t){window.ioCb(t);});};i.click();})()", true)
+
+func backup_from_clip() -> void:
+	if not OS.has_feature("web"):
+		_backup_done(DisplayServer.clipboard_get())
+		return
+	_js_cb = JavaScriptBridge.create_callback(_on_js_text)
+	JavaScriptBridge.get_interface("window").ioCb = _js_cb
+	JavaScriptBridge.eval("(function(){if(!navigator.clipboard||!navigator.clipboard.readText){window.ioCb('');return;}navigator.clipboard.readText().then(function(t){window.ioCb(t);}).catch(function(){window.ioCb('');});})()", true)
 
 func _load(path := SAVE) -> bool:
 	if not FileAccess.file_exists(path):
