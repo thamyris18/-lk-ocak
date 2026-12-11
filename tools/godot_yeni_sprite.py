@@ -209,6 +209,15 @@ def unwhite(name):
     im = np.array(Image.open(SRC + name).convert("RGBA")).astype(float)
     if (im[..., 3] < 10).mean() > 0.2:   # zaten şeffaf
         im[..., 3] = np.clip((im[..., 3] - 30) / 160, 0, 1) * 255
+        # ChatGPT'nin kırmızı/sarı kenar lekeleri ve küçük kırıntılar silinir
+        r, g, b = im[..., 0], im[..., 1], im[..., 2]
+        bad = ((r > 190) & (g < 80) & (b < 80)) | ((r > 200) & (g > 190) & (b < 80))
+        im[bad, 3] = 0
+        a = im[..., 3] > 60
+        lab, n = ndimage.label(a)
+        if n:
+            sizes = ndimage.sum(a, lab, range(1, n + 1))
+            im[..., 3] *= np.isin(lab, np.nonzero(sizes >= 1200)[0] + 1)
         return im
     rgb = im[..., :3]
     mn = rgb.min(2); sat = rgb.max(2) - mn
@@ -285,6 +294,9 @@ def rig_sheet(name, cls, start):
 rig_sheet("21-kadinlar-1.webp", "f", 0)
 rig_sheet("21-erkekler-1.webp", "m", 0)
 rig_sheet("21-karisik-1.webp", ["f", "m", "f", "m", "f"], {"f": 5, "m": 5})
+for fn, cl, st0 in [("21-kadinlar-2.webp", "f", 8), ("21-erkekler-2.webp", "m", 7), ("22-cocuklar-1.webp", "c", 0)]:
+    if os.path.exists(SRC + fn):
+        rig_sheet(fn, cl, st0)
 
 # 23: eldeki eşyalar (5×3). Aletler 180° çevrilir (baş +y ucunda, bıçak +x yönünde), tutma noktası sap ucu.
 def put_prop(name, c, size, dim, grip=None, rot=0):

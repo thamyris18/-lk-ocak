@@ -147,6 +147,17 @@ func _ready() -> void:
 				g.event = g.make_event("g_tutulma")
 			else:
 				g.event = g.make_event("g_deprem")
+		elif hs == "#demococuk":
+			# eklemli köylüler yakından: çocuklar ve farklı görünüşler
+			var fc := g.fire()
+			for k in 5:
+				var c := g.add_vil(fc.i + 1.5 + k * 0.7, fc.j + 2.5 + (k % 2) * 0.6, true)
+				c.lk = k
+			for k in g.vil.size():
+				g.vil[k].lk = k + 7
+			cam.position = Game.iso(fc.i + 2.0, fc.j + 2.5)
+			cam.zoom = Vector2(3.2, 3.2)
+			g.speed = 0
 		elif hs == "#demokart":
 			g.event = g.make_event("h_geyik")
 		elif hs == "#demorig":
