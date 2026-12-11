@@ -125,6 +125,8 @@ func _ready() -> void:
 		_demo()
 		if hs == "#demoev":
 			g.event = g.make_event("gocmen")
+		elif hs == "#demokart":
+			g.event = g.make_event("h_geyik")
 		elif hs == "#demorig":
 			view.rig_demo = true
 			for k in g.vil.size():

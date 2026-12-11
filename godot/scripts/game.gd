@@ -229,6 +229,7 @@ var at_hint = null                 # bir sonraki bildirimin haritadaki yeri
 var diff := 1                      # 0 huzurlu, 1 normal, 2 zor
 var goals_done: Array = []
 var goal_t := 0.0
+var story: Array = []             # sıradaki hikâye adımları: {id, at, d}
 var tribes: Array = []            # komşu kabileler (yalnız büyük haritada): {id, n, i, j, pop, att, rel, found, cd, col}
 var mgr := {"on": false, "f": "denge"}   # kendi kendine yönetim: işleri köy dağıtır, oyuncu odak seçer
 var mgr_t := 0.0
@@ -1743,6 +1744,7 @@ func fresh_game() -> void:
 	assign_roles()
 
 func _reset_p6() -> void:
+	story = []
 	event = null
 	last_event = 0
 	moods = []
@@ -3327,6 +3329,8 @@ func new_day() -> void:
 		event = make_event("inanc")
 	elif event == null and day > 0 and vil.size() >= 3 and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and ((s == 2 and day % SDAYS == SDAYS - 1) or (s == 0 and day % SDAYS == 0)):
 		event = make_event("senlik")
+	elif event == null and _story_pop():
+		last_event = day
 	elif event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= 3 and randf() < 0.4:
 		roll_event()
 	if diff > 0 and day >= 45 and age >= 2 and horde_at < 0:
@@ -3671,7 +3675,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
 
@@ -3732,6 +3736,8 @@ func load_data(d: Dictionary) -> bool:
 			stats.dc = {}
 			for q in d.stats.dc:
 				stats.dc[q] = int(d.stats.dc[q])
+		elif typeof(d.stats[k]) == TYPE_ARRAY or typeof(d.stats[k]) == TYPE_DICTIONARY:
+			stats[k] = d.stats[k]
 		else:
 			stats[k] = int(d.stats[k])
 	moods = d.get("moods", [])
@@ -3758,6 +3764,9 @@ func load_data(d: Dictionary) -> bool:
 	qc = d.get("qc", {})
 	mgr = d.get("mgr", {"on": false, "f": "denge"})
 	tribes = d.get("tribes", [])
+	story = d.get("story", [])
+	for sq in story:
+		sq.at = int(sq.at)
 	for tb in tribes:
 		for k in ["id", "i", "j", "pop", "rel", "cd", "gd", "ad"]:
 			tb[k] = int(tb.get(k, 0))
@@ -5212,6 +5221,7 @@ func roll_event() -> void:
 		pool.append(["salgin", 1])
 	if season() == 1 and bld.filter(func(b): return b.k == "field" and b.stage == "growing").size() >= 2:
 		pool.append(["cekirge", 2])
+	_x_pool(pool)
 	for tb in tribes:
 		if not tb.met or tb.cd > 0:
 			continue
@@ -5244,6 +5254,8 @@ func roll_event() -> void:
 func make_event(id: String, ti := -1) -> Dictionary:
 	if id.begins_with("komsu"):
 		return _tribe_event(id, ti)
+	if id.begins_with("x_") or id.begins_with("h_"):
+		return _x_event(id, {})
 	match id:
 		"salgin":
 			var n := 2 + vil.size() / 8
@@ -5331,6 +5343,9 @@ func _resolve_event(k: int) -> void:
 	var f := fire()
 	if e.id.begins_with("komsu"):
 		_tribe_resolve(e, k)
+		return
+	if e.id.begins_with("x_") or e.id.begins_with("h_"):
+		_x_resolve(e, k)
 		return
 	match e.id:
 		"salgin":
@@ -5693,9 +5708,11 @@ func gen_tribes(r: Callable) -> void:
 		var cx: int = corners[c].x
 		var cy: int = corners[c].y
 		var best = null
-		for k in 400:
-			var dx := 14 + int(r.call() * 100000.0) % 9
-			var dy := 14 + int(r.call() * 100000.0) % 9
+		for k in 1500:
+			# önce köşeye yakın ara, bulamazsan alanı genişlet (göl ya da tepe dolu köşeler)
+			var sp := 9 + k / 50
+			var dx := 14 + int(r.call() * 100000.0) % sp
+			var dy := 14 + int(r.call() * 100000.0) % sp
 			var i: int = dx if cx == 0 else N - 1 - dx
 			var j: int = dy if cy == 0 else N - 1 - dy
 			if _tribe_ok(i, j):
@@ -5956,3 +5973,370 @@ func _tribe_resolve(e: Dictionary, k: int) -> void:
 			tribe_rel(tb, 5)
 			add_mood(3, 3)
 			toast.emit("%s yardımı: 25 yiyecek ve su." % nm, false)
+
+
+# ---------------- yeni kartlar (x_) ve kısa hikâyeler (h_) ----------------
+# Kartın "pay" alanı her seçeneğin bedelidir; yetmezse son seçenek uygulanır.
+# Hikâyeler birkaç gün sonra devam eder: story sırasına {id, at, d} eklenir.
+
+func _story_add(id: String, days: int, d := {}) -> void:
+	story.append({"id": id, "at": day + days, "d": d})
+
+func _story_pop() -> bool:
+	for sq in story.duplicate():
+		if day >= int(sq.at):
+			story.erase(sq)
+			var e := _x_event(sq.id, sq.get("d", {}))
+			if not e.is_empty():
+				event = e
+				return true
+	return false
+
+func _rand_adult():
+	var a := adults()
+	return a[randi() % a.size()] if not a.is_empty() else null
+
+func _unfound_spec():
+	var f := fire()
+	var best = null
+	var bd := 1e18
+	for sp in specs:
+		if not sp.found:
+			var dd := d2(sp.i, sp.j, f.i, f.j)
+			if dd < bd:
+				bd = dd
+				best = sp
+	return best
+
+func _x_pool(pool: Array) -> void:
+	var s := season()
+	var A := adults().size()
+	var kids := vil.size() - A
+	pool.append(["x_yildiz", 1])
+	if s <= 1 and vil.any(func(v): return v.role == "gather"):
+		pool.append(["x_bal", 2])
+	if dogs.size() < 4 and vil.any(func(v): return v.role == "hunt"):
+		pool.append(["x_yavru", 2])
+	if day > 15:
+		pool.append(["x_mezar", 1])
+	if _unfound_spec() != null and day > 8:
+		pool.append(["x_ruya", 2])
+	if vil.size() >= 6 and cap() - vil.size() >= 2 and s != 3:
+		pool.append(["x_ikiz", 1])
+	if s != 3 and vil.any(func(v): return v.role == "fish"):
+		pool.append(["x_balik", 2])
+	if st.f >= 40 and vil.size() >= 6:
+		pool.append(["x_hirsiz", 2])
+	if s == 3 and st.f >= 15:
+		pool.append(["x_masal", 3])
+	if st.h >= 6 and day > 10:
+		pool.append(["x_usta", 2])
+	# hikâyeler: her biri oyunda bir kez başlar
+	var done: Array = stats.get("story", [])
+	if day > 10 and not done.has("h_yarali"):
+		pool.append(["h_yarali", 2])
+	if vil.any(func(v): return v.role == "hunt") and not done.has("h_geyik"):
+		pool.append(["h_geyik", 2])
+	if count("field") >= 1 and not done.has("h_tohum"):
+		pool.append(["h_tohum", 2])
+	if kids >= 1 and s != 3 and not done.has("h_cocuk"):
+		pool.append(["h_cocuk", 2])
+
+func _x_event(id: String, d: Dictionary) -> Dictionary:
+	var e := {"id": id, "d": d}
+	match id:
+		"x_yildiz":
+			e.t = "Kayan yıldız"
+			e.d_ = ""
+			e.txt = "Gece gökyüzünü uzun bir ışık yardı. Çocuklar korktu, yaşlılar bunun bir işaret olduğunu söylüyor."
+			e.o = ["Şaman yorumlasın", "Dilek tutun ve uyuyun"]
+		"x_bal":
+			e.t = "Yaban arısı kovanı"
+			e.txt = "Toplayıcılar yaşlı bir meşenin kovuğunda bal dolu bir kovan buldu. Arılar kızgın."
+			e.o = ["Dumanla kovanı al", "Arılara dokunma"]
+		"x_yavru":
+			e.t = "Kurt yavrusu"
+			e.txt = "Avcılar annesini kaybetmiş bir kurt yavrusu buldu. Beslenirse köpek gibi bize bağlanabilir."
+			e.o = ["Yavruyu besle (5 yiyecek)", "Ormana bırak"]
+			e.pay = [{"f": 5}, {}]
+		"x_mezar":
+			e.t = "Eski bir mezar"
+			e.txt = "Taş toplayanlar toprağın altında çok eski bir mezar buldu. İçinde çakmaktaşı bıçaklar ve bir boncuk dizisi var."
+			e.o = ["Eşyaları al", "Saygıyla kapat"]
+		"x_ruya":
+			var v = _rand_adult()
+			var sp = _unfound_spec()
+			e.t = "Rüya"
+			e.txt = "%s rüyasında %s yönde gizli bir yer gördüğünü anlatıyor. Kimi güldü, kimi inandı." % [v.name if v != null else "Bir köylü", dir_word(sp.i + 0.5, sp.j + 0.5) if sp != null else "uzak bir"]
+			e.o = ["Rüyaya inan, iz sür", "Rüyadır, geçer"]
+		"x_ikiz":
+			e.t = "İkizler doğdu"
+			e.txt = "Ocağımızda ikiz bebekler doğdu! Yaşlılar bunun bereket getireceğine inanıyor."
+			e.o = ["Şölen ver (10 yiyecek)", "Sade bir kutlama"]
+			e.pay = [{"f": 10}, {}]
+		"x_balik":
+			e.t = "Balık sürüsü"
+			e.txt = "Balıkçılar suyun kaynadığını gördü: büyük bir balık sürüsü kıyıya yaklaşıyor."
+			e.o = ["Herkes ağa! (bugün başka iş yok)", "Balıkçılar yetsin"]
+		"x_hirsiz":
+			var pr := adults()
+			pr.shuffle()
+			if pr.size() < 2:
+				return {}
+			e.t = "Kayıp yiyecek"
+			e.a = pr[0].id
+			e.b = pr[1].id
+			e.txt = "Depodan yiyecek eksilmiş. %s, gece %s'yi depo yanında gördüğünü söylüyor." % [pr[0].name, pr[1].name]
+			e.o = ["Yaşlılar sorgulasın", "Üstüne gitme"]
+		"x_masal":
+			e.t = "Kış masalı"
+			e.txt = "Kar dışarıda uğulduyor. Kabile ateşin başında toplandı; yaşlılar eski avları anlatmak istiyor."
+			e.o = ["Gece boyu masal (10 yiyecek)", "Erken yatın"]
+			e.pay = [{"f": 10}, {}]
+		"x_usta":
+			e.t = "Gezgin usta"
+			e.txt = "Uzaklardan gelen bir taş ustası, deri karşılığında yeni bir yontma yolu öğretmeyi öneriyor."
+			e.o = ["Öğret (6 deri)", "Geri çevir"]
+			e.pay = [{"h": 6}, {}]
+		# ---- hikâyeler ----
+		"h_yarali":
+			e.t = "Yaralı yabancı"
+			e.txt = "Oduncular ormanda bacağı kırık bir yabancı buldu. Konuşamayacak kadar bitkin."
+			e.o = ["Bakımını üstlen (10 yiyecek)", "Yoluna gitsin"]
+			e.pay = [{"f": 10}, {}]
+		"h_yarali2":
+			var tb = null
+			for t in tribes:
+				if t.found and (tb == null or t.rel < tb.rel):
+					tb = t
+			e.t = "Yabancı iyileşti"
+			e.tb = int(tb.id) if tb != null else -1
+			e.txt = "Baktığımız yabancı ayağa kalktı. Adının Tamar olduğunu, %s anlatıyor. Kalmak da istiyor, gitmek de." % (("%s kabilesinden geldiğini" % tb.n) if tb != null else "uzak bir kabileden geldiğini")
+			e.o = ["Aramıza katılsın", "Halkına dönsün, selam götürsün"]
+		"h_geyik":
+			e.t = "Ak geyik"
+			e.txt = "Avcılar bembeyaz bir geyik gördü. Şaman onun ormanın ruhu olduğunu söylüyor; avcılar ise etine bakıyor."
+			e.o = ["Avlayın", "Bağışlayın"]
+		"h_geyik_iyi":
+			e.t = "Ak geyiğin armağanı"
+			e.txt = "Bağışladığımız ak geyik yeniden göründü. Avcılar peşinden gidince bilinmeyen bir yere ulaştı."
+			e.o = ["Şükret"]
+		"h_geyik_kotu":
+			e.t = "Ormanın öfkesi"
+			e.txt = "Ak geyiği avladığımızdan beri köyde huzursuzluk var. Birkaç kişi ateşlendi; şaman bunun ruhların öfkesi olduğunu söylüyor."
+			e.o = ["Şaman arınma yapsın (10 yiyecek)", "Geçer"]
+			e.pay = [{"f": 10}, {}]
+		"h_tohum":
+			e.t = "Yabancı tohumlar"
+			e.txt = "Bir gezgin, güneyden getirdiği iri taneli tohumları yiyecek karşılığında vermek istiyor."
+			e.o = ["Al (10 yiyecek)", "Bizim tohum yeter"]
+			e.pay = [{"f": 10}, {}]
+		"h_tohum2":
+			e.t = "Yeni tohumlar filizlendi"
+			e.txt = "Gezginin tohumları tarlalarda gür filizler verdi. Çiftçiler bu tohumu saklamak istiyor."
+			e.o = ["Tohumu sakla"]
+		"h_cocuk":
+			var ch := vil.filter(func(v): return v.child)
+			if ch.is_empty():
+				return {}
+			var c: Dictionary = ch[randi() % ch.size()]
+			e.t = "Kayıp çocuk"
+			e.cn = c.name
+			e.txt = "%s akşam olduğu hâlde dönmedi. Son olarak dere kenarında oynarken görülmüş." % c.name
+			e.o = ["Arama ekibi çıkar", "Sabahı bekle"]
+		"h_cocuk2":
+			e.t = "Çocuk döndü"
+			e.txt = "%s iki gün sonra çıkageldi: üstü başı çamur, elinde parlak, kara bir taş. Bir mağarada saklanmış." % str(d.get("cn", "Kayıp çocuk"))
+			e.o = ["Sarıl ve taşı göster"]
+	if not e.has("t"):
+		return {}
+	e.d = e.txt
+	e.erase("txt")
+	e.erase("d_")
+	e.sd = d
+	return e
+
+func _x_resolve(e: Dictionary, k: int) -> void:
+	var pay: Array = e.get("pay", [])
+	if k < pay.size():
+		for r in pay[k]:
+			if st.get(r, 0) < int(pay[k][r]):
+				toast.emit("Bunun için yeterli malımız yok.", true)
+				k = e.o.size() - 1
+				break
+	if k < pay.size():
+		for r in pay[k]:
+			st[r] -= int(pay[k][r])
+	var f := fire()
+	var fx: float = f.i + 0.5
+	var fy: float = f.j + 1.5
+	if e.id.begins_with("h_") and not e.id.ends_with("2") and not e.id.contains("_iyi") and not e.id.contains("_kotu"):
+		var done: Array = stats.get("story", [])
+		done.append(e.id)
+		stats.story = done
+	match e.id:
+		"x_yildiz":
+			if k == 0:
+				cult += 6.0
+				add_mood(3, 3)
+				toast.emit("Şaman yıldızı iyiye yordu: kabile umutlu.", false)
+			else:
+				add_mood(2, 2)
+		"x_bal":
+			if k == 0:
+				st.f += 15
+				var v = _rand_adult()
+				if v != null and randf() < 0.35:
+					v.hp = maxi(10, v.hp - 15)
+					say("15 bal ve petek alındı. %s'yi arılar soktu!" % v.name, true, v.x, v.y)
+				else:
+					toast.emit("15 bal ve petek alındı. Çocuklar sevinçten zıplıyor.", false)
+					add_mood(2, 2)
+		"x_yavru":
+			if k == 0:
+				dogs.append({"x": fx, "y": fy, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false})
+				add_mood(2, 3)
+				toast.emit("Kurt yavrusu ocağımızın köpeği oldu.", false)
+		"x_mezar":
+			if k == 0:
+				st.fl += 6
+				st.t += 1
+				add_mood(-3, 3)
+				toast.emit("6 çakmaktaşı ve bir alet alındı. Yaşlılar bundan hoşlanmadı.", false)
+			else:
+				cult += 4.0
+				add_mood(1, 2)
+				toast.emit("Mezar kapatıldı, üstüne taş dizildi.", false)
+		"x_ruya":
+			if k == 0:
+				var sp = _unfound_spec()
+				if sp != null and randf() < 0.75:
+					reveal(sp.i + 0.5, sp.j + 0.5, 5)
+					discover(sp)
+					cult += 2.0
+				else:
+					toast.emit("İz sürenler eli boş döndü. Rüya yalnızca rüyaymış.", false)
+		"x_ikiz":
+			for n in 2:
+				var c := add_vil(fx + (randf() - 0.5), fy, true)
+				vlog(c, "İkiz olarak doğdu.")
+			if k == 0:
+				add_mood(5, 4)
+			else:
+				add_mood(2, 2)
+			stats.born = stats.get("born", 0) + 2
+			toast.emit("İkizler kabileye katıldı.", false)
+			jobs_changed.emit()
+		"x_balik":
+			if k == 0:
+				var n := vil.filter(func(v): return v.role == "fish").size()
+				st.f += 20 + n * 4
+				qc_add("fish")
+				for v in adults():
+					release(v)
+					v.job = null
+				toast.emit("Ağlar doldu: %d balık!" % (20 + n * 4), false)
+			else:
+				st.f += 8
+				toast.emit("Balıkçılar 8 balık getirdi.", false)
+		"x_hirsiz":
+			var a = vil_by_id(int(e.a))
+			var b = vil_by_id(int(e.b))
+			if a == null or b == null:
+				return
+			if k == 0:
+				if randf() < 0.55:
+					st.f += 10
+					rel_add(a, b, -10)
+					vlog(b, "Yiyecek saklarken yakalandı.")
+					toast.emit("%s yiyeceği sakladığını itiraf etti; 10 yiyecek geri geldi." % b.name, false)
+				else:
+					rel_add(a, b, -25)
+					add_mood(-2, 2)
+					toast.emit("%s suçsuz çıktı ve %s'ye çok kırıldı." % [b.name, a.name], true)
+			else:
+				st.f = maxi(0, st.f - floori(st.f * 0.1))
+				toast.emit("Yiyecek kaybolmaya devam etti.", false)
+		"x_masal":
+			if k == 0:
+				gain_kp(1, "kış masalları")
+				add_mood(4, 4)
+				cult += 3.0
+		"x_usta":
+			if k == 0:
+				st.t += 3
+				gain_kp(1, "gezgin usta")
+				toast.emit("Usta yeni yontma yolunu öğretti: 3 alet yapıldı.", false)
+		"h_yarali":
+			if k == 0:
+				_story_add("h_yarali2", 5)
+				toast.emit("Yabancıyı bir kulübeye yatırdık.", false)
+			else:
+				add_mood(-2, 2)
+		"h_yarali2":
+			var tb = tribe_by_id(int(e.get("tb", -1)))
+			if k == 0:
+				var v := add_vil(fx, fy)
+				v.name = "Tamar"
+				vlog(v, "Yaralı bulundu, iyileşince kabileye katıldı.")
+				say("Tamar aramıza katıldı.", false, v.x, v.y)
+				jobs_changed.emit()
+			else:
+				if tb != null:
+					tribe_rel(tb, 25)
+					toast.emit("Tamar %s kabilesine döndü. Bize minnettarlar." % tb.n, false)
+				else:
+					gain_kp(2, "Tamar'ın anlattıkları")
+			cult += 3.0
+		"h_geyik":
+			if k == 0:
+				st.f += 25
+				st.h += 3
+				toast.emit("Ak geyik avlandı: 25 et, 3 deri. Şaman başını iki yana salladı.", false)
+				if randf() < 0.65:
+					_story_add("h_geyik_kotu", 6)
+			else:
+				cult += 3.0
+				_story_add("h_geyik_iyi", 6)
+				toast.emit("Ak geyik ormana süzüldü.", false)
+		"h_geyik_iyi":
+			var sp = _unfound_spec()
+			if sp != null:
+				reveal(sp.i + 0.5, sp.j + 0.5, 5)
+				discover(sp)
+			gain_kp(3, "ak geyiğin yolu")
+			cult += 8.0
+		"h_geyik_kotu":
+			if k == 0:
+				cult += 2.0
+				add_mood(2, 2)
+				toast.emit("Arınma yapıldı. Ruhlar yatıştı.", false)
+			else:
+				var pool2 := vil.filter(func(v): return not v.sick)
+				pool2.shuffle()
+				for q in mini(2, pool2.size()):
+					pool2[q].sick = 1
+					pool2[q].sick_d = 0
+				add_mood(-4, 3)
+				toast.emit("İki köylü hastalandı.", true)
+		"h_tohum":
+			if k == 0:
+				_story_add("h_tohum2", 8)
+		"h_tohum2":
+			for b in bld:
+				if b.k == "field" and b.stage == "growing":
+					b.g = minf(1.0, b.g + 0.3)
+			stats.seed = 1
+			gain_kp(2, "yeni tohumlar")
+		"h_cocuk":
+			if k == 0 and randf() < 0.7:
+				add_mood(3, 3)
+				toast.emit("Arama ekibi %s'yi mağara ağzında buldu." % str(e.get("cn", "çocuğu")), false)
+			else:
+				add_mood(-3, 2)
+				_story_add("h_cocuk2", 2, {"cn": e.get("cn", "")})
+				toast.emit("Gece boyu ateş yakıldı; çocuktan haber yok.", true)
+		"h_cocuk2":
+			st.fl += 5
+			gain_kp(1, "çocuğun bulduğu mağara")
+			add_mood(5, 3)

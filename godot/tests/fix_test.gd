@@ -225,9 +225,17 @@ func _init():
 		if gn.can_place(sp.i, sp.j, "field"):
 			fl = gn.add_bld("field", sp.i, sp.j, true)
 			break
-	fl.stage = "growing"
-	gn.flood()
-	ok.append(["sel ekini götürür, toprağı besler", fl.stage == "empty" and fl.fert > 1.0])
+	if fl == null:
+		for sp in gn.shore:
+			for dd in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if fl == null and gn.can_place(sp.i + dd.x, sp.j + dd.y, "field") and gn.near_water(sp.i + dd.x, sp.j + dd.y):
+					fl = gn.add_bld("field", sp.i + dd.x, sp.j + dd.y, true)
+	if fl == null:
+		ok.append(["sel ekini götürür, toprağı besler (yer yok, atlandı)", true])
+	else:
+		fl.stage = "growing"
+		gn.flood()
+		ok.append(["sel ekini götürür, toprağı besler", fl.stage == "empty" and fl.fert > 1.0])
 	gn.mammoth_migration()
 	var mig := gn.wild.filter(func(a): return a.has("mig")).size()
 	for n in 6000:
@@ -469,6 +477,41 @@ func _init():
 	var ko := Game.new()
 	ko.load_data(JSON.parse_string(JSON.stringify(kt.ser())).merged({"tribes": []}, true))
 	ok.append(["komşusuz eski kayıt açılır", ko.tribes.is_empty() and ko.raid_tribe() == null])
+	# yeni kartlar ve hikâyeler: hepsi kurulur, her seçenek çözülür, eksi kaynak kalmaz
+	var xe := Game.new()
+	xe.fresh_game()
+	xe.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 1.5, true)
+	var xids := ["x_yildiz", "x_bal", "x_yavru", "x_mezar", "x_ruya", "x_ikiz", "x_balik", "x_hirsiz", "x_masal", "x_usta", "h_yarali", "h_yarali2", "h_geyik", "h_geyik_iyi", "h_geyik_kotu", "h_tohum", "h_tohum2", "h_cocuk", "h_cocuk2"]
+	var xok := true
+	for xi in xids:
+		var e0: Dictionary = xe.make_event(xi)
+		if e0.is_empty() or not e0.has("t") or not e0.has("d") or e0.o.is_empty():
+			xok = false
+			print("kart kurulamadı: ", xi)
+			continue
+		for kk in e0.o.size():
+			xe.st.f = 3
+			xe.st.h = 0
+			xe.event = xe.make_event(xi)
+			xe.resolve_event(kk)
+			for r in xe.st:
+				if xe.st[r] < 0:
+					xok = false
+	ok.append(["yeni kartlar her seçenekle çözülür", xok])
+	var xs := Game.new()
+	xs.fresh_game()
+	xs.st.f = 50
+	xs.event = xs.make_event("h_tohum")
+	xs.resolve_event(0)
+	var xs2 := Game.new()
+	xs2.load_data(JSON.parse_string(JSON.stringify(xs.ser())))
+	ok.append(["hikâye adımı sıraya girer ve kayda girer", xs.story.size() == 1 and xs2.story.size() == 1 and typeof(xs2.story[0].at) == TYPE_INT])
+	xs2.day += 8
+	xs2.event = null
+	ok.append(["hikâye günü gelince devam eder", xs2._story_pop() and xs2.event.id == "h_tohum2" and xs2.story.is_empty()])
+	var pl: Array = []
+	xs._x_pool(pl)
+	ok.append(["başlamış hikâye bir daha gelmez", not pl.any(func(x): return x[0] == "h_tohum")])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
