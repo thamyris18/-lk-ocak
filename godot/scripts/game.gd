@@ -3240,19 +3240,19 @@ func new_day() -> void:
 		event = make_event("senlik")
 	elif event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= 3 and randf() < 0.4:
 		roll_event()
-	if diff > 0 and day >= 45 and horde_at < 0:
+	if diff > 0 and day >= 45 and age >= 2 and horde_at < 0:
 		horde_at = day + 20 + randi() % 15
 	if horde_at > 0 and horde_at - day == 5:
 		toast.emit("Gözcüler haber getirdi: büyük bir akıncı ordusu 5 gün içinde burada olacak! Avcı, kule, duvar ve tuzak hazırla.", true)
 	elif horde_at > 0 and horde_at - day > 0 and horde_at - day <= 2:
 		toast.emit("Büyük akına %d gün kaldı!" % (horde_at - day), true)
-	if raid_at < 0 and diff > 0:
-		raid_at = (25 if diff == 1 else 17) + randi() % 8
+	if raid_at < 0 and diff > 0 and raid_ready():
+		raid_at = day + 5 + randi() % 5
 	if raid_at >= 0 and day == raid_at - 1 and struggling():
 		raid_at += 3   # köy zor durumda: akın birkaç gün gecikir
 	elif raid_at >= 0 and day == raid_at - 1:
 		toast.emit("Uzakta yabancı bir kabilenin dumanı görüldü. Yarın akın olabilir!", true)
-	if diff > 0 and day >= 8 and s < 2 and bears.is_empty() and not struggling() and randf() < (0.12 if diff == 1 else 0.2):
+	if diff > 0 and day >= (8 if scen in ["kosu", "gunluk"] else SDAYS * 4) and s < 2 and bears.is_empty() and not struggling() and randf() < (0.12 if diff == 1 else 0.2):
 		spawn_bear()
 	for v in vil.duplicate():
 		if v.hunger >= 3:
@@ -4604,6 +4604,15 @@ func auto_tick() -> void:
 
 
 # ---------------- tempo: tehlikeler köyün durumuna göre ----------------
+func raid_ready() -> bool:
+	# ilk akın: oyuncu önce oyunu öğrensin. Serbest oyunda gün sınırı + köy gelişmiş olmalı
+	# (Orta Taş Çağı ya da yeterli nüfus). Koşu ve günlük meydan okuma kısa: eski zamanlama.
+	if scen in ["kosu", "gunluk"]:
+		return day >= (25 if diff == 1 else 17)
+	if diff == 1:
+		return day >= SDAYS * 8 and (age >= 1 or vil.size() >= 8)
+	return day >= SDAYS * 5 and (age >= 1 or vil.size() >= 6)
+
 func struggling() -> bool:
 	# köy zor durumdaysa yeni tehlikeler biraz bekler
 	var pop := vil.size()
