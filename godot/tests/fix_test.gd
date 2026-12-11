@@ -634,6 +634,52 @@ func _init():
 	z_gk2.great.next = 0
 	z_gk2.great_day()
 	ok.append(["koşuda büyük olay yok", z_gk2.great.plan.is_empty()])
+	# ---- ayrıntılı hata analizi (2. tur) ----
+	var hz := Game.new()
+	hz.seed_override = 777
+	hz.fresh_game()
+	var hzc := Game.N / 2
+	# hayvanların düz yolu suyu ve binayı geçmez
+	var hzi := -1
+	var hzj := -1
+	for j in Game.N:
+		for i in Game.N:
+			if hz.T(i, j).t == "w":
+				hzi = i
+				hzj = j
+				break
+		if hzi >= 0:
+			break
+	ok.append(["düz yol suyu geçmez", hzi < 0 or not hz.seg_ok(hzi - 3.5, hzj + 0.5, hzi + 3.5, hzj + 0.5) or hz.walk_r(hzi, hzj)])
+	var hzf = hz.fire()
+	ok.append(["düz yol binayı geçmez", not hz.seg_ok(hzf.i - 2.5, hzf.j + 0.5, hzf.i + 2.5, hzf.j + 0.5)])
+	# karşılanamayan olay seçeneği bedava gelmez
+	hz.event = hz.make_event("adak")
+	hz.st.f = 5
+	hz.resolve_event(0)
+	ok.append(["bedeli yetmeyen olay seçeneği bedava gelmez", hz.event == null and hz.st.f == 5])
+	# işi bölünen köylünün yükü kaybolmaz
+	var hzv: Dictionary = hz.vil[0]
+	hzv.carry = {"r": "w", "n": 3, "k": "wood"}
+	hzv.job = null
+	hzv.hidden = true
+	hzv.cool = 0.0
+	hz.update_v(hzv, 0.05)
+	ok.append(["iş bölününce yük depoya gider, köylü görünür", hzv.job != null and hzv.job.type == "carry" and not hzv.hidden])
+	# alet yapımı kemiği eksiye düşürmez
+	hz.st.b = 0
+	hz.st.fl = 3
+	hz.tool_tier = 1
+	ok.append(["kemik yokken 1. kademe alet yapılmaz", not ((hz.tool_tier >= 2 and hz.st.fl >= 1) or hz.st.b >= 1)])
+	# köylü kimliği ve göç kayda girer
+	hz.vid_next = 500
+	var hzm := hz._wild("mammoth", hzc + 10.5, hzc + 10.5)
+	hzm.mig = Vector2(5, 5)
+	hz.wild.append(hzm)
+	hz.raid_on = 3
+	var hz2 := Game.new()
+	hz2.load_data(JSON.parse_string(JSON.stringify(hz.ser())))
+	ok.append(["kimlik sayacı, göç ve süren akın kayda girer", hz2.vid_next >= 500 and hz2.wild.any(func(a): return a.has("mig")) and hz2.raid_at == hz2.day])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

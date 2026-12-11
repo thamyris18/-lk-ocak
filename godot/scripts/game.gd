@@ -795,6 +795,7 @@ func exped_return() -> void:
 				var lost: Dictionary = back[randi() % back.size()]
 				back.erase(lost)
 				vil.erase(lost)
+				forget(str(lost.get("id", 0)))
 				stats.deaths = stats.get("deaths", 0) + 1
 				if not stats.has("dc"):
 					stats.dc = {}
@@ -1065,6 +1066,10 @@ func fire_tick() -> void:
 			if b.k == "field":
 				b.stage = "empty"
 				b.g = 0.0
+				for v in vil:   # yanan tarladan hasat alınmasın
+					if v.job != null and v.job.type == "farm" and v.job.b == b:
+						release(v)
+						v.job = null
 				say("Tarla yandı, ekin kül oldu.", true, b.i + 0.5, b.j + 0.5)
 			elif bld.has(b):
 				say("%s yanıp kül oldu!" % bname(b), true, b.i + 0.5, b.j + 0.5)
@@ -1124,7 +1129,8 @@ func mammoth_migration() -> void:
 	var ty: float = f.j - sin(a) * 42 + (randf() - 0.5) * 20
 	var n := 4 + randi() % 3
 	for k in n:
-		var m := _wild("mammoth", sx + (randf() - 0.5) * 3, sy + (randf() - 0.5) * 3)
+		var q := land_near(sx, sy, 3.0, func() -> float: return randf())
+		var m := _wild("mammoth", q.x, q.y)
 		m.mig = Vector2(clampf(tx, 2, N - 3), clampf(ty, 2, N - 3))
 		wild.append(m)
 	at_hint = Vector2(sx, sy)
@@ -1851,7 +1857,8 @@ func spawn_herds(r: Callable) -> void:
 			continue
 		herds.append({"x": i + 0.5, "y": j + 0.5, "tm": 10.0})
 		for k in 4:
-			deer.append(_deer(i + 0.5 + (r.call() - 0.5) * 2, j + 0.5 + (r.call() - 0.5) * 2, herds.size() - 1))
+			var q := land_near(i + 0.5, j + 0.5, 2.0, r)
+			deer.append(_deer(q.x, q.y, herds.size() - 1))
 
 func _deer(x: float, y: float, h: int) -> Dictionary:
 	return {"x": x, "y": y, "h": h, "tx": null, "ty": null, "wait": randf() * 3, "face": 1, "an": 0.0}
@@ -1982,6 +1989,98 @@ func wear_sync() -> void:
 		if on != _wst[q]:
 			_wst[q] = on
 			gr.set_point_weight_scale(Vector2i(q % N, q / N), _w0(q))
+
+## hayvanlar için: iki nokta arasındaki düz çizgi kara üstünde ve binasız mı.
+## Başlangıç karesi sayılmaz: suya ya da binaya düşmüş bir hayvan oradan çıkabilir.
+func seg_ok(x0: float, y0: float, x1: float, y1: float) -> bool:
+	# çizginin geçtiği her kare sırayla denetlenir (köşe sıyırmaları dahil)
+	var i := floori(x0)
+	var j := floori(y0)
+	var i1 := floori(x1)
+	var j1 := floori(y1)
+	var dx := x1 - x0
+	var dy := y1 - y0
+	var si := 1 if dx > 0 else -1
+	var sj := 1 if dy > 0 else -1
+	var tdx := absf(1.0 / dx) if dx != 0 else INF
+	var tdy := absf(1.0 / dy) if dy != 0 else INF
+	var tx := ((i + 1 - x0) if dx > 0 else (x0 - i)) * tdx if dx != 0 else INF
+	var ty := ((j + 1 - y0) if dy > 0 else (y0 - j)) * tdy if dy != 0 else INF
+	for k in 64:
+		if i == i1 and j == j1:
+			return true
+		if absf(tx - ty) < 1e-6:
+			# tam köşeden geçiyor: iki yan kare de açık olmalı
+			if not walk_r(i + si, j) or not walk_r(i, j + sj):
+				return false
+			i += si
+			j += sj
+			tx += tdx
+			ty += tdy
+		elif tx < ty:
+			i += si
+			tx += tdx
+		else:
+			j += sj
+			ty += tdy
+		if not walk_r(i, j):
+			return false
+	return false
+
+## hayvanı (x, y) noktasına yönlendir: düz gidilebiliyorsa doğrudan, yoksa kısa bir yol bulunur (en çok 40 kare)
+func aim(a: Dictionary, x: float, y: float, far := false) -> bool:
+	if not walk_r(floori(x), floori(y)):
+		return false
+	if seg_ok(a.x, a.y, x, y):
+		a.tx = x
+		a.ty = y
+		a.wp = []
+		return true
+	if not far:
+		return false
+	var p = astar(floori(a.x), floori(a.y), floori(x), floori(y), 2, true)
+	if p == null or p.is_empty() or p.size() > 40:
+		return false
+	p[p.size() - 1] = Vector2(x, y)
+	a.tx = x
+	a.ty = y
+	a.wp = p
+	return true
+
+## hayvan yürüyüşü: önce ara noktalar (wp), sonra hedef (tx, ty); varınca tx boşalır
+func amble(a: Dictionary, dt: float, spd: float) -> void:
+	var wp: Array = a.get("wp", [])
+	var gx: float = a.tx
+	var gy: float = a.ty
+	if not wp.is_empty():
+		gx = wp[0].x
+		gy = wp[0].y
+	var dx: float = gx - a.x
+	var dy: float = gy - a.y
+	var l := sqrt(dx * dx + dy * dy)
+	var sp := spd * dt
+	a.an += dt
+	if absf(dx - dy) > 0.01:
+		a.face = 1 if dx - dy > 0 else -1
+	if l <= sp:
+		a.x = gx
+		a.y = gy
+		if not wp.is_empty():
+			wp.pop_front()
+		else:
+			a.tx = null
+	else:
+		a.x += dx / l * sp
+		a.y += dy / l * sp
+
+## (x, y) çevresinde r yarıçapta kara üstünde rastgele bir nokta (bulamazsa merkez)
+func land_near(x: float, y: float, r: float, rf: Callable) -> Vector2:
+	for k in 12:
+		var nx: float = x + (rf.call() - 0.5) * r
+		var ny: float = y + (rf.call() - 0.5) * r
+		if walk_r(floori(nx), floori(ny)):
+			return Vector2(nx, ny)
+	return Vector2(x, y)
 
 func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Variant:
 	if not inb(ti, tj) or T(ti, tj).t == "w":
@@ -2136,9 +2235,10 @@ func nearest_drop(v: Dictionary) -> Variant:
 func try_build(v: Dictionary) -> bool:
 	var open := bld.filter(func(b): return (not b.done or b.up) and vil.filter(func(o): return o.job != null and o.job.type == "build" and o.job.b == b).size() < (3 if b.pri else 2))
 	open.sort_custom(func(a, b): return (-1e4 if a.pri else 0.0) + d2(a.i, a.j, v.x, v.y) < (-1e4 if b.pri else 0.0) + d2(b.i, b.j, v.x, v.y))
-	if not open.is_empty() and go_to(v, open[0].i, open[0].j):
-		v.job = {"type": "build", "b": open[0], "ph": "go"}
-		return true
+	for b in open.slice(0, 3):   # ulaşılamayan bir şantiye ötekileri durdurmasın
+		if go_to(v, b.i, b.j):
+			v.job = {"type": "build", "b": b, "ph": "go"}
+			return true
 	return false
 
 func try_gather(v: Dictionary, kinds: Array) -> bool:
@@ -2175,7 +2275,7 @@ func try_hunt(v: Dictionary) -> bool:
 	for a in wild:
 		if a.pen != null or not (a.t == "boar" or a.t == "mammoth" or a.t == "rhino"):
 			continue
-		if a.t != "boar" and v.hp < 70:
+		if (a.t != "boar" and v.hp < 70) or v.hp < 40:   # yaralı avcı domuza da gitmez (döngüye girerdi)
 			continue
 		if a.t == "mammoth" and hn < 3:
 			continue
@@ -2250,6 +2350,9 @@ func start_flee(v: Dictionary) -> void:
 			best = b
 	if best != null and go_to(v, best.i, best.j):
 		v.job = {"type": "flee", "b": best, "ph": "go"}
+	else:
+		v.job = null   # kaçacak yer yok: bırakılan eski iş sahipsiz sürmesin (hasat iki kez alınmasın)
+		v.path = []
 	if not first.has("flee"):
 		first.flee = 1
 		toast.emit("%s tehlikeden kaçıyor!" % v.name, true)
@@ -2530,6 +2633,7 @@ func kill_vil(v: Dictionary, why: String) -> void:
 			o.gr = day + 5
 			vlog(o, "Dostu %s öldü. Çok üzgün." % v.name)
 		o.rel.erase(vk)
+	forget(vk)
 	add_mood(-5, 3)
 	if v.get("ti", "") != "":
 		add_mood(-3, 4)
@@ -2543,6 +2647,15 @@ func kill_vil(v: Dictionary, why: String) -> void:
 		over = true
 		if time_limit() > 0 and not won:
 			lost = true
+
+## ölen köylünün ilişki kayıtlarını herkesten (seferdekiler dahil) sil
+func forget(vk: String) -> void:
+	for o in vil:
+		o.rel.erase(vk)
+	if exped != null:
+		for x in exped.m:
+			if x.has("rel"):
+				x.rel.erase(vk)
 
 func built(b: Dictionary) -> void:
 	reveal(b.i + 0.5, b.j + 0.5, 13 if b.k == "tower" else 5)
@@ -2587,6 +2700,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				return
 	var j = v.job
 	if j == null:
+		v.hidden = false   # işi dışarıdan bölünen (ritüel, keşif, şenlik) saklanmış köylü görünür olur
 		if v.cool <= 0:
 			decide(v)
 		return
@@ -2710,6 +2824,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				var P: Dictionary = WILDP[j.pt]
 				v.path = []
 				d.tx = null
+				d.wp = []
 				j.hit -= dt
 				v.an += dt
 				v.face = 1 if (d.x - d.y) > (v.x - v.y) else -1
@@ -2997,7 +3112,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					release(v)
 					xp_add(v, "farm")
 					if j.what == "plant":
-						f.stage = "growing"
+						f.stage = "growing" if season() != 3 else "empty"   # kış geldiyse tohum tutmaz
 						f.g = 0.0
 						v.job = null
 						v.cool = 0.3
@@ -3110,6 +3225,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.timer -= dt
 				v.an += dt
 				an.tx = null
+				an.wp = []
 				if v.timer <= 0:
 					an.follow = v
 					if go_to(v, j.pen.i, j.pen.j):
@@ -3543,7 +3659,7 @@ func update_deer(dt: float) -> void:
 				var i := floori(h.x + (randf() - 0.5) * 12)
 				var j := floori(h.y + (randf() - 0.5) * 12)
 				var d := Vector2(i - c, j - c).length()
-				if walk(i, j) and d > 6 and d < 45:
+				if walk_r(i, j) and d > 6 and d < 45.0 * N / 128.0 and seg_ok(h.x, h.y, i + 0.5, j + 0.5):
 					h.x = i + 0.5
 					h.y = j + 0.5
 					break
@@ -3553,28 +3669,12 @@ func update_deer(dt: float) -> void:
 			if d.wait <= 0:
 				var h: Dictionary = herds[d.h]
 				for k in 10:
-					var x: float = h.x + (randf() - 0.5) * 4
-					var y: float = h.y + (randf() - 0.5) * 4
-					if walk(floori(x), floori(y)):
-						d.tx = x
-						d.ty = y
+					# son denemede sürüden kopmuşsa dolaşarak yol arar
+					if aim(d, h.x + (randf() - 0.5) * 4, h.y + (randf() - 0.5) * 4, k == 9):
 						break
 				d.wait = 2 + randf() * 5
 		else:
-			var dx: float = d.tx - d.x
-			var dy: float = d.ty - d.y
-			var l := sqrt(dx * dx + dy * dy)
-			var sp := 0.9 * dt
-			d.an += dt
-			if absf(dx - dy) > 0.01:
-				d.face = 1 if dx - dy > 0 else -1
-			if l <= sp:
-				d.x = d.tx
-				d.y = d.ty
-				d.tx = null
-			else:
-				d.x += dx / l * sp
-				d.y += dy / l * sp
+			amble(d, dt, 0.9)
 
 ## büyük haritada kurtlar kenardan değil, köye 18-26 kare uzaktaki yerlerden gelir
 func _wolf_spot(r0: float, r1: float) -> Variant:
@@ -3717,7 +3817,8 @@ func ser() -> Dictionary:
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
-		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
+		"vid_next": vid_next, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
+		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp] + ([a.mig.x, a.mig.y] if a.has("mig") else []))}
 
 func load_data(d: Dictionary) -> bool:
 	if d.get("v", 0) != 2 or not d.has("seed"):
@@ -3910,6 +4011,7 @@ func load_data(d: Dictionary) -> bool:
 	vil = []
 	for x in d.vil:
 		vload(x)
+	vid_next = maxi(vid_next, int(d.get("vid_next", 0)))
 	if exped != null:   # seferdekilerin kimlikleri yeni doğanlara verilmesin
 		for x in exped.m:
 			vid_next = maxi(vid_next, int(x.get("id", 0)) + 1)
@@ -3925,10 +4027,19 @@ func load_data(d: Dictionary) -> bool:
 			var pi := int(x[3])
 			var a := _wild(x[0], x[1], x[2], bld[pi] if pi >= 0 and pi < bld.size() else null)
 			a.hp = int(x[4])
+			if x.size() >= 7:   # göç eden mamut yolunu sürdürür
+				a.mig = Vector2(float(x[5]), float(x[6]))
 			wild.append(a)
 	else:
 		spawn_wild(rng_from(seed + 11))
 	sync_dogs(true)
+	upd_pack()
+	# akın sürerken kaydedilmişse akıncılar yüklenince yeniden gelir (kaydet/yükle ile kaçılmasın)
+	match int(d.get("raid_live", 0)):
+		1:
+			raid_at = day
+		2:
+			horde_at = day
 	assign_roles()
 	return true
 
@@ -4155,8 +4266,13 @@ func try_heal(v: Dictionary) -> bool:
 func pen_count(b: Dictionary) -> int:
 	return wild.filter(func(a): return a.pen == b).size()
 
+## ağıldaki hayvanlar + yolda getirilenler
+func pen_load(b: Dictionary) -> int:
+	return pen_count(b) + vil.filter(func(o): return o.job != null and o.job.type == "tame" and is_same(o.job.pen, b)).size()
+
 func try_herd(v: Dictionary) -> bool:
-	var pens := bld.filter(func(b): return b.k == "pen" and b.done and pen_count(b) < 4)
+	var pens := bld.filter(func(b): return b.k == "pen" and b.done and pen_load(b) < 4)
+	pens.sort_custom(func(a, b): return pen_load(a) < pen_load(b))
 	if pens.is_empty():
 		return false
 	var c := wild.filter(func(a): return (a.t == "goat" or a.t == "sheep") and a.pen == null and a.follow == null)
@@ -4182,7 +4298,8 @@ func spawn_group(tp: String, n: int, r: Callable) -> void:
 		if d < 12 or d > 50.0 * N / 128.0 or not walk(i, j):
 			continue
 		for k in n:
-			wild.append(_wild(tp, i + 0.5 + (r.call() - 0.5) * 2, j + 0.5 + (r.call() - 0.5) * 2))
+			var q := land_near(i + 0.5, j + 0.5, 2.0, r)
+			wild.append(_wild(tp, q.x, q.y))
 		return
 
 func spawn_wild(r: Callable) -> void:
@@ -4257,15 +4374,17 @@ func update_wild(dt: float) -> void:
 				continue
 			var stp := to.normalized() * minf(5.0, to.length())
 			for k in 6:
-				var nx: float = a.x + stp.x + (randf() - 0.5) * 3
-				var ny: float = a.y + stp.y + (randf() - 0.5) * 3
-				if walk(floori(nx), floori(ny)):
-					a.tx = nx
-					a.ty = ny
+				if aim(a, a.x + stp.x + (randf() - 0.5) * 3, a.y + stp.y + (randf() - 0.5) * 3, k == 5):
 					break
-			if a.tx == null:
-				a.x += stp.x * 0.3
-				a.y += stp.y * 0.3
+			if a.tx != null:
+				a.stuck = 0
+			else:
+				# önü kapalı (su, bina): birkaç denemeden sonra sürü göçü bırakıp orada kalır
+				a.stuck = int(a.get("stuck", 0)) + 1
+				if a.stuck > 4:
+					a.erase("mig")
+					a.hx = a.x
+					a.hy = a.y
 			continue
 		if a.tx == null:
 			a.wait -= dt
@@ -4274,33 +4393,23 @@ func update_wild(dt: float) -> void:
 					var R := 0.6 if a.pen != null else 5.0
 					var x: float = a.hx + (randf() - 0.5) * R
 					var y: float = a.hy + (randf() - 0.5) * R
-					if a.pen != null or walk(floori(x), floori(y)):
+					if a.pen != null:
 						a.tx = x
 						a.ty = y
+						a.wp = []
+						break
+					if aim(a, x, y, k == 7):
 						break
 				a.wait = (4.0 if a.t == "mammoth" else 2.0) + randf() * 5
 				if a.pen == null and randf() < 0.05:
 					var nx: float = a.hx + (randf() - 0.5) * 10
 					var ny: float = a.hy + (randf() - 0.5) * 10
 					var dc := Vector2(nx - N / 2.0, ny - N / 2.0).length()
-					if walk(floori(nx), floori(ny)) and dc > 9 and dc < 55:
+					if walk_r(floori(nx), floori(ny)) and dc > 9 and dc < 55.0 * N / 128.0 and seg_ok(a.hx, a.hy, nx, ny):
 						a.hx = nx
 						a.hy = ny
 		else:
-			var dx: float = a.tx - a.x
-			var dy: float = a.ty - a.y
-			var l := sqrt(dx * dx + dy * dy)
-			var sp: float = WILDP[a.t].sp * dt
-			a.an += dt
-			if absf(dx - dy) > 0.01:
-				a.face = 1 if dx - dy > 0 else -1
-			if l <= sp:
-				a.x = a.tx
-				a.y = a.ty
-				a.tx = null
-			else:
-				a.x += dx / l * sp
-				a.y += dy / l * sp
+			amble(a, dt, WILDP[a.t].sp)
 
 
 # ---------------- tehlikeler: ayı, akıncılar, köpekler ----------------
@@ -4394,7 +4503,7 @@ func update_bears(dt: float) -> void:
 					bears.erase(w)
 					continue
 				w.path = p
-			if step_path(w, dt, 1.2) or w.life <= -30:
+			if step_path(w, dt, 1.2) or w.life <= 0:
 				bears.erase(w)
 			continue
 		if w.rt <= 0:
@@ -4477,6 +4586,14 @@ func remove_bld(b: Dictionary) -> void:
 			a.pen = null
 			a.hx = a.x
 			a.hy = a.y
+	# yıkılan binanın etkileri hemen kalksın
+	if b.k == "well" or b.k == "field":
+		upd_wet()
+	if b.k == "pen":
+		upd_pack()
+	if b.k == "lodge":
+		while dogs.size() > count("lodge"):
+			dogs.pop_back()
 
 func update_raiders(dt: float) -> void:
 	if raid_on and raiders.is_empty():
@@ -4666,6 +4783,8 @@ func update_dogs(dt: float) -> void:
 			if d2(tx, ty, d.x, d.y) > 2.5 and d.rt <= 0:
 				d.rt = 1.0
 				var p = astar(floori(d.x), floori(d.y), floori(tx), floori(ty))
+				if p != null and not p.is_empty() and not walk_r(floori(tx), floori(ty)):
+					p.pop_back()   # sahibi binada çalışıyor: köpek kapıda bekler
 				d.path = p if p != null else []
 		if not d.path.is_empty():
 			step_path(d, dt, 2.2)
@@ -4677,10 +4796,12 @@ func demolish(b: Dictionary) -> void:
 	if b.k == "fire" or not bld.has(b):
 		return
 	var c: Dictionary = BD[b.k].cost
-	var half: bool = b.done or b.get("moved", false)
+	var half: bool = b.done or b.get("moved", false) or b.get("sprung", false)   # tetiklenmiş tuzak da kullanılmış sayılır
 	var f := 0.5 if half else 1.0
 	st.w += floori(c.w * f)
 	st.s += floori(c.s * f)
+	if b.k == "anit":
+		st.cu += 2 if half else 4   # anıtın bakırı da geri gelir
 	if UPG.has(b.k) and (b.up or b.lv >= 2):
 		var uc: Dictionary = UPG[b.k].cost
 		var uf := 1.0 if b.up else 0.5

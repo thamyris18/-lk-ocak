@@ -761,6 +761,8 @@ func refresh() -> void:
 	ref_us = Time.get_ticks_usec() - t0
 
 func _refresh() -> void:
+	if main.single_mode():
+		main._sync_ghost()   # yerleşim geçerliliği değişince "Kur/Olmaz" da güncellensin
 	var st := g.st
 	var pop := g.vil.size()
 	var ah := roundi(g.avg_hap())
@@ -987,7 +989,7 @@ func _card() -> void:
 	render_acts(sel)
 
 func _rn(r: String) -> String:
-	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban", "guard": "bekçi"}.get(r, r)
+	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban", "guard": "bekçi", "water": "sucu", "shaman": "şaman"}.get(r, r)
 
 
 func _cost_s(c: Dictionary) -> String:
@@ -1004,6 +1006,7 @@ var acts: HFlowContainer
 var acts_key := ""
 var acts_role := false
 var del_t := 0
+var del_b = null   # "Yık" onayı hangi bina için
 var kab_sheet: PanelContainer
 var stat_lbl: Label
 var auto_rows := {}
@@ -1099,8 +1102,11 @@ func _need_role(k: String) -> String:
 func render_acts(sel) -> void:
 	var key := ""
 	if sel != null:
-		key = "%d|%s|%s|%s|%s|%d" % [sel.get_instance_id() if sel is Object else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)), sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 else 0]
-		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(hash(sel) if sel is Dictionary else 0)
+		# kimlik kararlı olmalı: hash(sel) köylü her adım yürüdükçe değişir, düğmeler basılırken yeniden kurulurdu
+		var sid: int = sel.get_instance_id() if sel is Object else (int(sel.id) * 7919 if sel.has("hunger") and sel.has("id") else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)))
+		key = "%d|%s|%s|%s|%s|%d" % [sid, sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, sel) else 0]
+		var sj = sel.get("job")
+		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + (str(sj.get("type", "")) if sj is Dictionary else "")
 	if key == acts_key:
 		return
 	acts_key = key
@@ -1168,14 +1174,16 @@ func render_acts(sel) -> void:
 			_act("+ İşçi", func(): g.add_worker(rk))
 		if not Game.WALLS.has(b.k) and b.k != "road":
 			_act("Taşı", func(): main.set_mode("move"))
-		var armed := Time.get_ticks_msec() - del_t < 3000
+		var armed := Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, b)
 		_act("Emin misin?" if armed else "Yık", func():
-			if Time.get_ticks_msec() - del_t < 3000:
+			if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, b):
 				del_t = 0
+				del_b = null
 				g.demolish(b)
 				main.view.sel = null
 			else:
-				del_t = Time.get_ticks_msec())
+				del_t = Time.get_ticks_msec()
+				del_b = b)
 
 func render_kab() -> void:
 	if g == null or g.auto.is_empty():
@@ -1973,7 +1981,17 @@ func open_trade() -> void:
 		open_sheet(trade_sheet)
 	render_trade()
 
+var trade_key := ""
 func render_trade() -> void:
+	# yalnız teklifler ya da stok değişince yeniden kur (düğme basılırken silinmesin)
+	var tk := ""
+	if g.trader != null:
+		tk = str(g.trader.until - g.day)
+		for o in g.trader.offers:
+			tk += "|%d|%d|%s" % [o.left, g.st.get(o.give, 0), g.can_trade(o)]
+	if tk == trade_key and trade_rows.get_child_count() > 0:
+		return
+	trade_key = tk
 	for c in trade_rows.get_children():
 		trade_rows.remove_child(c)
 		c.queue_free()
@@ -2002,6 +2020,8 @@ func render_trade() -> void:
 		trade_rows.add_child(r)
 
 func edge_hit(p: Vector2):
+	if not edges.is_visible_in_tree():
+		return null   # oklar gizliyken eski dokunma alanları çalışmasın
 	return edges.hit(p)
 
 

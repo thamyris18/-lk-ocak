@@ -273,6 +273,8 @@ func _draw_all() -> void:
 			L.append([g.trader.x + g.trader.y, 9, g.trader, tp])
 	for e in flat:
 		draw_bld(e[0], e[1], s)
+		if is_same(e[0], sel):
+			ring(e[1], 24, 11)
 		if e[0].pri:
 			flag(e[1])
 	# derinlik sırası: yerleşik (hızlı) sayı sıralamasıyla
@@ -427,7 +429,7 @@ func tree_spr(o: Dictionary, s: int) -> String:
 			return "r_pine_dry"
 		return "r_pine_spring" if s == 0 else "r_pine"
 	if s == 2:
-		if g.day % Game.SDAYS >= 3 and h != 0:
+		if (g.season() == 3 or g.day % Game.SDAYS >= 3) and h != 0:
 			return "r_oak_fall"   # sonbahar sonu: yapraklar dökülüyor
 		return ["r_oak2", "r_oak_red", "r_oak_yellow", "r_oak_red"][h]
 	if s == 0 and h == 1:
@@ -943,7 +945,7 @@ func draw_bear(w: Dictionary, p: Vector2) -> void:
 		n = "bear_walk0"
 	spr(n, p, 1.0, w.face < 0)
 	if g.is_night():
-		ellipse(p + Vector2(14 * w.face, -26), 1.4, 1.2, Color("ffd34a"))
+		oval(p + Vector2(14 * w.face, -26), 1.4, 1.2, Color("ffd34a"), 6)
 	if w.hp < 6:
 		hpbar(Vector2(p.x, p.y - 46), 16, w.hp / 6.0)
 

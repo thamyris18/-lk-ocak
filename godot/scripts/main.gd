@@ -399,6 +399,7 @@ func new_game(diff := 1, tut := false, scen := "") -> void:
 		DirAccess.remove_absolute(SAVE)
 	ui.kab_seen = false
 	ui.adv_on = false
+	ui.win_box.visible = false   # eski zafer penceresi yeni oyunda kalmasın
 	_start_fresh(diff, tut, scen)
 	set_mode("")
 	view.sel = null
@@ -738,6 +739,8 @@ func save_game() -> void:
 	if demo:
 		return
 	if g.over or g.vil.is_empty():
+		if g.over and not demo:
+			DirAccess.remove_absolute(SAVE)   # kabile dağıldı: yeniden açınca dirilmesin
 		return
 	var d := g.ser()
 	d.cam = [cam.position.x, cam.position.y, cam.zoom.x]
@@ -775,6 +778,7 @@ func slot_save(k: int) -> bool:
 func slot_load(k: int) -> bool:
 	if not FileAccess.file_exists(slot_path(k)) or not _load(slot_path(k)):
 		return false
+	ui.win_box.visible = false
 	ui.kab_seen = false
 	ui.adv_on = false
 	save_game()
@@ -898,7 +902,12 @@ func _load(path := SAVE) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if typeof(d) != TYPE_DICTIONARY or not g.load_data(d):
+	if typeof(d) != TYPE_DICTIONARY:
+		return false
+	var bak := g.ser()
+	if not g.load_data(d):
+		g.load_data(bak)   # bozuk kayıt: eldeki oyun bozulmasın
+		ground.refresh()
 		return false
 	ground.refresh()
 	if d.has("cam"):
