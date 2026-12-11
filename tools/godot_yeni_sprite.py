@@ -433,6 +433,20 @@ if os.path.exists(SRC + "30-tepeler.webp"):
             nm.append(f"hl_rock{c}")
     base_anchor(nm, 0.2)
 
+# 31: kıyı süsleri (4×2): üst satır kamış öbekleri dc_reed0..2 + kışın kuru kamış dc_reed_w,
+# alt satır kıyı taşları dc_stone0..1 ve nilüferler dc_lily0..1 (nilüfer ortasından tutturulur).
+for f31 in ["31-kiyi.png", "31-kiyi.webp"]:
+    if os.path.exists(SRC + f31):
+        cs = cells(load_clean(f31), 4, 2)
+        sp = {(0, 0): ("dc_reed0", 36), (0, 1): ("dc_reed1", 36), (0, 2): ("dc_reed2", 36), (0, 3): ("dc_reed_w", 36),
+              (1, 0): ("dc_stone0", 20), (1, 1): ("dc_stone1", 20), (1, 2): ("dc_lily0", 24), (1, 3): ("dc_lily1", 24)}
+        for key, (n, w) in sp.items():
+            if key in cs:
+                group(cs, {key: n}, w, key, 1)
+                if n.startswith("dc_lily"):
+                    img, ax, ay = out[n]
+                    out[n] = (img, ax, img.height / 2)
+
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
 W = 2048

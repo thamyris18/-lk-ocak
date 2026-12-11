@@ -83,7 +83,7 @@ func _process(_dt: float) -> void:
 	elif g and not g.tiles.is_empty() and g.day != wday:
 		wday = g.day
 		for c in chunks:
-			if c.pass_i == 1:
+			if c.pass_i == 1 or c.pass_i == 2:
 				c.queue_redraw()
 
 ## mevsime göre su renkleri ve akarsu yönü
@@ -95,6 +95,47 @@ func _water_look() -> void:
 	wmat.set_shader_parameter("c_shore", [Vector3(0.40, 0.60, 0.57), Vector3(0.42, 0.62, 0.57), Vector3(0.42, 0.56, 0.53), Vector3(0.8, 0.86, 0.9)][s])
 	wmat.set_shader_parameter("flow", g.rflow)
 	wmat.set_shader_parameter("c_sand", [Vector3(0.74, 0.66, 0.50), Vector3(0.76, 0.67, 0.49), Vector3(0.70, 0.62, 0.48), Vector3(0.88, 0.9, 0.93)][s])
+
+## çimen öbekleri ve kır çiçekleri: parça başına renk başına tek çizim komutu
+const TUFT_C := [[Color(0.27, 0.42, 0.13, 0.85), Color(0.50, 0.62, 0.22, 0.8)], [Color(0.25, 0.40, 0.12, 0.85), Color(0.55, 0.62, 0.20, 0.8)], [Color(0.45, 0.38, 0.16, 0.85), Color(0.66, 0.55, 0.26, 0.8)]]
+const FLOWER_C := [Color(0.95, 0.94, 0.86, 0.8), Color(0.95, 0.85, 0.42, 0.8), Color(0.78, 0.66, 0.88, 0.75), Color(0.92, 0.66, 0.66, 0.75)]
+
+func _tufts(ci: CanvasItem, bi: int, bj: int) -> void:
+	var s := season
+	if s == 3 or mixq > 1:
+		return
+	var N := Game.N
+	var dark := PackedVector2Array()
+	var lite := PackedVector2Array()
+	var fl := [PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
+	for j in range(bj * C, mini(N, bj * C + C)):
+		for i in range(bi * C, mini(N, bi * C + C)):
+			var t := g.T(i, j)
+			if t.t != "g" or t.get("hl", false) or g.wear[j * N + i] > 15:
+				continue
+			var h: int = absi((i * 73856093) ^ (j * 19349663) ^ 0x5bd1e995)
+			var c := Vector2((i - j) * 32, (i + j + 1) * 16)
+			# karede 0–2 öbek
+			for k in (h % 7) / 3:
+				var q := h >> (4 + k * 6)
+				var b := c + Vector2(float(q % 37) - 18.0, float((q >> 3) % 15) - 7.0)
+				var tall := 4.0 + float(q % 3)
+				var arr := dark if (q >> 2) % 2 == 0 else lite
+				arr.append_array([b, b + Vector2(-2.5, -tall + 1), b, b + Vector2(0.3, -tall - 1), b, b + Vector2(2.8, -tall + 1.5)])
+			# kır çiçekleri: baharda bol, yazın az
+			if s < 2 and h % (6 if s == 0 else 15) == 0:
+				var fc: int = (h >> 9) % 4
+				for k in 3 + (h >> 12) % 3:
+					var q := h >> (k * 3)
+					var b := c + Vector2(float((q * 7) % 31) - 15.0, float((q * 5) % 13) - 6.0)
+					fl[fc].append_array([b, b + Vector2(1.2, 0)])
+	if not dark.is_empty():
+		ci.draw_multiline(dark, TUFT_C[s][0], 1.2)
+	if not lite.is_empty():
+		ci.draw_multiline(lite, TUFT_C[s][1], 1.2)
+	for k in 4:
+		if not fl[k].is_empty():
+			ci.draw_multiline(fl[k], FLOWER_C[k], 2.0)
 
 func _put(ci: CanvasItem, t: Texture2D, c: Vector2, k: float, flip: bool, col := Color.WHITE) -> void:
 	var w := 68.0 * k
@@ -111,6 +152,9 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 		return
 	var s := season
 	var N := Game.N
+	if p == 2:
+		_tufts(ci, bi, bj)
+		return
 	for j in range(bj * C, mini(N, bj * C + C)):
 		for i in range(bi * C, mini(N, bi * C + C)):
 			var t := g.T(i, j)

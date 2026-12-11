@@ -172,6 +172,8 @@ func _draw_all() -> void:
 	for z in g.zones:
 		var zc := Color(0.9, 0.3, 0.2) if z.k == "nocut" else Color(0.35, 0.8, 0.95)
 		zquad(z.i0, z.j0, z.i1, z.j1, Color(zc, 0.2 if zon else 0.11), Color(zc, 0.9 if zon else 0.6))
+	_deco_check()
+	var dq := []
 	var L := []
 	var flat := []
 	for j in range(j0, j1 + 1):
@@ -180,6 +182,8 @@ func _draw_all() -> void:
 			if not vr.has_point(p):
 				continue
 			var o = g.res_at[j * N + i]
+			if deco[j * N + i] != 0 and o == null and g.bld_at[j * N + i] == null:
+				dq.append([deco[j * N + i], p, i * 31 + j * 17])
 			if o != null:
 				L.append([i + j + 1.0, 0, o, p])
 			elif g.wet > 0.05 and not lod and (i * 7 + j * 13) % 11 == 0 and g.bld_at[j * N + i] == null and g.T(i, j).t != "w":
@@ -245,6 +249,8 @@ func _draw_all() -> void:
 		var tp := Game.iso(g.trader.x, g.trader.y)
 		if vr.has_point(tp):
 			L.append([g.trader.x + g.trader.y, 9, g.trader, tp])
+	draw_deco(dq, s)
+	_fish_fx(i0, i1, j0, j1, s)
 	for e in flat:
 		draw_bld(e[0], e[1], s)
 		if is_same(e[0], sel):
@@ -270,6 +276,8 @@ func _draw_all() -> void:
 					flag(p + Vector2(8, -20))
 			1:
 				draw_bld(o, p, s)
+				if o.k == "fire" and o.done:
+					sparks(p, o.i * 1.3 + o.j)
 				if o.done and not lod and (o.k == "hut" or o.k == "fire"):
 					smoke(p + (Vector2(6, -40) if o.k == "hut" else Vector2(0, -16)), o.i * 0.37 + o.j * 0.11, 1.0 if o.k == "hut" else 1.4)
 				if o.get("burn", 0.0) > 0.0:
@@ -319,6 +327,7 @@ func _draw_all() -> void:
 				ellipse(p + Vector2(1, 0), 7, 2.4, Color(0.08, 0.12, 0.04, 0.25))
 				var mv: bool = not o.path.is_empty()
 				spr("dog_run%d" % (int(o.an * (10 if o.run else 7)) % 4) if mv else "dog_sit", p, 1.0, o.face < 0)
+	draw_birds(vr)
 	draw_arrows()
 	draw_ghost()
 	for bd in badges:
@@ -1385,3 +1394,218 @@ func draw_trader(p: Vector2) -> void:
 	var f := p + Vector2(16, -2)
 	draw_line(f, f - Vector2(0, 30), Color("3a2a1a"), 1.5)
 	draw_colored_polygon(PackedVector2Array([f - Vector2(0, 30), f - Vector2(-12, 26), f - Vector2(0, 22)]), Color("e0b23a"))
+
+
+# ---------------- kıyı süsleri, sıçrayan balık, kuşlar, kıvılcım ----------------
+# deco: kare başına 1 bayt; alt 2 bit tür (1 kamış, 2 kıyı taşı, 3 nilüfer), sonraki 2 bit suya/karaya yön
+var deco := PackedByteArray()
+var deco_key := ""
+const DIRS4 := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+func _deco_check() -> void:
+	var key := "%d/%d/%d/%s" % [g.seed, Game.N, g.gv, g.mtype]
+	if key == deco_key and deco.size() == Game.N * Game.N:
+		return
+	deco_key = key
+	var N := Game.N
+	deco = PackedByteArray()
+	deco.resize(N * N)
+	for j in range(1, N - 1):
+		for i in range(1, N - 1):
+			var t: Dictionary = g.T(i, j)
+			var h: int = absi((i * 92837111) ^ (j * 689287499) ^ 0x2f6b)
+			var water: bool = t.t == "w"
+			var dir := -1
+			var nb := 0
+			for d in 4:
+				var o: Dictionary = g.T(i + DIRS4[d].x, j + DIRS4[d].y)
+				if (o.t == "w") != water:
+					nb += 1
+					if dir < 0 or h % (nb + 1) == 0:
+						dir = d
+			if dir < 0:
+				continue
+			if water:
+				# nilüfer: durgun suda (göl/gölet), kıyıya yakın
+				if not t.get("rv", false) and h % 4 == 0:
+					deco[j * N + i] = 3 | (dir << 2)
+			elif not t.get("hl", false) and not t.get("fd", false):
+				if h % 7 < 4:
+					deco[j * N + i] = 1 | (dir << 2)
+				elif h % 7 == 5:
+					deco[j * N + i] = 2 | (dir << 2)
+
+func _toward(d: int, k: float) -> Vector2:
+	var v: Vector2i = DIRS4[d]
+	return Vector2((v.x - v.y) * 32, (v.x + v.y) * 16) * k
+
+const REED_C := [Color(0.33, 0.50, 0.18), Color(0.30, 0.47, 0.15), Color(0.62, 0.52, 0.24), Color(0.72, 0.64, 0.46)]
+const REED_C2 := [Color(0.48, 0.64, 0.26), Color(0.46, 0.62, 0.22), Color(0.74, 0.62, 0.30), Color(0.84, 0.78, 0.62)]
+
+func _oval_tris(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, c: Vector2, rx: float, ry: float, col: Color, n := 8) -> void:
+	var b := pts.size()
+	pts.append(c)
+	cols.append(col)
+	for k in n:
+		var a := TAU * k / n
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+		cols.append(col)
+	for k in n:
+		idx.append_array([b, b + 1 + k, b + 1 + (k + 1) % n])
+
+func draw_deco(dq: Array, s: int) -> void:
+	if dq.is_empty():
+		return
+	var spr_ok := SP.has("dc_reed0")
+	var stem := PackedVector2Array()
+	var stem2 := PackedVector2Array()
+	var heads := PackedVector2Array()
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for e in dq:
+		var kind: int = e[0] & 3
+		var d: int = (e[0] >> 2) & 3
+		var h: int = e[2]
+		var p: Vector2 = e[1]
+		match kind:
+			1:
+				var b := p + _toward(d, 0.4) + Vector2(float(h % 9) - 4.0, 0)
+				if spr_ok:
+					spr("dc_reed_w" if s == 3 and SP.has("dc_reed_w") else "dc_reed%d" % (h % 3), b, 1.0, h % 2 == 0)
+					continue
+				var sw := sin(rt * 1.6 + h * 0.37) * 1.6
+				for k in 9 + h % 4:
+					var x := float((h * (k + 3)) % 19) - 9.0
+					var ht := 12.0 + float((h + k * 7) % 12)
+					var tip := b + Vector2(x * 1.25 + sw * (ht / 20.0), -ht)
+					var base := b + Vector2(x, float(k % 3))
+					(stem if k % 2 == 0 else stem2).append_array([base, tip])
+					if k % 3 == 1 and s < 3:
+						heads.append_array([tip + Vector2(0, 7), tip + Vector2(0, 2)])
+			2:
+				var b := p + _toward(d, 0.28) + Vector2(float(h % 11) - 5.0, float(h % 5) - 2.0)
+				if SP.has("dc_stone0"):
+					spr("dc_stone%d" % (h % 2), b, 1.0, h % 2 == 0, Color(0.92, 0.95, 1.0) if s == 3 else Color.WHITE)
+					continue
+				var big := 3.5 + float(h % 4)
+				_oval_tris(pts, cols, idx, b + Vector2(1.5, 1.2), big + 1.0, big * 0.5 + 0.5, Color(0.1, 0.12, 0.08, 0.3))
+				_oval_tris(pts, cols, idx, b, big, big * 0.62, Color(0.52, 0.51, 0.47) if s < 3 else Color(0.8, 0.82, 0.85))
+				_oval_tris(pts, cols, idx, b + Vector2(-big * 0.3, -big * 0.25), big * 0.5, big * 0.28, Color(0.68, 0.67, 0.62) if s < 3 else Color(0.95, 0.96, 0.98))
+				if h % 3 == 0:
+					var b2 := b + Vector2(big + 2.5, 1.5)
+					_oval_tris(pts, cols, idx, b2, big * 0.55, big * 0.35, Color(0.47, 0.46, 0.43) if s < 3 else Color(0.82, 0.84, 0.87))
+			3:
+				if s == 3:
+					continue
+				var b := p + _toward(d, 0.18) + Vector2(float(h % 13) - 6.0, float(h % 7) - 3.0)
+				if SP.has("dc_lily0"):
+					spr("dc_lily%d" % (h % 2), b, 1.0, h % 2 == 0, Color(0.9, 0.75, 0.5) if s == 2 else Color.WHITE)
+					continue
+				var bob := sin(rt * 0.9 + h) * 0.6
+				var gc: Color = [Color(0.27, 0.52, 0.22), Color(0.25, 0.50, 0.20), Color(0.52, 0.48, 0.22)][s]
+				for k in 2 + h % 2:
+					var q := b + Vector2(float((h * (k + 2)) % 15) - 7.0, float((h + k * 5) % 7) - 3.0 + bob)
+					var r := 3.2 + float((h + k) % 3)
+					_oval_tris(pts, cols, idx, q, r, r * 0.5, gc.darkened(0.25))
+					_oval_tris(pts, cols, idx, q + Vector2(-0.4, -0.5), r * 0.86, r * 0.42, gc)
+					if k == 0 and s < 2 and h % 3 == 0:
+						_oval_tris(pts, cols, idx, q + Vector2(0.5, -1.6), 1.7, 1.2, Color(0.98, 0.78, 0.86) if h % 2 == 0 else Color(0.98, 0.97, 0.92), 6)
+	if not stem.is_empty():
+		draw_multiline(stem, REED_C[s], 1.8)
+	if not stem2.is_empty():
+		draw_multiline(stem2, REED_C2[s], 1.5)
+	if not heads.is_empty():
+		draw_multiline(heads, Color(0.40, 0.26, 0.14), 3.2)
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
+
+## sıçrayan balıklar: ara sıra görünen su karesinden balık sıçrar, halka yayılır
+var fishfx: Array = []
+var _fx_last := 0.0
+
+func _fish_fx(i0: int, i1: int, j0: int, j1: int, s: int) -> void:
+	var dt := rt - _fx_last
+	_fx_last = rt
+	if s != 3 and fishfx.size() < 3 and randf() < dt * 0.35:
+		for tr in 8:
+			var i := randi_range(i0, i1)
+			var j := randi_range(j0, j1)
+			if g.inb(i, j) and g.T(i, j).t == "w" and g.wd[j * Game.N + i] >= 2:
+				fishfx.append({"p": Game.iso(i + randf(), j + randf()), "t0": rt, "dx": 10.0 if randf() < 0.5 else -10.0})
+				break
+	var keep: Array = []
+	for f in fishfx:
+		var u: float = (rt - f.t0) / 0.8
+		var p: Vector2 = f.p
+		if u < 1.0:
+			var x: float = f.dx * u
+			var y := -sin(PI * u) * 11.0
+			var ang := atan2(-cos(PI * u) * 11.0 * PI, f.dx)
+			var c := p + Vector2(x, y)
+			var dv := Vector2(cos(ang), sin(ang)) * 3.6
+			var nv := Vector2(-dv.y, dv.x) * 0.36
+			poly([c - dv, c + nv, c + dv, c - nv], Color(0.80, 0.84, 0.86))
+			poly([c - dv, c - dv * 1.6 + nv * 1.6, c - dv * 1.6 - nv * 1.6], Color(0.62, 0.68, 0.72))
+		# halkalar: sıçrayışta ve düşüşte
+		for e in [[0.0, Vector2.ZERO], [1.0, Vector2(f.dx, 0)]]:
+			var v: float = (rt - f.t0 - e[0] * 0.8) / 1.2
+			if v > 0.0 and v < 1.0:
+				var r := 3.0 + v * 10.0
+				draw_polyline(oval(p + e[1], r, r * 0.45, Color.WHITE, 14), Color(0.9, 0.96, 1.0, 0.55 * (1.0 - v)), 1.0)
+		if rt - f.t0 < 2.1:
+			keep.append(f)
+	fishfx = keep
+
+## kuş sürüleri: gündüz ara sıra ekranın bir ucundan öbürüne V düzeninde geçer
+var birds = null
+var bird_next := 6.0
+
+func draw_birds(vr: Rect2) -> void:
+	if birds == null:
+		if rt > bird_next and not g.is_night():
+			var ang := randf() * TAU
+			var dir := Vector2(cos(ang), sin(ang) * 0.6).normalized()
+			var c := vr.get_center()
+			var rad := vr.size.length() * 0.55
+			birds = {"p": c - dir * rad + Vector2(dir.y, -dir.x) * randf_range(-0.3, 0.3) * rad, "v": dir * randf_range(55.0, 75.0), "n": randi_range(3, 7), "t": 0.0, "life": rad * 2.0 / 60.0}
+		return
+	var dt: float = rt - birds.get("rt", rt)
+	birds.rt = rt
+	birds.p += birds.v * dt
+	birds.t += dt
+	if birds.t > birds.life + 4.0:
+		birds = null
+		bird_next = rt + randf_range(25.0, 50.0)
+		return
+	var segs := PackedVector2Array()
+	var shad := PackedVector2Array()
+	var fw: Vector2 = birds.v.normalized()
+	var side := Vector2(-fw.y, fw.x)
+	for k in birds.n:
+		var row: int = (k + 1) / 2
+		var off: Vector2 = -fw * row * 13.0 + side * row * 11.0 * (1 if k % 2 == 1 else -1)
+		var b: Vector2 = birds.p + off
+		var flap := sin(rt * 9.0 + k * 1.3)
+		var wing := 6.0
+		var up := Vector2(0, -2.5 - flap * 2.5)
+		segs.append_array([b, b - side * wing + up - fw * 2.0, b, b + side * wing + up - fw * 2.0])
+		var sb := b + Vector2(18, 70)
+		shad.append_array([sb, sb - side * wing - fw * 2.0, sb, sb + side * wing - fw * 2.0])
+	draw_multiline(shad, Color(0.05, 0.08, 0.03, 0.16), 2.0)
+	draw_multiline(segs, Color(0.12, 0.10, 0.09, 0.85), 1.6)
+
+## ocaktan yükselen kıvılcımlar
+func sparks(p: Vector2, seed: float) -> void:
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	for k in 8:
+		var ph := rt * 0.6 + k * 0.125 + seed * 0.1
+		var u := ph - floorf(ph)
+		var n := floorf(ph) * 3.7 + k * 12.9 + seed
+		var x := sin(n) * 7.0 * u + sin(rt * 3.0 + k) * 2.0 * u
+		var q := p + Vector2(x, -12.0 - u * 44.0)
+		pts.append_array([q, q + Vector2(0.4, -1.6)])
+		var c := Color(1.0, 0.75 - u * 0.4, 0.25, (1.0 - u) * 0.95)
+		cols.append(c)
+	draw_multiline_colors(pts, cols, 1.8)

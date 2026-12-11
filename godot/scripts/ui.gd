@@ -794,12 +794,11 @@ func _refresh() -> void:
 		danger = " · kurtlar!"
 	elif not g.great.get("plan", {}).is_empty() and int(g.great.plan.at) - g.day <= 3:
 		danger = " · %s yakın" % Game.GREAT[g.great.plan.k].n.to_lower()
-	# en çok iki ek: tehlike önce, sonra hava, sonra gece (şerit ekrandan taşmasın)
+	# ekler sığdığı kadar: tehlike önce, sonra hava, sonra gece (şerit taşıp "…" ile kesilmesin)
 	var ex := danger
-	if g.weather != null and ex.count(" · ") < 2:
-		ex = " · " + Game.WEATHER[g.weather.k] + ex
-	if g.is_night() and ex.count(" · ") < 2:
-		ex = " · gece" + ex
+	for add in [(" · " + Game.WEATHER[g.weather.k].to_lower()) if g.weather != null else "", " · gece" if g.is_night() else ""]:
+		if add != "" and ("Gün %d%s%s" % [g.day + 1, add, ex]).length() <= 19:
+			ex = add + ex
 	tday.text = "Gün %d%s" % [g.day + 1, ex]
 	var fc := g.forecast()
 	tsea.text = "%s, yıl %d · %s" % [Game.SEASONS[g.season()], g.day / (Game.SDAYS * 4) + 1, ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)]
@@ -813,12 +812,13 @@ func _refresh() -> void:
 		var c: Dictionary = Game.BD[k].cost
 		build_btns[k].text = "%s\n%s" % [Game.BD[k].name, ("Kilitli · " + g.tech_def(tk).name) if lock else _cost_s(c)]
 		build_btns[k].modulate = Color(1, 1, 1, 0.4 if lock else (1.0 if g.afford(k) else 0.45))
-	var any_tech: bool = not g.tech.is_empty() or st.h + st.b + st.t + st.c > 0
+	# yalnız elde olanlar yazılır; hiçbiri yoksa su yeri
+	var ms: Array = []
+	for e in [["Çömlek", st.p], ["Deri", st.h], ["Kemik", st.b], ["Çakmak", st.fl], ["Alet", st.t], ["Giysi", st.c], ["Zırh", st.get("ar", 0)], ["Bakır", st.get("cu", 0)], ["Kalay", st.get("sn", 0)]]:
+		if int(e[1]) > 0:
+			ms.append("%s %d" % [e[0], int(e[1])])
 	mats.visible = true
-	if not any_tech:
-		mats.text = "Çömlek %d · Su yeri %d" % [st.p, g.wcap()]
-	else:
-		mats.text = "Çömlek %d · Deri %d · Kemik %d · Çakmak %d · Alet %d · Giysi %d%s" % [st.p, st.h, st.b, st.fl, st.t, st.c, ((" · Bakır %d" % st.cu) if st.get("cu", 0) > 0 else "") + ((" · Kalay %d" % st.sn) if st.get("sn", 0) > 0 else "") + ((" · Zırh %d" % st.ar) if g.tech.has("deri_zirh") else "")]
+	mats.text = " · ".join(ms) if not ms.is_empty() else "Su yeri %d" % g.wcap()
 	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
 	kp_badge.text = str(g.kp)
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")

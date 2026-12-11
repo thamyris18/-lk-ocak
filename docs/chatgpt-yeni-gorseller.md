@@ -375,3 +375,56 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 1. satır: 4 farklı ZEMİN KAROSU. Her biri yukarıdan bakılan eşkenar dörtgen (genişliği yüksekliğinin 2 katı) izometrik karo; gri-kahverengi taşlı, çakıllı, yer yer kuru ot tutamlı kayalık toprak. Karolar yan yana konunca birleşecek gibi kenarları sade olsun, karonun dışına hiçbir şey taşmasın.
 2. satır: 4 farklı KAYA ÇIKINTISI. Ekteki kayalardan 1,5–2 kat büyük, toprağa gömülü sivri ve yassı kaya kümeleri; aralarında az ot ve yosun; biri üstünde küçük cılız bir çam, biri yarık kaya. Tabanları hücrenin alt ortasında dursun.
 ```
+
+---
+
+## 31. Kıyı süsleri (kamış, kıyı taşı, nilüfer)
+Ekle: `ornek-doga.png`
+Dosya adı: `31-kiyi.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte su kenarı için küçük süsler çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Yazı, çerçeve, gölge zemini yok. Tabanları hücrenin alt ortasında dursun.
+
+1. satır: 3 farklı yeşil KAMIŞ ÖBEĞİ (ince uzun sazlar, bazılarının ucunda kahverengi püskül, dipte birkaç geniş yaprak; boyları ekteki küçük çalının 1,5 katı kadar, öbekler birbirinden biraz farklı: biri seyrek, biri sık, biri yana eğik). 4. hücre: aynı kamışın kışın kurumuş hâli (soluk sarı-bej, püskülsüz, ucunda biraz kar).
+2. satır: 2 farklı KIYI TAŞI kümesi (yassı, yuvarlak, ıslak görünen gri taşlar, dibinde biraz yosun; ekteki kayalardan çok daha küçük, dizden alçak); 2 farklı NİLÜFER öbeği (suyun üstünde yukarıdan bakılan 2–3 yuvarlak yeşil yaprak, birinin ortasında açmış pembe-beyaz çiçek; altında su çizme, yalnızca yapraklar).
+```
+
+---
+
+## 32. Duvarlar (çit, kazık duvar, taş duvar)
+Ekle: `ornek-binalar.png`
+Dosya adı: `32-duvarlar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte köyün çevresine dizilen duvar parçaları çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 3 sütun × 3 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Yazı, çerçeve, gölge zemini yok.
+
+Her satır bir duvar türü; 1. sütun DUVAR PARÇASI, 2. sütun KÖŞE DİREĞİ, 3. sütun yarım kalmış (inşaat hâli) duvar parçası.
+DUVAR PARÇASI: izometrik açıda, sol üstten sağ alta doğru giden düz bir duvar parçası (eğimi tam olarak yatayda 2 birim, dikeyde 1 birim). Uçları düz kesilmiş olsun ki yan yana konunca birleşsin. Ekteki kulübenin genişliği kadar uzun.
+1. satır: alçak ÇİT (dallardan örülmüş, araya dikilmiş ince kazıklar, diz boyu).
+2. satır: KAZIK DUVAR (yan yana çakılmış sivri uçlu kalın kütükler, insan boyunun biraz üstünde, kütükleri bağlayan ip).
+3. satır: TAŞ DUVAR (üst üste dizilmiş harçsız yassı taşlar, bel boyu, aralarda biraz yosun).
+KÖŞE DİREĞİ: aynı malzemeden kalın tek bir direk ya da taş sütun, duvardan biraz yüksek.
+```
+
+---
+
+## 33. Dikili taşlar çağlara göre
+Ekle: `ornek-binalar.png`
+Dosya adı: `33-dikili-taslar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte dikili taşlar (menhir) çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Yazı, çerçeve, gölge zemini yok. Tabanları hücrenin alt ortasında dursun; boyları ekteki kulübenin yaklaşık 1,2 katı.
+
+1. satır, soldan sağa çağlara göre (her biri bir öncekinden biraz daha özenli):
+1) Orta Taş: kaba yontulmuş tek uzun gri taş, dibinde küçük taşlar, üstünde kırmızı aşı boyasıyla basit el izi.
+2) Cilalı Taş: daha düzgün yontulmuş uzun taş, yüzeyinde oyulmuş sarmal ve dalga desenleri, dibinde küçük taş halka ve çiçek sunusu.
+3) Bakır Çağı: iki dikili taş, üstlerine yatırılmış bir lento taşı (kapı gibi), oymalarda yeşilimsi bakır süs.
+4) Tunç Çağı: oymalı büyük dikili taş, önünde alçak taş sunak, üstünde tunç levha ve renkli kurdeleler.
+2. satır: aynı dört taşın kışın üstü karlı hâli.
+```
