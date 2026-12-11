@@ -1731,7 +1731,7 @@ func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
 	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false, "lv": 1, "up": false, "uprog": 0.0, "fert": 1.0, "rest": false, "wy": 30, "wet": false}
 	bld.append(b)
 	bld_at[j * N + i] = b
-	_wdirty = true
+	cell_dirty(i, j)
 	return b
 
 func pick_name(nl: Array, start: int) -> String:
@@ -1780,12 +1780,6 @@ func walk_r(i: int, j: int) -> bool:
 	var b = bld_at[j * N + i]
 	return b == null or b.k == "field" or b.k == "road" or b.k == "trap"
 
-func _tcost(q: int) -> float:
-	var b = bld_at[q]
-	if b != null and b.k == "road" and b.done:
-		return 0.6
-	return 0.88 if wear[q] > 25 else 1.0
-
 func tile_speed(x: float, y: float) -> float:
 	var q := clampi(floori(y), 0, N - 1) * N + clampi(floori(x), 0, N - 1)
 	var b = bld_at[q]
@@ -1801,27 +1795,60 @@ func _ok(m: int, i: int, j: int) -> bool:
 	return walk(i, j)
 
 var _wdirty := true
-var _wm := [PackedByteArray(), PackedByteArray(), PackedByteArray()]
-var _ag := PackedFloat32Array()
-var _ac := PackedInt32Array()
-var _as := PackedInt32Array()
-var _cs := PackedInt32Array()
-var _gen := 0
+var _grids: Array = []                 # 3 AStarGrid2D: köylü (ağırlıklı), kurt, akıncı
+var _wst := PackedByteArray()          # m=0 ağırlığı uygulanan çiğnenme durumu
+
+func _w0(q: int) -> float:
+	var b = bld_at[q]
+	if b != null and b.k == "road" and b.done:
+		return 0.6
+	return 0.88 if wear[q] > 25 else 1.0
 
 func _build_masks() -> void:
 	_wdirty = false
-	if _ag.size() != N * N:
-		_ag.resize(N * N)
-		_ac.resize(N * N)
-		_as.resize(N * N)
-		_cs.resize(N * N)
+	if _grids.size() != 3 or _grids[0].region.size.x != N:
+		_grids = []
+		for m in 3:
+			var gr := AStarGrid2D.new()
+			gr.region = Rect2i(0, 0, N, N)
+			gr.cell_size = Vector2(1, 1)
+			gr.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+			gr.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+			gr.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+			gr.update()
+			_grids.append(gr)
+	_wst.resize(N * N)
+	for j in N:
+		for i in N:
+			_cell_set(i, j)
+
+func _cell_set(i: int, j: int) -> void:
+	var q := j * N + i
+	var c := Vector2i(i, j)
 	for m in 3:
-		var mk := PackedByteArray()
-		mk.resize(N * N)
-		for j in N:
-			for i in N:
-				mk[j * N + i] = 1 if _ok(m, i, j) else 0
-		_wm[m] = mk
+		_grids[m].set_point_solid(c, not _ok(m, i, j))
+	var w := _w0(q)
+	_grids[0].set_point_weight_scale(c, w)
+	_wst[q] = 1 if wear.size() == N * N and wear[q] > 25 else 0
+
+## bir kare değişti (bina kuruldu, kalktı, taşındı): yalnız onu güncelle
+func cell_dirty(i: int, j: int) -> void:
+	if _wdirty or _grids.size() != 3:
+		_wdirty = true
+		return
+	# ocağın çevresi kurtlar için kapalı; kare dışında bir şey değişmez
+	_cell_set(i, j)
+
+## çiğnenen kareler patikaya döndükçe köylü yol ağırlığı güncellenir
+func wear_sync() -> void:
+	if _wdirty or _grids.size() != 3:
+		return
+	var gr: AStarGrid2D = _grids[0]
+	for q in N * N:
+		var on := 1 if wear[q] > 25 else 0
+		if on != _wst[q]:
+			_wst[q] = on
+			gr.set_point_weight_scale(Vector2i(q % N, q / N), _w0(q))
 
 func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Variant:
 	if not inb(ti, tj) or T(ti, tj).t == "w":
@@ -1830,102 +1857,31 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 		return null
 	si = clampi(si, 0, N - 1)
 	sj = clampi(sj, 0, N - 1)
-	var S := sj * N + si
-	var E := tj * N + ti
-	if S == E:
+	if si == ti and sj == tj:
 		return []
 	if _wdirty:
 		_build_masks()
-	var mk: PackedByteArray = _wm[m]
-	_gen += 1
-	var gen := _gen
-	var g := _ag
-	var came := _ac
-	var stamp := _as
-	var heap: Array = []  # [f, n] min-yığın
-	var hf := func(n: int) -> float:
-		var dx: int = absi(n % N - ti)
-		var dy: int = absi(n / N - tj)
-		return maxi(dx, dy) + 0.41 * mini(dx, dy)
-	g[S] = 0
-	came[S] = -1
-	stamp[S] = gen
-	_hpush(heap, hf.call(S), S)
-	var it := 0
-	var found := false
-	while not heap.is_empty() and it < 20000:
-		it += 1
-		var n: int = _hpop(heap)
-		if n == E:
-			found = true
-			break
-		if _cs[n] == gen:
-			continue
-		_cs[n] = gen
-		var x := n % N
-		var y := n / N
-		var gn: float = g[n]
-		for a in range(-1, 2):
-			var nx := x + a
-			if nx < 0 or nx >= N:
-				continue
-			for b in range(-1, 2):
-				if a == 0 and b == 0:
-					continue
-				var ny := y + b
-				if ny < 0 or ny >= N:
-					continue
-				var q := ny * N + nx
-				if q != E and mk[q] == 0:
-					continue
-				if a != 0 and b != 0 and (mk[y * N + nx] == 0 or mk[ny * N + x] == 0):
-					continue
-				var ng := gn + (1.414 if a != 0 and b != 0 else 1.0) * (_tcost(q) if m == 0 else 1.0)
-				if stamp[q] != gen or ng < g[q]:
-					stamp[q] = gen
-					g[q] = ng
-					came[q] = n
-					_hpush(heap, ng + hf.call(q), q)
-	if not found:
+	var gr: AStarGrid2D = _grids[m]
+	var S := Vector2i(si, sj)
+	var E := Vector2i(ti, tj)
+	# hedef (bina) ya da başlangıç kapalı karede olabilir: o an açılır
+	var ss := gr.is_point_solid(S)
+	var es := gr.is_point_solid(E)
+	if ss:
+		gr.set_point_solid(S, false)
+	if es:
+		gr.set_point_solid(E, false)
+	var ids := gr.get_id_path(S, E)
+	if ss:
+		gr.set_point_solid(S, true)
+	if es:
+		gr.set_point_solid(E, true)
+	if ids.is_empty():
 		return null
 	var p: Array = []
-	var k := E
-	while k != S:
-		p.append(Vector2(k % N + 0.5, k / N + 0.5))
-		k = came[k]
-	p.reverse()
+	for k in range(1, ids.size()):
+		p.append(Vector2(ids[k].x + 0.5, ids[k].y + 0.5))
 	return p
-
-static func _hpush(h: Array, f: float, n: int) -> void:
-	h.append([f, n])
-	var k := h.size() - 1
-	while k > 0:
-		var p := (k - 1) >> 1
-		if h[p][0] <= h[k][0]:
-			break
-		var tmp = h[p]
-		h[p] = h[k]
-		h[k] = tmp
-		k = p
-
-static func _hpop(h: Array) -> int:
-	var top = h[0]
-	var l = h.pop_back()
-	if not h.is_empty():
-		h[0] = l
-		var k := 0
-		while true:
-			var a := 2 * k + 1
-			var b := a + 1
-			var m := k
-			if a < h.size() and h[a][0] < h[m][0]: m = a
-			if b < h.size() and h[b][0] < h[m][0]: m = b
-			if m == k: break
-			var tmp = h[m]
-			h[m] = h[k]
-			h[k] = tmp
-			k = m
-	return top[1]
 
 func go_to(v: Dictionary, i: int, j: int) -> bool:
 	var p = astar(floori(v.x), floori(v.y), i, j)
@@ -1963,6 +1919,8 @@ func move(v: Dictionary, dt: float) -> bool:
 		var q := clampi(floori(v.y), 0, N - 1) * N + clampi(floori(v.x), 0, N - 1)
 		if wear[q] < 80:
 			wear[q] += dt
+			if wear[q] > 25 and wear[q] - dt <= 25:
+				cell_dirty(q % N, q / N)
 	return step_path(v, dt, sp)
 
 
@@ -2548,6 +2506,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				b.prog += dt * mult(v, "build")
 				if b.prog >= BD[b.k].work:
 					b.done = true
+					cell_dirty(b.i, b.j)
 					xp_add(v, "build")
 					built(b)
 					v.job = null
@@ -3251,6 +3210,7 @@ func new_day() -> void:
 		gain_kp(1, "yaşlılar bilgilerini aktarıyor")
 	for k in wear.size():
 		wear[k] *= 0.9
+	wear_sync()
 	moods = moods.filter(func(m): return m.until > day)
 	stats.maxpop = maxi(stats.get("maxpop", 0), vil.size())
 	if trader != null and day >= trader.until:
@@ -4293,7 +4253,7 @@ func steal(w: Dictionary) -> void:
 func remove_bld(b: Dictionary) -> void:
 	bld.erase(b)
 	bld_at[b.j * N + b.i] = null
-	_wdirty = true
+	cell_dirty(b.i, b.j)
 	for v in vil:
 		var j = v.job
 		if j != null and (j.get("b") == b or j.get("w") == b or j.get("pen") == b):
@@ -4522,7 +4482,7 @@ func move_bld(b: Dictionary, i: int, j: int) -> bool:
 		toast.emit("Balıkçı kulübesi su kenarına kurulmalı." if b.k == "fish" and inb(i, j) and not near_water(i, j) else "Buraya taşınamaz.", false)
 		return false
 	bld_at[b.j * N + b.i] = null
-	_wdirty = true
+	cell_dirty(b.i, b.j)
 	for v in vil:
 		var jb = v.job
 		if jb != null and (jb.get("b") == b or jb.get("w") == b or jb.get("pen") == b):
@@ -4533,7 +4493,7 @@ func move_bld(b: Dictionary, i: int, j: int) -> bool:
 	b.i = i
 	b.j = j
 	bld_at[j * N + i] = b
-	_wdirty = true
+	cell_dirty(i, j)
 	if b.up:
 		st.w += UPG[b.k].cost.w
 		st.s += UPG[b.k].cost.s
