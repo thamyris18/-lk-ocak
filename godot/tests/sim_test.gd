@@ -28,6 +28,7 @@ func _init() -> void:
 	g = Game.new()
 	g.toast.connect(func(m, w): log.append(m))
 	g.fresh_game()
+	g.age_free = true
 	g.st.w = 600
 	g.st.s = 300
 	g.kp = 40

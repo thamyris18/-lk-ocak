@@ -198,6 +198,7 @@ var wolf_roll := -1
 var kp := 0
 var tech := {}
 var age := 0
+var age_free := false              # testler için: çağ atlarken köy şartı aranmaz
 var tool_tier := 0
 var wild: Array = []
 var bears: Array = []
@@ -2316,6 +2317,11 @@ func advice() -> Array:
 		out.append("Tehlike var: \"Silah başı!\" ile herkesi savaşa çağırabilirsin.")
 	elif camp != null and fighters() < 4:
 		out.append("Akıncı kampı yakında ama savaşçın az: avcı ekle, duvar ve kule kur.")
+	for x in TECH:
+		if x.has("up") and x.up == age + 1 and not tech.has(x.k):
+			var miss := age_reqs(x).filter(func(q): return not q[1]).map(func(q): return "%s %d/%d" % [q[0], q[2], q[3]])
+			if not miss.is_empty() and _age_done(age) >= int(x.get("need", 0)):
+				out.append("%s için köy hazırlanıyor: %s." % [AGES[x.up], ", ".join(miss)])
 	if day >= 8 and exped == null and not specs.any(func(sp): return sp.found):
 		out.append("Çevre hâlâ bilinmiyor: bir köylüyü keşfe gönder.")
 	if out.is_empty():
@@ -3775,6 +3781,34 @@ func _age_done(a: int) -> int:
 			n += 1
 	return n
 
+# Çağ atlamak için köyün durumu: [ad, tamam mı, şimdiki, gereken]. Koşu ve günlükte yok.
+func age_reqs(x: Dictionary) -> Array:
+	if not x.has("up") or scen in ["kosu", "gunluk"] or age_free:
+		return []
+	var winters := day / (SDAYS * 4)
+	var out := []
+	match int(x.up):
+		1:
+			out.append(["Kış atlat", winters >= 1, winters, 1])
+			out.append(["Nüfus", vil.size() >= 8, vil.size(), 8])
+			out.append(["Totem dik (çağın büyük işi)", count("totem") >= 1, count("totem"), 1])
+		2:
+			out.append(["Kış atlat", winters >= 3, winters, 3])
+			out.append(["Nüfus", vil.size() >= 12, vil.size(), 12])
+			out.append(["Ağıl kur", count("pen") >= 1, count("pen"), 1])
+			out.append(["Dikili taş dik (çağın büyük işi)", count("menhir") >= 1, count("menhir"), 1])
+		3:
+			var lh := count_lv("hut", 2)
+			var am := count_lv("store", 2)
+			out.append(["Kış atlat", winters >= 5, winters, 5])
+			out.append(["Nüfus", vil.size() >= 18, vil.size(), 18])
+			out.append(["Ambar", am >= 1, am, 1])
+			out.append(["2 uzun ev (çağın büyük işi)", lh >= 2, lh, 2])
+	return out
+
+func age_ready(x: Dictionary) -> bool:
+	return age_reqs(x).all(func(r): return r[1])
+
 func tech_avail(x: Dictionary) -> bool:
 	if tech.has(x.k) or x.age > age:
 		return false
@@ -3783,6 +3817,8 @@ func tech_avail(x: Dictionary) -> bool:
 	if x.has("need") and _age_done(x.age) < x.need:
 		return false
 	if st.get("cu", 0) < x.get("cu", 0):
+		return false
+	if not age_ready(x):
 		return false
 	return true
 
@@ -3799,6 +3835,9 @@ func tech_why(x: Dictionary) -> String:
 			return "Önce bu çağdan %d gelişim (%d/%d)" % [x.need, n, x.need]
 	if st.get("cu", 0) < x.get("cu", 0):
 		return "%d bakır cevheri gerekli (%d/%d, tüccardan)" % [x.cu, st.get("cu", 0), x.cu]
+	for r in age_reqs(x):
+		if not r[1]:
+			return "Köy henüz hazır değil"
 	return ""
 
 func research(k: String) -> bool:

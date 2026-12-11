@@ -647,7 +647,13 @@ func render_tech() -> void:
 		var r: Dictionary = tech_rows[x.k]
 		var done: bool = g.tech.has(x.k)
 		var why := g.tech_why(x)
-		r.d.text = x.d + ("" if done or why == "" else "\n" + why)
+		var txt: String = x.d
+		if not done and x.has("up") and x.up == g.age + 1:
+			for q in g.age_reqs(x):
+				txt += "\n• %s: %s" % [q[0], "tamam" if q[1] else "%d/%d" % [q[2], q[3]]]
+		if not done and why != "" and why != "Köy henüz hazır değil":
+			txt += "\n" + why
+		r.d.text = txt
 		r.b.text = "Öğrenildi" if done else "Öğren · %d" % x.cost
 		r.b.disabled = done or why != "" or g.kp < x.cost
 		r.row.modulate = Color(1, 1, 1, 0.5 if (why != "" and not done) else 1.0)

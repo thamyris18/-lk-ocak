@@ -387,6 +387,29 @@ func _init():
 	for kv in qe3.vil.duplicate():
 		qe3.kill_vil(kv, "açlıktan öldü")
 	ok.append(["köy boşalırken seferdekiler döner", qe3.exped == null and qe3.vil.size() >= 1 and not qe3.over])
+	# çağ atlamak köyün durumuna bağlı
+	var qa := Game.new()
+	qa.fresh_game()
+	qa.kp = 60
+	for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar"]:
+		qa.research(k)
+	ok.append(["çağ atlamak için köy hazır olmalı", not qa.research("age1") and qa.age == 0])
+	qa.day = 20
+	while qa.vil.size() < 8:
+		qa.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 0.5)
+	var qtd := false
+	for dx in range(3, 14):
+		if not qtd and qa.can_place(Game.N / 2 - dx, Game.N / 2 - 5, "totem"):
+			qa.add_bld("totem", Game.N / 2 - dx, Game.N / 2 - 5, true)
+			qtd = true
+	ok.append(["kış, nüfus ve totemle çağ atlanır", qtd and qa.research("age1") and qa.age == 1])
+	var qk := Game.new()
+	qk.fresh_game()
+	qk.scen = "kosu"
+	qk.kp = 60
+	for k in ["kemik", "deri", "kurutma", "otlar"]:
+		qk.research(k)
+	ok.append(["koşuda çağ şartı yok", qk.research("age1")])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

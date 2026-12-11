@@ -87,6 +87,7 @@ func reload() -> void:
 	if not g2.load_data(JSON.parse_string(txt)):
 		note("yükleme başarısız gün %d" % g.day)
 		return
+	g2.age_free = g.age_free
 	# yüklenen oyun aynı köylü sayısı ve kaynakları vermeli
 	if g2.vil.size() != g.vil.size():
 		note("yüklemede köylü sayısı değişti %d→%d" % [g.vil.size(), g2.vil.size()])
@@ -103,6 +104,7 @@ func play(seed: int, diff: int, mt: String, days: int) -> void:
 	g.diff = diff
 	g.mtype = mt
 	g.fresh_game()
+	g.age_free = rng.randi() % 2 == 0
 	g.tut = false
 	var steps_per_day := int(Game.DAY / 0.05)
 	var t0 := Time.get_ticks_msec()
