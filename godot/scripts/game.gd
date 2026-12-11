@@ -3814,7 +3814,7 @@ func ser() -> Dictionary:
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
-		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
+		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"vid_next": vid_next, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
@@ -3962,7 +3962,7 @@ func load_data(d: Dictionary) -> bool:
 		specs[k].found = sf[k][0]
 		specs[k].done = sf[k][1]
 	seen = PackedByteArray()
-	if d.has("seen"):
+	if d.has("seen") and str(d.seen) != "":
 		seen = Marshalls.base64_to_raw(d.seen).decompress(N * N, FileAccess.COMPRESSION_DEFLATE)
 	if seen.size() != N * N:
 		seen = PackedByteArray()

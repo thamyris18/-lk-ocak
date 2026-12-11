@@ -351,6 +351,64 @@ for f25 in ["25-uzun-ev-ambar.png", "25-uzun-ev-ambar.webp"]:
                 nm.append(n)
         base_anchor(nm)
 
+# 26: Tunç Çağı binaları (4×2): kulübe, depo, av kulübesi, çömlekçi / uzun ev, ambar, balıkçı.
+if os.path.exists(SRC + "26-tunc-binalar.webp"):
+    cs = cells(load_clean("26-tunc-binalar.webp"), 4, 2)
+    sp = {(0, 0): ("b_hut_a4", 62), (0, 1): ("b_store_a4", 60), (0, 2): ("b_lodge_a4", 63), (0, 3): ("b_pottery_a4", 61),
+          (1, 0): ("b_longhouse_a4", 92), (1, 1): ("b_granary_a4", 74), (1, 2): ("b_fish_a4", 61)}
+    nm = []
+    for key, (n, w) in sp.items():
+        if key in cs:
+            group(cs, {key: n}, w, key, 1)
+            nm.append(n)
+    base_anchor(nm)
+# 27: zanaat binaları (4×3: atölye, dikimevi, şifacı, kurutma çardağı × Orta/Cilalı/Bakır),
+# 28: inanç ve köy yapıları (4×3: şaman, mezarlık, ocak, totem × Orta/Cilalı/Bakır),
+# 29: hepsinin Tunç Çağı hâli (4×2). Genişlik (totemde yükseklik) eski resimle aynı.
+CW = {"workshop": 66, "tailor": 60, "healer": 60, "rack": 50, "shaman": 58, "grave": 62, "fire": 58}
+def age_put(cs, key, k, a):
+    if key not in cs:
+        return
+    n = f"b_{k}_a{a}"
+    if k == "totem":
+        group(cs, {key: n}, 64, key, 0)
+    else:
+        group(cs, {key: n}, CW[k], key, 1)
+    base_anchor([n], 0.2 if k != "totem" else 0.25)
+for f, ks in [("27-zanaat-cag.webp", ["workshop", "tailor", "healer", "rack"]), ("28-inanc-cag.webp", ["shaman", "grave", "fire", "totem"])]:
+    if os.path.exists(SRC + f):
+        cs = cells(load_clean(f), 4, 3)
+        for r in range(3):
+            for c, k in enumerate(ks):
+                age_put(cs, (r, c), k, r + 1)
+if os.path.exists(SRC + "29-tunc-yapilar.webp"):
+    cs = cells(load_clean("29-tunc-yapilar.webp"), 4, 2)
+    for key, k in {(0, 0): "workshop", (0, 1): "tailor", (0, 2): "healer", (0, 3): "rack",
+                   (1, 0): "shaman", (1, 1): "grave", (1, 2): "fire", (1, 3): "totem"}.items():
+        age_put(cs, key, k, 4)
+# 30: kayalık tepeler (4×2): üst satır zemin karoları (godot/assets/ground/h0..h3.png, yumuşak kenarlı,
+# eski zemin dokularının saydamlığıyla), alt satır kaya çıkıntıları (hl_rock0..3).
+if os.path.exists(SRC + "30-tepeler.webp"):
+    cs = cells(load_clean("30-tepeler.webp"), 4, 2)
+    gdir = os.path.join(ROOT, "godot/assets/ground/")
+    mask = np.array(Image.open(gdir + "d1.png").convert("RGBA"))[..., 3].astype(float) / 255
+    for c in range(4):
+        if (0, c) not in cs:
+            continue
+        t = cs[(0, c)]
+        h, w = t.shape[:2]
+        inner = t[int(h * 0.27):int(h * 0.73), int(w * 0.27):int(w * 0.73)]
+        img = Image.fromarray(inner.astype(np.uint8), "RGBA").resize((272, 140), Image.LANCZOS)
+        arr = np.array(img).astype(float)
+        arr[..., 3] = 255 * mask
+        Image.fromarray(arr.astype(np.uint8), "RGBA").save(gdir + f"h{c}.png")
+    nm = []
+    for c in range(4):
+        if (1, c) in cs:
+            group(cs, {(1, c): f"hl_rock{c}"}, 60, (1, c), 1)
+            nm.append(f"hl_rock{c}")
+    base_anchor(nm, 0.2)
+
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
 W = 2048

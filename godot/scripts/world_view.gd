@@ -413,7 +413,11 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 			else:
 				var zz: float = z * (0.55 + 0.45 * o.amt / o.max)
 				ellipse(p + Vector2(4, 2), 15 * zz, 5.5 * zz, SHADOW)
-				spr("r_rock" if float(o.amt) / o.max > 0.5 else "r_rock2", p, 0.55 * zz, o.v == 1)
+				var hr := "hl_rock%d" % ((o.i * 7 + o.j * 13) % 4)
+				if SP.has(hr) and g.T(o.i, o.j).get("hl", false):
+					spr(hr, p, 0.8 * zz, o.v == 1)
+				else:
+					spr("r_rock" if float(o.amt) / o.max > 0.5 else "r_rock2", p, 0.55 * zz, o.v == 1)
 		"bush":
 			ellipse(p + Vector2(3, 1), 11 * z, 4 * z, SHADOW)
 			spr("r_bush1" if o.amt > 0 else "r_bush0", p, 0.42 * z, o.v == 1)
@@ -476,6 +480,14 @@ const UPG_SP := {"hut": "b_longhouse", "store": "b_granary"}
 var _bn_cache := {}
 var _bn_age := -1
 
+func age_sp(k: String) -> String:
+	# çağa göre resim adı: b_<k>_a<çağ>, yoksa önceki çağınki, en sonda b_<k>
+	for a in range(g.age, 0, -1):
+		var n := "b_%s_a%d" % [k, a]
+		if SP.has(n):
+			return n
+	return "b_" + k
+
 func bname(b: Dictionary) -> String:
 	if _bn_age != g.age:
 		_bn_age = g.age
@@ -504,7 +516,13 @@ func bname(b: Dictionary) -> String:
 func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	var prog: float = 1.0 if b.done else b.prog / maxf(0.01, Game.BD[b.k].work)
 	if b.k == "fire":
-		spr("fire%d" % (int(rt * 7) % 4), p + Vector2(0, 2), 1.05)
+		var fn := age_sp("fire")
+		if fn != "b_fire":
+			# çağın ocağı: resim + üstünde titrek küçük alev
+			spr(fn, p + Vector2(0, 4))
+			flame(p + Vector2(0, [0.0, -2.0, -8.0, -4.0, -6.0][mini(g.age, 4)]), 0.45, 0.0)
+		else:
+			spr("fire%d" % (int(rt * 7) % 4), p + Vector2(0, 2), 1.05)
 		return
 	if b.k == "field":
 		var col := Color(1, 1, 1, 1.0 if b.done else 0.4 + 0.6 * prog)
@@ -1239,7 +1257,7 @@ func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: fl
 	if s == 3:
 		col = Color(0.93, 0.95, 1.0, _al)
 	if b.done:
-		spr("b_" + k, p, 1.0, false, col)
+		spr(age_sp(k), p, 1.0, false, col)
 	else:
 		spr("s_" + k, p, 1.0, false, Color(col, _al * (0.55 + 0.45 * prog)))
 		bar(p + Vector2(0, -h - 8), prog)
