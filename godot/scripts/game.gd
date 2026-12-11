@@ -236,6 +236,7 @@ var diff := 1                      # 0 huzurlu, 1 normal, 2 zor
 var goals_done: Array = []
 var goal_t := 0.0
 var story: Array = []             # sıradaki hikâye adımları: {id, at, d}
+var great := {}                   # büyük olaylar: {next, n, plan, on, last}
 var tribes: Array = []            # komşu kabileler (yalnız büyük haritada): {id, n, i, j, pop, att, rel, found, cd, col}
 var mgr := {"on": false, "f": "denge"}   # kendi kendine yönetim: işleri köy dağıtır, oyuncu odak seçer
 var mgr_t := 0.0
@@ -323,6 +324,7 @@ const ACH := [
 	{"k": "nufus", "name": "Kalabalık kabile", "d": "Nüfusu 30'a çıkar"},
 	{"k": "bakir", "name": "Bakırın sesi", "d": "Bakır Çağı'na ulaş"},
 	{"k": "tunc", "name": "Tunç ustası", "d": "Tunç Çağı'na ulaş"},
+	{"k": "buyuk", "name": "Fırtınalara dayanan", "d": "5 büyük olay atlat"},
 	{"k": "anit", "name": "Miras", "d": "Taş anıtı tamamla"},
 	{"k": "tuccar", "name": "Tüccar dostu", "d": "10 takas yap"},
 	{"k": "gocmen", "name": "Kapımız açık", "d": "10 göçmen kabul et"},
@@ -501,7 +503,7 @@ func water_need() -> int:
 	var base := (vil.size() - kids) + kids * 0.5
 	var s := season()
 	var m := (1.4 if s == 1 else (0.8 if s == 3 else 1.0)) * (1.4 if wk() == "drought" else 1.0)
-	return ceili(base * 0.7 * m)
+	return ceili(base * 0.7 * m * (0.7 if buffs.get("su", -1) >= day else 1.0))
 
 func water_carry() -> int:
 	return 5 if st.p > 0 else 3   # çömlekle (testi) daha çok taşınır
@@ -1409,6 +1411,8 @@ func mult(v: Dictionary, k: String) -> float:
 		tm *= 1.1   # Tunç Çağı: zanaatkârlar
 	if k == "hunt":
 		tm *= (1.2 if faith == "ayi" else (0.85 if faith == "toprak" else 1.0)) * (1.3 if buffs.get("av", -1) >= day else 1.0)
+	elif k == "gather":
+		tm *= 1.3 if buffs.get("top", -1) >= day else 1.0
 	elif k == "farm":
 		tm *= 0.9 if faith == "ayi" else 1.0
 	elif k == "build" and faith == "kartal":
@@ -1772,6 +1776,7 @@ func fresh_game() -> void:
 
 func _reset_p6() -> void:
 	story = []
+	great_reset()
 	event = null
 	last_event = 0
 	moods = []
@@ -2389,6 +2394,9 @@ func advice() -> Array:
 	var out := []
 	var fc := forecast()
 	var pop := vil.size()
+	if not great.get("plan", {}).is_empty():
+		var gk: String = great.plan.k
+		out.append({"g_buzul": "Büyük soğuk geliyor: odun ve yiyecek biriktir, giysi dik.", "g_kurak": "Kurak yıl geliyor: su biriktir, kuyu kaz, çömlek yap.", "g_deprem": "Yer sarsılabilir: yapı ustalarını hazır tut.", "g_goc": "Büyük göç geliyor: yer ve yiyecek ayır.", "g_savas": "İki komşu savaşacak: hangisinin yanında olacağını düşün.", "g_tutulma": "Gökte işaret var: biraz yiyecek ayır, şaman ritüel isteyecek.", "g_bolluk": "Bereketli bir bahar geliyor: avcı ve toplayıcıları hazırla."}.get(gk, "Büyük bir olay yaklaşıyor."))
 	if fc.food_days < 4:
 		out.append("Yiyecek %d gün yeter: İşçiler'den toplayıcı, avcı ya da çiftçi ekle." % fc.food_days)
 	if st.wa < water_need() * 2:
@@ -3236,7 +3244,7 @@ func new_day() -> void:
 				br += 1
 		st.c -= br
 	if s == 3:
-		var wn := ceili(pop * 0.5 * (2.0 if harsh else 1.0) * (1.25 if faith == "kartal" else 1.0))
+		var wn := ceili(pop * 0.5 * (2.0 if harsh else 1.0) * (1.25 if faith == "kartal" else 1.0) * (0.6 if buffs.get("ocak", -1) >= day else 1.0))
 		if st.w >= wn:
 			st.w -= wn
 		else:
@@ -3354,6 +3362,7 @@ func new_day() -> void:
 		trader_next = day + (5 + randi() % 3 if age >= 3 else 10 + randi() % 6)
 	elif trader == null and day >= trader_next:
 		spawn_trader()
+	great_day()
 	if event == null and faith_ask:
 		faith_ask = false
 		event = make_event("inanc")
@@ -3706,7 +3715,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
 
@@ -3797,6 +3806,18 @@ func load_data(d: Dictionary) -> bool:
 	mgr = d.get("mgr", {"on": false, "f": "denge"})
 	tribes = d.get("tribes", [])
 	story = d.get("story", [])
+	var gd = d.get("great", {})
+	if gd is Dictionary and gd.has("next"):
+		great = gd
+		great.next = int(gd.next)
+		great.n = int(gd.get("n", 0))
+		if not gd.get("plan", {}).is_empty():
+			great.plan.at = int(gd.plan.at)
+		if not gd.get("on", {}).is_empty():
+			great.on.until = int(gd.on.until)
+	else:
+		great_reset()
+		great.next = day + 20 + randi() % 10
 	for sq in story:
 		sq.at = int(sq.at)
 	for tb in tribes:
@@ -5306,6 +5327,8 @@ func roll_event() -> void:
 func make_event(id: String, ti := -1) -> Dictionary:
 	if id.begins_with("komsu"):
 		return _tribe_event(id, ti)
+	if id.begins_with("g_"):
+		return _g_event(id, {})
 	if id.begins_with("x_") or id.begins_with("h_"):
 		return _x_event(id, {})
 	match id:
@@ -5395,6 +5418,9 @@ func _resolve_event(k: int) -> void:
 	var f := fire()
 	if e.id.begins_with("komsu"):
 		_tribe_resolve(e, k)
+		return
+	if e.id.begins_with("g_"):
+		_g_resolve(e, k)
 		return
 	if e.id.begins_with("x_") or e.id.begins_with("h_"):
 		_x_resolve(e, k)
@@ -5724,6 +5750,7 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"nufus": return vil.size() >= 30
 		"bakir": return age >= 3
 		"tunc": return age >= 4
+		"buyuk": return int(great.get("n", 0)) >= 5
 		"anit": return count("anit") > 0
 		"tuccar": return stats.get("trades", 0) >= 10
 		"gocmen": return stats.get("imm", 0) >= 10
@@ -6479,3 +6506,328 @@ func age_groups() -> Array:
 		else:
 			a += 1
 	return [c, a, o]
+
+# ---------------------------------------------------------------- büyük olaylar
+# Bir buçuk-iki yılda bir gelen, önceden işaret veren, birkaç gün süren olaylar.
+# great = {next: sonraki seçim günü, n: atlatılan, plan: {k, at}, on: {k, until}}
+const GREAT := {
+	"g_buzul": {"n": "Büyük soğuk", "w": "Kuşlar erken göçtü, hayvanların kürkü kalınlaştı. Yaşlılar çok sert bir kış geleceğini söylüyor: odun ve yiyecek biriktir!"},
+	"g_kurak": {"n": "Kurak yıl", "w": "Kar az yağdı, kaynaklar zayıf akıyor. Bu yaz büyük bir kuraklık olabilir: su biriktir, kuyu kaz."},
+	"g_deprem": {"n": "Deprem", "w": "Hayvanlar huzursuz, kuyunun suyu bulandı. Yaşlılar yerin altından bir uğultu duyduklarını söylüyor."},
+	"g_goc": {"n": "Büyük göç", "w": "Ufukta çok sayıda duman yükseliyor. Kalabalık bir topluluk bu yöne geliyor."},
+	"g_savas": {"n": "Komşu savaşı", "w": "İki komşu kabile arasında gerginlik var; ikisi de silahlanıyor."},
+	"g_tutulma": {"n": "Güneş tutulması", "w": "Şaman göklerde bir işaret gördüğünü, güneşin yakında yutulacağını söylüyor."},
+	"g_bolluk": {"n": "Bolluk yılı", "w": "Kış ılık geçti, sürüler çoğaldı. Bu bahar bereketli olacak gibi."},
+}
+
+func great_reset() -> void:
+	great = {"next": 50 + randi() % 10, "n": 0, "plan": {}, "on": {}}
+
+func great_on(k: String) -> bool:
+	return str(great.get("on", {}).get("k", "")) == k and day < int(great.on.until)
+
+func _season_start(sx: int, from: int) -> int:
+	for d in range(from, from + SDAYS * 4 + 1):
+		if d % SDAYS == 0 and int(d / SDAYS) % 4 == sx:
+			return d
+	return from
+
+func _great_pool() -> Array:
+	var pool := []
+	var met := tribes.filter(func(tb): return tb.met)
+	pool.append(["g_buzul", 3])
+	pool.append(["g_kurak", 3])
+	if bld.filter(func(b): return b.done and _quake_ok(b)).size() >= 4:
+		pool.append(["g_deprem", 2])
+	pool.append(["g_goc", 2])
+	if met.size() >= 2:
+		pool.append(["g_savas", 3])
+	pool.append(["g_tutulma", 2])
+	pool.append(["g_bolluk", 2])
+	var last: String = str(great.get("last", ""))
+	return pool.filter(func(e): return e[0] != last)
+
+func great_day() -> void:
+	if scen == "kosu" or scen == "gunluk" or (tut >= 0 and day < SDAYS * 4):
+		return
+	var on: Dictionary = great.get("on", {})
+	if not on.is_empty() and day >= int(on.until):
+		toast.emit("%s sona erdi." % GREAT[on.k].n, false)
+		great.on = {}
+	var plan: Dictionary = great.get("plan", {})
+	if plan.is_empty() and day >= int(great.get("next", 50)):
+		var pool := _great_pool()
+		var tot := 0
+		for e in pool:
+			tot += e[1]
+		var r := randi() % maxi(1, tot)
+		var k: String = pool[0][0]
+		for e in pool:
+			r -= e[1]
+			if r < 0:
+				k = e[0]
+				break
+		var at := day + 3
+		var d := {}
+		match k:
+			"g_buzul":
+				at = _season_start(3, day + 3)
+			"g_kurak":
+				at = _season_start(1, day + 3)
+			"g_bolluk":
+				at = _season_start(0, day + 3)
+			"g_deprem", "g_tutulma":
+				at = day + 2
+			"g_savas":
+				var met := tribes.filter(func(tb): return tb.met)
+				met.shuffle()
+				d = {"a": int(met[0].id), "b": int(met[1].id)}
+		great.plan = {"k": k, "at": at, "d": d}
+		great.last = k
+		var w: String = GREAT[k].w
+		if k == "g_savas":
+			w = "%s ile %s arasında gerginlik var; iki kabile de silahlanıyor." % [tribe_by_id(d.a).n, tribe_by_id(d.b).n]
+		toast.emit("İşaret: " + w, true)
+		return
+	if not plan.is_empty() and day >= int(plan.at) and event == null:
+		great.plan = {}
+		great.next = day + 26 + randi() % 14
+		var e := _g_event(str(plan.k), plan.get("d", {}))
+		if not e.is_empty():
+			event = e
+			last_event = day
+			great.n = int(great.get("n", 0)) + 1
+
+func great_warn() -> String:
+	var plan: Dictionary = great.get("plan", {})
+	if plan.is_empty():
+		return ""
+	var left := int(plan.at) - day
+	return "%s yaklaşıyor%s" % [GREAT[plan.k].n.to_lower(), (" (%d gün)" % left) if left > 0 else ""]
+
+func _quake_ok(b: Dictionary) -> bool:
+	return not ["fire", "road", "field", "pen", "anit", "grave"].has(b.k) and not WALLS.has(b.k)
+
+func _g_event(id: String, d: Dictionary) -> Dictionary:
+	var e := {"id": id, "sd": d, "big": true}
+	var f := fire()
+	match id:
+		"g_buzul":
+			var until := day + SDAYS + 4
+			set_weather("harsh", SDAYS + 4)
+			great.on = {"k": id, "until": until}
+			e.t = "Büyük soğuk"
+			e.d = "İşaretler doğru çıktı: dondurucu bir kış bastırdı. Dere taş gibi dondu, rüzgâr kulübelerin arasından ıslık çalıyor. Bu kış her zamankinden uzun sürecek (%d gün)." % (SDAYS + 4)
+			e.o = ["Ocakları birleştir: herkes birlikte ısınsın (odun az gider, kabile sıkışık)", "Ruhlara kurban sun (20 yiyecek, soğuk erken biter)", "Dayan"]
+			e.pay = [{}, {"f": 20}, {}]
+		"g_kurak":
+			set_weather("drought", SDAYS + 3)
+			great.on = {"k": id, "until": day + SDAYS + 3}
+			e.t = "Kurak yıl"
+			e.d = "Gökte tek bulut yok. Dere ince bir çizgiye döndü, toprak çatladı. Kuraklık %d gün sürecek; su her zamankinden değerli." % (SDAYS + 3)
+			e.o = ["Su payını kıs (az su içilir, kabile huzursuz)", "Yağmur ritüeli yap (15 yiyecek)", "Bekle"]
+			e.pay = [{}, {"f": 15}, {}]
+		"g_deprem":
+			var cand := bld.filter(func(b): return b.done and _quake_ok(b))
+			cand.shuffle()
+			var n := mini(cand.size(), (1 if diff == 0 else 2) + mini(2, age / 2))
+			var names := []
+			for q in n:
+				var b: Dictionary = cand[q]
+				b.done = false
+				b.prog = BD[b.k].work * 0.4
+				names.append(bname(b))
+				say("%s yıkıldı! Yeniden kurulmalı." % bname(b), true, b.i + 0.5, b.j + 0.5)
+			var hurt := []
+			var ad := adults()
+			ad.shuffle()
+			for q in mini(ad.size(), 1 + randi() % 3):
+				ad[q].hp = maxi(10, ad[q].hp - 40)
+				vlog(ad[q], "Depremde yaralandı.")
+				hurt.append(ad[q].name)
+			stats.quake = stats.get("quake", 0) + 1
+			e.t = "Deprem"
+			e.d = "Yer sarsıldı! %s yıkıldı.%s Sarsıntının açtığı yarıkta parlak taşlar görülüyor." % [", ".join(names) if not names.is_empty() else "Hiçbir yapı", (" %s yaralandı." % ", ".join(hurt)) if not hurt.is_empty() else ""]
+			e.o = ["Yarığı araştır", "Önce yaralılara bak", "Ruhları yatıştır (10 yiyecek)"]
+			e.pay = [{}, {}, {"f": 10}]
+			e.hurt = hurt
+			jobs_changed.emit()
+		"g_goc":
+			var n := 5 + randi() % 4 + age
+			var food := 10 + randi() % 15
+			e.n = n
+			e.food = food
+			e.t = "Büyük göç"
+			e.d = "Yurtlarını sel basmış %d kişilik bir topluluk ocağımıza geldi. Yanlarında %d yiyecek var. Hepsini almak kabileyi büyütür ama yer ve yiyecek ister; aralarında hasta olabilir." % [n, food]
+			e.o = ["Hepsini al", "Yalnız gençleri al (%d kişi)" % (n / 2), "Yiyecek ver, uğurla (20)", "Geri çevir"]
+			e.pay = [{}, {}, {"f": 20}, {}]
+		"g_savas":
+			var a = tribe_by_id(int(d.get("a", -1)))
+			var b = tribe_by_id(int(d.get("b", -1)))
+			if a == null or b == null:
+				return {}
+			e.t = "Komşu savaşı"
+			e.d = "%s ile %s savaşa tutuştu. İki kabilenin elçileri de ocağımıza gelip yardım istiyor. Kimin yanında olacağımızı unutmayacaklar." % [a.n, b.n]
+			e.o = ["%s'e yardım et (15 yiyecek)" % a.n, "%s'e yardım et (15 yiyecek)" % b.n, "Arabulucu ol (25 yiyecek)", "Uzak dur"]
+			e.pay = [{"f": 15}, {"f": 15}, {"f": 25}, {}]
+		"g_tutulma":
+			e.t = "Güneş tutulması"
+			e.d = "Gün ortasında güneş kararmaya başladı! Kuşlar sustu, köpekler uluyor. Çocuklar ağlıyor, herkes şamana bakıyor."
+			e.o = ["Büyük ritüel yap (20 yiyecek)", "Yaşlılar eski hikâyeyi anlatsın", "Saklanın!"]
+			e.pay = [{"f": 20}, {}, {}]
+		"g_bolluk":
+			great.on = {"k": id, "until": day + SDAYS * 2}
+			for o in res:
+				if o.k == "bush" and o.amt < o.max:
+					o.amt = o.max
+			for h in herds.size():
+				for q in 3:
+					deer.append(_deer(herds[h].x, herds[h].y, h))
+			e.t = "Bolluk yılı"
+			e.d = "Çalılar meyveyle eğildi, sürüler her yanda. Böyle bir bahar yaşlılar bile görmedi. Bu bereket %d gün sürecek." % (SDAYS * 2)
+			e.o = ["Avcılar sürülerin peşine (av bol olur)", "Toplayıcılar ormana (toplama hızlanır)", "Bereket şenliği (10 yiyecek)"]
+			e.pay = [{}, {}, {"f": 10}]
+	if not e.has("t"):
+		return {}
+	return e
+
+func _g_resolve(e: Dictionary, k: int) -> void:
+	var pay: Array = e.get("pay", [])
+	if k < pay.size():
+		for r in pay[k]:
+			if st.get(r, 0) < int(pay[k][r]):
+				toast.emit("Bunun için yeterli malımız yok.", true)
+				k = e.o.size() - 1
+				break
+	if k < pay.size():
+		for r in pay[k]:
+			st[r] -= int(pay[k][r])
+	var f := fire()
+	var fx: float = f.i + 0.5
+	var fy: float = f.j + 1.5
+	var until: int = int(great.get("on", {}).get("until", day + SDAYS))
+	match e.id:
+		"g_buzul":
+			if k == 0:
+				buffs.ocak = until
+				add_mood(-4, until - day)
+				toast.emit("Kabile ocak başında toplandı: odun daha az gidiyor.", false)
+			elif k == 1:
+				cult += 10.0
+				if weather != null:
+					weather.until = maxi(day + 1, int(weather.until) - 3)
+				great.on.until = maxi(day + 1, until - 3)
+				toast.emit("Kurban sunuldu. Şaman soğuğun erken kırılacağını söylüyor.", false)
+			else:
+				toast.emit("Kabile dişini sıktı. Odun ve yiyecek hızla gidecek.", true)
+		"g_kurak":
+			if k == 0:
+				buffs.su = until
+				add_mood(-4, until - day)
+				toast.emit("Su payı kısıldı: herkes daha az içecek.", false)
+			elif k == 1:
+				cult += 5.0
+				if randf() < 0.5 and weather != null:
+					weather.until = maxi(day + 1, int(weather.until) - 3)
+					great.on.until = maxi(day + 1, until - 3)
+					toast.emit("Ritüelden iki gün sonra ufukta bulutlar belirdi: kuraklık erken bitecek!", false)
+				else:
+					toast.emit("Ritüel yapıldı ama gök sessiz kaldı.", false)
+			else:
+				toast.emit("Kuraklıkla baş başayız. Sucuları artır.", true)
+		"g_deprem":
+			if k == 0:
+				var sp = _unfound_spec()
+				if sp != null and randf() < 0.6:
+					reveal(sp.i + 0.5, sp.j + 0.5, 5)
+					discover(sp)
+				else:
+					st.s += 12
+					st.fl = st.get("fl", 0) + 4
+					toast.emit("Yarıktan 12 taş ve 4 çakmaktaşı çıkarıldı.", false)
+			elif k == 1:
+				buffs.sifa = day + 3
+				for v in vil:
+					if e.get("hurt", []).has(v.name):
+						v.hp = mini(100, v.hp + 30)
+				add_mood(2, 3)
+				toast.emit("Yaralıların yaraları sarıldı.", false)
+			else:
+				cult += 10.0
+				add_mood(3, 3)
+				toast.emit("Şaman yerin ruhunu yatıştırdı. Kabile biraz rahatladı.", false)
+		"g_goc":
+			var n := 0
+			if k == 0:
+				n = int(e.n)
+			elif k == 1:
+				n = int(e.n) / 2
+			if n > 0:
+				var sick_n := (1 if randf() < (0.3 if count("healer") > 0 else 0.6) else 0) + (1 if k == 0 and randf() < 0.3 else 0)
+				for q in n:
+					var v := add_vil(fx + (randf() - 0.5) * 4, fy + randf() * 2, k == 0 and q >= n - 2)
+					vlog(v, "Büyük göçle kabileye katıldı.")
+					if q < sick_n:
+						v.sick = 1
+						v.sick_d = 0
+				st.f += int(e.food) if k == 0 else int(e.food) / 2
+				stats.imm = stats.get("imm", 0) + n
+				if vil.size() > cap():
+					add_mood(-3, 5)
+				say("%d göçmen kabileye katıldı.%s" % [n, (" %d hasta!" % sick_n) if sick_n else ""], sick_n > 0, fx, fy)
+				jobs_changed.emit()
+			elif k == 2:
+				cult += 6.0
+				add_mood(3, 4)
+				for tb in tribes:
+					tb.rel = clampf(float(tb.rel) + 5.0, -100.0, 100.0)
+				toast.emit("Göçmenler yiyecekle uğurlandı. Adımız komşulara iyi duyuldu.", false)
+			else:
+				add_mood(-3, 4)
+				toast.emit("Göçmenleri geri çevirdik. Kimse bundan söz etmek istemiyor.", false)
+		"g_savas":
+			var a = tribe_by_id(int(e.sd.get("a", -1)))
+			var b = tribe_by_id(int(e.sd.get("b", -1)))
+			if a == null or b == null:
+				return
+			if k == 0 or k == 1:
+				var win = a if k == 0 else b
+				var los = b if k == 0 else a
+				win.rel = clampf(float(win.rel) + 30.0, -100.0, 100.0)
+				los.rel = clampf(float(los.rel) - 35.0, -100.0, 100.0)
+				los.pop = maxi(4, int(los.pop) - 3)
+				toast.emit("%s yardımımızla kazandı ve bize minnettar. %s bunu unutmayacak!" % [win.n, los.n], true)
+			elif k == 2:
+				for tb in [a, b]:
+					tb.rel = clampf(float(tb.rel) + 15.0, -100.0, 100.0)
+				cult += 10.0
+				toast.emit("Ocağımızda barış yapıldı. İki kabile de bize saygı duyuyor.", false)
+			else:
+				for tb in [a, b]:
+					tb.rel = clampf(float(tb.rel) - 5.0, -100.0, 100.0)
+					tb.pop = maxi(4, int(tb.pop) - 2)
+				toast.emit("İki kabile birbirini yıprattı. Kimse bize kızmadı ama kimse sevmedi de.", false)
+		"g_tutulma":
+			if k == 0:
+				cult += 15.0 + (10.0 if count("shaman") > 0 else 0.0)
+				add_mood(4, 4)
+				toast.emit("Ritüelin sonunda güneş geri geldi! Kabile şamanına hiç olmadığı kadar inanıyor.", false)
+			elif k == 1:
+				var old := vil.any(func(v): return v.get("ol", false))
+				cult += 6.0 if old else 3.0
+				add_mood(1 if old else -1, 3)
+				toast.emit("Yaşlılar, güneşin bir kez daha yutulup geri geldiğini anlattı." if old else "Kimse eski hikâyeyi tam hatırlamıyor; korku biraz azaldı.", false)
+			else:
+				add_mood(-6, 4)
+				toast.emit("Herkes kulübelere kapandı. Güneş geri geldi ama korku dağılmadı.", true)
+		"g_bolluk":
+			if k == 0:
+				buffs.av = until
+				toast.emit("Avcılar sürülerin peşinde: av bol olacak.", false)
+			elif k == 1:
+				buffs.top = until
+				toast.emit("Toplayıcılar ormana dağıldı: toplama hızlandı.", false)
+			else:
+				cult += 8.0
+				add_mood(5, 5)
+				toast.emit("Bereket şenliği yapıldı. Ocağın başında sabaha kadar dans edildi.", false)

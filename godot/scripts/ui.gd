@@ -790,6 +790,8 @@ func _refresh() -> void:
 		danger = " · ayı!"
 	elif g.wolves_active():
 		danger = " · kurtlar!"
+	elif not g.great.get("plan", {}).is_empty() and int(g.great.plan.at) - g.day <= 3:
+		danger = " · %s yakın" % Game.GREAT[g.great.plan.k].n.to_lower()
 	# en çok iki ek: tehlike önce, sonra hava, sonra gece (şerit ekrandan taşmasın)
 	var ex := danger
 	if g.weather != null and ex.count(" · ") < 2:
@@ -1914,6 +1916,8 @@ func show_back(head: String) -> void:
 	back_lbl.text = "\n".join(rows)
 	back_box.visible = true
 
+var ev_tcol = null
+
 func render_event() -> void:
 	if g.event == null:
 		ev_box.visible = false
@@ -1922,7 +1926,10 @@ func render_event() -> void:
 	if ev_shown == g.event:
 		return
 	ev_shown = g.event
-	ev_t.text = g.event.t
+	if ev_tcol == null:
+		ev_tcol = ev_t.get_theme_color("font_color")
+	ev_t.text = ("Büyük olay · " + g.event.t) if g.event.get("big", false) else g.event.t
+	ev_t.add_theme_color_override("font_color", Color("ffae5c") if g.event.get("big", false) else ev_tcol)
 	ev_d.text = g.event.d
 	for c in ev_opts.get_children():
 		ev_opts.remove_child(c)

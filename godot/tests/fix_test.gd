@@ -564,6 +564,76 @@ func _init():
 	tn.tech.erase("tunc")
 	tn.spawn_trader()
 	ok.append(["Bakır Çağı'nda tüccar kalay getirir", tn.trader == null or tn.trader.offers.any(func(o): return o.get == "sn")])
+	# büyük olaylar: önce işaret, sonra kart; her seçenek çalışır; kayda girer
+	var gbx := Game.new()
+	gbx.fresh_game()
+	gbx.tut = -1
+	gbx.day = 60
+	gbx.great.next = 60
+	gbx.great_day()
+	var z_gplan: Dictionary = gbx.great.plan
+	ok.append(["büyük olay önce işaret verir", not z_gplan.is_empty() and int(z_gplan.at) > gbx.day and gbx.great_warn() != "" and gbx.advice().size() > 0])
+	var gbx2 := Game.new()
+	gbx2.load_data(JSON.parse_string(JSON.stringify(gbx.ser())))
+	ok.append(["yaklaşan büyük olay kayda girer", str(gbx2.great.plan.get("k", "")) == str(z_gplan.k) and int(gbx2.great.plan.at) == int(z_gplan.at)])
+	gbx.day = int(z_gplan.at)
+	gbx.event = null
+	gbx.great_day()
+	ok.append(["günü gelince büyük olay kartı açılır", gbx.event != null and gbx.event.get("big", false) and gbx.great.plan.is_empty() and int(gbx.great.next) > gbx.day + 20])
+	var z_gbad := []
+	for z_gk in Game.GREAT:
+		for z_opt in 4:
+			var z_gg := Game.new()
+			z_gg.fresh_game()
+			z_gg.day = 60
+			for tb in z_gg.tribes:
+				tb.met = true
+			z_gg.st.f = 100
+			var z_d := {}
+			if z_gk == "g_savas":
+				if z_gg.tribes.size() < 2:
+					continue
+				z_d = {"a": int(z_gg.tribes[0].id), "b": int(z_gg.tribes[1].id)}
+			var z_ge := z_gg._g_event(z_gk, z_d)
+			if z_ge.is_empty():
+				z_gbad.append(z_gk)
+				continue
+			if z_opt >= z_ge.o.size():
+				continue
+			var z_n0 := z_gg.vil.size()
+			z_gg.event = z_ge
+			z_gg.resolve_event(z_opt)
+			for r in z_gg.st:
+				if z_gg.st[r] < 0:
+					z_gbad.append("%s eksi %s" % [z_gk, r])
+			if z_gk == "g_goc" and z_opt == 0 and z_gg.vil.size() <= z_n0 + 4:
+				z_gbad.append("göç katılmadı")
+	ok.append(["7 büyük olayın bütün seçenekleri çalışır", z_gbad.is_empty()])
+	if not z_gbad.is_empty():
+		print(z_gbad)
+	var z_gq := Game.new()
+	z_gq.fresh_game()
+	for k in ["hut", "store", "lodge", "pottery", "healer"]:
+		var z_fq := z_gq.fire()
+		for z_tries in 60:
+			var z_qi: int = z_fq.i - 8 + randi() % 16
+			var z_qj: int = z_fq.j - 8 + randi() % 16
+			if z_gq.can_place(z_qi, z_qj, k):
+				z_gq.add_bld(k, z_qi, z_qj, true)
+				break
+	var z_dn0 := z_gq.bld.filter(func(b): return b.done).size()
+	z_gq.event = z_gq._g_event("g_deprem", {})
+	ok.append(["deprem yapı yıkar, yeniden kurulur", z_gq.bld.filter(func(b): return b.done).size() < z_dn0 and z_gq.bld.any(func(b): return not b.done and b.prog > 0.0)])
+	z_gq.event = z_gq._g_event("g_buzul", {})
+	z_gq.resolve_event(0)
+	ok.append(["büyük soğuk: ocaklar birleşince odun az gider", z_gq.wk() == "harsh" and z_gq.buffs.get("ocak", -1) > z_gq.day])
+	var z_gk2 := Game.new()
+	z_gk2.fresh_game()
+	z_gk2.scen = "kosu"
+	z_gk2.day = 80
+	z_gk2.great.next = 0
+	z_gk2.great_day()
+	ok.append(["koşuda büyük olay yok", z_gk2.great.plan.is_empty()])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

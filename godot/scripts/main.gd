@@ -136,6 +136,15 @@ func _ready() -> void:
 			for k in mini(4, g.vil.size()):
 				g.vil[k].age = 56.0 if k < 3 else 71.0
 			g.age_day()
+		elif hs.begins_with("#demobuyuk"):
+			# büyük olay: #demobuyuk (deprem kartı), #demobuyukisaret (işaret ve danışman)
+			g.day = maxi(g.day, 60)
+			if hs == "#demobuyukisaret":
+				g.great.next = g.day
+				g.great.last = "g_savas"
+				g.great_day()
+			else:
+				g.event = g.make_event("g_deprem")
 		elif hs == "#demokart":
 			g.event = g.make_event("h_geyik")
 		elif hs == "#demorig":

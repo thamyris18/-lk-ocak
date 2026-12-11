@@ -47,7 +47,7 @@ func place_rand(k: String) -> void:
 			return
 
 func act() -> void:
-	match rng.randi() % 10:
+	match rng.randi() % 11:
 		0, 1:
 			var av := []
 			for x in Game.TECH:
@@ -89,6 +89,14 @@ func act() -> void:
 					1: g.tribe_peace(tb)
 					2: g.tribe_attack(tb)
 					3: tb.rel = rng.randi_range(-60, 60)
+		10:
+			# büyük olay: hemen işaret ver ya da günü getir
+			if g.event == null:
+				if g.great.get("plan", {}).is_empty():
+					g.great.next = g.day
+				else:
+					g.great.plan.at = g.day
+				g.great_day()
 
 func reload() -> void:
 	var d := g.ser()
