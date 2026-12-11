@@ -80,23 +80,30 @@ const TECH := [
 	{"k": "kuyu", "age": 0, "cost": 2, "name": "Kuyu kazma", "d": "Kuyu açılır: temiz su, kısa yol; yakındaki tarlalar sulanır."},
 	{"k": "ruhlar", "age": 0, "cost": 2, "name": "Atalar ruhu", "d": "Totem açılır."},
 	{"k": "kopek", "age": 0, "cost": 3, "req": "kemik", "name": "Köpek evcilleştirme", "d": "Her av kulübesine bir köpek gelir; köpekler avcılarla birlikte savaşır."},
-	{"k": "age1", "age": 0, "cost": 3, "need": 4, "name": "Orta Taş Çağı", "d": "Yeni çağ: çakmaktaşı, hayvan evcilleştirme, yay ve ok.", "up": 1},
+	{"k": "age1", "age": 0, "cost": 3, "need": 4, "name": "Orta Taş Çağı", "d": "Yeni çağ: çakmaktaşı, hayvan evcilleştirme, yay ve ok. Kabile yerleşmeye başlar: balık 4, tarlalar biraz daha iyi verir.", "up": 1},
 	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30."},
 	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun."},
 	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Avcılar iki kat hasar verir ve uzaktan vurur. Gözetleme kulesi açılır."},
 	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; 300 kültür kültür zaferi getirir."},
 	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar açılır; akıncılar çitleri de çok daha zor kırar."},
-	{"k": "age2", "age": 1, "cost": 4, "need": 3, "name": "Cilalı Taş Çağı", "d": "Yeni çağ: saban ve dokuma.", "up": 2},
+	{"k": "age2", "age": 1, "cost": 4, "need": 3, "name": "Cilalı Taş Çağı", "d": "Yeni çağ: saban ve dokuma. Kabile çiftçi ve çoban olur: tarlalar tam verir, toplama ve av hız kaybeder.", "up": 2},
 	{"k": "saban", "age": 2, "cost": 4, "name": "Saban", "d": "Hasat 12 yerine 18 yiyecek verir."},
 	{"k": "dokuma", "age": 2, "cost": 4, "name": "Dokuma", "d": "Giysi için 2 yerine 1 deri yeter."},
 	{"k": "deri_zirh", "age": 1, "cost": 3, "req": "deri", "name": "Deri zırh", "d": "Dikişçiler giysiden artan deriyle zırh diker. Zırhlı avcı ve bekçiler yarı hasar alır."},
 	{"k": "yerlesik", "age": 2, "cost": 4, "name": "Yerleşik yaşam", "d": "Kulübeler uzun eve yükseltilebilir (5 kişilik)."},
 	{"k": "ambar", "age": 2, "cost": 3, "name": "Ambar", "d": "Depolar ambara yükseltilebilir: her ambar 25 yiyeceği bozulmaktan korur."},
 	{"k": "gubre", "age": 2, "cost": 3, "req": "evcil", "name": "Gübreleme", "d": "Ağıl yakınındaki tarlaların toprağı her gün güçlenir."},
-	{"k": "bakir", "age": 2, "cost": 6, "need": 2, "cu": 6, "name": "Bakır Çağı", "d": "6 bakır cevheri ister (yalnızca tüccarlarda bulunur).", "up": 3},
+	{"k": "bakir", "age": 2, "cost": 6, "need": 2, "cu": 6, "name": "Bakır Çağı", "d": "6 bakır cevheri ister (yalnızca tüccarlarda bulunur). Madencilik ve ticaret: taş kırma hızlanır, tüccar iki kat sık gelir.", "up": 3},
 	{"k": "yuk", "age": 3, "cost": 4, "req": "evcil", "name": "Yük hayvanları", "d": "Ağılda hayvan varsa taşıyıcılar %30 hızlı yürür, yükleri yarı yarıya artar."},
 	{"k": "bakir_silah", "age": 3, "cost": 4, "cu": 3, "name": "Bakır silahlar", "d": "3 bakır cevheri ister. Avcı ve bekçilerin her vuruşu +1 hasar."},
 	{"k": "bakir_zirh", "age": 3, "cost": 4, "cu": 3, "req": "deri_zirh", "name": "Bakır pullu zırh", "d": "3 bakır cevheri ister. Zırhlılar hasarın yalnızca üçte birini alır."},
+]
+# Her çağın yaşam biçimi: çağ değişince kabilenin yaşayışı da değişir
+const ERA := [
+	{"n": "Avcı-toplayıcılar", "d": "Toplama %25 hızlı, av %25 bol; tarlalar yabani tahıl, az verir."},
+	{"n": "Yerleşmeye başlayanlar", "d": "Toplama %10 hızlı, av %25 bol, balık 4; tarlalar biraz daha iyi."},
+	{"n": "Çiftçiler ve çobanlar", "d": "Tarlalar tam verir; ağıl ve saban köyü besler. Toplama ve av olağan."},
+	{"n": "Madenciler ve tüccarlar", "d": "Taş kırma %25 hızlı, tüccar iki kat sık gelir; tarlalar tam verir."},
 ]
 const UPG := {
 	"hut": {"name": "Uzun ev", "tech": "yerlesik", "cost": {"w": 30, "s": 15}, "work": 12.0, "d": "5 kişilik"},
@@ -2488,7 +2495,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					return
 				if move(v, dt):
 					j.ph = "work"
-					v.timer = GT[nd.k] / mult(v, KIND_SKILL[nd.k])
+					v.timer = GT[nd.k] / mult(v, KIND_SKILL[nd.k]) * (era_k("gather") if nd.k == "bush" else era_k("rock") if nd.k == "rock" else 1.0)
 			else:
 				v.timer -= dt
 				v.an += dt
@@ -2586,7 +2593,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				xp_add(v, "hunt")
 				st.h += 1
 				st.b += 2
-				v.carry = {"r": "f", "n": 8, "k": "meat"}
+				v.carry = {"r": "f", "n": roundi(8 * era_k("hunt")), "k": "meat"}
 				if not first.has("hunt"):
 					first.hunt = 1
 					toast.emit("%s ilk geyiği avladı." % v.name, false)
@@ -2608,7 +2615,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						st.h += P.h
 						st.b += P.b
 						st.f += P.bonus
-						v.carry = {"r": "f", "n": P.meat, "k": "meat"}
+						v.carry = {"r": "f", "n": roundi(P.meat * era_k("hunt")), "k": "meat"}
 						at_hint = Vector2(v.x, v.y)
 						toast.emit("%s bir %s avladı!%s" % [v.name, P.name, (" Kabileye %d et, %d deri, %d kemik." % [P.bonus + P.meat, P.h, P.b]) if P.bonus > 0 else ""], false)
 						stats.big = stats.get("big", 0) + 1
@@ -2667,7 +2674,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.an += dt
 				if v.timer <= 0:
 					xp_add(v, "fish")
-					v.carry = {"r": "f", "n": 3, "k": "fish"}
+					v.carry = {"r": "f", "n": 4 if age >= 1 else 3, "k": "fish"}
 					if not first.has("fish"):
 						first.fish = 1
 						toast.emit("%s ilk balığı tuttu." % v.name, false)
@@ -2888,7 +2895,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					else:
 						f.stage = "empty"
 						f.g = 0.0
-						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * f.fert * (1.2 if faith == "toprak" else 1.0))), "k": "grain"}
+						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * f.fert * (1.2 if faith == "toprak" else 1.0) * era_k("farm"))), "k": "grain"}
 						f.fert = maxf(0.4, f.fert - 0.1)
 						if f.fert < 0.6 and warned.get("fert", -1) <= day:
 							warned["fert"] = day + 5
@@ -3236,7 +3243,7 @@ func new_day() -> void:
 	if trader != null and day >= trader.until:
 		say("Tüccar kafilesi yola çıktı.", false, trader.x, trader.y)
 		trader = null
-		trader_next = day + 10 + randi() % 6
+		trader_next = day + (5 + randi() % 3 if age >= 3 else 10 + randi() % 6)
 	elif trader == null and day >= trader_next:
 		spawn_trader()
 	if event == null and faith_ask:
@@ -3806,6 +3813,15 @@ func age_reqs(x: Dictionary) -> Array:
 			out.append(["2 uzun ev (çağın büyük işi)", lh >= 2, lh, 2])
 	return out
 
+# yaşam biçimi çarpanları
+func era_k(what: String) -> float:
+	match what:
+		"gather": return [0.8, 0.9, 1.0, 1.0][age]   # toplama süresi
+		"hunt": return [1.25, 1.25, 1.0, 1.0][age]   # et
+		"farm": return [0.7, 0.85, 1.0, 1.0][age]    # hasat
+		"rock": return 0.75 if age >= 3 else 1.0     # taş kırma süresi
+	return 1.0
+
 func age_ready(x: Dictionary) -> bool:
 	return age_reqs(x).all(func(r): return r[1])
 
@@ -3851,7 +3867,7 @@ func research(k: String) -> bool:
 		upd_pack()
 	if x.has("up"):
 		age = x.up
-		toast.emit("Yeni çağ: %s!" % AGES[age], false)
+		toast.emit("Yeni çağ: %s! Yaşam biçimi: %s. %s" % [AGES[age], ERA[age].n, ERA[age].d], false)
 		if age == 1:
 			warm_fauna(func() -> float: return randf())
 			toast.emit("İklim ısınıyor: keçi, koyun ve yaban domuzu sürüleri göründü.", false)

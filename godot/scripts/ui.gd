@@ -342,6 +342,7 @@ func _ready() -> void:
 		ah.add_theme_font_size_override("font_size", 15)
 		ah.add_theme_color_override("font_color", FIRE)
 		ah.set_meta("age", a)
+		ah.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tb.add_child(ah)
 		tech_rows["_hdr%d" % a] = ah
 		for x in Game.TECH:
@@ -642,7 +643,7 @@ func render_tech() -> void:
 		return
 	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
 	for a in 4:
-		tech_rows["_hdr%d" % a].text = Game.AGES[a] + (" · şimdiki çağ" if a == g.age else (" · geçildi" if a < g.age else ""))
+		tech_rows["_hdr%d" % a].text = Game.AGES[a] + ((" · şimdiki çağ\nYaşam biçimi: %s. %s" % [Game.ERA[a].n, Game.ERA[a].d]) if a == g.age else (" · geçildi" if a < g.age else ""))
 	for x in Game.TECH:
 		var r: Dictionary = tech_rows[x.k]
 		var done: bool = g.tech.has(x.k)
