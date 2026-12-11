@@ -189,6 +189,23 @@ func _init():
 		if gc.cult >= c0 + 5:
 			break
 	ok.append(["şaman ritüeli yapar", why == "ok" and gc.cult >= c0 + 5 and gc.rit_cd.get("ata", 0) > gc.day])
+	# geç oyun töreni: taş ve odun harcar, kültür getirir; çağı gelmeden açılmaz
+	var z_age0: int = gc.age
+	gc.age = 0
+	var z_rw0 := gc.ritual_why("tas")
+	gc.age = 2
+	gc.st.f = 200
+	gc.st.w = 100
+	gc.st.s = 200
+	var z_c1: float = gc.cult
+	var z_rw := gc.order_ritual("tas")
+	var z_s1: int = int(gc.st.s)
+	for n in 1500:
+		gc.update(0.05)
+		if gc.cult >= z_c1 + 40:
+			break
+	ok.append(["taş dikme töreni taş harcar, kültür getirir", z_rw0 != "ok" and z_rw == "ok" and z_s1 <= 80 and gc.cult >= z_c1 + 40])
+	gc.age = z_age0
 	gc.event = gc.make_event("senlik")
 	gc.resolve_event(0)
 	ok.append(["şenlik günü", gc.fest_day == gc.day])

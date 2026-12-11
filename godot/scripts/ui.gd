@@ -806,7 +806,7 @@ func _refresh() -> void:
 	tsea.add_theme_color_override("font_color", Color("ffb08f") if fc.s == 2 and not (fc.ok_food and fc.ok_wood) else INK)
 	if kab_sheet.visible:
 		render_kab()
-	mini.visible = not any_sheet() or kab_sheet.visible
+	mini.visible = (not any_sheet() or kab_sheet.visible) and not (card.visible and card.position.y < mini.position.y + mini.size.y)   # uzun kart haritanın üstüne binmesin
 	for k in build_btns:
 		var tk: String = Game.BD[k].get("tech", "")
 		var lock: bool = tk != "" and not g.tech.has(tk)
@@ -1163,12 +1163,19 @@ func render_acts(sel) -> void:
 					show_toast("%s (%d odun, %d taş): %s" % [Game.UPG[b.k].name, Game.UPG[b.k].cost.w, Game.UPG[b.k].cost.s, why], false))
 		if b.k == "field" and b.done:
 			_act("Dinleniyor" if b.rest else "Dinlendir", func(): g.toggle_rest(b), b.rest)
-		if b.k == "shaman" and b.done:
+		if b.k == "shaman" and b.done and not acts_role:
+			_act("Törenler ›", func(): acts_role = true)
+		if b.k == "shaman" and b.done and acts_role:
+			# tören listesi ayrı sayfada: kart ekrana sığsın
+			_act("‹", func(): acts_role = false)
 			for rk2 in Game.RITUALS:
 				var rkey: String = rk2
-				_act("%s (%d)" % [Game.RITUALS[rkey].n, Game.RITUALS[rkey].f], func():
+				if g.age < int(Game.RITUALS[rkey].get("age", 0)):
+					continue
+				_act("%s (%s)" % [Game.RITUALS[rkey].n, Game.rit_cost(rkey)], func():
 					var why := g.order_ritual(rkey)
 					show_toast(("Şaman %s için hazırlanıyor: %s" % [Game.RITUALS[rkey].n.to_lower(), Game.RITUALS[rkey].d]) if why == "ok" else "%s: %s" % [Game.RITUALS[rkey].n, why], false))
+			return
 		var rk := _need_role(b.k)
 		if b.done and rk != "":
 			_act("+ İşçi", func(): g.add_worker(rk))

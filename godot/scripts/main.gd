@@ -231,6 +231,28 @@ func _ready() -> void:
 				g.snow = 1.0
 			elif hs == "#demokuyukurak":
 				g.set_weather("drought", 3)
+		elif hs.begins_with("#demosaman"):
+			# şaman kartı: Cilalı Taş törenleri görünsün
+			g.age = 2
+			var shb = null
+			for b in g.bld:
+				if b.k == "shaman":
+					shb = b
+			var fc := g.fire()
+			for r in range(3, 14):
+				if shb != null:
+					break
+				for dx in range(-r, r + 1):
+					if shb == null and g.can_place(fc.i + dx, fc.j + r, "shaman"):
+						shb = g.add_bld("shaman", fc.i + dx, fc.j + r, true)
+			if shb != null:
+				g.st.f = 200
+				g.st.w = 300
+				g.st.s = 300
+				view.sel = shb
+				ui.acts_role = hs.ends_with("2")
+				cam.position = Game.iso(shb.i + 0.5, shb.j + 0.5)
+				cam.zoom = Vector2.ONE * 1.6
 		elif hs == "#demoanit":
 			for b in g.bld:
 				if b.k == ("tower" if hs.ends_with("t") and false else "anit"):

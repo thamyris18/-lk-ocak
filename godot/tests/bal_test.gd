@@ -5,6 +5,7 @@ extends SceneTree
 
 var g: Game
 var age_day := {}
+var rit_n := {}
 
 func spot(k: String) -> Vector2i:
 	var f := g.fire()
@@ -77,6 +78,15 @@ func player_day() -> void:
 		for k in want_list():
 			if try_build(k):
 				break
+	# geç oyun törenleri: fazla kaynak kültüre
+	var cap: int = g.scap()
+	for rk in ["tas", "solen", "masal"]:
+		var R: Dictionary = Game.RITUALS[rk]
+		var rich: bool = g.st.w > cap * 0.6 or g.st.s > cap * 0.6 or g.kp > 40
+		if rich and g.forecast().ok_food and g.ritual_why(rk) == "ok" and g.st.f >= R.f + g.vil.size() * 6:
+			g.order_ritual(rk)
+			rit_n[rk] = rit_n.get(rk, 0) + 1
+			break
 	# tüccar: bakır ve kalay
 	if g.trader != null:
 		for q in g.trader.offers.size():
@@ -99,6 +109,7 @@ func _init() -> void:
 		g.tut = -1
 		g.mgr = {"on": true, "f": "denge"}
 		age_day = {}
+		rit_n = {}
 		var last := -1
 		var rows := []
 		var t0 := Time.get_ticks_msec()
@@ -125,6 +136,7 @@ func _init() -> void:
 			print("  ", r)
 		print("  bitti: gün %d, köylü %d (en çok %d), çağ %d, dağıldı %s" % [g.day, g.vil.size(), g.stats.get("maxpop", 0), g.age, g.over])
 		print("  çağ günleri: ", age_day)
+		print("  törenler: ", rit_n)
 		print("  ölümler: ", g.stats.get("dc", {}), " toplam ", g.stats.get("deaths", 0))
 		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
 		var reqs := []

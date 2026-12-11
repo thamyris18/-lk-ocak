@@ -40,7 +40,7 @@ const BD := {
 	"pen": {"name": "Ağıl", "cost": {"w": 20, "s": 0}, "work": 6.0, "desc": "Çoban yabani keçi ve koyunları evcilleştirir. Keçi süt, koyun yün verir.", "tech": "evcil"},
 	"forester": {"name": "Fidanlık", "cost": {"w": 10, "s": 2}, "work": 5.0, "desc": "Çevresindeki kesik ağaçlara fidan diker: 10 kare içinde ağaçlar 4 kat hızlı büyür."},
 	"grave": {"name": "Mezarlık", "cost": {"w": 6, "s": 12}, "work": 5.0, "desc": "Ölüler buraya gömülür: yas kısalır, hastalık yayılmaz."},
-	"shaman": {"name": "Şaman çadırı", "cost": {"w": 15, "s": 5}, "work": 7.0, "desc": "Şaman ritüel yapar (yağmur duası, av büyüsü, şifa töreni, atalara saygı) ve kültür üretir.", "tech": "ruhlar"},
+	"shaman": {"name": "Şaman çadırı", "cost": {"w": 15, "s": 5}, "work": 7.0, "desc": "Şaman ritüel ve tören yapar (yağmur, av, şifa, atalar; sonraki çağlarda şölen, masal, taş töreni) ve kültür üretir.", "tech": "ruhlar"},
 	"menhir": {"name": "Dikili taş", "cost": {"w": 0, "s": 30}, "work": 12.0, "desc": "Kabilenin gururu: her gün kültür ve biraz mutluluk verir.", "tech": "sanat"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
@@ -124,7 +124,20 @@ const RITUALS := {
 	"av": {"n": "Av büyüsü", "f": 8, "d": "3 gün avcılar %30 hızlı."},
 	"sifa": {"n": "Şifa töreni", "f": 8, "d": "Bir hastayı iyileştirir, 3 gün hastalık azalır."},
 	"ata": {"n": "Atalara saygı", "f": 12, "d": "Kabile mutlu olur, bilgi ve kültür gelir."},
+	# geç oyun: biriken odun, taş ve bilgiyi kültüre çevirir
+	"solen": {"n": "Şölen", "f": 40, "w": 40, "age": 1, "d": "Kabile toplanır: +20 kültür, mutluluk, komşularla ilişki +5."},
+	"masal": {"n": "Masallar", "f": 0, "kp": 8, "age": 1, "d": "Yaşlılar bildiklerini anlatır: 8 bilgi gider, +25 kültür gelir."},
+	"tas": {"n": "Taş töreni", "f": 10, "w": 40, "s": 120, "age": 2, "d": "Büyük taşlar dikilir: +40 kültür, +1 bilgi."},
 }
+
+## ritüelin bedeli: "12 yiyecek" ya da "40 yiyecek, 40 odun"
+static func rit_cost(k: String) -> String:
+	var r: Dictionary = RITUALS[k]
+	var out := []
+	for x in [["f", "yiyecek"], ["w", "odun"], ["s", "taş"], ["kp", "bilgi"]]:
+		if int(r.get(x[0], 0)) > 0:
+			out.append("%d %s" % [int(r[x[0]]), x[1]])
+	return ", ".join(out)
 const FAITHS := {
 	"ayi": {"n": "Ayı Ruhu", "d": "avcılar güçlü ve hızlı, tarım biraz zayıf"},
 	"toprak": {"n": "Toprak Ana", "d": "hasat bol, doğumlar sık, av biraz zayıf"},
@@ -1180,8 +1193,11 @@ func ritual_why(k: String) -> String:
 		return "şaman başka bir ritüelle meşgul"
 	if rit_cd.get(k, -1) > day:
 		return "%d gün sonra yeniden yapılabilir" % (rit_cd[k] - day)
-	if st.f < RITUALS[k].f:
-		return "%d yiyecek gerek" % RITUALS[k].f
+	var R: Dictionary = RITUALS[k]
+	if age < int(R.get("age", 0)):
+		return "sonraki çağda açılır"
+	if st.f < R.f or st.w < int(R.get("w", 0)) or st.s < int(R.get("s", 0)) or kp < int(R.get("kp", 0)):
+		return rit_cost(k) + " gerek"
 	if k == "yagmur" and season() == 3:
 		return "kışın yağmur duası tutmaz"
 	if k == "sifa" and not vil.any(func(v): return v.sick):
@@ -1192,7 +1208,11 @@ func order_ritual(k: String) -> String:
 	var why := ritual_why(k)
 	if why != "ok":
 		return why
-	st.f -= RITUALS[k].f
+	var R: Dictionary = RITUALS[k]
+	st.f -= R.f
+	st.w -= int(R.get("w", 0))
+	st.s -= int(R.get("s", 0))
+	kp -= int(R.get("kp", 0))
 	rit_cd[k] = day + 8
 	rit_q = k
 	for v in vil:
@@ -1226,6 +1246,20 @@ func do_ritual(k: String, v: Dictionary) -> void:
 			add_mood(6, 5)
 			gain_kp(1, "atalara saygı töreni")
 			say("%s atalara saygı töreni yaptı." % v.name, false, v.x, v.y)
+		"solen":
+			cult += 18.0
+			add_mood(8, 5)
+			for t in tribes:
+				if t.met:
+					tribe_rel(t, 5)
+			say("Büyük şölen: bütün kabile ocağın başında. Komşular da davet edildi.", false, v.x, v.y)
+		"masal":
+			cult += 23.0
+			say("%s kış masallarını anlattı; çocuklar ezberledi." % v.name, false, v.x, v.y)
+		"tas":
+			cult += 38.0
+			gain_kp(1, "taş dikme töreni")
+			say("%s taş dikme törenini yönetti. Taşlar yüzyıllarca duracak." % v.name, false, v.x, v.y)
 
 func culture_day() -> void:
 	var c0 := cult
@@ -3634,7 +3668,8 @@ func update(dt: float) -> void:
 		horde_at = day + 40 + randi() % 20
 		spawn_horde()
 	elif raid_at >= 0 and day >= raid_at and f >= 0.3 and f < 0.7 and raid_on == 0:
-		raid_at = day + maxi(6, (12 if diff == 1 else 8) + randi() % (10 if diff == 1 else 8) - age)
+		# uzun oyun: Normal ortalama ~24 günde bir (çağ akını büyütür, sıklaştırmaz)
+		raid_at = day + maxi(8, (18 if diff == 1 else 12) + randi() % (12 if diff == 1 else 10))
 		var rt = raid_tribe()
 		if rt != null and rt.rel >= 30:
 			toast.emit("Bütün komşularla barış içindeyiz; akın gelmedi.", false)
@@ -4607,6 +4642,9 @@ func update_raiders(dt: float) -> void:
 		toast.emit("Akın püskürtüldü!" if won else "Akıncılar yağmalayıp çekildi. Daha çok avcı, kule ve duvar gerek.", not won)
 		if won:
 			stats.raids = stats.get("raids", 0) + 1
+			# püskürtülen akın caydırır: bir sonraki geç gelir
+			if raid_at >= 0 and not horde_on:
+				raid_at += 6
 		var rtb = tribe_by_id(raid_src)
 		if rtb != null:
 			tribe_rel(rtb, -5 if won else 3)
@@ -4971,8 +5009,9 @@ func mgr_target() -> Dictionary:
 		fn += 2
 	elif fc.food_days > 25 or st.f >= cp - 10:
 		fn = maxi(1, fn - 2)
-	if season() == 2 and not fc.ok_food:
-		fn += 1
+	# kış hazırlığı: yaz ve sonbaharda kışa yetmeyecekse yiyeceğe daha çok kişi
+	if season() >= 1 and season() < 3 and not fc.ok_food:
+		fn += 1 + ceili(A * (0.15 if season() == 2 else 0.08))
 	var fn0: int = fn
 	if season() < 3 and count("field") > 0:
 		give.call("farm", mini(fn, count("field")))
