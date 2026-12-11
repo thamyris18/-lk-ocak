@@ -432,6 +432,17 @@ func _init():
 	var qq2 := Game.new()
 	qq2.load_data(JSON.parse_string(JSON.stringify(qq.ser())))
 	ok.append(["hedefler kayda girer", qq2.quests.size() == 3 and typeof(qq2.quests[0].n) == TYPE_INT])
+	# kendi kendine yönetim işleri dağıtır, kayda girer
+	var qm := Game.new()
+	qm.fresh_game()
+	qm.mgr.on = true
+	for k in 6:
+		qm.mgr_tick()
+	ok.append(["yönetim su ve yiyecek işlerine kişi verir", int(qm.want.get("water", 0)) >= 1 and int(qm.want.get("gather", 0)) >= 1 and qm.free_count() >= 1])
+	qm.mgr.f = "yapi"
+	var qm2 := Game.new()
+	qm2.load_data(JSON.parse_string(JSON.stringify(qm.ser())))
+	ok.append(["yönetim kayda girer", qm2.mgr.on and qm2.mgr.f == "yapi"])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

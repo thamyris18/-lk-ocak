@@ -257,6 +257,46 @@ func _ready() -> void:
 	var jh: HBoxContainer = jobs_sheet.get_meta("head")
 	jh.add_child(free_lbl)
 	jh.move_child(free_lbl, 1)
+	# kendi kendine yönetim
+	var mr := HBoxContainer.new()
+	var ml := Label.new()
+	ml.text = "Köy işleri kendisi dağıtsın"
+	ml.add_theme_font_size_override("font_size", 15)
+	ml.add_theme_color_override("font_color", FIRE)
+	ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mr.add_child(ml)
+	mgr_btn = _button("")
+	mgr_btn.custom_minimum_size = Vector2(96, 40)
+	mgr_btn.add_theme_font_size_override("font_size", 13)
+	mgr_btn.pressed.connect(func():
+		g.mgr.on = not g.mgr.on
+		g.mgr_t = 0.0
+		show_toast("Köy artık işleri kendisi dağıtıyor. Sen yalnızca odağı seç." if g.mgr.on else "İşleri yine sen dağıtıyorsun.", false)
+		render_jobs())
+	mr.add_child(mgr_btn)
+	jobs_sheet.get_meta("body").add_child(mr)
+	var mf := HBoxContainer.new()
+	mf.add_theme_constant_override("separation", 4)
+	for fk in Game.MGR_F:
+		var fb := _button(Game.MGR_F[fk])
+		fb.custom_minimum_size = Vector2(0, 36)
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.add_theme_font_size_override("font_size", 13)
+		fb.toggle_mode = true
+		var fk2: String = fk
+		fb.pressed.connect(func():
+			g.mgr.f = fk2
+			g.mgr.on = true
+			g.mgr_t = 0.0
+			render_jobs())
+		mf.add_child(fb)
+		mgr_focus[fk] = fb
+	jobs_sheet.get_meta("body").add_child(mf)
+	mgr_note = Label.new()
+	mgr_note.add_theme_font_size_override("font_size", 12)
+	mgr_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mgr_note.modulate = Color(1, 1, 1, 0.7)
+	jobs_sheet.get_meta("body").add_child(mgr_note)
 	for R in Game.ROLES:
 		var r := HBoxContainer.new()
 		var v := VBoxContainer.new()
@@ -572,6 +612,9 @@ func _sync_speed() -> void:
 		b.button_pressed = b.get_meta("s") == g.speed
 
 func _change_job(r: String, d: int) -> void:
+	if g.mgr.on:
+		g.mgr.on = false
+		show_toast("Kendi kendine yönetim kapandı: işleri yine sen dağıtıyorsun.", false)
 	if d > 0:
 		if g.free_count() == 0:
 			show_toast("Serbest köylü yok. Önce başka bir işten al.", false)
@@ -605,6 +648,13 @@ func _change_job(r: String, d: int) -> void:
 	render_jobs()
 
 var prio_btns := {}
+var mgr_btn: Button
+var mgr_focus := {}
+var mgr_note: Label
+const MGR_D := {"denge": "Her işe ihtiyaca göre kişi verir, biraz boşta bırakır (inşaat için).",
+	"yiyecek": "Yiyeceğe daha çok kişi: tarla, balık, av, toplama.",
+	"yapi": "Daha çok boşta köylü (inşaat) ve odun, taş.",
+	"savunma": "Daha çok avcı, kulelere bekçi."}
 
 func _sync_prio() -> void:
 	for pk in prio_btns:
@@ -636,6 +686,11 @@ func render_jobs() -> void:
 		row.minus.disabled = cnt[R.k] == 0
 		row.plus.disabled = fc == 0 or cnt[R.k] >= sl
 	free_lbl.text = "Serbest: %d" % fc
+	mgr_btn.text = "Açık" if g.mgr.on else "Kapalı"
+	mgr_btn.modulate = Color(1.0, 0.8, 0.45) if g.mgr.on else Color.WHITE
+	for fk in mgr_focus:
+		mgr_focus[fk].button_pressed = g.mgr.on and g.mgr.f == fk
+	mgr_note.text = ("Odak: %s. %s +/− ile elle değiştirirsen kip kapanır." % [Game.MGR_F[g.mgr.f], MGR_D[g.mgr.f]]) if g.mgr.on else "Açarsan köy su, yiyecek, odun, taş, şifa ve zanaat işlerini ihtiyaca göre kendisi dağıtır. Bir odağa dokununca da açılır."
 	free_badge.text = str(fc)
 
 func render_tech() -> void:

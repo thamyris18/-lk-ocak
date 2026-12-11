@@ -226,6 +226,8 @@ var at_hint = null                 # bir sonraki bildirimin haritadaki yeri
 var diff := 1                      # 0 huzurlu, 1 normal, 2 zor
 var goals_done: Array = []
 var goal_t := 0.0
+var mgr := {"on": false, "f": "denge"}   # kendi kendine yönetim: işleri köy dağıtır, oyuncu odak seçer
+var mgr_t := 0.0
 var quests: Array = []             # değişen hedefler: {t, n, name, rw, ...}
 var qc := {}                       # hedef sayaçları: av, balık, hasat, evcil, ritüel
 var tut := -1                      # öğretici adımı; -1 kapalı
@@ -1664,6 +1666,7 @@ func _reset_p5() -> void:
 	goals_done = []
 	quests = []
 	qc = {}
+	mgr = {"on": false, "f": "denge"}
 	goal_t = 0.0
 	last_death = -99
 
@@ -3387,6 +3390,11 @@ func update(dt: float) -> void:
 	if soc_t <= 0:
 		soc_t = 2.0
 		social_tick()
+	if mgr.on:
+		mgr_t -= dt
+		if mgr_t <= 0:
+			mgr_t = 6.0
+			mgr_tick()
 	auto_t -= dt
 	if auto_t <= 0:
 		auto_t = 5.0
@@ -3592,7 +3600,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp])}
 
@@ -3675,6 +3683,7 @@ func load_data(d: Dictionary) -> bool:
 			if q.has(k):
 				q[k] = int(q[k])
 	qc = d.get("qc", {})
+	mgr = d.get("mgr", {"on": false, "f": "denge"})
 	tut = int(d.get("tut", -1))
 	last_death = int(d.get("last_death", -99))
 	elog = d.get("log", [])
@@ -4629,8 +4638,112 @@ func forecast() -> Dictionary:
 		"food_days": floori(st.f / eat_now) if eat_now > 0 else 99, "need_food": need_food, "winter_wood": winter_wood,
 		"spoil": spoil, "ok_food": st.f >= need_food, "ok_wood": st.w >= winter_wood}
 
+const MGR_F := {"denge": "Dengeli", "yiyecek": "Yiyecek", "yapi": "Yapı", "savunma": "Savunma"}
+
+# köyün istediği iş dağılımı (oyuncunun seçtiği odağa göre)
+func mgr_target() -> Dictionary:
+	var A := adults().size()
+	var f: String = mgr.f
+	var t := {}
+	for R in ROLES:
+		t[R.k] = 0
+	if A == 0:
+		return t
+	var fc := forecast()
+	var cp := scap()
+	var L := {"n": A - maxi(1, roundi(A * (0.3 if f == "yapi" else 0.15)))}   # biraz boşta kalsın: inşaat yapar
+	var give := func(k: String, n: int) -> void:
+		var m := mini(mini(n, slots(k) - int(t[k])), int(L.n))
+		if m > 0:
+			t[k] += m
+			L.n -= m
+	# su
+	var wneed := water_need()
+	var wn := ceili(A / 7.0) + (1 if st.wa < wneed * 2 else 0) + (1 if count("well") == 0 and A > 10 else 0)
+	if st.wa > wcap() - 5:
+		wn = maxi(0, wn - 1)
+	give.call("water", maxi(1, wn))
+	# yiyecek
+	var fn := ceili(A * (0.45 if f == "yiyecek" else 0.35))
+	if fc.food_days < 5:
+		fn += 2
+	elif fc.food_days > 25 or st.f >= cp - 10:
+		fn = maxi(1, fn - 2)
+	if season() == 2 and not fc.ok_food:
+		fn += 1
+	var fn0: int = fn
+	if season() < 3 and count("field") > 0:
+		give.call("farm", mini(fn, count("field")))
+	fn = fn0 - int(t.farm)
+	if fn > 0:
+		give.call("fish", fn)
+		fn = fn0 - int(t.farm) - int(t.fish)
+	if fn > 0:
+		give.call("hunt", mini(fn, 2 + (2 if f == "savunma" else 0)))
+		fn = fn0 - int(t.farm) - int(t.fish) - int(t.hunt)
+	if fn > 0:
+		give.call("gather", fn)
+	# şifa
+	if vil.any(func(v): return v.sick):
+		give.call("heal", 1)
+	# odun ve taş
+	var wd_n := ceili(A * (0.2 if f == "yapi" else 0.13))
+	if season() == 2 and not fc.ok_wood:
+		wd_n += 1
+	if st.w < cp - 10:
+		give.call("wood", maxi(1, wd_n))
+	if st.s < cp - 10:
+		give.call("stone", maxi(1 if A >= 6 else 0, ceili(A * (0.15 if f == "yapi" else 0.08))))
+	# savunma
+	if f == "savunma" or hostile_active() or (raid_at >= 0 and raid_at - day <= 2):
+		give.call("hunt", 2)
+		give.call("guard", count("tower"))
+	# zanaat ve diğerleri
+	var pop := vil.size()
+	if st.get("c", 0) < pop and st.get("h", 0) >= 2:
+		give.call("tailor", 1)
+	if tool_tier > 0 and st.get("t", 0) < A:
+		give.call("tool", 1)
+	if st.get("p", 0) < pop / 2:
+		give.call("potter", 1)
+	give.call("herd", 1)
+	give.call("shaman", 1)
+	return t
+
+func mgr_tick() -> void:
+	var t := mgr_target()
+	var ch := false
+	# önce fazlalar bırakılır, sonra eksikler alınır (her adımda iş başına en çok 1 kişi: köy sarsılmaz)
+	for R in ROLES:
+		var k: String = R.k
+		var cur := int(want.get(k, 0))
+		if cur > int(t[k]):
+			want[k] = cur - 1
+			var pick = null
+			for v in vil:
+				if v.role == k and (pick == null or (pick.carry != null and v.carry == null)):
+					pick = v
+			if pick != null:
+				pick.role = ""
+				if pick.job != null and not ["carry", "sleep", "flee", "hide"].has(pick.job.type):
+					release(pick)
+					pick.job = null
+					pick.path = []
+			ch = true
+	var fr := free_count()
+	for R in ROLES:
+		var k: String = R.k
+		var cur := int(want.get(k, 0))
+		if cur < int(t[k]) and fr > 0:
+			want[k] = cur + 1
+			fr -= 1
+			ch = true
+	if ch:
+		assign_roles()
+		jobs_changed.emit()
+
 func auto_tick() -> void:
-	if auto.is_empty():
+	if auto.is_empty() or mgr.on:
 		return
 	var fc := forecast()
 	var win: bool = auto.winter.on and season() == 2

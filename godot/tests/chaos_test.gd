@@ -105,6 +105,7 @@ func play(seed: int, diff: int, mt: String, days: int) -> void:
 	g.mtype = mt
 	g.fresh_game()
 	g.age_free = rng.randi() % 2 == 0
+	g.mgr.on = rng.randi() % 2 == 0
 	g.tut = false
 	var steps_per_day := int(Game.DAY / 0.05)
 	var t0 := Time.get_ticks_msec()
