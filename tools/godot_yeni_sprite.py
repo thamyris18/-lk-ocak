@@ -310,6 +310,17 @@ for k, fn in enumerate(["22-cocuk-tek-1.webp", "22-cocuk-tek-2.webp"]):
     if os.path.exists(SRC + fn):
         rig_sheet(fn, "c", 5 + k, rows=1, body_h=out["pc00_body"][0].height / RIG_S)
 
+# son köylü sayfaları (belgede 20–22 "Kalan köylüler"): kadın 13–17, erkek 12–16, karışık (kadın 18–19, erkek 17–19), çocuk 7–9
+for base, cl, st0, rows in [("21-kadinlar-3", "f", 13, 5), ("21-erkekler-3", "m", 12, 5),
+                            ("21-karisik-2", ["f", "m", "f", "m", "m"], {"f": 18, "m": 17}, 5), ("22-cocuklar-2", "c", 7, 3)]:
+    for ext in [".webp", ".png"]:
+        if os.path.exists(SRC + base + ext):
+            if cl == "c":
+                rig_sheet(base + ext, cl, st0, rows=rows, body_h=out["pc00_body"][0].height / RIG_S)
+            else:
+                rig_sheet(base + ext, cl, st0, rows=rows)
+            break
+
 # 23: eldeki eşyalar (5×3). Aletler 180° çevrilir (baş +y ucunda, bıçak +x yönünde), tutma noktası sap ucu.
 def put_prop(name, c, size, dim, grip=None, rot=0):
     al = c[..., 3] > 60

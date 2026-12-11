@@ -238,6 +238,14 @@ Tek resim, şeffaf arka plan (PNG). 5 sütun × 3 satır ızgara, hücreler eşi
 Yazı, çerçeve, gölge yok. Kenarlarda renkli hale ya da leke olmasın.
 ```
 
+### Kalan köylüler (oyunda şu an kadın 0–12, erkek 0–11, çocuk 0–6 var)
+4 resim daha, hepsine `ornek-koyluler.png` ve `ornek-parcalar.png` ekle; metin 20'deki metin.
+- `21-kadinlar-3.png`: 5 kadın (21'deki görünüş paragrafıyla).
+- `21-erkekler-3.png`: 5 erkek.
+- `21-karisik-2.png`: satır sırasıyla kadın, erkek, kadın, erkek, erkek ("5 FARKLI erkek köylü" yerine "5 FARKLI köylü: 1. ve 3. satır kadın, 2., 4. ve 5. satır erkek").
+- `22-cocuklar-2.png`: **3 çocuk**, 6 sütun × 3 satır (22'deki metin, "5" yerine "3", "5 satır" yerine "3 satır").
+Her birinde: "Öncekilerin hepsinden farklı olsun: oyunda zaten şu tipler var (genç, orta yaşlı, yaşlıca; kızıl, kır, kel, örgülü). Bu kez yeni renkler ve süsler kullan: mavi-yeşil boyalı desenler, kırmızı aşı boyalı kollar, tüylü başlık, kemik bilezik, deniz kabuğu kemer."
+
 ---
 
 ## 24. Çağlara göre binalar (kulübe, depo, av kulübesi, çömlekçi)

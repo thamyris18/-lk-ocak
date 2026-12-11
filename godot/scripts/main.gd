@@ -4,7 +4,8 @@ extends Node2D
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true}
+var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "music": 2, "sfx": 2}
+var audio: Node
 var bg_paused := false
 var g := Game.new()
 var ground: Node2D
@@ -61,6 +62,8 @@ func cfg_set(k: String, v) -> void:
 		_fit_ui()
 	if k == "edges" and ui != null:
 		ui.edges.visible = v
+	if (k == "music" or k == "sfx") and audio != null:
+		audio.apply_cfg()
 
 func _ready() -> void:
 	Engine.max_fps = 60
@@ -93,6 +96,10 @@ func _ready() -> void:
 	glow.cam = cam
 	light = CanvasModulate.new()
 	add_child(light)
+	audio = Node.new()
+	audio.set_script(load("res://scripts/audio.gd"))
+	audio.main = self
+	add_child(audio)
 	var wl := CanvasLayer.new()
 	wl.layer = 1
 	var wx := Node2D.new()
