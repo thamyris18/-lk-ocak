@@ -195,11 +195,11 @@ func _init():
 	gc.event = gc.make_event("inanc")
 	gc.resolve_event(0)
 	ok.append(["inanç seçimi etkiler", gc.faith == "ayi" and gc.wdmg() >= 2])
-	gc.cult = 299.5
+	gc.cult = Game.CULT_WIN - 0.5
 	gc.culture_day()
 	gc.add_bld("menhir", cc + 2, cc + 6, true)
 	gc.culture_day()
-	ok.append(["300 kültür zafer", gc.scen_goal()[0] == 1])
+	ok.append(["kültür zaferi", gc.scen_goal()[0] == 1])
 	# canlı doğa: yangın, söndürme, sel, göç, av baskısı
 	var gn := Game.new()
 	gn.fresh_game()
@@ -394,15 +394,22 @@ func _init():
 	for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar"]:
 		qa.research(k)
 	ok.append(["çağ atlamak için köy hazır olmalı", not qa.research("age1") and qa.age == 0])
-	qa.day = 20
-	while qa.vil.size() < 8:
+	qa.research("kopek")
+	qa.kp = 60
+	qa.day = 60
+	while qa.vil.size() < 12:
 		qa.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 0.5)
-	var qtd := false
-	for dx in range(3, 14):
-		if not qtd and qa.can_place(Game.N / 2 - dx, Game.N / 2 - 5, "totem"):
-			qa.add_bld("totem", Game.N / 2 - dx, Game.N / 2 - 5, true)
-			qtd = true
-	ok.append(["kış, nüfus ve totemle çağ atlanır", qtd and qa.research("age1") and qa.age == 1])
+	var qneed := ["totem", "grave", "shaman", "hut", "hut", "hut", "hut"]
+	var qtd := true
+	for qk2 in qneed:
+		var put := false
+		for dy in range(-14, 15, 3):
+			for dx in range(-14, 15, 3):
+				if not put and qa.can_place(Game.N / 2 + dx, Game.N / 2 + dy, qk2):
+					qa.add_bld(qk2, Game.N / 2 + dx, Game.N / 2 + dy, true)
+					put = true
+		qtd = qtd and put
+	ok.append(["kış, nüfus ve yapılarla çağ atlanır", qtd and qa.research("age1") and qa.age == 1])
 	var qk := Game.new()
 	qk.fresh_game()
 	qk.scen = "kosu"

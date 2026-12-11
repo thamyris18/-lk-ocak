@@ -84,7 +84,7 @@ const TECH := [
 	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30."},
 	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun."},
 	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Avcılar iki kat hasar verir ve uzaktan vurur. Gözetleme kulesi açılır."},
-	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; 300 kültür kültür zaferi getirir."},
+	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; 1500 kültür kültür zaferi getirir."},
 	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar açılır; akıncılar çitleri de çok daha zor kırar."},
 	{"k": "age2", "age": 1, "cost": 4, "need": 3, "name": "Cilalı Taş Çağı", "d": "Yeni çağ: saban ve dokuma. Kabile çiftçi ve çoban olur: tarlalar tam verir, toplama ve av hız kaybeder.", "up": 2},
 	{"k": "saban", "age": 2, "cost": 4, "name": "Saban", "d": "Hasat 12 yerine 18 yiyecek verir."},
@@ -122,7 +122,7 @@ const FAITHS := {
 	"toprak": {"n": "Toprak Ana", "d": "hasat bol, doğumlar sık, av biraz zayıf"},
 	"kartal": {"n": "Kartal Ruhu", "d": "bekçiler uzağı vurur, yapılar hızlı biter, kışlar daha soğuk"},
 }
-const CULT_WIN := 300
+const CULT_WIN := 1500
 const MAPS := {
 	"vadi": {"n": "Ilıman vadi", "d": "Dengeli: orman, kaya, dere.", "w": 0.34, "tt": 0.56, "tp": 0.6, "rt": 0.66, "rp": 0.2, "ts": 0.025, "bm": 1.0},
 	"kiyi": {"n": "Göl kıyısı", "d": "Bol su ve balık; kara daha dar.", "w": 0.41, "tt": 0.56, "tp": 0.6, "rt": 0.66, "rp": 0.2, "ts": 0.025, "bm": 1.0},
@@ -281,7 +281,7 @@ var mtype := "vadi"                # harita türü
 var exped = null                   # keşif seferi: {m, ret, hunt}
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
-	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 300 kültür biriktirirsen kazanırsın.", "need": 0},
+	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 1500 kültür biriktirirsen kazanırsın.", "need": 0},
 	"vadi": {"name": "Barışçıl vadi", "d": "Tehlike yok. Hedef: nüfusu 30'a çıkar.", "need": 0},
 	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 3 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
 	"mamut": {"name": "Mamut göçü", "d": "Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, gergedan, domuz).", "need": 10},
@@ -1216,7 +1216,7 @@ func culture_day() -> void:
 	cult += mini(5, count("menhir")) * 1.0 + count("totem") * 0.5 + (3.0 if count("anit") > 0 else 0.0)
 	if c0 < CULT_WIN and cult >= CULT_WIN and scen == "":
 		stats.cwin = 1
-		toast.emit("Kabilenin kültürü efsane oldu: 300 kültür! Kültür zaferi.", false)
+		toast.emit("Kabilenin kültürü efsane oldu: 1500 kültür! Kültür zaferi.", false)
 	# çok eski ölüler toprağa karışır
 	bodies = bodies.filter(func(bd): return day - bd.d < 8 or bd.cl)
 
@@ -3794,23 +3794,34 @@ func age_reqs(x: Dictionary) -> Array:
 		return []
 	var winters := day / (SDAYS * 4)
 	var out := []
+	var hut_n := count("hut")
 	match int(x.up):
 		1:
-			out.append(["Kış atlat", winters >= 1, winters, 1])
-			out.append(["Nüfus", vil.size() >= 8, vil.size(), 8])
-			out.append(["Totem dik (çağın büyük işi)", count("totem") >= 1, count("totem"), 1])
-		2:
+			out.append(["Bu çağdan gelişim", _age_done(0) >= 6, _age_done(0), 6])
 			out.append(["Kış atlat", winters >= 3, winters, 3])
 			out.append(["Nüfus", vil.size() >= 12, vil.size(), 12])
-			out.append(["Ağıl kur", count("pen") >= 1, count("pen"), 1])
-			out.append(["Dikili taş dik (çağın büyük işi)", count("menhir") >= 1, count("menhir"), 1])
+			out.append(["Kulübe", hut_n >= 4, hut_n, 4])
+			out.append(["Mezarlık", count("grave") >= 1, count("grave"), 1])
+			out.append(["Şaman çadırı", count("shaman") >= 1, count("shaman"), 1])
+			out.append(["Totem dik (çağın büyük işi)", count("totem") >= 1, count("totem"), 1])
+		2:
+			out.append(["Bu çağdan gelişim", _age_done(1) >= 5, _age_done(1), 5])
+			out.append(["Kış atlat", winters >= 8, winters, 8])
+			out.append(["Nüfus", vil.size() >= 20, vil.size(), 20])
+			out.append(["Ağıl", count("pen") >= 2, count("pen"), 2])
+			out.append(["Gözetleme kulesi", count("tower") >= 1, count("tower"), 1])
+			out.append(["Kültür", cult >= 150, int(cult), 150])
+			out.append(["2 dikili taş (çağın büyük işi)", count("menhir") >= 2, count("menhir"), 2])
 		3:
 			var lh := count_lv("hut", 2)
 			var am := count_lv("store", 2)
-			out.append(["Kış atlat", winters >= 5, winters, 5])
-			out.append(["Nüfus", vil.size() >= 18, vil.size(), 18])
-			out.append(["Ambar", am >= 1, am, 1])
-			out.append(["2 uzun ev (çağın büyük işi)", lh >= 2, lh, 2])
+			out.append(["Bu çağdan gelişim", _age_done(2) >= 4, _age_done(2), 4])
+			out.append(["Kış atlat", winters >= 15, winters, 15])
+			out.append(["Nüfus", vil.size() >= 30, vil.size(), 30])
+			out.append(["Tarla", count("field") >= 8, count("field"), 8])
+			out.append(["Kuyu", count("well") >= 1, count("well"), 1])
+			out.append(["Ambar", am >= 2, am, 2])
+			out.append(["4 uzun ev (çağın büyük işi)", lh >= 4, lh, 4])
 	return out
 
 # yaşam biçimi çarpanları
