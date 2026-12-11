@@ -130,6 +130,22 @@ func _ready() -> void:
 				g.vil[k].sx = "m" if k % 2 == 0 else "f"
 		elif hs == "#demowin":
 			g.won = true
+		elif hs == "#demoharita" or hs == "#demotepe":
+			# büyük harita: sis kalkar, kamera en yakın akarsu ile tepe arasına bakar
+			g.seen.fill(1)
+			g.fog_full = true
+			var c := Game.N / 2
+			var bw := Vector2i(c, c)
+			var bd := 1e9
+			for q in Game.N * Game.N:
+				var tt: Dictionary = g.tiles[q]
+				if (tt.t == "w" and hs == "#demoharita") or tt.get("hl", false):
+					var dd := Vector2(q % Game.N - c, q / Game.N - c).length()
+					if dd > 12 and dd < bd:
+						bd = dd
+						bw = Vector2i(q % Game.N, q / Game.N)
+			cam.position = Game.iso(bw.x, bw.y)
+			cam.zoom = Vector2.ONE * 0.5
 		elif hs == "#demogece":
 			g.t = (g.day + 0.95) * Game.DAY
 			g.set_weather("rain", 1)

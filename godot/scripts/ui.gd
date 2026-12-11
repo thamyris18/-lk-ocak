@@ -1304,7 +1304,8 @@ class Mini extends Control:
 				if fogged and g.seen[j * N + i] == 0:
 					img.set_pixel(x, y, Color(0.07, 0.08, 0.06))
 				else:
-					img.set_pixel(x, y, cols[g.T(i, j).t])
+					var tt: Dictionary = g.T(i, j)
+					img.set_pixel(x, y, Color("8d8a80") if tt.get("hl", false) else cols[tt.t])
 		var tc := Color("2f5a2a") if s != 3 else Color("5a6f5a")
 		for o in g.res:
 			if o.k == "tree" and o.amt > 0 and (not fogged or g.seen[o.j * N + o.i] == 1):
@@ -1331,7 +1332,7 @@ class Mini extends Control:
 		if key != built or (ui.g.fog_ver != fog_v and fog_cd <= 0):
 			built = key
 			fog_v = ui.g.fog_ver
-			fog_cd = 1.0
+			fog_cd = 3.0
 			_build()
 		rd -= dt
 		if rd <= 0:

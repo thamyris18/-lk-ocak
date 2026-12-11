@@ -5,7 +5,9 @@ extends RefCounted
 signal toast(msg: String, warn: bool)
 signal jobs_changed
 
-const N := 128
+static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
+const NEW_N := 192
+const NMAX := 192
 const DAY := 30.0
 const SDAYS := 5
 const GROW := 2.0
@@ -277,6 +279,10 @@ var zones: Array = []              # {k: nocut|gather, i0, j0, i1, j1}
 var zmask := PackedByteArray()     # 1: kesme yasağı, 2: toplama alanı
 var has_gz := false
 var fog_full := true
+var res_k := {}                    # kaynaklar türe göre (arama hızlı olsun)
+var _pri_l: Array = []
+var _pri_t := -1.0
+var gv := 1                        # harita sürümü: 1 eski (göller), 2 akarsu + tepeler
 var snow := 0.0                    # kar örtüsü (görsel)
 var wet := 0.0                     # su birikintileri (görsel)               # sis dokusu baştan kurulsun
 var specs: Array = []              # özel yerler
@@ -1493,7 +1499,11 @@ func gen_world(sd: int) -> void:
 			var e: float = n1.call(i, j, 7.0) * 0.5 + n2.call(i, j, 3.0) * 0.2 + n4.call(i + 300, j + 300, 18.0) * 0.3
 			if d < 7:
 				e += 0.3 * (1 - d / 7.0)
-			tiles.append({"t": "w" if e < M.w else "g", "n": n3.call(i, j, 1.6), "e": e})
+			tiles.append({"t": "w" if e < (M.w if gv < 2 else M.w - 0.07) else "g", "n": n3.call(i, j, 1.6), "e": e})
+	if gv >= 2:
+		_drop_ponds(14)
+		_gen_river(r, n2)
+		_gen_hills(r, n1)
 	for j in N:
 		for i in N:
 			var tt := T(i, j)
@@ -1555,6 +1565,12 @@ func gen_world(sd: int) -> void:
 			if tt.t != "g" or d < 3.2:
 				continue
 			var f: float = n4.call(i, j, 4.5)
+			if tt.get("hl", false):
+				if r.call() < 0.22:
+					add.call("rock", i, j)
+				elif r.call() < 0.05:
+					add.call("tree", i, j)
+				continue
 			if f > M.tt and r.call() < M.tp:
 				add.call("tree", i, j)
 			elif tt.e > M.rt and r.call() < M.rp:
@@ -1575,12 +1591,15 @@ func gen_world(sd: int) -> void:
 			if inb(i, j) and T(i, j).t == "g" and res_at[j * N + i] == null:
 				add.call(spec[0], i, j)
 				left -= 1
+	res_k = {"tree": [], "rock": [], "bush": []}
+	for o in res:
+		res_k[o.k].append(o)
 	specs = []
 	spec_at = {}
 	for k in ["cave", "cave", "ruin", "ruin", "ochre", "salt", "obsidian", "copper"]:
 		for tries in 300:
 			var a: float = r.call() * TAU
-			var dd: float = 22.0 + r.call() * 30.0
+			var dd: float = 22.0 + r.call() * (30.0 if gv < 2 else 60.0)
 			var i := roundi(c + cos(a) * dd)
 			var j := roundi(c + sin(a) * dd)
 			if inb(i, j) and T(i, j).t == "g" and res_at[j * N + i] == null and not spec_at.has(j * N + i):
@@ -1590,11 +1609,82 @@ func gen_world(sd: int) -> void:
 				break
 
 
+# tek parça akarsu: bir kenardan öbür kenara kıvrılarak akar, köye 14-24 kare uzaktan geçer
+func _gen_river(r: Callable, nz: Callable) -> void:
+	var c := N / 2.0
+	var horiz: bool = r.call() < 0.5
+	var side := 1.0 if r.call() < 0.5 else -1.0
+	var off: float = side * (15.0 + r.call() * 8.0)
+	var ph: float = r.call() * TAU
+	var amp: float = 6.0 + r.call() * 6.0
+	var fords := []
+	var fk := 20 + int(r.call() * 15)
+	while fk < N - 10:
+		fords.append(fk)
+		fk += 35 + int(r.call() * 25)
+	for u in N:
+		var w: float = 1.2 + nz.call(u, 7, 9.0) * 1.6        # yarı genişlik
+		var mid: float = c + off + sin(u / 23.0 + ph) * amp + (nz.call(u, 50, 14.0) - 0.5) * 10.0
+		var ford := fords.any(func(f): return absi(u - f) <= 1)
+		for k in range(floori(mid - w), ceili(mid + w) + 1):
+			var i: int = u if horiz else k
+			var j: int = k if horiz else u
+			if not inb(i, j):
+				continue
+			# köyün çevresine girmesin
+			if Vector2(i - c, j - c).length() < 11.0:
+				continue
+			T(i, j).t = "g" if ford else "w"
+			if ford:
+				T(i, j).fd = true
+
+# küçük göletleri kurut: harita her yerde göl gibi durmasın, büyük göller kalır
+func _drop_ponds(minsz: int) -> void:
+	var mark := PackedByteArray()
+	mark.resize(N * N)
+	for q0 in N * N:
+		if mark[q0] == 1 or tiles[q0].t != "w":
+			continue
+		var comp: Array[int] = [q0]
+		mark[q0] = 1
+		var h := 0
+		while h < comp.size():
+			var q := comp[h]
+			h += 1
+			for dv: Vector2i in DIRS4:
+				var x := q % N + dv.x
+				var y := q / N + dv.y
+				if x >= 0 and y >= 0 and x < N and y < N:
+					var m := y * N + x
+					if mark[m] == 0 and tiles[m].t == "w":
+						mark[m] = 1
+						comp.append(m)
+		if comp.size() < minsz:
+			for q in comp:
+				tiles[q].t = "g"
+
+# kayalık tepeler: köyden uzakta, yürümek yavaş, üstüne yapı kurulmaz, bol taş
+func _gen_hills(r: Callable, nz: Callable) -> void:
+	var c := N / 2.0
+	for j in N:
+		for i in N:
+			var tt := T(i, j)
+			if tt.t != "g" or tt.get("fd", false):
+				continue
+			var d := Vector2(i - c, j - c).length()
+			if d < 24.0:
+				continue
+			var h: float = nz.call(i + 900, j + 900, 11.0)
+			if h > 0.71 - minf(0.05, (d - 24.0) / 600.0):
+				tt.hl = true
+
 func fresh_game() -> void:
 	seed = int(Time.get_unix_time_from_system() * 1000.0) % 2147483000 + 1
 	if seed_override > 0:
 		seed = seed_override
 		seed_override = 0
+	N = NEW_N
+	gv = 2
 	t = DAY * 0.25
 	day = 0
 	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "ar": 0, "wa": 25}
@@ -1713,12 +1803,12 @@ func _reset_p3() -> void:
 func spawn_herds(r: Callable) -> void:
 	var c := N / 2.0
 	var tries := 0
-	while herds.size() < 7 and tries < 2000:
+	while herds.size() < 7 + (N - 128) / 8 and tries < 3000:
 		tries += 1
 		var i := floori(r.call() * N)
 		var j := floori(r.call() * N)
 		var d := Vector2(i - c, j - c).length()
-		if d < 9 or d > 40 or not walk(i, j):
+		if d < 9 or d > 40.0 * N / 128.0 or not walk(i, j):
 			continue
 		herds.append({"x": i + 0.5, "y": j + 0.5, "tm": 10.0})
 		for k in 4:
@@ -1785,6 +1875,8 @@ func tile_speed(x: float, y: float) -> float:
 	var b = bld_at[q]
 	if b != null and b.k == "road" and b.done:
 		return 1.45
+	if tiles[q].get("hl", false):
+		return 0.7
 	return 1.12 if wear[q] > 25 else 1.0
 
 func _ok(m: int, i: int, j: int) -> bool:
@@ -1802,6 +1894,8 @@ func _w0(q: int) -> float:
 	var b = bld_at[q]
 	if b != null and b.k == "road" and b.done:
 		return 0.6
+	if tiles[q].get("hl", false):
+		return 1.4
 	return 0.88 if wear[q] > 25 else 1.0
 
 func _build_masks() -> void:
@@ -1931,7 +2025,10 @@ func pick_kinds() -> Array:
 	var w := 1.0 + maxf(0, 40 - st.w) / 40.0 + (0.7 if s >= 2 else 0.0)
 	var r := 0.45 + maxf(0, 20 - st.s) / 25.0
 	var f := 1.0 + maxf(0, pop * 6 - st.f) / (pop * 6) * 1.6 + (0.6 if s == 2 else 0.0)
-	for o in res:
+	if absf(t - _pri_t) > 1.0:
+		_pri_t = t
+		_pri_l = res.filter(func(o): return o.pri and o.amt > 0)
+	for o in _pri_l:
 		if o.pri and o.amt > 0 and randf() < 0.7:
 			var out0 := [o.k]
 			for k in ["bush", "tree", "rock"]:
@@ -1959,7 +2056,7 @@ func find_node(v: Dictionary, k: String) -> Variant:
 	var best: Array = []
 	var vx: float = v.x
 	var vy: float = v.y
-	for o in res:
+	for o in res_k.get(k, res):
 		if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t or seen[o.j * N + o.i] == 0:
 			continue
 		var zm: int = zmask[o.j * N + o.i] if zmask.size() == N * N else 0
@@ -3512,7 +3609,7 @@ func update_wolves(dt: float) -> void:
 
 # ---------------- inşa ----------------
 func can_place(i: int, j: int, k := "") -> bool:
-	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and T(i, j).t != "w" and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
+	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and T(i, j).t != "w" and not T(i, j).get("hl", false) and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
 
 func afford(k: String) -> bool:
 	var c: Dictionary = BD[k].cost
@@ -3552,7 +3649,7 @@ func ser() -> Dictionary:
 	var vv := []
 	for v in vil:
 		vv.append(vser(v))
-	return {"v": 2, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
+	return {"v": 2, "n": N, "gv": gv, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
@@ -3568,6 +3665,8 @@ func load_data(d: Dictionary) -> bool:
 	if d.get("v", 0) != 2 or not d.has("seed"):
 		return false
 	seed = int(d.seed)
+	N = int(d.get("n", 128))
+	gv = int(d.get("gv", 1))
 	t = d.t
 	day = int(d.day)
 	st = {"w": 0, "s": 0, "f": 0, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0}
@@ -3983,7 +4082,7 @@ func spawn_group(tp: String, n: int, r: Callable) -> void:
 		var i := floori(r.call() * N)
 		var j := floori(r.call() * N)
 		var d := Vector2(i - c, j - c).length()
-		if d < 12 or d > 50 or not walk(i, j):
+		if d < 12 or d > 50.0 * N / 128.0 or not walk(i, j):
 			continue
 		for k in n:
 			wild.append(_wild(tp, i + 0.5 + (r.call() - 0.5) * 2, j + 0.5 + (r.call() - 0.5) * 2))
@@ -3995,11 +4094,15 @@ func spawn_wild(r: Callable) -> void:
 	spawn_group("mammoth", 3, r)
 	spawn_group("rhino", 2, r)
 	spawn_group("rhino", 2, r)
+	if N > 128:   # büyük harita: daha çok sürü, aynı sıklık
+		spawn_group("mammoth", 3, r)
+		spawn_group("mammoth", 3, r)
+		spawn_group("rhino", 2, r)
 	if age >= 1:
 		warm_fauna(r)
 
 func warm_fauna(r: Callable) -> void:
-	for tp in ["goat", "sheep", "boar", "goat", "sheep"]:
+	for tp in (["goat", "sheep", "boar", "goat", "sheep", "boar", "goat", "sheep"] if N > 128 else ["goat", "sheep", "boar", "goat", "sheep"]):
 		spawn_group(tp, 3, r)
 
 func respawn_wild() -> void:
@@ -4007,7 +4110,8 @@ func respawn_wild() -> void:
 		toast.emit("Aşırı avdan ürken hayvanlar bu bahar geri dönmedi.", true)
 		return
 	var rf := func() -> float: return randf()
-	var cnt := func(tp: String) -> int: return wild.filter(func(a): return a.t == tp and a.pen == null).size()
+	var fk := 1 if N <= 128 else 2   # büyük haritada daha çok hayvan
+	var cnt := func(tp: String) -> int: return wild.filter(func(a): return a.t == tp and a.pen == null).size() / fk
 	if age < 2:
 		if cnt.call("mammoth") < 4:
 			spawn_group("mammoth", 3, rf)

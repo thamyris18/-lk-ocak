@@ -26,7 +26,7 @@ func _ready() -> void:
 		for q in 4:
 			tex[k + str(q)] = load("res://assets/ground/%s%d.png" % [k, q])
 	blob = load("res://assets/ground/blob.png")
-	var n := ceili(Game.N / float(C))
+	var n := ceili(Game.NMAX / float(C))
 	for p in PASSES:
 		for cj in n:
 			for ci in n:
@@ -98,6 +98,9 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 							_put(ci, tex["g3"], c, 1.5, fl, Color(1, 1, 1, mixq / 4.0 * (0.6 + 0.4 * float((i * 7 + j * 3) % 5) / 4.0)))
 				1:
 					if t.t == "d": _put(ci, tex["d%d" % s], c, 1.6, fl)
+					elif t.get("hl", false):
+						# kayalık tepe: taşlı, çorak zemin
+						_put(ci, tex["d%d" % s], c, 1.6, fl, Color(0.8, 0.78, 0.74, 0.95))
 					elif t.t == "g" and g.wear[j * N + i] > 25:
 						_put(ci, tex["d%d" % s], c, 1.25, fl, Color(1, 1, 1, minf(0.8, (g.wear[j * N + i] - 25) / 35.0)))
 				2:
