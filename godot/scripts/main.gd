@@ -735,7 +735,9 @@ func _clamp_cam() -> void:
 	cam.position.x = clampf(cam.position.x, -Game.N * 32, Game.N * 32)
 	cam.position.y = clampf(cam.position.y, 0, Game.N * 32)
 
-func _unhandled_input(e: InputEvent) -> void:
+## parmak takibi _input içinde: arayüzün üstünden geçen ya da orada kalkan parmak da kaydedilir
+## (eskiden _unhandled_input'taydı; düğme/şerit olayı yutunca parmak listede kalıyor, sonraki yakınlaştırmalar kayıyordu)
+func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		mouse_hover = false
 		if e.pressed:
@@ -743,16 +745,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		else:
 			touches.erase(e.index)
 		if touches.size() == 2:
-			var ps := touches.values()
-			pinch_d = maxf(1, ps[0].distance_to(ps[1]))
-			pinch_z = cam.zoom.x
-			var c := get_viewport().get_visible_rect().size / 2.0
-			pinch_w = cam.position + ((ps[0] + ps[1]) / 2.0 - c) / cam.zoom.x
-			view.follow = null
-			moved = true
+			_pinch_begin()
 	elif e is InputEventScreenDrag:
+		if not touches.has(e.index):
+			touches[e.index] = e.position
+			if touches.size() == 2:
+				_pinch_begin()
+			return
 		touches[e.index] = e.position
-		if touches.size() == 2:
+		if touches.size() == 2 and pinch_d > 0.0:
 			# iki parmak: aradaki nokta parmakların altında kalır (yakınlaştırırken kayma olmaz, iki parmakla kaydırılabilir)
 			var ps := touches.values()
 			var nz := clampf(pinch_z * ps[0].distance_to(ps[1]) / pinch_d, 0.45, 2.4)
@@ -760,7 +761,22 @@ func _unhandled_input(e: InputEvent) -> void:
 			cam.zoom = Vector2(nz, nz)
 			cam.position = pinch_w - ((ps[0] + ps[1]) / 2.0 - c) / nz
 			_clamp_cam()
-	elif e is InputEventMouseButton:
+			get_viewport().set_input_as_handled()
+
+func _pinch_begin() -> void:
+	pinch_d = 0.0
+	if ui.modal_open() or (photo != null and photo.visible):
+		return
+	var ps := touches.values()
+	pinch_d = maxf(1, ps[0].distance_to(ps[1]))
+	pinch_z = cam.zoom.x
+	var c := get_viewport().get_visible_rect().size / 2.0
+	pinch_w = cam.position + ((ps[0] + ps[1]) / 2.0 - c) / cam.zoom.x
+	view.follow = null
+	moved = true
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
 			if e.pressed:
 				pressed = true
@@ -1073,6 +1089,8 @@ func _load(path := SAVE) -> bool:
 	return true
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		touches.clear()   # kaçırılan parmak kalkışı listede kalmasın
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		save_game()
 		away_ms = Time.get_ticks_msec()
