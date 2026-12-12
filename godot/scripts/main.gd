@@ -142,12 +142,12 @@ func _ready() -> void:
 			# akşam ateş başı toplanması: gün batımına az kala, kalabalık köy
 			var fc0 := g.fire()
 			for q in 9:
-				g.add_vil(fc0.i + 0.5 + (randf() - 0.5) * 8, fc0.j + 0.5 + (randf() - 0.5) * 8, q % 4 == 3)
+				g.add_vil(fc0.i + 0.5 + (randf() - 0.5) * 8, fc0.j + 0.5 + (randf() - 0.5) * 8, q % 3 == 2)
 			g.t = (g.day + 0.84) * Game.DAY
 			g.weather = null
 			g.speed = 1
 			cam.position = Game.iso(fc0.i + 0.5, fc0.j + 0.5) - Vector2(0, 10)
-			cam.zoom = Vector2.ONE * 2.0
+			cam.zoom = Vector2.ONE * 1.6
 	elif not _load():
 		_start_fresh(1, true)
 	elif not hs.begins_with("#demo"):

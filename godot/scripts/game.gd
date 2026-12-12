@@ -453,6 +453,18 @@ func try_hearth(v: Dictionary) -> bool:
 	var f := fire()
 	var cx: float = f.i + 0.5
 	var cy: float = f.j + 0.5
+	if v.child:
+		# çocuklar oturmaz: büyüklerin halkasının dışında kovalamaca ya da yerinde zıplayıp el çırpma
+		for tr in 12:
+			var a0 := randf() * TAU
+			var r0 := 3.2 + randf() * 0.5
+			var ti0 := floori(cx + cos(a0) * r0)
+			var tj0 := floori(cy + sin(a0) * r0)
+			if inb(ti0, tj0) and walk(ti0, tj0) and bld_at[tj0 * N + ti0] == null and go_to(v, ti0, tj0):
+				v.job = {"type": "hearth", "ph": "go", "n": -1, "sx": cx + cos(a0) * r0, "sy": cy + sin(a0) * r0, "a": a0, "r": r0,
+					"dir": 1.0 if randf() < 0.6 else -1.0, "pk": 0 if randf() < 0.65 else 1, "pt": 3.0 + randf() * 4.0}
+				return true
+		return false
 	var used := []
 	for o in vil:
 		if o != v and o.job != null and o.job.type == "hearth":
@@ -479,6 +491,40 @@ func try_hearth(v: Dictionary) -> bool:
 				toast.emit("Akşam oldu: köylüler ateşin başında toplanıyor.", false)
 			return true
 	return false
+
+## ateş başında çocuk oyunu: pk 0 kovalamaca (halkanın dışında koşarak döner, kapalı kareye gelince geri döner), pk 1 zıplama
+func _child_play(v: Dictionary, j: Dictionary, dt: float) -> void:
+	var f := fire()
+	var cx: float = f.i + 0.5
+	var cy: float = f.j + 0.5
+	j.pt -= dt
+	if j.pt <= 0:
+		j.pk = 1 - int(j.pk)   # oyun değiştir
+		j.pt = 3.0 + randf() * 5.0
+		if j.pk == 0 and randf() < 0.4:
+			j.dir = -j.dir
+	if int(j.pk) == 0:
+		var ox: float = v.x
+		var oy: float = v.y
+		# hedef noktaya önce yaklaş (oturma yerinden halkaya), sonra halkada dön
+		var na: float = j.a + j.dir * dt * 1.7 / j.r
+		var nx: float = cx + cos(na) * j.r
+		var ny: float = cy + sin(na) * j.r
+		var ti := floori(nx)
+		var tj := floori(ny)
+		if not inb(ti, tj) or not walk(ti, tj) or bld_at[tj * N + ti] != null:
+			j.dir = -j.dir
+			return
+		j.a = na
+		v.x += (nx - v.x) * minf(1.0, dt * 8.0)
+		v.y += (ny - v.y) * minf(1.0, dt * 8.0)
+		var sxd: float = (v.x - v.y) - (ox - oy)
+		if absf(sxd) > 0.0005:
+			v.face = 1 if sxd > 0 else -1
+		v.an += dt
+	else:
+		v.an += dt * 0.8
+		v.face = 1 if (f.i - f.j) > (v.x - v.y) else -1
 
 ## ateş başında oturanlar: mutluluk, yanındakilerle dostluk; yaşlı varsa masal (kültür)
 func _hearth_bond() -> void:
@@ -3219,6 +3265,10 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if j.ph == "go":
 				if move(v, dt):
 					j.ph = "sit"
+			elif v.child:
+				_child_play(v, j, dt)
+				if hearth_d != day and day_frac() >= 0.94:
+					_hearth_bond()
 			else:
 				# karenin içinde halkadaki yerine kayar, yüzü ateşe döner
 				var kk := minf(1.0, dt * 3.0)

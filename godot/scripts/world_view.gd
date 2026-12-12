@@ -643,7 +643,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	var j = v.job
 	var walking: bool = not v.path.is_empty()
 	if v.child:
-		return ["v_child", walking]
+		return ["v_child", walking or (j != null and j.type == "hearth" and j.ph == "sit")]
 	if v.carry != null:
 		if v.carry.r == "wa" and SP.has("v_c_water"):
 			# su: kimi omzunda testiyle, kimi başında kapla taşır
@@ -711,6 +711,8 @@ func rig_pose(v: Dictionary) -> Array:
 	var j = v.job
 	var walking: bool = not v.path.is_empty()
 	if j != null and j.type == "hearth" and j.ph == "sit" and not walking:
+		if v.child:
+			return ["walk", "", true] if int(j.get("pk", 0)) == 0 else ["dance", "", true]   # kovalamaca / zıplama
 		return ["sit", "", false]
 	if v.child:
 		return ["walk" if walking else "idle", "", walking]
@@ -822,6 +824,8 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	if follow == v:
 		ring(p, 14, 7)
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+	if kind == "sit" and v.job != null and v.job.type == "hearth":
+		draw_stool(p, -1.0 if v.face < 0 else 1.0, k)
 	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool))
 	if v.role != "" and not v.child:
 		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
@@ -838,6 +842,28 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 			var a2 := q * 1.047
 			var o := Vector2(cos(a2), sin(a2)) * 3.5
 			draw_line(top + Vector2(9, -2) - o, top + Vector2(9, -2) + o, Color("bfe3ff"), 1.2)
+
+## ateş başında oturana kütük tabure: üstü oturan köylünün kalçası hizasında (sit duruşunda kalça ~9.8 px)
+func draw_stool(p: Vector2, f: float, k: float) -> void:
+	var cx := p.x - f * 0.6 * k
+	var top := p.y - 8.4 * k
+	var rx := 4.6 * k
+	var ry := 2.0 * k
+	var base := p.y + 1.0
+	poly([Vector2(cx - rx, top), Vector2(cx + rx, top), Vector2(cx + rx, base), Vector2(cx, base + ry * 0.8), Vector2(cx - rx, base)], C("4a2f1b"))
+	poly([Vector2(cx - rx * 0.35, top), Vector2(cx + rx, top), Vector2(cx + rx, base), Vector2(cx, base + ry * 0.8), Vector2(cx - rx * 0.35, base + ry * 0.5)], C("5e3c22"))
+	draw_line(Vector2(cx - rx * 0.6, top + 2.0), Vector2(cx - rx * 0.6, base - 0.5), C("38220f"), 0.8)
+	draw_line(Vector2(cx + rx * 0.5, top + 1.5), Vector2(cx + rx * 0.5, base), C("38220f"), 0.8)
+	_oval(Vector2(cx, top), rx, ry, C("b48553"))
+	_oval(Vector2(cx, top), rx * 0.55, ry * 0.55, C("9a6b3e"))
+	_oval(Vector2(cx, top), rx * 0.18, ry * 0.18, C("7c5230"))
+
+func _oval(c: Vector2, rx: float, ry: float, col: Color) -> void:
+	var pts := []
+	for q in 12:
+		var a := TAU * q / 12.0
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	poly(pts, col)
 
 # ---------------- vektör çizim yardımcıları ----------------
 func C(h: String, a := 1.0) -> Color:
