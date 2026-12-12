@@ -2048,7 +2048,7 @@ func wear_sync() -> void:
 
 ## hayvanlar için: iki nokta arasındaki düz çizgi kara üstünde ve binasız mı.
 ## Başlangıç karesi sayılmaz: suya ya da binaya düşmüş bir hayvan oradan çıkabilir.
-func seg_ok(x0: float, y0: float, x1: float, y1: float) -> bool:
+func seg_ok(x0: float, y0: float, x1: float, y1: float, m := 2) -> bool:
 	# çizginin geçtiği her kare sırayla denetlenir (köşe sıyırmaları dahil)
 	var i := floori(x0)
 	var j := floori(y0)
@@ -2067,7 +2067,7 @@ func seg_ok(x0: float, y0: float, x1: float, y1: float) -> bool:
 			return true
 		if absf(tx - ty) < 1e-6:
 			# tam köşeden geçiyor: iki yan kare de açık olmalı
-			if not walk_r(i + si, j) or not walk_r(i, j + sj):
+			if not _ok(m, i + si, j) or not _ok(m, i, j + sj):
 				return false
 			i += si
 			j += sj
@@ -2079,7 +2079,7 @@ func seg_ok(x0: float, y0: float, x1: float, y1: float) -> bool:
 		else:
 			j += sj
 			ty += tdy
-		if not walk_r(i, j):
+		if not _ok(m, i, j):
 			return false
 	return false
 
@@ -2169,7 +2169,28 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 	var p: Array = []
 	for k in range(1, ids.size()):
 		p.append(Vector2(ids[k].x + 0.5, ids[k].y + 0.5))
-	return p
+	return _smooth(p, si + 0.5, sj + 0.5, m)
+
+## kare ortalarından geçen zikzak yolu düzleştirir: açık görüş varsa ara noktalar atlanır
+## (en çok 6 nokta ileriye bakılır, böylece patikalar büyük ölçüde korunur)
+func _smooth(p: Array, cx: float, cy: float, m: int) -> Array:
+	if p.size() < 2:
+		return p
+	var q: Array = []
+	var k := 0
+	while k < p.size():
+		var far := k
+		for n in range(mini(p.size() - 1, k + 6), k, -1):
+			var e: Vector2 = p[n]
+			if seg_ok(cx, cy, e.x, e.y, m):
+				far = n
+				break
+		var w: Vector2 = p[far]
+		q.append(w)
+		cx = w.x
+		cy = w.y
+		k = far + 1
+	return q
 
 func go_to(v: Dictionary, i: int, j: int) -> bool:
 	var p = astar(floori(v.x), floori(v.y), i, j)
@@ -2927,7 +2948,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			j.rt -= dt
 			if j.rt <= 0:
 				j.rt = 0.8
-				if d2(w.x, w.y, v.x, v.y) < 2.25:
+				if d2(w.x, w.y, v.x, v.y) < 2.25 and seg_ok(v.x, v.y, w.x, w.y, 0):
 					v.path = [Vector2(w.x, w.y)]
 				else:
 					go_to(v, floori(w.x), floori(w.y))

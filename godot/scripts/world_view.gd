@@ -59,13 +59,23 @@ func _ready() -> void:
 
 var acc := 0.0
 var last_zoom := 0.0
+var draw_avg := 0.0
+var every := true
 
 func _process(dt: float) -> void:
 	rt += dt
 	acc += dt
-	# dünya saniyede 30 kez çizilir; kamera kaydırması çizimi gerektirmez, yakınlaştırınca hemen çizilir
+	# kamera kaydırması çizimi gerektirmez, yakınlaştırınca hemen çizilir
 	var z := get_viewport().get_canvas_transform().get_scale().x
-	if acc >= 1.0 / 30.0 or absf(z - last_zoom) > 0.001:
+	# çizim hızlıysa her karede çizilir (yürüyüş akıcı), ağırsa düzenli olarak her 2. karede
+	# (eşikteki pay, 60 Hz ekranda kare atlamasını önler)
+	draw_avg = lerpf(draw_avg, float(draw_us), 0.1)
+	if draw_avg > 6500.0:
+		every = false
+	elif draw_avg < 4000.0:
+		every = true
+	var gap := 0.0 if every else 1.0 / 30.0 - 0.005
+	if acc >= gap or absf(z - last_zoom) > 0.001:
 		acc = 0.0
 		last_zoom = z
 		queue_redraw()
