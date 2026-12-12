@@ -1978,6 +1978,13 @@ func _nudge_out(a: Dictionary, i0: int, j0: int) -> void:
 						a.wp = []
 					return
 
+## hayvanlar: ağaç, kaya, çalı olan kareye girmez, çevresinden dolaşır (kesilmiş kütük engel değil)
+func walk_a(i: int, j: int) -> bool:
+	if not walk_r(i, j):
+		return false
+	var o = res_at[j * N + i]
+	return o == null or o.amt <= 0
+
 func walk_r(i: int, j: int) -> bool:
 	if not inb(i, j) or T(i, j).t == "w":
 		return false
@@ -1998,6 +2005,8 @@ func _ok(m: int, i: int, j: int) -> bool:
 		return walk_w(i, j)
 	if m == 2:
 		return walk_r(i, j)
+	if m == 3:
+		return walk_a(i, j)
 	return walk(i, j)
 
 var _wdirty := true
@@ -2097,9 +2106,9 @@ func seg_ok(x0: float, y0: float, x1: float, y1: float, m := 2) -> bool:
 
 ## hayvanı (x, y) noktasına yönlendir: düz gidilebiliyorsa doğrudan, yoksa kısa bir yol bulunur (en çok 40 kare)
 func aim(a: Dictionary, x: float, y: float, far := false) -> bool:
-	if not walk_r(floori(x), floori(y)):
+	if not walk_a(floori(x), floori(y)):
 		return false
-	if seg_ok(a.x, a.y, x, y):
+	if seg_ok(a.x, a.y, x, y, 3):
 		a.tx = x
 		a.ty = y
 		a.wp = []
@@ -2110,6 +2119,14 @@ func aim(a: Dictionary, x: float, y: float, far := false) -> bool:
 	if p == null or p.is_empty() or p.size() > 40:
 		return false
 	p[p.size() - 1] = Vector2(x, y)
+	# A* ızgarası ağaçları bilmez: yolun her parçası ağaçsız olmalı
+	var px: float = a.x
+	var py: float = a.y
+	for w in p:
+		if not seg_ok(px, py, w.x, w.y, 3):
+			return false
+		px = w.x
+		py = w.y
 	a.tx = x
 	a.ty = y
 	a.wp = p
@@ -2128,6 +2145,7 @@ func amble(a: Dictionary, dt: float, spd: float) -> void:
 	var l := sqrt(dx * dx + dy * dy)
 	var sp := spd * dt
 	a.an += dt
+	a.ad = float(a.get("ad", 0.0)) + minf(l, sp)   # yürünen yol: bacak karesi buna göre (ayak kaymaz)
 	if absf(dx - dy) > 0.01:
 		a.face = 1 if dx - dy > 0 else -1
 	if l <= sp:
@@ -2143,6 +2161,11 @@ func amble(a: Dictionary, dt: float, spd: float) -> void:
 
 ## (x, y) çevresinde r yarıçapta kara üstünde rastgele bir nokta (bulamazsa merkez)
 func land_near(x: float, y: float, r: float, rf: Callable) -> Vector2:
+	for k in 12:
+		var ax: float = x + (rf.call() - 0.5) * r
+		var ay: float = y + (rf.call() - 0.5) * r
+		if walk_a(floori(ax), floori(ay)):
+			return Vector2(ax, ay)
 	for k in 12:
 		var nx: float = x + (rf.call() - 0.5) * r
 		var ny: float = y + (rf.call() - 0.5) * r
@@ -3764,7 +3787,7 @@ func update_deer(dt: float) -> void:
 				var i := floori(h.x + (randf() - 0.5) * 12)
 				var j := floori(h.y + (randf() - 0.5) * 12)
 				var d := Vector2(i - c, j - c).length()
-				if walk_r(i, j) and d > 6 and d < 45.0 * N / 128.0 and seg_ok(h.x, h.y, i + 0.5, j + 0.5):
+				if walk_a(i, j) and d > 6 and d < 45.0 * N / 128.0 and seg_ok(h.x, h.y, i + 0.5, j + 0.5, 3):
 					h.x = i + 0.5
 					h.y = j + 0.5
 					break
@@ -4504,6 +4527,7 @@ func update_wild(dt: float) -> void:
 				a.x += dx / l * sp
 				a.y += dy / l * sp
 				a.an += dt
+				a.ad = float(a.get("ad", 0.0)) + sp
 				if absf(dx - dy) > 0.01:
 					a.face = 1 if dx - dy > 0 else -1
 			continue
@@ -4539,8 +4563,8 @@ func update_wild(dt: float) -> void:
 						var ddy: float = a.y - v.y
 						if ddx * ddx + ddy * ddy < 6.25:
 							var l := maxf(0.1, sqrt(ddx * ddx + ddy * ddy))
-							if aim(a, a.x + ddx / l * 4.0, a.y + ddy / l * 4.0):
-								a.fl = 1.4
+							if aim(a, a.x + ddx / l * 5.0, a.y + ddy / l * 5.0) or aim(a, a.x + ddx / l * 3.0 + ddy / l * 2.0, a.y + ddy / l * 3.0 - ddx / l * 2.0):
+								a.fl = 1.6
 							break
 			a.fl = maxf(-5.0, float(a.get("fl", 0.0)) - dt)
 		if a.tx == null:
@@ -4562,11 +4586,11 @@ func update_wild(dt: float) -> void:
 					var nx: float = a.hx + (randf() - 0.5) * 10
 					var ny: float = a.hy + (randf() - 0.5) * 10
 					var dc := Vector2(nx - N / 2.0, ny - N / 2.0).length()
-					if walk_r(floori(nx), floori(ny)) and dc > 9 and dc < 55.0 * N / 128.0 and seg_ok(a.hx, a.hy, nx, ny):
+					if walk_a(floori(nx), floori(ny)) and dc > 9 and dc < 55.0 * N / 128.0 and seg_ok(a.hx, a.hy, nx, ny, 3):
 						a.hx = nx
 						a.hy = ny
 		else:
-			amble(a, dt, W.sp * (2.4 if float(a.get("fl", 0.0)) > 0.0 else 1.0))
+			amble(a, dt, W.sp * (3.4 if float(a.get("fl", 0.0)) > 0.0 else 1.0))
 
 
 # ---------------- tehlikeler: ayı, akıncılar, köpekler ----------------

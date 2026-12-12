@@ -307,7 +307,7 @@ func _draw_all() -> void:
 			3:
 				ellipse(p + Vector2(2, 0), 10, 3, Color(0.08, 0.12, 0.04, 0.22))
 				if o.tx != null:
-					spr("deer_walk%d" % (int(o.an * 6) % 4), p, 1.0, o.face < 0)
+					spr("deer_walk%d" % gait(o, "deer"), p, 1.0, o.face < 0)
 				else:
 					spr("deer_graze%d" % (int(rt * 0.8 + o.x * 3) % 4), p, 1.0, o.face < 0)
 			4:
@@ -945,6 +945,13 @@ const WFALL := {
 	"beaver": ["boar", 0.5, Color(0.75, 0.52, 0.32), 16.0],
 }
 
+## bir yürüme döngüsünde (4 kare) alınan yol, kare biriminde: bacaklar yere basar, kaymaz
+const STRIDE := {"mammoth": 1.5, "rhino": 1.1, "boar": 0.6, "goat": 0.6, "sheep": 0.55, "deer": 0.85,
+	"horse": 1.2, "bison": 1.2, "rein": 1.0, "mega": 1.3, "hare": 0.7, "fox": 0.75, "ibex": 0.8, "beaver": 0.35}
+
+func gait(a: Dictionary, kind: String) -> int:
+	return int(float(a.get("ad", a.an)) / STRIDE.get(kind, 0.8) * 4.0) % 4
+
 func draw_wild(a: Dictionary, p: Vector2) -> void:
 	var mv: bool = a.tx != null or a.follow != null
 	var pre: String = WPRE[a.t]
@@ -961,7 +968,7 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 	if big and a.hit > (1.9 if a.t == "mammoth" else 1.2):
 		n = "%s_atk%d" % [pre, int(a.hit * 4) % 2]
 	elif mv:
-		n = "%s_walk%d" % [pre, int(a.an * (4.0 if a.t == "mammoth" else 6.0)) % 4]
+		n = "%s_walk%d" % [pre, gait(a, a.t)]
 	elif a.t == "mammoth":
 		n = "mam_graze%d" % (int(rt * 0.7 + a.x) % 2)
 	elif a.t == "rhino":
@@ -983,13 +990,13 @@ func _wild_fallback(a: Dictionary, p: Vector2, mv: bool, sh: Array) -> void:
 	var n: String
 	match fb[0]:
 		"deer":
-			n = "deer_walk%d" % (int(a.an * 6) % 4) if mv else "deer_graze%d" % (int(rt * 0.8 + a.x * 3) % 4)
+			n = "deer_walk%d" % gait(a, a.t) if mv else "deer_graze%d" % (int(rt * 0.8 + a.x * 3) % 4)
 		"dog":
-			n = "dog_run%d" % (int(a.an * 8) % 4) if mv else "dog_sit"
+			n = "dog_run%d" % gait(a, a.t) if mv else "dog_sit"
 		"rhino":
-			n = "rhino_walk%d" % (int(a.an * 6) % 4) if mv else "rhino_walk0"
+			n = "rhino_walk%d" % gait(a, a.t) if mv else "rhino_walk0"
 		_:
-			n = "%s_walk%d" % [fb[0], int(a.an * 6) % 4] if mv else "%s_graze" % fb[0]
+			n = "%s_walk%d" % [fb[0], gait(a, a.t)] if mv else "%s_graze" % fb[0]
 	spr(n, p, k, a.face < 0, col)
 	if a.hp < Game.WILDP[a.t].hp:
 		hpbar(Vector2(p.x, p.y - fb[3]), 12.0, a.hp / float(Game.WILDP[a.t].hp))
