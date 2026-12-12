@@ -441,6 +441,62 @@ func vis_season() -> int:
 func day_frac() -> float:
 	return fmod(t / DAY, 1.0)
 
+## akşam toplanması: gün batımından gece yarısını biraz geçene kadar (sonra kulübeye yatılır) köylüler ocağın çevresinde oturur
+func hearth_time() -> bool:
+	var f := day_frac()
+	return f >= 0.85 or f < 0.05
+
+const HEARTH_CUT := ["gather", "wander", "farm", "fish", "clay", "water"]
+var hearth_d := -1   # ateş başı etkisi verilen son gün
+
+func try_hearth(v: Dictionary) -> bool:
+	var f := fire()
+	var cx: float = f.i + 0.5
+	var cy: float = f.j + 0.5
+	var used := []
+	for o in vil:
+		if o != v and o.job != null and o.job.type == "hearth":
+			used.append(o.job.n)
+	for n in 40:
+		if used.has(n):
+			continue
+		# iç halka 8 kişi, sonrakiler daha geniş halkalarda
+		var ring := 0 if n < 8 else (1 if n < 22 else 2)
+		var k := n if ring == 0 else (n - 8 if ring == 1 else n - 22)
+		var m := 8 if ring == 0 else (14 if ring == 1 else 18)
+		var a := TAU * k / m + ring * 0.35 + 0.2
+		var r := 1.8 + ring * 0.85
+		var sx := cx + cos(a) * r
+		var sy := cy + sin(a) * r
+		var ti := floori(sx)
+		var tj := floori(sy)
+		if not inb(ti, tj) or not walk(ti, tj) or bld_at[tj * N + ti] != null:
+			continue
+		if go_to(v, ti, tj):
+			v.job = {"type": "hearth", "ph": "go", "n": n, "sx": sx, "sy": sy}
+			if not first.has("hearth"):
+				first.hearth = 1
+				toast.emit("Akşam oldu: köylüler ateşin başında toplanıyor.", false)
+			return true
+	return false
+
+## ateş başında oturanlar: mutluluk, yanındakilerle dostluk; yaşlı varsa masal (kültür)
+func _hearth_bond() -> void:
+	hearth_d = day
+	var sit := vil.filter(func(o): return o.job != null and o.job.type == "hearth" and o.job.ph == "sit")
+	if sit.size() < 3:
+		return
+	for o in sit:
+		o.hd = day
+		var near := sit.filter(func(q): return q != o and d2(q.x, q.y, o.x, o.y) < 4.0)
+		for q in near.slice(0, 3):
+			rel_add(o, q, 1)
+	var tale := sit.any(func(o): return o.age >= OLD_AGE or o.role == "shaman")
+	cult += 0.25 + (0.25 if tale else 0.0)
+	if tale and randf() < 0.15:
+		var teller = sit.filter(func(o): return o.age >= OLD_AGE or o.role == "shaman").pick_random()
+		say("%s ateş başında eski bir masal anlattı." % teller.name, false, teller.x, teller.y)
+
 func is_night() -> bool:
 	var f := day_frac()
 	return f >= 0.9 or f < 0.12
@@ -2523,6 +2579,8 @@ func decide(v: Dictionary) -> void:
 		if not go_home(v):
 			v.cool = 2.0
 		return
+	if hearth_time() and not guard and not hostile_active() and wk() != "rain" and try_hearth(v):
+		return   # akşam: ateşin başında toplanma
 	if is_night() and not guard:
 		if not go_home(v):
 			v.cool = 2.0
@@ -2885,6 +2943,14 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if not fire_safe(v.x, v.y) and hostiles().any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < 10):
 				start_flee(v)
 				return
+	# akşam: işine yeni yola çıkan (elinde yük yok) köylü işi bırakıp ateşin başına gider
+	if v.job != null and v.carry == null and v.job.get("ph", "") == "go" and HEARTH_CUT.has(v.job.type) and v.role != "guard" and not v.sick:
+		var hf := day_frac()
+		if hf >= 0.85 and hf < 0.95 and not hostile_active() and wk() != "rain":
+			release(v)
+			v.job = null
+			v.path = []
+			v.cool = randf() * 0.6
 	var j = v.job
 	if j == null:
 		v.hidden = false   # işi dışarıdan bölünen (ritüel, keşif, şenlik) saklanmış köylü görünür olur
@@ -3145,6 +3211,24 @@ func update_v(v: Dictionary, dt: float) -> void:
 							say("%s ateşi söndürdü." % v.name, false, v.x, v.y)
 						vlog(v, "Bir yangını söndürdü.")
 					v.job = null
+		"hearth":
+			if not hearth_time() or hostile_active() or wk() == "rain" or v.sick:
+				v.job = null
+				v.cool = randf() * 0.8   # dağılırken herkes aynı anda kalkmasın
+				return
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "sit"
+			else:
+				# karenin içinde halkadaki yerine kayar, yüzü ateşe döner
+				var kk := minf(1.0, dt * 3.0)
+				v.x += (j.sx - v.x) * kk
+				v.y += (j.sy - v.y) * kk
+				var f := fire()
+				v.face = 1 if (f.i - f.j) > (v.x - v.y) else -1
+				v.an += dt
+				if hearth_d != day and day_frac() >= 0.94:
+					_hearth_bond()
 		"dance":
 			if j.ph == "go":
 				if move(v, dt):
@@ -3592,7 +3676,7 @@ func new_day() -> void:
 	for v in vil:
 		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
-		var target: float = 40 - v.th * 15 + social_hap(v) - mini(3, old_bodies) * 3 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v)
+		var target: float = 40 - v.th * 15 + social_hap(v) - mini(3, old_bodies) * 3 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v) + (4 if int(v.get("hd", -9)) >= day - 1 else 0)
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}

@@ -660,6 +660,8 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_fish1" if int(v.an / 1.6) % 3 == 2 else "v_fish0", false]
 		if j.type == "dance" and j.ph == "work":
 			return ["v_walk%d" % (int(v.an * 6) % 4), true]
+		if j.type == "hearth" and j.ph == "sit":
+			return ["v_craft", false]
 		if (j.type == "shaman" or j.type == "bury") and j.ph != "go" and j.ph != "back":
 			return ["v_craft" if j.type == "shaman" else "v_build", false, true]
 		if j.type == "water" and j.ph == "draw":
@@ -708,6 +710,8 @@ func rig_pose(v: Dictionary) -> Array:
 	# [poz, eşya, hareket ediyor mu]
 	var j = v.job
 	var walking: bool = not v.path.is_empty()
+	if j != null and j.type == "hearth" and j.ph == "sit" and not walking:
+		return ["sit", "", false]
 	if v.child:
 		return ["walk" if walking else "idle", "", walking]
 	if v.carry != null:

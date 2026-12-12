@@ -876,6 +876,7 @@ func task_of(v: Dictionary) -> String:
 			"clay": task = "Çömlek yapıyor"
 			"water": task = "Su taşıyor"
 			"dance": task = "Şenlikte dans ediyor"
+			"hearth": task = "Ateşin başında oturuyor" if j.ph == "sit" else "Ateşin başına gidiyor"
 			"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"
 			"bury": task = "Ölüyü gömüyor"
 			"douse": task = "Yangın söndürüyor"
