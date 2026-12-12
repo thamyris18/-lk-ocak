@@ -19,6 +19,7 @@ var light: CanvasModulate
 var touches := {}
 var pinch_d := 0.0
 var pinch_z := 1.0
+var pinch_w := Vector2.ZERO   # iki parmak arasındaki dünya noktası: yakınlaşırken parmakların altında kalır
 var down_pos := Vector2.ZERO
 var pressed := false
 var moved := false
@@ -719,6 +720,15 @@ func _tile_at(p: Vector2) -> Vector2:
 	var w := _to_world(p)
 	return Vector2((w.x / 32.0 + w.y / 16.0) / 2.0, (w.y / 16.0 - w.x / 32.0) / 2.0)
 
+## ekrandaki sp noktasının altındaki dünya noktası yerinde kalacak biçimde yakınlaştır
+func _zoom_at(z: float, sp: Vector2) -> void:
+	var c := get_viewport().get_visible_rect().size / 2.0
+	var w := cam.position + (sp - c) / cam.zoom.x
+	var nz := clampf(z, 0.45, 2.4)
+	cam.zoom = Vector2(nz, nz)
+	cam.position = w - (sp - c) / nz
+	_clamp_cam()
+
 func _clamp_cam() -> void:
 	var z := clampf(cam.zoom.x, 0.45, 2.4)
 	cam.zoom = Vector2(z, z)
@@ -736,12 +746,19 @@ func _unhandled_input(e: InputEvent) -> void:
 			var ps := touches.values()
 			pinch_d = maxf(1, ps[0].distance_to(ps[1]))
 			pinch_z = cam.zoom.x
+			var c := get_viewport().get_visible_rect().size / 2.0
+			pinch_w = cam.position + ((ps[0] + ps[1]) / 2.0 - c) / cam.zoom.x
+			view.follow = null
 			moved = true
 	elif e is InputEventScreenDrag:
 		touches[e.index] = e.position
 		if touches.size() == 2:
+			# iki parmak: aradaki nokta parmakların altında kalır (yakınlaştırırken kayma olmaz, iki parmakla kaydırılabilir)
 			var ps := touches.values()
-			cam.zoom = Vector2.ONE * pinch_z * ps[0].distance_to(ps[1]) / pinch_d
+			var nz := clampf(pinch_z * ps[0].distance_to(ps[1]) / pinch_d, 0.45, 2.4)
+			var c := get_viewport().get_visible_rect().size / 2.0
+			cam.zoom = Vector2(nz, nz)
+			cam.position = pinch_w - ((ps[0] + ps[1]) / 2.0 - c) / nz
 			_clamp_cam()
 	elif e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
@@ -754,11 +771,9 @@ func _unhandled_input(e: InputEvent) -> void:
 					_tap(e.position)
 				pressed = false
 		elif e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
-			cam.zoom *= 1.1
-			_clamp_cam()
+			_zoom_at(cam.zoom.x * 1.1, e.position)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
-			cam.zoom /= 1.1
-			_clamp_cam()
+			_zoom_at(cam.zoom.x / 1.1, e.position)
 	elif e is InputEventMouseMotion:
 		if e.button_mask == 0:
 			mouse_hover = true
