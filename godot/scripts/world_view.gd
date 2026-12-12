@@ -350,10 +350,20 @@ func _draw_all() -> void:
 		poly([q + Vector2(0, -5.5), q + Vector2(5.5, 0), q + Vector2(0, 5.5), q + Vector2(-5.5, 0)], Color(0.1, 0.07, 0.04, 0.85))
 		poly([q + Vector2(0, -3.8), q + Vector2(3.8, 0), q + Vector2(0, 3.8), q + Vector2(-3.8, 0)], bd[1])
 	badges = []
+	# işini yapamayan köylünün başında turuncu "!" (nedeni kartta ve uzun basınca)
+	var wb := absf(sin(rt * 4.0)) * 1.5
+	for q0 in warns:
+		var q: Vector2 = q0 - Vector2(0, wb)
+		poly([q + Vector2(0, -7), q + Vector2(6.5, 5), q + Vector2(-6.5, 5)], Color(0.1, 0.07, 0.04, 0.9))
+		poly([q + Vector2(0, -5), q + Vector2(4.8, 3.8), q + Vector2(-4.8, 3.8)], Color("ffa21f"))
+		draw_line(q + Vector2(0, -2.6), q + Vector2(0, 0.9), Color(0.15, 0.08, 0.02), 1.3)
+		draw_rect(Rect2(q.x - 0.65, q.y + 1.8, 1.3, 1.2), Color(0.15, 0.08, 0.02))
+	warns = []
 	if rig_demo and not lod:
 		draw_rig_gallery()
 
 var badges: Array = []
+var warns: Array = []
 
 const GALLERY := [["walk", ""], ["walk", "", 0.25], ["carry", "c_berry"], ["carryb", "b_wood"], ["spear", "spear"], ["elder", "staff"], ["chop", "axe"], ["mine", "hammer"], ["bend", ""], ["kneel", ""], ["sit", ""], ["fish", "rod"], ["dance", ""], ["fight", "spear"], ["idle", ""]]
 
@@ -770,6 +780,8 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		var f: float = 1.0 / sd[6]
 		var cx: float = (p.x + sd[4] * f - sd[2] * f * 0.5) if v.face < 0 else (p.x - sd[4] * f + sd[2] * f * 0.5)
 		badges.append([Vector2(cx - 9, p.y - sd[5] * f + 8 - bob), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
+		if g.blocked(v) != "":
+			warns.append(Vector2(cx, p.y - sd[5] * f - 6 - bob))
 	if v.hp < 60:
 		draw_rect(Rect2(p.x - 6, p.y - 38, 12 * v.hp / 100.0, 2.5), Color("e5481d"))
 	if v.sick:
@@ -809,6 +821,8 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool))
 	if v.role != "" and not v.child:
 		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
+		if g.blocked(v) != "":
+			warns.append(top + Vector2(0, -9))
 	if v.hp < 60:
 		draw_rect(Rect2(p.x - 6, top.y - 6, 12 * v.hp / 100.0, 2.5), Color("e5481d"))
 	if v.sick:

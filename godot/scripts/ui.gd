@@ -491,6 +491,14 @@ func _ready() -> void:
 	tl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	turn.add_child(tl)
 	root.add_child(turn)
+	# uzun basınca çıkan bilgi balonu (dokunulan şeyin adı ve durumu)
+	peek = _panel(Color(0.12, 0.08, 0.05, 0.94))
+	peek.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	peek.visible = false
+	peek_l = Label.new()
+	peek_l.add_theme_font_size_override("font_size", 14)
+	peek.add_child(peek_l)
+	root.add_child(peek)
 	get_viewport().size_changed.connect(_check_turn)
 	_check_turn()
 	_ready_p5(mid, kab_sheet.get_meta("body"))
@@ -842,6 +850,57 @@ func _refresh() -> void:
 	_card()
 
 var card_sel = null
+## köylünün şu an yaptığı iş (kart ve uzun basma balonu)
+func task_of(v: Dictionary) -> String:
+	var j = v.job
+	var task := "Bekliyor"
+	if j != null:
+		match j.type:
+			"gather": task = {"tree": "Odun kesiyor", "rock": "Taş kırıyor", "bush": "Meyve topluyor"}[j.node.k]
+			"farm": task = "Hasat ediyor" if j.get("what", "") == "harvest" else ("Tohum ekiyor" if j.ph == "work" else "Tarlaya gidiyor")
+			"carry": task = "Kaynak taşıyor"
+			"build": task = "İnşa ediyor"
+			"sleep": task = "Dinleniyor"
+			"wander": task = "Dolaşıyor"
+			"hunt": task = "Geyik avlıyor" if j.pt == "deer" else "%s avlıyor" % Game.WILDP[j.pt].name.capitalize()
+			"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor", "camper": "Akıncı kampında savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
+			"assault": task = "Akıncı kampına yürüyor"
+			"flee": task = "Tehlikeden kaçıyor"
+			"craft": task = "Alet yapıyor" if j.kind == "tool" else "Giysi dikiyor"
+			"heal": task = "Hasta iyileştiriyor"
+			"tame": task = "Hayvan evcilleştiriyor"
+			"hide": task = "Saklanıyor"
+			"goto": task = "Gönderildiği yere gidiyor"
+			"watch": task = "Kulede nöbet tutuyor"
+			"fish": task = "Balık tutuyor"
+			"clay": task = "Çömlek yapıyor"
+			"water": task = "Su taşıyor"
+			"dance": task = "Şenlikte dans ediyor"
+			"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"
+			"bury": task = "Ölüyü gömüyor"
+			"douse": task = "Yangın söndürüyor"
+			"scout": task = "Keşfe çıktı, bilinmeyen yerlere gidiyor"
+			"paint": task = "Mağara duvarına resim yapıyor" if j.ph == "work" else "Mağaraya gidiyor"
+	return task
+
+var peek: PanelContainer
+var peek_l: Label
+var peek_t := 0.0
+## p: dokunulan ekran noktası; balon parmağın üstünde durur (parmak kapatmasın)
+func show_peek(txt: String, p: Vector2) -> void:
+	peek_l.text = txt
+	peek.reset_size()
+	peek.visible = true
+	peek_t = 3.5
+	await get_tree().process_frame
+	var vs := get_viewport().get_visible_rect().size
+	var sz := peek.size
+	peek.position = Vector2(clampf(p.x - sz.x / 2.0, 6.0, vs.x - sz.x - 6.0), clampf(p.y - sz.y - 54.0, 6.0, vs.y - sz.y - 6.0))
+
+func hide_peek() -> void:
+	if peek != null:
+		peek.visible = false
+
 func _card() -> void:
 	var sel = main.view.sel
 	if sel != card_sel:   # başka bir şey seçildi: "İş ver" listesi açık kalmasın
@@ -861,41 +920,16 @@ func _card() -> void:
 			card.visible = false
 			return
 		t = "%s · çocuk" % v.name if v.child else "%s%s · %s · %d yaşında" % [v.name, (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else "", _rn(v.role), int(v.age)] + (" · yaşlı" if v.age >= Game.OLD_AGE else "")
-		var j = v.job
-		var task := "Bekliyor"
-		if j != null:
-			match j.type:
-				"gather": task = {"tree": "Odun kesiyor", "rock": "Taş kırıyor", "bush": "Meyve topluyor"}[j.node.k]
-				"farm": task = "Hasat ediyor" if j.get("what", "") == "harvest" else ("Tohum ekiyor" if j.ph == "work" else "Tarlaya gidiyor")
-				"carry": task = "Kaynak taşıyor"
-				"build": task = "İnşa ediyor"
-				"sleep": task = "Dinleniyor"
-				"wander": task = "Dolaşıyor"
-				"hunt": task = "Geyik avlıyor" if j.pt == "deer" else "%s avlıyor" % Game.WILDP[j.pt].name.capitalize()
-				"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor", "camper": "Akıncı kampında savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
-				"assault": task = "Akıncı kampına yürüyor"
-				"flee": task = "Tehlikeden kaçıyor"
-				"craft": task = "Alet yapıyor" if j.kind == "tool" else "Giysi dikiyor"
-				"heal": task = "Hasta iyileştiriyor"
-				"tame": task = "Hayvan evcilleştiriyor"
-				"hide": task = "Saklanıyor"
-				"goto": task = "Gönderildiği yere gidiyor"
-				"watch": task = "Kulede nöbet tutuyor"
-				"fish": task = "Balık tutuyor"
-				"clay": task = "Çömlek yapıyor"
-				"water": task = "Su taşıyor"
-				"dance": task = "Şenlikte dans ediyor"
-				"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"
-				"bury": task = "Ölüyü gömüyor"
-				"douse": task = "Yangın söndürüyor"
-				"scout": task = "Keşfe çıktı, bilinmeyen yerlere gidiyor"
-				"paint": task = "Mağara duvarına resim yapıyor" if j.ph == "work" else "Mağaraya gidiyor"
+		var task := task_of(v)
 		if v.child:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
 		else:
 			d = "%s · %s (%d) · en iyi: %s" % [task, Game.mood_word(v.hap), roundi(v.hap), g.best_skill(v)]
 		if v.get("tr", "") != "":
 			d += " · %s: %s" % [Game.TRAITS[v.tr].n, Game.TRAITS[v.tr].d]
+		var bk := g.blocked(v)
+		if bk != "":
+			d = "Takıldı: %s · %s" % [bk, d]
 		if v.hp < 100:
 			d += " · can %d" % v.hp
 		if v.hunger > 0:

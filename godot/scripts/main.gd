@@ -23,6 +23,13 @@ var pinch_w := Vector2.ZERO   # iki parmak arasındaki dünya noktası: yakınla
 var down_pos := Vector2.ZERO
 var pressed := false
 var moved := false
+var down_t := 0          # basma anı (ms): uzun basma için
+var lp_fired := false    # bu basışta bilgi balonu açıldı
+var last_tap_t := -1000  # çift dokunma
+var last_tap_p := Vector2.ZERO
+var z_anim := false      # yumuşak yakınlaşma: hedef zum ve sabit kalacak ekran noktası
+var z_to := 1.0
+var z_at := Vector2.ZERO
 var save_t := 10.0
 var hud_t := 0.0
 var demo := false
@@ -622,6 +629,7 @@ func _process(dt: float) -> void:
 			s -= h
 			if g.over:
 				break
+	_touch_tick(dt)
 	var f = view.follow
 	if f != null:
 		if g.vil.has(f):
@@ -729,6 +737,127 @@ func _zoom_at(z: float, sp: Vector2) -> void:
 	cam.position = w - (sp - c) / nz
 	_clamp_cam()
 
+func _zoom_smooth(z: float, sp: Vector2) -> void:
+	z_to = clampf(z, 0.45, 2.4)
+	z_at = sp
+	z_anim = true
+	view.follow = null
+
+## her kare: yumuşak yakınlaşma, uzun basma (bilgi balonu), balonun süresi
+func _touch_tick(dt: float) -> void:
+	if z_anim:
+		var nz := lerpf(cam.zoom.x, z_to, minf(1.0, dt * 12.0))
+		if absf(nz - z_to) < 0.004:
+			nz = z_to
+			z_anim = false
+		_zoom_at(nz, z_at)
+	if pressed and not moved and not lp_fired and touches.size() < 2 and Time.get_ticks_msec() - down_t > 480:
+		lp_fired = true
+		if view.mode == "" and not ui.modal_open() and not (photo != null and photo.visible) and ui.edge_hit(down_pos) == null:
+			var txt := _peek(down_pos)
+			if txt != "":
+				moved = true   # bırakınca ayrıca dokunma sayılmasın
+				ui.show_peek(txt, down_pos)
+	if ui.peek != null and ui.peek.visible:
+		ui.peek_t -= dt
+		if ui.peek_t <= 0:
+			ui.hide_peek()
+
+## uzun basınca: parmağın altındaki şeyin adı ve kısa durumu
+func _peek(p: Vector2) -> String:
+	var t := _tile_at(p)
+	var i := floori(t.x)
+	var j := floori(t.y)
+	if not g.inb(i, j) or not g.is_seen(i, j):
+		return "Bilinmeyen yer · izci gönderip keşfet"
+	var w := _to_world(p)
+	var best = null
+	var bd := 20.0 * 20.0
+	for v in g.vil:
+		if v.hidden:
+			continue
+		var d: float = (Game.iso(v.x, v.y) - Vector2(0, 14)).distance_squared_to(w)
+		if d < bd:
+			bd = d
+			best = v
+	if best != null:
+		var v: Dictionary = best
+		var s := "%s · %s" % [v.name, "çocuk" if v.child else g.role_name(v.role) if v.role != "" else "boşta"]
+		s += "\n" + ui.task_of(v)
+		var bk := g.blocked(v)
+		if bk != "":
+			s += "\nTakıldı: " + bk
+		elif v.sick:
+			s += "\nHasta"
+		elif v.hunger > 0:
+			s += "\nAç"
+		return s
+	# hayvanlar: en yakını (büyükler için daha geniş alan)
+	var ab = null
+	var ad := 1e9
+	var lists := [[g.wild, "w"], [g.deer, "d"], [g.wolves, "k"], [g.bears, "k"], [g.raiders, "k"], [g.dogs, "c"]]
+	for L in lists:
+		for a in L[0]:
+			if not g.is_seen(floori(a.x), floori(a.y)):
+				continue
+			var big: bool = L[1] == "w" and Game.WILDP[a.t].get("hp", 1) >= 6
+			var q: Vector2 = Game.iso(a.x, a.y) - Vector2(0, 20 if big else 10)
+			var lim := 34.0 if big else 22.0
+			var d := q.distance_to(w)
+			if d < lim and d < ad:
+				ad = d
+				ab = [a, L[1]]
+	if ab != null:
+		var a: Dictionary = ab[0]
+		match ab[1]:
+			"d":
+				return "Geyik\nAvcıların sevdiği av: et ve deri verir"
+			"c":
+				return "Köpek\nKöyü korur, kurtlara havlar"
+			"k":
+				match a.kind:
+					"wolf": return "Kurt\nTehlikeli: köylülere saldırır. Avcılar ve kule korur"
+					"bear": return "Ayı\nÇok tehlikeli: avcıları topla"
+					_: return "Akıncı reisi" if a.get("chief", false) else "Akıncı\nKöyü yağmalamaya geldi: Silah başı!"
+			_:
+				var P: Dictionary = Game.WILDP[a.t]
+				var nm: String = P.name.capitalize()
+				if a.get("pen") != null:
+					return "%s\nEvcil: ağılda" % nm
+				if not P.has("meat"):
+					return "%s\nÇoban ağıla götürüp evcilleştirebilir" % nm
+				var tags := []
+				if P.get("fl", false):
+					tags.append("ürkek, yaklaşınca kaçar")
+				if P.get("dmg", 0) >= 12:
+					tags.append("tehlikeli")
+				if a.t == "bison":
+					tags.append("2 avcı gerekir")
+				tags.append("%d et" % P.meat)
+				return "%s\n%s" % [nm, ", ".join(tags)]
+	var b = g.bld_at[j * Game.N + i]
+	if b != null:
+		var bs: String = g.bname(b)
+		if b.up:
+			return "%s\nYükseltiliyor" % bs
+		if not b.done:
+			return "%s\nİnşa ediliyor: %%%d" % [bs, int(b.prog / Game.BD[b.k].work * 100)]
+		return bs + ("\n" + Game.BD[b.k].desc if Game.BD.has(b.k) else "")
+	var o = g.res_at[j * Game.N + i]
+	if o != null:
+		match o.k:
+			"tree": return "Ağaç\n%d odun" % o.amt if o.amt > 0 else "Kesilmiş ağaç\nZamanla yeniden büyür"
+			"rock": return "Kaya\n%d taş" % o.amt
+			_: return "Meyve çalısı\n%d meyve" % o.amt
+	var tt: Dictionary = g.T(i, j)
+	if tt.t == "w":
+		return "Akarsu\nSucular su alır, balıkçılar balık tutar" if tt.get("rv", false) else "Göl\nSucular su alır, balıkçılar balık tutar"
+	if tt.get("fd", false):
+		return "Sığ geçit\nAkarsuyun yürünerek geçilen yeri"
+	if tt.get("hl", false):
+		return "Kayalık tepe\nYürümek yavaş, bina kurulmaz, bol kaya"
+	return "Çayır\nBina kurmaya uygun boş yer"
+
 func _clamp_cam() -> void:
 	var z := clampf(cam.zoom.x, 0.45, 2.4)
 	cam.zoom = Vector2(z, z)
@@ -765,6 +894,8 @@ func _input(e: InputEvent) -> void:
 
 func _pinch_begin() -> void:
 	pinch_d = 0.0
+	z_anim = false
+	ui.hide_peek()
 	if ui.modal_open() or (photo != null and photo.visible):
 		return
 	var ps := touches.values()
@@ -782,14 +913,26 @@ func _unhandled_input(e: InputEvent) -> void:
 				pressed = true
 				moved = touches.size() > 1
 				down_pos = e.position
+				down_t = Time.get_ticks_msec()
+				lp_fired = false
+				z_anim = false
+				ui.hide_peek()
 			else:
 				if pressed and not moved:
-					_tap(e.position)
+					var now := Time.get_ticks_msec()
+					if view.mode == "" and now - last_tap_t < 330 and last_tap_p.distance_to(e.position) < 36 and not ui.modal_open():
+						# çift dokunma: o noktaya yumuşakça yakınlaş (çok yakındaysa uzaklaş)
+						_zoom_smooth(minf(2.4, maxf(cam.zoom.x * 1.7, 1.5)) if cam.zoom.x < 2.15 else 1.1, e.position)
+						last_tap_t = -1000
+					else:
+						_tap(e.position)
+						last_tap_t = now
+						last_tap_p = e.position
 				pressed = false
 		elif e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
-			_zoom_at(cam.zoom.x * 1.1, e.position)
+			_zoom_smooth((z_to if z_anim else cam.zoom.x) * 1.15, e.position)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
-			_zoom_at(cam.zoom.x / 1.1, e.position)
+			_zoom_smooth((z_to if z_anim else cam.zoom.x) / 1.15, e.position)
 	elif e is InputEventMouseMotion:
 		if e.button_mask == 0:
 			mouse_hover = true

@@ -2573,12 +2573,58 @@ func decide(v: Dictionary) -> void:
 			return
 		if try_gather(v, [ROLE_KIND[r]]):
 			return
+	# işini yapamıyor: nedeni başında uyarı olarak görünür (art arda 2 kez aynı neden çıkınca)
+	var br := blk_reason(v)
+	v.blk_n = (int(v.get("blk_n", 0)) + 1) if br != "" and br == v.get("blk", "") else (1 if br != "" else 0)
+	v.blk = br
 	if free_tail(v):
 		return
 	var c := N / 2.0
 	if go_to(v, floori(c + (randf() - 0.5) * 6), floori(c + (randf() - 0.5) * 6)):
 		v.job = {"type": "wander", "ph": "go"}
 	v.cool = 2.0
+
+## köylü rolündeki işi neden yapamıyor ("" = sorun yok ya da olağan bekleme)
+func blk_reason(v: Dictionary) -> String:
+	var r: String = v.role
+	match r:
+		"wood", "stone", "gather":
+			var k: String = ROLE_KIND[r]
+			if st[RK[k]] >= scap():
+				return "Depo dolu, yeni depo kur"
+			if r == "gather" and season() == 3:
+				return ""
+			return {"tree": "Yakında kesilecek ağaç yok", "rock": "Yakında kırılacak kaya yok", "bush": "Yakında meyveli çalı yok"}[k]
+		"hunt":
+			return "" if hostile_active() else "Yakında av hayvanı yok"
+		"fish":
+			return "Balıkçı kulübesinin yanında boş kıyı yok"
+		"potter":
+			return "Çömlekçinin yakınında kil (su kıyısı) yok"
+		"tool", "tailor":
+			var cr := craft_ready(r)
+			if cr == "full" or cr == "ok":
+				return ""
+			return "%s gerekli%s" % [cr.capitalize(), " (avcılar getirir)" if cr == "kemik" or cr == "deri" else ""]
+		"herd":
+			if not bld.any(func(b): return b.k == "pen" and b.done and pen_load(b) < 4):
+				return "Ağıllar dolu"
+			return "Yakında keçi ya da koyun yok"
+		"water":
+			return "" if st.wa >= wcap() else "Su alınacak yer yok"
+		"farm":
+			if season() == 3:
+				return ""
+			return "Ekilecek ya da biçilecek tarla yok"
+	return ""
+
+## başında uyarı gösterilecekse nedeni
+func blocked(v: Dictionary) -> String:
+	if v.child or v.sick or int(v.get("blk_n", 0)) < 2:
+		return ""
+	if v.job != null and v.job.type != "wander":
+		return ""
+	return v.get("blk", "")
 
 func free_tail(v: Dictionary) -> bool:
 	# boştaki köylü: öncelik tablosuna göre inşaat, su, toplama
