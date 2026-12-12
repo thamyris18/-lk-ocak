@@ -930,19 +930,19 @@ func b_pen(b: Dictionary, p: Vector2, s: int) -> void:
 const WCOL := {"goat": ["d9d2c4", "a08a6a"], "sheep": ["ece6d8", "3b332c"], "boar": ["4a3a2c", "2e241b"]}
 
 const WSH := {"mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 3], "goat": [9, 3], "sheep": [9, 3],
-	"horse": [13, 4], "bison": [17, 5], "rein": [11, 3.5], "mega": [14, 4], "hare": [4, 1.5], "fox": [6, 2], "ibex": [9, 3], "beaver": [5, 2]}
+	"horse": [16, 5], "bison": [21, 6], "rein": [14, 4], "mega": [18, 5], "hare": [6, 2], "fox": [8, 2.5], "ibex": [11, 3.5], "beaver": [7, 2.5]}
 const WPRE := {"mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep",
 	"horse": "horse", "bison": "bison", "rein": "rein", "mega": "mega", "hare": "hare", "fox": "fox", "ibex": "ibex", "beaver": "beaver"}
 ## resmi henüz gelmemiş hayvanlar için geçici görünüş: [benzer resim, ölçek, renk, can çubuğu yüksekliği]
 const WFALL := {
-	"horse": ["deer", 1.15, Color(0.78, 0.6, 0.42), 30.0],
-	"rein": ["deer", 1.0, Color(0.95, 0.9, 0.82), 28.0],
-	"mega": ["deer", 1.45, Color(0.72, 0.58, 0.45), 38.0],
-	"bison": ["rhino", 0.95, Color(0.62, 0.45, 0.32), 40.0],
-	"ibex": ["goat", 1.0, Color(0.85, 0.72, 0.55), 26.0],
-	"hare": ["sheep", 0.45, Color(0.72, 0.6, 0.48), 12.0],
-	"fox": ["dog", 0.8, Color(1.0, 0.62, 0.32), 14.0],
-	"beaver": ["boar", 0.5, Color(0.75, 0.52, 0.32), 12.0],
+	"horse": ["deer", 1.15, Color(0.78, 0.6, 0.42), 40.0],
+	"rein": ["deer", 1.0, Color(0.95, 0.9, 0.82), 38.0],
+	"mega": ["deer", 1.45, Color(0.72, 0.58, 0.45), 50.0],
+	"bison": ["rhino", 0.95, Color(0.62, 0.45, 0.32), 46.0],
+	"ibex": ["goat", 1.0, Color(0.85, 0.72, 0.55), 34.0],
+	"hare": ["sheep", 0.45, Color(0.72, 0.6, 0.48), 17.0],
+	"fox": ["dog", 0.8, Color(1.0, 0.62, 0.32), 19.0],
+	"beaver": ["boar", 0.5, Color(0.75, 0.52, 0.32), 16.0],
 }
 
 func draw_wild(a: Dictionary, p: Vector2) -> void:

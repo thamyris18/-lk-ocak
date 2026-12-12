@@ -539,7 +539,7 @@ def load_animals(name):
 for f34 in ["34-buzul-hayvanlari.png", "34-buzul-hayvanlari.webp"]:
     if os.path.exists(SRC + f34):
         cs = cells(load_animals(f34), 5, 4)
-        for r, (pre, hgt) in enumerate([("horse", 32), ("bison", 34), ("rein", 30), ("mega", 42)]):
+        for r, (pre, hgt) in enumerate([("horse", 42), ("bison", 45), ("rein", 39), ("mega", 54)]):
             if (r, 0) in cs:
                 group(cs, {(r, c): f"{pre}_walk{c}" for c in range(4) if (r, c) in cs} | ({(r, 4): f"{pre}_graze"} if (r, 4) in cs else {}), hgt, (r, 0), 0)
 # 35: küçük hayvanlar (5 sütun × 6 satır): tavşan, tilki, kutup tilkisi (kış), dağ keçisi, kunduz
@@ -547,13 +547,13 @@ for f34 in ["34-buzul-hayvanlari.png", "34-buzul-hayvanlari.webp"]:
 for f35 in ["35-kucuk-hayvanlar.png", "35-kucuk-hayvanlar.webp"]:
     if os.path.exists(SRC + f35):
         cs = cells(load_animals(f35), 5, 6)
-        for r, (pre, hgt) in enumerate([("hare", 11), ("fox", 13), ("afox", 13), ("ibex", 26), ("beaver", 10)]):
+        for r, (pre, hgt) in enumerate([("hare", 15), ("fox", 18), ("afox", 18), ("ibex", 33), ("beaver", 14)]):
             if (r, 0) in cs:
                 group(cs, {(r, c): f"{pre}_walk{c}" for c in range(4) if (r, c) in cs} | ({(r, 4): f"{pre}_graze"} if (r, 4) in cs else {}), hgt, (r, 0), 0)
         if (5, 0) in cs:
-            group(cs, {(5, 0): "goose_swim0", (5, 1): "goose_swim1"}, 10, (5, 0), 0)
+            group(cs, {(5, 0): "goose_swim0", (5, 1): "goose_swim1"}, 13, (5, 0), 0)
         if (5, 2) in cs:
-            group(cs, {(5, 2): "duck_swim0", (5, 3): "duck_swim1"}, 8, (5, 2), 0)
+            group(cs, {(5, 2): "duck_swim0", (5, 3): "duck_swim1"}, 10, (5, 2), 0)
 
 # ağaçların altındaki çimen yuvarlağı zemine karışsın (tools/agac_taban.py)
 import sys
