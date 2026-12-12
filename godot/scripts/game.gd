@@ -207,6 +207,17 @@ const WILDP := {
 	"ibex": {"hp": 2, "dmg": 4, "meat": 6, "bonus": 0, "h": 1, "b": 1, "sp": 1.0, "name": "dağ keçisi", "fl": true, "sm": true},
 	"beaver": {"hp": 1, "dmg": 0, "meat": 3, "bonus": 0, "h": 1, "b": 0, "sp": 0.6, "name": "kunduz", "sm": true},
 }
+## sürü hâlinde gezenler ve sürünün yayılma yarıçapı (kare)
+const HERD_R := {"mammoth": 3.0, "rhino": 2.5, "horse": 3.2, "bison": 3.0, "rein": 3.0, "mega": 2.6, "ibex": 2.4, "goat": 2.4, "sheep": 2.4, "boar": 2.2}
+var wherds: Array = []   # {x, y, tm, t}: sürü merkezi; kayda girmez, yüklenince yakınlığa göre yeniden kurulur
+
+## ekranda yataya yakın rastgele bir kayma (kare biriminde): hayvan resimleri yandan çizildiği için
+## hayvanlar çoğunlukla sağa-sola yürür, yukarı-aşağı yürüyünce havada kayıyor gibi görünür
+func side_off(R: float, rf := Callable()) -> Vector2:
+	var u: float = (randf() if rf.is_null() else float(rf.call())) * 2.0 - 1.0
+	var v: float = (randf() if rf.is_null() else float(rf.call())) * 2.0 - 1.0
+	return Vector2(1, -1) * u * R * 0.62 + Vector2(1, 1) * v * R * 0.2
+
 ## yaban hayvanının evinin çevresinde dolaştığı yarıçap
 const WROAM := {"beaver": 1.6, "ibex": 4.0, "hare": 6.0, "fox": 7.0, "horse": 7.0, "bison": 6.0}
 const DIRS4 := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -2132,6 +2143,13 @@ func aim(a: Dictionary, x: float, y: float, far := false) -> bool:
 	a.wp = p
 	return true
 
+func _flee(a: Dictionary, fd: Vector2) -> bool:
+	if aim(a, a.x + fd.x * 5.0, a.y + fd.y * 5.0) or aim(a, a.x + fd.x * 3.0 + fd.y * 2.0, a.y + fd.y * 3.0 - fd.x * 2.0) or aim(a, a.x + fd.x * 3.0 - fd.y * 2.0, a.y + fd.y * 3.0 + fd.x * 2.0):
+		a.fl = 1.6
+		a.wait = 0.5
+		return true
+	return false
+
 ## hayvan yürüyüşü: önce ara noktalar (wp), sonra hedef (tx, ty); varınca tx boşalır
 func amble(a: Dictionary, dt: float, spd: float) -> void:
 	var wp: Array = a.get("wp", [])
@@ -2145,7 +2163,9 @@ func amble(a: Dictionary, dt: float, spd: float) -> void:
 	var l := sqrt(dx * dx + dy * dy)
 	var sp := spd * dt
 	a.an += dt
-	a.ad = float(a.get("ad", 0.0)) + minf(l, sp)   # yürünen yol: bacak karesi buna göre (ayak kaymaz)
+	# yürünen yol ekran pikseliyle: bacak karesi buna göre (ayak kaymaz; ekranda yukarı-aşağı yol kısadır)
+	if l > 0.0001:
+		a.ad = float(a.get("ad", 0.0)) + minf(l, sp) * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / l
 	if absf(dx - dy) > 0.01:
 		a.face = 1 if dx - dy > 0 else -1
 	if l <= sp:
@@ -3779,17 +3799,22 @@ func set_weather(k: String, days: int) -> void:
 
 func update_deer(dt: float) -> void:
 	var c := N / 2.0
-	for h in herds:
+	for hi in herds.size():
+		var h: Dictionary = herds[hi]
 		h.tm -= dt
 		if h.tm <= 0:
 			h.tm = 15 + randf() * 15
 			for k in 20:
-				var i := floori(h.x + (randf() - 0.5) * 12)
-				var j := floori(h.y + (randf() - 0.5) * 12)
+				var so := side_off(14.0)
+				var i := floori(h.x + so.x)
+				var j := floori(h.y + so.y)
 				var d := Vector2(i - c, j - c).length()
 				if walk_a(i, j) and d > 6 and d < 45.0 * N / 128.0 and seg_ok(h.x, h.y, i + 0.5, j + 0.5, 3):
 					h.x = i + 0.5
 					h.y = j + 0.5
+					for dd in deer:   # sürü birlikte yola çıkar
+						if dd.h == hi and dd.tx == null:
+							dd.wait = randf() * 1.5
 					break
 	for d in deer:
 		if d.tx == null:
@@ -3798,7 +3823,8 @@ func update_deer(dt: float) -> void:
 				var h: Dictionary = herds[d.h]
 				for k in 10:
 					# son denemede sürüden kopmuşsa dolaşarak yol arar
-					if aim(d, h.x + (randf() - 0.5) * 4, h.y + (randf() - 0.5) * 4, k == 9):
+					var o := side_off(3.2)
+					if aim(d, h.x + o.x, h.y + o.y, k == 9):
 						break
 				d.wait = 2 + randf() * 5
 		else:
@@ -4158,6 +4184,7 @@ func load_data(d: Dictionary) -> bool:
 			if x.size() >= 7:   # göç eden mamut yolunu sürdürür
 				a.mig = Vector2(float(x[5]), float(x[6]))
 			wild.append(a)
+		regroup_wild()
 	else:
 		spawn_wild(rng_from(seed + 11))
 	sync_dogs(true)
@@ -4433,10 +4460,62 @@ func spawn_group(tp: String, n: int, r: Callable) -> void:
 				return
 			continue
 		var rr := 0.8 if tp == "beaver" else (4.0 if WILDP[tp].get("sm", false) else 2.0)
+		var hd = null
+		if HERD_R.has(tp) and n > 1:
+			hd = {"x": i + 0.5, "y": j + 0.5, "tm": 10.0 + r.call() * 30.0, "t": tp}
+			wherds.append(hd)
 		for k in n:
 			var q := land_near(i + 0.5, j + 0.5, rr, r)
-			wild.append(_wild(tp, q.x, q.y))
+			var a := _wild(tp, q.x, q.y)
+			if hd != null:
+				a.hd = hd
+			wild.append(a)
 		return
+
+## yüklenen oyunda sürüler: aynı türden yakın hayvanlar yeniden bir sürü olur
+func regroup_wild() -> void:
+	wherds = []
+	for a in wild:
+		if a.pen != null or a.has("hd") or not HERD_R.has(a.t) or a.has("mig"):
+			continue
+		var hd := {"x": a.x, "y": a.y, "tm": 5.0 + randf() * 30.0, "t": a.t}
+		var mem := 0
+		for b in wild:
+			if b.t == a.t and b.pen == null and not b.has("hd") and not b.has("mig") and d2(a.x, a.y, b.x, b.y) < 36.0:
+				b.hd = hd
+				mem += 1
+		if mem > 1:
+			wherds.append(hd)
+		else:
+			a.erase("hd")
+
+## sürü merkezi arada bir yana doğru birkaç kare yer değiştirir; üyeler peşinden birlikte yürür
+func herd_tick(dt: float) -> void:
+	var c := N / 2.0
+	for h in wherds:
+		h.tm -= dt
+		if h.tm > 0:
+			continue
+		h.tm = 25.0 + randf() * 35.0
+		var sd := 1.0 if randf() < 0.5 else -1.0
+		for k in 22:
+			var st := Vector2(1, -1) * sd * (4.0 + randf() * 5.0) + Vector2(1, 1) * (randf() - 0.5) * 3.0
+			if k >= 5:
+				st = -st
+			if k >= 10:   # yan yol kapalıysa (sık orman, kayalık): her yöne, daha kısa
+				var ang := randf() * TAU
+				st = Vector2(cos(ang), sin(ang)) * (2.0 + randf() * 3.5)
+			var nx: float = h.x + st.x
+			var ny: float = h.y + st.y
+			var dc := Vector2(nx - c, ny - c).length()
+			if walk_a(floori(nx), floori(ny)) and dc > 9 and dc < 55.0 * N / 128.0 and seg_ok(h.x, h.y, nx, ny, 3):
+				h.x = nx
+				h.y = ny
+				h.nm = int(h.get("nm", 0)) + 1
+				for a in wild:
+					if is_same(a.get("hd"), h) and a.tx == null:
+						a.wait = randf() * 1.5
+				break
 
 func spawn_wild(r: Callable) -> void:
 	spawn_group("mammoth", 4, r)
@@ -4472,6 +4551,7 @@ func warm_fauna(r: Callable) -> void:
 		spawn_group(tp, 3, r)
 
 func respawn_wild() -> void:
+	wherds = wherds.filter(func(h): return wild.any(func(a): return is_same(a.get("hd"), h)))
 	if hunt_p > 5.0:
 		toast.emit("Aşırı avdan ürken hayvanlar bu bahar geri dönmedi.", true)
 		return
@@ -4509,10 +4589,15 @@ func respawn_wild() -> void:
 func update_wild(dt: float) -> void:
 	if wild.any(func(a): return a.get("gone", false)):
 		wild = wild.filter(func(a): return not a.get("gone", false))
+	herd_tick(dt)
 	for a in wild:
 		if a.pen != null:
 			a.hx = a.pen.i + 0.5
 			a.hy = a.pen.j + 0.5
+			a.erase("hd")
+		elif a.has("hd"):
+			a.hx = a.hd.x
+			a.hy = a.hd.y
 		if a.follow != null:
 			var fo: Dictionary = a.follow
 			var fj = fo.job
@@ -4527,7 +4612,7 @@ func update_wild(dt: float) -> void:
 				a.x += dx / l * sp
 				a.y += dy / l * sp
 				a.an += dt
-				a.ad = float(a.get("ad", 0.0)) + sp
+				a.ad = float(a.get("ad", 0.0)) + sp * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / l
 				if absf(dx - dy) > 0.01:
 					a.face = 1 if dx - dy > 0 else -1
 			continue
@@ -4563,17 +4648,27 @@ func update_wild(dt: float) -> void:
 						var ddy: float = a.y - v.y
 						if ddx * ddx + ddy * ddy < 6.25:
 							var l := maxf(0.1, sqrt(ddx * ddx + ddy * ddy))
-							if aim(a, a.x + ddx / l * 5.0, a.y + ddy / l * 5.0) or aim(a, a.x + ddx / l * 3.0 + ddy / l * 2.0, a.y + ddy / l * 3.0 - ddx / l * 2.0):
-								a.fl = 1.6
+							# kaçış yönü ekranda yana yakın (köylüden uzağa)
+							var sx := 1.0 if ddx - ddy >= 0.0 else -1.0
+							var fd := (Vector2(sx, -sx) * 0.75 + Vector2(ddx, ddy) / l * 0.5).normalized()
+							if _flee(a, fd) and a.has("hd"):
+								var h: Dictionary = a.hd
+								for b in wild:
+									if is_same(b.get("hd"), h) and b != a and float(b.get("fl", 0.0)) <= 0.0:
+										_flee(b, fd)
+								if walk_a(floori(h.x + fd.x * 5.0), floori(h.y + fd.y * 5.0)):
+									h.x += fd.x * 5.0
+									h.y += fd.y * 5.0
 							break
 			a.fl = maxf(-5.0, float(a.get("fl", 0.0)) - dt)
 		if a.tx == null:
 			a.wait -= dt
 			if a.wait <= 0:
 				for k in 8:
-					var R: float = 0.6 if a.pen != null else WROAM.get(a.t, 5.0)
-					var x: float = a.hx + (randf() - 0.5) * R
-					var y: float = a.hy + (randf() - 0.5) * R
+					var R: float = 0.6 if a.pen != null else (HERD_R[a.t] if a.has("hd") else WROAM.get(a.t, 5.0))
+					var o := side_off(R) if a.pen == null else Vector2(randf() - 0.5, randf() - 0.5) * R
+					var x: float = a.hx + o.x
+					var y: float = a.hy + o.y
 					if a.pen != null:
 						a.tx = x
 						a.ty = y
@@ -4582,7 +4677,7 @@ func update_wild(dt: float) -> void:
 					if aim(a, x, y, k == 7):
 						break
 				a.wait = (4.0 if a.t == "mammoth" else 2.0) + randf() * 5
-				if a.pen == null and randf() < 0.05 and a.t != "beaver" and a.t != "ibex":
+				if a.pen == null and not a.has("hd") and randf() < 0.05 and a.t != "beaver" and a.t != "ibex":
 					var nx: float = a.hx + (randf() - 0.5) * 10
 					var ny: float = a.hy + (randf() - 0.5) * 10
 					var dc := Vector2(nx - N / 2.0, ny - N / 2.0).length()

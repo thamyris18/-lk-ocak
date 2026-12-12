@@ -930,7 +930,7 @@ func b_pen(b: Dictionary, p: Vector2, s: int) -> void:
 const WCOL := {"goat": ["d9d2c4", "a08a6a"], "sheep": ["ece6d8", "3b332c"], "boar": ["4a3a2c", "2e241b"]}
 
 const WSH := {"mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 3], "goat": [9, 3], "sheep": [9, 3],
-	"horse": [16, 5], "bison": [21, 6], "rein": [14, 4], "mega": [18, 5], "hare": [6, 2], "fox": [8, 2.5], "ibex": [11, 3.5], "beaver": [7, 2.5]}
+	"horse": [18, 5.5], "bison": [22, 6.5], "rein": [16, 4.5], "mega": [20, 5.5], "hare": [9, 2.6], "fox": [11, 3], "ibex": [13, 3.8], "beaver": [10, 3]}
 const WPRE := {"mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep",
 	"horse": "horse", "bison": "bison", "rein": "rein", "mega": "mega", "hare": "hare", "fox": "fox", "ibex": "ibex", "beaver": "beaver"}
 ## resmi henüz gelmemiş hayvanlar için geçici görünüş: [benzer resim, ölçek, renk, can çubuğu yüksekliği]
@@ -946,11 +946,12 @@ const WFALL := {
 }
 
 ## bir yürüme döngüsünde (4 kare) alınan yol, kare biriminde: bacaklar yere basar, kaymaz
-const STRIDE := {"mammoth": 1.5, "rhino": 1.1, "boar": 0.6, "goat": 0.6, "sheep": 0.55, "deer": 0.85,
-	"horse": 1.2, "bison": 1.2, "rein": 1.0, "mega": 1.3, "hare": 0.7, "fox": 0.75, "ibex": 0.8, "beaver": 0.35}
+## (ekran pikseli; 4 karelik bir yürüme döngüsünde gövdenin ilerlediği yol)
+const STRIDE := {"mammoth": 62.0, "rhino": 44.0, "boar": 24.0, "goat": 24.0, "sheep": 22.0, "deer": 34.0,
+	"horse": 50.0, "bison": 48.0, "rein": 42.0, "mega": 54.0, "hare": 30.0, "fox": 30.0, "ibex": 32.0, "beaver": 14.0}
 
 func gait(a: Dictionary, kind: String) -> int:
-	return int(float(a.get("ad", a.an)) / STRIDE.get(kind, 0.8) * 4.0) % 4
+	return int(float(a.get("ad", a.an * 30.0)) / STRIDE.get(kind, 32.0) * 4.0) % 4
 
 func draw_wild(a: Dictionary, p: Vector2) -> void:
 	var mv: bool = a.tx != null or a.follow != null
@@ -962,7 +963,7 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 	if not SP.has(pre + "_walk0"):
 		_wild_fallback(a, p, mv, sh)
 		return
-	ellipse(p + Vector2(3, 1), sh[0], sh[1], Color(0.06, 0.09, 0.03, 0.3))
+	ellipse(p + Vector2(0, 0.5), sh[0], sh[1], Color(0.05, 0.08, 0.03, 0.38))
 	var n: String
 	var big: bool = a.t == "mammoth" or a.t == "rhino"
 	if big and a.hit > (1.9 if a.t == "mammoth" else 1.2):
@@ -983,7 +984,7 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 func _wild_fallback(a: Dictionary, p: Vector2, mv: bool, sh: Array) -> void:
 	var fb: Array = WFALL[a.t]
 	var k: float = fb[1]
-	ellipse(p + Vector2(3, 1), sh[0], sh[1], Color(0.06, 0.09, 0.03, 0.3))
+	ellipse(p + Vector2(0, 0.5), sh[0], sh[1], Color(0.05, 0.08, 0.03, 0.38))
 	var col: Color = fb[2]
 	if a.t == "fox" and g.vis_season() == 3:
 		col = Color(1.0, 1.0, 1.0)

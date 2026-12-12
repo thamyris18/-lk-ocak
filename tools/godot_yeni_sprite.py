@@ -547,7 +547,7 @@ for f34 in ["34-buzul-hayvanlari.png", "34-buzul-hayvanlari.webp"]:
 for f35 in ["35-kucuk-hayvanlar.png", "35-kucuk-hayvanlar.webp"]:
     if os.path.exists(SRC + f35):
         cs = cells(load_animals(f35), 5, 6)
-        for r, (pre, hgt) in enumerate([("hare", 15), ("fox", 18), ("afox", 18), ("ibex", 33), ("beaver", 14)]):
+        for r, (pre, hgt) in enumerate([("hare", 21), ("fox", 24), ("afox", 24), ("ibex", 36), ("beaver", 19)]):
             if (r, 0) in cs:
                 group(cs, {(r, c): f"{pre}_walk{c}" for c in range(4) if (r, c) in cs} | ({(r, 4): f"{pre}_graze"} if (r, 4) in cs else {}), hgt, (r, 0), 0)
         if (5, 0) in cs:
