@@ -196,7 +196,19 @@ const WILDP := {
 	"rhino": {"hp": 8, "dmg": 15, "meat": 15, "bonus": 8, "h": 2, "b": 3, "sp": 0.7, "name": "yünlü gergedan"},
 	"goat": {"hp": 2, "sp": 0.8, "name": "keçi"},
 	"sheep": {"hp": 2, "sp": 0.75, "name": "koyun"},
+	# Buz Çağı otlayanları (ren geyiği ve dev geyik Cilalı Taş'ta mamutlarla birlikte çekilir)
+	"horse": {"hp": 4, "dmg": 8, "meat": 12, "bonus": 0, "h": 1, "b": 1, "sp": 1.25, "name": "yaban atı", "fl": true},
+	"bison": {"hp": 7, "dmg": 14, "meat": 16, "bonus": 6, "h": 2, "b": 2, "sp": 0.7, "name": "bozkır bizonu"},
+	"rein": {"hp": 3, "dmg": 6, "meat": 10, "bonus": 0, "h": 1, "b": 1, "sp": 1.0, "name": "ren geyiği", "fl": true, "ice": true},
+	"mega": {"hp": 6, "dmg": 12, "meat": 14, "bonus": 4, "h": 2, "b": 3, "sp": 0.9, "name": "dev geyik", "ice": true},
+	# küçükler: az et, deri; ürkek
+	"hare": {"hp": 1, "dmg": 0, "meat": 3, "bonus": 0, "h": 0, "b": 0, "sp": 1.3, "name": "tavşan", "fl": true, "sm": true},
+	"fox": {"hp": 1, "dmg": 0, "meat": 2, "bonus": 0, "h": 1, "b": 0, "sp": 1.2, "name": "tilki", "fl": true, "sm": true},
+	"ibex": {"hp": 2, "dmg": 4, "meat": 6, "bonus": 0, "h": 1, "b": 1, "sp": 1.0, "name": "dağ keçisi", "fl": true, "sm": true},
+	"beaver": {"hp": 1, "dmg": 0, "meat": 3, "bonus": 0, "h": 1, "b": 0, "sp": 0.6, "name": "kunduz", "sm": true},
 }
+## yaban hayvanının evinin çevresinde dolaştığı yarıçap
+const WROAM := {"beaver": 1.6, "ibex": 4.0, "hare": 6.0, "fox": 7.0, "horse": 7.0, "bison": 6.0}
 const DIRS4 := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var seed := 1
@@ -2174,10 +2186,13 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 ## kare ortalarından geçen zikzak yolu düzleştirir: açık görüş varsa ara noktalar atlanır
 ## (en çok 6 nokta ileriye bakılır, böylece patikalar büyük ölçüde korunur)
 func _smooth(p: Array, cx: float, cy: float, m: int) -> Array:
-	if p.size() < 2:
+	# ilk nokta hep kalır: canlı başlangıç karesinin ortasında değil, herhangi bir yerinde olabilir
+	if p.size() < 3:
 		return p
-	var q: Array = []
-	var k := 0
+	var q: Array = [p[0]]
+	cx = p[0].x
+	cy = p[0].y
+	var k := 1
 	while k < p.size():
 		var far := k
 		for n in range(mini(p.size() - 1, k + 6), k, -1):
@@ -2350,15 +2365,16 @@ func try_hunt(v: Dictionary) -> bool:
 			bt = "deer"
 	var hn := vil.filter(func(o): return o.role == "hunt" and not o.sick).size()
 	for a in wild:
-		if a.pen != null or not (a.t == "boar" or a.t == "mammoth" or a.t == "rhino"):
+		if a.pen != null or not WILDP[a.t].has("meat"):
 			continue
-		if (a.t != "boar" and v.hp < 70) or v.hp < 40:   # yaralı avcı domuza da gitmez (döngüye girerdi)
+		var W: Dictionary = WILDP[a.t]
+		if (W.dmg >= 12 and v.hp < 70) or (W.dmg > 0 and v.hp < 40):   # yaralı avcı tehlikeli hayvana gitmez (döngüye girerdi)
 			continue
-		if a.t == "mammoth" and hn < 3:
+		if (a.t == "mammoth" and hn < 3) or (a.t == "bison" and hn < 2):
 			continue
 		if not is_seen(a.x, a.y):
 			continue
-		var q: float = d2(a.x, a.y, v.x, v.y) * (0.8 if a.t == "mammoth" else 1.3)
+		var q: float = d2(a.x, a.y, v.x, v.y) * (0.8 if a.t == "mammoth" else (2.2 if W.get("sm", false) else 1.3))
 		if q < bd:
 			bd = q
 			best = a
@@ -2915,24 +2931,26 @@ func update_v(v: Dictionary, dt: float) -> void:
 					d.hp -= wdmg()
 					if d.hp <= 0:
 						wild.erase(d)
-						xp_add(v, "hunt", 2 if j.pt == "boar" else 4)
+						xp_add(v, "hunt", 1 if P.get("sm", false) else (2 if j.pt == "boar" else 4))
 						st.h += P.h
 						st.b += P.b
 						st.f += P.bonus
 						v.carry = {"r": "f", "n": roundi(P.meat * era_k("hunt")), "k": "meat"}
 						qc_add("hunt")
 						at_hint = Vector2(v.x, v.y)
-						toast.emit("%s bir %s avladı!%s" % [v.name, P.name, (" Kabileye %d et, %d deri, %d kemik." % [P.bonus + P.meat, P.h, P.b]) if P.bonus > 0 else ""], false)
-						stats.big = stats.get("big", 0) + 1
-						add_hunt_p(1.5)
+						if not P.get("sm", false):
+							toast.emit("%s bir %s avladı!%s" % [v.name, P.name, (" Kabileye %d et, %d deri, %d kemik." % [P.bonus + P.meat, P.h, P.b]) if P.bonus > 0 else ""], false)
+						if not P.get("sm", false):
+							stats.big = stats.get("big", 0) + 1
+						add_hunt_p(0.4 if P.get("sm", false) else 1.5)
 						vlog(v, "Bir %s avladı." % P.name)
-						if not first.has("h_" + j.pt):
+						if not first.has("h_" + j.pt) and P.meat >= 10:
 							first["h_" + j.pt] = 1
 							gain_kp(2 if j.pt == "mammoth" else 1, "ilk " + P.name + " avı")
 						to_drop(v)
 						return
 				d.hit -= dt
-				if d.hit <= 0 and dd < (1.6 if j.pt == "mammoth" else 1.2):
+				if d.hit <= 0 and P.dmg > 0 and dd < (1.6 if j.pt == "mammoth" else 1.2):
 					d.hit = 2.6 if j.pt == "mammoth" else 1.8
 					hurt(v, P.dmg)
 					if v.hp <= 0:
@@ -4384,8 +4402,16 @@ func spawn_group(tp: String, n: int, r: Callable) -> void:
 		var d := Vector2(i - c, j - c).length()
 		if d < 12 or d > 50.0 * N / 128.0 or not walk(i, j):
 			continue
+		# dağ keçisi tepede, kunduz su kıyısında yaşar
+		if tp == "ibex" and not (T(i, j).get("hl", false) or tries > 300):
+			continue
+		if tp == "beaver" and not near_water(i, j):
+			if tries > 300:
+				return
+			continue
+		var rr := 0.8 if tp == "beaver" else (4.0 if WILDP[tp].get("sm", false) else 2.0)
 		for k in n:
-			var q := land_near(i + 0.5, j + 0.5, 2.0, r)
+			var q := land_near(i + 0.5, j + 0.5, rr, r)
 			wild.append(_wild(tp, q.x, q.y))
 		return
 
@@ -4399,8 +4425,24 @@ func spawn_wild(r: Callable) -> void:
 		spawn_group("mammoth", 3, r)
 		spawn_group("mammoth", 3, r)
 		spawn_group("rhino", 2, r)
+	ice_fauna(r, 1 if N <= 128 else 2)
 	if age >= 1:
 		warm_fauna(r)
+
+## Buz Çağı'nın öbür hayvanları: at, bizon, ren geyiği, dev geyik ve küçükler (k: harita büyüklüğü katı)
+func ice_fauna(r: Callable, k: int) -> void:
+	for n in k:
+		spawn_group("horse", 5, r)
+		spawn_group("bison", 4, r)
+		if age < 2:
+			spawn_group("rein", 5, r)
+			spawn_group("mega", 2, r)
+		for m in 3:
+			spawn_group("hare", 2, r)
+		spawn_group("fox", 1, r)
+		spawn_group("fox", 1, r)
+		spawn_group("ibex", 3, r)
+		spawn_group("beaver", 2, r)
 
 func warm_fauna(r: Callable) -> void:
 	for tp in (["goat", "sheep", "boar", "goat", "sheep", "boar", "goat", "sheep"] if N > 128 else ["goat", "sheep", "boar", "goat", "sheep"]):
@@ -4420,8 +4462,20 @@ func respawn_wild() -> void:
 			spawn_group("rhino", 2, rf)
 	elif not first.has("mam_end"):
 		first.mam_end = 1
-		wild = wild.filter(func(a): return a.pen != null or (a.t != "mammoth" and a.t != "rhino"))
-		toast.emit("Mamutlar ve yünlü gergedanlar bu topraklardan çekildi. Buz Çağı sona erdi.", false)
+		wild = wild.filter(func(a): return a.pen != null or not (a.t in ["mammoth", "rhino", "rein", "mega"]))
+		toast.emit("Mamutlar, yünlü gergedanlar, ren geyikleri ve dev geyikler kuzeye çekildi. Buz Çağı sona erdi.", false)
+	if age < 2:
+		if cnt.call("rein") < 4:
+			spawn_group("rein", 4, rf)
+		if cnt.call("mega") < 2:
+			spawn_group("mega", 2, rf)
+	if cnt.call("horse") < 4:
+		spawn_group("horse", 4, rf)
+	if cnt.call("bison") < 3:
+		spawn_group("bison", 3, rf)
+	for tp in ["hare", "hare", "fox", "ibex", "beaver"]:
+		if cnt.call(tp) < 3:
+			spawn_group(tp, 2, rf)
 	if age >= 1:
 		if cnt.call("boar") < 2:
 			spawn_group("boar", 3, rf)
@@ -4473,11 +4527,27 @@ func update_wild(dt: float) -> void:
 					a.hx = a.x
 					a.hy = a.y
 			continue
+		var W: Dictionary = WILDP[a.t]
+		if W.get("fl", false) and a.pen == null:
+			# ürkek hayvan: yakına gelen köylüden bir an kaçar, sonra dinlenir (avcı yine yetişebilir)
+			a.fc = float(a.get("fc", randf() * 0.5)) - dt
+			if a.fc <= 0.0:
+				a.fc = 0.5
+				if float(a.get("fl", 0.0)) <= -4.0:
+					for v in vil:
+						var ddx: float = a.x - v.x
+						var ddy: float = a.y - v.y
+						if ddx * ddx + ddy * ddy < 6.25:
+							var l := maxf(0.1, sqrt(ddx * ddx + ddy * ddy))
+							if aim(a, a.x + ddx / l * 4.0, a.y + ddy / l * 4.0):
+								a.fl = 1.4
+							break
+			a.fl = maxf(-5.0, float(a.get("fl", 0.0)) - dt)
 		if a.tx == null:
 			a.wait -= dt
 			if a.wait <= 0:
 				for k in 8:
-					var R := 0.6 if a.pen != null else 5.0
+					var R: float = 0.6 if a.pen != null else WROAM.get(a.t, 5.0)
 					var x: float = a.hx + (randf() - 0.5) * R
 					var y: float = a.hy + (randf() - 0.5) * R
 					if a.pen != null:
@@ -4488,7 +4558,7 @@ func update_wild(dt: float) -> void:
 					if aim(a, x, y, k == 7):
 						break
 				a.wait = (4.0 if a.t == "mammoth" else 2.0) + randf() * 5
-				if a.pen == null and randf() < 0.05:
+				if a.pen == null and randf() < 0.05 and a.t != "beaver" and a.t != "ibex":
 					var nx: float = a.hx + (randf() - 0.5) * 10
 					var ny: float = a.hy + (randf() - 0.5) * 10
 					var dc := Vector2(nx - N / 2.0, ny - N / 2.0).length()
@@ -4496,7 +4566,7 @@ func update_wild(dt: float) -> void:
 						a.hx = nx
 						a.hy = ny
 		else:
-			amble(a, dt, WILDP[a.t].sp)
+			amble(a, dt, W.sp * (2.4 if float(a.get("fl", 0.0)) > 0.0 else 1.0))
 
 
 # ---------------- tehlikeler: ayı, akıncılar, köpekler ----------------

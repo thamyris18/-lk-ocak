@@ -184,6 +184,7 @@ func _draw_all() -> void:
 		zquad(z.i0, z.j0, z.i1, z.j1, Color(zc, 0.2 if zon else 0.11), Color(zc, 0.9 if zon else 0.6))
 	_deco_check()
 	var dq := []
+	var fq := []
 	var L := []
 	var flat := []
 	for j in range(j0, j1 + 1):
@@ -192,7 +193,10 @@ func _draw_all() -> void:
 			if not vr.has_point(p):
 				continue
 			var o = g.res_at[j * N + i]
-			if deco[j * N + i] != 0 and o == null and g.bld_at[j * N + i] == null:
+			if deco[j * N + i] == 16:
+				if s != 3 and g.is_seen(i + 0.5, j + 0.5):
+					fq.append([p, i * 31 + j * 17])
+			elif deco[j * N + i] != 0 and o == null and g.bld_at[j * N + i] == null:
 				dq.append([deco[j * N + i], p, i * 31 + j * 17])
 			if o != null:
 				L.append([i + j + 1.0, 0, o, p])
@@ -260,6 +264,7 @@ func _draw_all() -> void:
 		if vr.has_point(tp):
 			L.append([g.trader.x + g.trader.y, 9, g.trader, tp])
 	draw_deco(dq, s)
+	draw_fowl(fq)
 	_fish_fx(i0, i1, j0, j1, s)
 	for e in flat:
 		draw_bld(e[0], e[1], s)
@@ -924,13 +929,32 @@ func b_pen(b: Dictionary, p: Vector2, s: int) -> void:
 # ---------------- hayvanlar ve düşmanlar ----------------
 const WCOL := {"goat": ["d9d2c4", "a08a6a"], "sheep": ["ece6d8", "3b332c"], "boar": ["4a3a2c", "2e241b"]}
 
-const WSH := {"mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 3], "goat": [9, 3], "sheep": [9, 3]}
-const WPRE := {"mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep"}
+const WSH := {"mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 3], "goat": [9, 3], "sheep": [9, 3],
+	"horse": [13, 4], "bison": [17, 5], "rein": [11, 3.5], "mega": [14, 4], "hare": [4, 1.5], "fox": [6, 2], "ibex": [9, 3], "beaver": [5, 2]}
+const WPRE := {"mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep",
+	"horse": "horse", "bison": "bison", "rein": "rein", "mega": "mega", "hare": "hare", "fox": "fox", "ibex": "ibex", "beaver": "beaver"}
+## resmi henüz gelmemiş hayvanlar için geçici görünüş: [benzer resim, ölçek, renk, can çubuğu yüksekliği]
+const WFALL := {
+	"horse": ["deer", 1.15, Color(0.78, 0.6, 0.42), 30.0],
+	"rein": ["deer", 1.0, Color(0.95, 0.9, 0.82), 28.0],
+	"mega": ["deer", 1.45, Color(0.72, 0.58, 0.45), 38.0],
+	"bison": ["rhino", 0.95, Color(0.62, 0.45, 0.32), 40.0],
+	"ibex": ["goat", 1.0, Color(0.85, 0.72, 0.55), 26.0],
+	"hare": ["sheep", 0.45, Color(0.72, 0.6, 0.48), 12.0],
+	"fox": ["dog", 0.8, Color(1.0, 0.62, 0.32), 14.0],
+	"beaver": ["boar", 0.5, Color(0.75, 0.52, 0.32), 12.0],
+}
 
 func draw_wild(a: Dictionary, p: Vector2) -> void:
 	var mv: bool = a.tx != null or a.follow != null
 	var pre: String = WPRE[a.t]
 	var sh: Array = WSH[a.t]
+	# kışın tilki kutup tilkisi görünüşüne geçer (resmi varsa)
+	if a.t == "fox" and g.vis_season() == 3 and SP.has("afox_walk0"):
+		pre = "afox"
+	if not SP.has(pre + "_walk0"):
+		_wild_fallback(a, p, mv, sh)
+		return
 	ellipse(p + Vector2(3, 1), sh[0], sh[1], Color(0.06, 0.09, 0.03, 0.3))
 	var n: String
 	var big: bool = a.t == "mammoth" or a.t == "rhino"
@@ -946,8 +970,29 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 		n = ("%s_graze" % pre) if int(rt * 0.25 + a.x * 3) % 3 != 0 else "%s_walk0" % pre
 	spr(n, p, 1.0, a.face < 0)
 	if a.t != "goat" and a.t != "sheep" and a.hp < Game.WILDP[a.t].hp:
-		var top: float = {"mammoth": 66.0, "rhino": 42.0, "boar": 25.0}[a.t]
+		var top: float = {"mammoth": 66.0, "rhino": 42.0, "boar": 25.0}.get(a.t, WFALL.get(a.t, [0, 0, 0, 26.0])[3])
 		hpbar(Vector2(p.x, p.y - top), 20.0 if a.t == "mammoth" else 14.0, a.hp / float(Game.WILDP[a.t].hp))
+
+func _wild_fallback(a: Dictionary, p: Vector2, mv: bool, sh: Array) -> void:
+	var fb: Array = WFALL[a.t]
+	var k: float = fb[1]
+	ellipse(p + Vector2(3, 1), sh[0], sh[1], Color(0.06, 0.09, 0.03, 0.3))
+	var col: Color = fb[2]
+	if a.t == "fox" and g.vis_season() == 3:
+		col = Color(1.0, 1.0, 1.0)
+	var n: String
+	match fb[0]:
+		"deer":
+			n = "deer_walk%d" % (int(a.an * 6) % 4) if mv else "deer_graze%d" % (int(rt * 0.8 + a.x * 3) % 4)
+		"dog":
+			n = "dog_run%d" % (int(a.an * 8) % 4) if mv else "dog_sit"
+		"rhino":
+			n = "rhino_walk%d" % (int(a.an * 6) % 4) if mv else "rhino_walk0"
+		_:
+			n = "%s_walk%d" % [fb[0], int(a.an * 6) % 4] if mv else "%s_graze" % fb[0]
+	spr(n, p, k, a.face < 0, col)
+	if a.hp < Game.WILDP[a.t].hp:
+		hpbar(Vector2(p.x, p.y - fb[3]), 12.0, a.hp / float(Game.WILDP[a.t].hp))
 
 func draw_bear(w: Dictionary, p: Vector2) -> void:
 	ellipse(p + Vector2(3, 1), 17, 5, Color(0.06, 0.09, 0.03, 0.3))
@@ -1463,6 +1508,9 @@ func _deco_check() -> void:
 					if dir < 0 or h % (nb + 1) == 0:
 						dir = d
 			if dir < 0:
+				# açık suyun ortasında yer yer ördek/kaz sürüsü
+				if water and h % 11 == 0:
+					deco[j * N + i] = 16
 				continue
 			if water:
 				# nilüfer: durgun suda (göl/gölet), kıyıya yakın
@@ -1491,6 +1539,40 @@ func _oval_tris(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt3
 		cols.append(col)
 	for k in n:
 		idx.append_array([b, b + 1 + k, b + 1 + (k + 1) % n])
+
+## suda yüzen ördek ve kaz sürüleri (kışın göçerler); resim yoksa kodla, tek üçgen dizisiyle
+func draw_fowl(fq: Array) -> void:
+	if fq.is_empty():
+		return
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var rip := PackedVector2Array()
+	for e in fq:
+		var sd: int = e[1]
+		var goose: bool = sd % 3 == 0
+		var n := 3 + sd % 3
+		var c: Vector2 = e[0] + Vector2(sin(rt * 0.05 + sd) * 10.0, cos(rt * 0.04 + sd * 0.7) * 5.0)
+		var name := "goose_swim" if goose else "duck_swim"
+		for k in n:
+			var ph := rt * 0.09 + sd * 0.37 + k * 1.9
+			var b := c + Vector2(cos(k * 2.4 + sd) * 11.0 + sin(ph) * 3.0, sin(k * 2.4 + sd) * 5.0 + cos(ph * 0.8) * 1.5)
+			var fl := sin(ph * 0.5 + k) < 0.0
+			b.y += sin(rt * 1.7 + k) * 0.4
+			rip.append_array([b + Vector2(-5, 1.6), b + Vector2(5, 1.6)])
+			if SP.has(name + "0"):
+				spr(name + str(int(rt * 0.8 + k) % 2), b, 1.0, fl)
+				continue
+			var dx := -1.0 if fl else 1.0
+			var body := Color(0.93, 0.92, 0.88) if goose else (Color(0.45, 0.36, 0.26) if k % 2 == 0 else Color(0.55, 0.47, 0.36))
+			var head := Color(0.18, 0.17, 0.16) if goose else (Color(0.16, 0.38, 0.22) if k % 2 == 0 else Color(0.5, 0.42, 0.32))
+			var sz := 1.25 if goose else 1.0
+			_oval_tris(pts, cols, idx, b + Vector2(0, -1.2) * sz, 4.2 * sz, 2.0 * sz, body, 7)
+			_oval_tris(pts, cols, idx, b + Vector2(dx * 3.4, -3.6) * sz, 1.4 * sz, 1.3 * sz, head, 6)
+			_oval_tris(pts, cols, idx, b + Vector2(dx * 4.8, -3.4) * sz, 0.9 * sz, 0.5 * sz, Color(0.9, 0.6, 0.15), 4)
+	draw_multiline(rip, Color(0.85, 0.93, 1.0, 0.35), 1.0)
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
 
 func draw_deco(dq: Array, s: int) -> void:
 	if dq.is_empty():

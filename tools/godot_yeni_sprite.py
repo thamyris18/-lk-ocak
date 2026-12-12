@@ -517,6 +517,27 @@ for f33 in ["33-dikili-taslar.png", "33-dikili-taslar.webp"]:
                     sc = hgt / cs[(0, c)].shape[0]
                     put(f"b_menhir_a{c + 1}{suf}", cs[(r, c)], sc)
 
+# 34: Buz Çağı otlayanları (5 sütun × 4 satır): satırlar yaban atı, bozkır bizonu, ren geyiği, dev geyik;
+# her satırda 4 yürüme karesi + 1 otlama. Boy: her satırın ilk karesine göre.
+for f34 in ["34-buzul-hayvanlari.png", "34-buzul-hayvanlari.webp"]:
+    if os.path.exists(SRC + f34):
+        cs = cells(load(f34), 5, 4)
+        for r, (pre, hgt) in enumerate([("horse", 32), ("bison", 34), ("rein", 30), ("mega", 42)]):
+            if (r, 0) in cs:
+                group(cs, {(r, c): f"{pre}_walk{c}" for c in range(4) if (r, c) in cs} | ({(r, 4): f"{pre}_graze"} if (r, 4) in cs else {}), hgt, (r, 0), 0)
+# 35: küçük hayvanlar (5 sütun × 6 satır): tavşan, tilki, kutup tilkisi (kış), dağ keçisi, kunduz
+# (4 yürüme + 1 duruş); son satır ördek/kaz: kaz yüzme ×2, ördek yüzme ×2.
+for f35 in ["35-kucuk-hayvanlar.png", "35-kucuk-hayvanlar.webp"]:
+    if os.path.exists(SRC + f35):
+        cs = cells(load(f35), 5, 6)
+        for r, (pre, hgt) in enumerate([("hare", 11), ("fox", 13), ("afox", 13), ("ibex", 26), ("beaver", 10)]):
+            if (r, 0) in cs:
+                group(cs, {(r, c): f"{pre}_walk{c}" for c in range(4) if (r, c) in cs} | ({(r, 4): f"{pre}_graze"} if (r, 4) in cs else {}), hgt, (r, 0), 0)
+        if (5, 0) in cs:
+            group(cs, {(5, 0): "goose_swim0", (5, 1): "goose_swim1"}, 10, (5, 0), 0)
+        if (5, 2) in cs:
+            group(cs, {(5, 2): "duck_swim0", (5, 3): "duck_swim1"}, 8, (5, 2), 0)
+
 # ağaçların altındaki çimen yuvarlağı zemine karışsın (tools/agac_taban.py)
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

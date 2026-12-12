@@ -303,6 +303,34 @@ func _ready() -> void:
 				mb2.prog = 2.0
 				cam.position = Game.iso(spot.x + 3, spot.y + 3) - Vector2(0, 20)
 				cam.zoom = Vector2.ONE * 2.0
+		elif hs.begins_with("#demohayvan"):
+			# yeni hayvanlar yakından: ocağın yanındaki boş alana her türden birkaç tane (oyun durur)
+			if hs.contains("kis"):
+				g.day = Game.SDAYS * 3 + 1
+				g.t = (g.day + 0.4) * Game.DAY
+				g.snow = 1.0
+			var fc := g.fire()
+			var x0: float = fc.i + 0.5
+			var y0: float = fc.j + 6.5
+			var row := 0
+			for tp in ["horse", "bison", "rein", "mega", "ibex", "hare", "fox", "beaver"]:
+				for n in 2:
+					var a: Dictionary = g._wild(tp, x0 - 4 + row * 1.6 + n * 0.8, y0 + n * 1.2 - row * 0.6)
+					a.wait = 999.0
+					a.fl = -999.0
+					a.face = 1 if n == 0 else -1
+					g.wild.append(a)
+				row += 1
+			for q in range(-8, 10):
+				for r in range(-4, 5):
+					var qi: int = floori(x0) + q
+					var qj: int = floori(y0) + r
+					if g.inb(qi, qj) and g.res_at[qj * Game.N + qi] != null:
+						g.res.erase(g.res_at[qj * Game.N + qi])
+						g.res_at[qj * Game.N + qi] = null
+			g.speed = 0
+			cam.position = Game.iso(x0 + 2, y0) - Vector2(0, 10)
+			cam.zoom = Vector2.ONE * 2.0
 		elif hs == "#demoanit":
 			for b in g.bld:
 				if b.k == ("tower" if hs.ends_with("t") and false else "anit"):

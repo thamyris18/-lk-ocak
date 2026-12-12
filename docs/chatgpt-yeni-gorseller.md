@@ -436,3 +436,38 @@ Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücre
 4) Tunç Çağı: oymalı büyük dikili taş, önünde alçak taş sunak, üstünde tunç levha ve renkli kurdeleler.
 2. satır: aynı dört taşın kışın üstü karlı hâli.
 ```
+
+## 34. Buz Çağı otlayanları (at, bizon, ren geyiği, dev geyik)
+Ekle: `ornek-hayvanlar.png` (yoksa oyundan mamut/geyik görünen bir ekran görüntüsü)
+Dosya adı: `34-buzul-hayvanlari.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte Buz Çağı hayvanları çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 5 sütun × 4 satır ızgara; her hücrede tek bir hayvan, hücreler eşit boyutta, hayvanlar birbirine değmesin, aralarında boşluk olsun. Yazı, çerçeve, zemin gölgesi yok. Hepsi sağa (ekranda sağ-aşağı çapraza) bakıyor, ayakları hücrenin alt ortasında.
+
+Her satırda bir hayvan: ilk 4 hücre yürüme döngüsü (4 kare, bacaklar sırayla), 5. hücre başı yerde otlarken.
+1. satır: yaban atı (Przewalski atı gibi: tıknaz, kum-kahve renkli, dik koyu yele, açık karın, koyu bacaklar).
+2. satır: bozkır bizonu (koyu kahve, iri omuz hörgücü, kalın yünlü ön gövde, kısa kıvrık boynuzlar). Attan biraz büyük.
+3. satır: ren geyiği (gri-kahve, beyazımsı boyun yelesi, dallı geniş boynuzlar). Attan biraz küçük.
+4. satır: dev geyik (Megaloceros: kızıl-kahve, çok geniş kürek biçimli kocaman boynuzlar, omzunda hafif hörgüç). Attan biraz büyük, boynuzlar dikkat çekici.
+```
+
+## 35. Küçük hayvanlar ve su kuşları
+Ekle: `ornek-hayvanlar.png`
+Dosya adı: `35-kucuk-hayvanlar.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda küçük hayvanlar çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 5 sütun × 6 satır ızgara; her hücrede tek bir hayvan, hücreler eşit boyutta, hayvanlar birbirine değmesin. Yazı, çerçeve, zemin gölgesi yok. Hepsi sağa (ekranda sağ-aşağı çapraza) bakıyor, ayakları hücrenin alt ortasında.
+
+İlk 5 satırda her satırda bir hayvan: ilk 4 hücre koşma/yürüme döngüsü, 5. hücre dururken (oturan ya da etrafı koklayan).
+1. satır: yabani tavşan (gri-kahve, uzun kulaklar, beyaz kuyruk).
+2. satır: kızıl tilki (turuncu-kızıl, beyaz göğüs, siyah bacak uçları, gür kuyruk).
+3. satır: kutup tilkisi (aynı tilki, kışlık bembeyaz kürk, kısa kulaklar).
+4. satır: dağ keçisi (kum-kahve, geriye kıvrık çok uzun boğumlu boynuzlar, sakal). Tavşanın 2,5 katı boyunda.
+5. satır: kunduz (koyu kahve, yassı kürek kuyruk, büyük ön dişler).
+6. satır: su kuşları suyun üstünde yüzerken (yalnız gövdenin su üstü kısmı, altında hafif su halkası): 1–2. hücre gri-beyaz yaban kazı (iki kare, başı biraz farklı), 3–4. hücre yeşil başlı yaban ördeği (iki kare), 5. hücre boş.
+Tavşan ve tilki küçük olsun (ekteki koyunun yarısı kadar), kuşlar daha da küçük.
+```
