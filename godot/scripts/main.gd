@@ -138,7 +138,7 @@ func _ready() -> void:
 		g.seen.fill(1)
 		g.fog_full = true
 		ui.show_back("Açık harita: sis yok, oyun kaydedilmez.")
-		if hs == "#aciksenlik":
+		if hs.begins_with("#aciksenlik"):
 			# şenlik dansı: kalabalık köy, öğle, şenlik günü
 			var fc1 := g.fire()
 			for q in 13:
@@ -146,6 +146,18 @@ func _ready() -> void:
 			g.t = (g.day + 0.3) * Game.DAY
 			g.weather = null
 			g.fest_day = g.day
+			if hs == "#aciksenlikkoy":
+				# kalabalık köy: ocağın çevresine kulübeler (halka dönemez, herkes yerinde halay çeker)
+				var nh := 0
+				for q in 40:
+					var a := TAU * q / 40.0 * 3.0
+					var rr := 3.0 + q * 0.08
+					var hi := floori(fc1.i + 0.5 + cos(a) * rr)
+					var hj := floori(fc1.j + 0.5 + sin(a) * rr)
+					if nh < 7 and g.can_place(hi, hj, "hut"):
+						var hb := g.add_bld("hut", hi, hj, true)
+						g.built(hb)
+						nh += 1
 			g.speed = 1
 			cam.position = Game.iso(fc1.i + 0.5, fc1.j + 0.5) - Vector2(0, 10)
 			cam.zoom = Vector2.ONE * 1.6

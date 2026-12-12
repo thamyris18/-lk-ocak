@@ -460,7 +460,7 @@ func try_hearth(v: Dictionary) -> bool:
 			var r0 := 3.2 + randf() * 0.5
 			var ti0 := floori(cx + cos(a0) * r0)
 			var tj0 := floori(cy + sin(a0) * r0)
-			if inb(ti0, tj0) and walk(ti0, tj0) and bld_at[tj0 * N + ti0] == null and go_to(v, ti0, tj0):
+			if ring_clear(ti0, tj0) and go_to(v, ti0, tj0):
 				v.job = {"type": "hearth", "ph": "go", "n": -1, "sx": cx + cos(a0) * r0, "sy": cy + sin(a0) * r0, "a": a0, "r": r0,
 					"dir": 1.0 if randf() < 0.6 else -1.0, "pk": 0 if randf() < 0.65 else 1, "pt": 3.0 + randf() * 4.0}
 				return true
@@ -492,9 +492,13 @@ func try_hearth(v: Dictionary) -> bool:
 			return true
 	return false
 
-## şenlik halkaları: ocağın çevresinde bütün çemberi boş (su, bina yok) en küçük iki yarıçap; gün başına bir kez hesaplanır
+## şenlik halkaları: ocağın çevresinde (iç: büyükler, dış: çocuklar). Çember kulübelere değmiyorsa halka döner
+## (`_rot`); değiyorsa herkes kulübelerden uzak kendi yerinde (`_slots`) durur ve halay gibi birlikte sağa sola salınır.
 var _fr_day := -1
 var _fr := [2.2, 3.2]
+var _rot := [true, true]
+var _slots := [[], []]
+var fr_bad := [0, 0]   # halkalarda engelli nokta sayısı (48 üzerinden; test için)
 func fest_rings() -> Array:
 	if _fr_day == day:
 		return _fr
@@ -502,43 +506,89 @@ func fest_rings() -> Array:
 	var f := fire()
 	var cx: float = f.i + 0.5
 	var cy: float = f.j + 0.5
-	var free := func(r: float) -> bool:
-		for q in 36:
-			var a := TAU * q / 36.0
-			var ti := floori(cx + cos(a) * r)
-			var tj := floori(cy + sin(a) * r)
-			if not inb(ti, tj) or not walk(ti, tj) or bld_at[tj * N + ti] != null:
-				return false
-		return true
-	var r0 := -1.0
+	# bir yarıçaptaki engel sayısı: çember üstündeki karenin kendisi ve 8 komşusu binasız olmalı
+	# (kulübe resmi karesinden büyük: hemen yanından geçen dansçı resmin üstünde görünür)
+	var bad := func(r: float) -> int:
+		var n := 0
+		for q in 48:
+			var a := TAU * q / 48.0
+			if not ring_clear(floori(cx + cos(a) * r), floori(cy + sin(a) * r)):
+				n += 1
+		return n
+	_fr = [2.2, 3.3]
+	_rot = [false, false]
 	var r := 1.9
 	while r <= 4.6:
-		if free.call(r):
-			r0 = r
+		if bad.call(r) == 0:
+			_fr[0] = r
+			_rot[0] = true
 			break
 		r += 0.25
-	if r0 < 0:
-		r0 = 2.2
-	var r1 := -1.0
-	r = r0 + 0.95
-	while r <= r0 + 3.0:
-		if free.call(r):
-			r1 = r
+	r = _fr[0] + 0.95
+	while r <= _fr[0] + 3.0:
+		if bad.call(r) == 0:
+			_fr[1] = r
+			_rot[1] = true
 			break
 		r += 0.25
-	if r1 < 0:
-		r1 = r0 + 1.0
-	_fr = [r0, r1]
+	if not _rot[1]:
+		_fr[1] = _fr[0] + 1.1
+	fr_bad = [0 if _rot[0] else 1, 0 if _rot[1] else 1]
+	# dönemeyen halka için sabit yerler: her yönde yarıçapı büyüterek ilk temiz nokta, yerler arası en az 0.8
+	_slots = [[], []]
+	var taken := []
+	for ring in 2:
+		if _rot[ring]:
+			continue
+		var R: float = _fr[ring]
+		var k := maxi(8, int(TAU * R / 0.85))
+		for q in k:
+			var a := TAU * q / k + ring * 0.2
+			var rr := R
+			while rr <= R + 3.0:
+				var p := Vector2(cx + cos(a) * rr, cy + sin(a) * rr)
+				# yerinde salınan dansçı bina üstünden geçmez: karenin boş olması yeter
+				if inb(floori(p.x), floori(p.y)) and walk(floori(p.x), floori(p.y)) and bld_at[floori(p.y) * N + floori(p.x)] == null and not taken.any(func(o): return o.distance_squared_to(p) < 0.64):
+					# karenin ortasına doğru çek: salınırken kare dışına (yandaki binaya) taşmasın
+					p = p.lerp(Vector2(floori(p.x) + 0.5, floori(p.y) + 0.5), 0.5)
+					taken.append(p)
+					_slots[ring].append([p, a])
+					break
+				rr += 0.25
 	return _fr
 
-## dansçının şu anki yeri: herkes ortak zamana bağlı açıyla döner, aralar eşit kalır (iç halka sola, dış halka sağa)
+## halka yeri: kare yürünür ve çevresindeki 8 karede düz olmayan bina yok (tarla, patika, tuzak sayılmaz)
+func ring_clear(ti: int, tj: int) -> bool:
+	if not inb(ti, tj) or not walk(ti, tj):
+		return false
+	for dj in range(-1, 2):
+		for di in range(-1, 2):
+			if not inb(ti + di, tj + dj):
+				return false
+			var b = bld_at[(tj + dj) * N + ti + di]
+			if b != null and b.k != "field" and b.k != "road" and b.k != "trap" and b.k != "fire":
+				return false
+	return true
+
+## dansçının şu anki yeri: dönen halkada ortak oyun saatine bağlı açı (aralar eşit kalır, iç halka bir yöne, dış ters);
+## sabit yerlerde herkes aynı anda yana adım atar (halay)
 func dance_pos(j: Dictionary) -> Vector2:
 	var f := fire()
-	var rr: float = fest_rings()[int(j.ring)]
+	fest_rings()
+	var ring := int(j.ring)
+	if not _rot[ring]:
+		var sl: Array = _slots[ring]
+		if int(j.n) >= sl.size():
+			return Vector2(f.i + 0.5, f.j + 0.5)
+		var p: Vector2 = sl[int(j.n)][0]
+		var a: float = sl[int(j.n)][1]
+		var sw := sin(t * 2.4) * 0.18
+		return p + Vector2(-sin(a), cos(a)) * sw
+	var rr: float = _fr[ring]
 	var m: int = j.m
-	var dir := 1.0 if int(j.ring) == 0 else -1.0
-	var a: float = TAU * float(j.n) / m + dir * t * 0.75 / rr
-	return Vector2(f.i + 0.5 + cos(a) * rr, f.j + 0.5 + sin(a) * rr)
+	var dir := 1.0 if ring == 0 else -1.0
+	var a2: float = TAU * float(j.n) / m + dir * t * 0.75 / rr
+	return Vector2(f.i + 0.5 + cos(a2) * rr, f.j + 0.5 + sin(a2) * rr)
 
 func try_dance(v: Dictionary) -> bool:
 	var rings := fest_rings()
@@ -546,7 +596,7 @@ func try_dance(v: Dictionary) -> bool:
 	var order := [1] if v.child else [0, 1]
 	for ring in order:
 		var rr: float = rings[ring]
-		var m := maxi(6, int(TAU * rr / 0.85))
+		var m: int = maxi(6, int(TAU * rr / 0.85)) if _rot[ring] else _slots[ring].size()
 		var used := {}
 		for o in vil:
 			if o != v and o.job != null and o.job.type == "dance" and int(o.job.ring) == ring:
@@ -591,7 +641,7 @@ func _child_play(v: Dictionary, j: Dictionary, dt: float) -> void:
 		var ny: float = cy + sin(na) * j.r
 		var ti := floori(nx)
 		var tj := floori(ny)
-		if not inb(ti, tj) or not walk(ti, tj) or bld_at[tj * N + ti] != null:
+		if not ring_clear(ti, tj):
 			j.dir = -j.dir
 			return
 		j.a = na
@@ -3370,9 +3420,13 @@ func update_v(v: Dictionary, dt: float) -> void:
 				var kk := minf(1.0, dt * 4.0)
 				v.x += (dp.x - v.x) * kk
 				v.y += (dp.y - v.y) * kk
-				var sxd: float = (v.x - v.y) - (ox - oy)
-				if absf(sxd) > 0.0008:
-					v.face = 1 if sxd > 0 else -1
+				if _rot[int(j.ring)]:
+					var sxd: float = (v.x - v.y) - (ox - oy)
+					if absf(sxd) > 0.0008:
+						v.face = 1 if sxd > 0 else -1
+				else:
+					var ff := fire()
+					v.face = 1 if (ff.i - ff.j) > (v.x - v.y) else -1   # halay: yüzü ateşe dönük
 				v.an += dt
 		"shaman":
 			if not bld.has(j.b):
