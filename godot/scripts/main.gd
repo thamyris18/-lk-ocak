@@ -123,7 +123,14 @@ func _ready() -> void:
 		JavaScriptBridge.eval("try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}", true)
 	var hs := str(JavaScriptBridge.eval("decodeURIComponent(location.hash)")) if OS.has_feature("web") else ""
 	hs = hs.replace(" ", "").to_lower()   # "# demoharita", "#DemoHarita" de çalışsın
-	if not _load():
+	if hs.begins_with("#acik"):
+		# açık harita: yeni bir oyun, bütün harita görünür; kayıt yapılmaz (asıl kayda dokunmaz)
+		demo = true
+		_start_fresh(1, false)
+		g.seen.fill(1)
+		g.fog_full = true
+		ui.show_back("Açık harita: sis yok, oyun kaydedilmez.")
+	elif not _load():
 		_start_fresh(1, true)
 	elif not hs.begins_with("#demo"):
 		ui.show_back("Kaldığın yerden devam ediyorsun.")
