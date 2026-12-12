@@ -304,33 +304,51 @@ func _ready() -> void:
 				cam.position = Game.iso(spot.x + 3, spot.y + 3) - Vector2(0, 20)
 				cam.zoom = Vector2.ONE * 2.0
 		elif hs.begins_with("#demohayvan"):
-			# yeni hayvanlar yakından: ocağın yanındaki boş alana her türden birkaç tane (oyun durur)
+			# yeni hayvanlar yakından: boş bir çayırda iki sıra (üstte büyükler, altta küçükler), oyun durur
 			if hs.contains("kis"):
 				g.day = Game.SDAYS * 3 + 1
 				g.t = (g.day + 0.4) * Game.DAY
 				g.snow = 1.0
 			var fc := g.fire()
-			var x0: float = fc.i + 0.5
-			var y0: float = fc.j + 6.5
-			var row := 0
-			for tp in ["horse", "bison", "rein", "mega", "ibex", "hare", "fox", "beaver"]:
-				for n in 2:
-					var a: Dictionary = g._wild(tp, x0 - 4 + row * 1.6 + n * 0.8, y0 + n * 1.2 - row * 0.6)
-					a.wait = 999.0
-					a.fl = -999.0
-					a.face = 1 if n == 0 else -1
-					g.wild.append(a)
-				row += 1
-			for q in range(-8, 10):
-				for r in range(-4, 5):
-					var qi: int = floori(x0) + q
-					var qj: int = floori(y0) + r
-					if g.inb(qi, qj) and g.res_at[qj * Game.N + qi] != null:
-						g.res.erase(g.res_at[qj * Game.N + qi])
-						g.res_at[qj * Game.N + qi] = null
-			g.speed = 0
-			cam.position = Game.iso(x0 + 2, y0) - Vector2(0, 10)
-			cam.zoom = Vector2.ONE * 2.0
+			var spot := Vector2i(-1, -1)
+			for r in range(8, 40):
+				for dx in range(-r, r + 1, 3):
+					if spot.x >= 0:
+						break
+					var ok := true
+					for q in 100:
+						var qi: int = fc.i + dx + q % 10
+						var qj: int = fc.j + r + q / 10
+						if not g.inb(qi, qj) or g.T(qi, qj).t == "w" or g.T(qi, qj).get("hl", false) or g.bld_at[qj * Game.N + qi] != null or g.spec_at.has(qj * Game.N + qi):
+							ok = false
+							break
+					if ok:
+						spot = Vector2i(fc.i + dx, fc.j + r)
+			if spot.x >= 0:
+				for q in 100:
+					var qq: int = (spot.y + q / 10) * Game.N + spot.x + q % 10
+					if g.res_at[qq] != null:
+						g.res.erase(g.res_at[qq])
+						g.res_at[qq] = null
+				# ekranda yatay sıra: x artarken y azalır
+				var cx: float = spot.x + 5.0
+				var cy: float = spot.y + 5.0
+				var rows := [["horse", "bison", "rein", "mega"], ["ibex", "hare", "fox", "beaver"]]
+				for ri in 2:
+					for k in 4:
+						for n in 2:
+							var off: float = (k * 2 + n) * 0.85 - 3.0
+							var a: Dictionary = g._wild(rows[ri][k], cx + off - 1.2 + ri * 2.2, cy - off - 1.2 + ri * 2.2)
+							a.wait = 999.0
+							a.fl = -999.0
+							a.face = 1 if n == 0 else -1
+							a.hx = a.x
+							a.hy = a.y
+							g.wild.append(a)
+				g.reveal(cx, cy, 14)
+				g.speed = 0
+				cam.position = Game.iso(cx, cy) - Vector2(0, 26)
+				cam.zoom = Vector2.ONE * 1.6
 		elif hs == "#demoanit":
 			for b in g.bld:
 				if b.k == ("tower" if hs.ends_with("t") and false else "anit"):

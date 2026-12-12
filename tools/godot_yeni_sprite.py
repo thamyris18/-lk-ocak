@@ -517,11 +517,28 @@ for f33 in ["33-dikili-taslar.png", "33-dikili-taslar.webp"]:
                     sc = hgt / cs[(0, c)].shape[0]
                     put(f"b_menhir_a{c + 1}{suf}", cs[(r, c)], sc)
 
+def load_animals(name):
+    """Hayvan sayfaları: ChatGPT'nin kırmızı/sarı lekeleri ve saf beyaz kırıntıları silinir, her hayvanın
+    yalnız büyük gövdesi kalır (ince köprüler aşındırılıp koparılır, sonra gövde geri büyütülür)."""
+    im = np.array(Image.open(SRC + name).convert("RGBA")).astype(float)
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    bad = ((r > 170) & (g < 110) & (b < 110) & (r - g > 90)) | ((r > 190) & (g > 170) & (b < 120) & (r - b > 100))
+    im[bad | ((r > 248) & (g > 248) & (b > 248)), 3] = 0
+    a = im[..., 3] > 60
+    core = ndimage.binary_erosion(a, iterations=3)
+    lab, n = ndimage.label(core)
+    sizes = ndimage.sum(core, lab, range(1, n + 1))
+    keep = np.isin(lab, np.nonzero(sizes >= 2500)[0] + 1)
+    keep = ndimage.binary_dilation(keep, iterations=4) & (im[..., 3] > 0)
+    im[..., 3] = np.clip((im[..., 3] * keep - 40) / 150, 0, 1) * 255
+    im[..., :3] *= im[..., 3:] > 0
+    return im
+
 # 34: Buz Çağı otlayanları (5 sütun × 4 satır): satırlar yaban atı, bozkır bizonu, ren geyiği, dev geyik;
 # her satırda 4 yürüme karesi + 1 otlama. Boy: her satırın ilk karesine göre.
 for f34 in ["34-buzul-hayvanlari.png", "34-buzul-hayvanlari.webp"]:
     if os.path.exists(SRC + f34):
-        cs = cells(load(f34), 5, 4)
+        cs = cells(load_animals(f34), 5, 4)
         for r, (pre, hgt) in enumerate([("horse", 32), ("bison", 34), ("rein", 30), ("mega", 42)]):
             if (r, 0) in cs:
                 group(cs, {(r, c): f"{pre}_walk{c}" for c in range(4) if (r, c) in cs} | ({(r, 4): f"{pre}_graze"} if (r, 4) in cs else {}), hgt, (r, 0), 0)
@@ -529,7 +546,7 @@ for f34 in ["34-buzul-hayvanlari.png", "34-buzul-hayvanlari.webp"]:
 # (4 yürüme + 1 duruş); son satır ördek/kaz: kaz yüzme ×2, ördek yüzme ×2.
 for f35 in ["35-kucuk-hayvanlar.png", "35-kucuk-hayvanlar.webp"]:
     if os.path.exists(SRC + f35):
-        cs = cells(load(f35), 5, 6)
+        cs = cells(load_animals(f35), 5, 6)
         for r, (pre, hgt) in enumerate([("hare", 11), ("fox", 13), ("afox", 13), ("ibex", 26), ("beaver", 10)]):
             if (r, 0) in cs:
                 group(cs, {(r, c): f"{pre}_walk{c}" for c in range(4) if (r, c) in cs} | ({(r, 4): f"{pre}_graze"} if (r, 4) in cs else {}), hgt, (r, 0), 0)
