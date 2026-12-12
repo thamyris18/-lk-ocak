@@ -643,7 +643,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	var j = v.job
 	var walking: bool = not v.path.is_empty()
 	if v.child:
-		return ["v_child", walking or (j != null and j.type == "hearth" and j.ph == "sit")]
+		return ["v_child", walking or (j != null and (j.type == "hearth" or j.type == "dance") and j.ph != "go")]
 	if v.carry != null:
 		if v.carry.r == "wa" and SP.has("v_c_water"):
 			# su: kimi omzunda testiyle, kimi başında kapla taşır
@@ -714,6 +714,8 @@ func rig_pose(v: Dictionary) -> Array:
 		if v.child:
 			return ["walk", "", true] if int(j.get("pk", 0)) == 0 else ["dance", "", true]   # kovalamaca / zıplama
 		return ["sit", "", false]
+	if j != null and j.type == "dance" and j.ph == "work":
+		return ["dance", "", true]
 	if v.child:
 		return ["walk" if walking else "idle", "", walking]
 	if v.carry != null:

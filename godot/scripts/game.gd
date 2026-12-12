@@ -492,6 +492,85 @@ func try_hearth(v: Dictionary) -> bool:
 			return true
 	return false
 
+## şenlik halkaları: ocağın çevresinde bütün çemberi boş (su, bina yok) en küçük iki yarıçap; gün başına bir kez hesaplanır
+var _fr_day := -1
+var _fr := [2.2, 3.2]
+func fest_rings() -> Array:
+	if _fr_day == day:
+		return _fr
+	_fr_day = day
+	var f := fire()
+	var cx: float = f.i + 0.5
+	var cy: float = f.j + 0.5
+	var free := func(r: float) -> bool:
+		for q in 36:
+			var a := TAU * q / 36.0
+			var ti := floori(cx + cos(a) * r)
+			var tj := floori(cy + sin(a) * r)
+			if not inb(ti, tj) or not walk(ti, tj) or bld_at[tj * N + ti] != null:
+				return false
+		return true
+	var r0 := -1.0
+	var r := 1.9
+	while r <= 4.6:
+		if free.call(r):
+			r0 = r
+			break
+		r += 0.25
+	if r0 < 0:
+		r0 = 2.2
+	var r1 := -1.0
+	r = r0 + 0.95
+	while r <= r0 + 3.0:
+		if free.call(r):
+			r1 = r
+			break
+		r += 0.25
+	if r1 < 0:
+		r1 = r0 + 1.0
+	_fr = [r0, r1]
+	return _fr
+
+## dansçının şu anki yeri: herkes ortak zamana bağlı açıyla döner, aralar eşit kalır (iç halka sola, dış halka sağa)
+func dance_pos(j: Dictionary) -> Vector2:
+	var f := fire()
+	var rr: float = fest_rings()[int(j.ring)]
+	var m: int = j.m
+	var dir := 1.0 if int(j.ring) == 0 else -1.0
+	var a: float = TAU * float(j.n) / m + dir * t * 0.75 / rr
+	return Vector2(f.i + 0.5 + cos(a) * rr, f.j + 0.5 + sin(a) * rr)
+
+func try_dance(v: Dictionary) -> bool:
+	var rings := fest_rings()
+	# büyükler iç halkada, çocuklar dış halkada (iç halka dolunca büyükler de dışa)
+	var order := [1] if v.child else [0, 1]
+	for ring in order:
+		var rr: float = rings[ring]
+		var m := maxi(6, int(TAU * rr / 0.85))
+		var used := {}
+		for o in vil:
+			if o != v and o.job != null and o.job.type == "dance" and int(o.job.ring) == ring:
+				used[int(o.job.n)] = true
+		if used.size() >= m:
+			continue
+		# boş yerlerden bugünkü konumu en yakın olanı al
+		var best := -1
+		var bd := 1e9
+		for n in m:
+			if used.has(n):
+				continue
+			var dp := dance_pos({"ring": ring, "n": n, "m": m})
+			var d := d2(dp.x, dp.y, v.x, v.y)
+			if d < bd:
+				bd = d
+				best = n
+		var j := {"type": "dance", "ph": "go", "ring": ring, "n": best, "m": m}
+		var p0 := dance_pos(j)
+		if go_to(v, floori(p0.x), floori(p0.y)):
+			v.job = j
+			return true
+	return false
+
 ## ateş başında çocuk oyunu: pk 0 kovalamaca (halkanın dışında koşarak döner, kapalı kareye gelince geri döner), pk 1 zıplama
 func _child_play(v: Dictionary, j: Dictionary, dt: float) -> void:
 	var f := fire()
@@ -2631,6 +2710,8 @@ func decide(v: Dictionary) -> void:
 		if not go_home(v):
 			v.cool = 2.0
 		return
+	if fest_day == day and not (v.role == "hunt" and hostile_active()) and try_dance(v):
+		return   # şenlik: ateşin çevresinde halka dansı
 	if v.child:
 		var f := fire()
 		if go_to(v, floori(f.i + 0.5 + (randf() - 0.5) * 5), floori(f.j + 0.5 + (randf() - 0.5) * 5)):
@@ -2638,12 +2719,6 @@ func decide(v: Dictionary) -> void:
 		v.cool = 3.0
 		return
 	var r: String = v.role
-	if fest_day == day and not (r == "hunt" and hostile_active()):
-		var fc := fire()
-		var a := randf() * TAU
-		if go_to(v, floori(fc.i + 0.5 + cos(a) * 2.2), floori(fc.j + 0.5 + sin(a) * 2.2)):
-			v.job = {"type": "dance", "ph": "go"}
-			return
 	if r == "shaman" and try_shaman(v):
 		return
 	if (not bburn.is_empty() or not burning.is_empty()) and ["", "wood", "stone", "gather", "water", "farm", "herd", "potter", "fish"].has(r) and try_douse(v):
@@ -3280,16 +3355,25 @@ func update_v(v: Dictionary, dt: float) -> void:
 				if hearth_d != day and day_frac() >= 0.94:
 					_hearth_bond()
 		"dance":
+			if fest_day != day or hostile_active() or v.sick or is_night() or hearth_time():
+				v.job = null
+				v.cool = randf() * 0.8
+				return
+			var dp := dance_pos(j)
 			if j.ph == "go":
 				if move(v, dt):
 					j.ph = "work"
-					v.timer = 5.0
 			else:
-				v.timer -= dt
+				# halkadaki yerine yetiş, sonra halkayla birlikte dön
+				var ox: float = v.x
+				var oy: float = v.y
+				var kk := minf(1.0, dt * 4.0)
+				v.x += (dp.x - v.x) * kk
+				v.y += (dp.y - v.y) * kk
+				var sxd: float = (v.x - v.y) - (ox - oy)
+				if absf(sxd) > 0.0008:
+					v.face = 1 if sxd > 0 else -1
 				v.an += dt
-				v.face = 1 if int(v.an * 1.5) % 2 == 0 else -1
-				if v.timer <= 0 or fest_day != day:
-					v.job = null
 		"shaman":
 			if not bld.has(j.b):
 				v.job = null
@@ -5236,14 +5320,17 @@ func update_dogs(dt: float) -> void:
 			step_path(d, dt, 2.4)
 			continue
 		d.run = false
+		if d.path.is_empty() and not walk_r(floori(d.x), floori(d.y)):
+			_nudge_out(d, floori(d.x), floori(d.y))   # durduğu yere bina kuruldu ya da yol binada bitti
 		if own != null and not own.hidden:
 			var tx: float = own.x - 0.6
 			var ty: float = own.y + 0.5
 			if d2(tx, ty, d.x, d.y) > 2.5 and d.rt <= 0:
 				d.rt = 1.0
 				var p = astar(floori(d.x), floori(d.y), floori(tx), floori(ty))
-				if p != null and not p.is_empty() and not walk_r(floori(tx), floori(ty)):
-					p.pop_back()   # sahibi binada çalışıyor: köpek kapıda bekler
+				# sahibi binada ya da binanın dibinde: köpek yolun binada biten kısmını yürümez, kapıda bekler
+				while p != null and not p.is_empty() and not walk_r(floori(p[p.size() - 1].x), floori(p[p.size() - 1].y)):
+					p.pop_back()
 				d.path = p if p != null else []
 		if not d.path.is_empty():
 			step_path(d, dt, 2.2)
