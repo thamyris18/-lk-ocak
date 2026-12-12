@@ -517,6 +517,15 @@ for f33 in ["33-dikili-taslar.png", "33-dikili-taslar.webp"]:
                     sc = hgt / cs[(0, c)].shape[0]
                     put(f"b_menhir_a{c + 1}{suf}", cs[(r, c)], sc)
 
+# ağaçların altındaki çimen yuvarlağı zemine karışsın (tools/agac_taban.py)
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from agac_taban import fade_base
+for n in list(out):
+    if n.startswith(("r_pine", "r_oak")):
+        img, ax, ay = out[n][:3]
+        out[n] = (fade_base(img, ax, ay),) + tuple(out[n][1:])
+
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
 W = 4096

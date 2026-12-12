@@ -389,7 +389,11 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				flame(p + Vector2(0, -30 * z), 1.1 * z, o.i)
 				flame(p + Vector2(-8, -14 * z), 0.8 * z, o.j + 2)
 			else:
-				spr(tree_spr(o, s), p, 0.78 * z, z > 1.02, tree_tint(o, s))
+				var tn := tree_spr(o, s)
+				var tc := tree_tint(o, s)
+				if tn == "r_oak0":
+					tc *= Color(0.70, 0.80, 0.62)   # bahar meşesi resmi çok açık sarı-yeşil: koyulaştır
+				spr(tn, p, 0.78 * z, z > 1.02, tc)
 		"rock":
 			if o.amt <= 0:
 				ellipse(p, 6, 3, Color("8d8a83"))
