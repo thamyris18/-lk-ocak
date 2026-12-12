@@ -159,9 +159,9 @@ func _ready() -> void:
 			var fc := g.fire()
 			for k in 5:
 				var c := g.add_vil(fc.i + 1.5 + k * 0.7, fc.j + 2.5 + (k % 2) * 0.6, true)
-				c.lk = k + 2   # 5 ve 6: tombik çocuklar
+				c.lk = k + 5   # 5–6 tombik, 7–9 son sayfa
 			for k in g.vil.size():
-				g.vil[k].lk = k + 7
+				g.vil[k].lk = k + 12
 			cam.position = Game.iso(fc.i + 2.0, fc.j + 2.5)
 			cam.zoom = Vector2(3.2, 3.2)
 			g.speed = 0
