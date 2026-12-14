@@ -285,6 +285,10 @@ var event = null:                  # bekleyen seçimli olay
 		# kurulamayan kart ({}) olay sayılmaz: yoksa simülasyon durur ve pencere açılamaz
 		event = null if (x is Dictionary and (x.is_empty() or not x.has("o"))) else x
 var last_event := 0
+# rastgele kart sıklığı: iki kart arasında en az EV_GAP gün, sonra her gün EV_P olasılıkla (ortalama ~9 gün).
+# Şenlik, hikâye devamı, büyük olay ve komşu tanışması da last_event'i ileri alır: kartlar art arda gelmez.
+const EV_GAP := 6
+const EV_P := 0.3
 var moods: Array = []              # geçici mutluluk: {n, until}
 var trader = null
 var trader_next := 12
@@ -4021,9 +4025,10 @@ func new_day() -> void:
 		event = make_event("inanc")
 	elif event == null and day > 0 and vil.size() >= 3 and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and ((s == 2 and day % SDAYS == SDAYS - 1) or (s == 0 and day % SDAYS == 0)):
 		event = make_event("senlik")
+		last_event = day
 	elif event == null and _story_pop():
 		last_event = day
-	elif event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= 3 and randf() < 0.4:
+	elif event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= EV_GAP and randf() < EV_P:
 		roll_event()
 	if diff > 0 and day >= 45 and age >= 2 and horde_at < 0:
 		horde_at = day + 20 + randi() % 15
@@ -6723,6 +6728,7 @@ func tribe_day() -> void:
 			tb.met = true
 			tb.cd = 4
 			event = make_event("komsu_ilk", int(tb.id))
+			last_event = day
 
 func tribe_str() -> int:
 	# kabaca savaş gücümüz
