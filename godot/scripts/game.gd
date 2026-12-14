@@ -280,7 +280,10 @@ var quests: Array = []             # değişen hedefler: {t, n, name, rw, ...}
 var qc := {}                       # hedef sayaçları: av, balık, hasat, evcil, ritüel
 var tut := -1                      # öğretici adımı; -1 kapalı
 var last_death := -99
-var event = null                   # bekleyen seçimli olay
+var event = null:                  # bekleyen seçimli olay
+	set(x):
+		# kurulamayan kart ({}) olay sayılmaz: yoksa simülasyon durur ve pencere açılamaz
+		event = null if (x is Dictionary and (x.is_empty() or not x.has("o"))) else x
 var last_event := 0
 var moods: Array = []              # geçici mutluluk: {n, until}
 var trader = null
@@ -1104,7 +1107,7 @@ func vload(x: Dictionary) -> Dictionary:
 		v.log.append([int(e[0]), str(e[1])])
 	v.gr = int(x.get("gr", -1))
 	v.ti = x.get("ti", "")
-	v.ol = bool(x.get("ol", float(x.age) >= OLD_AGE))
+	v.ol = bool(x.get("ol", false))   # eski kayıtta age_day ilk gün yaşlıyı ağır işten çeker
 	# eski kayıtlarda cinsiyet yok: isimden tahmin, görünüş rastgele
 	v.sx = str(x.get("sx", "f" if NAMES_F.has(v.name) else "m"))
 	v.lk = int(x.get("lk", randi() % (LOOKS_C if v.child else LOOKS)))
@@ -1191,7 +1194,8 @@ func war_tick() -> void:
 			camp.sp = true
 			var n := 3 + age + raid_size() / 2
 			for k in n:
-				campers.append({"kind": "camper", "x": camp.x + (randf() - 0.5) * 3, "y": camp.y + (randf() - 0.5) * 3, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
+				var cq := land_near(camp.x, camp.y, 3.0, func() -> float: return randf())   # kamp suya yakınsa savunucu suda doğmasın
+				campers.append({"kind": "camper", "x": cq.x, "y": cq.y, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
 			say("Kampta %d akıncı silaha sarıldı!" % n, true, camp.x, camp.y)
 		elif camp.sp and campers.is_empty() and near.any(func(v): return d2(v.x, v.y, camp.x, camp.y) < 16):
 			say("Akıncı kampı dağıtıldı! Ganimet: 30 yiyecek, 6 deri, 3 çakmaktaşı.", false, camp.x, camp.y)
@@ -1243,7 +1247,8 @@ func spawn_horde() -> void:
 	var hp := 4 + age / 2 + (1 if tech.has("deri_zirh") else 0) + (2 if tech.has("bakir_silah") else 0)
 	for k in n + 1:
 		var chief := k == n
-		raiders.append({"kind": "raider", "x": sp.x + randf() * 1.5, "y": sp.y + randf() * 1.5, "hp": hp * (4 if chief else 1), "chief": chief, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 50.0})
+		var rq := land_near(sp.x + 0.5, sp.y + 0.5, 1.5, func() -> float: return randf())   # yan kare su olabilir: akıncı suda doğup takılıyordu
+		raiders.append({"kind": "raider", "x": rq.x, "y": rq.y, "hp": hp * (4 if chief else 1), "chief": chief, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 50.0})
 	raid_on = n + 1
 	raid_killed = 0
 	raid_stole = false
@@ -1270,9 +1275,10 @@ func nature_day() -> void:
 		var h: Dictionary = herds[randi() % herds.size()]
 		var f := fire()
 		var a := randf() * TAU
-		var nx: float = f.i + cos(a) * 48
-		var ny: float = f.j + sin(a) * 48
-		if inb(floori(nx), floori(ny)) and walk(floori(nx), floori(ny)):
+		var md := minf(48.0, 44.0 * N / 128.0)   # update_deer'in izin verdiği uzaklığı aşmasın
+		var nx: float = f.i + cos(a) * md
+		var ny: float = f.j + sin(a) * md
+		if inb(floori(nx), floori(ny)) and walk_a(floori(nx), floori(ny)):   # ağaç/kaya karesine düşmesin
 			h.x = nx
 			h.y = ny
 			toast.emit("Bir geyik sürüsü avcılardan kaçıp uzaklara göç etti.", false)
@@ -1776,6 +1782,11 @@ func assign_roles() -> void:
 				break
 			var sk: String = SKILL[R.k]
 			var hv: bool = HEAVY.has(R.k)
+			# yaşlanıp ağır işi bırakan köylü aynı işe geri verilmez (köyde genç yetişkin hiç yoksa verilir)
+			if hv and adults().any(func(o): return not o.get("ol", false)):
+				c = c.filter(func(o): return not o.get("ol", false))
+				if c.is_empty():
+					break
 			# ağır işlere yaşlılar en son seçilir
 			c.sort_custom(func(a, b):
 				var oa: bool = hv and a.age >= OLD_AGE
@@ -2133,6 +2144,9 @@ func _reset_p3() -> void:
 	age = 0
 	tool_tier = 0
 	wild = []
+	wherds = []      # önceki oyunun sürü merkezleri kalmasın
+	_fr_day = -1     # şenlik halkası ve ateş başı önbelleği yeni oyunda/yüklemede yeniden kurulsun
+	hearth_d = -1
 	bears = []
 	raiders = []
 	dogs = []
@@ -2299,6 +2313,16 @@ func cell_dirty(i: int, j: int) -> void:
 	_cell_set(i, j)
 
 ## çiğnenen kareler patikaya döndükçe köylü yol ağırlığı güncellenir
+## patikalar kayda bayt olarak (0–255) sıkıştırılıp yazılır
+func _wear_b64() -> String:
+	if wear.size() != N * N:
+		return ""
+	var wb := PackedByteArray()
+	wb.resize(N * N)
+	for q in N * N:
+		wb[q] = clampi(int(wear[q]), 0, 255)
+	return Marshalls.raw_to_base64(wb.compress(FileAccess.COMPRESSION_DEFLATE))
+
 func wear_sync() -> void:
 	if _wdirty or _grids.size() != 3:
 		return
@@ -2308,6 +2332,16 @@ func wear_sync() -> void:
 		if on != _wst[q]:
 			_wst[q] = on
 			gr.set_point_weight_scale(Vector2i(q % N, q / N), _w0(q))
+
+## kovalamada yakın hedefe düz koşu: çizgi suyun üstünden (köşesinden) geçmesin.
+## Bina kareleri sayılmaz: kurt/ayı/akıncı kulübeye kaçan köylünün kapısına kadar gelebilir.
+func dry_line(x0: float, y0: float, x1: float, y1: float) -> bool:
+	var n := maxi(1, ceili(sqrt(d2(x0, y0, x1, y1)) / 0.1))
+	for k in range(1, n + 1):
+		var t := float(k) / n
+		if is_water(floori(lerpf(x0, x1, t)), floori(lerpf(y0, y1, t))):
+			return false
+	return true
 
 ## hayvanlar için: iki nokta arasındaki düz çizgi kara üstünde ve binasız mı.
 ## Başlangıç karesi sayılmaz: suya ya da binaya düşmüş bir hayvan oradan çıkabilir.
@@ -2357,22 +2391,62 @@ func aim(a: Dictionary, x: float, y: float, far := false) -> bool:
 		return true
 	if not far:
 		return false
-	var p = astar(floori(a.x), floori(a.y), floori(x), floori(y), 2, true)
+	# ağaç ve kayaları da bilen küçük bir alan araması (A* ızgaraları ağacı engel saymaz)
+	var p = _animal_path(floori(a.x), floori(a.y), floori(x), floori(y))
 	if p == null or p.is_empty() or p.size() > 40:
 		return false
 	p[p.size() - 1] = Vector2(x, y)
-	# A* ızgarası ağaçları bilmez: yolun her parçası ağaçsız olmalı
-	var px: float = a.x
-	var py: float = a.y
-	for w in p:
-		if not seg_ok(px, py, w.x, w.y, 3):
-			return false
-		px = w.x
-		py = w.y
 	a.tx = x
 	a.ty = y
 	a.wp = p
 	return true
+
+## hayvan yolu: başlangıç çevresinde (en çok 24 kare) walk_a karelerinde genişlik öncelikli arama.
+## Çapraz adım iki yan kare de açıksa atılır. Yol kare ortalarından geçer; başlangıç karesi yola girmez.
+func _animal_path(si: int, sj: int, ti: int, tj: int) -> Variant:
+	const R := 24
+	if absi(ti - si) > R or absi(tj - sj) > R:
+		return null
+	var W := 2 * R + 1
+	var x0 := si - R
+	var y0 := sj - R
+	var came := PackedInt32Array()
+	came.resize(W * W)
+	came.fill(-2)
+	var s0 := R * W + R
+	came[s0] = -1
+	var q := [s0]
+	var qi := 0
+	var goal := (tj - y0) * W + (ti - x0)
+	var ok := func(cx: int, cy: int) -> bool:
+		return cx >= 0 and cy >= 0 and cx < W and cy < W and walk_a(x0 + cx, y0 + cy)
+	while qi < q.size():
+		var n: int = q[qi]
+		qi += 1
+		if n == goal:
+			break
+		var cx := n % W
+		var cy := n / W
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+			var nx: int = cx + d.x
+			var ny: int = cy + d.y
+			if nx < 0 or ny < 0 or nx >= W or ny >= W or came[ny * W + nx] != -2:
+				continue
+			if not ok.call(nx, ny):
+				continue
+			if d.x != 0 and d.y != 0 and not (ok.call(cx + d.x, cy) and ok.call(cx, cy + d.y)):
+				continue
+			came[ny * W + nx] = n
+			q.append(ny * W + nx)
+	if goal < 0 or goal >= W * W or came[goal] == -2:
+		return null
+	var p: Array = []
+	var k := goal
+	while k != s0:
+		p.append(Vector2(x0 + k % W + 0.5, y0 + k / W + 0.5))
+		k = came[k]
+	p.reverse()
+	return p
 
 func _flee(a: Dictionary, fd: Vector2) -> bool:
 	if aim(a, a.x + fd.x * 5.0, a.y + fd.y * 5.0) or aim(a, a.x + fd.x * 3.0 + fd.y * 2.0, a.y + fd.y * 3.0 - fd.x * 2.0) or aim(a, a.x + fd.x * 3.0 - fd.y * 2.0, a.y + fd.y * 3.0 + fd.x * 2.0):
@@ -3580,7 +3654,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					else:
 						f.stage = "empty"
 						f.g = 0.0
-						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * f.fert * (1.2 if faith == "toprak" else 1.0) * era_k("farm"))), "k": "grain"}
+						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * f.fert * (1.2 if faith == "toprak" else 1.0) * (1.1 if stats.get("seed", 0) else 1.0) * era_k("farm"))), "k": "grain"}   # saklanan yabancı tohum: hasat +%10
 						qc_add("harvest")
 						f.fert = maxf(0.4, f.fert - 0.1)
 						if f.fert < 0.6 and warned.get("fert", -1) <= day:
@@ -3667,7 +3741,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					v.job = null
 		"tame":
 			var an = j.a
-			if not wild.has(an) or not bld.has(j.pen):
+			if not wild.has(an) or not bld.has(j.pen) or (an.pen != null and j.ph == "go"):
 				if an != null:
 					an.follow = null
 				v.job = null
@@ -4210,7 +4284,7 @@ func update_wolves(dt: float) -> void:
 					tg = v
 			w.tgt = null
 			if tg != null:
-				if bd < 2.25:
+				if bd < 2.25 and dry_line(w.x, w.y, tg.x, tg.y):
 					w.path = [Vector2(tg.x, tg.y)]
 					w.tgt = tg
 				else:
@@ -4286,10 +4360,13 @@ func ser() -> Dictionary:
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
-		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "specs": specs.map(func(sp): return [sp.found, sp.done]),
+		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"vid_next": vid_next, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
+		# yangın ve kamp savunucuları: kaydet/yükle ile söndürülemesin, dirilmesin
+		"burn": burning.map(func(o): return [res.find(o), o.burn]), "bburn": bburn.map(func(b): return [bld.find(b), b.burn]),
+		"camp_left": campers.size() if camp != null and camp.get("sp", false) else -1,
 		"wild": wild.map(func(a): return [a.t, a.x, a.y, bld.find(a.pen) if a.pen != null else -1, a.hp] + ([a.mig.x, a.mig.y] if a.has("mig") else []))}
 
 func load_data(d: Dictionary) -> bool:
@@ -4440,6 +4517,12 @@ func load_data(d: Dictionary) -> bool:
 		seen = PackedByteArray()
 		seen.resize(N * N)
 		seen.fill(1)
+	# çiğnenen patikalar (eski kayıtta yok)
+	if str(d.get("wear", "")) != "" and wear.size() == N * N:
+		var wb := Marshalls.base64_to_raw(d.wear).decompress(N * N, FileAccess.COMPRESSION_DEFLATE)
+		if wb.size() == N * N:
+			for q in N * N:
+				wear[q] = float(wb[q])
 	fog_new = []
 	fog_ver += 1
 	fog_full = true
@@ -4455,6 +4538,12 @@ func load_data(d: Dictionary) -> bool:
 	zone_rebuild()
 	if exped != null:
 		exped.ret = int(exped.ret)
+	# komşu köy alanları yeni oyundaki gibi temizlenir; yoksa kayıttaki miktarlar başka kaynaklara kayar.
+	# Bu hata düzeltilmeden önce yazılmış kayıtlar temizlenmemiş (uzun) listeyle yazıldı: onlarda önce miktar, sonra temizlik.
+	var old_list: bool = d.res.size() == res.size()
+	if not old_list:
+		for tb in tribes:
+			_clear_tribe_area(int(tb.i), int(tb.j))
 	for k in res.size():
 		if k < d.res.size():
 			res[k].amt = int(d.res[k][0])
@@ -4462,6 +4551,9 @@ func load_data(d: Dictionary) -> bool:
 	for k in d.get("pri", []):
 		if int(k) < res.size():
 			res[int(k)].pri = true
+	if old_list:
+		for tb in tribes:
+			_clear_tribe_area(int(tb.i), int(tb.j))
 	bld = []
 	bld_at = []
 	bld_at.resize(N * N)
@@ -4513,6 +4605,22 @@ func load_data(d: Dictionary) -> bool:
 			raid_at = day
 		2:
 			horde_at = day
+	for x in d.get("burn", []):
+		var ri := int(x[0])
+		if ri >= 0 and ri < res.size() and res[ri].amt > 0:
+			res[ri].burn = float(x[1])
+			burning.append(res[ri])
+	for x in d.get("bburn", []):
+		var bi := int(x[0])
+		if bi >= 0 and bi < bld.size():
+			bld[bi].burn = float(x[1])
+			bburn.append(bld[bi])
+	var cl := int(d.get("camp_left", -1))
+	if camp != null and cl >= 0:
+		camp.sp = true
+		for k in cl:
+			var cq := land_near(camp.x, camp.y, 3.0, func() -> float: return randf())
+			campers.append({"kind": "camper", "x": cq.x, "y": cq.y, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
 	assign_roles()
 	return true
 
@@ -4748,7 +4856,8 @@ func try_herd(v: Dictionary) -> bool:
 	pens.sort_custom(func(a, b): return pen_load(a) < pen_load(b))
 	if pens.is_empty():
 		return false
-	var c := wild.filter(func(a): return (a.t == "goat" or a.t == "sheep") and a.pen == null and a.follow == null)
+	# başka bir çobanın peşine düştüğü hayvan seçilmez (iki kez evcilleştirme olmasın)
+	var c := wild.filter(func(a): return (a.t == "goat" or a.t == "sheep") and a.pen == null and a.follow == null and not vil.any(func(o): return o.job != null and o.job.type == "tame" and is_same(o.job.get("a"), a)))
 	c.sort_custom(func(a, b): return d2(a.x, a.y, v.x, v.y) < d2(b.x, b.y, v.x, v.y))
 	for n in mini(3, c.size()):
 		if go_to(v, floori(c[n].x), floori(c[n].y)):
@@ -4974,7 +5083,11 @@ func update_wild(dt: float) -> void:
 								for b in wild:
 									if is_same(b.get("hd"), h) and b != a and float(b.get("fl", 0.0)) <= 0.0:
 										_flee(b, fd)
-								if walk_a(floori(h.x + fd.x * 5.0), floori(h.y + fd.y * 5.0)):
+								var hnx: float = h.x + fd.x * 5.0
+								var hny: float = h.y + fd.y * 5.0
+								var hdc := Vector2(hnx - N / 2.0, hny - N / 2.0).length()
+								# kaçan sürünün merkezi suyu aşmasın, haritanın ucuna (komşu köylere) kaymasın
+								if walk_a(floori(hnx), floori(hny)) and hdc > 9 and hdc < 55.0 * N / 128.0 and seg_ok(h.x, h.y, hnx, hny, 3):
 									h.x += fd.x * 5.0
 									h.y += fd.y * 5.0
 							break
@@ -5060,7 +5173,7 @@ func chase(w: Dictionary, m: int, radius: float) -> Variant:
 			tg = v
 	w.tgt = null
 	if tg != null:
-		if bd < 2.25:
+		if bd < 2.25 and dry_line(w.x, w.y, tg.x, tg.y):   # düz koşu suyu kesmesin (akıncı suya düşüp takılıyordu)
 			w.path = [Vector2(tg.x, tg.y)]
 			w.tgt = tg
 		else:
@@ -5186,7 +5299,7 @@ func remove_bld(b: Dictionary) -> void:
 	if b.k == "pen":
 		upd_pack()
 	if b.k == "lodge":
-		while dogs.size() > count("lodge"):
+		while dogs.size() > dog_target():
 			dogs.pop_back()
 
 func update_raiders(dt: float) -> void:
@@ -5324,17 +5437,21 @@ func kill_foe(w: Dictionary, v) -> void:
 			toast.emit("%s bir kurdu öldürdü." % (who if who != "" else "Bir köpek"), false)
 			gain_kp(1, "ilk kurt öldürüldü")
 
+## köpek sayısı: av kulübesi başına bir (köpek gelişimiyle) + kartla alınan kurt yavruları (stats.pup)
+func dog_target() -> int:
+	return (count("lodge") if tech.has("kopek") else 0) + int(stats.get("pup", 0))
+
 func sync_dogs(silent: bool) -> void:
-	if not tech.has("kopek"):
-		return
-	while dogs.size() < count("lodge"):
+	while dogs.size() < dog_target():
 		var b = null
 		for x in bld:
 			if x.k == "lodge" and x.done:
 				b = x
 				break
-		if b == null:
-			break
+		if b == null or dogs.size() >= (count("lodge") if tech.has("kopek") else 0):
+			var f := fire()   # yavrular ocağın yanında
+			dogs.append({"x": f.i + 0.5, "y": f.j + 1.5, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false})
+			continue
 		dogs.append({"x": b.i + 0.5, "y": b.j + 1.2, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false})
 		if not silent:
 			toast.emit("Av kulübesine bir köpek geldi.", false)
@@ -5366,7 +5483,7 @@ func update_dogs(dt: float) -> void:
 						kill_foe(foe, null)
 			elif d.rt <= 0:
 				d.rt = 0.6
-				if bd < 2.25:
+				if bd < 2.25 and dry_line(d.x, d.y, foe.x, foe.y):
 					d.path = [Vector2(foe.x, foe.y)]
 				else:
 					var p = astar(floori(d.x), floori(d.y), floori(foe.x), floori(foe.y))
@@ -6028,7 +6145,7 @@ func roll_event() -> void:
 			pool.append(["komsu_evlilik", 2, ti])
 		if tb.att == "tuccar" and tb.rel >= 0:
 			pool.append(["komsu_takas", 3, ti])
-		if tb.rel <= -20 and diff > 0 and st.f >= 10:
+		if tb.rel <= -20 and diff > 0 and st.f >= 20 and st.h >= 5:
 			pool.append(["komsu_tehdit", 3, ti])
 		if tb.rel >= 30 and struggling():
 			pool.append(["komsu_yardim", 4, ti])
@@ -6136,9 +6253,11 @@ func _resolve_event(k: int) -> void:
 			short = (k == 0 and st.f < 30) or (k == 1 and st.h < 6)
 		"komsu_tehdit":
 			short = k == 0 and (st.f < 20 or st.h < 5)
+		"komsu_hediye":
+			short = k == 0 and st.w < 8
 	if short:
 		toast.emit("Bunun için yeterli malımız yok; hiçbir şey yapılamadı.", true)
-		k = e.o.size() - 1
+		k = 1 if e.id == "komsu_ilk" else e.o.size() - 1   # ilk karşılaşmada gözdağı değil, uzak durulur
 	var f := fire()
 	if e.id.begins_with("komsu"):
 		_tribe_resolve(e, k)
@@ -6531,18 +6650,23 @@ func gen_tribes(r: Callable) -> void:
 				break
 		if best == null:
 			continue
-		for dj in range(-3, 4):
-			for di in range(-3, 4):
-				var q: int = (best.y + dj) * N + best.x + di
-				if inb(best.x + di, best.y + dj) and res_at[q] != null:
-					var o = res_at[q]
-					res.erase(o)
-					if res_k.has(o.k):
-						res_k[o.k].erase(o)
-					res_at[q] = null
+		_clear_tribe_area(best.x, best.y)
 		var at: String = atts[c]
 		tribes.append({"id": c, "n": names[c], "i": best.x, "j": best.y, "pop": 8 + int(r.call() * 100000.0) % 7,
 			"att": at, "rel": int(TATT[at].r0), "found": false, "met": false, "cd": 0, "gd": -99, "ad": -99, "col": TRIBE_COL[c]})
+
+## komşu köyün çevresindeki ağaç ve kayaları siler. Yüklemede de aynısı yapılmalı:
+## kayıttaki kaynak miktarları bu kısalmış listeye göre sıralı yazılır.
+func _clear_tribe_area(ti: int, tj: int) -> void:
+	for dj in range(-3, 4):
+		for di in range(-3, 4):
+			var q: int = (tj + dj) * N + ti + di
+			if inb(ti + di, tj + dj) and res_at[q] != null:
+				var o = res_at[q]
+				res.erase(o)
+				if res_k.has(o.k):
+					res_k[o.k].erase(o)
+				res_at[q] = null
 
 func _tribe_ok(i: int, j: int) -> bool:
 	for dj in range(-2, 3):
@@ -6840,7 +6964,7 @@ func _x_pool(pool: Array) -> void:
 		pool.append(["x_ikiz", 1])
 	if s != 3 and vil.any(func(v): return v.role == "fish"):
 		pool.append(["x_balik", 2])
-	if st.f >= 40 and vil.size() >= 6:
+	if st.f >= 40 and vil.size() >= 6 and adults().size() >= 2:
 		pool.append(["x_hirsiz", 2])
 	if s == 3 and st.f >= 15:
 		pool.append(["x_masal", 3])
@@ -6977,7 +7101,7 @@ func _x_resolve(e: Dictionary, k: int) -> void:
 		for r in pay[k]:
 			if st.get(r, 0) < int(pay[k][r]):
 				toast.emit("Bunun için yeterli malımız yok.", true)
-				k = e.o.size() - 1
+				k = _free_opt(e, pay)
 				break
 	if k < pay.size():
 		for r in pay[k]:
@@ -7010,6 +7134,7 @@ func _x_resolve(e: Dictionary, k: int) -> void:
 		"x_yavru":
 			if k == 0:
 				dogs.append({"x": fx, "y": fy, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false})
+				stats.pup = int(stats.get("pup", 0)) + 1   # kayıtta kalıcı olsun
 				add_mood(2, 3)
 				toast.emit("Kurt yavrusu ocağımızın köpeği oldu.", false)
 		"x_mezar":
@@ -7050,6 +7175,7 @@ func _x_resolve(e: Dictionary, k: int) -> void:
 				for v in adults():
 					release(v)
 					v.job = null
+					v.cool = maxf(v.cool, (1.0 - day_frac()) * DAY)   # bedel: bugün başka iş yok
 				toast.emit("Ağlar doldu: %d balık!" % (20 + n * 4), false)
 			else:
 				st.f += 8
@@ -7360,8 +7486,17 @@ func _g_event(id: String, d: Dictionary) -> Dictionary:
 				var b: Dictionary = cand[q]
 				b.done = false
 				b.prog = BD[b.k].work * 0.4
+				for v in vil:   # yıkılan binadaki işler (bekçi, usta, şaman...) bırakılır
+					var vj = v.job
+					if vj != null and vj.type != "build" and (is_same(vj.get("b"), b) or is_same(vj.get("w"), b)):
+						v.hidden = false
+						release(v)
+						v.job = null
+						v.path = []
 				names.append(bname(b))
 				say("%s yıkıldı! Yeniden kurulmalı." % bname(b), true, b.i + 0.5, b.j + 0.5)
+			upd_wet()
+			upd_pack()
 			var hurt := []
 			var ad := adults()
 			ad.shuffle()
@@ -7415,13 +7550,20 @@ func _g_event(id: String, d: Dictionary) -> Dictionary:
 		return {}
 	return e
 
+## bedeli yetmeyen seçimde uygulanacak bedelsiz seçenek (son seçenek bedelliyse önceki bedelsize düşer)
+func _free_opt(e: Dictionary, pay: Array) -> int:
+	for q in range(e.o.size() - 1, -1, -1):
+		if q >= pay.size() or (pay[q] as Dictionary).is_empty():
+			return q
+	return e.o.size() - 1
+
 func _g_resolve(e: Dictionary, k: int) -> void:
 	var pay: Array = e.get("pay", [])
 	if k < pay.size():
 		for r in pay[k]:
 			if st.get(r, 0) < int(pay[k][r]):
 				toast.emit("Bunun için yeterli malımız yok.", true)
-				k = e.o.size() - 1
+				k = _free_opt(e, pay)
 				break
 	if k < pay.size():
 		for r in pay[k]:

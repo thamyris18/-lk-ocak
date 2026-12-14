@@ -697,6 +697,55 @@ func _init():
 	var hz2 := Game.new()
 	hz2.load_data(JSON.parse_string(JSON.stringify(hz.ser())))
 	ok.append(["kimlik sayacı, göç ve süren akın kayda girer", hz2.vid_next >= 500 and hz2.wild.any(func(a): return a.has("mig")) and hz2.raid_at == hz2.day])
+	# ---- hata analizi 2. tur ----
+	var h2gq := Game.new()
+	h2gq.seed_override = 4321
+	h2gq.fresh_game()
+	# büyük haritada kaydet-yükle kaynakları kaydırmaz (komşu köy alanı temizliği)
+	var h2qk := 0
+	for o in h2gq.res:
+		if h2qk % 7 == 0:
+			o.amt = 0
+		h2qk += 1
+	var h2qd = JSON.parse_string(JSON.stringify(h2gq.ser()))
+	var h2gq2 := Game.new()
+	h2gq2.load_data(h2qd)
+	var h2qbyp := {}
+	for o in h2gq.res:
+		h2qbyp[o.j * Game.N + o.i] = o.amt
+	var h2qmis := 0
+	for o in h2gq2.res:
+		if int(h2qbyp.get(o.j * Game.N + o.i, -1)) != int(o.amt):
+			h2qmis += 1
+	ok.append(["kaydet-yükle kaynakları kaydırmaz", h2gq.tribes.size() == 0 or (h2qmis == 0 and h2gq.res.size() == h2gq2.res.size())])
+	# kurulamayan kart olay sayılmaz (oyun donmaz)
+	h2gq.event = {}
+	ok.append(["boş kart oyunu durdurmaz", h2gq.event == null])
+	# bedeli yetmeyince bedelsiz seçenek uygulanır
+	var h2qe := {"id": "g_x", "o": ["a", "b", "c (10 yiyecek)"]}
+	ok.append(["bedelsiz seçeneğe düşer", h2gq._free_opt(h2qe, [{}, {}, {"f": 10}]) == 1])
+	# kurt yavrusu köpeği kayıtta kalır
+	h2gq.stats.pup = 1
+	h2gq.sync_dogs(true)
+	var h2gq3 := Game.new()
+	h2gq3.load_data(JSON.parse_string(JSON.stringify(h2gq.ser())))
+	ok.append(["kurt yavrusu köpeği yüklemede kalır", h2gq3.dogs.size() >= 1 and h2gq3.dogs.size() == h2gq.dogs.size()])
+	# patikalar kayda girer
+	h2gq.wear[5 * Game.N + 5] = 60.0
+	var h2gq4 := Game.new()
+	h2gq4.load_data(JSON.parse_string(JSON.stringify(h2gq.ser())))
+	ok.append(["patikalar kayda girer", int(h2gq4.wear[5 * Game.N + 5]) == 60])
+	# yaşlanıp ağır işi bırakan köylüye aynı iş geri verilmez (genç varken)
+	var h2qa: Array = h2gq.adults()
+	if h2qa.size() >= 2:
+		for h2v in h2qa:
+			h2v.role = "gather"
+		h2qa[0].age = 60.0
+		h2qa[0].role = "wood"
+		h2gq.want.wood = 1
+		h2gq.want.gather = h2qa.size() - 1
+		h2gq.age_day()
+		ok.append(["yaşlıya ağır iş geri verilmez", h2qa[0].role != "wood"])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

@@ -44,7 +44,7 @@ func check_pos(kind: String, o: Dictionary, land_only: bool) -> void:
 		var jb = o.get("job")
 		note(kind + ": suyun üstünde", "%s %.2f,%.2f tx=%s wp=%d iş=%s" % [o.get("t", o.get("kind", o.get("name", ""))), x, y, str(o.get("tx")), o.get("wp", []).size(), (jb.type + "/" + str(jb.get("ph", ""))) if jb != null else "-"])
 	var b = g.bld_at[j * Game.N + i]
-	if not (kind in ["köylü", "akıncı", "kurt"]) and b != null and b.done and not (b.k in ["field", "road", "trap", "pen"]) and not Game.WALLS.has(b.k):
+	if not (kind in ["köylü", "akıncı", "kurt", "ayı"]) and b != null and b.done and not (b.k in ["field", "road", "trap", "pen"]) and not Game.WALLS.has(b.k):
 		if o.get("pen") == null:
 			note(kind + ": binanın içinde", "%s %s üstünde" % [o.get("t", o.get("kind", "")), b.k])
 

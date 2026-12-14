@@ -654,7 +654,7 @@ func _process(dt: float) -> void:
 			perf_t = 2.0
 			print("PERF fps=%d proc=%.1fms world=%.1fms draws=%d objs=%d zoom=%.2f wx=%.1f edge=%.1f ref=%.1f" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000, view.draw_us / 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), cam.zoom.x, wx_node.us / 1000.0, ui.edges.us / 1000.0, ui.ref_us / 1000.0])
 	dt = minf(dt, 0.1)
-	if not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open() and not (photo != null and photo.visible):
+	if sim_running():
 		var s := dt * g.speed
 		while s > 0:
 			var h := minf(s, 0.05)
@@ -825,6 +825,17 @@ func _peek(p: Vector2) -> String:
 		elif v.hunger > 0:
 			s += "\nAç"
 		return s
+	# komşu köy, akıncı kampı, tüccar ve özel yerler (_tap ile aynı uzaklıklar)
+	for tb in g.tribes:
+		if tb.found and (Game.iso(tb.i + 0.5, tb.j + 0.5) - Vector2(0, 14)).distance_to(w) < 70:
+			return "%s kabilesi · %s · %d kişi\nİlişki: %s · dokun: Kabile paneli" % [tb.n, Game.TATT.get(tb.att, {}).get("n", ""), int(tb.pop), g.tribe_rel_word(int(tb.rel))]
+	if g.camp != null and g.is_seen(g.camp.x, g.camp.y) and (Game.iso(g.camp.x, g.camp.y) - Vector2(0, 14)).distance_to(w) < 34:
+		return "Akıncı kampı · tehlikeli\nDokun: saldırı ya da silah başı"
+	if g.trader != null and (Game.iso(g.trader.x, g.trader.y) - Vector2(0, 14)).distance_to(w) < 26:
+		return "Gezgin tüccar · dokun: takas"
+	for sp in g.specs:
+		if sp.found and (Game.iso(sp.i + 0.5, sp.j + 0.5) - Vector2(0, 10)).distance_to(w) < 26:
+			return "%s\n%s" % [Game.SPECS[sp.spk].n, Game.SPECS[sp.spk].d]
 	# hayvanlar: en yakını (büyükler için daha geniş alan)
 	var ab = null
 	var ad := 1e9
@@ -925,11 +936,15 @@ func _input(e: InputEvent) -> void:
 			_clamp_cam()
 			get_viewport().set_input_as_handled()
 
+## benzetim bu karede ilerliyor mu (sesler de buna bakar: pencere, olay, fotoğraf kipinde iş sesi çıkmasın)
+func sim_running() -> bool:
+	return not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open() and not (photo != null and photo.visible)
+
 func _pinch_begin() -> void:
 	pinch_d = 0.0
 	z_anim = false
 	ui.hide_peek()
-	if ui.modal_open() or (photo != null and photo.visible):
+	if ui.modal_open():   # fotoğraf kipinde iki parmakla çerçeve ayarlanabilsin
 		return
 	var ps := touches.values()
 	pinch_d = maxf(1, ps[0].distance_to(ps[1]))
@@ -1183,11 +1198,15 @@ func backup_restore(code: String) -> String:
 	if typeof(d) != TYPE_DICTIONARY or int(d.get("io", 0)) != 1:
 		return "Yedek kodu bozuk ya da eksik."
 	# önce oyun kaydı gerçekten yükleniyor mu dene
-	if d.save != null:
+	if d.get("save") != null:
 		var gd = JSON.parse_string(str(d.save))
-		if typeof(gd) != TYPE_DICTIONARY or not Game.new().load_data(gd):
+		# Game.N bütün oyunlarca paylaşılır: deneme yüklemesi açık oyunun harita boyunu değiştirmesin
+		var n0 := Game.N
+		var tried: bool = typeof(gd) == TYPE_DICTIONARY and Game.new().load_data(gd)
+		Game.N = n0
+		if not tried:
 			return "Yedekteki oyun kaydı okunamadı."
-	_write_text(SAVE, d.save)
+	_write_text(SAVE, d.get("save"))
 	var sl: Array = d.get("slots", [])
 	for k in range(1, 4):
 		_write_text(slot_path(k), sl[k - 1] if sl.size() >= k else null)
@@ -1203,8 +1222,16 @@ func backup_restore(code: String) -> String:
 		cfg.ui = int(cfg.ui)
 		cfg_set("ui", cfg.ui)
 		_fit_ui()
-	demo = false
-	if d.save != null and _load():
+		if audio != null:
+			audio.apply_cfg()   # geri yüklenen ses düzeyi hemen geçerli olsun
+		ui.edges.visible = bool(cfg.get("edges", true))
+	# deneme kipinden çıkış yalnız gerçek kayıt yüklenince: yoksa açık deneme dünyası asıl kayda yazılırdı
+	if d.get("save") != null and _load():
+		demo = false
+		g.age_free = false
+		view.rig_demo = false
+		ui.win_box.visible = false
+		ui.back_box.visible = false
 		ui.kab_seen = false
 		ui.adv_on = false
 		set_mode("")
@@ -1267,6 +1294,9 @@ func _load(path := SAVE) -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		touches.clear()   # kaçırılan parmak kalkışı listede kalmasın
+		pressed = false   # başka pencerede bırakılan fare: dönüşte kamera kaymasın, bilgi balonu açılmasın
+		lp_fired = true
+		z_anim = false
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		save_game()
 		away_ms = Time.get_ticks_msec()
@@ -1278,8 +1308,10 @@ func _notification(what: int) -> void:
 		var long_away: bool = away_ms > 0 and Time.get_ticks_msec() - away_ms > 30000
 		if bg_paused:
 			bg_paused = false
-			if not long_away:
-				g.speed = bg_speed
+			if not long_away or g.event != null:
+				g.speed = bg_speed   # olay kartı bekliyorsa dönüş özeti çıkmaz: hız geri verilir
+			elif ui != null:
+				ui.back_speed = bg_speed   # "Devam" eski hızla sürsün (4× ise 4×)
 			if ui != null:
 				ui._sync_speed()
 		if long_away and ui != null and not g.over:

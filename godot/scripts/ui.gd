@@ -601,6 +601,8 @@ func any_sheet() -> bool:
 
 func open_sheet(s) -> void:
 	var show: bool = s != null and not s.visible
+	tribe_arm = -1    # "Saldır!" onayı panel açılıp kapanınca düşer (günler sonra tek dokunuşla savaş olmasın)
+	tribe_key = ""    # komşu düğmeleri yeniden kurulsun (yüklemeden sonra eski kabile sözlüklerine bağlı kalmasın)
 	build_sheet.visible = false
 	jobs_sheet.visible = false
 	tech_sheet.visible = false
@@ -769,6 +771,7 @@ func refresh() -> void:
 	ref_us = Time.get_ticks_usec() - t0
 
 func _refresh() -> void:
+	fit_modals()
 	if main.single_mode():
 		main._sync_ghost()   # yerleşim geçerliliği değişince "Kur/Olmaz" da güncellensin
 	var st := g.st
@@ -780,7 +783,7 @@ func _refresh() -> void:
 	lbl.p.text = "%d/%d" % [pop, g.cap()]
 	lbl.h.text = str(ah)
 	if alarm_btn != null:
-		alarm_btn.visible = not any_sheet() and (g.alarm or g.hostiles().any(func(w): return not w.leave and w.kind != "wolf") or g.wolves.size() >= 3)
+		alarm_btn.visible = not any_sheet() and not modal_open() and (g.alarm or g.hostiles().any(func(w): return not w.leave and w.kind != "wolf") or g.wolves.size() >= 3)
 		alarm_btn.text = "Silah başı: AÇIK" if g.alarm else "Silah başı!"
 	lbl.wa.text = str(int(st.get("wa", 0)))
 	lbl.wa.add_theme_color_override("font_color", Color("ff9b7a") if st.get("wa", 0) < g.water_need() else (Color("ffd75e") if st.get("wa", 0) >= g.wcap() else INK))
@@ -1141,7 +1144,7 @@ func render_acts(sel) -> void:
 		var sid: int = sel.get_instance_id() if sel is Object else (int(sel.id) * 7919 if sel.has("hunger") and sel.has("id") else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)))
 		key = "%d|%s|%s|%s|%s|%d" % [sid, sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, sel) else 0]
 		var sj = sel.get("job")
-		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + (str(sj.get("type", "")) if sj is Dictionary else "")
+		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + str(sj is Dictionary and str(sj.get("type", "")) == "scout")
 	if key == acts_key:
 		return
 	acts_key = key
@@ -1741,6 +1744,25 @@ var tribe_box: VBoxContainer
 var tribe_key := ""
 var edges: Edges
 
+var modals: Array = []   # [pencere, kaydırma, içerik]
+
+## açık pencerelerin yüksekliğini içeriğe ve ekrana göre ayarla
+func fit_modals() -> void:
+	for m in modals:
+		var p: PanelContainer = m[0]
+		if not p.visible:
+			continue
+		var sc: ScrollContainer = m[1]
+		var v: VBoxContainer = m[2]
+		var room: float = (p.get_parent() as Control).size.y - 24.0
+		var want: float = minf(v.get_combined_minimum_size().y, maxf(120.0, room))
+		if absf(sc.custom_minimum_size.y - want) > 0.5 or not p.has_meta("fit"):
+			p.set_meta("fit", true)
+			sc.custom_minimum_size = Vector2(v.custom_minimum_size.x, want)
+			p.reset_size()
+			# yeni boyla ortala (merkez çapası boyut değişince kendiliğinden ortalamaz)
+			p.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
 func _modal(w: float) -> Array:
 	var p := _panel(Color(PANEL.r, PANEL.g, PANEL.b, 0.97))
 	p.visible = false
@@ -1750,7 +1772,13 @@ func _modal(w: float) -> Array:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	v.custom_minimum_size = Vector2(w, 0)
-	p.add_child(v)
+	# içerik ekrandan uzunsa pencere ekran boyunda kalır, içi kaydırılır (telefonda 390 px)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.add_child(v)
+	p.add_child(sc)
+	modals.append([p, sc, v])
+	p.visibility_changed.connect(func(): fit_modals.call_deferred())   # açılır açılmaz doğru boyda olsun
 	var t := Label.new()
 	t.add_theme_font_size_override("font_size", 20)
 	t.add_theme_color_override("font_color", FIRE)
@@ -2001,7 +2029,7 @@ func render_win() -> void:
 	win_t.text = "Kabilenin mirası" if g.scen == "" else ("%s kazanıldı!" % Game.SCEN[g.scen].name if g.won else "Süre doldu: %s" % Game.SCEN[g.scen].name)
 	var st := g.stats
 	win_lbl.text = "\n".join([
-		"%d gün, %d yıl yaşadınız · %s" % [g.day, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],
+		"%d gün yaşadınız (%d. yıl) · %s" % [g.day + 1, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],   # üst çubuktaki "Gün" ile aynı sayı
 		"Nüfus %d (en çok %d) · %s" % [g.vil.size(), st.get("maxpop", 0), Game.AGES[g.age]],
 		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), " (kültür zaferi)" if st.get("cwin", 0) == 1 else ""],
 		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
@@ -2026,12 +2054,17 @@ func open_trade() -> void:
 var trade_key := ""
 func render_trade() -> void:
 	# yalnız teklifler ya da stok değişince yeniden kur (düğme basılırken silinmesin)
+	# satırlar yalnız teklif değişince kurulur; stok yazısı ve düğmenin açıklığı yerinde güncellenir
 	var tk := ""
 	if g.trader != null:
-		tk = str(g.trader.until - g.day)
-		for o in g.trader.offers:
-			tk += "|%d|%d|%s" % [o.left, g.st.get(o.give, 0), g.can_trade(o)]
-	if tk == trade_key and trade_rows.get_child_count() > 0:
+		tk = str(g.trader.until - g.day) + "|" + str(g.trader.offers.size())
+	if tk == trade_key and trade_rows.get_child_count() == 1 + (g.trader.offers.size() if g.trader != null else 0):
+		if g.trader != null:
+			for k in g.trader.offers.size():
+				var o: Dictionary = g.trader.offers[k]
+				var r: HBoxContainer = trade_rows.get_child(k + 1)
+				(r.get_child(0) as Label).text = "%d %s ver, %d %s al\n%d kez kaldı · sende %d" % [o.gn, Game.RESN[o.give], o.gt, Game.RESN[o.get], o.left, g.st.get(o.give, 0)]
+				(r.get_child(1) as Button).disabled = not g.can_trade(o)
 		return
 	trade_key = tk
 	for c in trade_rows.get_children():
@@ -2057,7 +2090,7 @@ func render_trade() -> void:
 		b.custom_minimum_size = Vector2(80, 40)
 		b.disabled = not g.can_trade(o)
 		var kk: int = k
-		b.pressed.connect(func(): if g.trade(kk): render_trade())
+		b.pressed.connect(func(): if g.trade(kk): render_trade())   # stok yazısı yerinde güncellenir
 		r.add_child(b)
 		trade_rows.add_child(r)
 
@@ -2172,7 +2205,12 @@ func _ready_d(root: Control) -> void:
 	menu_box = m[0]
 	m[2].text = "Menü"
 	m[3].visible = false
-	var mv: VBoxContainer = m[1]
+	# telefonda (390 px) 7 düğme alt alta sığmıyordu: iki sütun
+	var mv := GridContainer.new()
+	mv.columns = 2
+	mv.add_theme_constant_override("h_separation", 6)
+	mv.add_theme_constant_override("v_separation", 6)
+	m[1].add_child(mv)
 	_mbtn(mv, "Devam et", func(): menu_box.visible = false)
 	_mbtn(mv, "Yeni kabile", func(): menu_box.visible = false; open_newg())
 	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true)

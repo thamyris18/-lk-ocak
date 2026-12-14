@@ -167,8 +167,11 @@ func _events(g: Game) -> void:
 		"wolf": not g.wolves.is_empty(),
 		"fish": main.view.fishfx.size() if main.view != null else 0,
 		"g": g,
+		"sd": g.seed,
+		"d": g.day,
 	}
-	if last.is_empty() or not is_same(last.g, g):
+	# yeni oyun ya da yükleme (aynı Game nesnesi kullanılır: tohum ya da gün sıçraması bakılır): ilk karede ses yok
+	if last.is_empty() or not is_same(last.g, g) or last.get("sd") != g.seed or absi(int(last.get("d", g.day)) - g.day) > 1:
 		last = now   # yeni oyun ya da yükleme: ilk karede ses yok
 		return
 	if now.age > last.age:
@@ -194,7 +197,7 @@ func _events(g: Game) -> void:
 ## ekrandaki odun kesen / taş kıran köylülerden ara sıra ses (kameraya uzaklığa göre)
 func _work(g: Game, dt: float) -> void:
 	work_t -= dt
-	if work_t > 0.0 or g.speed == 0 or main.cam == null:
+	if work_t > 0.0 or main.cam == null or not main.sim_running():
 		return
 	work_t = 0.35
 	var cam: Camera2D = main.cam
