@@ -6,6 +6,7 @@ var g: Game
 var cam: Camera2D
 var tex: Texture2D
 var dark := 0.0
+var dusk := 0.0                    # ateşler akşam daha erken parlamaya başlar
 var ecl := 0.0                     # güneş tutulması (main ayarlar)
 
 func _ready() -> void:
@@ -32,6 +33,7 @@ func _process(dt: float) -> void:
 	var f := g.day_frac()
 	var l := 0.5 - 0.5 * cos(f * TAU)
 	dark = maxf(clampf((0.32 - l) / 0.22, 0, 1), ecl * 0.85)
+	dusk = maxf(clampf((0.5 - l) / 0.3, 0, 1), dark)
 	rd -= dt
 	if rd <= 0:
 		rd = 1.0 / 20.0
@@ -53,10 +55,16 @@ func _draw() -> void:
 		var p := Game.iso(b.i + 0.5, b.j + 0.5)
 		if not vr.has_point(p):
 			continue
-		if b.k == "fire" and on:
-			var fl := 1.0 + 0.06 * sin(rt * 7.0) + 0.04 * sin(rt * 13.0)
-			_glow(p + Vector2(0, -6), 150 * fl, Color(1.0, 0.55, 0.2, 0.55 * dark))
-			_glow(p + Vector2(0, -6), 45 * fl, Color(1.0, 0.8, 0.45, 0.6 * dark))
+		if b.k == "fire":
+			# titrek alev ışığı: geniş sıcak hale + parlak göbek; gündüz de hafifçe
+			var fl := 1.0 + 0.07 * sin(rt * 7.0) + 0.05 * sin(rt * 13.3) + 0.03 * sin(rt * 23.0)
+			# aydınlık sahneye toplamalı ışık çabuk patlar: gündüz ve akşamüstü az, karanlıkta tam
+			var k := 0.1 + 0.2 * dusk + 0.7 * dark
+			_glow(p + Vector2(0, -6), 170 * fl, Color(1.0, 0.5, 0.18, 0.5 * k))
+			_glow(p + Vector2(0, -8), 70 * fl, Color(1.0, 0.65, 0.3, 0.42 * k))
+			_glow(p + Vector2(0, -10), 26 * (2.0 - fl), Color(1.0, 0.85, 0.55, 0.4 * k))
+		elif on and b.k == "pottery":
+			_glow(p + Vector2(-6, -4), 40, Color(1.0, 0.5, 0.2, 0.35 * dark))
 		elif on and (b.k == "hut" or b.k == "shaman" or b.k == "lodge"):
 			_glow(p + Vector2(4, 0), 46, Color(1.0, 0.6, 0.25, 0.32 * dark))
 		if b.get("burn", 0.0) > 0.0:
@@ -65,6 +73,16 @@ func _draw() -> void:
 		var q := Game.iso(o.i + 0.5, o.j + 0.5)
 		if vr.has_point(q):
 			_glow(q + Vector2(0, -24), 100, Color(1.0, 0.45, 0.15, 0.25 + 0.45 * dark))
+	# komşu köylerin ateşleri uzaktan görünür
+	if on:
+		for tb in g.tribes:
+			if not tb.found:
+				continue
+			var tq := Game.iso(tb.i + 0.5, tb.j + 0.5)
+			if vr.has_point(tq):
+				var tf := 1.0 + 0.06 * sin(rt * 6.0 + tb.id) + 0.04 * sin(rt * 11.0)
+				_glow(tq, 130 * tf, Color(1.0, 0.52, 0.2, 0.45 * dark))
+				_glow(tq + Vector2(0, -4), 34 * tf, Color(1.0, 0.82, 0.5, 0.5 * dark))
 	if on and g.camp != null and g.is_seen(g.camp.x, g.camp.y):
 		var cq := Game.iso(g.camp.x, g.camp.y)
 		if vr.has_point(cq):

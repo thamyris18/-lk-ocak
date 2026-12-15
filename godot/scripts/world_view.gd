@@ -97,12 +97,59 @@ var shq: Array = []   # bu karenin gölgeleri: arkadaki katman tek seferde çize
 var shq_draw: Array = []
 var shadow_layer: Node2D
 
+## gölgeler: her biri dibinde yumuşak bir temas gölgesi + güneşe göre uzayan, yön değiştiren bir gölge.
+## Hepsi tek üçgen dizisiyle (tek çizim komutu) çizilir.
 class ShadowLayer extends Node2D:
 	var wv
 	func _draw() -> void:
 		var t: Texture2D = wv.shadow_tex
+		var f: float = wv.g.day_frac() if wv.g != null else 0.5
+		# gündüz 0.2–0.8: güneş soldan doğar, sağdan batar; gölge sağdan sol-aşağıya döner
+		var s := clampf((f - 0.2) / 0.6, 0.0, 1.0)
+		var day := f > 0.17 and f < 0.83
+		var elev := sin(PI * s)
+		var L := 1.0 + 1.5 * (1.0 - elev) if day else 1.0
+		var ang := lerpf(-0.15, 2.3, s)
+		var dir := Vector2(cos(ang), sin(ang) * 0.5).normalized()
+		var nrm := Vector2(-dir.y, dir.x)
+		var cast_a := (0.5 if day else 0.0) * (0.4 + 0.6 * minf(1.0, (1.0 - elev) * 1.6 + 0.35))
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray()
+		var uvs := PackedVector2Array()
+		var idx := PackedInt32Array()
+		var UV := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 		for e in wv.shq_draw:
-			draw_texture_rect(t, e[0], false, e[1])
+			var r: Rect2 = e[0]
+			var col: Color = e[1]
+			var n := pts.size()
+			# temas gölgesi (dikey eksenli)
+			pts.append_array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)])
+			var cb := Color(col.r, col.g, col.b, col.a * (0.75 if day else 0.9))
+			for q in 4:
+				cols.append(cb)
+				uvs.append(UV[q])
+			idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+			if cast_a <= 0.01 or r.size.x < 14.0:
+				continue
+			# uzayan gölge: tabandan güneşin tersine
+			var c := r.get_center()
+			var rx := r.size.x * 0.5
+			var ry := r.size.y * 0.5
+			var ha := rx * 0.75 * L
+			var hb := ry * 0.8
+			var cc := c + dir * (ha - rx * 0.55)
+			var ax := dir * ha
+			var bx := nrm * hb * 1.4
+			n = pts.size()
+			pts.append_array([cc - ax - bx, cc + ax - bx, cc + ax + bx, cc - ax + bx])
+			var ca := Color(col.r, col.g, col.b, col.a * cast_a)
+			for q in 4:
+				cols.append(ca)
+				uvs.append(UV[q])
+			idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+		if pts.is_empty():
+			return
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 
 func ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	if lod and rx < 12:
