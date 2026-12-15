@@ -3863,6 +3863,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 # ---------------- gün ----------------
 func new_day() -> void:
 	tribe_day()
+	migrant_day()
 	var s := season()
 	var pop := vil.size()
 	if weather != null and day >= weather.until:
@@ -6212,6 +6213,38 @@ func mood_bonus() -> int:
 
 func add_mood(n: int, days: int) -> void:
 	moods.append({"n": n, "until": day + days})
+
+## Kendiliğinden gelen göçmenler (karttan bağımsız): 20–30 günde bir (ün arttıkça daha sık, en az 14), kış değilse,
+## kulübelerde yer varsa, yiyecek kişi başı 6'dan çoksa, 10 günden uzun yetiyorsa ve kışa yetiyorsa 1–2 kişi katılır. Koşul tutmazsa birkaç gün sonra yeniden denenir.
+func migrant_day() -> void:
+	if scen in ["kosu", "gunluk"] or day < SDAYS * 4 or vil.is_empty():
+		return
+	var nx := int(stats.get("mig_next", -1))
+	if nx < 0:
+		stats.mig_next = day + 8 + randi() % 8
+		return
+	if day < nx:
+		return
+	var room := cap() - vil.size()
+	var fc := forecast()
+	if season() == 3 or room < 1 or st.f < vil.size() * 6 or not fc.ok_food or fc.food_days < 10:
+		stats.mig_next = day + 3   # şimdi olmaz: birkaç gün sonra yeniden bakılır
+		return
+	var n := mini(room, 1 + randi() % 2)
+	var f := fire()
+	var sick := randf() < (0.1 if count("healer") > 0 else 0.2)
+	var who := []
+	for q in n:
+		var v := add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.5 + randf())
+		vlog(v, "Ateşimizin dumanını görüp gelerek kabileye katıldı.")
+		who.append(v.name)
+		if q == 0 and sick:
+			v.sick = 1
+			v.sick_d = 0
+	stats.imm = int(stats.get("imm", 0)) + n
+	stats.mig_next = day + maxi(14, 20 + randi() % 11 - mini(6, prestige() / 6))
+	say("%s ateşimizin dumanını görüp geldi ve kabileye katıldı.%s" % [", ".join(who) if n > 1 else who[0], " Biri hasta!" if sick else ""], sick, f.i + 0.5, f.j + 1.5)
+	jobs_changed.emit()
 
 func prestige() -> int:
 	var kinds := {}

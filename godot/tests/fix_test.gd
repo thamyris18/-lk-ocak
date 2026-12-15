@@ -791,6 +791,23 @@ func _init():
 	var gt2 := Game.new()
 	gt2.load_data(JSON.parse_string(JSON.stringify(gt.ser())))
 	ok.append(["gelenekler kayda girer", gt2.trad_lv("top") == 3])
+	# ---- kendiliğinden gelen göçmenler ----
+	var gm := Game.new()
+	gm.seed_override = 6060
+	gm.fresh_game()
+	gm.day = 30   # yaz
+	gm.st.f = 300
+	for gk in 4:
+		gm.add_bld("hut", 3 + gk * 2, 3, true)
+	gm.stats.mig_next = 30
+	var gm0: int = gm.vil.size()
+	gm.migrant_day()
+	ok.append(["göçmen karttan bağımsız gelir", gm.vil.size() > gm0 and int(gm.stats.mig_next) > 30])
+	gm.day = 75   # kış (yılın 15–19. günleri)
+	gm.stats.mig_next = 75
+	var gm1: int = gm.vil.size()
+	gm.migrant_day()
+	ok.append(["kışın göçmen gelmez", gm.vil.size() == gm1 and int(gm.stats.mig_next) == 78])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
