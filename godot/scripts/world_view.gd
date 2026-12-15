@@ -874,7 +874,18 @@ func C(h: String, a := 1.0) -> Color:
 	return c
 
 func poly(pts: Array, col: Color) -> void:
+	if _area(pts) < 0.05:
+		return   # noktaya/çizgiye dönmüş şekil üçgenlenemez (tarayıcı konsolunda hata veriyordu)
 	draw_colored_polygon(PackedVector2Array(pts), col)
+
+static func _area(pts) -> float:
+	var a := 0.0
+	var n: int = pts.size()
+	for k in n:
+		var p: Vector2 = pts[k]
+		var q: Vector2 = pts[(k + 1) % n]
+		a += p.x * q.y - q.x * p.y
+	return absf(a) * 0.5
 
 func lines(pts: Array, col: Color, w: float) -> void:
 	draw_polyline(PackedVector2Array(pts), col, w, true)
@@ -1478,6 +1489,8 @@ func draw_tower(b: Dictionary, p: Vector2, prog: float) -> void:
 		bar(p + Vector2(0, -H - 36), prog)
 
 func _stone(c: Vector2, w: float, h: float, base: Color, s: int) -> void:
+	if w < 0.3 or h < 0.3:
+		return
 	var pts := PackedVector2Array([c + Vector2(-w, 0), c + Vector2(w, 0), c + Vector2(w * 0.8, -h), c + Vector2(-w * 0.75, -h - 2)])
 	draw_colored_polygon(pts, base)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(w * 0.15, 0), c + Vector2(w, 0), c + Vector2(w * 0.8, -h), c + Vector2(w * 0.1, -h - 1)]), base.darkened(0.25))

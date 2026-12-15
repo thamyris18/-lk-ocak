@@ -700,15 +700,23 @@ func render_jobs() -> void:
 	mgr_btn.modulate = Color(1.0, 0.8, 0.45) if g.mgr.on else Color.WHITE
 	for fk in mgr_focus:
 		mgr_focus[fk].button_pressed = g.mgr.on and g.mgr.f == fk
-	mgr_note.text = ("Odak: %s. %s +/− ile elle değiştirirsen kip kapanır." % [Game.MGR_F[g.mgr.f], MGR_D[g.mgr.f]]) if g.mgr.on else "Açarsan köy su, yiyecek, odun, taş, şifa ve zanaat işlerini ihtiyaca göre kendisi dağıtır. Bir odağa dokununca da açılır."
+	mgr_note.text = ("Odak: %s. %s +/− ile elle değiştirirsen kip kapanır." % [Game.MGR_F[g.mgr.f], MGR_D[g.mgr.f]]) if g.mgr.on else "Açarsan köy işleri ihtiyaca göre kendisi dağıtır."
+	# kapalıyken odak düğmeleri gizli: iş satırları (öğreticinin istediği Taşçı dahil) kaydırmadan görünsün
+	(mgr_focus.values()[0] as Control).get_parent().visible = g.mgr.on
 	free_badge.text = str(fc)
 
 func render_tech() -> void:
 	if g == null:
 		return
 	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
+	# öğrenilen buluşlar gizlenir, başlıkta sayısı yazar: alınabilecekler kaydırmadan görünsün
+	var learned := {}
+	for x in Game.TECH:
+		if g.tech.has(x.k):
+			learned[x.age] = int(learned.get(x.age, 0)) + 1
 	for a in Game.AGES.size():
-		tech_rows["_hdr%d" % a].text = Game.AGES[a] + ((" · şimdiki çağ\nYaşam biçimi: %s. %s" % [Game.ERA[a].n, Game.ERA[a].d]) if a == g.age else (" · geçildi" if a < g.age else ""))
+		var ln: String = (" · %d buluş öğrenildi" % learned[a]) if learned.has(a) else ""
+		tech_rows["_hdr%d" % a].text = Game.AGES[a] + ((" · şimdiki çağ%s\nYaşam biçimi: %s. %s" % [ln, Game.ERA[a].n, Game.ERA[a].d]) if a == g.age else ((" · geçildi" + ln) if a < g.age else ln))
 	for x in Game.TECH:
 		var r: Dictionary = tech_rows[x.k]
 		var done: bool = g.tech.has(x.k)
@@ -723,6 +731,7 @@ func render_tech() -> void:
 		r.b.text = "Öğrenildi" if done else "Öğren · %d" % x.cost
 		r.b.disabled = done or why != "" or g.kp < x.cost
 		r.row.modulate = Color(1, 1, 1, 0.5 if (why != "" and not done) else 1.0)
+		r.row.visible = not done
 
 func show_toast(msg: String, warn: bool) -> void:
 	# önemsiz haberler yalnızca olay günlüğüne yazılır (Kabile paneli)
@@ -829,7 +838,7 @@ func _refresh() -> void:
 		if int(e[1]) > 0:
 			ms.append("%s %d" % [e[0], int(e[1])])
 	mats.visible = true
-	mats.text = " · ".join(ms) if not ms.is_empty() else "Su yeri %d" % g.wcap()
+	mats.text = " · ".join(ms) if not ms.is_empty() else "Su sığası %d" % g.wcap()   # en çok bu kadar su saklanır
 	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
 	kp_badge.text = str(g.kp)
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
@@ -899,7 +908,11 @@ func show_peek(txt: String, p: Vector2) -> void:
 	await get_tree().process_frame
 	var vs := get_viewport().get_visible_rect().size
 	var sz := peek.size
-	peek.position = Vector2(clampf(p.x - sz.x / 2.0, 6.0, vs.x - sz.x - 6.0), clampf(p.y - sz.y - 54.0, 6.0, vs.y - sz.y - 6.0))
+	# parmağın üstünde; üst çubuğa (≈66 px) çarparsa parmağın altına iner
+	var py := p.y - sz.y - 54.0
+	if py < 66.0:
+		py = p.y + 40.0
+	peek.position = Vector2(clampf(p.x - sz.x / 2.0, 6.0, vs.x - sz.x - 6.0), clampf(py, 66.0, vs.y - sz.y - 6.0))
 
 func hide_peek() -> void:
 	if peek != null:
@@ -1999,6 +2012,8 @@ func show_back(head: String) -> void:
 
 var ev_tcol = null
 
+const EV_LOCK := 0.6   # kart açılınca seçeneklerin kapalı kaldığı süre (sn)
+
 func render_event() -> void:
 	if g.event == null:
 		ev_box.visible = false
@@ -2015,13 +2030,21 @@ func render_event() -> void:
 	for c in ev_opts.get_children():
 		ev_opts.remove_child(c)
 		c.queue_free()
+	var bs: Array = []
 	for k in g.event.o.size():
 		var b := _button(g.event.o[k])
 		b.custom_minimum_size = Vector2(0, 44)
 		var kk: int = k
 		b.pressed.connect(func(): g.resolve_event(kk); render_event(); render_jobs())
+		# kart açıldığı anda haritaya yapılan dokunuş seçenek sayılmasın: kısa bir süre kapalı
+		b.disabled = true
+		bs.append(b)
 		ev_opts.add_child(b)
 	ev_box.visible = true
+	get_tree().create_timer(EV_LOCK, true, false, true).timeout.connect(func():
+		for b in bs:
+			if is_instance_valid(b):
+				b.disabled = false)
 
 func render_win() -> void:
 	if not (g.won or g.lost) or g.stats.get("ack", 0) == 1 or win_box.visible:
@@ -2142,6 +2165,11 @@ class Edges extends Control:
 		var sz := size
 		var inner := Rect2(Vector2(40, 118), sz - Vector2(80, 200))
 		var font := get_theme_default_font()
+		# açık kart ve paneller: ok onların üstüne çizilmez (çarpı düğmesini ve yazıyı örtüyordu)
+		var block := []
+		for pn in [ui.card, ui.build_sheet, ui.jobs_sheet, ui.tech_sheet, ui.kab_sheet, ui.trade_sheet]:
+			if pn != null and pn.is_visible_in_tree():
+				block.append(Rect2(pn.global_position - global_position, pn.size).grow(18))
 		for it in items:
 			var sp: Vector2 = xf * Game.iso(it[0].x, it[0].y)
 			if Rect2(Vector2.ZERO, sz).grow(-10).has_point(sp):
@@ -2157,6 +2185,8 @@ class Edges extends Control:
 			for h in hits:
 				if pos.distance_to(h[0]) < 34:
 					pos += Vector2(0, 36) if absf(d.x) * inner.size.y > absf(d.y) * inner.size.x else Vector2(36, 0)
+			if d.length() < 1.0 or block.any(func(r): return r.has_point(pos)):
+				continue   # yönsüz ok bozuk üçgen olur; panelin üstündeki ok çizilmez
 			var dir := d.normalized()
 			draw_circle(pos, 15, Color(0.12, 0.08, 0.05, 0.85))
 			draw_circle(pos, 12, it[1])

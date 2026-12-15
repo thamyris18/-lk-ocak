@@ -4023,7 +4023,7 @@ func new_day() -> void:
 	if event == null and faith_ask:
 		faith_ask = false
 		event = make_event("inanc")
-	elif event == null and day > 0 and vil.size() >= 3 and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and ((s == 2 and day % SDAYS == SDAYS - 1) or (s == 0 and day % SDAYS == 0)):
+	elif event == null and day > 0 and vil.size() >= 3 and not hostile_active() and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and ((s == 2 and day % SDAYS == SDAYS - 1) or (s == 0 and day % SDAYS == 0)):   # kurt/akın varken şenlik önerilmez
 		event = make_event("senlik")
 		last_event = day
 	elif event == null and _story_pop():
@@ -4066,7 +4066,10 @@ func new_day() -> void:
 		return
 	var ah := avg_hap()
 	# doğum: kışa yetecek yiyecek yoksa bebek olmaz (köy kendi yiyeceğinden hızlı büyüyüp çökmesin)
-	if vil.size() < cap() and s != 3 and st.f >= vil.size() * 6 and (s < 2 or forecast().ok_food) and day % (2 if faith == "toprak" else 3) == 0 and ah >= 40:
+	# ayrıca çocuklar yetişkinlerden çok olmaz ve su kıtken doğum olmaz (bebekler işgücünü bitirip kabileyi çökertmesin)
+	var nkids := vil.filter(func(o): return o.child).size()
+	var ngrown := vil.size() - nkids
+	if vil.size() < cap() and s != 3 and st.f >= vil.size() * 6 and (s < 2 or forecast().ok_food) and day % (2 if faith == "toprak" else 3) == 0 and ah >= 40 and nkids < maxi(2, ngrown) and st.wa >= water_need():
 		var f := fire()
 		var v := add_vil(f.i + 0.5, f.j + 1.2, true)
 		say("Yeni bir bebek doğdu: %s" % v.name, false, v.x, v.y)
@@ -4320,6 +4323,30 @@ func update_wolves(dt: float) -> void:
 func can_place(i: int, j: int, k := "") -> bool:
 	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
 
+## yer neden uygun değil: oyuncuya tek cümle
+func place_why(i: int, j: int, k := "") -> String:
+	if not inb(i, j):
+		return "Harita dışı."
+	var q := j * N + i
+	if seen.size() == N * N and seen[q] != 1:
+		return "Burası henüz keşfedilmedi."
+	if T(i, j).t == "w":
+		return "Suya inşa edilemez."
+	if T(i, j).get("hl", false):
+		return "Kayalık tepeye inşa edilemez."
+	if bld_at[q] != null:
+		return "Burada zaten bir yapı var."
+	if res_at[q] != null:
+		var o = res_at[q]
+		return {"tree": "Burada ağaç var: önce kesilmeli.", "rock": "Burada kaya var: önce kırılmalı.", "bush": "Burada çalı var: önce toplanmalı."}.get(o.k, "Burası dolu.")
+	if spec_at.has(q):
+		return "Burası özel bir yer: üstüne inşa edilemez."
+	if not tribes.is_empty() and tribe_near(i, j):
+		return "Komşu kabilenin topraklarına çok yakın."
+	if k == "fish" and not near_water(i, j):
+		return "Balıkçı kulübesi su kenarına kurulmalı."
+	return "Buraya inşa edilemez."
+
 func afford(k: String) -> bool:
 	var c: Dictionary = BD[k].cost
 	return st.w >= c.w and st.s >= c.s and (k != "anit" or st.get("cu", 0) >= 4)
@@ -4328,7 +4355,7 @@ func place(k: String, i: int, j: int) -> Variant:
 	if not can_place(i, j, k):
 		if (WALLS.has(k) or k == "road") and inb(i, j) and bld_at[j * N + i] != null and bld_at[j * N + i].k == k:
 			return null
-		toast.emit("Balıkçı kulübesi su kenarına kurulmalı." if k == "fish" and inb(i, j) and not near_water(i, j) else "Buraya inşa edilemez.", false)
+		toast.emit(place_why(i, j, k), false)
 		return null
 	if not afford(k):
 		toast.emit("Yeterli kaynak yok.", false)
@@ -5671,7 +5698,9 @@ func mgr_target() -> Dictionary:
 		return t
 	var fc := forecast()
 	var cp := scap()
-	var L := {"n": A - maxi(1, roundi(A * (0.3 if f == "yapi" else 0.15)))}   # biraz boşta kalsın: inşaat yapar
+	# biraz boşta kalsın: inşaat yapar. Küçük kabilede (8 yetişkinden az) yalnız bekleyen inşaat varsa
+	var pend := bld.any(func(b): return not b.done or b.up)
+	var L := {"n": A - maxi(1 if (pend or A >= 8) else 0, roundi(A * (0.3 if f == "yapi" else 0.15)))}
 	var give := func(k: String, n: int) -> void:
 		var m := mini(mini(n, slots(k) - int(t[k])), int(L.n))
 		if m > 0:
@@ -5679,7 +5708,7 @@ func mgr_target() -> Dictionary:
 			L.n -= m
 	# su
 	var wneed := water_need()
-	var wn := ceili(A / 7.0) + (1 if st.wa < wneed * 2 else 0) + (1 if count("well") == 0 and A > 10 else 0)
+	var wn := ceili(A / 7.0) + (1 if st.wa < wneed * 2 else 0) + (1 if st.wa < wneed else 0) + (1 if count("well") == 0 and A > 10 else 0)
 	if st.wa > wcap() - 5:
 		wn = maxi(0, wn - 1)
 	give.call("water", maxi(1, wn))
@@ -5712,6 +5741,8 @@ func mgr_target() -> Dictionary:
 	var wd_n := ceili(A * (0.2 if f == "yapi" else 0.13))
 	if season() == 2 and not fc.ok_wood:
 		wd_n += 1
+	if season() == 3 and st.w < 20:
+		wd_n += 1   # kışın odun biterse köy donar
 	if st.w < cp - 10:
 		give.call("wood", maxi(1, wd_n))
 	if st.s < cp - 10:
@@ -5986,13 +6017,26 @@ func _quest_pool() -> Array:
 func _quest_key(q: Dictionary) -> String:
 	return "%s:%s%s%s" % [q.t, q.get("b", ""), q.get("r", ""), q.get("c", "")]
 
+## sabit hedefin değişen hedeflerdeki karşılığı: tamamlanmamış sabit hedefle aynı iş seçilmez (tek iş iki ödül vermesin)
+const GOAL_Q := {"hut2": "b:hut", "field": "b:field", "store": "b:store", "well": "b:well", "lodge": "b:lodge",
+	"pop8": "pop:", "pop15": "pop:", "pop22": "pop:", "pop30": "pop:", "pop40": "pop:", "tech1": "tech:",
+	"workshop": "b:workshop", "tame": "c:tame", "raid": "c:raid", "totem": "b:totem", "food300": "st:f"}
+
+func _goal_clash() -> Array:
+	var out := []
+	for x in goal_list():
+		if not goals_done.has(x.k) and GOAL_Q.has(x.k):
+			out.append(GOAL_Q[x.k])
+	return out
+
 func quest_fill() -> void:
 	if scen in ["kosu", "gunluk"]:
 		return
 	var slots := 2 if next_goal() != null else 3
 	while quests.size() < slots:
 		var have := quests.map(func(q): return _quest_key(q))
-		var pool := _quest_pool().filter(func(q): return not have.has(_quest_key(q)) and quest_val(q) < q.n)
+		var clash := _goal_clash()
+		var pool := _quest_pool().filter(func(q): return not have.has(_quest_key(q)) and quest_val(q) < q.n and not clash.has(_quest_key(q)))
 		if pool.is_empty():
 			return
 		_quest_add(pool[randi() % pool.size()])

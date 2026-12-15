@@ -746,6 +746,33 @@ func _init():
 		h2gq.want.gather = h2qa.size() - 1
 		h2gq.age_day()
 		ok.append(["yaşlıya ağır iş geri verilmez", h2qa[0].role != "wood"])
+	# ---- oyun denetimi önerileri ----
+	var r3 := Game.new()
+	r3.seed_override = 9090
+	r3.fresh_game()
+	r3.quests = []
+	for r3k in 20:
+		r3.quests = []
+		r3.quest_fill()
+		if r3.quests.any(func(r3q): return r3._goal_clash().has(r3._quest_key(r3q))):
+			break
+	ok.append(["değişen hedef sabit hedefle çakışmaz", not r3.quests.any(func(r3q): return r3._goal_clash().has(r3._quest_key(r3q)))])
+	var r3t = null
+	for r3o in r3.res:
+		if r3o.k == "tree" and r3.is_seen(r3o.i, r3o.j):
+			r3t = r3o
+			break
+	ok.append(["kurulamayan yerde neden yazar", r3t == null or r3.place_why(r3t.i, r3t.j, "hut").begins_with("Burada ağaç")])
+	# çocuklar yetişkinlerden çok olmaz
+	for r3k in 6:
+		r3.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 1.5, true)
+	var r3n: int = r3.vil.size()
+	r3.st.f = 999
+	r3.st.wa = 99
+	for r3k in 6:
+		r3.day += 3
+		r3.new_day()
+	ok.append(["çocuk çoksa bebek doğmaz", r3.vil.filter(func(r3v): return r3v.child).size() <= 6])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

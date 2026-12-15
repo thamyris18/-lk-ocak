@@ -24,7 +24,8 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: 
 		var out := PackedVector2Array()
 		for q in pts:
 			out.append(T.call(q))
-		ci.draw_colored_polygon(out, col)
+		if absf(k * f) > 0.01:   # sıfır ölçekte şekil üçgenlenemez
+			ci.draw_colored_polygon(out, col)
 	var line := func(a: Vector2, b: Vector2, col: Color, w: float) -> void:
 		ci.draw_line(T.call(a), T.call(b), col, w * k)
 	match n:
