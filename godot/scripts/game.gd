@@ -8,7 +8,9 @@ signal jobs_changed
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
-const DAY := 30.0
+const DAY := 45.0   # bir gün (sn, 1× hızda); kullanıcı isteğiyle 30'dan uzatıldı
+## gün uzayınca köylüler gün başına daha çok iş görür: günlük tüketim ve günde bir hesaplanan üretim bu katsayıyla ölçeklenir
+const DK := DAY / 30.0
 const SDAYS := 5
 const GROW := 2.0
 const YEAR := DAY * SDAYS * 4
@@ -20,7 +22,7 @@ const LOOKS_C := 10     # çocuk görünüş sayısı
 const BD := {
 	"hut": {"name": "Kulübe", "cost": {"w": 18, "s": 4}, "work": 10.0, "desc": "Nüfus kapasitesini 3 artırır."},
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Çiftçiler eker ve hasat eder. Kışın ekim olmaz."},
-	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 30 su verir (kuraklıkta 15). Yakın tarlaları sular.", "tech": "kuyu"},
+	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 45 su verir (kuraklıkta 22). Yakın tarlaları sular.", "tech": "kuyu"},
 	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Odun, taş ve yiyecek sığacak yeri 80 artırır; toplayıcılar buraya da bırakır."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
@@ -830,7 +832,7 @@ func water_need() -> int:
 	var base := (vil.size() - kids) + kids * 0.5
 	var s := season()
 	var m := (1.4 if s == 1 else (0.8 if s == 3 else 1.0)) * (1.4 if wk() == "drought" else 1.0)
-	return ceili(base * 0.7 * m * (0.7 if buffs.get("su", -1) >= day else 1.0))
+	return ceili(base * 0.7 * DK * m * (0.7 if buffs.get("su", -1) >= day else 1.0))
 
 func water_carry() -> int:
 	return 5 if st.p > 0 else 3   # çömlekle (testi) daha çok taşınır
@@ -868,12 +870,16 @@ func try_water(v: Dictionary) -> bool:
 		return true
 	return false
 
+## kuyunun günlük suyu (kuraklıkta yarısı)
+func well_yield() -> int:
+	return roundi((15 if wk() == "drought" else 30) * DK)
+
 func day_water() -> void:
 	# günlük su: kuyular dolar, yağmur çömleklere birikir, kabile içer
 	var dr := wk() == "drought"
 	for b in bld:
 		if b.k == "well":
-			b.wy = 15 if dr else 30
+			b.wy = well_yield()
 	if wk() == "rain" and st.p > 0:
 		var add := mini(int(st.p) * 2, maxi(0, wcap() - st.wa))
 		if add > 0:
@@ -2234,7 +2240,7 @@ func _deer(x: float, y: float, h: int) -> Dictionary:
 	return {"x": x, "y": y, "h": h, "tx": null, "ty": null, "wait": randf() * 3, "face": 1, "an": 0.0}
 
 func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
-	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false, "lv": 1, "up": false, "uprog": 0.0, "fert": 1.0, "rest": false, "wy": 30, "wet": false}
+	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false, "lv": 1, "up": false, "uprog": 0.0, "fert": 1.0, "rest": false, "wy": 45, "wet": false}
 	bld.append(b)
 	bld_at[j * N + i] = b
 	cell_dirty(i, j)
@@ -3715,7 +3721,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					else:
 						f.stage = "empty"
 						f.g = 0.0
-						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * f.fert * (1.2 if faith == "toprak" else 1.0) * (1.1 if stats.get("seed", 0) else 1.0) * era_k("farm"))), "k": "grain"}   # saklanan yabancı tohum: hasat +%10
+						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * DK * f.fert * (1.2 if faith == "toprak" else 1.0) * (1.1 if stats.get("seed", 0) else 1.0) * era_k("farm"))), "k": "grain"}   # saklanan yabancı tohum: hasat +%10
 						qc_add("harvest")
 						f.fert = maxf(0.4, f.fert - 0.1)
 						if f.fert < 0.6 and warned.get("fert", -1) <= day:
@@ -3933,7 +3939,7 @@ func new_day() -> void:
 	var harsh := wk() == "harsh"
 	day_water()
 	var kids := vil.filter(func(v): return v.child).size()
-	var need := ceili((pop - kids + kids * 0.5) * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + maxi(0, pop - 20) * 0.01))
+	var need := ceili((pop - kids + kids * 0.5) * DK * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + maxi(0, pop - 20) * 0.01))
 	var hungry := false
 	var cold := false
 	if st.f >= need:
@@ -3958,7 +3964,7 @@ func new_day() -> void:
 				br += 1
 		st.c -= br
 	if s == 3:
-		var wn := ceili(pop * 0.5 * (2.0 if harsh else 1.0) * (1.25 if faith == "kartal" else 1.0) * (0.6 if buffs.get("ocak", -1) >= day else 1.0) * (1.0 - 0.08 * trad_lv("ocak")))
+		var wn := ceili(pop * 0.5 * DK * (2.0 if harsh else 1.0) * (1.25 if faith == "kartal" else 1.0) * (0.6 if buffs.get("ocak", -1) >= day else 1.0) * (1.0 - 0.08 * trad_lv("ocak")))
 		if st.w >= wn:
 			st.w -= wn
 		else:
@@ -4138,7 +4144,7 @@ func new_day() -> void:
 	var foresters := bld.filter(func(b): return b.k == "forester" and b.done)
 	for o in res:
 		if o.k == "bush" and s != 3 and wk() != "drought":
-			o.amt = mini(o.max, o.amt + (1 if s == 2 else 2) + (1 if wk() == "rain" else 0))
+			o.amt = mini(o.max, o.amt + ceili(((1 if s == 2 else 2) + (1 if wk() == "rain" else 0)) * DK))
 		if o.k == "tree" and o.amt <= 0:
 			o.rg += 1
 			for fb in foresters:
@@ -4305,7 +4311,7 @@ func spawn_wolves(n: int) -> void:
 	if sp == null:
 		return
 	for k in n:
-		wolves.append({"kind": "wolf", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 3, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null})
+		wolves.append({"kind": "wolf", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 3, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "ag": 0.0})
 	var hunters := vil.filter(func(v): return v.role == "hunt").size()
 	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
 	toast.emit("%d kurt köye yaklaşıyor!%s" % [n, " Avcılar savunmaya çıkıyor." if hunters else " Köylüler ateşe ve kulübelere sığınacak."], true)
@@ -4319,7 +4325,9 @@ func update_wolves(dt: float) -> void:
 	for w in wolves.duplicate():
 		w.rt -= dt
 		w.bite -= dt
-		if daytime and not w.leave:
+		w.ag = float(w.get("ag", 0.0)) + dt
+		# gün uzadı: kurtlar eskisi gibi ~15 sn kalır (gece daha uzun sürse de)
+		if (daytime or w.ag > 15.0) and not w.leave:
 			w.leave = true
 			w.rt = 0.0
 			w.tgt = null
@@ -4748,7 +4756,7 @@ func age_reqs(x: Dictionary) -> Array:
 	match int(x.up):
 		1:
 			out.append(["Bu çağdan gelişim", _age_done(0) >= 6, _age_done(0), 6])
-			out.append(["Kış atlat", winters >= 6, winters, 6])
+			out.append(["Kış atlat", winters >= 4, winters, 4])
 			out.append(["Nüfus", vil.size() >= 12, vil.size(), 12])
 			out.append(["Kulübe", hut_n >= 4, hut_n, 4])
 			out.append(["Mezarlık", count("grave") >= 1, count("grave"), 1])
@@ -4756,7 +4764,7 @@ func age_reqs(x: Dictionary) -> Array:
 			out.append(["Totem dik (çağın büyük işi)", count("totem") >= 1, count("totem"), 1])
 		2:
 			out.append(["Bu çağdan gelişim", _age_done(1) >= 5, _age_done(1), 5])
-			out.append(["Kış atlat", winters >= 30, winters, 30])
+			out.append(["Kış atlat", winters >= 20, winters, 20])
 			out.append(["Nüfus", vil.size() >= 25, vil.size(), 25])
 			out.append(["Ağıl", count("pen") >= 2, count("pen"), 2])
 			out.append(["Gözetleme kulesi", count("tower") >= 1, count("tower"), 1])
@@ -4766,7 +4774,7 @@ func age_reqs(x: Dictionary) -> Array:
 			var lh := count_lv("hut", 2)
 			var am := count_lv("store", 2)
 			out.append(["Bu çağdan gelişim", _age_done(2) >= 4, _age_done(2), 4])
-			out.append(["Kış atlat", winters >= 75, winters, 75])
+			out.append(["Kış atlat", winters >= 50, winters, 50])
 			out.append(["Nüfus", vil.size() >= 40, vil.size(), 40])
 			out.append(["Tarla", count("field") >= 8, count("field"), 8])
 			out.append(["Kuyu", count("well") >= 1, count("well"), 1])
@@ -4775,7 +4783,7 @@ func age_reqs(x: Dictionary) -> Array:
 		4:
 			var lh4 := count_lv("hut", 2)
 			out.append(["Bu çağdan gelişim", _age_done(3) >= 2, _age_done(3), 2])
-			out.append(["Kış atlat", winters >= 140, winters, 140])
+			out.append(["Kış atlat", winters >= 93, winters, 93])
 			out.append(["Nüfus", vil.size() >= 55, vil.size(), 55])
 			out.append(["Kültür", cult >= 5000, int(cult), 5000])
 			out.append(["Uzun ev", lh4 >= 6, lh4, 6])
@@ -5281,7 +5289,7 @@ func spawn_bear() -> void:
 	var sp = _spot(16, 24, 1)
 	if sp == null:
 		return
-	bears.append({"kind": "bear", "x": sp.x + 0.5, "y": sp.y + 0.5, "hp": 6, "path": [], "rt": 0.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "life": DAY * 1.5})
+	bears.append({"kind": "bear", "x": sp.x + 0.5, "y": sp.y + 0.5, "hp": 6, "path": [], "rt": 0.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "life": 45.0})
 	say("Bir mağara ayısı köyün yakınında dolaşıyor! Avcılar onu durdurabilir.", true, sp.x + 0.5, sp.y + 0.5)
 	if not first.has("bear_seen"):
 		first.bear_seen = 1
@@ -5723,12 +5731,12 @@ func forecast() -> Dictionary:
 	var s := season()
 	var pop := vil.size()
 	var kids := vil.filter(func(v): return v.child).size()
-	var base := (pop - kids) + kids * 0.5
+	var base := ((pop - kids) + kids * 0.5) * DK
 	var harsh := wk() == "harsh"
 	var in_s := day % SDAYS
 	var eat_n := ceili(base)
 	var eat_w := ceili(base * 1.5 * (1.25 if harsh else 1.0))
-	var wood_w := ceili(pop * 0.5 * (2.0 if harsh else 1.0) * (1.0 - 0.08 * trad_lv("ocak")))
+	var wood_w := ceili(pop * 0.5 * DK * (2.0 if harsh else 1.0) * (1.0 - 0.08 * trad_lv("ocak")))
 	var eat_now := eat_w if s == 3 else eat_n
 	var to_winter := 0
 	var winter_left := 0
@@ -5737,7 +5745,7 @@ func forecast() -> Dictionary:
 	if s < 3:
 		to_winter = (3 - s) * SDAYS - in_s
 		need_food = eat_n * to_winter + ceili(base * 1.5) * SDAYS
-		winter_wood = ceili(pop * 0.5 * (1.0 - 0.08 * trad_lv("ocak"))) * SDAYS
+		winter_wood = ceili(pop * 0.5 * DK * (1.0 - 0.08 * trad_lv("ocak"))) * SDAYS
 	else:
 		winter_left = SDAYS - in_s
 		need_food = eat_w * winter_left

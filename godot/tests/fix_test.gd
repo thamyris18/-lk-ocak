@@ -129,7 +129,7 @@ func _init():
 	wl.done = true
 	wl.wy = 0
 	g8.day_water()
-	ok.append(["kuyu her gün dolar", wl != null and wl.wy == 30])
+	ok.append(["kuyu her gün dolar", wl != null and wl.wy == g8.well_yield()])
 	g8.st.wa = g8.wcap() - 1
 	var cv8: Dictionary = g8.vil[0]
 	cv8.carry = {"r": "wa", "n": 5, "k": "river"}

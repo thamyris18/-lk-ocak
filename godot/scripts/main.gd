@@ -893,7 +893,7 @@ func _peek(p: Vector2) -> String:
 		# durum satırı: kuyuda bugün kalan su, tarlada ekin ve verim, ağılda hayvan sayısı
 		var stl := ""
 		if b.k == "well":
-			stl = "\nBugün kalan su: %d / %d" % [int(b.get("wy", 0)), 15 if g.wk() == "drought" else 30]
+			stl = "\nBugün kalan su: %d / %d" % [int(b.get("wy", 0)), g.well_yield()]
 		elif b.k == "field":
 			stl = "\n%s · toprak verimi %%%d%s" % [{"empty": "Boş", "growing": "Ekin büyüyor (%%%d)" % int(minf(1.0, float(b.g) / Game.GROW) * 100), "ripe": "Ekin olgun, hasat bekliyor"}.get(b.stage, b.stage), int(float(b.fert) * 100), " · dinleniyor" if b.rest else ""]
 		elif b.k == "pen":
