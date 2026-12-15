@@ -397,6 +397,8 @@ func _draw_all() -> void:
 				var mv: bool = not o.path.is_empty()
 				spr("dog_run%d" % (int(o.an * (10 if o.run else 7)) % 4) if mv else "dog_sit", p, 1.0, o.face < 0)
 	draw_birds(vr)
+	draw_ambient(vr)
+	draw_fx()
 	draw_arrows()
 	draw_ghost()
 	for bd in badges:
@@ -1867,6 +1869,119 @@ func _fish_fx(i0: int, i1: int, j0: int, j1: int, s: int) -> void:
 ## kuş sürüleri: gündüz ara sıra ekranın bir ucundan öbürüne V düzeninde geçer
 var birds = null
 var bird_next := 6.0
+
+# ---------------- canlılık: kelebek, yaprak, geri bildirim ----------------
+var amb := []
+var amb_kind := ""
+var amb_rt := 0.0
+const BF_COL := [Color(0.98, 0.96, 0.9), Color(1.0, 0.85, 0.3), Color(0.95, 0.55, 0.2), Color(0.7, 0.8, 1.0)]
+
+func _tile_of(p: Vector2) -> Vector2i:
+	return Vector2i(floori((p.x / 32.0 + p.y / 16.0) * 0.5), floori((p.y / 16.0 - p.x / 32.0) * 0.5))
+
+## mevsimlik canlılar: baharda/yazın gündüz kelebek, sonbaharda ağaçlardan düşen yaprak (yalnız görsel)
+func draw_ambient(vr: Rect2) -> void:
+	var dt := clampf(rt - amb_rt, 0.0, 0.1)
+	amb_rt = rt
+	var s: int = g.vis_season()
+	var kind := ""
+	if not lod and g.wk() != "rain" and g.wk() != "harsh" and not g.is_night():
+		kind = "bf" if s <= 1 else ("leaf" if s == 2 else "")
+	if kind != amb_kind:
+		amb_kind = kind
+		amb.clear()
+	if kind == "":
+		return
+	var want := 9 if kind == "bf" else 14
+	var tries := 4
+	while amb.size() < want and tries > 0:
+		tries -= 1
+		var p := Vector2(randf_range(vr.position.x, vr.end.x), randf_range(vr.position.y, vr.end.y))
+		var t := _tile_of(p)
+		if not g.inb(t.x, t.y) or g.T(t.x, t.y).t == "w":
+			continue
+		if kind == "bf":
+			amb.append({"p": p, "a": randf() * TAU, "life": randf_range(6.0, 12.0), "c": BF_COL[randi() % BF_COL.size()], "ph": randf() * 10.0, "z": randf_range(10.0, 22.0)})
+		else:
+			var o = g.res_at[t.y * Game.N + t.x]
+			if o == null or o.k != "tree" or o.amt <= 0:
+				continue
+			var tp := Game.iso(t.x + 0.5, t.y + 0.5) + Vector2(randf_range(-12, 12), -randf_range(34, 52))
+			amb.append({"p": tp, "y0": tp.y, "life": randf_range(2.5, 4.0), "ph": randf() * 10.0, "c": [Color(0.9, 0.55, 0.15), Color(0.8, 0.3, 0.12), Color(0.95, 0.75, 0.25)][randi() % 3]})
+	for e in amb.duplicate():
+		e.life -= dt
+		if e.life <= 0 or not vr.grow(60).has_point(e.p):
+			amb.erase(e)
+			continue
+		var fade := clampf(e.life, 0.0, 1.0)
+		if kind == "bf":
+			e.a += sin(rt * 1.3 + e.ph) * dt * 2.2
+			e.p += Vector2(cos(e.a), sin(e.a) * 0.5) * 24.0 * dt
+			var b: Vector2 = e.p + Vector2(0, -e.z - sin(rt * 3.0 + e.ph) * 3.0)
+			ellipse(e.p, 3.0, 1.2, Color(0.04, 0.07, 0.02, 0.18 * fade))
+			var fl := absf(sin(rt * 14.0 + e.ph))
+			var c: Color = e.c
+			c.a = fade
+			var w := 4.5 * (0.35 + 0.65 * fl)
+			draw_colored_polygon(PackedVector2Array([b, b + Vector2(-w, -3.5), b + Vector2(-w * 0.8, 1.5)]), c)
+			draw_colored_polygon(PackedVector2Array([b, b + Vector2(w, -3.5), b + Vector2(w * 0.8, 1.5)]), c)
+			draw_line(b + Vector2(0, -1.5), b + Vector2(0, 1.5), Color(0.15, 0.1, 0.05, fade), 1.0)
+		else:
+			e.p += Vector2(sin(rt * 2.2 + e.ph) * 14.0, 16.0) * dt
+			var r: float = rt * 3.0 + e.ph
+			var d := Vector2(cos(r), sin(r) * 0.5) * 2.6
+			var n := Vector2(-d.y, d.x) * 0.55
+			var c2: Color = e.c
+			c2.a = fade
+			draw_colored_polygon(PackedVector2Array([e.p - d, e.p + n, e.p + d, e.p - n]), c2)
+
+const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat"}
+
+## geri bildirim: depoya bırakılan malın üstünde "+N", biten binada toz halkası ve parıltı
+func draw_fx() -> void:
+	if g.fx.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	for e in g.fx.duplicate():
+		if e.t < 0.0:
+			e.t = rt
+		var age: float = rt - e.t
+		if e.k == "pop":
+			if age > 1.3:
+				g.fx.erase(e)
+				continue
+			if lod:
+				continue
+			var a := clampf(1.3 - age, 0.0, 1.0) * clampf(age * 6.0, 0.0, 1.0)
+			var p := Game.iso(e.x, e.y) + Vector2(0, -36.0 - age * 20.0)
+			var txt := "+%d" % e.n
+			var col := Color(0.55, 0.8, 1.0, a) if e.r == "wa" else Color(1.0, 0.93, 0.75, a)
+			var ic: String = POPI.get(e.r, "")
+			var x0 := p.x - 8.0
+			if ic != "" and SP.has(ic):
+				spr(ic, Vector2(p.x - 12.0, p.y + 7.0), 0.75, false, Color(1, 1, 1, a))
+				x0 = p.x - 2.0
+			draw_string_outline(font, Vector2(x0, p.y + 4.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.1, 0.06, 0.02, 0.7 * a))
+			draw_string(font, Vector2(x0, p.y + 4.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
+		elif e.k == "built":
+			if age > 1.2:
+				g.fx.erase(e)
+				continue
+			var c := Game.iso(e.x, e.y)
+			var k := age / 1.2
+			var r: float = 18.0 + k * 46.0
+			var pts := PackedVector2Array()
+			for q in 25:
+				var an := TAU * q / 24.0
+				pts.append(c + Vector2(cos(an) * r, sin(an) * r * 0.5))
+			draw_polyline(pts, Color(0.88, 0.78, 0.6, 0.55 * (1.0 - k)), 3.0 * (1.0 - k) + 1.0)
+			for q in 8:
+				var an2 := TAU * q / 8.0 + 0.4
+				var sp := c + Vector2(cos(an2) * r * 0.6, sin(an2) * r * 0.3 - 20.0 - k * 30.0 - (q % 3) * 8.0)
+				var sz := 4.0 * (1.0 - k)
+				var sc := Color(1.0, 0.9, 0.5, 1.0 - k)
+				draw_line(sp - Vector2(sz, 0), sp + Vector2(sz, 0), sc, 1.5)
+				draw_line(sp - Vector2(0, sz), sp + Vector2(0, sz), sc, 1.5)
 
 func draw_birds(vr: Rect2) -> void:
 	if birds == null:

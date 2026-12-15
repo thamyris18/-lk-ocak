@@ -823,6 +823,13 @@ func _light() -> void:
 		var vs := get_viewport().get_visible_rect().size
 		post_mat.set_shader_parameter("aspect", vs.x / maxf(1.0, vs.y))
 		post_mat.set_shader_parameter("vig", 0.34 if dark > 0.3 else 0.26)
+		# bulut gölgeleri gündüz; yağmurda ve kurak olmayan havada daha belirgin
+		var vs2 := get_viewport().get_visible_rect().size / cam.zoom
+		post_mat.set_shader_parameter("cam_tl", cam.get_screen_center_position() - vs2 * 0.5)
+		post_mat.set_shader_parameter("cam_sz", vs2)
+		post_mat.set_shader_parameter("ctime", Time.get_ticks_msec() / 1000.0)
+		var cl := (1.0 - dark) * (1.0 if g.wk() == "rain" else (0.25 if g.wk() == "drought" else 0.7))
+		post_mat.set_shader_parameter("cloud", cl)
 
 # ---------------- giriş ----------------
 func _to_world(p: Vector2) -> Vector2:

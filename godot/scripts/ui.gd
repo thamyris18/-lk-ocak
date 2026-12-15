@@ -972,7 +972,10 @@ func show_toast(msg: String, warn: bool) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.custom_minimum_size = Vector2(0, 0)
 	var sb: StyleBoxFlat = p.get_theme_stylebox("panel").duplicate()
-	sb.content_margin_left = 8
+	var good: bool = not warn and (msg.contains("tamamlandı") or msg.contains("öğrenildi") or msg.contains("püskürtüldü") or msg.contains("+") or msg.contains("katıldı") or msg.contains("Yeni çağ"))
+	sb.border_width_left = 4
+	sb.border_color = Color(0.95, 0.42, 0.3) if warn else (Color(0.55, 0.82, 0.45) if good else Color(FIRE, 0.8))
+	sb.content_margin_left = 10
 	sb.content_margin_right = 8
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 4
@@ -988,6 +991,9 @@ func show_toast(msg: String, warn: bool) -> void:
 		var o := toasts.get_child(0)
 		toasts.remove_child(o)
 		o.queue_free()
+	p.modulate.a = 0.0
+	var tin := p.create_tween()
+	tin.tween_property(p, "modulate:a", 1.0, 0.25)
 	var tw := p.create_tween()
 	tw.tween_interval(3.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.5)
@@ -1355,7 +1361,25 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 	kbn.pressed.connect(func(): main.set_mode(""); open_sheet(kab_sheet); kab_seen = true; render_kab())
 	mainrow.add_child(kbn)
 	for b in mainrow.get_children():
-		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_font_size_override("font_size", 13)
+	# ana düğmelerde üstte küçük simge, yazı altta
+	var mks := ["build", "jobs", "tech", "kab"]
+	for mi_k in mini(4, mainrow.get_child_count()):
+		var e := [mainrow.get_child(mi_k), mks[mi_k]]
+		var mb: Button = e[0]
+		for stn in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			var sbx: StyleBox = mb.get_theme_stylebox(stn).duplicate()
+			sbx.content_margin_top = 21
+			sbx.content_margin_bottom = 2
+			mb.add_theme_stylebox_override(stn, sbx)
+		var mi := MIcon.new()
+		mi.kind = e[1]
+		mi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mi.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		mi.offset_top = 4
+		mi.offset_bottom = 22
+		mb.add_child(mi)
+		mb.move_child(mi, 0)
 	# küçük harita
 	mini = Mini.new()
 	mini.ui = self
@@ -1363,6 +1387,31 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 	mini.size = Vector2(Mini.W, Mini.W / 2)
 	mini.custom_minimum_size = mini.size
 	lay.add_child(mini)
+
+## ana düğme simgeleri (kodla çizilir)
+class MIcon extends Control:
+	var kind := ""
+	func _draw() -> void:
+		var c := Vector2(size.x * 0.5, size.y * 0.5)
+		var ink := Color("f3e6cf")
+		var fire := Color("f0a63a")
+		match kind:
+			"build":
+				draw_line(c + Vector2(-6, 7), c + Vector2(4, -3), Color(0.72, 0.52, 0.32), 2.5)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(9, 0), c + Vector2(6, 3), c + Vector2(-3, -6)]), ink)
+			"jobs":
+				for o in [Vector2(-5, 0), Vector2(5, 0)]:
+					draw_circle(c + o + Vector2(0, -4), 3.2, ink)
+					draw_colored_polygon(PackedVector2Array([c + o + Vector2(-4.5, 8), c + o + Vector2(-3.5, 0), c + o + Vector2(3.5, 0), c + o + Vector2(4.5, 8)]), ink)
+			"tech":
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-6, 7), c + Vector2(-5, -1), c + Vector2(-1, -9), c + Vector2(1, -3), c + Vector2(4, -7), c + Vector2(6, 1), c + Vector2(6, 7)]), fire)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-3, 7), c + Vector2(-2, 1), c + Vector2(0, -3), c + Vector2(3, 2), c + Vector2(3, 7)]), Color(1.0, 0.9, 0.55))
+			"kab":
+				draw_rect(Rect2(c + Vector2(-3, -9), Vector2(6, 18)), Color(0.72, 0.52, 0.32))
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -6), c + Vector2(-10, -9), c + Vector2(-8, -3), c + Vector2(-3, -2)]), ink)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(3, -6), c + Vector2(10, -9), c + Vector2(8, -3), c + Vector2(3, -2)]), ink)
+				draw_circle(c + Vector2(-1.2, -6), 0.9, Color(0.1, 0.06, 0.03))
+				draw_circle(c + Vector2(1.2, -6), 0.9, Color(0.1, 0.06, 0.03))
 
 func _act(t: String, f: Callable, on := false) -> Button:
 	var b := _button(t)

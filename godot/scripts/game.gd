@@ -348,6 +348,7 @@ const EV_P := 0.3
 var moods: Array = []              # geçici mutluluk: {n, until}
 var trader = null
 var caravans := []
+var fx := []   # görsel geri bildirim: {k: "pop"/"built", x, y, ...}; world_view çizer ve siler (kayda girmez)
 var age_new := -1   # yeni çağa geçildi: arayüz tören penceresi açar (kayda girmez)   # yoldaki kervanlar (yalnız görsel, kayda girmez)
 var trader_next := 12
 var arrows: Array = []
@@ -3176,6 +3177,8 @@ func deposit(v: Dictionary) -> void:
 				warned["full" + c.r] = day + 3
 				say("Depolar dolu: %s sığmıyor. Depo kur ya da ambara yükselt." % RESN[c.r], false, v.x, v.y)
 	st[c.r] += n
+	if n > 0 and fx.size() < 40:
+		fx.append({"k": "pop", "x": v.x, "y": v.y, "r": c.r, "n": n, "t": -1.0})
 
 const DEATHN := {"aclik": "Açlık", "susuz": "Susuzluk", "sefer": "Seferde kayıp", "soguk": "Soğuk", "hastalik": "Hastalık", "kurt": "Kurtlar", "ayi": "Ayı", "akin": "Akıncılar", "av": "Av hayvanları", "yas": "Yaşlılık", "diger": "Diğer"}
 
@@ -3254,6 +3257,8 @@ func built(b: Dictionary) -> void:
 		b.sprung = false
 		return
 	say("%s tamamlandı." % BD[b.k].name, false, b.i + 0.5, b.j + 0.5)
+	if fx.size() < 40:
+		fx.append({"k": "built", "x": b.i + 0.5, "y": b.j + 0.5, "t": -1.0})
 	if b.k == "well" or b.k == "field":
 		upd_wet()
 	if b.k == "tower" and free_count() > 0 and want.get("guard", 0) < slots("guard"):

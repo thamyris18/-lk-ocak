@@ -76,6 +76,23 @@ func _draw() -> void:
 		var q := Game.iso(o.i + 0.5, o.j + 0.5)
 		if vr.has_point(q):
 			_glow(q + Vector2(0, -24), 100, Color(1.0, 0.45, 0.15, 0.25 + 0.45 * dark))
+	# ateş böcekleri: bahar ve yaz geceleri, dünyaya bağlı ızgarada (kamera kayınca yerinde kalırlar)
+	if dark > 0.3 and g.season() <= 1 and g.wk() != "rain" and cam.zoom.x > 0.7:
+		var cell := 150.0
+		var gx0 := floori(vr.position.x / cell)
+		var gy0 := floori(vr.position.y / cell)
+		for gy in range(gy0, gy0 + int(vr.size.y / cell) + 2):
+			for gx in range(gx0, gx0 + int(vr.size.x / cell) + 2):
+				var h := absi(gx * 73856093 ^ gy * 19349663) % 1000
+				if h > 380:
+					continue
+				var base := Vector2((gx + (h % 97) / 97.0) * cell, (gy + (h % 61) / 61.0) * cell)
+				var k := float(h)
+				var fp := base + Vector2(sin(rt * 0.6 + k) * 26.0, cos(rt * 0.45 + k * 1.3) * 14.0)
+				var pulse := maxf(0.0, sin(rt * 1.8 + k * 2.1))
+				if pulse > 0.05:
+					_glow(fp, 14.0, Color(0.7, 1.0, 0.35, 0.5 * pulse * dark))
+					_glow(fp, 4.0, Color(0.95, 1.0, 0.7, 0.9 * pulse * dark))
 	# komşu köylerin ateşleri uzaktan görünür
 	if on:
 		for tb in g.tribes:
