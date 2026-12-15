@@ -119,6 +119,58 @@ const UPG := {
 }
 const TITLES := {"wood": "Usta Oduncu", "stone": "Taş Ustası", "gather": "Bilge Toplayıcı", "farm": "Usta Çiftçi", "hunt": "Usta Avcı",
 	"fish": "Usta Balıkçı", "pottery": "Usta Çömlekçi", "build": "Usta Yapıcı", "craft": "Usta Zanaatkâr", "heal": "Bilge Şifacı", "herd": "Usta Çoban"}
+## Gelenekler: orta oyunda biriken bilgi ve odun/taşı harcatan, kademeli (en çok 5) kalıcı gelişimler.
+## Kademe bedeli: bilgi 4 + 3×kademe, kaynak 40×(kademe+1). Çağ sınırı: en çok çağ+2 (Orta Taş'ta 3). Orta Taş'tan açılır.
+const TRAD := {
+	"top": {"n": "Toplayıcılık", "d": "toplama %d%% hızlı", "r": "w"},
+	"av": {"n": "Avcılık", "d": "av ve balık %d%% hızlı", "r": "w"},
+	"tar": {"n": "Tarım", "d": "ekim ve hasat %d%% hızlı", "r": "s"},
+	"yapi": {"n": "Yapı ustalığı", "d": "inşaat, odun ve taş %d%% hızlı", "r": "s"},
+	"sifa": {"n": "Şifa bilgisi", "d": "hastalanma %d%% az", "r": "w"},
+	"ocak": {"n": "Ocak geleneği", "d": "kış odunu ve bozulma %d%% az", "r": "s"},
+}
+const TRAD_K := {"gather": "top", "hunt": "av", "fish": "av", "farm": "tar", "build": "yapi", "wood": "yapi", "stone": "yapi"}
+var trad := {}   # gelenek → kademe (kayda girer)
+
+func trad_lv(k: String) -> int:
+	return int(trad.get(k, 0))
+
+func trad_max() -> int:
+	return mini(5, age + 2)
+
+func trad_cost(k: String) -> Array:
+	var l := trad_lv(k)
+	return [4 + 3 * l, TRAD[k].r, 40 * (l + 1)]
+
+func trad_why(k: String) -> String:
+	if age < 1:
+		return "Orta Taş Çağı'nda açılır"
+	if trad_lv(k) >= 5:
+		return "en üst kademe"
+	if trad_lv(k) >= trad_max():
+		return "sonraki kademe sonraki çağda"
+	var c := trad_cost(k)
+	if kp < c[0]:
+		return "%d bilgi gerek" % c[0]
+	if int(st.get(c[1], 0)) < c[2]:
+		return "%d %s gerek" % [c[2], "odun" if c[1] == "w" else "taş"]
+	return ""
+
+func trad_up(k: String) -> bool:
+	if trad_why(k) != "":
+		return false
+	var c := trad_cost(k)
+	kp -= c[0]
+	st[c[1]] -= c[2]
+	trad[k] = trad_lv(k) + 1
+	toast.emit("Gelenek güçlendi: %s %d. kademe (%s)." % [TRAD[k].n, trad[k], TRAD[k].d % trad_pct(k)], false)
+	cult += 3.0
+	return true
+
+## geleneğin şimdiki etkisi yüzde olarak
+func trad_pct(k: String) -> int:
+	return trad_lv(k) * (10 if k == "sifa" or k == "ocak" else 8)
+
 const RITUALS := {
 	"yagmur": {"n": "Yağmur duası", "f": 10, "d": "Kuraklığı bitirir, yağmur getirir."},
 	"av": {"n": "Av büyüsü", "f": 8, "d": "3 gün avcılar %30 hızlı."},
@@ -1722,6 +1774,8 @@ func mult(v: Dictionary, k: String) -> float:
 		tm *= 0.9 if faith == "ayi" else 1.0
 	elif k == "build" and faith == "kartal":
 		tm *= 1.15
+	if TRAD_K.has(k):
+		tm *= 1.0 + 0.08 * trad_lv(TRAD_K[k])   # gelenek
 	return tm * v.get("sf", 1.0) * (1.0 + 0.1 * lvl(v, k)) * (1.1 if v.hap > 70 else (0.8 if v.hap < 30 else 1.0)) * (0.85 if v.age >= 55 else 1.0) * tool_mult()
 
 func best_skill(v: Dictionary) -> String:
@@ -2149,6 +2203,7 @@ func _reset_p3() -> void:
 	tool_tier = 0
 	wild = []
 	wherds = []      # önceki oyunun sürü merkezleri kalmasın
+	trad = {}
 	_fr_day = -1     # şenlik halkası ve ateş başı önbelleği yeni oyunda/yüklemede yeniden kurulsun
 	hearth_d = -1
 	bears = []
@@ -3014,6 +3069,8 @@ func advice() -> Array:
 			cheap = mini(cheap, x.cost)
 	if kp >= cheap:
 		out.append("%d bilgi puanın var: Gelişim panelinden bir buluş öğren." % kp)
+	elif TRAD.keys().any(func(tk): return trad_why(tk) == ""):
+		out.append("%d bilgi puanın var: Gelişim panelinin başındaki Gelenekler'den birini güçlendir." % kp)
 	var fr := free_count()
 	if fr >= 3:
 		out.append("%d köylü boşta: İşçiler panelinden iş ver." % fr)
@@ -3900,7 +3957,7 @@ func new_day() -> void:
 				br += 1
 		st.c -= br
 	if s == 3:
-		var wn := ceili(pop * 0.5 * (2.0 if harsh else 1.0) * (1.25 if faith == "kartal" else 1.0) * (0.6 if buffs.get("ocak", -1) >= day else 1.0))
+		var wn := ceili(pop * 0.5 * (2.0 if harsh else 1.0) * (1.25 if faith == "kartal" else 1.0) * (0.6 if buffs.get("ocak", -1) >= day else 1.0) * (1.0 - 0.08 * trad_lv("ocak")))
 		if st.w >= wn:
 			st.w -= wn
 		else:
@@ -3909,7 +3966,7 @@ func new_day() -> void:
 			for v in vil:
 				v.hunger += 1
 			toast.emit("Odun bitti. Kabile üşüyor!", true)
-	var rate := (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.7 if spec_found("salt") else 1.0)
+	var rate := (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.7 if spec_found("salt") else 1.0) * (1.0 - 0.1 * trad_lv("ocak"))
 	var loss := floori(maxi(0, st.f - st.p * 10 - count("rack") * 15 - count_lv("store", 2) * 25) * rate)
 	if loss > 0:
 		st.f -= loss
@@ -3968,7 +4025,7 @@ func new_day() -> void:
 				if over:
 					return
 		else:
-			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0)
+			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0) * (1.0 - 0.1 * trad_lv("sifa"))
 			if randf() < ch:
 				v.sick = 1
 				v.sick_d = 0
@@ -4023,7 +4080,7 @@ func new_day() -> void:
 	if event == null and faith_ask:
 		faith_ask = false
 		event = make_event("inanc")
-	elif event == null and day > 0 and vil.size() >= 3 and not hostile_active() and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and ((s == 2 and day % SDAYS == SDAYS - 1) or (s == 0 and day % SDAYS == 0)):   # kurt/akın varken şenlik önerilmez
+	elif event == null and day > 0 and vil.size() >= 3 and not hostile_active() and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and (s == 2 and day % SDAYS == SDAYS - 1):   # yılda bir, hasatta (bahar şenliği hasadın 6 gün ardından geliyordu: çok sıktı)   # kurt/akın varken şenlik önerilmez
 		event = make_event("senlik")
 		last_event = day
 	elif event == null and _story_pop():
@@ -4395,7 +4452,7 @@ func ser() -> Dictionary:
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
-		"vid_next": vid_next, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
+		"vid_next": vid_next, "trad": trad, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
 		# yangın ve kamp savunucuları: kaydet/yükle ile söndürülemesin, dirilmesin
 		"burn": burning.map(func(o): return [res.find(o), o.burn]), "bburn": bburn.map(func(b): return [bld.find(b), b.burn]),
 		"camp_left": campers.size() if camp != null and camp.get("sp", false) else -1,
@@ -4608,6 +4665,10 @@ func load_data(d: Dictionary) -> bool:
 	for x in d.vil:
 		vload(x)
 	vid_next = maxi(vid_next, int(d.get("vid_next", 0)))
+	trad = {}
+	for tk in d.get("trad", {}):
+		if TRAD.has(tk):
+			trad[tk] = clampi(int(d.trad[tk]), 0, 5)
 	if exped != null:   # seferdekilerin kimlikleri yeni doğanlara verilmesin
 		for x in exped.m:
 			vid_next = maxi(vid_next, int(x.get("id", 0)) + 1)
@@ -5666,7 +5727,7 @@ func forecast() -> Dictionary:
 	var in_s := day % SDAYS
 	var eat_n := ceili(base)
 	var eat_w := ceili(base * 1.5 * (1.25 if harsh else 1.0))
-	var wood_w := ceili(pop * 0.5 * (2.0 if harsh else 1.0))
+	var wood_w := ceili(pop * 0.5 * (2.0 if harsh else 1.0) * (1.0 - 0.08 * trad_lv("ocak")))
 	var eat_now := eat_w if s == 3 else eat_n
 	var to_winter := 0
 	var winter_left := 0
@@ -5675,12 +5736,12 @@ func forecast() -> Dictionary:
 	if s < 3:
 		to_winter = (3 - s) * SDAYS - in_s
 		need_food = eat_n * to_winter + ceili(base * 1.5) * SDAYS
-		winter_wood = ceili(pop * 0.5) * SDAYS
+		winter_wood = ceili(pop * 0.5 * (1.0 - 0.08 * trad_lv("ocak"))) * SDAYS
 	else:
 		winter_left = SDAYS - in_s
 		need_food = eat_w * winter_left
 		winter_wood = wood_w * winter_left
-	var spoil := floori(maxf(0, st.f - (st.p * 10 + count("rack") * 15)) * (0.1 if s == 1 else (0.02 if s == 3 else 0.06)))
+	var spoil := floori(maxf(0, st.f - (st.p * 10 + count("rack") * 15)) * (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (1.0 - 0.1 * trad_lv("ocak")))
 	return {"s": s, "to_winter": to_winter, "winter_left": winter_left, "eat_now": eat_now,
 		"food_days": floori(st.f / eat_now) if eat_now > 0 else 99, "need_food": need_food, "winter_wood": winter_wood,
 		"spoil": spoil, "ok_food": st.f >= need_food, "ok_wood": st.w >= winter_wood}
@@ -5875,13 +5936,13 @@ func strength() -> int:
 
 func wolf_pack() -> int:
 	var n := 2 + vil.size() / 8 + age + (1 if season() == 3 else 0)
-	var mx := 7 if diff == 2 else (3 if diff == 0 else 5)
+	var mx := 6 if diff == 2 else (3 if diff == 0 else 5)   # Zor'da en çok 6 (7 iken kurt ölümleri Normal'in 3 katıydı)
 	if day < SDAYS * 4 and diff < 2:
 		mx = 2   # ilk yıl küçük sürüler
 	return clampi(n + (1 if diff == 2 else 0) - (1 if diff == 0 else 0), 1, mx)
 
 func wolf_dmg() -> int:
-	return [10, 16, 24][diff]
+	return [10, 16, 20][diff]
 
 # ---------------- depolama ----------------
 const STORE_R := ["w", "s", "f"]

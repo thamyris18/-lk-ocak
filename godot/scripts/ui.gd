@@ -49,6 +49,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = _make_theme()
 	add_child(root)
+	_boost_wheels.call_deferred()
 	var safe := MarginContainer.new()
 	safe.set_anchors_preset(Control.PRESET_FULL_RECT)
 	safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -377,6 +378,37 @@ func _ready() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.modulate = Color(1, 1, 1, 0.7)
 	tb.add_child(note)
+	# gelenekler (Orta Taş'tan): biriken bilgi ve odun/taş için kademeli kalıcı gelişimler
+	trad_hdr = Label.new()
+	trad_hdr.add_theme_font_size_override("font_size", 15)
+	trad_hdr.add_theme_color_override("font_color", FIRE)
+	trad_hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tb.add_child(trad_hdr)
+	for tk in Game.TRAD:
+		var r := HBoxContainer.new()
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 0)
+		var n := Label.new()
+		n.add_theme_font_size_override("font_size", 14)
+		var d := Label.new()
+		d.add_theme_font_size_override("font_size", 11)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.modulate = Color(1, 1, 1, 0.7)
+		v.add_child(n)
+		v.add_child(d)
+		r.add_child(v)
+		var bt := _button("")
+		bt.custom_minimum_size = Vector2(84, 40)
+		bt.add_theme_font_size_override("font_size", 13)
+		var tk2: String = tk
+		bt.pressed.connect(func():
+			if g.trad_up(tk2):
+				render_tech()
+				render_jobs())
+		r.add_child(bt)
+		tb.add_child(r)
+		trad_rows[tk] = {"row": r, "n": n, "d": d, "b": bt}
 	for a in Game.AGES.size():
 		var ah := Label.new()
 		ah.add_theme_font_size_override("font_size", 15)
@@ -705,9 +737,27 @@ func render_jobs() -> void:
 	(mgr_focus.values()[0] as Control).get_parent().visible = g.mgr.on
 	free_badge.text = str(fc)
 
+var trad_hdr: Label
+var trad_rows := {}
+
 func render_tech() -> void:
 	if g == null:
 		return
+	var trad_on: bool = g.age >= 1
+	trad_hdr.visible = trad_on
+	trad_hdr.text = "Gelenekler · kademe sınırı %d (çağ ilerledikçe artar)" % g.trad_max()
+	for tk in Game.TRAD:
+		var tr: Dictionary = trad_rows[tk]
+		tr.row.visible = trad_on
+		if not trad_on:
+			continue
+		var lv: int = g.trad_lv(tk)
+		var c: Array = g.trad_cost(tk)
+		var why: String = g.trad_why(tk)
+		tr.n.text = "%s · %d/5" % [Game.TRAD[tk].n, lv]
+		tr.d.text = (("Şimdi: " + Game.TRAD[tk].d % g.trad_pct(tk)) if lv > 0 else "Henüz alınmadı") + ("" if lv >= 5 else "\nSonraki kademe: %d bilgi, %d %s" % [c[0], c[2], "odun" if c[1] == "w" else "taş"]) + ("" if why == "" or why.ends_with("gerek") else " · " + why)
+		tr.b.text = "Tamam" if lv >= 5 else "Geliştir"
+		tr.b.disabled = why != ""
 	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
 	# öğrenilen buluşlar gizlenir, başlıkta sayısı yazar: alınabilecekler kaydırmadan görünsün
 	var learned := {}
@@ -1593,6 +1643,32 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	over_box.get_parent().move_child(newg, over_box.get_index() + 1)
 	_ready_p6(over_box.get_parent(), kb, nv)
 
+var welcome_box: PanelContainer
+
+## ilk açılış (kayıt yok): oyunun adı, kısa tanıtım, öğreticiyle ya da kendi seçimiyle başlama
+func show_welcome() -> void:
+	if welcome_box == null:
+		var m := _modal(420)
+		welcome_box = m[0]
+		m[2].text = "İlk Ocak"
+		m[2].add_theme_font_size_override("font_size", 26)
+		m[3].text = "Buz Çağı'nın sonunda beş kişilik bir kabile ilk ateşini yakıyor. Onları kışlardan, kurtlardan ve akınlardan geçir; Taş Çağı'ndan Tunç Çağı'na taşı."
+		var a := _button("Öğreticiyle başla (önerilen)")
+		a.custom_minimum_size = Vector2(0, 46)
+		a.pressed.connect(func():
+			welcome_box.visible = false
+			g.speed = 1
+			_sync_speed())
+		m[1].add_child(a)
+		var b := _button("Kendim seçeyim: zorluk, harita, senaryo")
+		b.custom_minimum_size = Vector2(0, 46)
+		b.pressed.connect(func():
+			welcome_box.visible = false
+			open_newg())
+		m[1].add_child(b)
+		newg.get_parent().add_child(welcome_box)   # yeni oyun paneliyle aynı katman
+	welcome_box.visible = true
+
 func open_newg() -> void:
 	newg_diff = g.diff
 	newg_scen = g.scen if main.goals_ever() >= Game.SCEN[g.scen].need else ""
@@ -1776,6 +1852,22 @@ func fit_modals() -> void:
 			# yeni boyla ortala (merkez çapası boyut değişince kendiliğinden ortalamaz)
 			p.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 
+## fare tekeri panellerde tık başına ~45 px kaydırıyordu (uzun listelerde çok yavaş): her tıka 48 px eklenir
+func _wheel_boost(sc: ScrollContainer) -> void:
+	if sc.has_meta("wb"):
+		return
+	sc.set_meta("wb", true)
+	sc.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			if e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				sc.scroll_vertical += 48
+			elif e.button_index == MOUSE_BUTTON_WHEEL_UP:
+				sc.scroll_vertical -= 48)
+
+func _boost_wheels() -> void:
+	for n in find_children("*", "ScrollContainer", true, false):
+		_wheel_boost(n)
+
 func _modal(w: float) -> Array:
 	var p := _panel(Color(PANEL.r, PANEL.g, PANEL.b, 0.97))
 	p.visible = false
@@ -1790,6 +1882,7 @@ func _modal(w: float) -> Array:
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.add_child(v)
 	p.add_child(sc)
+	_wheel_boost(sc)
 	modals.append([p, sc, v])
 	p.visibility_changed.connect(func(): fit_modals.call_deferred())   # açılır açılmaz doğru boyda olsun
 	var t := Label.new()
@@ -1980,7 +2073,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	perk_box.visible = false
 
 func modal_open() -> bool:
-	return (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (welcome_box != null and welcome_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:

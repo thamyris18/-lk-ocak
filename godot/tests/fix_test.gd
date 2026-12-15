@@ -773,6 +773,24 @@ func _init():
 		r3.day += 3
 		r3.new_day()
 	ok.append(["çocuk çoksa bebek doğmaz", r3.vil.filter(func(r3v): return r3v.child).size() <= 6])
+	# ---- gelenekler ----
+	var gt := Game.new()
+	gt.seed_override = 7070
+	gt.fresh_game()
+	ok.append(["gelenek Eski Taş'ta kapalı", gt.trad_why("top") != ""])
+	gt.age = 1
+	gt.kp = 50
+	gt.st.w = 300
+	var gv0: Dictionary = gt.vil[0]
+	var m0: float = gt.mult(gv0, "gather")
+	ok.append(["gelenek alınır, bedel düşer", gt.trad_up("top") and gt.kp == 46 and gt.st.w == 260 and gt.trad_lv("top") == 1])
+	ok.append(["gelenek toplamayı hızlandırır", gt.mult(gv0, "gather") > m0 * 1.07])
+	gt.trad_up("top")
+	gt.trad_up("top")
+	ok.append(["gelenek çağ sınırını aşmaz", gt.trad_lv("top") == 3 and gt.trad_why("top") != ""])
+	var gt2 := Game.new()
+	gt2.load_data(JSON.parse_string(JSON.stringify(gt.ser())))
+	ok.append(["gelenekler kayda girer", gt2.trad_lv("top") == 3])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

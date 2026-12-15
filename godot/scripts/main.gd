@@ -172,7 +172,11 @@ func _ready() -> void:
 			cam.position = Game.iso(fc0.i + 0.5, fc0.j + 0.5) - Vector2(0, 10)
 			cam.zoom = Vector2.ONE * 1.6
 	elif not _load():
+		# ilk açılış: köy öğreticiyle hazır ama durur; karşılama penceresi seçtirir
 		_start_fresh(1, true)
+		if not hs.begins_with("#demo"):
+			g.speed = 0
+			ui.show_welcome()
 	elif not hs.begins_with("#demo"):
 		ui.show_back("Kaldığın yerden devam ediyorsun.")
 	perf_on = hs.contains("perf")
@@ -886,7 +890,15 @@ func _peek(p: Vector2) -> String:
 			return "%s\nYükseltiliyor" % bs
 		if not b.done:
 			return "%s\nİnşa ediliyor: %%%d" % [bs, int(b.prog / Game.BD[b.k].work * 100)]
-		return bs + ("\n" + Game.BD[b.k].desc if Game.BD.has(b.k) else "")
+		# durum satırı: kuyuda bugün kalan su, tarlada ekin ve verim, ağılda hayvan sayısı
+		var stl := ""
+		if b.k == "well":
+			stl = "\nBugün kalan su: %d / %d" % [int(b.get("wy", 0)), 15 if g.wk() == "drought" else 30]
+		elif b.k == "field":
+			stl = "\n%s · toprak verimi %%%d%s" % [{"empty": "Boş", "growing": "Ekin büyüyor (%%%d)" % int(minf(1.0, float(b.g) / Game.GROW) * 100), "ripe": "Ekin olgun, hasat bekliyor"}.get(b.stage, b.stage), int(float(b.fert) * 100), " · dinleniyor" if b.rest else ""]
+		elif b.k == "pen":
+			stl = "\nİçinde %d / 4 hayvan" % g.pen_count(b)
+		return bs + stl + ("\n" + Game.BD[b.k].desc if Game.BD.has(b.k) else "")
 	var o = g.res_at[j * Game.N + i]
 	if o != null:
 		match o.k:
@@ -1072,14 +1084,17 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 		if sp.found and (Game.iso(sp.i + 0.5, sp.j + 0.5) - Vector2(0, 10)).distance_to(w) < 26:
 			view.sel = sp
 			return
+	# köylü: yürüyen köylü dokunuşa kadar yer değiştirir, onun alanı daha geniş (30 px, duranlar 22 px)
 	var best = null
-	var bd := 18.0 * 18.0
+	var bd := 1.0
 	for v in g.vil:
 		if v.hidden:
 			continue
 		var q: Vector2 = Game.iso(v.x, v.y) - Vector2(0, 14)
-		if q.distance_squared_to(w) < bd:
-			bd = q.distance_squared_to(w)
+		var rr: float = 30.0 if not v.path.is_empty() else 22.0
+		var dn: float = q.distance_to(w) / rr
+		if dn < bd:
+			bd = dn
 			best = v
 	if best != null:
 		view.sel = best

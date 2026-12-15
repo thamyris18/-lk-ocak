@@ -1775,13 +1775,18 @@ func draw_birds(vr: Rect2) -> void:
 		var off: Vector2 = -fw * row * 13.0 + side * row * 11.0 * (1 if k % 2 == 1 else -1)
 		var b: Vector2 = birds.p + off
 		var flap := sin(rt * 9.0 + k * 1.3)
-		var wing := 6.0
-		var up := Vector2(0, -2.5 - flap * 2.5)
-		segs.append_array([b, b - side * wing + up - fw * 2.0, b, b + side * wing + up - fw * 2.0])
+		# martı biçimli kanat: gövdeden yukarı kalkan iç kanat, aşağı inen uç (iki çizgi gibi değil, kuş gibi okunsun)
+		var wing := 8.0
+		var up := Vector2(0, -3.0 - flap * 2.5)
+		var tip := Vector2(0, 1.0 - flap * 1.5)
+		for sg in [-1.0, 1.0]:
+			var m: Vector2 = b + side * sg * wing * 0.45 + up - fw * 1.0
+			var e: Vector2 = b + side * sg * wing + tip - fw * 2.5
+			segs.append_array([b, m, m, e])
 		var sb := b + Vector2(18, 70)
 		shad.append_array([sb, sb - side * wing - fw * 2.0, sb, sb + side * wing - fw * 2.0])
 	draw_multiline(shad, Color(0.05, 0.08, 0.03, 0.16), 2.0)
-	draw_multiline(segs, Color(0.12, 0.10, 0.09, 0.85), 1.6)
+	draw_multiline(segs, Color(0.24, 0.21, 0.18, 0.8), 1.5)
 
 ## ocaktan yükselen kıvılcımlar
 func sparks(p: Vector2, seed: float) -> void:

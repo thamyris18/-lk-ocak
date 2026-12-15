@@ -68,6 +68,14 @@ func player_day() -> void:
 		if g.kp >= x.cost:
 			g.research(x.k)
 			break
+	# gelenekler: bilgi ve fazla odun/taş varsa en düşük kademeliyi güçlendir
+	var tks: Array = Game.TRAD.keys()
+	tks.sort_custom(func(a, b): return g.trad_lv(a) < g.trad_lv(b))
+	for tk in tks:
+		var tc: Array = g.trad_cost(tk)
+		if g.trad_why(tk) == "" and int(g.st.get(tc[1], 0)) - tc[2] > g.scap() * 0.4:
+			g.trad_up(tk)
+			break
 	# yükseltme
 	for b in g.bld:
 		if b.done and not b.up and (b.k == "hut" or b.k == "store") and b.lv < 2 and g.can_upgrade(b) == "ok":
@@ -138,6 +146,7 @@ func _init() -> void:
 		print("  çağ günleri: ", age_day)
 		print("  törenler: ", rit_n)
 		print("  ölümler: ", g.stats.get("dc", {}), " toplam ", g.stats.get("deaths", 0))
+		print("  gelenekler ", g.trad)
 		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
 		var reqs := []
 		for x in Game.TECH:

@@ -79,6 +79,8 @@ func check_all(dt: float) -> void:
 		var sig := "-" if j == null else "%s/%s" % [j.type, j.get("ph", "")]
 		var id: int = v.get("id", 0)
 		var L = last.get(id)
+		if sig.begins_with("watch") or sig.begins_with("sleep"):
+			continue   # kulede nöbet ve (hastanın) uykusu uzun sürer
 		if L != null and L[0] == sig and absf(L[1] - v.x) < 0.05 and absf(L[2] - v.y) < 0.05 and sig != "-" and not v.get("hidden", false):
 			L[3] += dt
 			if L[3] > Game.DAY * 3 and not L[4]:
