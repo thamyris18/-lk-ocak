@@ -29,6 +29,21 @@ var hint_lbl: Label
 var over_box: PanelContainer
 var over_lbl: Label
 var build_btns := {}
+var build_grid: GridContainer
+var build_note: Label
+var bcat := "koy"
+var bcat_btns := {}
+var bicon_age := -1
+## inşa kategorileri (Game.BORDER sırası korunur)
+const BCAT := {
+	"koy": {"n": "Köy", "k": ["hut", "store", "well", "road", "field"], "d": "Barınak, depo, su ve yollar."},
+	"yiy": {"n": "Yiyecek", "k": ["lodge", "fish", "rack", "pen", "forester"], "d": "Av, balık, ağıl ve yiyecek saklama."},
+	"zan": {"n": "Zanaat", "k": ["pottery", "workshop", "tailor", "healer", "market"], "d": "Çömlek, alet, giysi, şifa ve ticaret."},
+	"inan": {"n": "İnanç", "k": ["grave", "totem", "shaman", "menhir", "anit"], "d": "Kültür, mutluluk ve kabilenin mirası."},
+	"sav": {"n": "Savunma", "k": ["fence", "wall", "swall", "trap", "tower"], "d": "Kurtlara ve akıncılara karşı."},
+	"bol": {"n": "Bölge", "k": ["zone_nocut", "zone_gather", "zone_del"], "d": "Haritada alan çiz: köylüler buna göre çalışır."},
+}
+const BCAT_ORDER := ["koy", "yiy", "zan", "inan", "sav", "bol"]
 var side: VBoxContainer
 var hint_ok: Button
 var mid_box: VBoxContainer
@@ -36,6 +51,7 @@ const MINOR := ["becerisinde", "büyüdü, artık", "Otomatik kural"]
 var side_gap: Control
 var turn: ColorRect
 var tech_sheet: PanelContainer
+var tree   # tam ekran gelişim ağacı (tech_tree.gd)
 var tech_rows := {}
 var kp_lbl: Label
 var kp_badge: Label
@@ -208,48 +224,60 @@ func _ready() -> void:
 	side_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	side.add_child(side_gap)
 
-	# inşa paneli
+	# inşa paneli: kategori sekmeleri + resimli kartlar
 	build_sheet = _sheet("İnşa et")
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	build_sheet.get_meta("body").add_child(grid)
+	var bbody: VBoxContainer = build_sheet.get_meta("body")
+	var btabs := HBoxContainer.new()
+	btabs.add_theme_constant_override("separation", 3)
+	var bsc: ScrollContainer = bbody.get_parent()
+	bsc.get_parent().add_child(btabs)
+	bsc.get_parent().move_child(btabs, 1)   # sekmeler kaydırılmaz, başlığın altında durur
+	for ck in BCAT_ORDER:
+		var cb := _button(BCAT[ck].n)
+		cb.toggle_mode = true
+		cb.custom_minimum_size = Vector2(0, 32)
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.add_theme_font_size_override("font_size", 12)
+		var ck2: String = ck
+		cb.pressed.connect(func(): _set_bcat(ck2))
+		btabs.add_child(cb)
+		bcat_btns[ck] = cb
+	build_grid = GridContainer.new()
+	build_grid.columns = 3
+	build_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	build_grid.add_theme_constant_override("h_separation", 6)
+	build_grid.add_theme_constant_override("v_separation", 6)
+	bbody.add_child(build_grid)
 	for k in Game.BORDER:
-		var b := _button("")
-		b.custom_minimum_size = Vector2(0, 54)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 13)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.clip_text = true
-		var c: Dictionary = Game.BD[k].cost
-		b.text = "%s\n%s" % [Game.BD[k].name, _cost_s(c)]
-		b.tooltip_text = Game.BD[k].desc
 		var kk: String = k
-		b.pressed.connect(func():
+		var c: Dictionary = Game.BD[k].cost
+		var card := _bcard(k, Game.BD[k].name, func():
 			var tk: String = Game.BD[kk].get("tech", "")
 			if tk != "" and not g.tech.has(tk):
-				show_toast("%s için Gelişim panelinden “%s” öğren." % [Game.BD[kk].name, g.tech_def(tk).name], false)
+				show_toast("%s için Gelişim'den “%s” öğren." % [Game.BD[kk].name, g.tech_def(tk).name], false)
 				return
 			if not g.afford(kk):
 				show_toast("%s: %s gerekli." % [Game.BD[kk].name, _cost_s(c)], false)
 				return
 			open_sheet(null)
 			build_chosen.emit(kk))
-		grid.add_child(b)
-		build_btns[k] = b
-	for zk in [["zone_nocut", "Kesme yasağı\nağaç kesilmez"], ["zone_gather", "Toplama alanı\nönce burası"], ["zone_del", "Bölge sil\niçine dokun"]]:
-		var zb := _button(zk[1])
-		zb.custom_minimum_size = Vector2(0, 54)
-		zb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		zb.add_theme_font_size_override("font_size", 13)
-		zb.modulate = Color(0.85, 0.95, 1.0)
+		card.tooltip_text = Game.BD[k].desc
+		build_grid.add_child(card)
+		build_btns[k] = card
+	for zk in [["zone_nocut", "Kesme yasağı", "ağaç kesilmez"], ["zone_gather", "Toplama alanı", "önce burası"], ["zone_del", "Bölge sil", "içine dokun"]]:
 		var zm: String = zk[0]
-		zb.pressed.connect(func():
+		var zc := _bcard(zm, zk[1], func():
 			open_sheet(null)
 			main.set_mode(zm))
-		grid.add_child(zb)
+		zc.get_meta("cost").text = zk[2]
+		build_grid.add_child(zc)
+		build_btns[zm] = zc
+	build_note = Label.new()
+	build_note.add_theme_font_size_override("font_size", 12)
+	build_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	build_note.modulate = Color(1, 1, 1, 0.75)
+	bbody.add_child(build_note)
+	_set_bcat("koy")
 	side.add_child(build_sheet)
 
 	# işçi paneli
@@ -298,8 +326,15 @@ func _ready() -> void:
 	mgr_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mgr_note.modulate = Color(1, 1, 1, 0.7)
 	jobs_sheet.get_meta("body").add_child(mgr_note)
+	var jgrid := GridContainer.new()
+	jgrid.columns = 2
+	jgrid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	jgrid.add_theme_constant_override("h_separation", 14)
+	jgrid.add_theme_constant_override("v_separation", 2)
+	jobs_sheet.get_meta("body").add_child(jgrid)
 	for R in Game.ROLES:
 		var r := HBoxContainer.new()
+		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_theme_constant_override("separation", 0)
@@ -320,19 +355,19 @@ func _ready() -> void:
 		v.add_child(note)
 		r.add_child(v)
 		var minus := _button("−")
-		minus.custom_minimum_size = Vector2(42, 42)
+		minus.custom_minimum_size = Vector2(38, 40)
 		var cnt := Label.new()
 		cnt.custom_minimum_size = Vector2(26, 0)
 		cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var plus := _button("+")
-		plus.custom_minimum_size = Vector2(42, 42)
+		plus.custom_minimum_size = Vector2(38, 40)
 		var rk: String = R.k
 		minus.pressed.connect(func(): _change_job(rk, -1))
 		plus.pressed.connect(func(): _change_job(rk, 1))
 		r.add_child(minus)
 		r.add_child(cnt)
 		r.add_child(plus)
-		jobs_sheet.get_meta("body").add_child(r)
+		jgrid.add_child(r)
 		job_rows[rk] = {"note": note, "cnt": cnt, "minus": minus, "plus": plus, "row": r}
 	var ph := Label.new()
 	ph.text = "Boştakilerin önceliği"
@@ -450,6 +485,9 @@ func _ready() -> void:
 	# ana düğmeler
 	var mainrow := HBoxContainer.new()
 	mainrow.add_theme_constant_override("separation", 8)
+	# panel genişleyince ana düğmeler yerinde kalsın (sağa yaslı, sabit genişlik)
+	mainrow.size_flags_horizontal = Control.SIZE_SHRINK_END
+	mainrow.custom_minimum_size = Vector2(320, 0)
 	var bb := _button("İnşa et")
 	bb.custom_minimum_size = Vector2(0, 50)
 	bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -472,7 +510,7 @@ func _ready() -> void:
 	var tbn := _button("Gelişim")
 	tbn.custom_minimum_size = Vector2(0, 50)
 	tbn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tbn.pressed.connect(func(): main.set_mode(""); open_sheet(tech_sheet); render_tech())
+	tbn.pressed.connect(func(): main.set_mode(""); open_sheet(null); tree.open())
 	kp_badge = Label.new()
 	kp_badge.add_theme_color_override("font_color", Color("2a1a0a"))
 	var ks := StyleBoxFlat.new()
@@ -631,6 +669,143 @@ func _icon(n: String) -> TextureRect:
 func any_sheet() -> bool:
 	return build_sheet.visible or jobs_sheet.visible or tech_sheet.visible or kab_sheet.visible or (trade_sheet != null and trade_sheet.visible)
 
+## inşa kartı: üstte resim, altında ad ve bedel
+func _bcard(k: String, title: String, f: Callable) -> Button:
+	var b := _button("")
+	b.custom_minimum_size = Vector2(0, 80)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_contents = true
+	b.pressed.connect(f)
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_top = 3
+	v.offset_bottom = -3
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	var ic := BIcon.new()
+	ic.kind = k
+	ic.view = main.view
+	ic.custom_minimum_size = Vector2(0, 40)
+	ic.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(ic)
+	var n := Label.new()
+	n.text = title
+	n.add_theme_font_size_override("font_size", 13)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	n.clip_text = true
+	n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(n)
+	var c := Label.new()
+	c.add_theme_font_size_override("font_size", 11)
+	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.clip_text = true
+	c.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(c)
+	b.set_meta("icon", ic)
+	b.set_meta("cost", c)
+	return b
+
+func _set_bcat(k: String) -> void:
+	bcat = k
+	for ck in bcat_btns:
+		bcat_btns[ck].button_pressed = ck == k
+	_render_build()
+
+func _render_build() -> void:
+	if build_grid == null or g == null or not g.st.has("w"):
+		return
+	var ks: Array = BCAT[bcat].k
+	var re_icon := bicon_age != g.age
+	bicon_age = g.age
+	for k in build_btns:
+		var b: Button = build_btns[k]
+		b.visible = ks.has(k)
+		if not b.visible:
+			continue
+		if re_icon:
+			b.get_meta("icon").queue_redraw()
+		if not Game.BD.has(k):
+			continue
+		var tk: String = Game.BD[k].get("tech", "")
+		var lock: bool = tk != "" and not g.tech.has(tk)
+		var cl: Label = b.get_meta("cost")
+		var ok: bool = g.afford(k)
+		cl.text = ("Gelişim: " + g.tech_def(tk).name) if lock else _cost_s(Game.BD[k].cost)
+		cl.add_theme_color_override("font_color", Color(1, 1, 1, 0.55) if lock else (Color("f3e6cf") if ok else Color("ff9a7a")))
+		b.modulate = Color(1, 1, 1, 0.45 if lock else 1.0)
+		b.get_meta("icon").dim = lock or not ok
+	build_note.text = BCAT[bcat].d + " Kilitli yapılar soluk; bedeli yetmeyenin bedeli kırmızı."
+
+## inşa kartının resmi: oyundaki çizim, yoksa sade kodla çizim
+class BIcon extends Control:
+	var kind := ""
+	var view
+	var dim := false:
+		set(v):
+			if v != dim:
+				dim = v
+				queue_redraw()
+	const ALT := {"field": "f_ripe", "anit": "", "tower": "", "market": "", "road": "", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
+	func _draw() -> void:
+		var name := ""
+		if ALT.has(kind):
+			name = ALT[kind]
+		elif not kind.begins_with("zone"):
+			name = view.age_sp(kind)
+		var col := Color(1, 1, 1, 0.55 if dim else 1.0)
+		if name != "" and view.SP.has(name):
+			var s: Array = view.SP[name]
+			var tx: Texture2D = view.atlas2 if view.SP2.has(name) else view.atlas
+			var src := Rect2(s[0], s[1], s[2], s[3])
+			var sc := minf((size.x - 8) / s[2], (size.y - 2) / s[3])
+			var w: float = s[2] * sc
+			var h: float = s[3] * sc
+			draw_texture_rect_region(tx, Rect2((size.x - w) * 0.5, size.y - h - 1, w, h), src, col)
+			return
+		var c := Vector2(size.x * 0.5, size.y - 8)
+		var wd := Color(0.55, 0.38, 0.22, col.a)
+		var dk := Color(0.35, 0.24, 0.14, col.a)
+		var st := Color(0.68, 0.66, 0.62, col.a)
+		match kind:
+			"road":
+				for q in [-1, 0, 1]:
+					var o := c + Vector2(q * 16, -q * 8 - 8)
+					draw_colored_polygon(PackedVector2Array([o + Vector2(0, -8), o + Vector2(16, 0), o + Vector2(0, 8), o + Vector2(-16, 0)]), Color(0.66, 0.52, 0.36, col.a))
+			"tower":
+				for x in [-10.0, 10.0]:
+					draw_line(c + Vector2(x, 0), c + Vector2(x * 0.6, -34), wd, 3.0)
+				draw_line(c + Vector2(-9, -12), c + Vector2(8, -22), dk, 2.0)
+				draw_rect(Rect2(c + Vector2(-13, -40), Vector2(26, 8)), wd)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-15, -40), c + Vector2(0, -50), c + Vector2(15, -40)]), Color(0.72, 0.58, 0.3, col.a))
+			"market":
+				draw_rect(Rect2(c + Vector2(-22, -14), Vector2(44, 12)), wd)
+				for x in [-20.0, 18.0]:
+					draw_line(c + Vector2(x, -2), c + Vector2(x, -32), dk, 2.0)
+				for t in 4:
+					draw_colored_polygon(PackedVector2Array([c + Vector2(-24 + t * 12, -40), c + Vector2(-12 + t * 12, -40), c + Vector2(-11 + t * 12, -32), c + Vector2(-23 + t * 12, -32)]), Color(0.78, 0.3, 0.18, col.a) if t % 2 == 0 else Color(0.93, 0.83, 0.6, col.a))
+				draw_circle(c + Vector2(-8, -18), 4.0, Color(0.82, 0.25, 0.2, col.a))
+				draw_circle(c + Vector2(6, -18), 4.0, Color(0.7, 0.52, 0.26, col.a))
+			"anit":
+				draw_rect(Rect2(c + Vector2(-20, -8), Vector2(40, 8)), st.darkened(0.2))
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -8), c + Vector2(-6, -44), c + Vector2(0, -50), c + Vector2(6, -44), c + Vector2(9, -8)]), st)
+				draw_line(c + Vector2(-3, -36), c + Vector2(3, -24), st.darkened(0.35), 1.5)
+			"zone_nocut":
+				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -36), c + Vector2(12, -12), c + Vector2(-12, -12)]), Color(0.3, 0.55, 0.28, col.a))
+				draw_line(c + Vector2(0, -12), c + Vector2(0, -4), dk, 3.0)
+				draw_line(c + Vector2(-16, -38), c + Vector2(16, -2), Color(0.9, 0.3, 0.25, col.a), 3.0)
+			"zone_gather":
+				draw_circle(c + Vector2(0, -20), 15.0, Color(0.32, 0.55, 0.28, col.a))
+				for q in [Vector2(-6, -24), Vector2(5, -18), Vector2(-2, -12), Vector2(7, -28)]:
+					draw_circle(c + q, 3.0, Color(0.82, 0.2, 0.3, col.a))
+			"zone_del":
+				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -34), c + Vector2(22, -22), c + Vector2(0, -10), c + Vector2(-22, -22)]), Color(0.5, 0.7, 0.9, 0.35 * col.a))
+				draw_line(c + Vector2(-9, -31), c + Vector2(9, -13), Color(0.95, 0.4, 0.35, col.a), 3.0)
+				draw_line(c + Vector2(9, -31), c + Vector2(-9, -13), Color(0.95, 0.4, 0.35, col.a), 3.0)
+
 func open_sheet(s) -> void:
 	var show: bool = s != null and not s.visible
 	tribe_arm = -1    # "Saldır!" onayı panel açılıp kapanınca düşer (günler sonra tek dokunuşla savaş olmasın)
@@ -644,7 +819,11 @@ func open_sheet(s) -> void:
 	if show:
 		s.visible = true
 	side_gap.visible = not show
-	mid_box.offset_right = -372 if show else -120
+	var wide: bool = show and (s == build_sheet or s == jobs_sheet or s == kab_sheet)
+	side.offset_left = -430 if wide else -330
+	mid_box.offset_right = (-472 if wide else -372) if show else -120
+	if wide:
+		_render_build()
 	if guide_lbl != null:
 		guide_lbl.custom_minimum_size = Vector2(170 if show else 300, 0)
 	render_jobs()
@@ -879,12 +1058,8 @@ func _refresh() -> void:
 	if kab_sheet.visible:
 		render_kab()
 	mini.visible = (not any_sheet() or kab_sheet.visible) and not (card.visible and card.position.y < mini.position.y + mini.size.y)   # uzun kart haritanın üstüne binmesin
-	for k in build_btns:
-		var tk: String = Game.BD[k].get("tech", "")
-		var lock: bool = tk != "" and not g.tech.has(tk)
-		var c: Dictionary = Game.BD[k].cost
-		build_btns[k].text = "%s\n%s" % [Game.BD[k].name, ("Kilitli · " + g.tech_def(tk).name) if lock else _cost_s(c)]
-		build_btns[k].modulate = Color(1, 1, 1, 0.4 if lock else (1.0 if g.afford(k) else 0.45))
+	if build_sheet.visible:
+		_render_build()
 	# yalnız elde olanlar yazılır; hiçbiri yoksa su yeri
 	var ms: Array = []
 	for e in [["Çömlek", st.p], ["Deri", st.h], ["Kemik", st.b], ["Çakmak", st.fl], ["Alet", st.t], ["Giysi", st.c], ["Zırh", st.get("ar", 0)], ["Bakır", st.get("cu", 0)], ["Kalay", st.get("sn", 0)]]:
@@ -897,6 +1072,8 @@ func _refresh() -> void:
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
 	if tech_sheet.visible:
 		render_tech()
+	if tree != null and tree.visible:
+		tree.refresh()
 	if jobs_sheet.visible:
 		render_jobs()
 	else:
@@ -1644,6 +1821,9 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	nb.add_child(go)
 	over_box.get_parent().add_child(newg)
 	over_box.get_parent().move_child(newg, over_box.get_index() + 1)
+	tree = preload("res://scripts/tech_tree.gd").new()
+	over_box.get_parent().add_child(tree)
+	tree.setup(g, self)
 	_ready_p6(over_box.get_parent(), kb, nv)
 
 var age_box: PanelContainer
@@ -2131,6 +2311,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	ach_lbl.add_theme_font_size_override("font_size", 12)
 	ach_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	kb.add_child(ach_lbl)
+	_kab_tabs_build.call_deferred()
 	# yeni oyun: senaryolar
 	var sl := Label.new()
 	sl.text = "Senaryo"
@@ -2189,8 +2370,59 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		perk_btns[pk] = b
 	perk_box.visible = false
 
+## Kabile paneli sekmeleri: gövdedeki bölümler başlıklarına göre sekme kutularına taşınır
+const KTABS := [["durum", "Durum"], ["komsu", "Komşular"], ["kesif", "Keşif"], ["kural", "Kurallar"], ["gunluk", "Günlük"], ["basari", "Başarım"]]
+const KHDR := {"Hedefler": "durum", "Keşif": "kesif", "Otomatik kurallar": "kural", "Olaylar (dokun: oraya git)": "gunluk", "Başarımlar": "basari"}
+var kab_tab := "durum"
+var kab_boxes := {}
+var kab_tbtns := {}
+
+func _kab_tabs_build() -> void:
+	var kb: VBoxContainer = kab_sheet.get_meta("body")
+	var sc: ScrollContainer = kb.get_parent()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	sc.get_parent().add_child(row)
+	sc.get_parent().move_child(row, 1)
+	for t in KTABS:
+		var b := _button(t[1])
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(0, 32)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 12)
+		var k: String = t[0]
+		b.pressed.connect(func(): _kab_show(k))
+		row.add_child(b)
+		kab_tbtns[k] = b
+	var kids := kb.get_children()
+	for t in KTABS:
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 4)
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		kb.add_child(box)
+		kab_boxes[t[0]] = box
+	var cur := "durum"
+	for c in kids:
+		if c is Label and KHDR.has(c.text):
+			cur = KHDR[c.text]
+		var t: String = cur
+		if c == tribe_box:
+			t = "komsu"
+		elif c == stat_lbl:
+			t = "durum"
+		c.reparent(kab_boxes[t])
+	_kab_show("durum")
+
+func _kab_show(k: String) -> void:
+	kab_tab = k
+	for t in kab_boxes:
+		kab_boxes[t].visible = t == k
+		kab_tbtns[t].button_pressed = t == k
+	var sc: ScrollContainer = kab_sheet.get_meta("body").get_parent()
+	sc.scroll_vertical = 0
+
 func modal_open() -> bool:
-	return (welcome_box != null and welcome_box.visible) or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (tree != null and tree.visible) or (welcome_box != null and welcome_box.visible) or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -2784,6 +3016,8 @@ func _tribe_act(tb: Dictionary, act: String) -> void:
 func open_kab() -> void:
 	main.set_mode("")
 	open_sheet(kab_sheet)
+	if not kab_boxes.is_empty():
+		_kab_show("komsu")
 	kab_seen = true
 	tribe_key = ""
 	render_kab()
