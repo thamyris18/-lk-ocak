@@ -356,6 +356,9 @@ class TreeCanvas extends Control:
 	var tt
 	var pos := {}          # buluş -> Rect2
 	var press := Vector2(-1, -1)
+	var press_g := Vector2.ZERO
+	var s0 := Vector2.ZERO
+	var axis := 0          # 0 karar yok, 1 yatay, 2 dikey: sürükleme tek yöne kilitlenir
 	var sb := {}
 
 	func _init() -> void:
@@ -410,17 +413,37 @@ class TreeCanvas extends Control:
 		queue_redraw()
 
 	func _gui_input(e: InputEvent) -> void:
+		# dokunmatik olaylar kaydırma kutusuna gitmesin (savrulma ve çapraz kayma); kaydırmayı burada yaparız
+		if e is InputEventScreenTouch or e is InputEventScreenDrag:
+			accept_event()
+			return
+		var sc: ScrollContainer = tt.sc
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			if e.pressed:
 				press = e.position
-			elif press.x >= 0 and e.position.distance_to(press) < 12:
-				for k in pos:
-					if pos[k].grow(3).has_point(e.position):
-						tt.sel = k
-						tt.key = ""
-						tt.refresh()
-						break
+				press_g = e.global_position
+				s0 = Vector2(sc.scroll_horizontal, sc.scroll_vertical)
+				axis = 0
+			else:
+				if press.x >= 0 and axis == 0:
+					for k in pos:
+						if pos[k].grow(3).has_point(e.position):
+							tt.sel = k
+							tt.key = ""
+							tt.refresh()
+							break
 				press = Vector2(-1, -1)
+				axis = 0
+			accept_event()
+		elif e is InputEventMouseMotion and press.x >= 0 and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			var d: Vector2 = e.global_position - press_g
+			if axis == 0 and d.length() > 10.0:
+				axis = 1 if absf(d.x) > absf(d.y) else 2
+			if axis == 1:
+				sc.scroll_horizontal = int(s0.x - d.x)
+			elif axis == 2:
+				sc.scroll_vertical = int(s0.y - d.y)
+			accept_event()
 
 	func _draw() -> void:
 		var g: Game = tt.g
@@ -449,15 +472,15 @@ class TreeCanvas extends Control:
 				_edge(pos[x.req], pos[x.k], g.tech.has(x.req), x.k == tt.sel or x.req == tt.sel)
 			if x.has("up") and pos.has(x.k):
 				# çağ geçidinden sonraki sütun başlığına ok
+				# kısa ok: geçit kartından sonraki sütuna doğru (uzun eğri çizgiler kalabalık ediyordu)
 				var nx := int(x.up)
 				if nx < Game.AGES.size():
 					var a: Rect2 = pos[x.k]
-					var b := Rect2(16.0 + nx * COLW - 6, 4, 4, TOP - 8)
-					var p0 := Vector2(a.end.x, a.get_center().y)
-					var p1 := Vector2(b.position.x, b.get_center().y)
-					var c := Color("f0a63a", 0.75) if g.tech.has(x.k) else Color(1, 1, 1, 0.5 if x.k == tt.sel else 0.15)
-					_curve(p0, p1, c, 2.0)
-					draw_colored_polygon(PackedVector2Array([p1, p1 + Vector2(-8, -5), p1 + Vector2(-8, 5)]), c)
+					var p0 := Vector2(a.end.x + 4, a.get_center().y)
+					var p1 := p0 + Vector2(COLW - CW - 16, 0)
+					var c := Color("f0a63a", 0.85) if g.tech.has(x.k) else Color(1, 1, 1, 0.6 if x.k == tt.sel else 0.25)
+					draw_line(p0, p1 - Vector2(6, 0), c, 3.0)
+					draw_colored_polygon(PackedVector2Array([p1, p1 + Vector2(-10, -7), p1 + Vector2(-10, 7)]), c)
 		# kartlar
 		for x in Game.TECH:
 			if not pos.has(x.k):

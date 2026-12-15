@@ -349,8 +349,9 @@ func _ready() -> void:
 		var note := Label.new()
 		note.add_theme_font_size_override("font_size", 12)
 		note.modulate = Color(1, 1, 1, 0.7)
-		note.clip_text = true   # uzun not paneli ekran dışına genişletmesin
-		note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		note.add_theme_font_size_override("font_size", 11)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # iki sütunda kısaltılmasın, alt satıra geçsin
+		note.custom_minimum_size = Vector2(60, 0)
 		v.add_child(n)
 		v.add_child(note)
 		r.add_child(v)
@@ -819,7 +820,7 @@ func open_sheet(s) -> void:
 	if show:
 		s.visible = true
 	side_gap.visible = not show
-	var wide: bool = show and (s == build_sheet or s == jobs_sheet or s == kab_sheet)
+	var wide: bool = show and (s == build_sheet or s == jobs_sheet or s == kab_sheet or s == trade_sheet)
 	side.offset_left = -430 if wide else -330
 	mid_box.offset_right = (-472 if wide else -372) if show else -120
 	if wide:
@@ -2154,12 +2155,90 @@ func _wheel_boost(sc: ScrollContainer) -> void:
 	if sc.has_meta("wb"):
 		return
 	sc.set_meta("wb", true)
+	sc.scroll_deadzone = 10
 	sc.gui_input.connect(func(e):
+		if e is InputEventScreenTouch and not e.pressed:
+			_stop_fling.call_deferred(sc)
 		if e is InputEventMouseButton and e.pressed:
 			if e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				sc.scroll_vertical += 48
 			elif e.button_index == MOUSE_BUTTON_WHEEL_UP:
 				sc.scroll_vertical -= 48)
+
+# ---------------- dokunmatik kaydırma ----------------
+# Godot'nun kaydırma kutusu parmak bir düğmenin üstünden başlayınca kaymıyor (düğme dokunuşu yutuyor) ve
+# bırakınca savruluyordu. Dikey sürüklemeyi burada, arayüzden önce yakalarız: parmağın altındaki listeyi
+# kaydırırız; sürükleme başlayınca düğmelere giden taklit fare olaylarını yutarız, böylece parmak
+# kalkınca altındaki düğmeye basılmış sayılmaz. Dokunma olaylarının kendisine dokunulmaz (kamera/pinch).
+var ts_sc: ScrollContainer = null
+var ts_p0 := Vector2.ZERO
+var ts_s0 := 0
+var ts_on := false
+var ts_idx := -1   # izlenen parmak (web'de dokunma numarası 0'dan başlamayabilir)
+
+func _scroll_at(p: Vector2) -> ScrollContainer:
+	var best: ScrollContainer = null
+	var ba := 1e12
+	for n in find_children("*", "ScrollContainer", true, false):
+		var sc: ScrollContainer = n
+		if not sc.is_visible_in_tree() or sc.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED:
+			continue
+		if tree != null and sc == tree.sc:
+			continue   # ağaç kendi kaydırmasını yapar (yön kilitli)
+		var r := sc.get_global_rect()
+		if not r.has_point(p) or sc.get_v_scroll_bar().max_value <= sc.size.y + 1.0:
+			continue
+		var ar := r.size.x * r.size.y
+		if ar < ba:
+			ba = ar
+			best = sc
+	return best
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch and (ts_idx < 0 or e.index == ts_idx):
+		if e.pressed:
+			if ts_idx >= 0:
+				return
+			ts_idx = e.index
+			ts_sc = _scroll_at(e.position)
+			ts_p0 = e.position
+			ts_s0 = ts_sc.scroll_vertical if ts_sc != null else 0
+			ts_on = false
+		else:
+			if ts_sc != null:
+				_stop_fling.call_deferred(ts_sc)
+			if ts_on:
+				# düğme basılı kalmasın: parmak düğmenin dışına çıkmış ve orada bırakılmış say
+				# (BaseButton bırakınca konuma bakmaz, son harekette içeride mi diye bakar)
+				var mv := InputEventMouseMotion.new()
+				mv.button_mask = MOUSE_BUTTON_MASK_LEFT
+				mv.position = Vector2(-9999, -9999)
+				mv.global_position = mv.position
+				Input.parse_input_event.call_deferred(mv)
+				var r := InputEventMouseButton.new()
+				r.button_index = MOUSE_BUTTON_LEFT
+				r.pressed = false
+				r.position = Vector2(-9999, -9999)
+				r.global_position = r.position
+				Input.parse_input_event.call_deferred(r)
+			ts_sc = null
+			ts_on = false
+			ts_idx = -1
+	elif e is InputEventScreenDrag and e.index == ts_idx and ts_sc != null:
+		var d: Vector2 = e.position - ts_p0
+		if not ts_on and absf(d.y) > 12.0 and absf(d.y) > absf(d.x):
+			ts_on = true
+		if ts_on and is_instance_valid(ts_sc):
+			ts_sc.scroll_vertical = int(ts_s0 - d.y)
+
+	elif ts_on and (e is InputEventMouseMotion or e is InputEventMouseButton) and e.device == InputEvent.DEVICE_ID_EMULATION:
+		get_viewport().set_input_as_handled()   # sürükleme sürerken düğmeler ve kaydırma kutusu fareyi görmesin
+
+## dokunmatik kaydırmada parmak kalkınca liste kaymaya devam etmesin (kullanıcı "kayıp gidiyor" dedi)
+func _stop_fling(sc: ScrollContainer) -> void:
+	if is_instance_valid(sc):
+		sc.set_physics_process_internal(false)
+		sc.set_process_internal(false)
 
 func _boost_wheels() -> void:
 	for n in find_children("*", "ScrollContainer", true, false):
@@ -2167,6 +2246,17 @@ func _boost_wheels() -> void:
 
 func _modal(w: float) -> Array:
 	var p := _panel(Color(PANEL.r, PANEL.g, PANEL.b, 0.97))
+	var msb: StyleBoxFlat = p.get_theme_stylebox("panel").duplicate()
+	msb.border_color = Color(FIRE, 0.45)
+	msb.set_border_width_all(2)
+	msb.set_corner_radius_all(16)
+	msb.shadow_color = Color(0, 0, 0, 0.5)
+	msb.shadow_size = 16
+	msb.content_margin_left = 16
+	msb.content_margin_right = 16
+	msb.content_margin_top = 12
+	msb.content_margin_bottom = 12
+	p.add_theme_stylebox_override("panel", msb)
 	p.visible = false
 	p.set_anchors_preset(Control.PRESET_CENTER)
 	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -2546,13 +2636,14 @@ func render_trade() -> void:
 	for k in g.trader.offers.size():
 		var o: Dictionary = g.trader.offers[k]
 		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 8)
 		var l := Label.new()
 		l.text = "%d %s ver, %d %s al\n%d kez kaldı · sende %d" % [o.gn, Game.RESN[o.give], o.gt, Game.RESN[o.get], o.left, g.st.get(o.give, 0)]
-		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_font_size_override("font_size", 14)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(l)
 		var b := _button("Takas")
-		b.custom_minimum_size = Vector2(80, 40)
+		b.custom_minimum_size = Vector2(96, 46)
 		b.disabled = not g.can_trade(o)
 		var kk: int = k
 		b.pressed.connect(func(): if g.trade(kk): render_trade())   # stok yazısı yerinde güncellenir
