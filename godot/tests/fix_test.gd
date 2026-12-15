@@ -860,6 +860,26 @@ func _init():
 	ok.append(["kışa 3 gün kala eksik uyarısı", wmsgs.any(func(m): return String(m).begins_with("Kış 3 gün sonra"))])
 	# kurt çukuru kurtları caydırır (açıklamada yazar)
 	ok.append(["kurt çukuru açıklaması", String(Game.BD.trap.desc).contains("caydırır")])
+	# akın: ağır yaralı savaşmaz, akıncı uzaktaki kaçanı kovalamaz
+	var gak := Game.new()
+	gak.seed_override = 7373
+	gak.fresh_game()
+	var vak: Dictionary = gak.vil[0]
+	var fak: Dictionary = gak.fire()
+	gak.raiders.append({"kind": "raider", "x": fak.i + 6.5, "y": fak.j + 0.5, "hp": 4, "chief": false, "path": [], "rt": 0.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 50.0})
+	vak.hp = Game.WOUND_HP - 5
+	ok.append(["ağır yaralı savaşa girmez", not gak.try_fight(vak)])
+	vak.hp = 100
+	gak.raiders[0].x = vak.x + 1.0
+	gak.raiders[0].y = vak.y
+	ok.append(["sağlıklı savaşçı savaşır", gak.try_fight(vak)])
+	var rwk: Dictionary = gak.raiders[0]
+	for vvk in gak.vil:
+		vvk.x = rwk.x + 4.0
+		vvk.y = rwk.y
+		vvk.hidden = false
+		vvk.job = {"type": "flee", "b": fak, "ph": "go"}
+	ok.append(["akıncı uzaktaki kaçanı kovalamaz", gak.chase(rwk, 2, 5.0) == null])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

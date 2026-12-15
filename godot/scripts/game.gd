@@ -2656,7 +2656,7 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 	return o.path.is_empty()
 
 func move(v: Dictionary, dt: float) -> bool:
-	var sp := (1.25 if v.hunger > 0 else 1.7) * (0.85 if season() == 3 else 1.0) * (0.85 if wk() == "rain" else 1.0) * (0.85 if v.age >= 55 else 1.0) * (0.8 if v.child else 1.0) * (1.35 if v.job != null and v.job.type == "flee" else 1.0) * (0.6 if v.sick else 1.0) * (1.3 if pack and v.carry != null else 1.0) * (1.2 if v.carry != null and tech.has("tekerlek") else 1.0) * tile_speed(v.x, v.y)
+	var sp := (1.25 if v.hunger > 0 else 1.7) * (0.85 if season() == 3 else 1.0) * (0.85 if wk() == "rain" else 1.0) * (0.85 if v.age >= 55 else 1.0) * (0.8 if v.child else 1.0) * ((1.6 if v.child or v.age >= 55 else 1.35) if v.job != null and v.job.type == "flee" else 1.0) * (0.6 if v.sick else 1.0) * (1.3 if pack and v.carry != null else 1.0) * (1.2 if v.carry != null and tech.has("tekerlek") else 1.0) * tile_speed(v.x, v.y)
 	if not v.path.is_empty():
 		var q := clampi(floori(v.y), 0, N - 1) * N + clampi(floori(v.x), 0, N - 1)
 		if wear[q] < 80:
@@ -2802,7 +2802,11 @@ func try_hunt(v: Dictionary) -> bool:
 		return true
 	return false
 
+const WOUND_HP := 50   # bu canın altındaki savaşçı geri çekilir, iyileşmeden savaşa dönmez
+
 func try_fight(v: Dictionary) -> bool:
+	if v.hp < WOUND_HP:
+		return false
 	var ww = null
 	var bd := 400.0
 	for w in hostiles():
@@ -2852,12 +2856,20 @@ func start_flee(v: Dictionary) -> void:
 	v.hidden = false
 	var best = null
 	var bd := 1e9
+	var foes := hostiles().filter(func(w): return not w.leave)
 	for b in bld:
 		if not b.done or (b.k != "hut" and b.k != "fire"):
 			continue
-		var d := d2(b.i + 0.5, b.j + 0.5, v.x, v.y)
-		if d < bd:
-			bd = d
+		var bx: float = b.i + 0.5
+		var by: float = b.j + 0.5
+		var d := sqrt(d2(bx, by, v.x, v.y))
+		# düşmana yakın sığınak cezalı: köylü akıncının kucağına koşmasın
+		var near := 99.0
+		for w in foes:
+			near = minf(near, sqrt(d2(bx, by, w.x, w.y)))
+		var sc := d + (12.0 if near < 3.0 else 0.0) - minf(near, 8.0) * 0.4
+		if sc < bd:
+			bd = sc
 			best = b
 	if best != null and go_to(v, best.i, best.j):
 		v.job = {"type": "flee", "b": best, "ph": "go"}
@@ -3270,11 +3282,12 @@ func update_v(v: Dictionary, dt: float) -> void:
 	else:
 		v.age += dt / YEAR
 	v.cool -= dt
-	if (not wolves.is_empty() or not bears.is_empty() or not raiders.is_empty() or not campers.is_empty()) and v.role != "hunt" and not (alarm and not v.child) and not (camp != null and camp.atk and v.role == "guard") and not v.hidden and not (v.job != null and (v.job.type == "flee" or v.job.type == "hide")):
+	if (not wolves.is_empty() or not bears.is_empty() or not raiders.is_empty() or not campers.is_empty()) and (v.role != "hunt" or v.hp < WOUND_HP) and not (alarm and not v.child and v.hp >= WOUND_HP) and not (camp != null and camp.atk and v.role == "guard") and not v.hidden and not (v.job != null and (v.job.type == "flee" or v.job.type == "hide")):
 		v.fc = v.get("fc", 0.0) - dt
 		if v.fc <= 0:
 			v.fc = 0.3
-			if not fire_safe(v.x, v.y) and hostiles().any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < 10):
+			# akıncılar daha uzaktan fark edilir (ocak onları durdurmaz, kaçmak için erken davranmak gerek)
+			if not fire_safe(v.x, v.y) and hostiles().any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < (30.0 if w.kind == "raider" else 10.0)):
 				start_flee(v)
 				return
 	# akşam: işine yeni yola çıkan (elinde yük yok) köylü işi bırakıp ateşin başına gider
@@ -3451,6 +3464,14 @@ func update_v(v: Dictionary, dt: float) -> void:
 			var w = j.wolf
 			if not hostiles().has(w) or w.leave:
 				v.job = null
+				return
+			if v.hp < WOUND_HP:
+				# ağır yaralı: savaşı bırakıp sığınağa çekilir
+				vlog(v, "Ağır yaralandı, savaştan çekildi.")
+				if not first.has("wound"):
+					first.wound = 1
+					say("%s ağır yaralandı ve geri çekiliyor. Yaralılar iyileşene kadar savaşmaz." % v.name, true, v.x, v.y)
+				start_flee(v)
 				return
 			j.rt -= dt
 			if j.rt <= 0:
@@ -5313,6 +5334,9 @@ func chase(w: Dictionary, m: int, radius: float) -> Variant:
 		if v.hidden or (m != 2 and fire_safe(v.x, v.y)):
 			continue
 		var q := d2(v.x, v.y, w.x, w.y)
+		# akıncı yağma peşinde: kaçanı uzağa kovalamaz, yalnız dibindekine saldırır
+		if m == 2 and q > 2.25 and v.job != null and v.job.type == "flee":
+			continue
 		if q < bd:
 			bd = q
 			tg = v
@@ -6007,7 +6031,7 @@ func scap() -> int:
 	return roundi(n * DK)   # gün uzadı, günlük tüketim de: depolar aynı sayıda günü taşısın
 
 func raid_size() -> int:
-	var n := 1 + vil.size() / 6 + age + strength() / 5 + (2 if diff == 2 else 0) - mini(2, allies())   # müttefikler yardıma gelir
+	var n := 1 + vil.size() / 8 + age + strength() / 5 + (2 if diff == 2 else 0) - mini(2, allies())   # müttefikler yardıma gelir
 	return clampi(n, 2, 12 if diff == 2 else 9)
 
 func threat_word() -> String:
