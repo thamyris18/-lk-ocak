@@ -7,6 +7,7 @@ var cam: Camera2D
 var tex: Texture2D
 var dark := 0.0
 var dusk := 0.0                    # ateşler akşam daha erken parlamaya başlar
+var full := true                   # Ayarlar: kapalıysa ateş yalnız karanlıkta parlar (gündüz/akşamüstü parlaması yok)
 var ecl := 0.0                     # güneş tutulması (main ayarlar)
 
 func _ready() -> void:
@@ -59,7 +60,9 @@ func _draw() -> void:
 			# titrek alev ışığı: geniş sıcak hale + parlak göbek; gündüz de hafifçe
 			var fl := 1.0 + 0.07 * sin(rt * 7.0) + 0.05 * sin(rt * 13.3) + 0.03 * sin(rt * 23.0)
 			# aydınlık sahneye toplamalı ışık çabuk patlar: gündüz ve akşamüstü az, karanlıkta tam
-			var k := 0.1 + 0.2 * dusk + 0.7 * dark
+			var k := (0.1 + 0.2 * dusk + 0.7 * dark) if full else dark
+			if k <= 0.01:
+				continue
 			_glow(p + Vector2(0, -6), 170 * fl, Color(1.0, 0.5, 0.18, 0.5 * k))
 			_glow(p + Vector2(0, -8), 70 * fl, Color(1.0, 0.65, 0.3, 0.42 * k))
 			_glow(p + Vector2(0, -10), 26 * (2.0 - fl), Color(1.0, 0.85, 0.55, 0.4 * k))

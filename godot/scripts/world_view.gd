@@ -18,6 +18,7 @@ const SHB := {"rack": [20, 7], "totem": [9, 3.5], "pen": [0, 0], "tailor": [30, 
 const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot", "wa": "v_c_pot", "body": "v_c_grain"}
 
 var shadow_tex: Texture2D
+var long_shadows := true   # Ayarlar: güneşe göre uzayan gölgeler (kapalıysa yalnız temas gölgesi)
 var draw_us := 0
 var lod := false   # uzaktan bakarken küçük ayrıntılar atlanır
 
@@ -112,7 +113,7 @@ class ShadowLayer extends Node2D:
 		var ang := lerpf(-0.15, 2.3, s)
 		var dir := Vector2(cos(ang), sin(ang) * 0.5).normalized()
 		var nrm := Vector2(-dir.y, dir.x)
-		var cast_a := (0.5 if day else 0.0) * (0.4 + 0.6 * minf(1.0, (1.0 - elev) * 1.6 + 0.35))
+		var cast_a := (0.5 if day and wv.long_shadows else 0.0) * (0.4 + 0.6 * minf(1.0, (1.0 - elev) * 1.6 + 0.35))
 		var pts := PackedVector2Array()
 		var cols := PackedColorArray()
 		var uvs := PackedVector2Array()

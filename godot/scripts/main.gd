@@ -4,7 +4,7 @@ extends Node2D
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "music": 2, "sfx": 2}
+var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "music": 2, "sfx": 2}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -74,6 +74,11 @@ func cfg_set(k: String, v) -> void:
 		ui.edges.visible = v
 	if k == "fx" and post != null:
 		post.visible = v
+	if k == "shad" and view != null:
+		view.long_shadows = v
+		view.queue_redraw()
+	if k == "glowfx" and glow != null:
+		glow.full = v
 	if (k == "music" or k == "sfx") and audio != null:
 		audio.apply_cfg()
 
@@ -106,6 +111,8 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	glow.cam = cam
+	glow.full = cfg.get("glowfx", true)
+	view.long_shadows = cfg.get("shad", true)
 	light = CanvasModulate.new()
 	add_child(light)
 	audio = Node.new()
