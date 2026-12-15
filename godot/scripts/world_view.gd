@@ -259,6 +259,10 @@ func _draw_all() -> void:
 		var sq := Game.iso(sp.i + 0.5, sp.j + 0.5)
 		if vr.grow(40).has_point(sq):
 			L.append([sp.i + sp.j + 1.0, 12, sp, sq])
+	for cv in g.caravans:
+		var cq := Game.iso(cv.x, cv.y)
+		if vr.has_point(cq) and g.is_seen(cv.x, cv.y):
+			L.append([cv.x + cv.y, 15, cv, cq])
 	if g.trader != null:
 		var tp := Game.iso(g.trader.x, g.trader.y)
 		if vr.has_point(tp):
@@ -324,6 +328,8 @@ func _draw_all() -> void:
 				draw_raider(o, p)
 			9:
 				draw_trader(p)
+			15:
+				draw_caravan(o, p)
 			10:
 				draw_body(p)
 			13:
@@ -397,7 +403,7 @@ func draw_ghost() -> void:
 	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
 	if k == "field":
 		spr("f_empty", p + Vector2(0, 6), 1.0, false, col)
-	elif k == "tower" or k == "anit" or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
+	elif (k == "market" and not SP.has("b_market")) or k == "tower" or k == "anit" or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
 		dia(p, col * Color(1, 1, 1, 0.6))
 	else:
 		spr("b_" + k, p + Vector2(0, 4), 1.0, false, col)
@@ -594,6 +600,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		return
 	if b.k == "menhir":
 		draw_menhir(b, p, prog, s)
+		return
+	if b.k == "market":
+		draw_market(b, p, prog, s)
 		return
 	if b.k == "fence":
 		var a := 0.35 + 0.65 * prog
@@ -1536,6 +1545,59 @@ func draw_anit(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		_stone(p + Vector2(cos(ang) * 30, sin(ang) * 13), 5.5, 24.0 + (k % 3) * 4, Color(0.62, 0.61, 0.57, a), s)
 	if not b.done:
 		bar(p + Vector2(0, -60), prog)
+
+## pazar yeri: resim (b_market) yoksa iki tezgâh, çizgili tente, sepetler
+func draw_market(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
+	if sprite_bld(b, p, prog, s, "market", 44):
+		return
+	var a := 0.35 + 0.65 * prog
+	ellipse(p + Vector2(4, 3), 34, 11, SHADOW)
+	var wd := Color(0.45, 0.31, 0.18, a)
+	var wl := Color(0.6, 0.43, 0.26, a)
+	for o in [Vector2(-14, -2), Vector2(12, 4)]:
+		var q: Vector2 = p + o
+		# tezgâh
+		poly([q + Vector2(-13, -6), q + Vector2(13, -6), q + Vector2(13, 0), q + Vector2(-13, 0)], wl)
+		poly([q + Vector2(-13, 0), q + Vector2(13, 0), q + Vector2(13, 3), q + Vector2(-13, 3)], wd)
+		for x in [-12.0, 12.0]:
+			draw_line(q + Vector2(x, 3), q + Vector2(x, -26), wd, 2.0)
+		if prog < 0.6:
+			continue
+		# çizgili tente
+		var c1 := Color(0.78, 0.3, 0.18, a) if s != 3 else Color(0.92, 0.93, 0.95, a)
+		var c2 := Color(0.93, 0.83, 0.6, a)
+		for t in 4:
+			var x0 := -15.0 + t * 7.5
+			poly([q + Vector2(x0, -27), q + Vector2(x0 + 7.5, -27), q + Vector2(x0 + 8.5, -20), q + Vector2(x0 + 1, -20)], c1 if t % 2 == 0 else c2)
+		# mallar: sepet, çömlek, post
+		ellipse(q + Vector2(-6, -8), 4.5, 2.5, Color(0.7, 0.52, 0.26, a))
+		ellipse(q + Vector2(-6, -9), 3.5, 1.6, Color(0.82, 0.25, 0.2, a))
+		poly([q + Vector2(1, -6), q + Vector2(2, -12), q + Vector2(6, -12), q + Vector2(7, -6)], Color(0.66, 0.38, 0.22, a))
+		poly([q + Vector2(8, -6), q + Vector2(9, -9), q + Vector2(13, -9), q + Vector2(13, -6)], Color(0.55, 0.42, 0.3, a))
+	if b.done and s != 3:
+		# bayrak direği
+		var f := p + Vector2(0, -10)
+		draw_line(f, f - Vector2(0, 34), Color("3a2a1a"), 1.5)
+		poly([f - Vector2(0, 34), f - Vector2(-12, 30), f - Vector2(0, 26)], Color("e0b23a"))
+	if not b.done:
+		bar(p + Vector2(0, -36), prog)
+
+## kervan: iki yolcu, yük ve kabile renginde bayrak; resim (cv_walk0..3) varsa o
+func draw_caravan(c: Dictionary, p: Vector2) -> void:
+	var fl: bool = int(c.face) < 0
+	if SP.has("cv_walk0"):
+		var fr := 0 if c.path.is_empty() else int(c.an * 6.0) % 4
+		ellipse(p + Vector2(0, 1), 18, 5, SHADOW)
+		spr("cv_walk%d" % fr, p, 1.0, fl)
+		return
+	ellipse(p + Vector2(2, 1), 18, 5, SHADOW)
+	var bob := 0.0 if c.path.is_empty() else absf(sin(float(c.an) * 9.0)) * 1.5
+	spr("v_walk%d" % (int(c.an * 6.0) % 4 if not c.path.is_empty() else 0), p + Vector2(-8, -bob), 1.0, fl, Color(1, 0.86, 0.66))
+	spr("v_c_pot", p + Vector2(6, 3), 0.8)
+	spr("v_walk%d" % ((int(c.an * 6.0) + 2) % 4 if not c.path.is_empty() else 0), p + Vector2(9, -bob), 1.0, fl, Color(1, 0.9, 0.72))
+	var f := p + Vector2(-16, -2)
+	draw_line(f, f - Vector2(0, 30), Color("3a2a1a"), 1.5)
+	poly([f - Vector2(0, 30), f - Vector2(-12, 26), f - Vector2(0, 22)], Color(String(c.col)))
 
 func draw_trader(p: Vector2) -> void:
 	ellipse(p + Vector2(2, 1), 16, 5, SHADOW)

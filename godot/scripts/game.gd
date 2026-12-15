@@ -23,13 +23,13 @@ const BD := {
 	"hut": {"name": "Kulübe", "cost": {"w": 18, "s": 4}, "work": 10.0, "desc": "Nüfus kapasitesini 3 artırır."},
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Çiftçiler eker ve hasat eder. Kışın ekim olmaz."},
 	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 45 su verir (kuraklıkta 22). Yakın tarlaları sular.", "tech": "kuyu"},
-	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Odun, taş ve yiyecek sığacak yeri 80 artırır; toplayıcılar buraya da bırakır."},
+	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Odun, taş ve yiyecek sığacak yeri 120 artırır, 45 su da alır; toplayıcılar buraya da bırakır."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
 	"swall": {"name": "Taş duvar", "cost": {"w": 0, "s": 4}, "work": 4.0, "desc": "Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.", "tech": "age2"},
 	"tower": {"name": "Gözetleme kulesi", "cost": {"w": 25, "s": 10}, "work": 8.0, "desc": "Bekçi tehlikeleri uzaktan okla vurur. Kurtları uzak tutar.", "tech": "yay"},
 	"anit": {"name": "Taş anıt", "cost": {"w": 60, "s": 120}, "work": 40.0, "desc": "Kabilenin mirası. Ayrıca 4 bakır cevheri ister. Tamamlanınca oyunu kazanırsın.", "tech": "tunc"},
-	"trap": {"name": "Kurt çukuru", "cost": {"w": 3, "s": 0}, "work": 2.0, "desc": "Üstüne basan kurt ya da akıncı ağır yaralanır, ayı da canından olur. Sonra yeniden kurulur."},
+	"trap": {"name": "Kurt çukuru", "cost": {"w": 3, "s": 0}, "work": 2.0, "desc": "Üstüne basan kurt ya da akıncı ağır yaralanır, ayı da canından olur. Sonra yeniden kurulur. Her çukur kurtları biraz caydırır (en çok 4)."},
 	"fence": {"name": "Çit", "cost": {"w": 2, "s": 0}, "work": 1.5, "desc": "Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz."},
 	"lodge": {"name": "Av kulübesi", "cost": {"w": 20, "s": 8}, "work": 8.0, "desc": "2 avcıya yer açar. Avcılar geyik ve mamut avlar, tehlikelere karşı savaşır."},
 	"fish": {"name": "Balıkçı kulübesi", "cost": {"w": 15, "s": 4}, "work": 7.0, "desc": "Su kenarına kurulur. 2 balıkçıya yer açar."},
@@ -44,9 +44,10 @@ const BD := {
 	"grave": {"name": "Mezarlık", "cost": {"w": 6, "s": 12}, "work": 5.0, "desc": "Ölüler buraya gömülür: yas kısalır, hastalık yayılmaz."},
 	"shaman": {"name": "Şaman çadırı", "cost": {"w": 15, "s": 5}, "work": 7.0, "desc": "Şaman ritüel ve tören yapar (yağmur, av, şifa, atalar; sonraki çağlarda şölen, masal, taş töreni) ve kültür üretir.", "tech": "ruhlar"},
 	"menhir": {"name": "Dikili taş", "cost": {"w": 0, "s": 30}, "work": 12.0, "desc": "Kabilenin gururu: her gün kültür ve biraz mutluluk verir.", "tech": "sanat"},
+	"market": {"name": "Pazar yeri", "cost": {"w": 40, "s": 30}, "work": 14.0, "desc": "Dost komşularla ticaret yolu açılır: kervanlar düzenli mal getirir. Kabile panelindeki Komşular bölümünden yol ve ittifak kurulur.", "tech": "ticaret"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "well", "road", "fence", "trap", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "anit"]
+const BORDER := ["hut", "field", "store", "well", "road", "fence", "trap", "lodge", "fish", "pottery", "workshop", "tailor", "rack", "healer", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "market", "anit"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar"},
@@ -101,6 +102,7 @@ const TECH := [
 	{"k": "yuk", "age": 3, "cost": 4, "req": "evcil", "name": "Yük hayvanları", "d": "Ağılda hayvan varsa taşıyıcılar %30 hızlı yürür, yükleri yarı yarıya artar."},
 	{"k": "bakir_silah", "age": 3, "cost": 4, "cu": 3, "name": "Bakır silahlar", "d": "3 bakır cevheri ister. Avcı ve bekçilerin her vuruşu +1 hasar."},
 	{"k": "bakir_zirh", "age": 3, "cost": 4, "cu": 3, "req": "deri_zirh", "name": "Bakır pullu zırh", "d": "3 bakır cevheri ister. Zırhlılar hasarın yalnızca üçte birini alır."},
+	{"k": "ticaret", "age": 3, "cost": 5, "name": "Ticaret yolları", "d": "Pazar yeri açılır. Dost komşularla ticaret yolu (kervanlar) ve ittifak kurulur; Tunç Çağı'nda bütün komşularla ittifak birlik zaferi getirir."},
 	{"k": "tunc", "age": 3, "cost": 8, "need": 2, "cu": 6, "sn": 6, "name": "Tunç Çağı", "d": "6 bakır ve 6 kalay ister (kalay tüccarlardan, tüccar komşudan ve seferlerden gelir). Bakır kalayla eritilir: zanaatkârlar ve savaşçılar çağı; bütün işler %10 hızlı.", "up": 4},
 	{"k": "tunc_alet", "age": 4, "cost": 5, "cu": 2, "sn": 2, "name": "Tunç aletler", "d": "2 bakır, 2 kalay ister. Aletler tunç olur: iş hızı artar."},
 	{"k": "tunc_silah", "age": 4, "cost": 5, "cu": 2, "sn": 3, "name": "Tunç kılıç ve mızrak", "d": "2 bakır, 3 kalay ister. Avcı ve bekçilerin her vuruşu +1 hasar daha."},
@@ -345,6 +347,8 @@ const EV_GAP := 6
 const EV_P := 0.3
 var moods: Array = []              # geçici mutluluk: {n, until}
 var trader = null
+var caravans := []
+var age_new := -1   # yeni çağa geçildi: arayüz tören penceresi açar (kayda girmez)   # yoldaki kervanlar (yalnız görsel, kayda girmez)
 var trader_next := 12
 var arrows: Array = []
 var scen := ""                     # senaryo; "" serbest oyun
@@ -399,7 +403,7 @@ var mtype := "vadi"                # harita türü
 var exped = null                   # keşif seferi: {m, ret, hunt}
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
-	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen ya da 30000 kültür biriktirirsen kazanırsın.", "need": 0},
+	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen, 30000 kültür biriktirirsen ya da Tunç Çağı'nda bütün komşularla ittifak kurarsan kazanırsın.", "need": 0},
 	"vadi": {"name": "Barışçıl vadi", "d": "Tehlike yok. Hedef: nüfusu 30'a çıkar.", "need": 0},
 	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 3 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
 	"mamut": {"name": "Mamut göçü", "d": "Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, gergedan, domuz).", "need": 10},
@@ -825,7 +829,7 @@ func wcap() -> int:
 	for b in bld:
 		if b.k == "store" and b.done:
 			n += 60 if b.lv >= 2 else 30
-	return n
+	return roundi(n * DK)
 
 func water_need() -> int:
 	var kids := vil.filter(func(v): return v.child).size()
@@ -2159,6 +2163,7 @@ func _reset_p6() -> void:
 	last_event = 0
 	moods = []
 	trader = null
+	caravans = []
 	trader_next = 12 + randi() % 4
 	arrows = []
 	won = false
@@ -3089,6 +3094,23 @@ func advice() -> Array:
 			var miss := age_reqs(x).filter(func(q): return not q[1]).map(func(q): return "%s %d/%d" % [q[0], q[2], q[3]])
 			if not miss.is_empty() and _age_done(age) >= int(x.get("need", 0)):
 				out.append("%s için köy hazırlanıyor: %s." % [AGES[x.up], ", ".join(miss)])
+	if age >= 3 and scen == "":
+		if not tech.has("ticaret"):
+			out.append("Gelişim'den Ticaret yollarını öğren: kervanlar ve ittifaklar geç oyunun yoludur.")
+		elif count("market") == 0:
+			out.append("Pazar yeri kur: komşularla ticaret yolu açılır.")
+		else:
+			var tbx = null
+			for tb in tribes:
+				if tb.found and not tb.get("al", false) and (tbx == null or tb.rel > tbx.rel):
+					tbx = tb
+			if tbx != null:
+				if not tbx.get("tr", false) and tbx.rel >= 10:
+					out.append("%s ile ticaret yolu aç (Kabile → Komşular)." % tbx.n)
+				elif tbx.rel < ALLY_REL:
+					out.append("%s ile ittifak için ilişki %d olmalı (şimdi %d): hediye gönder." % [tbx.n, ALLY_REL, tbx.rel])
+				else:
+					out.append("%s ittifaka hazır: Kabile → Komşular → İttifak." % tbx.n)
 	if day >= 8 and exped == null and not specs.any(func(sp): return sp.found):
 		out.append("Çevre hâlâ bilinmiyor: bir köylüyü keşfe gönder.")
 	if out.is_empty():
@@ -3867,6 +3889,23 @@ func update_v(v: Dictionary, dt: float) -> void:
 
 
 # ---------------- gün ----------------
+## kışa 3 gün ve 1 gün kala: yiyecek ya da odun yetmeyecekse eksik miktarı söyler
+func winter_warn() -> void:
+	if season() != 2 or vil.is_empty():
+		return
+	var fc := forecast()
+	if not (fc.to_winter in [3, 1]):
+		return
+	var miss := []
+	if not fc.ok_food:
+		miss.append("%d yiyecek" % (fc.need_food - int(st.f)))
+	if not fc.ok_wood:
+		miss.append("%d odun" % (fc.winter_wood - int(st.w)))
+	if miss.is_empty():
+		return
+	var w := "yarın" if fc.to_winter == 1 else "%d gün sonra" % fc.to_winter
+	toast.emit("Kış %s geliyor ve %s eksik! Toplayıcı, avcı ya da oduncu ekleyin." % [w, " ve ".join(miss)], true)
+
 func new_day() -> void:
 	tribe_day()
 	migrant_day()
@@ -3875,6 +3914,7 @@ func new_day() -> void:
 	if weather != null and day >= weather.until:
 		toast.emit("%s sona erdi." % WEATHER[weather.k], false)
 		weather = null
+	winter_warn()
 	if day % SDAYS == 0:
 		toast.emit("Kış geldi. Kabile her gün odun yakacak." if s == 3 else "%s başladı." % SEASONS[s], false)
 		if s == 0 and day > 0:
@@ -4176,7 +4216,7 @@ func update(dt: float) -> void:
 	if day >= 3 and f >= 0.72 and f < 0.8 and wolf_roll != day:
 		wolf_roll = day
 		# kurtlar kışın sık gelir; gözetleme kuleleri onları uzak tutar
-		var ch: float = ([0.08, 0.1, 0.22, 0.38][season()] + (0.2 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0) * (1.0 - 0.15 * mini(3, count("tower")))
+		var ch: float = ([0.08, 0.1, 0.22, 0.38][season()] + (0.2 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0) * (1.0 - 0.15 * mini(3, count("tower")) - 0.05 * mini(4, count("trap")))
 		if diff == 0 and day < SDAYS * 4:
 			ch = 0.0   # huzurlu: ilk yıl kurt yok
 		if randf() < ch:
@@ -4199,6 +4239,7 @@ func update(dt: float) -> void:
 		return
 	update_wild(dt)
 	update_bears(dt)
+	update_caravans(dt)
 	if over:
 		return
 	update_raiders(dt)
@@ -4553,6 +4594,7 @@ func load_data(d: Dictionary) -> bool:
 	qc = d.get("qc", {})
 	mgr = d.get("mgr", {"on": false, "f": "denge"})
 	tribes = d.get("tribes", [])
+	caravans = []
 	story = d.get("story", [])
 	var gd = d.get("great", {})
 	if gd is Dictionary and gd.has("next"):
@@ -4848,6 +4890,7 @@ func research(k: String) -> bool:
 		upd_pack()
 	if x.has("up"):
 		age = x.up
+		age_new = age   # arayüz çağ törenini gösterir
 		toast.emit("Yeni çağ: %s! Yaşam biçimi: %s. %s" % [AGES[age], ERA[age].n, ERA[age].d], false)
 		if age == 1:
 			warm_fauna(func() -> float: return randf())
@@ -5948,23 +5991,23 @@ func wolf_pack() -> int:
 	var mx := 6 if diff == 2 else (3 if diff == 0 else 5)   # Zor'da en çok 6 (7 iken kurt ölümleri Normal'in 3 katıydı)
 	if day < SDAYS * 4 and diff < 2:
 		mx = 2   # ilk yıl küçük sürüler
-	return clampi(n + (1 if diff == 2 else 0) - (1 if diff == 0 else 0), 1, mx)
+	return clampi(n - (1 if diff == 0 else 0), 1, mx)   # Zor'daki +1 kaldırıldı (500 günde kurt ölümü 35, Normal'de 3)
 
 func wolf_dmg() -> int:
-	return [10, 16, 20][diff]
+	return [10, 16, 18][diff]
 
 # ---------------- depolama ----------------
 const STORE_R := ["w", "s", "f"]
-## odun, taş ve yiyecek için yer: ocak 100, her depo +80, her ambar +200
+## odun, taş ve yiyecek için yer: ocak 150, her depo +120, her ambar +300 (DK ile)
 func scap() -> int:
 	var n := 100
 	for b in bld:
 		if b.k == "store" and b.done:
 			n += 200 if b.lv >= 2 else 80
-	return n
+	return roundi(n * DK)   # gün uzadı, günlük tüketim de: depolar aynı sayıda günü taşısın
 
 func raid_size() -> int:
-	var n := 1 + vil.size() / 6 + age + strength() / 5 + (2 if diff == 2 else 0)
+	var n := 1 + vil.size() / 6 + age + strength() / 5 + (2 if diff == 2 else 0) - mini(2, allies())   # müttefikler yardıma gelir
 	return clampi(n, 2, 12 if diff == 2 else 9)
 
 func threat_word() -> String:
@@ -6229,7 +6272,7 @@ func migrant_day() -> void:
 		return
 	var nx := int(stats.get("mig_next", -1))
 	if nx < 0:
-		stats.mig_next = day + 8 + randi() % 8
+		stats.mig_next = day + 6 + randi() % 6
 		return
 	if day < nx:
 		return
@@ -6250,7 +6293,7 @@ func migrant_day() -> void:
 			v.sick = 1
 			v.sick_d = 0
 	stats.imm = int(stats.get("imm", 0)) + n
-	stats.mig_next = day + maxi(14, 20 + randi() % 11 - mini(6, prestige() / 6))
+	stats.mig_next = day + maxi(10, 14 + randi() % 7 - mini(4, prestige() / 8))   # gün 45 sn olunca 20–30 gün seyrek kaldı
 	say("%s ateşimizin dumanını görüp geldi ve kabileye katıldı.%s" % [", ".join(who) if n > 1 else who[0], " Biri hasta!" if sick else ""], sick, f.i + 0.5, f.j + 1.5)
 	jobs_changed.emit()
 
@@ -6683,7 +6726,7 @@ func scen_goal() -> Array:
 				"huts": nv = count("hut")
 				"tech": nv = tech.size()
 			return [mini(nv, dg[1]), dg[1]]
-	return [1 if count("anit") > 0 or cult >= CULT_WIN else 0, 1]
+	return [1 if count("anit") > 0 or cult >= CULT_WIN or int(stats.get("uwin", 0)) == 1 else 0, 1]
 
 func goal_text() -> String:
 	if scen == "gunluk":
@@ -6863,6 +6906,8 @@ func tribe_day() -> void:
 			tb.pop += 1
 		# ilişki zamanla kabilenin huyuna döner
 		var r0 := int(TATT[tb.att].r0)
+		if tb.get("al", false):
+			r0 = maxi(r0, 70)   # müttefik ilişkisi yüksek kalır
 		if day % 3 == 0 and tb.rel != r0:
 			tb.rel += 1 if tb.rel < r0 else -1
 		if not tb.found and seen.size() == N * N and seen[int(tb.j) * N + int(tb.i)] != 0:
@@ -6870,6 +6915,7 @@ func tribe_day() -> void:
 			stats.tribes = stats.get("tribes", 0) + 1
 			cult += 3.0
 			toast.emit("Yeni bir kabile bulundu: %s (%s yönde)." % [tb.n, dir_word(tb.i + 0.5, tb.j + 0.5)], false)
+		late_tribe_day(tb)
 		if tb.found and not tb.met and event == null:
 			tb.met = true
 			tb.cd = 4
@@ -6951,6 +6997,154 @@ func tribe_attack(tb: Dictionary) -> String:
 		raid_at = mini(raid_at, day + 4 + randi() % 4)
 	jobs_changed.emit()
 	return ""
+
+# ---------------- geç oyun: pazar, ticaret yolu, ittifak, birlik ----------------
+const ALLY_REL := 60
+
+func allies() -> int:
+	return tribes.filter(func(tb): return tb.get("al", false)).size()
+
+func tribe_route_why(tb: Dictionary) -> String:
+	if not tech.has("ticaret"):
+		return "Ticaret yolları buluşu gerek (Bakır Çağı)."
+	if tb.get("tr", false):
+		return "Ticaret yolu zaten açık."
+	if not bld.any(func(b): return b.k == "market" and b.done):
+		return "Önce bir pazar yeri kur."
+	if tb.rel < 10:
+		return "İlişki en az Barışçıl (10) olmalı."
+	if st.w < 40 or st.s < 30:
+		return "40 odun ve 30 taş gerek."
+	return ""
+
+func tribe_route(tb: Dictionary) -> String:
+	var why := tribe_route_why(tb)
+	if why != "":
+		return why
+	st.w -= 40
+	st.s -= 30
+	tb.tr = true
+	tb.cv = day + 2
+	tribe_rel(tb, 5)
+	cult += 5.0
+	toast.emit("%s ile ticaret yolu açıldı. Kervanlar birkaç günde bir pazar yerine gelecek." % tb.n, false)
+	return ""
+
+func tribe_ally_why(tb: Dictionary) -> String:
+	if not tech.has("ticaret"):
+		return "Ticaret yolları buluşu gerek (Bakır Çağı)."
+	if tb.get("al", false):
+		return "Zaten müttefikiz."
+	if tb.rel < ALLY_REL:
+		return "İlişki en az %d olmalı (şimdi %d). Hediye gönder." % [ALLY_REL, tb.rel]
+	if st.f < 40 or st.h < 10 or st.get("cu", 0) < 2:
+		return "40 yiyecek, 10 deri ve 2 bakır gerek."
+	return ""
+
+func tribe_ally(tb: Dictionary) -> String:
+	var why := tribe_ally_why(tb)
+	if why != "":
+		return why
+	st.f -= 40
+	st.h -= 10
+	st.cu -= 2
+	tb.al = true
+	tribe_rel(tb, 10)
+	cult += 20.0
+	add_mood(4, 4)
+	toast.emit("%s ile ittifak kuruldu! Bize akın etmezler, akınlarda savaşçı gönderirler." % tb.n, false)
+	check_union()
+	return ""
+
+## birlik zaferi: Tunç Çağı'nda bulunan bütün komşular (en az 3) müttefik
+func union_prog() -> Array:
+	var met := tribes.filter(func(tb): return tb.found)
+	return [allies(), maxi(3, met.size())]
+
+func check_union() -> void:
+	if scen != "" or int(stats.get("uwin", 0)) == 1 or age < 4:
+		return
+	var u := union_prog()
+	if u[0] >= u[1]:
+		stats.uwin = 1
+		cult += 100.0
+		toast.emit("Kabileler birliği kuruldu! Bütün komşular ocağımızın çevresinde birleşti. Birlik zaferi.", false)
+
+func late_tribe_day(tb: Dictionary) -> void:
+	if tb.get("al", false) and tb.rel < 30:
+		tb.al = false
+		toast.emit("%s ile ittifak bozuldu." % tb.n, true)
+	if tb.get("tr", false) and tb.rel < 0:
+		tb.tr = false
+		toast.emit("%s ticaret yolunu kapadı." % tb.n, true)
+	if tb.get("tr", false) and day >= int(tb.get("cv", 0)):
+		_caravan(tb)
+	# müttefik ara sıra armağan gönderir
+	if tb.get("al", false) and (day + int(tb.id) * 3) % 10 == 0:
+		st.f += 15
+		cult += 2.0
+		toast.emit("Müttefik %s armağan gönderdi: 15 yiyecek." % tb.n, false)
+	if tb.get("al", false):
+		check_union()
+
+func _caravan(tb: Dictionary) -> void:
+	var mk = null
+	for b in bld:
+		if b.k == "market" and b.done:
+			mk = b
+			break
+	if mk == null:
+		tb.cv = day + 3
+		return
+	# karşılığında en bol olanı veririz (odun, taş ya da yiyecek; 60'tan fazlaysa)
+	var pay := ""
+	var best := 60
+	for r in ["w", "s", "f"]:
+		if int(st[r]) > best:
+			best = int(st[r])
+			pay = r
+	if pay == "":
+		tb.cv = day + 2
+		toast.emit("%s kervanı geldi ama verecek fazla malımız yok (60'tan çok odun, taş ya da yiyecek gerek)." % tb.n, false)
+		return
+	st[pay] -= 20
+	var got := []
+	match String(tb.att):
+		"tuccar":
+			var k := "cu" if age < 3 or int(st.get("cu", 0)) <= int(st.get("sn", 0)) else "sn"
+			st[k] = int(st.get(k, 0)) + 1
+			got.append("1 %s" % ("bakır" if k == "cu" else "kalay"))
+			st.h += 3
+			got.append("3 deri")
+		"baris":
+			st.h += 5
+			st.f += 15
+			got.append("5 deri")
+			got.append("15 yiyecek")
+		_:
+			st.t += 2
+			st.b += 4
+			got.append("2 alet")
+			got.append("4 kemik")
+	cult += 3.0
+	tribe_rel(tb, 2)
+	stats.caravans = int(stats.get("caravans", 0)) + 1
+	tb.cv = day + (5 if tech.has("muhur") else 7)
+	toast.emit("%s kervanı geldi: 20 %s karşılığında %s." % [tb.n, {"w": "odun", "s": "taş", "f": "yiyecek"}[pay], ", ".join(got)], false)
+	# görsel: kervan kabileden pazara yürür
+	var p = astar(int(tb.i), int(tb.j), mk.i, mk.j)
+	if p != null and p.size() < 400 and caravans.size() < 4:
+		caravans.append({"x": float(tb.i) + 0.5, "y": float(tb.j) + 0.5, "path": p, "face": 1, "an": 0.0, "wait": 0.0, "col": tb.col})
+
+func update_caravans(dt: float) -> void:
+	for c in caravans.duplicate():
+		if c.wait > 0.0:
+			c.wait -= dt
+			if c.wait <= 0.0:
+				caravans.erase(c)
+			continue
+		if step_path(c, dt, 2.4):
+			c.wait = 8.0
 
 func raid_tribe():
 	# akını en düşman komşu yapar; hepsi dostsa akın yok

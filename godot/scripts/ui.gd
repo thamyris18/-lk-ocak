@@ -831,6 +831,9 @@ func refresh() -> void:
 
 func _refresh() -> void:
 	fit_modals()
+	if g.age_new >= 0:
+		show_age(g.age_new)
+		g.age_new = -1
 	if main.single_mode():
 		main._sync_ghost()   # yerleşim geçerliliği değişince "Kur/Olmaz" da güncellensin
 	var st := g.st
@@ -1643,6 +1646,120 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	over_box.get_parent().move_child(newg, over_box.get_index() + 1)
 	_ready_p6(over_box.get_parent(), kb, nv)
 
+var age_box: PanelContainer
+var age_art: AgeArt
+var age_t: Label
+var age_d: Label
+
+## yeni çağ töreni: resim (assets/cag/cag<N>.png varsa, yoksa kodla çizilen manzara), yaşam biçimi, açılanlar
+func show_age(a: int) -> void:
+	a = clampi(a, 1, Game.AGES.size() - 1)
+	if age_box == null:
+		var m := _modal(460)
+		age_box = m[0]
+		age_t = m[2]
+		age_t.add_theme_font_size_override("font_size", 24)
+		age_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		age_art = AgeArt.new()
+		age_art.custom_minimum_size = Vector2(0, 120)
+		m[1].add_child(age_art)
+		m[1].move_child(age_art, 0)
+		age_d = m[3]
+		var b := _button("Yeni çağa adım at")
+		b.custom_minimum_size = Vector2(0, 44)
+		b.pressed.connect(func(): age_box.visible = false)
+		m[1].add_child(b)
+		newg.get_parent().add_child(age_box)
+	age_art.age = a
+	var path := "res://assets/cag/cag%d.png" % a
+	age_art.tex = load(path) if ResourceLoader.exists(path) else null
+	age_art.queue_redraw()
+	age_t.text = Game.AGES[a]
+	var opened := []
+	var techs := []
+	for x in Game.TECH:
+		if int(x.age) == a and not x.has("up"):
+			techs.append(x.k)
+			opened.append(x.name)
+	for k in Game.BD:
+		if Game.BD[k].has("tech") and techs.has(Game.BD[k].tech):
+			opened.append(Game.BD[k].name + " (yapı)")
+	var txt := "Yaşam biçimi: %s. %s" % [Game.ERA[a].n, Game.ERA[a].d]
+	txt += "\n\nKabilen %d kişi, %d kış gördü. Ataların ilk ateşi yaktığı günden bu yana %d gün geçti." % [g.vil.size(), g.day / (Game.SDAYS * 4), g.day]
+	if not opened.is_empty():
+		txt += "\n\nBu çağda öğrenilebilecekler: %s." % ", ".join(opened)
+	if a == 3:
+		txt += "\nKomşularla ticaret ve ittifak artık mümkün."
+	if a == 4:
+		txt += "\nSon hedefler: taş anıt, 30000 kültür ya da bütün komşularla birlik."
+	age_d.text = txt
+	age_box.visible = true
+
+class AgeArt extends Control:
+	var age := 1
+	var tex: Texture2D = null
+	const SKY := [["2b3a55", "e8a05a"], ["31425e", "f0b36a"], ["3c5a7a", "f4c27a"], ["4a3f5c", "f09a5a"], ["3a2c48", "e8b04a"]]
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		if tex != null:
+			draw_texture_rect(tex, Rect2(0, 0, w, h), false)
+			return
+		var top := Color(SKY[age][0])
+		var bot := Color(SKY[age][1])
+		draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]), PackedColorArray([top, top, bot, bot]))
+		# güneş
+		var sun := Vector2(w * 0.5, h * 0.78)
+		for r in [46.0, 34.0, 24.0]:
+			draw_circle(sun, r, Color(1.0, 0.85, 0.5, 0.18 if r > 30 else 0.9))
+		# uzak tepeler
+		var far := PackedVector2Array([Vector2(0, h)])
+		for q in 13:
+			far.append(Vector2(w * q / 12.0, h * (0.62 + 0.08 * sin(q * 1.7 + age))))
+		far.append(Vector2(w, h))
+		draw_colored_polygon(far, Color(0.25, 0.2, 0.28, 0.75))
+		var near := PackedVector2Array([Vector2(0, h)])
+		for q in 9:
+			near.append(Vector2(w * q / 8.0, h * (0.8 + 0.05 * sin(q * 2.3 + age * 0.7))))
+		near.append(Vector2(w, h))
+		draw_colored_polygon(near, Color(0.12, 0.1, 0.12))
+		# ateş ve çevresinde kollarını kaldırmış insanlar
+		var f := Vector2(w * 0.5, h * 0.86)
+		draw_circle(f, 14.0, Color(1.0, 0.6, 0.2, 0.35))
+		draw_colored_polygon(PackedVector2Array([f + Vector2(-7, 4), f + Vector2(0, -16), f + Vector2(7, 4)]), Color(1.0, 0.62, 0.18))
+		draw_colored_polygon(PackedVector2Array([f + Vector2(-3, 4), f + Vector2(0, -8), f + Vector2(3, 4)]), Color(1.0, 0.92, 0.5))
+		var n := 3 + age * 2
+		for q in n:
+			var side := -1.0 if q % 2 == 0 else 1.0
+			var x := f.x + side * (26.0 + (q / 2) * 22.0)
+			var y := f.y + 6.0 - (q / 2) * 1.5
+			var s := 1.0 - (q / 2) * 0.06
+			var c := Color(0.07, 0.06, 0.08)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 4 * s, y), Vector2(x - 3 * s, y - 16 * s), Vector2(x + 3 * s, y - 16 * s), Vector2(x + 4 * s, y)]), c)
+			draw_circle(Vector2(x, y - 20 * s), 3.6 * s, c)
+			draw_line(Vector2(x - 2 * s, y - 14 * s), Vector2(x - 8 * s, y - 26 * s), c, 2.0 * s)
+			draw_line(Vector2(x + 2 * s, y - 14 * s), Vector2(x + 8 * s, y - 26 * s), c, 2.0 * s)
+		# çağın simgesi gökte: yay, çömlek, bakır külçe, tunç kılıç
+		var e := Vector2(w * 0.5, h * 0.3)
+		var gold := Color(1.0, 0.86, 0.55, 0.95)
+		match age:
+			1:
+				draw_arc(e + Vector2(-6, 0), 22.0, -1.2, 1.2, 20, gold, 3.0)
+				draw_line(e + Vector2(-6 + 22 * cos(-1.2), 22 * sin(-1.2)), e + Vector2(-6 + 22 * cos(1.2), 22 * sin(1.2)), gold, 1.2)
+				draw_line(e + Vector2(-14, 0), e + Vector2(22, 0), gold, 2.0)
+				draw_colored_polygon(PackedVector2Array([e + Vector2(22, -4), e + Vector2(30, 0), e + Vector2(22, 4)]), gold)
+			2:
+				draw_colored_polygon(PackedVector2Array([e + Vector2(-10, -18), e + Vector2(10, -18), e + Vector2(8, -12), e + Vector2(16, 0), e + Vector2(10, 16), e + Vector2(-10, 16), e + Vector2(-16, 0), e + Vector2(-8, -12)]), gold)
+				for q in 3:
+					draw_line(e + Vector2(-12, -4 + q * 6), e + Vector2(12, -4 + q * 6), Color(0.55, 0.35, 0.2), 1.2)
+			3:
+				draw_colored_polygon(PackedVector2Array([e + Vector2(-24, 6), e + Vector2(-14, -8), e + Vector2(14, -8), e + Vector2(24, 6)]), Color(0.85, 0.5, 0.3))
+				draw_colored_polygon(PackedVector2Array([e + Vector2(-14, -8), e + Vector2(14, -8), e + Vector2(10, -12), e + Vector2(-10, -12)]), Color(0.95, 0.66, 0.42))
+			_:
+				draw_colored_polygon(PackedVector2Array([e + Vector2(-3, -28), e + Vector2(3, -28), e + Vector2(4, 10), e + Vector2(0, 16), e + Vector2(-4, 10)]), Color(0.86, 0.7, 0.38))
+				draw_line(e + Vector2(-12, 10), e + Vector2(12, 10), gold, 3.0)
+				draw_line(e + Vector2(0, 10), e + Vector2(0, 22), Color(0.4, 0.25, 0.15), 3.0)
+
 var welcome_box: PanelContainer
 
 ## ilk açılış (kayıt yok): oyunun adı, kısa tanıtım, öğreticiyle ya da kendi seçimiyle başlama
@@ -2073,7 +2190,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	perk_box.visible = false
 
 func modal_open() -> bool:
-	return (welcome_box != null and welcome_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (welcome_box != null and welcome_box.visible) or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -2147,7 +2264,7 @@ func render_win() -> void:
 	win_lbl.text = "\n".join([
 		"%d gün yaşadınız (%d. yıl) · %s" % [g.day + 1, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],   # üst çubuktaki "Gün" ile aynı sayı
 		"Nüfus %d (en çok %d) · %s" % [g.vil.size(), st.get("maxpop", 0), Game.AGES[g.age]],
-		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), " (kültür zaferi)" if st.get("cwin", 0) == 1 else ""],
+		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), (" (kültür zaferi)" if st.get("cwin", 0) == 1 else "") + (" (birlik zaferi)" if int(st.get("uwin", 0)) == 1 else "")],
 		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
 		"",
 		"İstersen bu köyle oynamaya devam edebilirsin.",
@@ -2572,8 +2689,8 @@ func render_tribes() -> void:
 		return
 	var key := ""
 	for tb in g.tribes:
-		key += "%s%d%d%d%d|" % [tb.found, tb.rel, tb.pop, tb.gd, tb.ad]
-	key += "%d" % g.day
+		key += "%s%d%d%d%d%s%s|" % [tb.found, tb.rel, tb.pop, tb.gd, tb.ad, tb.get("tr", false), tb.get("al", false)]
+	key += "%d%s%d" % [g.day, g.tech.has("ticaret"), g.count("market")]
 	if key == tribe_key:
 		return
 	tribe_key = key
@@ -2592,7 +2709,12 @@ func render_tribes() -> void:
 		var l := Label.new()
 		l.add_theme_font_size_override("font_size", 13)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.text = "%s · %s · %d kişi · %s yönde\nİlişki: %s (%d) · güçleri %d, bizim gücümüz %d" % [tb.n, Game.TATT[tb.att].n, tb.pop, g.dir_word(tb.i + 0.5, tb.j + 0.5), g.tribe_rel_word(tb.rel), tb.rel, g.tribe_power(tb), g.tribe_str()]
+		var tags := ""
+		if tb.get("al", false):
+			tags += " · Müttefik"
+		if tb.get("tr", false):
+			tags += " · ticaret yolu (kervan %d gün sonra)" % maxi(0, int(tb.get("cv", 0)) - g.day)
+		l.text = "%s · %s · %d kişi · %s yönde%s\nİlişki: %s (%d) · güçleri %d, bizim gücümüz %d" % [tb.n, Game.TATT[tb.att].n, tb.pop, g.dir_word(tb.i + 0.5, tb.j + 0.5), tags, g.tribe_rel_word(tb.rel), tb.rel, g.tribe_power(tb), g.tribe_str()]
 		l.add_theme_color_override("font_color", Color(tb.col).lerp(INK, 0.55))
 		tribe_box.add_child(l)
 		var r := HBoxContainer.new()
@@ -2601,7 +2723,12 @@ func render_tribes() -> void:
 		var bt: Array = [["Hediye (20 yiyecek)", "gift"]]
 		if tb.rel < -20:
 			bt.append(["Barış (30 yiy., 10 deri)", "peace"])
-		bt.append(["Emin misin?" if tribe_arm == int(tb.id) else "Saldır!", "atk"])
+		if g.tech.has("ticaret") and not tb.get("tr", false):
+			bt.append(["Ticaret yolu", "route"])
+		if g.tech.has("ticaret") and not tb.get("al", false):
+			bt.append(["İttifak", "ally"])
+		if not tb.get("al", false):
+			bt.append(["Emin misin?" if tribe_arm == int(tb.id) else "Saldır!", "atk"])
 		for e in bt:
 			var b := _button(e[0])
 			b.add_theme_font_size_override("font_size", 13)
@@ -2616,6 +2743,9 @@ func render_tribes() -> void:
 	nl.add_theme_font_size_override("font_size", 12)
 	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nl.text = ("%d kabile henüz bulunmadı: haritanın köşelerine izci ya da sefer gönder." % unk) if unk > 0 else "Akınlar en düşman komşudan gelir; hepsi dostsa akın olmaz."
+	if g.tech.has("ticaret"):
+		var u: Array = g.union_prog()
+		nl.text += "\nTicaret yolu: pazar yeri + 40 odun, 30 taş. İttifak: ilişki %d+, 40 yiyecek, 10 deri, 2 bakır. Birlik: %d/%d müttefik%s." % [Game.ALLY_REL, u[0], u[1], " (Tunç Çağı'nda hepsi müttefik olunca birlik zaferi)" if g.scen == "" and int(g.stats.get("uwin", 0)) == 0 else ""]
 	tribe_box.add_child(nl)
 
 var tribe_arm := -1
@@ -2637,7 +2767,12 @@ func _tribe_act(tb: Dictionary, act: String) -> void:
 		render_kab()
 		return
 	tribe_arm = -1
-	var r: String = g.tribe_gift(tb) if act == "gift" else g.tribe_peace(tb)
+	var r := ""
+	match act:
+		"gift": r = g.tribe_gift(tb)
+		"route": r = g.tribe_route(tb)
+		"ally": r = g.tribe_ally(tb)
+		_: r = g.tribe_peace(tb)
 	if r != "":
 		show_toast(r, false)
 	tribe_key = ""

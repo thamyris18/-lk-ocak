@@ -808,6 +808,58 @@ func _init():
 	var gm1: int = gm.vil.size()
 	gm.migrant_day()
 	ok.append(["kışın göçmen gelmez", gm.vil.size() == gm1 and int(gm.stats.mig_next) == 78])
+	# geç oyun: pazar yeri, ticaret yolu, kervan, ittifak, birlik zaferi
+	var gl := Game.new()
+	gl.seed_override = 7171
+	gl.fresh_game()
+	ok.append(["depo sınırı uzun güne göre (ocak 150)", gl.scap() == 150])
+	ok.append(["komşu kabileler var", gl.tribes.size() >= 3])
+	gl.age = 4
+	gl.tech["ticaret"] = 1
+	gl.st.w = 300
+	gl.st.s = 300
+	gl.st.f = 300
+	gl.st.h = 60
+	gl.st.cu = 20
+	var tbL: Dictionary = gl.tribes[0]
+	tbL.found = true
+	tbL.met = true
+	tbL.rel = 20
+	ok.append(["pazarsız ticaret yolu olmaz", gl.tribe_route(tbL) != "" and not tbL.get("tr", false)])
+	var fi: Dictionary = gl.fire()
+	gl.add_bld("market", fi.i + 4, fi.j + 4, true)
+	ok.append(["ticaret yolu açılır", gl.tribe_route(tbL) == "" and tbL.tr])
+	gl.day = int(tbL.cv)
+	var h0: int = gl.st.h
+	gl.late_tribe_day(tbL)
+	ok.append(["kervan gelir ve mal getirir", int(gl.stats.get("caravans", 0)) == 1 and int(tbL.cv) > gl.day and (gl.st.h > h0 or gl.st.t > 0 or gl.st.b > 0)])
+	ok.append(["ilişki düşükse ittifak olmaz", gl.tribe_ally(tbL) != ""])
+	for tbq in gl.tribes:
+		tbq.found = true
+		tbq.met = true
+		tbq.rel = 80
+		gl.st.f = 300
+		gl.st.h = 60
+		gl.st.cu = 20
+		gl.tribe_ally(tbq)
+	ok.append(["bütün komşular müttefik: birlik zaferi", gl.allies() == gl.tribes.size() and int(gl.stats.get("uwin", 0)) == 1 and gl.scen_goal()[0] == 1])
+	ok.append(["müttefik akını küçültür", gl.raid_size() >= 2])
+	tbL.rel = 20
+	gl.late_tribe_day(tbL)
+	ok.append(["ilişki 30 altına inince ittifak bozulur", not tbL.al])
+	# kış uyarısı: kışa 3 gün kala eksik söylenir
+	var gwn := Game.new()
+	gwn.seed_override = 7272
+	gwn.fresh_game()
+	var wmsgs := []
+	gwn.toast.connect(func(m, _w): wmsgs.append(m))
+	gwn.day = 12   # sonbahar, kışa 3 gün
+	gwn.st.f = 0
+	gwn.st.w = 0
+	gwn.winter_warn()
+	ok.append(["kışa 3 gün kala eksik uyarısı", wmsgs.any(func(m): return String(m).begins_with("Kış 3 gün sonra"))])
+	# kurt çukuru kurtları caydırır (açıklamada yazar)
+	ok.append(["kurt çukuru açıklaması", String(Game.BD.trap.desc).contains("caydırır")])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

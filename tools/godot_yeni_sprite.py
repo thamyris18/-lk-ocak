@@ -517,6 +517,21 @@ for f33 in ["33-dikili-taslar.png", "33-dikili-taslar.webp"]:
                     sc = hgt / cs[(0, c)].shape[0]
                     put(f"b_menhir_a{c + 1}{suf}", cs[(r, c)], sc)
 
+# 36: pazar yeri (Bakır b_market, Tunç b_market_a4, yapım s_market, kış b_market_snow) ve kervan (cv_walk0..3)
+for f36 in ["36-pazar-kervan.png", "36-pazar-kervan.webp"]:
+    if os.path.exists(SRC + f36):
+        cs = cells(load_clean(f36), 4, 2)
+        if (0, 0) in cs:
+            sc = 46 / cs[(0, 0)].shape[0]
+            for c, nm in enumerate(["b_market", "b_market_a4", "s_market", "b_market_snow"]):
+                if (0, c) in cs:
+                    put(nm, cs[(0, c)], sc)
+        if (1, 0) in cs:
+            sc = 30 / cs[(1, 0)].shape[0]
+            for c in range(4):
+                if (1, c) in cs:
+                    put(f"cv_walk{c}", cs[(1, c)], sc)
+
 def load_animals(name):
     """Hayvan sayfaları: ChatGPT'nin kırmızı/sarı lekeleri ve saf beyaz kırıntıları silinir, her hayvanın
     yalnız büyük gövdesi kalır (ince köprüler aşındırılıp koparılır, sonra gövde geri büyütülür)."""

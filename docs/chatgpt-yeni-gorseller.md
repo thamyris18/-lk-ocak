@@ -471,3 +471,39 @@ Tek bir resim, şeffaf arka plan (PNG). 5 sütun × 6 satır ızgara; her hücre
 6. satır: su kuşları suyun üstünde yüzerken (yalnız gövdenin su üstü kısmı, altında hafif su halkası): 1–2. hücre gri-beyaz yaban kazı (iki kare, başı biraz farklı), 3–4. hücre yeşil başlı yaban ördeği (iki kare), 5. hücre boş.
 Tavşan ve tilki küçük olsun (ekteki koyunun yarısı kadar), kuşlar daha da küçük.
 ```
+
+## 36. Pazar yeri ve kervan (geç oyun)
+Ekle: `ornek-binalar.png`
+Dosya adı: `36-pazar-kervan.png`
+
+```
+Ekteki resim benim taş devri köy kurma oyunumdan. Aynı çizim tarzında, aynı ışıkla (sol üstten), aynı izometrik açıda ve aynı ölçekte bir pazar yeri ve bir kervan çiz.
+
+Tek bir resim, şeffaf arka plan (PNG). 4 sütun × 2 satır ızgara; her hücrede tek bir nesne, hücreler eşit boyutta, nesneler birbirine değmesin, aralarında boşluk olsun. Yazı, çerçeve, zemin gölgesi yok. Binaların tabanı hücrenin alt ortasında, eni ekteki kulübenin yaklaşık 1,3 katı.
+
+1. satır (pazar yeri):
+1) Bakır Çağı pazar yeri: ahşap direkli iki açık tezgâh, kırmızı-krem çizgili deri tenteler, tezgâhlarda sepetler, çömlekler, kürkler, tuz kalıpları ve küçük yeşilimsi bakır külçeler; yanında sarı bayraklı uzun direk.
+2) Tunç Çağı pazar yeri: aynı pazarın zenginleşmiş hâli: taş tabanlı, üç tezgâh, renkli kumaş tenteler, tunç kaplar ve aletler, amforalar, tartı terazisi.
+3) Bakır Çağı pazar yeri yapım aşamasında: yalnız direkler ve yarım tezgâh, yerde kütükler.
+4) Bakır Çağı pazar yeri kışın: tentelerin üstü karlı.
+
+2. satır (kervan, yürüme döngüsü, 4 kare; ekranda sağ-aşağı çapraza yürüyor):
+Önde sırtında yük çuvalı taşıyan bir tüccar (yünlü pelerin, asa), arkasında sırtında denkler bağlı bir eşek, en arkada elinde küçük renkli bayrak taşıyan ikinci tüccar. Dört karede bacaklar sırayla. Hepsi tek bir hücreye sığsın, toplam boy ekteki kulübenin yarısı kadar.
+```
+
+## 37. Çağ törenleri (yeni çağ penceresi)
+Ekle: oyundan bir ekran görüntüsü (renkleri tutturmak için)
+Dosya adları: `37-cag-1.png`, `37-cag-2.png`, `37-cag-3.png`, `37-cag-4.png` (dört ayrı resim)
+
+```
+Benim taş devri köy kurma oyunum için yatay bir manzara resmi çiz. Boyut 1840 × 480 piksel (geniş şerit), sıcak, boyalı (painterly) tarzda, ekteki oyunla uyumlu renklerde. Yazı yok, çerçeve yok.
+
+Ortada bir ocak ateşi, çevresinde kollarını göğe kaldırmış kabile halkı (silüet ya da yarı silüet), arkada gün doğumu/batımı, uzakta tepeler. Gökte çağın simgesi hafifçe parlıyor.
+
+Bu resim için çağ: [aşağıdakilerden biri]
+1) Orta Taş Çağı: kamış kulübeler, gökte yay ve ok, akarsu kıyısı, balık ağları.
+2) Cilalı Taş Çağı: ekili tarlalar, ağılda keçi ve koyunlar, gökte süslü bir çömlek, uzun evler.
+3) Bakır Çağı: duman tüten ergitme ocağı, pazar tezgâhları, gökte yeşilimsi bakır külçe, uzakta yük eşekli kervan.
+4) Tunç Çağı: taş duvarlı büyük köy, büyük taş anıt, gökte parlayan tunç kılıç, bayraklar, kalabalık şölen.
+```
+(Her çağ için yukarıdaki istemi bir kez gönder, son satırdaki çağı değiştirerek. Resim gelince `godot/assets/cag/cag1..4.png` olarak kırpıp koyacağım; gelmezse oyun kodla çizilmiş sade manzarayı gösterir.)

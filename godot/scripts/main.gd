@@ -182,6 +182,7 @@ func _ready() -> void:
 	perf_on = hs.contains("perf")
 	if hs.begins_with("#demo"):
 		_demo()
+		g.age_new = -1   # deneme kurulumundaki buluşlar çağ töreni açmasın
 		if hs == "#demoev":
 			g.event = g.make_event("gocmen")
 		elif hs.begins_with("#democag") and hs.length() == 9:
@@ -190,6 +191,36 @@ func _ready() -> void:
 			for b in g.bld:
 				if (b.k == "hut" or b.k == "store") and b.done and randf() < 0.5 and g.age >= 2:
 					b.lv = 2
+		elif hs.begins_with("#demotoren"):
+			# çağ töreni penceresi: #demotoren1..4
+			g.age = clampi(int(hs.substr(10)), 1, 4)
+			g.age_new = g.age
+		elif hs == "#demopazar":
+			# geç oyun: pazar yeri, kervan, komşular paneli (ticaret ve ittifak)
+			g.age = 3
+			g.tech["ticaret"] = 1
+			var fp: Dictionary = g.fire()
+			var mk = g.add_bld("market", fp.i + 3, fp.j - 2, true)
+			for tb in g.tribes:
+				tb.found = true
+				tb.met = true
+			if not g.tribes.is_empty():
+				g.tribes[0].rel = 70
+				g.tribes[0].al = true
+				g.tribes[1].tr = true
+				g.tribes[1].rel = 30
+				g.tribes[1].cv = g.day
+				g.st.w = 200
+				g.late_tribe_day(g.tribes[1])
+				if not g.caravans.is_empty() and mk != null:
+					var cv: Dictionary = g.caravans[0]
+					while cv.path.size() > 3:
+						cv.path.pop_front()
+					cv.x = cv.path[0].x
+					cv.y = cv.path[0].y
+			cam.position = Game.iso(fp.i + 2.5, fp.j + 0.5)
+			cam.zoom = Vector2.ONE * 2.0
+			g.speed = 0
 		elif hs == "#demoyasli":
 			# yaşlanma: üç köylü 56, biri 71 yaşında; ağır işi bırakırlar
 			for k in mini(4, g.vil.size()):
