@@ -587,7 +587,16 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 			spr(fn, p + Vector2(0, 4))
 			flame(p + Vector2(0, [0.0, -2.0, -8.0, -4.0, -6.0][mini(g.age, 4)]), 0.45, 0.0)
 		else:
-			spr("fire%d" % (int(rt * 7) % 4), p + Vector2(0, 2), 1.05)
+			if SP.has("fire_ring"):
+				# taş halka sabit, yalnız alev kareleri değişir (yumuşak geçişle)
+				var ft := rt * 7.0
+				var fk := int(ft) % 4
+				var fa := ft - floorf(ft)
+				spr("fire_ring", p + Vector2(0, 2), 1.05)
+				spr("fire_fl%d" % fk, p + Vector2(0, 2), 1.05)
+				spr("fire_fl%d" % ((fk + 1) % 4), p + Vector2(0, 2), 1.05, false, Color(1, 1, 1, fa))
+			else:
+				spr("fire%d" % (int(rt * 7) % 4), p + Vector2(0, 2), 1.05)
 		return
 	if b.k == "field":
 		var col := Color(1, 1, 1, 1.0 if b.done else 0.4 + 0.6 * prog)

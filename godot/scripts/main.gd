@@ -153,7 +153,8 @@ func _ready() -> void:
 		_start_fresh(1, false)
 		g.seen.fill(1)
 		g.fog_full = true
-		ui.show_back("Açık harita: sis yok, oyun kaydedilmez.")
+		if hs == "#acik":
+			ui.show_back("Açık harita: sis yok, oyun kaydedilmez.")   # deneme sahnelerini kapatmasın
 		if hs.begins_with("#aciksenlik"):
 			# şenlik dansı: kalabalık köy, öğle, şenlik günü
 			var fc1 := g.fire()

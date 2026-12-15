@@ -579,6 +579,41 @@ for n in list(out):
         img, ax, ay = out[n][:3]
         out[n] = (fade_base(img, ax, ay),) + tuple(out[n][1:])
 
+# kamp ateşi: atlas.png'deki fire0..3 ayrı çizimler, taş halka her karede farklı (oyunda zıplıyordu).
+# Sabit halka (fire0'dan, üstteki alevler silinmiş) + her kareden yalnız alev katmanı.
+def fire_split():
+    GOD = os.path.join(ROOT, "godot/assets/")
+    aj = json.load(open(GOD + "atlas.json"))
+    A = np.asarray(Image.open(GOD + "atlas.png").convert("RGBA")).astype(float)
+    FW, FH, FX, FY = 150, 150, 75, 110
+    def frame(k):
+        x, y, w, h, ax, ay = aj["fire%d" % k][:6]
+        c = np.zeros((FH, FW, 4))
+        ox, oy = int(round(FX - ax)), int(round(FY - ay))
+        c[oy:oy + h, ox:ox + w] = A[y:y + h, x:x + w]
+        return c
+    def fmask(im, cut):
+        r, g, b, al = im[..., 0], im[..., 1], im[..., 2], im[..., 3]
+        m = (r > 150) & (r - b > 70) & (r >= g) & (al > 8)
+        m = ndimage.binary_closing(m, iterations=2)
+        m = ndimage.binary_fill_holes(m) & (al > 8)
+        return m & (np.arange(FH)[:, None] < cut)
+    f0 = frame(0)
+    r, g, b, al = [f0[..., i] for i in range(4)]
+    grey = (al > 200) & (np.abs(r - g) < 25) & (np.abs(g - b) < 25)
+    rows = np.nonzero(grey.sum(1) > 8)[0]
+    top, mid = rows.min(), (rows.min() + rows.max()) // 2
+    ring = f0.copy()
+    ring[fmask(f0, top + 12), 3] = 0
+    out["fire_ring"] = (Image.fromarray(ring.astype(np.uint8), "RGBA"), FX, FY)
+    for k in range(4):
+        f = frame(k)
+        m = fmask(f, mid)
+        fl = np.zeros_like(f)
+        fl[m] = f[m]
+        out["fire_fl%d" % k] = (Image.fromarray(fl.astype(np.uint8), "RGBA"), FX, FY)
+fire_split()
+
 # raf paketleme
 items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
 W = 4096
