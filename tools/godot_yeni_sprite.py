@@ -584,14 +584,18 @@ items = sorted(out.items(), key=lambda kv: -kv[1][0].height)
 W = 4096
 x = y = rowh = 0
 pos = {}
+# resimler arası 16 px boşluk, köşeler 8'in katında: küçültülmüş kopyalarda (mipmap) komşu resim sızmasın
+GAP = 16
+def up8(v):
+    return (v + 7) // 8 * 8
 for n, it in items:
     img = it[0]
-    if x + img.width + 2 > W:
-        x = 0; y += rowh + 2; rowh = 0
+    if x + img.width > W:
+        x = 0; y = up8(y + rowh + GAP); rowh = 0
     pos[n] = (x, y)
-    x += img.width + 2
+    x = up8(x + img.width + GAP)
     rowh = max(rowh, img.height)
-sheet = Image.new("RGBA", (W, y + rowh + 2))
+sheet = Image.new("RGBA", (W, up8(y + rowh + GAP)))
 meta = {}
 for n, it in items:
     img, ax, ay = it[0], it[1], it[2]
