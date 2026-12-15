@@ -4,7 +4,7 @@ extends Node2D
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "music": 2, "sfx": 2}
+var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "music": 2, "sfx": 2}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -16,6 +16,8 @@ var view: Node2D
 var ui: CanvasLayer
 var cam: Camera2D
 var light: CanvasModulate
+var post: ColorRect
+var post_mat: ShaderMaterial
 var touches := {}
 var pinch_d := 0.0
 var pinch_z := 1.0
@@ -70,6 +72,8 @@ func cfg_set(k: String, v) -> void:
 		_fit_ui()
 	if k == "edges" and ui != null:
 		ui.edges.visible = v
+	if k == "fx" and post != null:
+		post.visible = v
 	if (k == "music" or k == "sfx") and audio != null:
 		audio.apply_cfg()
 
@@ -116,6 +120,18 @@ func _ready() -> void:
 	wx_node = wx
 	wl.add_child(wx)
 	add_child(wl)
+	# renk ayarı / kenar koyulaşması / sabah sisi (arayüzün altında; Ayarlar'dan kapatılır)
+	var pl := CanvasLayer.new()
+	pl.layer = 1
+	post = ColorRect.new()
+	post.set_anchors_preset(Control.PRESET_FULL_RECT)
+	post.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	post_mat = ShaderMaterial.new()
+	post_mat.shader = load("res://scripts/post.gdshader")
+	post.material = post_mat
+	post.visible = cfg.get("fx", true)
+	pl.add_child(post)
+	add_child(pl)
 	ui = CanvasLayer.new()
 	ui.set_script(load("res://scripts/ui.gd"))
 	ui.layer = 2
@@ -787,6 +803,18 @@ func _light() -> void:
 	if fx_ecl > 0.0:
 		light.color = light.color.lerp(Color(0.3, 0.3, 0.45), fx_ecl * 0.75)
 	ground.wmat.set_shader_parameter("tint", Vector3(light.color.r, light.color.g, light.color.b))
+	if post != null and post.visible:
+		# sabah sisi (gün doğumundan sonra yavaşça dağılır; yağmurda ve kışın biraz daha)
+		var hz := clampf(1.0 - absf(f - 0.22) / 0.08, 0.0, 1.0) * 0.55
+		if g.wk() == "rain":
+			hz = maxf(hz, 0.35)
+		if g.season() == 3:
+			hz = maxf(hz, 0.2)
+		post_mat.set_shader_parameter("haze", hz)
+		post_mat.set_shader_parameter("haze_col", Vector3(c.r, c.g, c.b).lerp(Vector3(0.9, 0.88, 0.84), 0.6))
+		var vs := get_viewport().get_visible_rect().size
+		post_mat.set_shader_parameter("aspect", vs.x / maxf(1.0, vs.y))
+		post_mat.set_shader_parameter("vig", 0.34 if dark > 0.3 else 0.26)
 
 # ---------------- giriş ----------------
 func _to_world(p: Vector2) -> Vector2:

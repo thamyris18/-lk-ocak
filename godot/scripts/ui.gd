@@ -2624,6 +2624,7 @@ func render_cfg() -> void:
 	_cfg_row("Uygulamadan çıkınca duraklat", ["Açık", "Kapalı"], 0 if c.pause_bg else 1, func(k): main.cfg_set("pause_bg", k == 0))
 	_cfg_row("Bildirimler", ["Önemliler", "Hepsi"], 0 if c.quiet else 1, func(k): main.cfg_set("quiet", k == 0))
 	_cfg_row("Gece karanlığı", ["Açık", "Hafif"], 0 if c.night else 1, func(k): main.cfg_set("night", k == 0))
+	_cfg_row("Görüntü efektleri", ["Açık", "Kapalı"], 0 if c.get("fx", true) else 1, func(k): main.cfg_set("fx", k == 0))
 	_cfg_row("Müzik", ["Kapalı", "Az", "Normal"], int(c.get("music", 2)), func(k): main.cfg_set("music", k))
 	_cfg_row("Sesler", ["Kapalı", "Az", "Normal"], int(c.get("sfx", 2)), func(k): main.cfg_set("sfx", k))
 
