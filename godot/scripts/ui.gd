@@ -106,6 +106,12 @@ func _ready() -> void:
 		box.add_child(l)
 		lbl[e[0]] = l
 		rh.add_child(box)
+		if e[0] == "p" or e[0] == "h":
+			box.mouse_filter = Control.MOUSE_FILTER_STOP
+			box.tooltip_text = "Halk listesi"
+			box.gui_input.connect(func(ev):
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+					open_halk())
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1159,6 +1165,7 @@ func _card() -> void:
 	var sel = main.view.sel
 	if sel != card_sel:   # başka bir şey seçildi: "İş ver" listesi açık kalmasın
 		card_sel = sel
+		card_t0 = Time.get_ticks_msec()
 		acts_role = false
 		acts_key = ""
 	if sel == null or main.view.mode != "" or any_sheet():
@@ -1221,7 +1228,7 @@ func _card() -> void:
 		elif o.k == "rock":
 			d = "%d taş kaldı" % o.amt
 		else:
-			d = "%d meyve · kış dışında her gün yenilenir" % o.amt
+			d = "%d meyve · yenilenir" % o.amt
 		if o.pri:
 			d += " · öncelikli"
 	else:
@@ -1271,10 +1278,27 @@ func _card() -> void:
 			else: d = ("Ekim bekliyor" if g.vil.any(func(v): return v.role == "farm") else "Ekim için İşçiler panelinden çiftçi ata") + fz
 		else:
 			d = Game.BD[b.k].desc
-	card_t.text = t
+	# ağaç, kaya, çalı: küçük tek satırlık kart, 5 sn dokunulmazsa kendiliğinden kapanır
+	var compact: bool = sel.has("amt")
+	if compact and Time.get_ticks_msec() - card_t0 > 5000:
+		main.view.sel = null
+		card.visible = false
+		return
+	card.custom_minimum_size = Vector2(320, 0) if compact else Vector2(380, 0)
+	card_t.add_theme_font_size_override("font_size", 14 if compact else 16)
+	card_t.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
+	card_t.text = (t + " · " + d) if compact else t
 	card_d.text = d
+	card_d.visible = not compact
 	card.visible = true
 	render_acts(sel)
+	if compact:
+		for c in acts.get_children():
+			if c is Button:
+				c.custom_minimum_size = Vector2(0, 30)
+				c.add_theme_font_size_override("font_size", 12)
+	if card.size.x > card.get_combined_minimum_size().x + 1:
+		card.size = Vector2(0, 0)   # büyük karttan küçüğe geçince eski genişlikte kalmasın
 
 func _rn(r: String) -> String:
 	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban", "guard": "bekçi", "water": "sucu", "shaman": "şaman"}.get(r, r)
@@ -1291,6 +1315,7 @@ func _cost_s(c: Dictionary) -> String:
 
 # ---------------- 4. aşama: kart komutları, kabile paneli, küçük harita ----------------
 var acts: HFlowContainer
+var card_t0 := 0   # kartın açıldığı an (küçük kartlar kendiliğinden kapanır)
 var acts_key := ""
 var acts_role := false
 var del_t := 0
@@ -1579,6 +1604,8 @@ func render_kab() -> void:
 	for k in exped_btns.size():
 		exped_btns[k].disabled = g.exped_why(k + 2) != "ok"
 	render_tribes()
+	if kab_tab == "halk":
+		render_halk()
 	var ar := []
 	for a in Game.ACH:
 		ar.append("%s%s · %s" % ["[x] " if main.meta.ach.has(a.k) else "[ ] ", a.name, a.d])
@@ -2510,7 +2537,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	perk_box.visible = false
 
 ## Kabile paneli sekmeleri: gövdedeki bölümler başlıklarına göre sekme kutularına taşınır
-const KTABS := [["durum", "Durum"], ["komsu", "Komşular"], ["kesif", "Keşif"], ["kural", "Kurallar"], ["gunluk", "Günlük"], ["basari", "Başarım"]]
+const KTABS := [["durum", "Durum"], ["halk", "Halk"], ["komsu", "Komşular"], ["kesif", "Keşif"], ["kural", "Kurallar"], ["gunluk", "Günlük"], ["basari", "Başarı"]]
 const KHDR := {"Hedefler": "durum", "Keşif": "kesif", "Otomatik kurallar": "kural", "Olaylar (dokun: oraya git)": "gunluk", "Başarımlar": "basari"}
 var kab_tab := "durum"
 var kab_boxes := {}
@@ -2528,7 +2555,13 @@ func _kab_tabs_build() -> void:
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(0, 32)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_font_size_override("font_size", 11)
+		b.clip_text = true   # yedi sekme panel genişliğini aşmasın
+		for stn in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			var tsb: StyleBox = b.get_theme_stylebox(stn).duplicate()
+			tsb.content_margin_left = 3
+			tsb.content_margin_right = 3
+			b.add_theme_stylebox_override(stn, tsb)
 		var k: String = t[0]
 		b.pressed.connect(func(): _kab_show(k))
 		row.add_child(b)
@@ -2550,10 +2583,124 @@ func _kab_tabs_build() -> void:
 		elif c == stat_lbl:
 			t = "durum"
 		c.reparent(kab_boxes[t])
+	_halk_build()
 	_kab_show("durum")
+
+# ---------------- Halk: bütün köylülerin listesi ----------------
+var halk_f := "hepsi"
+var halk_key := ""
+var halk_sum: Label
+var halk_list: VBoxContainer
+var halk_fb := {}
+
+func open_halk() -> void:
+	main.set_mode("")
+	if not kab_sheet.visible:
+		open_sheet(kab_sheet)
+	kab_seen = true
+	if not kab_boxes.is_empty():
+		_kab_show("halk")
+	render_kab()
+
+func _halk_build() -> void:
+	var box: VBoxContainer = kab_boxes["halk"]
+	halk_sum = Label.new()
+	halk_sum.add_theme_font_size_override("font_size", 13)
+	halk_sum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(halk_sum)
+	var fr := HBoxContainer.new()
+	fr.add_theme_constant_override("separation", 4)
+	box.add_child(fr)
+	for e in [["hepsi", "Hepsi"], ["cocuk", "Çocuklar"], ["yetiskin", "Yetişkinler"], ["yasli", "Yaşlılar"], ["hasta", "Hasta"]]:
+		var b := _button(e[1])
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(0, 30)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 11)
+		b.clip_text = true
+		var k: String = e[0]
+		b.pressed.connect(func():
+			halk_f = k
+			halk_key = ""
+			render_halk())
+		fr.add_child(b)
+		halk_fb[k] = b
+	halk_list = VBoxContainer.new()
+	halk_list.add_theme_constant_override("separation", 3)
+	box.add_child(halk_list)
+
+func render_halk() -> void:
+	if halk_list == null or g == null:
+		return
+	var kids := 0
+	var old := 0
+	var f := 0
+	var sick := 0
+	for v in g.vil:
+		if v.child:
+			kids += 1
+		elif v.age >= Game.OLD_AGE:
+			old += 1
+		if v.get("sx", "m") == "f":
+			f += 1
+		if v.sick:
+			sick += 1
+	var n: int = g.vil.size()
+	halk_sum.text = "Nüfus %d · kulübelerde yer %d\n%d çocuk · %d yetişkin · %d yaşlı · %d kadın, %d erkek%s" % [n, g.cap(), kids, n - kids - old, old, f, n - f, (" · %d hasta" % sick) if sick > 0 else ""]
+	for k in halk_fb:
+		halk_fb[k].button_pressed = k == halk_f
+	var list := g.vil.filter(func(v):
+		match halk_f:
+			"cocuk": return v.child
+			"yetiskin": return not v.child and v.age < Game.OLD_AGE
+			"yasli": return v.age >= Game.OLD_AGE
+			"hasta": return v.sick
+		return true)
+	list.sort_custom(func(a, b): return a.age > b.age)
+	var key := halk_f + "|"
+	for v in list:
+		key += "%d%s%d%d%d," % [v.id, v.role, int(v.age), int(v.hap / 20), 1 if v.sick else 0]
+	if key == halk_key:
+		return
+	halk_key = key
+	for c in halk_list.get_children():
+		halk_list.remove_child(c)
+		c.queue_free()
+	if list.is_empty():
+		var l := Label.new()
+		l.text = "Bu grupta kimse yok."
+		l.add_theme_font_size_override("font_size", 12)
+		halk_list.add_child(l)
+		return
+	for v in list:
+		var who: String = "çocuk" if v.child else _rn(v.role)
+		var tags := []
+		if v.age >= Game.OLD_AGE:
+			tags.append("yaşlı")
+		if v.sick:
+			tags.append("hasta")
+		if v.get("ti", "") != "":
+			tags.append(Game.TITLES[v.ti])
+		var b := _button("%s · %d yaşında · %s · %s · %s%s" % [v.name, int(v.age), "kadın" if v.get("sx", "m") == "f" else "erkek", who, Game.mood_word(v.hap), (" · " + ", ".join(tags)) if not tags.is_empty() else ""])
+		b.add_theme_font_size_override("font_size", 12)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 30)
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		if v.sick:
+			b.add_theme_color_override("font_color", Color("ffb08f"))
+		var vv: Dictionary = v
+		b.pressed.connect(func():
+			open_sheet(null)
+			main.view.sel = vv
+			main.jump_to(vv.x, vv.y))
+		halk_list.add_child(b)
 
 func _kab_show(k: String) -> void:
 	kab_tab = k
+	if k == "halk":
+		halk_key = ""
+		render_halk()
 	for t in kab_boxes:
 		kab_boxes[t].visible = t == k
 		kab_tbtns[t].button_pressed = t == k

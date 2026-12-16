@@ -665,6 +665,56 @@ func _sync_ghost() -> void:
 			ok = g.can_place(hv.x, hv.y, view.mode) and g.afford(view.mode)
 	ui.set_hint_ok(single_mode() and not mouse_hover and g.inb(hv.x, hv.y), ok)
 
+# ---------------- sürükleyerek yerleştirme (telefon) ----------------
+var gdrag := false
+
+## yerleştirme başlayınca hayalet hemen görünsün: taşınan binanın yerinde ya da ekran ortasına en yakın uygun karede
+func _ghost_start() -> void:
+	if view.mode == "move" and view.sel != null and view.sel.has("k"):
+		view.hover = Vector2i(view.sel.i, view.sel.j)
+		return
+	var c := _tile_at(get_viewport().get_visible_rect().size * 0.5)
+	var ci := floori(c.x)
+	var cj := floori(c.y)
+	for r in 8:
+		for dj in range(-r, r + 1):
+			for di in range(-r, r + 1):
+				if maxi(absi(di), absi(dj)) != r:
+					continue
+				if g.can_place(ci + di, cj + dj, view.mode):
+					view.hover = Vector2i(ci + di, cj + dj)
+					return
+	view.hover = Vector2i(ci, cj)
+
+func _ghost_screen() -> Vector2:
+	var hv: Vector2i = view.hover
+	return get_viewport().get_canvas_transform() * Game.iso(hv.x + 0.5, hv.y + 0.5)
+
+## parmak hayaletin üstünde mi (kare + binanın yüksekliği kadar yukarısı)
+func _near_ghost(p: Vector2) -> bool:
+	if not g.inb(view.hover.x, view.hover.y):
+		return false
+	var gp := _ghost_screen()
+	var z := cam.zoom.x
+	return absf(p.x - gp.x) < 44.0 * z + 14.0 and p.y > gp.y - 60.0 * z - 14.0 and p.y < gp.y + 20.0 * z + 14.0
+
+func _ghost_drag(p: Vector2) -> void:
+	var t := _tile_at(p + Vector2(0, -26))   # parmak binayı örtmesin: biraz yukarısı
+	var hv := Vector2i(floori(t.x), floori(t.y))
+	if hv != view.hover and g.inb(hv.x, hv.y):
+		view.hover = hv
+		_sync_ghost()
+	# ekran kenarında harita kendiliğinden kayar
+	var vs := get_viewport().get_visible_rect().size
+	var d := Vector2.ZERO
+	if p.x < 50: d.x = -1
+	elif p.x > vs.x - 50: d.x = 1
+	if p.y < 70: d.y = -1
+	elif p.y > vs.y - 50: d.y = 1
+	if d != Vector2.ZERO:
+		cam.position += d * 9.0 / cam.zoom.x
+		_clamp_cam()
+
 func confirm_place() -> void:
 	var hv: Vector2i = view.hover
 	if g.inb(hv.x, hv.y):
@@ -697,7 +747,8 @@ func set_mode(k: String) -> void:
 		# telefonda açıklama başka yerde görünmez: yerleştirirken göster
 		h = Game.BD[k].desc.replace(" Art arda dokunarak çiz.", "") + "\n" + h
 	if single_mode() and not mouse_hover:
-		h = h.replace("bir kareye dokun", "yer seç, sonra Kur").replace("Yeni yere dokun", "Yeni yeri seç, sonra Kur")
+		h = h.replace("bir kareye dokun", "binayı parmağınla sürükle, sonra Kur").replace("Yeni yere dokun", "binayı sürükleyip yeni yerine götür, sonra Kur").replace("Su kenarında bir kareye dokun", "Su kenarına sürükle, sonra Kur")
+		_ghost_start()
 	ui.set_hint(h)
 	_sync_ghost()
 
@@ -1043,6 +1094,15 @@ func _pinch_begin() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed and single_mode() and not mouse_hover and touches.size() < 2 and _near_ghost(e.position):
+				gdrag = true   # hayaleti sürükle (harita kaymaz)
+			if not e.pressed and gdrag:
+				var was_moved := moved
+				gdrag = false
+				pressed = false
+				if not was_moved:
+					confirm_place()   # hayalete sürüklemeden dokunmak: kur
+				return
 			if e.pressed:
 				pressed = true
 				moved = touches.size() > 1
@@ -1073,6 +1133,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		if view.mode != "" and (mouse_hover or not single_mode()):
 			var t := _tile_at(e.position)
 			view.hover = Vector2i(floori(t.x), floori(t.y))
+		if gdrag and pressed and touches.size() < 2:
+			if e.position.distance_to(down_pos) > 8:
+				moved = true
+			if moved:
+				_ghost_drag(e.position)
+			return
 		if pressed and touches.size() < 2:
 			if e.position.distance_to(down_pos) > 8:
 				moved = true
