@@ -1137,6 +1137,14 @@ func task_of(v: Dictionary) -> String:
 			"douse": task = "Yangın söndürüyor"
 			"scout": task = "Keşfe çıktı, bilinmeyen yerlere gidiyor"
 			"paint": task = "Mağara duvarına resim yapıyor" if j.ph == "work" else "Mağaraya gidiyor"
+			"rest": task = "Yoruldu, soluklanıyor"
+			"visit":
+				var vo = g.vil_by_id(int(j.o))
+				task = ("%s'i görmeye gidiyor" % vo.name) if vo != null else "Birini görmeye gidiyor"
+	if v.get("cr", "") != "":
+		task = "Kriz: " + Game.CRISIS[v.cr].d
+	elif int(v.get("insp", -1)) == g.day and task != "Bekliyor":
+		task += " (ilham geldi!)"
 	return task
 
 var peek: PanelContainer
@@ -1188,6 +1196,11 @@ func _card() -> void:
 			d = "%s · %s (%d) · en iyi: %s" % [task, Game.mood_word(v.hap), roundi(v.hap), g.best_skill(v)]
 		if v.get("tr", "") != "":
 			d += " · %s: %s" % [Game.TRAITS[v.tr].n, Game.TRAITS[v.tr].d]
+		if not v.child:
+			d += " · " + g.stress_word(v)
+		var tm := _top_thought(v)
+		if tm != "":
+			d += " · aklında: " + tm
 		var bk := g.blocked(v)
 		if bk != "":
 			d = "Takıldı: %s · %s" % [bk, d]
@@ -2664,7 +2677,7 @@ func render_halk() -> void:
 	list.sort_custom(func(a, b): return a.age > b.age)
 	var key := halk_f + "|"
 	for v in list:
-		key += "%d%s%d%d%d," % [v.id, v.role, int(v.age), int(v.hap / 20), 1 if v.sick else 0]
+		key += "%d%s%d%d%d%s," % [v.id, v.role, int(v.age), int(v.hap / 20), 1 if v.sick else 0, v.get("cr", "")]
 	key += str(g.chief)
 	if key == halk_key:
 		return
@@ -2683,6 +2696,10 @@ func render_halk() -> void:
 		var tags := []
 		if int(v.id) == g.chief:
 			tags.append("REİS")
+		if v.get("cr", "") != "":
+			tags.append("kriz")
+		elif int(v.get("insp", -1)) == g.day:
+			tags.append("ilham")
 		if v.age >= Game.OLD_AGE:
 			tags.append("yaşlı")
 		if v.sick:
@@ -3075,6 +3092,28 @@ func render_vlog(v: Dictionary) -> void:
 	if v.get("tr", "") != "":
 		head += " · %s (%s)" % [Game.TRAITS[v.tr].n, Game.TRAITS[v.tr].d]
 	ls.append(head)
+	# aile
+	var fam := []
+	var mt = g.mate_of(v)
+	if mt != null:
+		fam.append("eşi %s" % mt.name)
+	for pid in v.get("pa", []):
+		var pp = g.vil_by_id(int(pid))
+		if pp != null:
+			fam.append("%s %s" % ["annesi" if pp.sx == "f" else "babası", pp.name])
+	var ks: Array = g.kids_of(v).map(func(o): return o.name)
+	if not ks.is_empty():
+		fam.append("çocukları " + ", ".join(ks))
+	ls.append("Ailesi: %s" % (", ".join(fam) if not fam.is_empty() else "yok"))
+	if not v.child:
+		var cr: String = v.get("cr", "")
+		ls.append("İç dünyası: %s%s" % [g.stress_word(v), (" · kriz: " + Game.CRISIS[cr].d.to_lower()) if cr != "" else ""])
+		if v.get("dr", "") != "":
+			ls.append("Hayali: %s" % Game.DREAMS[v.dr].to_lower())
+	var mm: Array = v.get("mem", []).filter(func(m): return int(m[2]) >= g.day)
+	if not mm.is_empty():
+		mm.sort_custom(func(a, b): return absi(int(a[1])) > absi(int(b[1])))
+		ls.append("Aklından geçenler: " + ", ".join(mm.map(func(m): return "%s (%s%d)" % [m[3], "+" if int(m[1]) > 0 else "", int(m[1])])))
 	var fs: Array = g.friends_of(v).map(func(o): return o.name)
 	var rs: Array = g.rivals_of(v).map(func(o): return o.name)
 	ls.append("Dostları: %s" % (", ".join(fs) if not fs.is_empty() else "henüz yok"))
@@ -3467,3 +3506,12 @@ func open_kab_tab(k: String) -> void:
 	if not kab_boxes.is_empty():
 		_kab_show(k)
 	render_kab()
+
+
+## köylünün aklındaki en güçlü düşünce (kart için kısa)
+func _top_thought(v: Dictionary) -> String:
+	var best = null
+	for m in v.get("mem", []):
+		if int(m[2]) >= g.day and (best == null or absi(int(m[1])) > absi(int(best[1]))):
+			best = m
+	return "" if best == null else str(best[3])

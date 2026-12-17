@@ -921,6 +921,60 @@ func _init():
 	gre2.fresh_game()
 	gre2.load_data(JSON.parse_string(JSON.stringify(gre.ser())))
 	ok.append(["reis ve soy kayda girer", gre2.chief == gre.chief and gre2.chiefs.size() == 2])
+	# köylü aklı: anılar, kriz, eş, doğum, aile yası, hayal, kayıt
+	var gmk := Game.new()
+	gmk.seed_override = 7676
+	gmk.fresh_game()
+	var amk: Dictionary = gmk.adults()[0]
+	gmk.think(amk, "deneme", 10, 3, "Deneme")
+	gmk.think(amk, "deneme", 12, 3, "Deneme")
+	ok.append(["aynı anı yenilenir, keyfe eklenir", amk.mem.size() == 1 and gmk.mem_hap(amk) == 12])
+	amk.hap = 5.0
+	amk.str = 99.0
+	gmk.day = 30
+	gmk.tut = -1
+	gmk.mind_day()
+	ok.append(["stres dolunca kriz başlar", gmk.in_crisis(amk) or not gmk.vil.has(amk)])
+	if gmk.vil.has(amk):
+		gmk.t = float(amk.cru) + 1.0
+		amk.cr = "kus"
+		gmk.crisis_act(amk)
+		ok.append(["kriz süresi bitince köylü kendine gelir", not gmk.in_crisis(amk)])
+	var fwk = null
+	var mwk = null
+	for vm in gmk.adults():
+		if vm.sx == "f" and fwk == null:
+			fwk = vm
+		elif vm.sx == "m" and mwk == null:
+			mwk = vm
+	if fwk != null and mwk != null:
+		fwk.mate = -1
+		mwk.mate = -1
+		fwk.age = 25.0
+		mwk.age = 27.0
+		gmk.rel_set(fwk, mwk, 60)
+		for q in 60:
+			if fwk.mate >= 0:
+				break
+			gmk._pair_day()
+		ok.append(["yakın kadın ve erkek eş olur", int(fwk.mate) == int(mwk.id) and int(mwk.mate) == int(fwk.id)])
+		var bbk := gmk.add_vil(fwk.x, fwk.y, true)
+		var prk := gmk._birth_parents(bbk)
+		ok.append(["bebeğin anne-babası olur", prk.size() == 2 and bbk.pa.size() == 2])
+		var gmk2 := Game.new()
+		gmk2.seed_override = 7676
+		gmk2.fresh_game()
+		gmk2.load_data(JSON.parse_string(JSON.stringify(gmk.ser())))
+		var fwk2 = gmk2.vil_by_id(int(fwk.id))
+		ok.append(["eş, anne-baba ve anılar kayda girer", fwk2 != null and int(fwk2.mate) == int(mwk.id) and fwk2.mem.size() == fwk.mem.size() and gmk2.vil_by_id(int(bbk.id)).pa.size() == 2])
+		fwk.dr = "es"
+		gmk.kill_vil(mwk, "kazada öldü")
+		ok.append(["eşi ölen yas tutar", int(fwk.mate) == -1 and fwk.mem.any(func(m): return m[0] == "es_yok" and int(m[1]) < 0)])
+	var adk2: Dictionary = gmk.adults()[0]
+	adk2.dr = "senlik"
+	var nk0 := int(gmk.stats.get("dreams", 0))
+	gmk._dream_check("senlik")
+	ok.append(["hayal gerçekleşince sevinir", adk2.dr == "" and int(gmk.stats.get("dreams", 0)) == nk0 + 1])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

@@ -452,6 +452,8 @@ const ACH := [
 	{"k": "tunc", "name": "Tunç ustası", "d": "Tunç Çağı'na ulaş"},
 	{"k": "buyuk", "name": "Fırtınalara dayanan", "d": "5 büyük olay atlat"},
 	{"k": "soy", "name": "Yedi kuşak", "d": "7 reis gör"},
+	{"k": "ilham", "name": "İlham perisi", "d": "10 ilham anı"},
+	{"k": "hayal", "name": "Hayaller gerçek olur", "d": "10 köylünün hayali gerçekleşsin"},
 	{"k": "tore4", "name": "Töre ehli", "d": "4 töre koy"},
 	{"k": "anit", "name": "Miras", "d": "Taş anıtı tamamla"},
 	{"k": "tuccar", "name": "Tüccar dostu", "d": "10 takas yap"},
@@ -754,6 +756,7 @@ func _hearth_bond() -> void:
 		return
 	for o in sit:
 		o.hd = day
+		o.str = maxf(0.0, float(o.get("str", 0.0)) - 6.0)
 		var near := sit.filter(func(q): return q != o and d2(q.x, q.y, o.x, o.y) < 4.0)
 		for q in near.slice(0, 3):
 			rel_add(o, q, 1)
@@ -1181,7 +1184,9 @@ func exped_return() -> void:
 func vser(v: Dictionary) -> Dictionary:
 	return {"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
 		"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
-		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti, "sx": v.sx, "lk": v.lk, "ol": v.get("ol", false)}
+		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti, "sx": v.sx, "lk": v.lk, "ol": v.get("ol", false),
+		"mem": v.get("mem", []), "str": v.get("str", 0.0), "cr": v.get("cr", ""), "cru": v.get("cru", -1.0), "crx": v.get("crx", 0.0), "cry": v.get("cry", 0.0), "insp": v.get("insp", -1),
+		"mate": v.get("mate", -1), "pa": v.get("pa", []), "dr": v.get("dr", ""), "drd": v.get("drd", 0), "drn": v.get("drn", 0)}
 
 func vload(x: Dictionary) -> Dictionary:
 	var v := add_vil(float(x.x), float(x.y), x.child)
@@ -1206,6 +1211,23 @@ func vload(x: Dictionary) -> Dictionary:
 	v.sick = int(x.get("sick", 0))
 	v.sick_d = int(x.get("sick_d", 0))
 	v.tr = x.get("tr", "")
+	v.mem = []
+	for m in x.get("mem", []):
+		if m is Array and m.size() >= 4:
+			v.mem.append([str(m[0]), int(m[1]), int(m[2]), str(m[3])])
+	v.str = float(x.get("str", 0.0))
+	v.cr = str(x.get("cr", ""))
+	v.cru = float(x.get("cru", -1.0))
+	v.crx = float(x.get("crx", 0.0))
+	v.cry = float(x.get("cry", 0.0))
+	v.insp = int(x.get("insp", -1))
+	v.mate = int(x.get("mate", -1))
+	v.pa = []
+	for q in x.get("pa", []):
+		v.pa.append(int(q))
+	v.dr = str(x.get("dr", ""))
+	v.drd = int(x.get("drd", 0))
+	v.drn = int(x.get("drn", 0))
 	v.hp = int(x.hp)
 	v.carry = x.carry
 	if v.carry != null:
@@ -1577,6 +1599,8 @@ func order_ritual(k: String) -> String:
 
 func do_ritual(k: String, v: Dictionary) -> void:
 	qc_add("rit")
+	for rv in vil:
+		rv.str = maxf(0.0, float(rv.get("str", 0.0)) - 15.0)   # tören gönülleri ferahlatır
 	cult += 5.0 if k == "ata" else 2.0
 	vlog(v, "%s yaptı." % RITUALS[k].n)
 	match k:
@@ -1815,6 +1839,8 @@ func mult(v: Dictionary, k: String) -> float:
 	if k == "hunt" or k == "fish":
 		tm *= 1.15 if tore.has("avpayi") else (0.92 if tore.has("ortak") else 1.0)
 	tm *= chief_mult(k)
+	if int(v.get("insp", -1)) == day:
+		tm *= 2.0   # ilham
 	var old_k := 0.85
 	if v.age >= 55:
 		old_k = 1.0 if tore.has("herkes") else (0.75 if tore.has("saygi") else 0.85)
@@ -2304,7 +2330,8 @@ func add_vil(x: float, y: float, child := false) -> Dictionary:
 		"color": TUNIC[(name_idx + 1) % TUNIC.size()], "age": 0.0 if child else 18.0 + randi() % 16,
 		"child": child, "grow": 0.0, "hp": 100, "hap": 60.0, "xp": {}, "sick": 0, "sick_d": 0, "cold": false,
 		"tr": "" if randf() < 0.25 else TRAITS.keys()[randi() % TRAITS.size()],
-		"id": vid_next, "rel": {}, "log": [], "gr": -1, "ti": "", "sf": 1.0, "ol": false}
+		"id": vid_next, "rel": {}, "log": [], "gr": -1, "ti": "", "sf": 1.0, "ol": false,
+		"mem": [], "str": 0.0, "cr": "", "cru": -1.0, "insp": -1, "mate": -1, "pa": [], "dr": "", "drd": 0, "drn": 0, "fat": randf() * 40.0}
 	vid_next += 1
 	name_idx += 1
 	vil.append(v)
@@ -2947,6 +2974,9 @@ func decide(v: Dictionary) -> void:
 		if not go_home(v):
 			v.cool = 2.0
 		return
+	if v.get("cr", "") != "" and not v.child:
+		crisis_act(v)
+		return
 	if hearth_time() and not guard and not hostile_active() and wk() != "rain" and try_hearth(v):
 		return   # akşam: ateşin başında toplanma
 	if is_night() and not guard:
@@ -2955,6 +2985,10 @@ func decide(v: Dictionary) -> void:
 		return
 	if fest_day == day and not (v.role == "hunt" and hostile_active()) and try_dance(v):
 		return   # şenlik: ateşin çevresinde halka dansı
+	if not v.child and float(v.get("fat", 0.0)) >= 100.0 and not guard and not hostile_active():
+		v.job = {"type": "rest", "ph": "sit"}   # yoruldu: biraz soluklanır
+		v.timer = 6.0 + randf() * 4.0
+		return
 	if v.child:
 		var f := fire()
 		if go_to(v, floori(f.i + 0.5 + (randf() - 0.5) * 5), floori(f.j + 0.5 + (randf() - 0.5) * 5)):
@@ -3001,6 +3035,8 @@ func decide(v: Dictionary) -> void:
 	v.blk = br
 	if free_tail(v):
 		return
+	if randf() < 0.35 and try_visit(v):
+		return   # boşta: dostunu, eşini ya da çocuğunu görmeye gider
 	var c := N / 2.0
 	if go_to(v, floori(c + (randf() - 0.5) * 6), floori(c + (randf() - 0.5) * 6)):
 		v.job = {"type": "wander", "ph": "go"}
@@ -3265,6 +3301,7 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	add_mood(-5, 3)
 	if int(v.get("id", -1)) == chief:
 		chief_died(v, why)
+	_family_loss(v, false)
 	if v.get("ti", "") != "":
 		add_mood(-3, 4)
 		toast.emit("Kabile bir ustasını yitirdi: %s, %s." % [v.name, TITLES[v.ti]], true)
@@ -3322,11 +3359,14 @@ func update_v(v: Dictionary, dt: float) -> void:
 			v.child = false
 			v.lk = randi() % LOOKS   # büyüyünce yetişkin görünüşü
 			v.age = 14.0
+			_family_skill(v)
 			toast.emit("%s büyüdü, artık çalışabilir." % v.name, false)
 			vlog(v, "Büyüdü, çalışmaya başladı.")
 			jobs_changed.emit()
 	else:
 		v.age += dt / YEAR
+		if v.job != null and not ["wander", "hearth", "sleep", "rest", "visit", "dance", "flee", "hide"].has(v.job.type):
+			v.fat = float(v.get("fat", 0.0)) + dt * (100.0 / (DAY * 0.55))
 	v.cool -= dt
 	if (not wolves.is_empty() or not bears.is_empty() or not raiders.is_empty() or not campers.is_empty()) and (v.role != "hunt" or v.hp < WOUND_HP) and not (alarm and not v.child and v.hp >= WOUND_HP) and not (camp != null and camp.atk and v.role == "guard") and not v.hidden and not (v.job != null and (v.job.type == "flee" or v.job.type == "hide")):
 		v.fc = v.get("fc", 0.0) - dt
@@ -3953,6 +3993,19 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if move(v, dt):
 				v.job = null
 				v.cool = 1.0 + randf() * 2
+		"rest":
+			v.timer -= dt
+			if v.timer <= 0:
+				v.fat = 0.0
+				v.job = null
+		"visit":
+			var o = vil_by_id(int(j.o))
+			if o == null:
+				v.job = null
+			elif move(v, dt):
+				_visit_done(v, o)
+				v.job = null
+				v.cool = 2.0 + randf() * 2
 
 
 # ---------------- gün ----------------
@@ -4113,7 +4166,7 @@ func new_day() -> void:
 	for v in vil:
 		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
-		var target: float = 40 - v.th * 15 + social_hap(v) - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v) + (4 if int(v.get("hd", -9)) >= day - 1 else 0) + tore_hap(v) + chief_hap()
+		var target: float = 40 - v.th * 15 + social_hap(v) - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v) + (4 if int(v.get("hd", -9)) >= day - 1 else 0) + tore_hap(v) + chief_hap() + mem_hap(v)
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}
@@ -4246,11 +4299,16 @@ func new_day() -> void:
 	if vil.size() < cap() and s != 3 and st.f >= vil.size() * 6 and (s < 2 or forecast().ok_food) and day % (2 if faith == "toprak" else 3) == 0 and ah >= 40 and nkids < maxi(2, ngrown) and st.wa >= water_need():
 		var f := fire()
 		var v := add_vil(f.i + 0.5, f.j + 1.2, true)
-		say("Yeni bir bebek doğdu: %s" % v.name, false, v.x, v.y)
+		var pr := _birth_parents(v)
+		if pr.is_empty():
+			say("Yeni bir bebek doğdu: %s" % v.name, false, v.x, v.y)
+		else:
+			say("%s ile %s'in bebeği doğdu: %s" % [pr[0].name, pr[1].name, v.name], false, v.x, v.y)
 		vlog(v, "Ocağın başında doğdu.")
 		jobs_changed.emit()
 	elif vil.size() >= cap() and day % 3 == 0:
 		toast.emit("Yeni doğum için kulübe gerek.", false)
+	mind_day()
 	var foresters := bld.filter(func(b): return b.k == "forester" and b.done)
 	for o in res:
 		if o.k == "bush" and s != 3 and wk() != "drought":
@@ -4799,7 +4857,7 @@ func load_data(d: Dictionary) -> bool:
 	chiefs = []
 	for c in d.get("chiefs", []):
 		if c is Dictionary:
-			chiefs.append({"n": str(c.get("n", "?")), "sx": str(c.get("sx", "m")), "d0": int(c.get("d0", 0)), "d1": int(c.get("d1", -1)), "sk": str(c.get("sk", "")), "tr": str(c.get("tr", "")), "why": str(c.get("why", ""))})
+			chiefs.append({"id": int(c.get("id", -1)), "n": str(c.get("n", "?")), "sx": str(c.get("sx", "m")), "d0": int(c.get("d0", 0)), "d1": int(c.get("d1", -1)), "sk": str(c.get("sk", "")), "tr": str(c.get("tr", "")), "why": str(c.get("why", ""))})
 	succ = bool(d.get("succ", false))
 	if exped != null:   # seferdekilerin kimlikleri yeni doğanlara verilmesin
 		for x in exped.m:
@@ -6583,6 +6641,10 @@ func _resolve_event(k: int) -> void:
 			if k == 0:
 				st.f -= int(e.cost)
 				fest_day = day
+				for fv in vil:
+					fv.str = maxf(0.0, float(fv.get("str", 0.0)) - 30.0)
+					think(fv, "senlik", 6, 4, "Şenlikte dans etti")
+				_dream_check("senlik")
 				add_mood(8, 8)
 				cult += 10.0 + (5.0 if spec_found("ochre") else 0.0)
 				gain_kp(1, e.t.to_lower())
@@ -6878,6 +6940,8 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"tunc": return age >= 4
 		"buyuk": return int(great.get("n", 0)) >= 5
 		"soy": return chiefs.size() >= 7
+		"ilham": return int(stats.get("insp", 0)) >= 10
+		"hayal": return int(stats.get("dreams", 0)) >= 10
 		"tore4": return tore.size() >= 4
 		"anit": return count("anit") > 0
 		"tuccar": return stats.get("trades", 0) >= 10
@@ -8271,15 +8335,25 @@ func _chief_pick() -> Array:
 		return c
 	var young := a.filter(func(v): return v.age < OLD_AGE)
 	var pool: Array = young if not young.is_empty() else a
+	# reisin çocuğu (soy sürsün)
+	if not chiefs.is_empty():
+		var lid := int(chiefs[-1].get("id", -1))
+		for v in a:
+			if lid >= 0 and v.get("pa", []).has(lid) and int(v.id) != lid:
+				c.append([v, "reisin çocuğu"])
+				break
 	# en usta
 	var b = null
 	var bs := -1.0
 	for v in pool:
+		if c.any(func(x): return x[0] == v):
+			continue
 		var sc: float = float(best_lvl(v)) + float(v.age) * 0.001
 		if sc > bs:
 			bs = sc
 			b = v
-	c.append([b, "en usta"])
+	if b != null:
+		c.append([b, "en usta"])
 	# en sevilen
 	var lv = null
 	var ls := -1e9
@@ -8306,7 +8380,7 @@ func _chief_pick() -> Array:
 
 func appoint_chief(v, why := "") -> void:
 	chief = int(v.id)
-	chiefs.append({"n": v.name, "sx": v.get("sx", "m"), "d0": day, "d1": -1, "sk": chief_skill(v), "tr": v.get("tr", ""), "why": why})
+	chiefs.append({"id": int(v.id), "n": v.name, "sx": v.get("sx", "m"), "d0": day, "d1": -1, "sk": chief_skill(v), "tr": v.get("tr", ""), "why": why})
 	vlog(v, "Kabilenin reisi oldu.")
 
 func chief_day() -> void:
@@ -8381,3 +8455,387 @@ func _succ_resolve(e: Dictionary, k: int) -> void:
 	add_mood(3, 3)
 	cult += 5.0
 	say("%s kabilenin yeni reisi. %s." % [pick.name, chief_desc(pick).capitalize()], false, pick.x, pick.y)
+
+
+# ---------------- köylü aklı ----------------
+# Her köylünün anıları (mem: [anahtar, etki, bitiş günü, yazı]) keyfini etkiler; keyif uzun süre düşükse stres birikir,
+# stres dolunca kişiliğine göre bir süre krize girer. Çok mutluysa bazen ilham gelir. Eş, anne-baba, çocuk ve küçük hayaller.
+const CRISIS := {
+	"kus": {"n": "Küsme", "d": "Küsmüş, kimseyle konuşmuyor"},
+	"ofke": {"n": "Öfke", "d": "Öfkeden gözü dönmüş"},
+	"aglama": {"n": "Ağlama", "d": "Ateşin başında ağlıyor"},
+	"kacma": {"n": "Kaçma", "d": "Her şeyi bırakıp ormana kaçtı"},
+	"tikinma": {"n": "Tıkınma", "d": "Derdini yiyecekle bastırıyor"},
+}
+const DREAMS := {
+	"es": "Bir eş bulmak",
+	"cocuk": "Bir çocuğu olsun",
+	"usta": "İşinde usta olmak",
+	"senlik": "Bir şenlikte dans etmek",
+	"bolluk": "Ambarların dolduğunu görmek",
+	"ev": "Yeni bir kulübe yapılsın",
+}
+const MIND_STRESS := 100.0
+
+func think(v: Dictionary, k: String, n: int, days: int, txt: String) -> void:
+	if not v.has("mem"):
+		v.mem = []
+	for m in v.mem:
+		if m[0] == k:
+			v.mem.erase(m)
+			break
+	v.mem.append([k, n, day + days, txt])
+	if v.mem.size() > 8:
+		var lo := 0
+		for q in v.mem.size():
+			if absi(int(v.mem[q][1])) < absi(int(v.mem[lo][1])):
+				lo = q
+		v.mem.remove_at(lo)
+
+func mem_hap(v: Dictionary) -> int:
+	var n := 0
+	for m in v.get("mem", []):
+		if int(m[2]) >= day:
+			n += int(m[1])
+	return clampi(n, -30, 30)
+
+func stress_word(v: Dictionary) -> String:
+	var s := float(v.get("str", 0.0))
+	if s >= 75: return "çok gergin"
+	if s >= 45: return "gergin"
+	if s >= 20: return "biraz gergin"
+	return "sakin"
+
+func in_crisis(v: Dictionary) -> bool:
+	return v.get("cr", "") != ""
+
+func mind_day() -> void:
+	if vil.is_empty():
+		return
+	var started := false
+	for v in vil.duplicate():
+		if not vil.has(v):
+			continue
+		v.mem = v.get("mem", []).filter(func(m): return int(m[2]) >= day)
+		if v.child:
+			continue
+		v.fat = 0.0   # gece uyudu
+		# stres
+		var s := float(v.get("str", 0.0))
+		var gain := 0.0
+		if v.hap < 30:
+			gain = (30.0 - v.hap) * 0.9 * (1.3 if v.tr == "huysuz" else (0.7 if v.tr == "neseli" else 1.0)) * [0.6, 1.0, 1.15][diff]
+		if gain > 0:
+			s += gain
+		else:
+			s -= 12.0 if v.hap >= 45 else 4.0
+		v.str = clampf(s, 0.0, MIND_STRESS)
+		if in_crisis(v):
+			_crisis_comfort(v)
+			continue
+		if v.str >= MIND_STRESS and not started and not v.sick and vil.size() >= 3 and scen != "kosu" and (tut < 0 or day >= SDAYS * 4):
+			started = true
+			crisis_start(v)
+			continue
+		# ilham
+		if v.hap >= 80 and v.str < 20 and not v.sick and randf() < 0.03:
+			v.insp = day
+			stats.insp = int(stats.get("insp", 0)) + 1
+			think(v, "ilham", 6, 2, "İçine ilham doğdu")
+			if randf() < 0.35:
+				gain_kp(1, "%s'in ilhamı" % v.name)
+				say("%s'e ilham geldi: yeni bir yol buldu (+1 bilgi)." % v.name, false, v.x, v.y)
+			else:
+				say("%s'e ilham geldi: bugün iki kat çalışıyor." % v.name, false, v.x, v.y)
+	_pair_day()
+	_dream_day()
+
+func crisis_start(v: Dictionary) -> void:
+	var w := {"kus": 3, "ofke": 2, "aglama": 3, "kacma": 1, "tikinma": 2}
+	match v.get("tr", ""):
+		"huysuz", "cesur": w.ofke += 4
+		"tembel": w.tikinma += 3
+		"neseli": w.aglama += 2
+		"dayanikli": w.kacma += 2
+	if st.f < 10:
+		w.tikinma = 0
+	var tot := 0
+	for k in w:
+		tot += w[k]
+	var r := randi() % maxi(1, tot)
+	var kind := "kus"
+	for k in w:
+		r -= w[k]
+		if r < 0:
+			kind = k
+			break
+	release(v)
+	v.job = null
+	v.path = []
+	v.cr = kind
+	v.cru = t + DAY * (0.5 + randf() * 0.5)
+	v.str = 35.0
+	stats.crises = int(stats.get("crises", 0)) + 1
+	var msg := ""
+	match kind:
+		"kus":
+			msg = "%s her şeyden bıktı: küstü, işini bıraktı." % v.name
+		"ofke":
+			var near := vil.filter(func(o): return o != v and not o.child and d2(o.x, o.y, v.x, v.y) < 64.0)
+			if near.is_empty():
+				near = vil.filter(func(o): return o != v and not o.child)
+			if near.is_empty():
+				msg = "%s öfkeden çıldırdı, taşlara vurdu." % v.name
+			else:
+				var o: Dictionary = near[randi() % near.size()]
+				o.hp = maxi(10, o.hp - (10 + randi() % 10))
+				v.hp = maxi(10, v.hp - (5 + randi() % 6))
+				rel_add(v, o, -25)
+				think(o, "dovuldu", -8, 4, "%s ona saldırdı" % v.name)
+				vlog(o, "%s öfkeyle üstüne yürüdü." % v.name)
+				msg = "%s öfkeden çıldırdı, %s ile kavgaya tutuştu!" % [v.name, o.name]
+		"aglama":
+			msg = "%s çöktü; ateşin başında ağlıyor." % v.name
+		"kacma":
+			var f := fire()
+			var a := randf() * TAU
+			v.crx = clampf(f.i + 0.5 + cos(a) * 13.0, 2.0, N - 3.0)
+			v.cry = clampf(f.j + 0.5 + sin(a) * 13.0, 2.0, N - 3.0)
+			v.cru = t + DAY * (1.0 + randf())
+			msg = "%s her şeyi bırakıp ormana kaçtı!" % v.name
+		"tikinma":
+			var e := mini(int(st.f), 8 + randi() % 8)
+			st.f -= e
+			msg = "%s derdini yiyecekle bastırdı: %d yiyecek yedi." % [v.name, e]
+	think(v, "kriz", -4, 3, "Kendini kaybetti (%s)" % CRISIS[kind].n.to_lower())
+	vlog(v, msg)
+	say(msg, true, v.x, v.y)
+	jobs_changed.emit()
+
+func crisis_end(v: Dictionary) -> void:
+	var kind: String = v.cr
+	v.cr = ""
+	v.cru = -1.0
+	if kind == "kacma" and v.hap < 15 and randf() < 0.25:
+		leave_vil(v, "kabileyi bırakıp gitti")
+		return
+	vlog(v, "Kendine geldi.")
+	say("%s kendine geldi ve işine döndü." % v.name, false, v.x, v.y)
+	jobs_changed.emit()
+
+func crisis_act(v: Dictionary) -> void:
+	if t >= float(v.get("cru", -1.0)):
+		crisis_end(v)
+		return
+	var f := fire()
+	match v.cr:
+		"aglama":
+			var a := float(v.id) * 1.7
+			if go_to(v, floori(f.i + 0.5 + cos(a) * 2.6), floori(f.j + 0.5 + sin(a) * 2.6)):
+				v.job = {"type": "wander", "ph": "go"}
+			v.cool = 6.0
+		"kacma":
+			if d2(v.x, v.y, v.crx, v.cry) > 4.0 and go_to(v, floori(v.crx), floori(v.cry)):
+				v.job = {"type": "wander", "ph": "go"}
+			v.cool = 5.0
+		_:
+			if go_to(v, floori(v.x + (randf() - 0.5) * 6), floori(v.y + (randf() - 0.5) * 6)):
+				v.job = {"type": "wander", "ph": "go"}
+			v.cool = 3.0 + randf() * 2
+
+## dost, eş ya da anne-baba krizdekini teselli eder: kriz kısalır
+func _crisis_comfort(v: Dictionary) -> void:
+	var cands := []
+	for o in vil:
+		if o == v or o.child or in_crisis(o):
+			continue
+		if int(v.get("mate", -1)) == int(o.id) or int(v.rel.get(str(o.id), 0)) >= FRIEND or v.get("pa", []).has(int(o.id)):
+			cands.append(o)
+	if cands.is_empty() or randf() > 0.6:
+		return
+	var o: Dictionary = cands[randi() % cands.size()]
+	v.cru = float(v.cru) - DAY * 0.35
+	rel_add(v, o, 3)
+	think(v, "teselli", 5, 3, "%s onu teselli etti" % o.name)
+	think(o, "teselli_v", 2, 2, "%s'i teselli etti" % v.name)
+	vlog(v, "%s yanına gelip teselli etti." % o.name)
+
+## köylü kabileden ayrılır (ölüm sayılmaz)
+func leave_vil(v: Dictionary, why: String) -> void:
+	release(v)
+	if v.role != "":
+		want[v.role] = maxi(0, want[v.role] - 1)
+	var i := vil.find(v)
+	if i < 0:
+		return
+	vil.remove_at(i)
+	stats.left = int(stats.get("left", 0)) + 1
+	forget(str(v.id))
+	if int(v.id) == chief:
+		chief_died(v, why)
+	_family_loss(v, true)
+	add_mood(-3, 3)
+	say("%s %s." % [v.name, why], true, v.x, v.y)
+	assign_roles()
+	jobs_changed.emit()
+
+## boştaki köylü eşini, çocuğunu ya da bir dostunu görmeye gider
+func try_visit(v: Dictionary) -> bool:
+	if v.child or hostile_active():
+		return false
+	var cands := []
+	for o in vil:
+		if o == v or o.hidden or in_crisis(o) or d2(o.x, o.y, v.x, v.y) > 225.0:
+			continue
+		if int(v.get("mate", -1)) == int(o.id) or o.get("pa", []).has(int(v.id)) or int(v.rel.get(str(o.id), 0)) >= 30:
+			cands.append(o)
+	if cands.is_empty():
+		return false
+	var o: Dictionary = cands[randi() % cands.size()]
+	if not go_to(v, floori(o.x + (randf() - 0.5)), floori(o.y + (randf() - 0.5))):
+		return false
+	v.job = {"type": "visit", "o": int(o.id), "ph": "go"}
+	return true
+
+func _visit_done(v: Dictionary, o: Dictionary) -> void:
+	if d2(v.x, v.y, o.x, o.y) > 9.0:
+		return
+	if o.child and o.get("pa", []).has(int(v.id)):
+		think(v, "oyun_" + str(o.id), 3, 1, "Çocuğu %s ile oynadı" % o.name)
+		think(o, "oyun", 3, 1, "Annesi ya da babasıyla oynadı")
+	elif int(v.get("mate", -1)) == int(o.id):
+		think(v, "es_v", 3, 1, "Eşi %s ile vakit geçirdi" % o.name)
+		think(o, "es_v", 3, 1, "Eşi %s ile vakit geçirdi" % v.name)
+	else:
+		think(v, "sohbet", 2, 1, "%s ile sohbet etti" % o.name)
+	rel_add(v, o, 1)
+
+# ---- aile ----
+func mate_of(v: Dictionary):
+	var m := int(v.get("mate", -1))
+	return vil_by_id(m) if m >= 0 else null
+
+func kids_of(v: Dictionary) -> Array:
+	var vid := int(v.id)
+	return vil.filter(func(o): return o.get("pa", []).has(vid))
+
+func _pair_day() -> void:
+	for v in vil:
+		if v.child or int(v.get("mate", -1)) >= 0 or v.age < 16 or v.age >= OLD_AGE or v.sx != "f":
+			continue
+		var best = null
+		var br := 29
+		for o in vil:
+			if o.child or o.sx != "m" or int(o.get("mate", -1)) >= 0 or o.age < 16 or o.age >= OLD_AGE or absf(o.age - v.age) > 15.0 or in_crisis(o):
+				continue
+			var r := int(v.rel.get(str(o.id), 0))
+			if r > br:
+				br = r
+				best = o
+		if best != null and randf() < 0.2:
+			v.mate = int(best.id)
+			best.mate = int(v.id)
+			rel_add(v, best, 10)
+			think(v, "evlilik", 12, 6, "%s ile eş oldu" % best.name)
+			think(best, "evlilik", 12, 6, "%s ile eş oldu" % v.name)
+			vlog(v, "%s ile eş oldu." % best.name)
+			vlog(best, "%s ile eş oldu." % v.name)
+			say("%s ile %s eş oldu." % [v.name, best.name], false, v.x, v.y)
+			_dream_hit(v, "es")
+			_dream_hit(best, "es")
+			return   # günde bir evlilik
+
+## bebeğin anne-babası: genç çiftlerden biri (yoksa kimsesiz doğar, nüfus kuralı aynı kalır)
+func _birth_parents(c: Dictionary) -> Array:
+	var moms := vil.filter(func(o): return not o.child and o.sx == "f" and o.age < 42.0 and not o.sick and mate_of(o) != null)
+	if moms.is_empty():
+		return []
+	var m: Dictionary = moms[randi() % moms.size()]
+	var f: Dictionary = mate_of(m)
+	c.pa = [int(m.id), int(f.id)]
+	for o in [m, f]:
+		think(o, "bebek", 15, 6, "Çocuğu %s doğdu" % c.name)
+		o.str = maxf(0.0, float(o.get("str", 0.0)) - 30.0)
+		vlog(o, "Çocuğu %s doğdu." % c.name)
+		_dream_hit(o, "cocuk")
+	for o in vil:
+		if o != c and o.get("pa", []).has(int(m.id)):
+			think(o, "kardes", 5, 4, "Kardeşi %s doğdu" % c.name)
+	vlog(c, "Annesi %s, babası %s." % [m.name, f.name])
+	return [m, f]
+
+## büyüyen çocuk anne-babasının en iyi işine yatkın olur
+func _family_skill(v: Dictionary) -> void:
+	for pid in v.get("pa", []):
+		var p = vil_by_id(int(pid))
+		if p == null:
+			continue
+		var k := chief_skill(p)
+		if k != "":
+			v.xp[k] = int(v.xp.get(k, 0)) + 3 * mini(3, lvl(p, k))
+			vlog(v, "%s'ten %s öğrendi." % [p.name, SKN[k].to_lower()])
+
+func _family_loss(v: Dictionary, left: bool) -> void:
+	var vid := int(v.id)
+	for o in vil:
+		if int(o.get("mate", -1)) == vid:
+			o.mate = -1
+			think(o, "es_yok", -12 if left else -25, 10, ("Eşi %s gitti" if left else "Eşi %s öldü") % v.name)
+			o.str = minf(MIND_STRESS, float(o.get("str", 0.0)) + (15.0 if left else 30.0))
+		elif v.get("pa", []).has(int(o.id)):
+			think(o, "cocuk_yok", -12 if left else -30, 12, ("Çocuğu %s gitti" if left else "Çocuğu %s öldü") % v.name)
+			o.str = minf(MIND_STRESS, float(o.get("str", 0.0)) + (15.0 if left else 40.0))
+		elif o.get("pa", []).has(vid):
+			think(o, "ana_yok", -10 if left else -20, 8, ("%s gitti" if left else "%s öldü") % (("Annesi " if v.sx == "f" else "Babası ") + v.name))
+			o.str = minf(MIND_STRESS, float(o.get("str", 0.0)) + (10.0 if left else 25.0))
+
+# ---- hayaller ----
+func _dream_ok(v: Dictionary, k: String) -> bool:
+	match k:
+		"es": return int(v.get("mate", -1)) < 0 and v.age < 45
+		"cocuk": return mate_of(v) != null and v.age < 40
+		"usta": return best_lvl(v) < 4
+		"senlik": return true
+		"bolluk": return st.f < vil.size() * 12
+		"ev": return true
+	return false
+
+func _dream_day() -> void:
+	var lim := SDAYS * 8   # iki yıl
+	for v in vil:
+		if v.child:
+			continue
+		var d: String = v.get("dr", "")
+		if d == "":
+			if randf() < 0.15:
+				var ks := DREAMS.keys().filter(func(k): return _dream_ok(v, k))
+				if not ks.is_empty():
+					v.dr = ks[randi() % ks.size()]
+					v.drd = day
+					v.drn = count("hut")
+					vlog(v, "Bir hayali var: %s." % DREAMS[v.dr].to_lower())
+			continue
+		var done := false
+		match d:
+			"usta": done = best_lvl(v) >= 4
+			"bolluk": done = st.f >= vil.size() * 12
+			"ev": done = count("hut") > int(v.get("drn", 0))
+		if done:
+			_dream_hit(v, d)
+		elif day - int(v.get("drd", 0)) > lim:
+			think(v, "hayal_yok", -6, 5, "Hayali solup gitti")
+			v.dr = ""
+
+func _dream_check(k: String) -> void:
+	for v in vil:
+		_dream_hit(v, k)
+
+func _dream_hit(v: Dictionary, k: String) -> void:
+	if v.get("dr", "") != k:
+		return
+	v.dr = ""
+	stats.dreams = int(stats.get("dreams", 0)) + 1
+	think(v, "hayal", 18, 8, "Hayali gerçekleşti: %s" % DREAMS[k].to_lower())
+	v.str = maxf(0.0, float(v.get("str", 0.0)) - 40.0)
+	vlog(v, "Hayali gerçekleşti: %s." % DREAMS[k].to_lower())
+	say("%s'in hayali gerçekleşti: %s." % [v.name, DREAMS[k].to_lower()], false, v.x, v.y)

@@ -416,6 +416,22 @@ func _draw_all() -> void:
 		poly(cp, Color("f2c14a"))
 		draw_line(q + Vector2(-4, 1), q + Vector2(4, 1), Color("b07a1c"), 1.0)
 	crowns = []
+	# köylü aklı: krizde kara bulut (şimşekli), ilhamda parlayan yıldız
+	for mi in minds:
+		var q: Vector2 = mi[0]
+		if mi[1] == "cr":
+			var dk := Color(0.25, 0.26, 0.3, 0.92)
+			poly([q + Vector2(-7, 2), q + Vector2(-7, -1), q + Vector2(-4, -4), q + Vector2(0, -5), q + Vector2(4, -4), q + Vector2(7, -1), q + Vector2(7, 2)], dk)
+			poly([q + Vector2(-5, -3), q + Vector2(-2, -7), q + Vector2(2, -7), q + Vector2(4, -3)], dk)
+			poly([q + Vector2(0.5, 2), q + Vector2(-2, 6), q + Vector2(0, 6), q + Vector2(-1.5, 9.5), q + Vector2(2.5, 4.5), q + Vector2(0.6, 4.5), q + Vector2(2, 2)], Color("ffd34d"))
+		else:
+			var sp := 1.0 + 0.15 * sin(rt * 6.0)
+			var pts := []
+			for k in 10:
+				var a := -PI / 2 + k * PI / 5
+				pts.append(q + Vector2(cos(a), sin(a)) * (5.5 if k % 2 == 0 else 2.3) * sp)
+			poly(pts, Color("fff27a"))
+	minds = []
 	# işini yapamayan köylünün başında turuncu "!" (nedeni kartta ve uzun basınca)
 	var wb := absf(sin(rt * 4.0)) * 1.5
 	for q0 in warns:
@@ -430,6 +446,14 @@ func _draw_all() -> void:
 
 var badges: Array = []
 var crowns: Array = []
+var minds: Array = []
+
+func _mind_icon(v: Dictionary) -> String:
+	if v.get("cr", "") != "":
+		return "cr"
+	if int(v.get("insp", -1)) == g.day:
+		return "in"
+	return ""
 var warns: Array = []
 
 const GALLERY := [["walk", ""], ["walk", "", 0.25], ["carry", "c_berry"], ["carryb", "b_wood"], ["spear", "spear"], ["elder", "staff"], ["chop", "axe"], ["mine", "hammer"], ["bend", ""], ["kneel", ""], ["sit", ""], ["fish", "rod"], ["dance", ""], ["fight", "spear"], ["idle", ""]]
@@ -739,7 +763,7 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_fish1" if int(v.an / 1.6) % 3 == 2 else "v_fish0", false]
 		if j.type == "dance" and j.ph == "work":
 			return ["v_walk%d" % (int(v.an * 6) % 4), true]
-		if j.type == "hearth" and j.ph == "sit":
+		if (j.type == "hearth" and j.ph == "sit") or j.type == "rest":
 			return ["v_craft", false]
 		if (j.type == "shaman" or j.type == "bury") and j.ph != "go" and j.ph != "back":
 			return ["v_craft" if j.type == "shaman" else "v_build", false, true]
@@ -789,6 +813,8 @@ func rig_pose(v: Dictionary) -> Array:
 	# [poz, eşya, hareket ediyor mu]
 	var j = v.job
 	var walking: bool = not v.path.is_empty()
+	if j != null and j.type == "rest" and not walking:
+		return ["sit", "", false]
 	if j != null and j.type == "hearth" and j.ph == "sit" and not walking:
 		if v.child:
 			return ["walk", "", true] if int(j.get("pk", 0)) == 0 else ["dance", "", true]   # kovalamaca / zıplama
@@ -861,9 +887,14 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		ring(p, 14, 7)
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	spr(r[0], p - Vector2(0, bob), 1.0, v.face < 0)
-	if int(v.id) == g.chief and not lod and SP.has(r[0]):
+	var mic := _mind_icon(v)
+	if (int(v.id) == g.chief or mic != "") and not lod and SP.has(r[0]):
 		var sdc: Array = SP[r[0]]
-		crowns.append(Vector2(p.x, p.y - sdc[5] / sdc[6] - 3 - bob))
+		var hq := Vector2(p.x, p.y - sdc[5] / sdc[6] - 3 - bob)
+		if int(v.id) == g.chief:
+			crowns.append(hq)
+		if mic != "":
+			minds.append([hq + Vector2(9, -7), mic])
 	if v.role != "" and not lod and not v.child and SP.has(r[0]):
 		# işaret, çizilen resmin başının sol yanına konur (resimlerin çizim noktası farklı olabiliyor)
 		var sd: Array = SP[r[0]]
@@ -913,6 +944,9 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool))
 	if int(v.id) == g.chief:
 		crowns.append(top + Vector2(0, -4))
+	var mic2 := _mind_icon(v)
+	if mic2 != "" and not lod:
+		minds.append([top + Vector2(9, -10), mic2])
 	if v.role != "" and not v.child:
 		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
 		if g.blocked(v) != "":

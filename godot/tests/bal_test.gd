@@ -148,6 +148,7 @@ func _init() -> void:
 		print("  ölümler: ", g.stats.get("dc", {}), " toplam ", g.stats.get("deaths", 0))
 		print("  gelenekler ", g.trad)
 		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
+		print("  akıl: kriz ", g.stats.get("crises", 0), " ilham ", g.stats.get("insp", 0), " hayal ", g.stats.get("dreams", 0), " ayrılan ", g.stats.get("left", 0), " eş ", g.vil.filter(func(v): return int(v.get("mate", -1)) >= 0).size() / 2, " ortalama keyif ", int(g.avg_hap()))
 		var reqs := []
 		for x in Game.TECH:
 			if x.has("up") and x.up == g.age + 1:

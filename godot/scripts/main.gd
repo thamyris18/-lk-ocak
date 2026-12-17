@@ -249,6 +249,47 @@ func _ready() -> void:
 				cam.position = Game.iso(cv2.x, cv2.y)
 				cam.zoom = Vector2.ONE * 2.2
 				cam.position += Vector2(110, 0)
+		elif hs == "#demoakil":
+			# köylü aklı: biri krizde, biri ilhamlı, bir çift ve bebekleri; seçili köylünün kartında aklından geçenler
+			g.chief_day()
+			var ad: Array = g.adults()
+			var fw = null
+			var mw = null
+			for q in ad:
+				if q.sx == "f" and fw == null:
+					fw = q
+				elif q.sx == "m" and mw == null:
+					mw = q
+			if fw != null and mw != null:
+				g.rel_set(fw, mw, 60)
+				fw.mate = int(mw.id)
+				mw.mate = int(fw.id)
+				g.think(fw, "evlilik", 12, 6, "%s ile eş oldu" % mw.name)
+				var bb := g.add_vil(fw.x, fw.y, true)
+				g._birth_parents(bb)
+				fw.dr = "usta"
+			var others: Array = ad.filter(func(q): return q != fw and q != mw)
+			if others.size() >= 2:
+				others[0].hap = 10.0
+				others[0].str = 100.0
+				g.crisis_start(others[0])
+				others[0].cr = "aglama"
+				others[1].insp = g.day
+			var fc: Dictionary = g.fire()
+			if others.size() >= 2:
+				for q in 2:
+					var o: Dictionary = others[q]
+					g.release(o)
+					o.job = null
+					o.path = []
+					o.hidden = false
+					o.x = fc.i + 1.5 + q * 1.2
+					o.y = fc.j + 1.5
+				g.speed = 0
+			cam.position = Game.iso(fc.i + 1.5, fc.j + 1.0)
+			cam.zoom = Vector2.ONE * 2.4
+			if fw != null:
+				view.sel = fw
 		elif hs.begins_with("#demotoren"):
 			# çağ töreni penceresi: #demotoren1..4
 			g.age = clampi(int(hs.substr(10)), 1, 4)
