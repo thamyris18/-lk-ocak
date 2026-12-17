@@ -72,6 +72,8 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 
 ## Çalışma düzeni
 
+- Grafik ajanı: `.claude/agents/grafik.md` (eksik resimleri bulur, ChatGPT isteği yazar, gelen resmi keser/bağlar, ekran görüntüsüyle denetler; resim üretemez). Grafik işlerini ona ver.
+
 - Değişiklikten sonra: `chk.sh` benzeri ekransız açılış (hata çıktısı olmasın), simülasyon testi, web dışa aktarma, Playwright ile 844×390 ekran görüntüsü (konsol hatası olmasın). Sonra commit, push; GitHub Pages yayınını bekle.
 - Kökteki `docs/index.html` oyuna (`docs/oyun/`) yönlendirir.
 - Eski HTML sürümü notu (donduruldu): görseller `tools/sprite_paketle.py` ile `assets/atlas.*` sayfasına paketlenip `index.html` içine gömülüydü; claude.ai artifact'ı son hâlinde (v9) bırakıldı.
