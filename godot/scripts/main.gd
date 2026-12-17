@@ -215,6 +215,40 @@ func _ready() -> void:
 			for b in g.bld:
 				if (b.k == "hut" or b.k == "store") and b.done and randf() < 0.5 and g.age >= 2:
 					b.lv = 2
+		elif hs.begins_with("#demotore") and not hs.begins_with("#demotoren"):
+			# töreler: iki töre konmuş, Kabile → Kurallar açık
+			g.day = maxi(g.day, 16)
+			g.tore = {"sofra": 3, "saygi": 9}
+			g.tore_next = g.day
+			g.chief_day()
+			ui.tore_sel = "acik"
+			ui.call_deferred("open_kab_tab", "kural")
+		elif hs == "#demoreis" or hs == "#demosoy":
+			# reis: #demoreis ardıl kartı, #demosoy Halk sekmesinde soy; kamera reiste
+			g.chief_day()
+			for q in 2:
+				var cv = g.chief_v()
+				if cv != null:
+					g.chiefs[-1].d0 = q * 40
+					g.kill_vil(cv, "yaşlılıktan öldü")
+					g.event = g.make_event("reis")
+					g.resolve_event(0)
+			if hs == "#demoreis":
+				g.kill_vil(g.chief_v(), "yaşlılıktan öldü")
+				g.event = g.make_event("reis")
+			else:
+				ui.call_deferred("open_kab_tab", "halk")
+				var cv2 = g.chief_v()
+				var fc: Dictionary = g.fire()
+				g.release(cv2)
+				cv2.job = null
+				cv2.hidden = false
+				cv2.x = fc.i + 2.5
+				cv2.y = fc.j + 0.5
+				g.speed = 0
+				cam.position = Game.iso(cv2.x, cv2.y)
+				cam.zoom = Vector2.ONE * 2.2
+				cam.position += Vector2(110, 0)
 		elif hs.begins_with("#demotoren"):
 			# çağ töreni penceresi: #demotoren1..4
 			g.age = clampi(int(hs.substr(10)), 1, 4)

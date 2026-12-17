@@ -406,6 +406,16 @@ func _draw_all() -> void:
 		poly([q + Vector2(0, -5.5), q + Vector2(5.5, 0), q + Vector2(0, 5.5), q + Vector2(-5.5, 0)], Color(0.1, 0.07, 0.04, 0.85))
 		poly([q + Vector2(0, -3.8), q + Vector2(3.8, 0), q + Vector2(0, 3.8), q + Vector2(-3.8, 0)], bd[1])
 	badges = []
+	# reisin başında küçük altın taç (tüylü)
+	for q in crowns:
+		var cp := [q + Vector2(-5, 2), q + Vector2(-5, -3), q + Vector2(-2.5, 0), q + Vector2(0, -5), q + Vector2(2.5, 0), q + Vector2(5, -3), q + Vector2(5, 2)]
+		var ob := []
+		for pt: Vector2 in cp:
+			ob.append(q + (pt - q) * 1.35 + Vector2(0, 0.6))
+		poly(ob, Color(0.12, 0.07, 0.02, 0.85))
+		poly(cp, Color("f2c14a"))
+		draw_line(q + Vector2(-4, 1), q + Vector2(4, 1), Color("b07a1c"), 1.0)
+	crowns = []
 	# işini yapamayan köylünün başında turuncu "!" (nedeni kartta ve uzun basınca)
 	var wb := absf(sin(rt * 4.0)) * 1.5
 	for q0 in warns:
@@ -419,6 +429,7 @@ func _draw_all() -> void:
 		draw_rig_gallery()
 
 var badges: Array = []
+var crowns: Array = []
 var warns: Array = []
 
 const GALLERY := [["walk", ""], ["walk", "", 0.25], ["carry", "c_berry"], ["carryb", "b_wood"], ["spear", "spear"], ["elder", "staff"], ["chop", "axe"], ["mine", "hammer"], ["bend", ""], ["kneel", ""], ["sit", ""], ["fish", "rod"], ["dance", ""], ["fight", "spear"], ["idle", ""]]
@@ -850,6 +861,9 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		ring(p, 14, 7)
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	spr(r[0], p - Vector2(0, bob), 1.0, v.face < 0)
+	if int(v.id) == g.chief and not lod and SP.has(r[0]):
+		var sdc: Array = SP[r[0]]
+		crowns.append(Vector2(p.x, p.y - sdc[5] / sdc[6] - 3 - bob))
 	if v.role != "" and not lod and not v.child and SP.has(r[0]):
 		# işaret, çizilen resmin başının sol yanına konur (resimlerin çizim noktası farklı olabiliyor)
 		var sd: Array = SP[r[0]]
@@ -897,6 +911,8 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	if kind == "sit" and v.job != null and v.job.type == "hearth":
 		draw_stool(p, -1.0 if v.face < 0 else 1.0, k)
 	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool))
+	if int(v.id) == g.chief:
+		crowns.append(top + Vector2(0, -4))
 	if v.role != "" and not v.child:
 		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
 		if g.blocked(v) != "":

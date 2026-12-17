@@ -135,6 +135,29 @@ const TRAD := {
 }
 const TRAD_K := {"gather": "top", "hunt": "av", "fish": "av", "farm": "tar", "build": "yapi", "wood": "yapi", "stone": "yapi"}
 var trad := {}   # gelenek → kademe (kayda girer)
+## Töreler: geri alınamaz kabile kuralları, çiftler halinde (biri seçilince öbürü kapanır). Her biri bir şey kazandırır, bir şey kaybettirir.
+## 20 günde bir yeni töre konabilir; en çok 2 + çağ töre. 15. günden açılır.
+const TORE := {
+	"avpayi": {"n": "Av payı", "d": "Avcı en büyük payı alır: av ve balık %15 hızlı; avcı olmayanlar biraz küskün.", "x": "ortak"},
+	"ortak": {"n": "Ortak kazan", "d": "Her lokma eşit bölünür: herkes daha mutlu; av ve balık %8 yavaş.", "x": "avpayi"},
+	"saygi": {"n": "Yaşlıya saygı", "d": "Yaşlılar korunur: yaşlılıktan ölüm %25 az, ustalar her gün öğretir; yaşlılar daha yavaş çalışır.", "x": "herkes"},
+	"herkes": {"n": "Herkes çalışır", "d": "Yaşlılar da gençler kadar hızlı çalışır; yaşlılıktan ölüm %20 çok.", "x": "saygi"},
+	"gom": {"n": "Toprağa ver", "d": "Her gömü daha çok kültür ve huzur getirir; gömülmeyen ölü daha çok üzer.", "x": "yak"},
+	"yak": {"n": "Ölüleri yak", "d": "Ölü yerinde yakılır (8 odun): mezarlık gerekmez, hastalık yaymaz; kültür gelmez.", "x": "gom"},
+	"acik": {"n": "Kapımız açık", "d": "Göçmenler daha sık ve kalabalık gelir; aralarında hasta olma olasılığı iki kat.", "x": "kapali"},
+	"kapali": {"n": "Kapalı ocak", "d": "Kendiliğinden göçmen gelmez; hastalanma %15 az, kabile birbirine bağlı.", "x": "acik"},
+	"sofra": {"n": "Paylaşılan sofra", "d": "Bol yenir: yiyecek tüketimi %10 çok, herkes daha mutlu.", "x": "kanaat"},
+	"kanaat": {"n": "Kanaat", "d": "Az yenir: yiyecek tüketimi %10 az, keyifler biraz düşük.", "x": "sofra"},
+	"savas": {"n": "Savaşçı töresi", "d": "Vuruşlar +1 güçlü; komşular bizden çekinir, ilişkiler 10 düşük kalır.", "x": "baris"},
+	"baris": {"n": "Barış töresi", "d": "Komşularla ilişkiler 12 yüksek kalır; komşulara saldırılamaz.", "x": "savas"},
+}
+const TORE_GAP := 20
+var tore := {}   # töre → konduğu gün (kayda girer)
+var tore_next := 15
+## Reis ve soy: kabilenin bir reisi var; ölünce kart açılır, oyuncu ardılı seçer.
+var chief := -1      # reisin köylü kimliği (kayda girer)
+var chiefs := []     # soy: [{n, sx, d0, d1, sk, tr, why}] (kayda girer)
+var succ := false    # ardıl seçimi bekliyor
 
 func trad_lv(k: String) -> int:
 	return int(trad.get(k, 0))
@@ -428,6 +451,8 @@ const ACH := [
 	{"k": "bakir", "name": "Bakırın sesi", "d": "Bakır Çağı'na ulaş"},
 	{"k": "tunc", "name": "Tunç ustası", "d": "Tunç Çağı'na ulaş"},
 	{"k": "buyuk", "name": "Fırtınalara dayanan", "d": "5 büyük olay atlat"},
+	{"k": "soy", "name": "Yedi kuşak", "d": "7 reis gör"},
+	{"k": "tore4", "name": "Töre ehli", "d": "4 töre koy"},
 	{"k": "anit", "name": "Miras", "d": "Taş anıtı tamamla"},
 	{"k": "tuccar", "name": "Tüccar dostu", "d": "10 takas yap"},
 	{"k": "gocmen", "name": "Kapımız açık", "d": "10 göçmen kabul et"},
@@ -801,7 +826,7 @@ func wdmg_faith() -> int:
 	return 1 if faith == "ayi" else 0
 
 func wdmg() -> int:
-	return (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0) + (1 if tech.has("tunc_silah") else 0) + wdmg_faith()
+	return (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0) + (1 if tech.has("tunc_silah") else 0) + wdmg_faith() + (1 if tore.has("savas") else 0)
 
 func upd_pack() -> void:
 	pack = tech.has("yuk") and wild.any(func(a): return a.pen != null)
@@ -1754,7 +1779,7 @@ func lvl(v: Dictionary, k: String) -> int:
 func xp_add(v: Dictionary, k: String, n := 1) -> void:
 	var before := lvl(v, k)
 	# yaşlı bir usta varsa gençler o işi daha çabuk öğrenir
-	if v.age < OLD_AGE and randf() < 0.5 and _elder_teach(k):
+	if v.age < OLD_AGE and randf() < (1.0 if tore.has("saygi") else 0.5) and _elder_teach(k):
 		n += 1
 	v.xp[k] = v.xp.get(k, 0) + n
 	var now := lvl(v, k)
@@ -1787,7 +1812,13 @@ func mult(v: Dictionary, k: String) -> float:
 		tm *= 1.15
 	if TRAD_K.has(k):
 		tm *= 1.0 + 0.08 * trad_lv(TRAD_K[k])   # gelenek
-	return tm * v.get("sf", 1.0) * (1.0 + 0.1 * lvl(v, k)) * (1.1 if v.hap > 70 else (0.8 if v.hap < 30 else 1.0)) * (0.85 if v.age >= 55 else 1.0) * tool_mult()
+	if k == "hunt" or k == "fish":
+		tm *= 1.15 if tore.has("avpayi") else (0.92 if tore.has("ortak") else 1.0)
+	tm *= chief_mult(k)
+	var old_k := 0.85
+	if v.age >= 55:
+		old_k = 1.0 if tore.has("herkes") else (0.75 if tore.has("saygi") else 0.85)
+	return tm * v.get("sf", 1.0) * (1.0 + 0.1 * lvl(v, k)) * (1.1 if v.hap > 70 else (0.8 if v.hap < 30 else 1.0)) * (old_k if v.age >= 55 else 1.0) * tool_mult()
 
 func best_skill(v: Dictionary) -> String:
 	var b := ""
@@ -2216,6 +2247,11 @@ func _reset_p3() -> void:
 	wild = []
 	wherds = []      # önceki oyunun sürü merkezleri kalmasın
 	trad = {}
+	tore = {}
+	tore_next = 15
+	chief = -1
+	chiefs = []
+	succ = false
 	_fr_day = -1     # şenlik halkası ve ateş başı önbelleği yeni oyunda/yüklemede yeniden kurulsun
 	hearth_d = -1
 	bears = []
@@ -3209,7 +3245,10 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	if i < 0:
 		return
 	vil.remove_at(i)
-	if not vil.is_empty():
+	if not vil.is_empty() and tore.has("yak") and st.w >= 8:
+		st.w -= 8   # töre: ölü yerinde yakılır
+		vlog(vil[0], "%s ateşe verildi." % v.name)
+	elif not vil.is_empty():
 		bodies.append({"x": v.x, "y": v.y, "name": v.name, "d": day, "cl": false})
 		if count("grave") == 0 and not first.has("nograve"):
 			first.nograve = 1
@@ -3224,6 +3263,8 @@ func kill_vil(v: Dictionary, why: String) -> void:
 		o.rel.erase(vk)
 	forget(vk)
 	add_mood(-5, 3)
+	if int(v.get("id", -1)) == chief:
+		chief_died(v, why)
 	if v.get("ti", "") != "":
 		add_mood(-3, 4)
 		toast.emit("Kabile bir ustasını yitirdi: %s, %s." % [v.name, TITLES[v.ti]], true)
@@ -3666,8 +3707,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 					bodies.erase(bd)
 					j.g.gn = int(j.g.get("gn", 0)) + 1
 					j.rel = true
-					add_mood(4, 3)
-					cult += 1.0
+					add_mood(6 if tore.has("gom") else 4, 3)
+					cult += 3.0 if tore.has("gom") else 1.0
 					vlog(v, "%s'yı toprağa verdi." % bd.name)
 					say("%s toprağa verildi. Kabile biraz rahatladı." % bd.name, false, j.g.i + 0.5, j.g.j + 0.5)
 					v.job = null
@@ -4005,7 +4046,7 @@ func new_day() -> void:
 	var harsh := wk() == "harsh"
 	day_water()
 	var kids := vil.filter(func(v): return v.child).size()
-	var need := ceili((pop - kids + kids * 0.5) * DK * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + maxi(0, pop - 20) * 0.01))
+	var need := ceili((pop - kids + kids * 0.5) * DK * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + maxi(0, pop - 20) * 0.01) * tore_food())
 	var hungry := false
 	var cold := false
 	if st.f >= need:
@@ -4072,7 +4113,7 @@ func new_day() -> void:
 	for v in vil:
 		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
-		var target: float = 40 - v.th * 15 + social_hap(v) - mini(3, old_bodies) * 3 + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v) + (4 if int(v.get("hd", -9)) >= day - 1 else 0)
+		var target: float = 40 - v.th * 15 + social_hap(v) - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + variety * 8 + (8 if shelter else -12) - v.hunger * 15 - (15 if cold else 0) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if st.f > pop * 6 else 0) + (3 if st.p > 0 else 0) + (5 if v.child else 0) + faith_bonus() - (12 if v.cold else 0) - (10 if v.sick else 0) + mood_bonus() + trait_hap(v) + (4 if int(v.get("hd", -9)) >= day - 1 else 0) + tore_hap(v) + chief_hap()
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
 	food_yest = food_today
 	food_today = {}
@@ -4098,7 +4139,7 @@ func new_day() -> void:
 				if over:
 					return
 		else:
-			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0) * (1.0 - 0.1 * trad_lv("sifa"))
+			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0) * (1.0 - 0.1 * trad_lv("sifa")) * (0.85 if tore.has("kapali") else 1.0) * chief_sick()
 			if randf() < ch:
 				v.sick = 1
 				v.sick_d = 0
@@ -4150,7 +4191,10 @@ func new_day() -> void:
 	elif trader == null and day >= trader_next:
 		spawn_trader()
 	great_day()
-	if event == null and faith_ask:
+	chief_day()
+	if event == null and succ and not adults().is_empty():
+		event = make_event("reis")
+	elif event == null and faith_ask:
 		faith_ask = false
 		event = make_event("inanc")
 	elif event == null and day > 0 and vil.size() >= 3 and not hostile_active() and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and (s == 2 and day % SDAYS == SDAYS - 1):   # yılda bir, hasatta (bahar şenliği hasadın 6 gün ardından geliyordu: çok sıktı)   # kurt/akın varken şenlik önerilmez
@@ -4528,7 +4572,7 @@ func ser() -> Dictionary:
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
-		"vid_next": vid_next, "trad": trad, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
+		"vid_next": vid_next, "trad": trad, "tore": tore, "tore_next": tore_next, "chief": chief, "chiefs": chiefs, "succ": succ, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
 		# yangın ve kamp savunucuları: kaydet/yükle ile söndürülemesin, dirilmesin
 		"burn": burning.map(func(o): return [res.find(o), o.burn]), "bburn": bburn.map(func(b): return [bld.find(b), b.burn]),
 		"camp_left": campers.size() if camp != null and camp.get("sp", false) else -1,
@@ -4746,6 +4790,17 @@ func load_data(d: Dictionary) -> bool:
 	for tk in d.get("trad", {}):
 		if TRAD.has(tk):
 			trad[tk] = clampi(int(d.trad[tk]), 0, 5)
+	tore = {}
+	for tk in d.get("tore", {}):
+		if TORE.has(tk):
+			tore[tk] = int(d.tore[tk])
+	tore_next = int(d.get("tore_next", 15))
+	chief = int(d.get("chief", -1))
+	chiefs = []
+	for c in d.get("chiefs", []):
+		if c is Dictionary:
+			chiefs.append({"n": str(c.get("n", "?")), "sx": str(c.get("sx", "m")), "d0": int(c.get("d0", 0)), "d1": int(c.get("d1", -1)), "sk": str(c.get("sk", "")), "tr": str(c.get("tr", "")), "why": str(c.get("why", ""))})
+	succ = bool(d.get("succ", false))
 	if exped != null:   # seferdekilerin kimlikleri yeni doğanlara verilmesin
 		for x in exped.m:
 			vid_next = maxi(vid_next, int(x.get("id", 0)) + 1)
@@ -5803,7 +5858,7 @@ func forecast() -> Dictionary:
 	var s := season()
 	var pop := vil.size()
 	var kids := vil.filter(func(v): return v.child).size()
-	var base := ((pop - kids) + kids * 0.5) * DK
+	var base := ((pop - kids) + kids * 0.5) * DK * tore_food()
 	var harsh := wk() == "harsh"
 	var in_s := day % SDAYS
 	var eat_n := ceili(base)
@@ -6297,7 +6352,7 @@ func add_mood(n: int, days: int) -> void:
 ## Kendiliğinden gelen göçmenler (karttan bağımsız): 20–30 günde bir (ün arttıkça daha sık, en az 14), kış değilse,
 ## kulübelerde yer varsa, yiyecek kişi başı 6'dan çoksa, 10 günden uzun yetiyorsa ve kışa yetiyorsa 1–2 kişi katılır. Koşul tutmazsa birkaç gün sonra yeniden denenir.
 func migrant_day() -> void:
-	if scen in ["kosu", "gunluk"] or day < SDAYS * 4 or vil.is_empty():
+	if scen in ["kosu", "gunluk"] or day < SDAYS * 4 or vil.is_empty() or tore.has("kapali"):
 		return
 	var nx := int(stats.get("mig_next", -1))
 	if nx < 0:
@@ -6310,9 +6365,9 @@ func migrant_day() -> void:
 	if season() == 3 or room < 1 or st.f < vil.size() * 6 or not fc.ok_food or fc.food_days < 10:
 		stats.mig_next = day + 3   # şimdi olmaz: birkaç gün sonra yeniden bakılır
 		return
-	var n := mini(room, 1 + randi() % 2)
+	var n := mini(room, 1 + randi() % (3 if tore.has("acik") else 2))
 	var f := fire()
-	var sick := randf() < (0.1 if count("healer") > 0 else 0.2)
+	var sick := randf() < (0.1 if count("healer") > 0 else 0.2) * (2.0 if tore.has("acik") else 1.0)
 	var who := []
 	for q in n:
 		var v := add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.5 + randf())
@@ -6322,7 +6377,7 @@ func migrant_day() -> void:
 			v.sick = 1
 			v.sick_d = 0
 	stats.imm = int(stats.get("imm", 0)) + n
-	stats.mig_next = day + maxi(10, 14 + randi() % 7 - mini(4, prestige() / 8))   # gün 45 sn olunca 20–30 gün seyrek kaldı
+	stats.mig_next = day + maxi(10, 14 + randi() % 7 - mini(4, prestige() / 8)) - (5 if tore.has("acik") else 0)   # gün 45 sn olunca 20–30 gün seyrek kaldı
 	say("%s ateşimizin dumanını görüp geldi ve kabileye katıldı.%s" % [", ".join(who) if n > 1 else who[0], " Biri hasta!" if sick else ""], sick, f.i + 0.5, f.j + 1.5)
 	jobs_changed.emit()
 
@@ -6394,6 +6449,8 @@ func make_event(id: String, ti := -1) -> Dictionary:
 		return _g_event(id, {})
 	if id.begins_with("x_") or id.begins_with("h_"):
 		return _x_event(id, {})
+	if id == "reis":
+		return _succ_event()
 	match id:
 		"salgin":
 			var n := 2 + vil.size() / 8
@@ -6451,6 +6508,9 @@ func _resolve_event(k: int) -> void:
 	var e = event
 	event = null
 	if e == null:
+		return
+	if e.id == "reis":
+		_succ_resolve(e, k)
 		return
 	var short := false
 	match e.id:
@@ -6817,6 +6877,8 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"bakir": return age >= 3
 		"tunc": return age >= 4
 		"buyuk": return int(great.get("n", 0)) >= 5
+		"soy": return chiefs.size() >= 7
+		"tore4": return tore.size() >= 4
 		"anit": return count("anit") > 0
 		"tuccar": return stats.get("trades", 0) >= 10
 		"gocmen": return stats.get("imm", 0) >= 10
@@ -6937,6 +6999,7 @@ func tribe_day() -> void:
 		var r0 := int(TATT[tb.att].r0)
 		if tb.get("al", false):
 			r0 = maxi(r0, 70)   # müttefik ilişkisi yüksek kalır
+		r0 += 12 if tore.has("baris") else (-10 if tore.has("savas") else 0)
 		if day % 3 == 0 and tb.rel != r0:
 			tb.rel += 1 if tb.rel < r0 else -1
 		if not tb.found and seen.size() == N * N and seen[int(tb.j) * N + int(tb.i)] != 0:
@@ -6988,6 +7051,8 @@ func tribe_peace(tb: Dictionary) -> String:
 	return ""
 
 func tribe_attack(tb: Dictionary) -> String:
+	if tore.has("baris"):
+		return "Barış töresi komşulara saldırmayı yasaklıyor."
 	var fs := vil.filter(func(v): return v.role == "hunt" or v.role == "guard")
 	if fs.size() < 3:
 		return "En az 3 avcı ya da bekçi gerek."
@@ -7678,6 +7743,7 @@ func old_death_p(v: Dictionary) -> float:
 		p *= 0.75
 	if v.hap > 70:
 		p *= 0.85
+	p *= 0.75 if tore.has("saygi") else (1.2 if tore.has("herkes") else 1.0)
 	return minf(p, 0.12)
 
 func best_lvl(v: Dictionary) -> int:
@@ -8072,3 +8138,246 @@ func _g_resolve(e: Dictionary, k: int) -> void:
 				cult += 8.0
 				add_mood(5, 5)
 				toast.emit("Bereket şenliği yapıldı. Ocağın başında sabaha kadar dans edildi.", false)
+
+
+# ---------------- töreler ----------------
+func tore_max() -> int:
+	return mini(TORE.size() / 2, 2 + age)
+
+func tore_why(k: String) -> String:
+	if not TORE.has(k):
+		return "?"
+	if tore.has(k):
+		return "Bu zaten töremiz."
+	if tore.has(TORE[k].x):
+		return "Karşıt töre konmuş: %s." % TORE[TORE[k].x].n
+	if tore.size() >= tore_max():
+		return "En çok %d töre (çağ ilerledikçe artar)." % tore_max()
+	if day < tore_next:
+		return "Yeni töre için %d gün daha." % (tore_next - day)
+	return ""
+
+func tore_set(k: String) -> String:
+	var w := tore_why(k)
+	if w != "":
+		return w
+	tore[k] = day
+	tore_next = day + TORE_GAP
+	cult += 5.0
+	var f := fire()
+	say("Yeni töre: %s. Ocağın başında and içildi; bu söz geri alınmaz." % TORE[k].n, false, f.i + 0.5, f.j + 0.5)
+	if k == "kapali":
+		stats.mig_next = -1
+	jobs_changed.emit()
+	return ""
+
+func tore_hap(v: Dictionary) -> int:
+	var n := 0
+	if tore.has("avpayi") and v.role != "hunt" and v.role != "fish":
+		n -= 3
+	if tore.has("ortak"):
+		n += 4
+	if tore.has("sofra"):
+		n += 5
+	if tore.has("kanaat"):
+		n -= 3
+	if tore.has("kapali"):
+		n += 2
+	return n
+
+func tore_food() -> float:
+	return 1.1 if tore.has("sofra") else (0.9 if tore.has("kanaat") else 1.0)
+
+# ---------------- reis ve soy ----------------
+func chief_v():
+	if chief < 0:
+		return null
+	for v in vil:
+		if int(v.id) == chief:
+			return v
+	return null
+
+func _chief_alive() -> bool:
+	if chief_v() != null:
+		return true
+	if exped != null and chief >= 0:
+		for x in exped.m:
+			if int(x.get("id", -1)) == chief:
+				return true
+	return false
+
+func chief_skill(v) -> String:
+	if v == null:
+		return ""
+	var b := ""
+	var bl := 0
+	for k in v.xp:
+		var l := lvl(v, k)
+		if l > bl:
+			bl = l
+			b = k
+	return b
+
+## reisin kabileye etkisi: en iyi becerisi herkese %10, kişiliği küçük bir etki
+func chief_desc(v) -> String:
+	var out := []
+	var sk := chief_skill(v)
+	if sk != "" and SKN.has(sk):
+		out.append("%s %%10 hızlı" % SKN[sk].to_lower())
+	match v.get("tr", ""):
+		"caliskan": out.append("bütün işler %3 hızlı")
+		"tembel": out.append("işler %3 yavaş, keyifler yerinde")
+		"neseli": out.append("herkes daha neşeli")
+		"huysuz": out.append("keyifler biraz düşük")
+		"dayanikli", "sifali": out.append("hastalanma %10 az")
+		"cesur": out.append("av %8 hızlı")
+	return ", ".join(out) if not out.is_empty() else "etkisi yok"
+
+func chief_mult(k: String) -> float:
+	var cv = chief_v()
+	if cv == null:
+		return 1.0
+	var m := 1.1 if chief_skill(cv) == k else 1.0
+	match cv.get("tr", ""):
+		"caliskan": m *= 1.03
+		"tembel": m *= 0.97
+		"cesur":
+			if k == "hunt":
+				m *= 1.08
+	return m
+
+func chief_hap() -> int:
+	if succ:
+		return -3
+	var cv = chief_v()
+	if cv == null:
+		return 0
+	match cv.get("tr", ""):
+		"neseli": return 3
+		"tembel": return 2
+		"huysuz": return -2
+	return 0
+
+func chief_sick() -> float:
+	var cv = chief_v()
+	if cv != null and (cv.get("tr", "") == "dayanikli" or cv.get("tr", "") == "sifali"):
+		return 0.9
+	return 1.0
+
+func _chief_pick() -> Array:
+	var a := adults()
+	var c := []
+	if a.is_empty():
+		return c
+	var young := a.filter(func(v): return v.age < OLD_AGE)
+	var pool: Array = young if not young.is_empty() else a
+	# en usta
+	var b = null
+	var bs := -1.0
+	for v in pool:
+		var sc: float = float(best_lvl(v)) + float(v.age) * 0.001
+		if sc > bs:
+			bs = sc
+			b = v
+	c.append([b, "en usta"])
+	# en sevilen
+	var lv = null
+	var ls := -1e9
+	for v in a:
+		var sum := 0
+		var vk := str(v.id)
+		for o in vil:
+			sum += int(o.rel.get(vk, 0))
+		if sum > ls and not c.any(func(x): return x[0] == v):
+			ls = sum
+			lv = v
+	if lv != null:
+		c.append([lv, "en sevilen"])
+	# en yaşlı
+	var ov = null
+	for v in a:
+		if c.any(func(x): return x[0] == v):
+			continue
+		if ov == null or v.age > ov.age:
+			ov = v
+	if ov != null:
+		c.append([ov, "en bilge"])
+	return c
+
+func appoint_chief(v, why := "") -> void:
+	chief = int(v.id)
+	chiefs.append({"n": v.name, "sx": v.get("sx", "m"), "d0": day, "d1": -1, "sk": chief_skill(v), "tr": v.get("tr", ""), "why": why})
+	vlog(v, "Kabilenin reisi oldu.")
+
+func chief_day() -> void:
+	if vil.is_empty():
+		return
+	if not succ and not _chief_alive():
+		if chiefs.is_empty():
+			var c := _chief_pick()
+			if not c.is_empty():
+				appoint_chief(c[0][0], "ilk reis")
+				toast.emit("%s kabilenin reisi. Reisin en iyi becerisi bütün kabileye güç verir." % c[0][0].name, false)
+		else:
+			if int(chiefs[-1].d1) < 0:
+				chiefs[-1].d1 = day
+				chiefs[-1].why = "geri dönmedi"
+			chief = -1
+			succ = true
+	if day == tore_next and tore.size() < tore_max() and day > 0:
+		toast.emit("Yaşlılar toplandı: yeni bir töre konabilir (Kabile → Kurallar).", false)
+
+func chief_died(v: Dictionary, why: String) -> void:
+	if not chiefs.is_empty() and int(chiefs[-1].d1) < 0:
+		chiefs[-1].d1 = day
+		chiefs[-1].why = why
+	chief = -1
+	succ = true
+	add_mood(-6, 5)
+	cult += 2.0
+	toast.emit("Reisimiz %s %s. Kabile yeni reisini seçecek." % [v.name, why], true)
+
+func _succ_event() -> Dictionary:
+	var c := _chief_pick()
+	if c.is_empty():
+		return {}
+	var o := []
+	var ids := []
+	for x in c:
+		var v: Dictionary = x[0]
+		ids.append(int(v.id))
+		var tr: String = v.get("tr", "")
+		o.append("%s (%s, %d yaş%s): %s" % [v.name, x[1], int(v.age), (", " + TRAITS[tr].n.to_lower()) if TRAITS.has(tr) else "", chief_desc(v)])
+	var last: String = chiefs[-1].n if not chiefs.is_empty() else ""
+	return {"id": "reis", "c": ids, "t": "Yeni reis",
+		"d": "%s ocağın başında yas tutuluyor. Kabile kimin önünde eğileceğini soruyor; seçilmeyenler gücenebilir." % (("%s için" % last) if last != "" else "Reis"),
+		"o": o}
+
+func _succ_resolve(e: Dictionary, k: int) -> void:
+	succ = false
+	var ids: Array = e.get("c", [])
+	var pick = null
+	if k >= 0 and k < ids.size():
+		for v in vil:
+			if int(v.id) == int(ids[k]):
+				pick = v
+	if pick == null:
+		var c := _chief_pick()
+		if c.is_empty():
+			succ = true
+			return
+		pick = c[0][0]
+	appoint_chief(pick, "kabile seçti")
+	pick.hap = minf(100, pick.hap + 10)
+	var pk := str(pick.id)
+	for i in ids:
+		if int(i) == int(pick.id):
+			continue
+		for v in vil:
+			if int(v.id) == int(i):
+				v.rel[pk] = int(v.rel.get(pk, 0)) - 15
+				pick.rel[str(v.id)] = int(pick.rel.get(str(v.id), 0)) - 5
+				vlog(v, "Reis seçilmedi; %s'e gücendi." % pick.name)
+	add_mood(3, 3)
+	cult += 5.0
+	say("%s kabilenin yeni reisi. %s." % [pick.name, chief_desc(pick).capitalize()], false, pick.x, pick.y)

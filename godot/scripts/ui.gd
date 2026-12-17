@@ -1180,7 +1180,7 @@ func _card() -> void:
 			main.view.sel = null
 			card.visible = false
 			return
-		t = "%s · çocuk" % v.name if v.child else "%s%s · %s · %d yaşında" % [v.name, (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else "", _rn(v.role), int(v.age)] + (" · yaşlı" if v.age >= Game.OLD_AGE else "")
+		t = "%s · çocuk" % v.name if v.child else "%s%s%s · %s · %d yaşında" % [v.name, " · Reis" if int(v.id) == g.chief else "", (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else "", _rn(v.role), int(v.age)] + (" · yaşlı" if v.age >= Game.OLD_AGE else "")
 		var task := task_of(v)
 		if v.child:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
@@ -1606,6 +1606,9 @@ func render_kab() -> void:
 	render_tribes()
 	if kab_tab == "halk":
 		render_halk()
+		render_soy()
+	elif kab_tab == "kural":
+		render_tore()
 	var ar := []
 	for a in Game.ACH:
 		ar.append("%s%s · %s" % ["[x] " if main.meta.ach.has(a.k) else "[ ] ", a.name, a.d])
@@ -2584,6 +2587,8 @@ func _kab_tabs_build() -> void:
 			t = "durum"
 		c.reparent(kab_boxes[t])
 	_halk_build()
+	_soy_build()
+	_tore_build()
 	_kab_show("durum")
 
 # ---------------- Halk: bütün köylülerin listesi ----------------
@@ -2660,6 +2665,7 @@ func render_halk() -> void:
 	var key := halk_f + "|"
 	for v in list:
 		key += "%d%s%d%d%d," % [v.id, v.role, int(v.age), int(v.hap / 20), 1 if v.sick else 0]
+	key += str(g.chief)
 	if key == halk_key:
 		return
 	halk_key = key
@@ -2675,6 +2681,8 @@ func render_halk() -> void:
 	for v in list:
 		var who: String = "çocuk" if v.child else _rn(v.role)
 		var tags := []
+		if int(v.id) == g.chief:
+			tags.append("REİS")
 		if v.age >= Game.OLD_AGE:
 			tags.append("yaşlı")
 		if v.sick:
@@ -3061,7 +3069,7 @@ func open_menu() -> void:
 	menu_box.visible = not menu_box.visible
 
 func render_vlog(v: Dictionary) -> void:
-	vlog_t.text = "%s%s" % [v.name, (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else ""]
+	vlog_t.text = "%s%s%s" % [v.name, " · Reis" if int(v.id) == g.chief else "", (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else ""]
 	var ls: Array = []
 	var head := "%s · %d yaşında%s" % ["çocuk" if v.child else _rn(v.role), int(v.age), " · yaşlı" if v.age >= Game.OLD_AGE else ""]
 	if v.get("tr", "") != "":
@@ -3316,3 +3324,146 @@ func _ages_row() -> String:
 		if not v.child and (old == null or v.age > old.age):
 			old = v
 	return "Yaşlar: %d çocuk · %d yetişkin · %d yaşlı%s" % [ag[0], ag[1], ag[2], (" · en yaşlı: %s (%d)" % [old.name, int(old.age)]) if old != null else ""]
+
+
+# ---------------- Reis ve soy (Halk sekmesinin başı) ----------------
+var soy_lbl: Label
+
+func _soy_build() -> void:
+	var box: VBoxContainer = kab_boxes["halk"]
+	var h := Label.new()
+	h.text = "Reis ve soy"
+	h.add_theme_font_size_override("font_size", 15)
+	h.add_theme_color_override("font_color", FIRE)
+	box.add_child(h)
+	box.move_child(h, 0)
+	soy_lbl = Label.new()
+	soy_lbl.add_theme_font_size_override("font_size", 12)
+	soy_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(soy_lbl)
+	box.move_child(soy_lbl, 1)
+	var h2 := Label.new()
+	h2.text = "Halk"
+	h2.add_theme_font_size_override("font_size", 15)
+	h2.add_theme_color_override("font_color", FIRE)
+	box.add_child(h2)
+	box.move_child(h2, 2)
+
+func render_soy() -> void:
+	if soy_lbl == null or g == null:
+		return
+	var cv = g.chief_v()
+	var ls := []
+	if cv != null:
+		var tr: String = cv.get("tr", "")
+		ls.append("Reis: %s, %d yaşında%s · %s" % [cv.name, int(cv.age), (" · " + Game.TRAITS[tr].n) if Game.TRAITS.has(tr) else "", g.chief_desc(cv)])
+	elif g.succ:
+		ls.append("Kabilenin reisi yok: yeni reis seçilecek.")
+	else:
+		ls.append("Reis seferde ya da henüz seçilmedi.")
+	if g.chiefs.size() > 0:
+		var sy := []
+		for c in g.chiefs:
+			sy.append(("%s (%d. günden beri)" % [c.n, int(c.d0)]) if int(c.d1) < 0 else ("%s (%d–%d. gün)" % [c.n, int(c.d0), int(c.d1)]))
+		ls.append("Soy: " + " › ".join(sy))
+	soy_lbl.text = "\n".join(ls)
+
+# ---------------- Töreler (Kurallar sekmesinin başı) ----------------
+var tore_info: Label
+var tore_desc: Label
+var tore_go: Button
+var tore_sel := ""
+var tore_btns := {}
+
+func _tore_build() -> void:
+	var box: VBoxContainer = kab_boxes["kural"]
+	var at := 0
+	var h := Label.new()
+	h.text = "Töreler"
+	h.add_theme_font_size_override("font_size", 15)
+	h.add_theme_color_override("font_color", FIRE)
+	box.add_child(h)
+	box.move_child(h, at)
+	at += 1
+	tore_info = Label.new()
+	tore_info.add_theme_font_size_override("font_size", 12)
+	tore_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(tore_info)
+	box.move_child(tore_info, at)
+	at += 1
+	var done := {}
+	for k in Game.TORE:
+		if done.has(k):
+			continue
+		var x: String = Game.TORE[k].x
+		done[k] = 1
+		done[x] = 1
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		for kk in [k, x]:
+			var b := _button(Game.TORE[kk].n)
+			b.toggle_mode = true
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.custom_minimum_size = Vector2(0, 30)
+			b.add_theme_font_size_override("font_size", 12)
+			b.clip_text = true
+			var key: String = kk
+			b.pressed.connect(func():
+				tore_sel = key
+				render_tore())
+			row.add_child(b)
+			tore_btns[kk] = b
+		box.add_child(row)
+		box.move_child(row, at)
+		at += 1
+	tore_desc = Label.new()
+	tore_desc.add_theme_font_size_override("font_size", 12)
+	tore_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(tore_desc)
+	box.move_child(tore_desc, at)
+	at += 1
+	tore_go = _button("Töreyi koy (geri alınmaz)")
+	tore_go.custom_minimum_size = Vector2(0, 34)
+	tore_go.pressed.connect(func():
+		if tore_sel == "":
+			return
+		var w: String = g.tore_set(tore_sel)
+		if w != "":
+			g.toast.emit(w, true)
+		render_tore())
+	box.add_child(tore_go)
+	box.move_child(tore_go, at)
+
+func render_tore() -> void:
+	if tore_info == null or g == null:
+		return
+	var nxt: String = "yeni töre konabilir" if g.day >= g.tore_next else ("yeni töreye %d gün" % (g.tore_next - g.day))
+	tore_info.text = "Bir kez konan töre kaldırılamaz; her çiftten yalnız biri seçilir. Konan: %d / %d · %s." % [g.tore.size(), g.tore_max(), nxt if g.tore.size() < g.tore_max() else "çağ ilerleyince yeni yer açılır"]
+	for k in tore_btns:
+		var b: Button = tore_btns[k]
+		b.button_pressed = k == tore_sel
+		var on: bool = g.tore.has(k)
+		var off: bool = g.tore.has(Game.TORE[k].x)
+		b.text = Game.TORE[k].n + (" (töre)" if on else "")
+		b.modulate = Color(1, 1, 1, 0.45) if off else Color(1, 1, 1)
+		if on:
+			b.add_theme_color_override("font_color", Color("9be07a"))
+		else:
+			b.remove_theme_color_override("font_color")
+	if tore_sel == "":
+		tore_desc.text = "Bir töreye dokun: ne getirip ne götürdüğü burada yazar."
+		tore_go.visible = false
+		return
+	var w: String = g.tore_why(tore_sel)
+	var st: String = ("Töremiz (%d. günden beri)." % int(g.tore[tore_sel])) if g.tore.has(tore_sel) else w
+	tore_desc.text = "%s: %s%s" % [Game.TORE[tore_sel].n, Game.TORE[tore_sel].d, ("\n" + st) if st != "" else ""]
+	tore_go.visible = not g.tore.has(tore_sel)
+	tore_go.disabled = w != ""
+
+func open_kab_tab(k: String) -> void:
+	main.set_mode("")
+	open_sheet(kab_sheet)
+	kab_seen = true
+	if not kab_boxes.is_empty():
+		_kab_show(k)
+	render_kab()

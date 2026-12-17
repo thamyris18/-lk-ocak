@@ -47,7 +47,7 @@ func place_rand(k: String) -> void:
 			return
 
 func act() -> void:
-	match rng.randi() % 11:
+	match rng.randi() % 12:
 		0, 1:
 			var av := []
 			for x in Game.TECH:
@@ -97,6 +97,13 @@ func act() -> void:
 				else:
 					g.great.plan.at = g.day
 				g.great_day()
+		11:
+			# töre koy, ya da reisi öldür (ardıl kartı)
+			if rng.randf() < 0.7:
+				var tk: Array = Game.TORE.keys()
+				g.tore_set(tk[rng.randi() % tk.size()])
+			elif g.chief_v() != null and g.vil.size() > 3:
+				g.kill_vil(g.chief_v(), "kazada öldü")
 
 func reload() -> void:
 	var d := g.ser()

@@ -880,6 +880,47 @@ func _init():
 		vvk.hidden = false
 		vvk.job = {"type": "flee", "b": fak, "ph": "go"}
 	ok.append(["akıncı uzaktaki kaçanı kovalamaz", gak.chase(rwk, 2, 5.0) == null])
+	# töreler: çift dışlar, aralık, kayda girer
+	var gto := Game.new()
+	gto.seed_override = 7474
+	gto.fresh_game()
+	gto.day = 10
+	ok.append(["töre 15. günden önce konmaz", gto.tore_set("sofra") != ""])
+	gto.day = 16
+	ok.append(["töre konur", gto.tore_set("sofra") == "" and gto.tore.has("sofra")])
+	gto.day = 40
+	ok.append(["karşıt töre konmaz", gto.tore_set("kanaat") != ""])
+	ok.append(["töreler arası 20 gün", gto.tore_set("ortak") == "" and gto.tore_set("saygi") != ""])
+	ok.append(["paylaşılan sofra tüketimi artırır", absf(gto.tore_food() - 1.1) < 0.001])
+	var gto2 := Game.new()
+	gto2.seed_override = 7474
+	gto2.fresh_game()
+	gto2.load_data(JSON.parse_string(JSON.stringify(gto.ser())))
+	ok.append(["töreler kayda girer", gto2.tore.has("sofra") and gto2.tore.has("ortak") and gto2.tore_next == gto.tore_next])
+	# reis: ilk gün atanır, ölünce ardıl kartı, seçilen reis olur, seçilmeyen gücenir
+	var gre := Game.new()
+	gre.seed_override = 7575
+	gre.fresh_game()
+	gre.chief_day()
+	var cv0 = gre.chief_v()
+	ok.append(["ilk reis atanır", cv0 != null and gre.chiefs.size() == 1])
+	gre.kill_vil(cv0, "yaşlılıktan öldü")
+	ok.append(["reis ölünce ardıl beklenir", gre.succ and gre.chief < 0 and int(gre.chiefs[0].d1) >= 0])
+	gre.event = gre.make_event("reis")
+	var cids: Array = gre.event.get("c", [])
+	ok.append(["ardıl kartında adaylar", cids.size() >= 2])
+	gre.resolve_event(1)
+	ok.append(["seçilen reis olur", not gre.succ and gre.chief == int(cids[1]) and gre.chiefs.size() == 2])
+	var lost = null
+	for vre in gre.vil:
+		if int(vre.id) == int(cids[0]):
+			lost = vre
+	ok.append(["seçilmeyen aday gücenir", lost != null and int(lost.rel.get(str(cids[1]), 0)) <= -15])
+	var gre2 := Game.new()
+	gre2.seed_override = 7575
+	gre2.fresh_game()
+	gre2.load_data(JSON.parse_string(JSON.stringify(gre.ser())))
+	ok.append(["reis ve soy kayda girer", gre2.chief == gre.chief and gre2.chiefs.size() == 2])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
