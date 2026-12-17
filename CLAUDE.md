@@ -74,6 +74,7 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 
 - Grafik ajanı: `.claude/agents/grafik.md` (eksik resimleri bulur, ChatGPT isteği yazar, gelen resmi keser/bağlar, ekran görüntüsüyle denetler; resim üretemez). Grafik işlerini ona ver.
 - Yenilik ajanı: `.claude/agents/yenilik.md` (benzer oyunları internetten araştırır, oyunda olmayan ve uyan mekanikleri numaralı öneri listesi olarak getirir; kod yazmaz, istenirse `docs/oneriler.md`).
+- Denge ajanı: `.claude/agents/denge.md` (ekonomi, nüfus, savaş, çağ temposu, zorluk; botlarla çok tohumlu ölçer, numaralı bulgu + öneri getirir, onaylanınca ayarlayıp yeniden ölçer).
 
 - Değişiklikten sonra: `chk.sh` benzeri ekransız açılış (hata çıktısı olmasın), simülasyon testi, web dışa aktarma, Playwright ile 844×390 ekran görüntüsü (konsol hatası olmasın). Sonra commit, push; GitHub Pages yayınını bekle.
 - Kökteki `docs/index.html` oyuna (`docs/oyun/`) yönlendirir.
