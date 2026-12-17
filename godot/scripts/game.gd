@@ -8497,7 +8497,7 @@ func mem_hap(v: Dictionary) -> int:
 	for m in v.get("mem", []):
 		if int(m[2]) >= day:
 			n += int(m[1])
-	return clampi(n, -30, 30)
+	return clampi(n, -30, 20)
 
 func stress_word(v: Dictionary) -> String:
 	var s := float(v.get("str", 0.0))
@@ -8538,11 +8538,11 @@ func mind_day() -> void:
 			crisis_start(v)
 			continue
 		# ilham
-		if v.hap >= 80 and v.str < 20 and not v.sick and randf() < 0.03:
+		if v.hap >= 85 and v.str < 15 and not v.sick and randf() < 0.006:
 			v.insp = day
 			stats.insp = int(stats.get("insp", 0)) + 1
 			think(v, "ilham", 6, 2, "İçine ilham doğdu")
-			if randf() < 0.35:
+			if randf() < 0.25:
 				gain_kp(1, "%s'in ilhamı" % v.name)
 				say("%s'e ilham geldi: yeni bir yol buldu (+1 bilgi)." % v.name, false, v.x, v.y)
 			else:
@@ -8796,7 +8796,7 @@ func _dream_ok(v: Dictionary, k: String) -> bool:
 		"cocuk": return mate_of(v) != null and v.age < 40
 		"usta": return best_lvl(v) < 4
 		"senlik": return true
-		"bolluk": return st.f < vil.size() * 12
+		"bolluk": return st.f < vil.size() * 15
 		"ev": return true
 	return false
 
@@ -8807,7 +8807,7 @@ func _dream_day() -> void:
 			continue
 		var d: String = v.get("dr", "")
 		if d == "":
-			if randf() < 0.15:
+			if randf() < 0.025:
 				var ks := DREAMS.keys().filter(func(k): return _dream_ok(v, k))
 				if not ks.is_empty():
 					v.dr = ks[randi() % ks.size()]
@@ -8818,8 +8818,8 @@ func _dream_day() -> void:
 		var done := false
 		match d:
 			"usta": done = best_lvl(v) >= 4
-			"bolluk": done = st.f >= vil.size() * 12
-			"ev": done = count("hut") > int(v.get("drn", 0))
+			"bolluk": done = st.f >= vil.size() * 15
+			"ev": done = count("hut") >= int(v.get("drn", 0)) + 2
 		if done:
 			_dream_hit(v, d)
 		elif day - int(v.get("drd", 0)) > lim:
