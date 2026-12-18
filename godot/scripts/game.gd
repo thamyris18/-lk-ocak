@@ -91,6 +91,11 @@ const TECH := [
 	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Avcılar iki kat hasar verir ve uzaktan vurur. Gözetleme kulesi açılır."},
 	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; 30000 kültür kültür zaferi getirir."},
 	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar açılır; akıncılar çitleri de çok daha zor kırar."},
+	{"k": "tutsu", "age": 1, "cost": 6, "req": "kurutma", "name": "Tütsüleme", "d": "Et ve balık dumanda saklanır: depodaki yiyecek %30 daha az bozulur."},
+	{"k": "sal", "age": 1, "cost": 8, "name": "Sal", "d": "Balıkçılar sallarla derin suya açılır: her tutuş +1 balık."},
+	{"k": "okucu", "age": 1, "cost": 10, "req": "yay", "name": "Ok ucu ustalığı", "d": "Çakmaktaşı uçlar: avcılar %15 hızlı, savaşta vuruş +1."},
+	{"k": "bitki", "age": 1, "cost": 8, "req": "otlar", "name": "Bitki bilgisi", "d": "Hangi otun neye iyi geldiği bilinir: hastalıktan ölüm %35 azalır."},
+	{"k": "takvim", "age": 1, "cost": 12, "name": "Mevsim takvimi", "d": "Ay ve yıldızlarla ekim zamanı bilinir: ekin %10 hızlı büyür, hasat %10 fazla."},
 	{"k": "age2", "age": 1, "cost": 4, "need": 3, "name": "Cilalı Taş Çağı", "d": "Yeni çağ: saban ve dokuma. Kabile çiftçi ve çoban olur: tarlalar tam verir, toplama ve av hız kaybeder.", "up": 2},
 	{"k": "saban", "age": 2, "cost": 4, "name": "Saban", "d": "Hasat 12 yerine 18 yiyecek verir."},
 	{"k": "dokuma", "age": 2, "cost": 4, "name": "Dokuma", "d": "Giysi için 2 yerine 1 deri yeter."},
@@ -205,7 +210,7 @@ const RITUALS := {
 	"ata": {"n": "Atalara saygı", "f": 12, "d": "Kabile mutlu olur, bilgi ve kültür gelir."},
 	# geç oyun: biriken odun, taş ve bilgiyi kültüre çevirir
 	"solen": {"n": "Şölen", "f": 40, "w": 40, "age": 1, "d": "Kabile toplanır: +20 kültür, mutluluk, komşularla ilişki +5."},
-	"masal": {"n": "Masallar", "f": 0, "kp": 8, "age": 1, "d": "Yaşlılar bildiklerini anlatır: 8 bilgi gider, +25 kültür gelir."},
+	"masal": {"n": "Masallar", "f": 0, "kp": 8, "age": 1, "d": "Yaşlılar bildiklerini anlatır: 8 bilgi gider, +40 kültür gelir."},
 	"tas": {"n": "Taş töreni", "f": 10, "w": 40, "s": 120, "age": 2, "d": "Büyük taşlar dikilir: +40 kültür, +1 bilgi."},
 }
 
@@ -829,7 +834,7 @@ func wdmg_faith() -> int:
 	return 1 if faith == "ayi" else 0
 
 func wdmg() -> int:
-	return (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0) + (1 if tech.has("tunc_silah") else 0) + wdmg_faith() + (1 if tore.has("savas") else 0)
+	return (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0) + (1 if tech.has("tunc_silah") else 0) + wdmg_faith() + (1 if tore.has("savas") else 0) + (1 if tech.has("okucu") else 0)
 
 func upd_pack() -> void:
 	pack = tech.has("yuk") and wild.any(func(a): return a.pen != null)
@@ -1631,7 +1636,7 @@ func do_ritual(k: String, v: Dictionary) -> void:
 					tribe_rel(t, 5)
 			say("Büyük şölen: bütün kabile ocağın başında. Komşular da davet edildi.", false, v.x, v.y)
 		"masal":
-			cult += 23.0
+			cult += 38.0
 			say("%s kış masallarını anlattı; çocuklar ezberledi." % v.name, false, v.x, v.y)
 		"tas":
 			cult += 38.0
@@ -1827,7 +1832,7 @@ func mult(v: Dictionary, k: String) -> float:
 	if age >= 4:
 		tm *= 1.1   # Tunç Çağı: zanaatkârlar
 	if k == "hunt":
-		tm *= (1.2 if faith == "ayi" else (0.85 if faith == "toprak" else 1.0)) * (1.3 if buffs.get("av", -1) >= day else 1.0)
+		tm *= (1.2 if faith == "ayi" else (0.85 if faith == "toprak" else 1.0)) * (1.3 if buffs.get("av", -1) >= day else 1.0) * (1.15 if tech.has("okucu") else 1.0)
 	elif k == "gather":
 		tm *= 1.3 if buffs.get("top", -1) >= day else 1.0
 	elif k == "farm":
@@ -3595,7 +3600,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.an += dt
 				if v.timer <= 0:
 					xp_add(v, "fish")
-					v.carry = {"r": "f", "n": 4 if age >= 1 else 3, "k": "fish"}
+					v.carry = {"r": "f", "n": (4 if age >= 1 else 3) + (1 if tech.has("sal") else 0), "k": "fish"}
 					qc_add("fish")
 					if not first.has("fish"):
 						first.fish = 1
@@ -3852,7 +3857,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					else:
 						f.stage = "empty"
 						f.g = 0.0
-						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * DK * f.fert * (1.2 if faith == "toprak" else 1.0) * (1.1 if stats.get("seed", 0) else 1.0) * era_k("farm"))), "k": "grain"}   # saklanan yabancı tohum: hasat +%10
+						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * DK * f.fert * (1.2 if faith == "toprak" else 1.0) * (1.1 if stats.get("seed", 0) else 1.0) * (1.1 if tech.has("takvim") else 1.0) * era_k("farm"))), "k": "grain"}   # saklanan yabancı tohum: hasat +%10
 						qc_add("harvest")
 						f.fert = maxf(0.4, f.fert - 0.1)
 						if f.fert < 0.6 and warned.get("fert", -1) <= day:
@@ -4137,7 +4142,7 @@ func new_day() -> void:
 			for v in vil:
 				v.hunger += 1
 			toast.emit("Odun bitti. Kabile üşüyor!", true)
-	var rate := (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.7 if spec_found("salt") else 1.0) * (1.0 - 0.1 * trad_lv("ocak"))
+	var rate := (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.7 if spec_found("salt") else 1.0) * (0.7 if tech.has("tutsu") else 1.0) * (1.0 - 0.1 * trad_lv("ocak"))
 	var loss := floori(maxi(0, st.f - st.p * 10 - count("rack") * 15 - count_lv("store", 2) * 25) * rate)
 	if loss > 0:
 		st.f -= loss
@@ -4191,7 +4196,7 @@ func new_day() -> void:
 				v.sick_d = 0
 				toast.emit("%s kendi kendine iyileşti." % v.name, false)
 				vlog(v, "Hastalığı geçti.")
-			elif v.sick_d >= 2 and randf() < (0.05 if count("healer") > 0 else 0.09):
+			elif v.sick_d >= 2 and randf() < (0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0):
 				kill_vil(v, "hastalıktan öldü")
 				if over:
 					return
@@ -4358,7 +4363,7 @@ func update(dt: float) -> void:
 	if season() != 3:
 		for b in bld:
 			if b.k == "field" and b.stage == "growing":
-				b.g += dt / DAY * (gw if b.wet else gm)
+				b.g += dt / DAY * (gw if b.wet else gm) * (1.1 if tech.has("takvim") else 1.0)
 				if b.g >= GROW:
 					b.stage = "ripe"
 	for v in vil.duplicate():
@@ -5942,7 +5947,7 @@ func forecast() -> Dictionary:
 		winter_wood = wood_w * winter_left
 	# kışın (ve bahar başının) tamamı depoya sığıyor mu?
 	var store_need := (ceili(base * 1.5) * SDAYS if s < 3 else eat_w * winter_left) + spring
-	var spoil := floori(maxf(0, st.f - (st.p * 10 + count("rack") * 15)) * (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (1.0 - 0.1 * trad_lv("ocak")))
+	var spoil := floori(maxf(0, st.f - (st.p * 10 + count("rack") * 15)) * (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.7 if spec_found("salt") else 1.0) * (0.7 if tech.has("tutsu") else 1.0) * (1.0 - 0.1 * trad_lv("ocak")))
 	return {"s": s, "to_winter": to_winter, "winter_left": winter_left, "eat_now": eat_now,
 		"food_days": floori(st.f / eat_now) if eat_now > 0 else 99, "need_food": need_food, "winter_wood": winter_wood,
 		"spoil": spoil, "ok_food": st.f >= need_food, "ok_wood": st.w >= winter_wood,

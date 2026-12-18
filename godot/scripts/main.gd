@@ -422,6 +422,13 @@ func _ready() -> void:
 				g.snow = 1.0
 			elif hs == "#demokuyukurak":
 				g.set_weather("drought", 3)
+		elif hs == "#demoagac":
+			# gelişim ağacı: Orta Taş, yeni buluşlar görünsün
+			g.age = 1
+			for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar", "age1", "yay"]:
+				g.tech[k] = 1
+			g.kp = 40
+			ui.tree.call_deferred("open")
 		elif hs.begins_with("#demosaman"):
 			# şaman kartı: Cilalı Taş törenleri görünsün
 			g.age = 2

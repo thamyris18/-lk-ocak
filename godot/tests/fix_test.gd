@@ -1010,6 +1010,19 @@ func _init():
 	gks.st.f = 0
 	gks.mind_day()
 	ok.append(["zor durumda stres yarı hızda birikir", gks.struggling() and float(vs.str) <= 20.0 * 0.9 * 0.5 + 0.01])
+	# denge 3: Orta Taş'ın yeni buluşları etkili
+	var gnt := Game.new()
+	gnt.seed_override = 5353
+	gnt.fresh_game()
+	var wn0 := gnt.wdmg()
+	gnt.tech["okucu"] = 1
+	ok.append(["ok ucu vuruşu artırır", gnt.wdmg() == wn0 + 1])
+	gnt.st.f = 300
+	gnt.st.p = 0
+	var spn0: int = gnt.forecast().spoil
+	gnt.tech["tutsu"] = 1
+	ok.append(["tütsüleme bozulmayı azaltır", gnt.forecast().spoil < spn0 or spn0 == 0])
+	ok.append(["yeni buluşlar Orta Taş'ta", ["tutsu", "sal", "okucu", "bitki", "takvim"].all(func(k): return Game.TECH.any(func(x): return x.k == k and int(x.age) == 1))])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
