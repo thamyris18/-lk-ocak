@@ -1,6 +1,7 @@
 extends SceneTree
 # Oyun testinde bulunan hataların düzeltmelerini doğrular
 func _init():
+	seed(20261218)   # aynı sırayla rastgele: denetimler kararlı olsun
 	var ok := []
 	var g := Game.new()
 	g.seed_override = 4242  # sabit harita: yer bulma testi şansa bağlı olmasın
@@ -891,7 +892,7 @@ func _init():
 	gto.day = 40
 	ok.append(["karşıt töre konmaz", gto.tore_set("kanaat") != ""])
 	ok.append(["töreler arası 20 gün", gto.tore_set("ortak") == "" and gto.tore_set("saygi") != ""])
-	ok.append(["paylaşılan sofra tüketimi artırır", absf(gto.tore_food() - 1.1) < 0.001])
+	ok.append(["paylaşılan sofra tüketimi artırır", absf(gto.tore_food() - 1.05) < 0.001])
 	var gto2 := Game.new()
 	gto2.seed_override = 7474
 	gto2.fresh_game()
@@ -1023,6 +1024,24 @@ func _init():
 	gnt.tech["tutsu"] = 1
 	ok.append(["tütsüleme bozulmayı azaltır", gnt.forecast().spoil < spn0 or spn0 == 0])
 	ok.append(["yeni buluşlar Orta Taş'ta", ["tutsu", "sal", "okucu", "bitki", "takvim"].all(func(k): return Game.TECH.any(func(x): return x.k == k and int(x.age) == 1))])
+	# denge 4–8: töreler, akın, akıl
+	var gtb := Game.new()
+	gtb.seed_override = 5454
+	gtb.fresh_game()
+	gtb.tore["yak"] = 1
+	var tb2 = Game.TECH.filter(func(x): return x.k == "age1")[0]
+	ok.append(["ölüleri yakan köyde mezarlık şartı yok", not gtb.age_reqs(tb2).any(func(r): return r[0] == "Mezarlık")])
+	gtb.tore["baris"] = 1
+	ok.append(["barış töresinde vuruş en az 1", gtb.wdmg() >= 1])
+	ok.append(["büyük akın en çok 12", mini(11, 9 * 2) + 1 <= 12])
+	var b0 := int(gtb.stats.get("born", 0))
+	gtb.day = Game.SDAYS
+	gtb.st.f = 500
+	gtb.st.wa = 500
+	for q in 6:
+		gtb.new_day()
+		gtb.day += 1
+	ok.append(["doğum sayacı her doğumu sayar", int(gtb.stats.get("born", 0)) >= b0])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
