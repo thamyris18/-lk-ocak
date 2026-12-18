@@ -3382,7 +3382,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 		if v.fc <= 0:
 			v.fc = 0.3
 			# akıncılar daha uzaktan fark edilir (ocak onları durdurmaz, kaçmak için erken davranmak gerek)
-			if not fire_safe(v.x, v.y) and hostiles().any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < (30.0 if w.kind == "raider" else 10.0)):
+			if not fire_safe(v.x, v.y) and hostiles().any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < (30.0 if w.kind == "raider" else (20.0 if w.kind == "wolf" else 10.0))):
 				start_flee(v)
 				return
 	# akşam: işine yeni yola çıkan (elinde yük yok) köylü işi bırakıp ateşin başına gider
@@ -4494,8 +4494,17 @@ func spawn_wolves(n: int) -> void:
 	for k in n:
 		wolves.append({"kind": "wolf", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 3, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "ag": 0.0})
 	var hunters := vil.filter(func(v): return v.role == "hunt").size()
+	# uluma: kurtların yakınında, ocaktan uzakta çalışan savaşmayanlar hemen sığınağa döner
+	# (ölümlerin çoğu alacakaranlıkta uzakta işteki köylülerdi)
+	for v in vil:
+		if v.hidden or v.role == "hunt" or v.role == "guard" or fire_safe(v.x, v.y):
+			continue
+		if v.job != null and (v.job.type == "flee" or v.job.type == "hide"):
+			continue
+		if d2(v.x, v.y, sp.x, sp.y) < 22.0 * 22.0:
+			start_flee(v)
 	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
-	toast.emit("%d kurt köye yaklaşıyor!%s" % [n, " Avcılar savunmaya çıkıyor." if hunters else " Köylüler ateşe ve kulübelere sığınacak."], true)
+	toast.emit("%d kurt uluyarak köye yaklaşıyor!%s" % [n, " Avcılar savunmaya çıkıyor, uzaktakiler eve dönüyor." if hunters else " Köylüler ateşe ve kulübelere sığınacak."], true)
 	if not first.has("wolf"):
 		first.wolf = 1
 		toast.emit("Kurtlar ateşe yaklaşamaz ve çitleri geçemez.", false)
@@ -4558,6 +4567,13 @@ func update_wolves(dt: float) -> void:
 		if t2 != null and vil.has(t2) and not t2.hidden and not fire_safe(t2.x, t2.y) and d2(t2.x, t2.y, w.x, w.y) < 0.5 and w.bite <= 0:
 			w.bite = 1.5
 			hurt(t2, wolf_dmg())
+			w.nb = int(w.get("nb", 0)) + 1
+			if w.nb >= 2:
+				# iki ısırıktan sonra kurt çekilir: kurt sürüsü köyü yıpratır, kolay kolay öldürmez
+				w.leave = true
+				w.rt = 0.0
+				w.tgt = null
+				w.life = 25.0
 			if t2.hp <= 0:
 				kill_vil(t2, "kurtların saldırısında öldü")
 			elif t2.role != "hunt" and t2.get("tr", "") != "cesur" and not (t2.job != null and t2.job.type == "flee"):
