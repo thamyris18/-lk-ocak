@@ -154,7 +154,7 @@ const TORE := {
 	"sofra": {"n": "Paylaşılan sofra", "d": "Bol yenir: yiyecek tüketimi %5 çok, stres %40 az birikir.", "x": "kanaat"},
 	"kanaat": {"n": "Kanaat", "d": "Az yenir: yiyecek tüketimi %10 az, keyifler düşük.", "x": "sofra"},
 	"savas": {"n": "Savaşçı töresi", "d": "Vuruşlar +1 güçlü; komşular bizden çekinir, ilişkiler 10 düşük kalır.", "x": "baris"},
-	"baris": {"n": "Barış töresi", "d": "Komşularla ilişkiler 20 yüksek kalır; yalnız düşmanca olan (ilişki 0 altı) komşu akın eder; komşulara saldırılamaz, vuruş −1.", "x": "savas"},
+	"baris": {"n": "Barış töresi", "d": "Komşularla ilişkiler 20 yüksek kalır; akınlar seyrek (×1,5 aralık) ve 1 kişi küçük; komşulara saldırılamaz, vuruş −1.", "x": "savas"},
 }
 const TORE_GAP := 20
 var tore := {}   # töre → konduğu gün (kayda girer)
@@ -168,7 +168,7 @@ func trad_lv(k: String) -> int:
 	return int(trad.get(k, 0))
 
 func trad_max() -> int:
-	return mini(5, age + 2)
+	return mini(5, age + 2 + (1 if age == 1 else 0))   # Orta Taş uzun: 4 kademe
 
 func trad_cost(k: String) -> Array:
 	var l := trad_lv(k)
@@ -340,6 +340,7 @@ var bears: Array = []
 var raiders: Array = []
 var dogs: Array = []
 var raid_at := -1
+var raid_base := {}   # akın başındaki stok: bir akın en çok %35 yağmalar (kayda girmez)
 var raid_on := 0
 var raid_killed := 0
 var raid_stole := false
@@ -1371,6 +1372,7 @@ func spawn_horde() -> void:
 	raid_on = n + 1
 	raid_killed = 0
 	raid_stole = false
+	raid_base = {"f": int(st.f), "w": int(st.w)}
 	horde_on = true
 	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
 	toast.emit("BÜYÜK AKIN! Reisleriyle birlikte %d savaşçı geliyor. Reis düşerse diğerleri kaçar." % (n + 1), true)
@@ -4421,9 +4423,9 @@ func update(dt: float) -> void:
 		spawn_horde()
 	elif raid_at >= 0 and day >= raid_at and f >= 0.3 and f < 0.7 and raid_on == 0:
 		# uzun oyun: Normal ortalama ~24 günde bir (çağ akını büyütür, sıklaştırmaz)
-		raid_at = day + maxi(8, (18 if diff == 1 else 12) + randi() % (12 if diff == 1 else 10))
+		raid_at = day + roundi(maxi(8, (18 if diff == 1 else 12) + randi() % (12 if diff == 1 else 10)) * (1.5 if tore.has("baris") else 1.0))
 		var rt = raid_tribe()
-		if rt != null and rt.rel >= (0 if tore.has("baris") else 30):
+		if rt != null and rt.rel >= 30:
 			toast.emit("Bütün komşularla barış içindeyiz; akın gelmedi.", false)
 		else:
 			spawn_raid()
@@ -5558,13 +5560,19 @@ func spawn_raid() -> void:
 	raid_on = n
 	raid_killed = 0
 	raid_stole = false
+	raid_base = {"f": int(st.f), "w": int(st.w)}
 	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
 	raid_src = int(tb.id) if tb != null else -1
 	toast.emit(("%s kabilesinden akın! " % tb.n if tb != null and tb.found else "Akın! ") + "%d yabancı savaşçı köye saldırıyor.%s" % [n, " Avcılar savunmaya çıkıyor." if vil.any(func(v): return v.role == "hunt") else " Köylüler kulübelere sığınacak."], true)
 
 func steal(w: Dictionary) -> void:
-	var f := floori(st.f * 0.12)
-	var wd := floori(st.w * 0.12)
+	# akıncı başına %12, ama bir akın toplamda stokun en çok %35'ini götürür
+	if raid_base.is_empty():
+		raid_base = {"f": int(st.f), "w": int(st.w), "tf": 0, "tw": 0}
+	var f := mini(floori(st.f * 0.12), maxi(0, floori(raid_base.f * 0.35) - int(raid_base.get("tf", 0))))
+	var wd := mini(floori(st.w * 0.12), maxi(0, floori(raid_base.w * 0.35) - int(raid_base.get("tw", 0))))
+	raid_base.tf = int(raid_base.get("tf", 0)) + f
+	raid_base.tw = int(raid_base.get("tw", 0)) + wd
 	st.f -= f
 	st.w -= wd
 	w.loot = {"f": f, "w": wd}
@@ -6145,7 +6153,7 @@ func strength() -> int:
 
 func wolf_pack() -> int:
 	var n := 2 + vil.size() / 12 + age + (1 if season() == 3 else 0)
-	var mx := 6 if diff == 2 else (3 if diff == 0 else 5)   # Zor'da en çok 6 (7 iken kurt ölümleri Normal'in 3 katıydı)
+	var mx := 5 if diff == 2 else (3 if diff == 0 else 4)   # 2. ölçüm: sürü çoğu köyde tavandaydı   # Zor'da en çok 6 (7 iken kurt ölümleri Normal'in 3 katıydı)
 	if day < SDAYS * 4 and diff < 2:
 		mx = 2   # ilk yıl küçük sürüler
 	return clampi(n - (1 if diff == 0 else 0), 1, mx)   # Zor'daki +1 kaldırıldı (500 günde kurt ölümü 35, Normal'de 3)
@@ -6164,7 +6172,7 @@ func scap() -> int:
 	return roundi(n * DK)   # gün uzadı, günlük tüketim de: depolar aynı sayıda günü taşısın
 
 func raid_size() -> int:
-	var n := 1 + vil.size() / 8 + age + strength() / 8 + (2 if diff == 2 else 0) - mini(2, allies())   # müttefikler yardıma gelir
+	var n := 1 + vil.size() / 8 + (age + 1) / 2 + strength() / 8 + (2 if diff == 2 else 0) - mini(2, allies()) - (1 if tore.has("baris") else 0)   # müttefikler yardıma gelir
 	return clampi(n, 2, 12 if diff == 2 else 9)
 
 func threat_word() -> String:
@@ -6435,7 +6443,7 @@ func migrant_day() -> void:
 		return
 	var room := cap() - vil.size()
 	var fc := forecast()
-	if season() == 3 or room < 1 or st.f < vil.size() * 6 or not fc.ok_food or fc.food_days < 10:
+	if season() == 3 or room < 1 or st.f < vil.size() * 6 or not (fc.ok_food or (tore.has("acik") and st.f >= fc.need_food * 0.8)) or fc.food_days < 10:
 		stats.mig_next = day + 3   # şimdi olmaz: birkaç gün sonra yeniden bakılır
 		return
 	var n := mini(room, 1 + randi() % (3 if tore.has("acik") else 2))

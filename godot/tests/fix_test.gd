@@ -1042,6 +1042,15 @@ func _init():
 		gtb.new_day()
 		gtb.day += 1
 	ok.append(["doğum sayacı her doğumu sayar", int(gtb.stats.get("born", 0)) >= b0])
+	# 2. denge ölçümü: bir akın stokun en çok %35'ini götürür
+	gtb.st.f = 1000
+	gtb.st.w = 1000
+	gtb.raid_base = {"f": 1000, "w": 1000}
+	for q in 12:
+		gtb.steal({"x": 0.0, "y": 0.0})
+	ok.append(["akın en çok %35 yağmalar", gtb.st.f >= 650 and gtb.st.w >= 650])
+	gtb.age = 1
+	ok.append(["Orta Taş'ta gelenek 4 kademe", gtb.trad_max() == 4])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
