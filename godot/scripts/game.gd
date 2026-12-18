@@ -8521,6 +8521,7 @@ func mind_day() -> void:
 	if vil.is_empty():
 		return
 	var started := false
+	var hard := struggling()   # köy zor durumdaysa stres yarı hızda birikir (açlık-kriz sarmalı olmasın)
 	for v in vil.duplicate():
 		if not vil.has(v):
 			continue
@@ -8532,7 +8533,7 @@ func mind_day() -> void:
 		var s := float(v.get("str", 0.0))
 		var gain := 0.0
 		if v.hap < 30:
-			gain = (30.0 - v.hap) * 0.9 * (1.3 if v.tr == "huysuz" else (0.7 if v.tr == "neseli" else 1.0)) * [0.6, 1.0, 1.15][diff]
+			gain = (30.0 - v.hap) * 0.9 * (1.3 if v.tr == "huysuz" else (0.7 if v.tr == "neseli" else 1.0)) * [0.6, 1.0, 1.15][diff] * (0.5 if hard else 1.0)
 		if gain > 0:
 			s += gain
 		else:
@@ -8565,7 +8566,7 @@ func crisis_start(v: Dictionary) -> void:
 		"tembel": w.tikinma += 3
 		"neseli": w.aglama += 2
 		"dayanikli": w.kacma += 2
-	if st.f < 10:
+	if st.f < maxi(10, forecast().eat_now * 2):   # kıtlıkta kimse depoyu yemesin
 		w.tikinma = 0
 	var tot := 0
 	for k in w:

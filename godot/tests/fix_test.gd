@@ -987,6 +987,29 @@ func _init():
 	ok.append(["kış tahmini kalabalık çarpanını içerir", fcc.eat_now >= ceili(bse * 1.29)])
 	ok.append(["kış tahmini bahar başını içerir", fcc.need_food >= fcc.eat_now * (fcc.to_winter + 3) + ceili(bse * 1.5) * Game.SDAYS])
 	ok.append(["depo yetmezse tahmin söyler", fcc.cap_short and fcc.store_need > gfc.scap()])
+	# denge 2: kıtlıkta tıkınma yok, zor durumda stres yarı hızda
+	var gks := Game.new()
+	gks.seed_override = 5252
+	gks.fresh_game()
+	gks.day = Game.SDAYS * 5
+	gks.st.f = gks.forecast().eat_now   # 1 günlük yiyecek: kıtlık
+	var tk := false
+	for q in 60:
+		var vk: Dictionary = gks.adults()[0]
+		vk.cr = ""
+		vk.tr = "tembel"
+		gks.crisis_start(vk)
+		if vk.cr == "tikinma":
+			tk = true
+		vk.cr = ""
+	ok.append(["kıtlıkta tıkınma krizi çıkmaz", not tk])
+	var vs: Dictionary = gks.adults()[1]
+	vs.tr = ""
+	vs.str = 0.0
+	vs.hap = 10.0
+	gks.st.f = 0
+	gks.mind_day()
+	ok.append(["zor durumda stres yarı hızda birikir", gks.struggling() and float(vs.str) <= 20.0 * 0.9 * 0.5 + 0.01])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
