@@ -975,6 +975,18 @@ func _init():
 	var nk0 := int(gmk.stats.get("dreams", 0))
 	gmk._dream_check("senlik")
 	ok.append(["hayal gerçekleşince sevinir", adk2.dr == "" and int(gmk.stats.get("dreams", 0)) == nk0 + 1])
+	# denge 1: kış tahmini kalabalığı ve bahar başını sayar, depo yetmezse söyler
+	var gfc := Game.new()
+	gfc.seed_override = 5151
+	gfc.fresh_game()
+	gfc.day = 0
+	while gfc.vil.size() < 50:
+		gfc.add_vil(gfc.vil[0].x, gfc.vil[0].y, false)
+	var fcc := gfc.forecast()
+	var bse: float = (gfc.vil.size() - gfc.vil.filter(func(v): return v.child).size() * 0.5) * Game.DK * gfc.tore_food()
+	ok.append(["kış tahmini kalabalık çarpanını içerir", fcc.eat_now >= ceili(bse * 1.29)])
+	ok.append(["kış tahmini bahar başını içerir", fcc.need_food >= fcc.eat_now * (fcc.to_winter + 3) + ceili(bse * 1.5) * Game.SDAYS])
+	ok.append(["depo yetmezse tahmin söyler", fcc.cap_short and fcc.store_need > gfc.scap()])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

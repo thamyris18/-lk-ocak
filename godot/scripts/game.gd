@@ -3144,6 +3144,8 @@ func advice() -> Array:
 		out.append("Yiyecek %d gün yeter: İşçiler'den toplayıcı, avcı ya da çiftçi ekle." % fc.food_days)
 	if st.wa < water_need() * 2:
 		out.append("Su azalıyor: sucu ata%s." % ("" if count("well") > 0 else " ya da Gelişim'den kuyu kazmayı öğren"))
+	if season() < 3 and fc.cap_short:
+		out.append("Kışın yiyeceği depoya sığmaz (%d gerekir, yer %d): depo kur ya da ambara yükselt." % [fc.store_need, scap()])
 	if season() < 3 and fc.to_winter <= 10 and not (fc.ok_food and fc.ok_wood):
 		out.append("Kışa %d gün var, %s eksik: Kabile panelinden kış kuralını aç." % [fc.to_winter, "yiyecek" if not fc.ok_food else "odun"])
 	if pop >= cap() and not bld.any(func(b): return b.k == "hut" and not b.done):
@@ -4042,7 +4044,9 @@ func new_day() -> void:
 		if s == 2:
 			var fc := forecast()
 			if not fc.ok_food or not fc.ok_wood:
-				toast.emit("Kışa hazırlık: kış bitene kadar %d yiyecek ve %d odun gerekiyor." % [fc.need_food, fc.winter_wood], true)
+				toast.emit("Kışa hazırlık: bahara kadar %d yiyecek ve %d odun gerekiyor." % [fc.need_food, fc.winter_wood], true)
+			if fc.cap_short:
+				toast.emit("Kışın yiyeceği depoya sığmıyor (%d gerekir, yer %d): depo kurun ya da ambara yükseltin." % [fc.store_need, scap()], true)
 		if s == 0:
 			for h in herds.size():
 				if hunt_p > 5.0:
@@ -5916,10 +5920,11 @@ func forecast() -> Dictionary:
 	var s := season()
 	var pop := vil.size()
 	var kids := vil.filter(func(v): return v.child).size()
-	var base := ((pop - kids) + kids * 0.5) * DK * tore_food()
+	var base := ((pop - kids) + kids * 0.5) * DK * tore_food() * (1.0 + maxi(0, pop - 20) * 0.01)   # kalabalık köy biraz daha çok yer (tüketimle aynı)
 	var harsh := wk() == "harsh"
 	var in_s := day % SDAYS
 	var eat_n := ceili(base)
+	var spring := eat_n * 3   # bahar başı: ekin yetişene kadar ~3 gün
 	var eat_w := ceili(base * 1.5 * (1.25 if harsh else 1.0))
 	var wood_w := ceili(pop * 0.5 * DK * (2.0 if harsh else 1.0) * (1.0 - 0.08 * trad_lv("ocak")))
 	var eat_now := eat_w if s == 3 else eat_n
@@ -5929,16 +5934,19 @@ func forecast() -> Dictionary:
 	var winter_wood := 0
 	if s < 3:
 		to_winter = (3 - s) * SDAYS - in_s
-		need_food = eat_n * to_winter + ceili(base * 1.5) * SDAYS
+		need_food = eat_n * to_winter + ceili(base * 1.5) * SDAYS + spring
 		winter_wood = ceili(pop * 0.5 * DK * (1.0 - 0.08 * trad_lv("ocak"))) * SDAYS
 	else:
 		winter_left = SDAYS - in_s
-		need_food = eat_w * winter_left
+		need_food = eat_w * winter_left + spring
 		winter_wood = wood_w * winter_left
+	# kışın (ve bahar başının) tamamı depoya sığıyor mu?
+	var store_need := (ceili(base * 1.5) * SDAYS if s < 3 else eat_w * winter_left) + spring
 	var spoil := floori(maxf(0, st.f - (st.p * 10 + count("rack") * 15)) * (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (1.0 - 0.1 * trad_lv("ocak")))
 	return {"s": s, "to_winter": to_winter, "winter_left": winter_left, "eat_now": eat_now,
 		"food_days": floori(st.f / eat_now) if eat_now > 0 else 99, "need_food": need_food, "winter_wood": winter_wood,
-		"spoil": spoil, "ok_food": st.f >= need_food, "ok_wood": st.w >= winter_wood}
+		"spoil": spoil, "ok_food": st.f >= need_food, "ok_wood": st.w >= winter_wood,
+		"store_need": store_need, "cap_short": store_need > scap()}
 
 const MGR_F := {"denge": "Dengeli", "yiyecek": "Yiyecek", "yapi": "Yapı", "savunma": "Savunma"}
 
@@ -6140,12 +6148,12 @@ func wolf_dmg() -> int:
 
 # ---------------- depolama ----------------
 const STORE_R := ["w", "s", "f"]
-## odun, taş ve yiyecek için yer: ocak 150, her depo +120, her ambar +300 (DK ile)
+## odun, taş ve yiyecek için yer: ocak 150, her depo +120, her ambar +405 (DK ile)
 func scap() -> int:
 	var n := 100
 	for b in bld:
 		if b.k == "store" and b.done:
-			n += 200 if b.lv >= 2 else 80
+			n += 270 if b.lv >= 2 else 80
 	return roundi(n * DK)   # gün uzadı, günlük tüketim de: depolar aynı sayıda günü taşısın
 
 func raid_size() -> int:

@@ -1578,7 +1578,7 @@ func render_kab() -> void:
 		"Yiyecek: %d · günde %d yenir · %d gün yeter" % [int(g.st.f), fc.eat_now, fc.food_days],
 		"Kış hazırlığı: %d yiyecek %s · %d odun %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "yeter" if fc.ok_wood else "eksik"],
 		"Bozulma: günde ~%d yiyecek (çömlek ve çardak korur)" % fc.spoil,
-		"Depo yeri: %d (odun, taş, yiyecek her biri) · sarı sayı = dolu" % g.scap(),
+		("Depo yeri: %d · kışa %d gerekir, SIĞMAZ: depo ya da ambar kur" % [g.scap(), fc.store_need]) if fc.cap_short and fc.s < 3 else "Depo yeri: %d (odun, taş, yiyecek her biri) · sarı sayı = dolu" % g.scap(),
 		"Su: %d / %d · günde %d içilir · %d kuyu%s" % [int(g.st.get("wa", 0)), g.wcap(), g.water_need(), g.count("well"), " · dere kışın donar" if g.count("well") == 0 else ""],
 		"Giysi: %d / %d köylü · Alet: %d (%s)" % [g.st.c, pop, g.st.t, Game.TOOLN[g.tool_tier]],
 		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
