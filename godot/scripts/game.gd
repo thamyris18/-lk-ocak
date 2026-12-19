@@ -3382,7 +3382,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 		if v.fc <= 0:
 			v.fc = 0.3
 			# akıncılar daha uzaktan fark edilir (ocak onları durdurmaz, kaçmak için erken davranmak gerek)
-			if not fire_safe(v.x, v.y) and hostiles().any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < (30.0 if w.kind == "raider" else (20.0 if w.kind == "wolf" else 10.0))):
+			if not fire_safe(v.x, v.y) and hostiles().any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < (30.0 if w.kind == "raider" else (20.0 if w.kind == "wolf" or w.kind == "bear" else 10.0))):
 				start_flee(v)
 				return
 	# akşam: işine yeni yola çıkan (elinde yük yok) köylü işi bırakıp ateşin başına gider
@@ -5504,7 +5504,15 @@ func spawn_bear() -> void:
 	if sp == null:
 		return
 	bears.append({"kind": "bear", "x": sp.x + 0.5, "y": sp.y + 0.5, "hp": 6, "path": [], "rt": 0.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "life": 45.0})
-	say("Bir mağara ayısı köyün yakınında dolaşıyor! Avcılar onu durdurabilir.", true, sp.x + 0.5, sp.y + 0.5)
+	say("Bir mağara ayısı köyün yakınında dolaşıyor! Yakındakiler kaçıyor, avcılar onu durdurabilir.", true, sp.x + 0.5, sp.y + 0.5)
+	# kükreme: ayının yakınında, ocaktan uzaktaki savaşmayanlar hemen sığınağa döner
+	for v in vil:
+		if v.hidden or v.role == "hunt" or v.role == "guard" or fire_safe(v.x, v.y):
+			continue
+		if v.job != null and (v.job.type == "flee" or v.job.type == "hide"):
+			continue
+		if d2(v.x, v.y, sp.x + 0.5, sp.y + 0.5) < 14.0 * 14.0:
+			start_flee(v)
 	if not first.has("bear_seen"):
 		first.bear_seen = 1
 		gain_kp(1, "ilk kez ayı görüldü")
@@ -5541,7 +5549,16 @@ func update_bears(dt: float) -> void:
 							w.path = p
 							break
 		step_path(w, dt, 1.6 if w.tgt != null else 0.7)
+		var bb: float = w.bite
 		bite_check(w, 35, 2.0, "mağara ayısının saldırısında öldü")
+		if w.bite > bb and not w.leave:
+			# ısırdı: iki ısırıktan sonra ayı ormana çekilir
+			w.nb = int(w.get("nb", 0)) + 1
+			if w.nb >= 2:
+				w.leave = true
+				w.rt = 0.0
+				w.tgt = null
+				w.life = 30.0
 		if over:
 			return
 
