@@ -4118,11 +4118,21 @@ func new_day() -> void:
 		for v in vil:
 			v.hunger = maxi(0, v.hunger - 1)
 	else:
+		# yetmeyen yiyecek paylaştırılır: en aç olanlar önce doyar (eskiden kalan yiyecek silinip herkes aç kalıyordu)
+		var fed_n := floori(vil.size() * float(st.f) / float(maxi(1, need)))
 		st.f = 0
 		hungry = true
-		for v in vil:
-			v.hunger += 1
-		toast.emit("Yiyecek bitti. Kabile aç!", true)
+		var order := vil.duplicate()
+		order.sort_custom(func(a, b): return a.hunger > b.hunger)
+		for q in order.size():
+			if q < fed_n:
+				order[q].hunger = maxi(0, order[q].hunger - 1)
+			else:
+				order[q].hunger += 1
+		if fed_n > 0:
+			toast.emit("Yiyecek yetmedi: %d kişi aç kaldı!" % (vil.size() - fed_n), true)
+		else:
+			toast.emit("Yiyecek bitti. Kabile aç!", true)
 	var br := 0
 	for k in st.t:
 		if randf() < 0.04:
@@ -7992,6 +8002,8 @@ func great_day() -> void:
 				at = _season_start(0, day + 3)
 			"g_deprem", "g_tutulma":
 				at = day + 2
+			"g_goc":
+				at = _season_start(0, day + 3)   # sel baharda: göçmenlerin kışa kadar bir yılı olsun
 			"g_savas":
 				var met := tribes.filter(func(tb): return tb.met)
 				met.shuffle()
@@ -8082,6 +8094,12 @@ func _g_event(id: String, d: Dictionary) -> Dictionary:
 			e.food = food
 			e.t = "Büyük göç"
 			e.d = "Yurtlarını sel basmış %d kişilik bir topluluk ocağımıza geldi. Yanlarında %d yiyecek var. Hepsini almak kabileyi büyütür ama yer ve yiyecek ister; aralarında hasta olabilir." % [n, food]
+			if season() >= 2:
+				# kışa az kaldı: hepsini alırsak kaç yiyecek eksik kalır
+				var fc := forecast()
+				var short: int = ceili(fc.need_food * float(vil.size() + n) / float(maxi(1, vil.size()))) - st.f - food
+				if short > 0:
+					e.d += " Dikkat: hepsini alırsak kışa %d yiyecek eksik kalır." % short
 			e.o = ["Hepsini al", "Yalnız gençleri al (%d kişi)" % (n / 2), "Yiyecek ver, uğurla (20)", "Geri çevir"]
 			e.pay = [{}, {}, {"f": 20}, {}]
 		"g_savas":

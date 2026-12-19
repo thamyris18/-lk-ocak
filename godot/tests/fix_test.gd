@@ -203,9 +203,9 @@ func _init():
 	var z_s1: int = int(gc.st.s)
 	for n in 1500:
 		gc.update(0.05)
-		if gc.cult >= z_c1 + 40:
+		if gc.cult >= z_c1 + 39.9:
 			break
-	ok.append(["taş dikme töreni taş harcar, kültür getirir", z_rw0 != "ok" and z_rw == "ok" and z_s1 <= 80 and gc.cult >= z_c1 + 40])
+	ok.append(["taş dikme töreni taş harcar, kültür getirir", z_rw0 != "ok" and z_rw == "ok" and z_s1 <= 80 and gc.cult >= z_c1 + 39.9])   # kayan nokta payı
 	gc.age = z_age0
 	gc.event = gc.make_event("senlik")
 	gc.resolve_event(0)
@@ -1051,6 +1051,34 @@ func _init():
 	ok.append(["akın en çok %35 yağmalar", gtb.st.f >= 650 and gtb.st.w >= 650])
 	gtb.age = 1
 	ok.append(["Orta Taş'ta gelenek 4 kademe", gtb.trad_max() == 4])
+	# açlık düzeltmesi: yetmeyen yiyecek paylaştırılır, büyük göç baharda gelir
+	var gaclik := Game.new()
+	gaclik.fresh_game()
+	gaclik.day = Game.SDAYS * 4 + 1
+	for vq in gaclik.vil:
+		vq.hunger = 0
+	gaclik.st.f = 0
+	gaclik.st.wa = 999
+	gaclik.st.w = 999
+	gaclik.new_day()
+	var acl_all := gaclik.vil.filter(func(v): return v.hunger > 0).size()
+	for vq in gaclik.vil:
+		vq.hunger = 0
+	gaclik.st.f = 4
+	gaclik.new_day()
+	var acl_part := gaclik.vil.filter(func(v): return v.hunger > 0).size()
+	ok.append(["yetmeyen yiyecek bir kısmını doyurur", acl_all == gaclik.vil.size() and acl_part < gaclik.vil.size() and acl_part > 0])
+	gaclik.great.plan = {}
+	gaclik.great.next = 0
+	gaclik.day = Game.SDAYS * 4 + 2
+	for q in 60:
+		gaclik.great.plan = {}
+		gaclik.great.last = ""
+		seed(q)
+		gaclik.great_day()
+		if str(gaclik.great.plan.get("k", "")) == "g_goc":
+			break
+	ok.append(["büyük göç bahar başında", str(gaclik.great.plan.get("k", "")) != "g_goc" or (int(gaclik.great.plan.at) % Game.SDAYS == 0 and int(gaclik.great.plan.at / Game.SDAYS) % 4 == 0)])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
