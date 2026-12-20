@@ -829,10 +829,14 @@ func open_sheet(s) -> void:
 	var wide: bool = show and (s == build_sheet or s == jobs_sheet or s == kab_sheet or s == trade_sheet)
 	side.offset_left = -430 if wide else -330
 	mid_box.offset_right = (-472 if wide else -372) if show else -120
+	main.set_side_shift(((430.0 if wide else 330.0) / 2.0) if show else 0.0)   # köy panelin altında kalmasın
 	if wide:
 		_render_build()
+	# panel açıkken küçük harita gizlenir (Kabile hariç): öğretici kutusu o boşluğa yayılsın, dar sütuna sıkışmasın
+	var kab_open: bool = show and s == kab_sheet and g.tut < 0
+	mid_box.offset_left = 8 if (show and not kab_open) else 120
 	if guide_lbl != null:
-		guide_lbl.custom_minimum_size = Vector2(170 if show else 300, 0)
+		guide_lbl.custom_minimum_size = Vector2((170 if kab_open else 280) if show else 300, 0)
 	render_jobs()
 
 func _sync_speed() -> void:
@@ -1070,7 +1074,7 @@ func _refresh() -> void:
 	tsea.add_theme_color_override("font_color", Color("ffb08f") if fc.s == 2 and not (fc.ok_food and fc.ok_wood) else INK)
 	if kab_sheet.visible:
 		render_kab()
-	mini.visible = (not any_sheet() or kab_sheet.visible) and not (card.visible and card.position.y < mini.position.y + mini.size.y)   # uzun kart haritanın üstüne binmesin
+	mini.visible = (not any_sheet() or (kab_sheet.visible and g.tut < 0)) and not (card.visible and card.position.y < mini.position.y + mini.size.y)   # uzun kart haritanın üstüne binmesin
 	if build_sheet.visible:
 		_render_build()
 	# yalnız elde olanlar yazılır; hiçbiri yoksa su yeri
@@ -1523,7 +1527,7 @@ func render_acts(sel) -> void:
 			return
 		if not b.done or b.up:
 			_act("Öncelikli" if b.pri else "Önce bunu yap", func(): b.pri = not b.pri, b.pri)
-		if Game.UPG.has(b.k) and b.done and b.lv < 2 and not b.up:
+		if Game.UPG.has(b.k) and b.done and b.lv < 2 and not b.up and g.tech.has(Game.UPG[b.k].tech):   # buluş yoksa düğme yok (kartta yazıyor)
 			_act("Yükselt: %s" % Game.UPG[b.k].name, func():
 				var why := g.can_upgrade(b)
 				if why == "ok":
@@ -1676,37 +1680,41 @@ class Mini extends Control:
 	var ui
 	var tex: ImageTexture
 	var built := -1
+	var base_img: Image   # zemin (mevsime göre), ağaçsız
+	var base_key := ""
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
+	## zemin: kare başına bir piksel (N×N), çizerken izometrik dönüşümle serilir. Sis üstüne fog.gd'nin dokusu çizilir:
+	## keşifte (sis değişince) yeniden kurmak gerekmez. Eskiden 2N×N resim piksel piksel boyanıyor (~16 ms) ve
+	## her seferinde yeni doku oluşturuluyordu (telefonda takılma, bazen bir kare beyaz harita).
 	func _build() -> void:
 		var g: Game = ui.g
 		var N := Game.N
-		var img := Image.create(N * 2, N, false, Image.FORMAT_RGBA8)
 		var s := g.season()
 		var gc: Color = [Color("6f9a45"), Color("86a447"), Color("a08a45"), Color("dfe5e2")][s]
-		var fogged := g.seen.size() == N * N
 		var cols := {"g": gc, "d": Color("8a6a46"), "s": Color("cdb886"), "w": Color("2f6f93") if s != 3 else Color("a9c3cf")}
-		for y in N:
-			for x in N * 2:
-				var i := (x - N + 2 * y) / 2
-				var j := (2 * y - x + N) / 2
-				if i < 0 or j < 0 or i >= N or j >= N:
-					continue
-				if fogged and g.seen[j * N + i] == 0:
-					img.set_pixel(x, y, Color(0.07, 0.08, 0.06))
-				else:
-					var tt: Dictionary = g.T(i, j)
-					img.set_pixel(x, y, Color("8d8a80") if tt.get("hl", false) else cols[tt.t])
+		var hill := Color("8d8a80")
+		# zemin türleri değişmez: zemin resmi mevsimde (ya da harita değişince) bir kez kurulur, günlük yalnız ağaçlar işlenir
+		var bkey := "%d/%d/%d" % [s, N, g.tiles.size()]
+		if base_img == null or bkey != base_key:
+			base_key = bkey
+			base_img = Image.create(N, N, false, Image.FORMAT_RGBA8)
+			var tl: Array = g.tiles
+			for j in N:
+				for i in N:
+					var tt: Dictionary = tl[j * N + i]
+					base_img.set_pixel(i, j, hill if tt.get("hl", false) else cols[tt.t])
+		var img: Image = base_img.duplicate()
 		var tc := Color("2f5a2a") if s != 3 else Color("5a6f5a")
 		for o in g.res:
-			if o.k == "tree" and o.amt > 0 and (not fogged or g.seen[o.j * N + o.i] == 1):
-				var x: int = o.i - o.j + N
-				var y: int = (o.i + o.j) / 2
-				if x >= 0 and x < N * 2 and y >= 0 and y < N:
-					img.set_pixel(x, y, tc)
-		tex = ImageTexture.create_from_image(img)
+			if o.k == "tree" and o.amt > 0:
+				img.set_pixel(o.i, o.j, tc)
+		if tex != null and tex.get_width() == N and tex.get_height() == N:
+			tex.update(img)   # aynı boyda: dokuyu yeniden oluşturma
+		else:
+			tex = ImageTexture.create_from_image(img)
 
 	func w2m(x: float, y: float) -> Vector2:
 		# kare koordinatı -> küçük harita noktası
@@ -1714,18 +1722,13 @@ class Mini extends Control:
 		return Vector2((x - y) * k + W / 2, (x + y) * k / 2)
 
 	var rd := 0.0
-	var fog_v := -1
-	var fog_cd := 0.0
 
 	func _process(dt: float) -> void:
 		if ui.g == null or ui.g.tiles.is_empty() or not visible:
 			return
 		var key: int = ui.g.season() * 100000 + ui.g.day
-		fog_cd -= dt
-		if key != built or (ui.g.fog_ver != fog_v and fog_cd <= 0):
+		if key != built:   # sis değişince değil, günde bir (sis fog.gd'nin dokusundan çizilir)
 			built = key
-			fog_v = ui.g.fog_ver
-			fog_cd = 3.0
 			_build()
 		rd -= dt
 		if rd <= 0:
@@ -1738,7 +1741,15 @@ class Mini extends Control:
 		var g: Game = ui.g
 		var h := W / 2
 		draw_colored_polygon(PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2)]), Color(0.16, 0.11, 0.07, 0.85))
-		draw_texture_rect(tex, Rect2(0, 0, W, h), false)
+		# kare (i, j) -> küçük harita noktası: w2m ile aynı dönüşüm
+		var km := W / (Game.N * 2.0)
+		draw_set_transform_matrix(Transform2D(Vector2(km, km / 2), Vector2(-km, km / 2), Vector2(W / 2, 0)))
+		draw_texture_rect(tex, Rect2(0, 0, Game.N, Game.N), false)
+		var ft = ui.main.fog.tex if ui.main.fog != null else null
+		if ft != null and g.seen.size() == Game.N * Game.N:
+			draw_texture_rect(ft, Rect2(0, 0, Game.N, Game.N), false)
+			draw_texture_rect(ft, Rect2(0, 0, Game.N, Game.N), false)   # iki kat: sis %95 opak, altındaki zemin sezilmesin
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 		for b in g.bld:
 			if Game.WALLS.has(b.k) or b.k == "road":
 				continue
@@ -2573,6 +2584,7 @@ func _kab_tabs_build() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 11)
 		b.clip_text = true   # yedi sekme panel genişliğini aşmasın
+		row.add_child(b)   # önce sahneye: yoksa oyunun teması değil varsayılan koyu tema kopyalanıyordu (seçili sekme okunmuyordu)
 		for stn in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 			var tsb: StyleBox = b.get_theme_stylebox(stn).duplicate()
 			tsb.content_margin_left = 3
@@ -2580,7 +2592,6 @@ func _kab_tabs_build() -> void:
 			b.add_theme_stylebox_override(stn, tsb)
 		var k: String = t[0]
 		b.pressed.connect(func(): _kab_show(k))
-		row.add_child(b)
 		kab_tbtns[k] = b
 	var kids := kb.get_children()
 	for t in KTABS:
@@ -2755,10 +2766,12 @@ func show_back(head: String) -> void:
 		if not gl.is_empty():
 			rows.append("Hedefler:")
 			rows.append_array(gl)
-	if not g.elog.is_empty():
+	# son olaylar: beceri artışı gibi önemsizler atlanır (yalnız onlar varsa bölüm hiç yazılmaz)
+	var imp := g.elog.filter(func(e): return e.get("w", false) or not MINOR.any(func(m): return m in str(e.m)))
+	if not imp.is_empty():
 		rows.append("")
 		rows.append("Son olaylar:")
-		for e in g.elog.slice(-3):
+		for e in imp.slice(-3):
 			rows.append("· Gün %d: %s" % [e.d + 1, e.m])
 	back_lbl.text = "\n".join(rows)
 	back_box.visible = true

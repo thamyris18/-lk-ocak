@@ -7141,9 +7141,11 @@ func tribe_day() -> void:
 			cult += 3.0
 			toast.emit("Yeni bir kabile bulundu: %s (%s yönde)." % [tb.n, dir_word(tb.i + 0.5, tb.j + 0.5)], false)
 		late_tribe_day(tb)
-		if tb.found and not tb.met and event == null:
+		if tb.found and not tb.met and event == null and day - int(stats.get("met_day", -9)) >= 3:
+			# tanışma kartları en çok 3 günde bir (harita birden açılınca dört kart art arda gelmesin)
 			tb.met = true
 			tb.cd = 4
+			stats.met_day = day
 			event = make_event("komsu_ilk", int(tb.id))
 			last_event = day
 

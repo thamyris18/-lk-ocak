@@ -1079,6 +1079,24 @@ func _init():
 		if str(gaclik.great.plan.get("k", "")) == "g_goc":
 			break
 	ok.append(["büyük göç bahar başında", str(gaclik.great.plan.get("k", "")) != "g_goc" or (int(gaclik.great.plan.at) % Game.SDAYS == 0 and int(gaclik.great.plan.at / Game.SDAYS) % 4 == 0)])
+	# arayüz denetimi düzeltmesi: harita birden açılınca tanışma kartları art arda gelmesin (en çok 3 günde bir)
+	var ktm := Game.new()
+	ktm.fresh_game()
+	for tbm in ktm.tribes:
+		ktm.seen[tbm.j * Game.N + tbm.i] = 1
+	ktm.day = 30
+	ktm.event = null
+	ktm.tribe_day()
+	var metA := ktm.tribes.filter(func(t): return t.met).size()
+	ktm.event = null
+	ktm.day = 31
+	ktm.tribe_day()
+	var metB := ktm.tribes.filter(func(t): return t.met).size()
+	ktm.event = null
+	ktm.day = 33
+	ktm.tribe_day()
+	var metC := ktm.tribes.filter(func(t): return t.met).size()
+	ok.append(["tanışma kartları en çok 3 günde bir", metA == 1 and metB == 1 and metC == 2 and ktm.tribes.all(func(t): return t.found)])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

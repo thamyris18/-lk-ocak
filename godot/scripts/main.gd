@@ -755,18 +755,31 @@ func _ghost_start() -> void:
 	if view.mode == "move" and view.sel != null and view.sel.has("k"):
 		view.hover = Vector2i(view.sel.i, view.sel.j)
 		return
-	var c := _tile_at(get_viewport().get_visible_rect().size * 0.5)
+	var vs := get_viewport().get_visible_rect().size
+	var c := _tile_at(vs * 0.5 + Vector2((side_to - side_cur) * cam.zoom.x, 0))
 	var ci := floori(c.x)
 	var cj := floori(c.y)
-	for r in 8:
-		for dj in range(-r, r + 1):
-			for di in range(-r, r + 1):
-				if maxi(absi(di), absi(dj)) != r:
-					continue
-				if g.can_place(ci + di, cj + dj, view.mode):
-					view.hover = Vector2i(ci + di, cj + dj)
-					return
-	view.hover = Vector2i(ci, cj)
+	# ekran ortasına en yakın uygun kare; ama ekranda görünür olsun (ipucu kutusunun ya da düğmelerin altında kalmasın)
+	# ve ocağın çevresi (akşam ateş halkası, şenlik dansı) boş kalsın
+	var f: Dictionary = g.fire()
+	var xf := get_viewport().get_canvas_transform()
+	var sh := (side_to - side_cur) * cam.zoom.x   # kamera kayması sürüyorsa varacağı yer
+	var best := Vector2i(ci, cj)
+	var bd := 1e12
+	for dj in range(-9, 10):
+		for di in range(-9, 10):
+			var ti := ci + di
+			var tj := cj + dj
+			if not g.can_place(ti, tj, view.mode):
+				continue
+			var sp: Vector2 = xf * Game.iso(ti + 0.5, tj + 0.5) - Vector2(sh, 0)
+			var on := sp.y > 150.0 and sp.y < vs.y - 70.0 and sp.x > 60.0 and sp.x < vs.x - 60.0
+			var near_fire := Vector2(ti - f.i, tj - f.j).length() < 3.5
+			var sc := sp.distance_to(vs * 0.5) + (0.0 if on else 4000.0) + (2000.0 if near_fire else 0.0)
+			if sc < bd:
+				bd = sc
+				best = Vector2i(ti, tj)
+	view.hover = best
 
 func _ghost_screen() -> Vector2:
 	var hv: Vector2i = view.hover
@@ -802,6 +815,8 @@ func confirm_place() -> void:
 	if g.inb(hv.x, hv.y):
 		_tap_tile(hv.x, hv.y)
 
+var _mouse_word := RegEx.create_from_string("\\bdokun\\b")
+
 func set_mode(k: String) -> void:
 	view.mode = k
 	view.hover = Vector2i(-1, -1)
@@ -831,6 +846,8 @@ func set_mode(k: String) -> void:
 	if single_mode() and not mouse_hover:
 		h = h.replace("bir kareye dokun", "binayı parmağınla sürükle, sonra Kur").replace("Yeni yere dokun", "binayı sürükleyip yeni yerine götür, sonra Kur").replace("Su kenarında bir kareye dokun", "Su kenarına sürükle, sonra Kur")
 		_ghost_start()
+	elif mouse_hover:
+		h = _mouse_word.sub(h, "tıkla", true)   # farede "dokun" değil "tıkla"
 	ui.set_hint(h)
 	_sync_ghost()
 
@@ -855,10 +872,11 @@ func _process(dt: float) -> void:
 			if g.over:
 				break
 	_touch_tick(dt)
+	_side_tick(dt)
 	var f = view.follow
 	if f != null:
 		if g.vil.has(f):
-			cam.position = cam.position.lerp(Game.iso(f.x, f.y) - Vector2(0, 14), minf(1.0, dt * 5))
+			cam.position = cam.position.lerp(Game.iso(f.x, f.y) - Vector2(0, 14) + Vector2(side_cur, 0), minf(1.0, dt * 5))
 		else:
 			view.follow = null
 	_big_fx(dt)
@@ -1154,6 +1172,8 @@ func _input(e: InputEvent) -> void:
 			cam.position = pinch_w - ((ps[0] + ps[1]) / 2.0 - c) / nz
 			_clamp_cam()
 			get_viewport().set_input_as_handled()
+	elif e is InputEventMouseMotion and e.button_mask == 0 and e.device != InputEvent.DEVICE_ID_EMULATION:
+		mouse_hover = true   # fare yalnız düğmelerin üstünde gezse de fare kipi (yazılar "parmağınla" demesin)
 
 ## benzetim bu karede ilerliyor mu (sesler de buna bakar: pencere, olay, fotoğraf kipinde iş sesi çıkmasın)
 func sim_running() -> bool:
@@ -1344,7 +1364,7 @@ func save_game() -> void:
 			DirAccess.remove_absolute(SAVE)   # kabile dağıldı: yeniden açınca dirilmesin
 		return
 	var d := g.ser()
-	d.cam = [cam.position.x, cam.position.y, cam.zoom.x]
+	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
@@ -1368,7 +1388,7 @@ func slot_save(k: int) -> bool:
 	if demo or g.over or g.vil.is_empty():
 		return false
 	var d := g.ser()
-	d.cam = [cam.position.x, cam.position.y, cam.zoom.x]
+	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
 	d.saved_at = Time.get_datetime_string_from_system().replace("T", " ").substr(0, 16)
 	var f := FileAccess.open(slot_path(k), FileAccess.WRITE)
 	if f == null:
@@ -1558,8 +1578,26 @@ func _notification(what: int) -> void:
 
 func jump_to(x: float, y: float) -> void:
 	view.follow = null
-	cam.position = Game.iso(x, y)
+	cam.position = Game.iso(x, y) + Vector2(side_to, 0)   # panel açıksa hedef panelin solundaki boş alanın ortasına gelsin
 	_clamp_cam()
+
+# ---------------- panel açıkken kamera kayar ----------------
+# sağdaki panel (İnşa, İşçiler, Kabile) ekranın ortasını örtüyordu: köy panelin altında kalıyordu.
+# Panel açılınca kamera panelin yarı genişliği kadar sağa kayar (dünya sola gelir), kapanınca geri döner.
+var side_to := 0.0    # hedef kayma (dünya birimi)
+var side_cur := 0.0   # şimdiki kayma
+
+func set_side_shift(px: float) -> void:
+	side_to = px / cam.zoom.x if px > 0.0 else 0.0
+
+func _side_tick(dt: float) -> void:
+	if is_equal_approx(side_cur, side_to):
+		return
+	var nv := lerpf(side_cur, side_to, minf(1.0, dt * 12.0))
+	if absf(nv - side_to) < 0.5:
+		nv = side_to
+	cam.position.x += nv - side_cur
+	side_cur = nv
 
 
 # ---------------- başarımlar ve kilitler (oyunlar arası kayıt) ----------------
