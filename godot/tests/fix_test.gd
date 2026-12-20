@@ -216,8 +216,14 @@ func _init():
 	gc.cult = Game.CULT_WIN - 0.5
 	gc.culture_day()
 	gc.add_bld("menhir", cc + 2, cc + 6, true)
+	var cw_age: int = gc.age
+	gc.age = 3
 	gc.culture_day()
-	ok.append(["kültür zaferi", gc.scen_goal()[0] == 1])
+	var cw_early: bool = gc.scen_goal()[0] == 0 and int(gc.stats.get("cwin", 0)) == 0
+	gc.age = 4
+	gc.culture_day()
+	ok.append(["kültür zaferi Tunç Çağı'nda", cw_early and gc.scen_goal()[0] == 1 and int(gc.stats.get("cwin", 0)) == 1])
+	gc.age = cw_age
 	# canlı doğa: yangın, söndürme, sel, göç, av baskısı
 	var gn := Game.new()
 	gn.fresh_game()
@@ -1097,6 +1103,74 @@ func _init():
 	ktm.tribe_day()
 	var metC := ktm.tribes.filter(func(t): return t.met).size()
 	ok.append(["tanışma kartları en çok 3 günde bir", metA == 1 and metB == 1 and metC == 2 and ktm.tribes.all(func(t): return t.found)])
+	# 3. denge ölçümü
+	var gd3 := Game.new()
+	gd3.fresh_game()
+	gd3.diff = 1
+	var c3 := Game.N / 2
+	while gd3.vil.size() < 60:
+		gd3.add_vil(c3 + 0.5, c3 + 2.5)
+	for vq in gd3.vil:
+		vq.child = false
+	var pc60: float = float(gd3.forecast().eat_now) / gd3.vil.size()
+	while gd3.vil.size() < 140:
+		gd3.add_vil(c3 + 0.5, c3 + 2.5)
+	var pc140: float = float(gd3.forecast().eat_now) / gd3.vil.size()
+	ok.append(["kalabalık çarpanı 60 kişide tavan", absf(pc60 - pc140) < 0.05])
+	gd3.st.f = 9000
+	gd3.st.w = 9000
+	gd3.raid_base = {"f": 9000, "w": 9000}
+	gd3.steal({"x": 0.0, "y": 0.0})
+	ok.append(["akıncı başına yağma sınırı", gd3.st.f >= 9000 - roundi(30 * Game.DK) and gd3.st.w >= 9000 - roundi(30 * Game.DK)])
+	gd3.age = 1
+	var rg1: int = gd3.rit_gap("masal")
+	gd3.age = 2
+	ok.append(["masallar Cilalı'dan sonra 3 günde bir", rg1 == 8 and gd3.rit_gap("masal") == 3 and gd3.rit_gap("solen") == 8])
+	gd3.tore = {"kapali": 1}
+	var kp_goc := false
+	for q in 40:
+		if gd3._great_pool().any(func(e): return e[0] == "g_goc"):
+			kp_goc = true
+	var kp_card := false
+	gd3.st.f = 500
+	for q in 300:
+		gd3.event = null
+		gd3.last_event = -99
+		gd3.roll_event()
+		if gd3.event != null and str(gd3.event.get("id", "")) == "gocmen":
+			kp_card = true
+	gd3.event = null
+	ok.append(["kapalı ocakta göçmen kartı ve büyük göç yok", not kp_goc and not kp_card])
+	# dolu köyde de tüccar yer bulur
+	var gtr := Game.new()
+	gtr.fresh_game()
+	var ftr := gtr.fire()
+	for jq in range(ftr.j - 16, ftr.j + 17):
+		for iq in range(ftr.i - 16, ftr.i + 17):
+			if gtr.inb(iq, jq) and gtr.walk(iq, jq) and gtr.bld_at[jq * Game.N + iq] == null:
+				gtr.res_at[jq * Game.N + iq] = null
+				gtr.add_bld("field", iq, jq, true)
+	var tsp = gtr.trader_spot()
+	gtr.trader = null
+	gtr.spawn_trader()
+	ok.append(["dolu köyde tüccar yer bulur", tsp != null and gtr.walk(tsp.x, tsp.y) and gtr.bld_at[tsp.y * Game.N + tsp.x] == null and gtr.trader != null])
+	# yönetici yorgun tarlaları dinlendirir (en çok yarısı), yarım sayar
+	var gmf := Game.new()
+	gmf.fresh_game()
+	var cm := Game.N / 2
+	var mfl := []
+	for q in 4:
+		var bq := gmf.add_bld("field", cm - 6 + q, cm + 6, true)
+		bq.fert = 0.45
+		mfl.append(bq)
+	gmf.mgr.on = true
+	gmf.day = 2
+	gmf.st.f = 500
+	gmf.st.wa = 500
+	gmf.st.w = 500
+	gmf.new_day()
+	var nr := mfl.filter(func(b): return b.rest).size()
+	ok.append(["yönetici yorgun tarlaların yarısını dinlendirir", nr == 2])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

@@ -47,7 +47,7 @@ const BCAT_ORDER := ["koy", "yiy", "zan", "inan", "sav", "bol"]
 var side: VBoxContainer
 var hint_ok: Button
 var mid_box: VBoxContainer
-const MINOR := ["becerisinde", "büyüdü, artık", "Otomatik kural"]
+const MINOR := ["becerisinde", "büyüdü, artık", "Otomatik kural", "dinlenmeye bırakıldı", "yeniden ekime hazır"]
 var side_gap: Control
 var turn: ColorRect
 var tech_sheet: PanelContainer
@@ -1592,7 +1592,7 @@ func render_kab() -> void:
 		"Hayvanlar: %d ağılda · %d köpek" % [pens, g.dogs.size()],
 		"Tehlike: %s" % (", ".join(hz) if not hz.is_empty() else "yok"),
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
-		"Kültür: %d / %d (kültür zaferi) · İnanç: %s" % [int(g.cult), Game.CULT_WIN, (Game.FAITHS[g.faith].n + " (" + Game.FAITHS[g.faith].d + ")") if g.faith != "" else "henüz seçilmedi (Gelişim: Atalar ruhu)"],
+		"Kültür: %d / %d (Tunç Çağı'nda kültür zaferi) · İnanç: %s" % [int(g.cult), Game.CULT_WIN, (Game.FAITHS[g.faith].n + " (" + Game.FAITHS[g.faith].d + ")") if g.faith != "" else "henüz seçilmedi (Gelişim: Atalar ruhu)"],
 		"Ölüler: %d gömülmeyi bekliyor · %d mezarlık" % [g.bodies.size(), g.count("grave")],
 		"Akıncı kampı: %s%s · %d tuzak" % [("%s yönde (dokunup saldırabilirsin)" % g.dir_word(g.camp.x, g.camp.y)) if g.camp != null else "bilinmiyor", (" · büyük akına %d gün" % (g.horde_at - g.day)) if g.horde_at > 0 and g.horde_at - g.day <= 7 else "", g.count("trap")],
 		"Av baskısı: %s · %d fidanlık%s" % [g.hunt_word(), g.count("forester"), " · yangın var!" if not g.burning.is_empty() or not g.bburn.is_empty() else ""],
@@ -1975,7 +1975,7 @@ func show_age(a: int) -> void:
 	if a == 3:
 		txt += "\nKomşularla ticaret ve ittifak artık mümkün."
 	if a == 4:
-		txt += "\nSon hedefler: taş anıt, 30000 kültür ya da bütün komşularla birlik."
+		txt += "\nSon hedefler: taş anıt, 20000 kültür ya da bütün komşularla birlik."
 	age_d.text = txt
 	age_box.visible = true
 
