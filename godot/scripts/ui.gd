@@ -1598,6 +1598,8 @@ func render_kab() -> void:
 		"Av baskısı: %s · %d fidanlık%s" % [g.hunt_word(), g.count("forester"), " · yangın var!" if not g.burning.is_empty() or not g.bburn.is_empty() else ""],
 	]
 	rows.append("Zorluk: %s · tehlike: %s" % [Game.DIFFN[g.diff], g.threat_word()])
+	if g.epic_on():
+		rows.push_front("Destan: %s · şan %d/%d · %d/%d büyük iş" % [g.epic_title(), int(g.epic.san), g.epic_max(), g.epic.done.size(), Game.EPIC.size()])
 	if g.scen != "":
 		var sp := g.scen_goal()
 		rows.push_front("Senaryo: %s · %s (%d/%d)%s%s" % [Game.SCEN[g.scen].name, g.goal_text(), sp[0], sp[1], " · kazanıldı" if g.won else (" · süre doldu" if g.lost else ""), (" · %d gün kaldı" % maxi(0, g.time_limit() - g.day)) if g.time_limit() > 0 and not g.won and not g.lost else ""])
@@ -2177,6 +2179,11 @@ func goal_lines() -> Array:
 	if x != null:
 		var pr := g.goal_prog(x.k)
 		out.append("• %s (%d/%d) · +2 bilgi" % [x.name, mini(pr[0], pr[1]), pr[1]])
+	if g.epic_on():
+		var en: Dictionary = g.epic_next()
+		if not en.is_empty():
+			var ep: Array = g.epic_prog(en.k)
+			out.append("• Destan: %s (%d/%d) · +%d şan" % [en.n, mini(ep[0], ep[1]), ep[1], en.s])
 	for q in g.quests:
 		var qp := g.quest_prog(q)
 		out.append("• %s%s · +%d bilgi" % [q.name, "" if q.t == "nodeath" else " (%d/%d)" % [qp[0], qp[1]], q.kp])
@@ -2184,6 +2191,15 @@ func goal_lines() -> Array:
 
 func render_goals() -> void:
 	var rows := []
+	if g.epic_on():
+		rows.append("Destan · %s · şan %d/%d" % [g.epic_title(), int(g.epic.san), g.epic_max()])
+		for e in Game.EPIC:
+			if g.epic.done.has(e.k):
+				rows.append("%s · tamam" % e.n)
+			else:
+				var ep: Array = g.epic_prog(e.k)
+				rows.append("%s · %d/%d · +%d şan" % [e.n, mini(ep[0], ep[1]), ep[1], e.s])
+		rows.append("")
 	for x in g.goal_list():
 		if g.goals_done.has(x.k):
 			rows.append("%s · tamam" % x.name)
@@ -2622,6 +2638,15 @@ var halk_sum: Label
 var halk_list: VBoxContainer
 var halk_fb := {}
 
+func open_kabile(tab := "durum") -> void:
+	main.set_mode("")
+	if not kab_sheet.visible:
+		open_sheet(kab_sheet)
+	kab_seen = true
+	if not kab_boxes.is_empty():
+		_kab_show(tab)
+	render_kab()
+
 func open_halk() -> void:
 	main.set_mode("")
 	if not kab_sheet.visible:
@@ -2823,7 +2848,7 @@ func render_win() -> void:
 		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), (" (kültür zaferi)" if st.get("cwin", 0) == 1 else "") + (" (birlik zaferi)" if int(st.get("uwin", 0)) == 1 else "")],
 		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
 		"",
-		"İstersen bu köyle oynamaya devam edebilirsin.",
+		("Destan başladı: %d büyük iş (250 kişilik kabile, 50 000 kültür, 10 reislik soy, yüzüncü yıl...). Her biri şan getirir, şan arttıkça kabilenin unvanı yükselir. Hedefler ekranın üstünde ve Kabile › Durum'da." % Game.EPIC.size()) if g.epic_on() else "İstersen bu köyle oynamaya devam edebilirsin.",
 	])
 	if g.scen == "kosu":
 		win_lbl.text += "\nMiras puanı: +%d (toplam %d). Yeni koşuda avantaj alabilirsin." % [g.legacy_gain(), main.meta.legacy + (0 if g.stats.get("legacy", -1) >= 0 else g.legacy_gain())]

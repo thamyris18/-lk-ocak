@@ -1482,6 +1482,37 @@ func _init():
 		pr_miss.begins_with("önce öteki şartlar") and pr_ok == "" and pr_done and w_now == 12 and pr_cd.ends_with("gün sonra yeniden") and gpr.prep_got(2) == gpr.prep_cap(2) and pr_cap.contains("sınırı") and gpr2.prep_got(2) == 2 and gpr2.prep_cd == gpr2.day + Game.PREP_GAP])
 	gpr.scen = "kosu"
 	ok.append(["koşuda çağ hazırlığı yok", gpr.prep_age() == -1])
+	# destan: serbest oyunda zaferden sonra büyük işler, şan ve unvan
+	var gep := Game.new()
+	gep.fresh_game()
+	gep.tut = -1
+	gep.age = 4
+	gep.cult = float(Game.CULT_WIN)
+	var ep0 := gep.epic_on()
+	gep.check_win()
+	var ep_on := gep.epic_on() and gep.won
+	var c_ep: float = gep.cult
+	gep.epic_check()   # kültür zaferi sayılır ama üç zaferin biri: iş bitmez
+	var san0 := int(gep.epic.san)
+	var fep := gep.fire()
+	while gep.vil.size() < 150:
+		gep.add_vil(fep.i + 0.5, fep.j + 1.2)
+	gep.epic_check()
+	var ep_pop: bool = gep.epic.done.has("pop150")
+	var t1 := gep.epic_title()
+	gep.epic.san = 12
+	var t2 := gep.epic_title()
+	var gep2 := Game.new()
+	gep2.load_data(JSON.parse_string(JSON.stringify(gep.ser())))
+	ok.append(["destan: zaferde başlar, iş bitince şan ve kültür, unvan, kayda girer (%s %s %d %s %s/%s %s)" % [ep0, ep_on, san0, ep_pop, t1, t2, gep2.epic_on()],
+		not ep0 and ep_on and san0 == 0 and ep_pop and gep.cult >= c_ep + 400.0 and t1 == "Ocak halkı" and t2 == "Efsane halkı" and gep2.epic_on() and gep2.epic.done.has("pop150") and int(gep2.epic.san) == 12])
+	var gek := Game.new()
+	gek.fresh_game()
+	gek.scen = "kosu"
+	gek.epic_start()
+	gek.won = true
+	gek.epic_check()
+	ok.append(["koşuda destan yok", not gek.epic_on()])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

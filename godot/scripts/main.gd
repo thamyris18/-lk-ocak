@@ -355,6 +355,17 @@ func _ready() -> void:
 				g.vil[k].sx = "m" if k % 2 == 0 else "f"
 		elif hs == "#demowin":
 			g.won = true
+			g.epic_start()
+		elif hs == "#demodestan":
+			# destan: zaferden sonra, birkaç iş bitmiş, Kabile paneli hedeflerde
+			g.age = 4
+			g.won = true
+			g.epic_start()
+			g.epic.done = ["zafer3", "reis10"]
+			g.epic.san = 5
+			g.cult = 31200.0
+			g.stats.ack = 1   # zafer penceresi geçilmiş olsun
+			ui.call_deferred("open_kabile")
 		elif hs.begins_with("#demoharita") or hs == "#demotepe":
 			# büyük harita: sis kalkar, kamera en yakın akarsu ile tepe arasına bakar ("#demoharitagece": gece)
 			if hs.ends_with("gece"):

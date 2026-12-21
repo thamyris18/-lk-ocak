@@ -398,6 +398,7 @@ var rit_q := ""                    # şamanın yapacağı ritüel
 var rit_kp := 8                    # sıradaki masal için ödenen bilgi (kültür bununla)
 var prep := {}                     # hedef çağ → çağ hazırlığıyla sayılan kış (kayda girer)
 var prep_cd := -1                  # sonraki çağ hazırlığı günü
+var epic := {}                     # zaferden sonra destan: {on, done, san, r0, ac, ac_day} (kayda girer)
 var rit_cd := {}                   # ritüel -> yeniden yapılabileceği gün
 var buffs := {}                    # geçici etkiler: {"av": gün, "sifa": gün}
 var faith := ""                    # kabile inancı
@@ -2276,6 +2277,7 @@ func _reset_p4() -> void:
 	rit_cd = {}
 	prep = {}
 	prep_cd = -1
+	epic = {}
 	buffs = {}
 	faith = ""
 	faith_ask = false
@@ -3466,6 +3468,11 @@ func advice() -> Array:
 					out.append("%s ittifaka hazır: Kabile › Komşular › İttifak." % tbx.n)
 	if day >= 8 and exped == null and not specs.any(func(sp): return sp.found):
 		out.append("Çevre hâlâ bilinmiyor: bir köylüyü keşfe gönder.")
+	if epic_on() and out.size() < 4:
+		var en := epic_next()
+		if not en.is_empty():
+			var ep := epic_prog(en.k)
+			out.append("Destan (%s): %s · %d/%d." % [epic_title(), en.n, mini(ep[0], ep[1]), ep[1]])
 	if out.is_empty():
 		out.append("Her şey yolunda. Sıradaki hedefler bu panelin başında.")
 	return out.slice(0, 4)
@@ -4732,6 +4739,7 @@ func update(dt: float) -> void:
 		goal_t = 2.0
 		check_goals()
 		check_win()
+		epic_check()
 
 
 func set_weather(k: String, days: int) -> void:
@@ -4951,7 +4959,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
@@ -5004,6 +5012,11 @@ func load_data(d: Dictionary) -> bool:
 	for pk in pd:
 		prep[str(pk)] = int(pd[pk])
 	prep_cd = int(d.get("prep_cd", -1))
+	epic = d.get("epic", {})
+	if not epic.is_empty():
+		epic.done = Array(epic.get("done", [])).map(func(x): return str(x))
+		for ek in ["san", "r0", "ac", "ac_day", "d0"]:
+			epic[ek] = int(epic.get(ek, 0))
 	rit_cd = {}
 	for q in d.get("rit_cd", {}):
 		rit_cd[q] = int(d.rit_cd[q])
@@ -7420,6 +7433,8 @@ func check_win() -> void:
 	if pr[0] >= pr[1]:
 		won = true
 		toast.emit("Kazandın! %s tamamlandı." % SCEN[scen].name, false)
+		if scen == "":
+			epic_start()
 	elif time_limit() > 0 and day >= time_limit():
 		lost = true
 		toast.emit("Süre doldu: %s bitti." % SCEN[scen].name, true)
@@ -7711,6 +7726,102 @@ func tribe_ally(tb: Dictionary) -> String:
 	toast.emit("%s ile ittifak kuruldu! Bize akın etmezler, akınlarda savaşçı gönderirler." % tb.n, false)
 	check_union()
 	return ""
+
+# ---------------- destan: zaferden sonra ----------------
+## Serbest oyunda zafer gelince oyun sürüyordu ama yapacak yeni iş yoktu. Destan: uzun vadeli büyük işler,
+## her biri şan verir; şan arttıkça kabilenin unvanı yükselir. Koşu/günlük/senaryolarda yok.
+const EPIC := [
+	{"k": "zafer3", "n": "Üç zafer: taş anıt, kültür ve birlik", "s": 3},
+	{"k": "pop150", "n": "150 kişilik kabile", "s": 2},
+	{"k": "pop250", "n": "250 kişilik kabile", "s": 3},
+	{"k": "cult50", "n": "50 000 kültür", "s": 2},
+	{"k": "reis10", "n": "10 reislik soy", "s": 2},
+	{"k": "yil100", "n": "Yüzüncü yıl", "s": 2},
+	{"k": "usta10", "n": "10 unvanlı usta", "s": 2},
+	{"k": "tas12", "n": "12 dikili taş", "s": 1},
+	{"k": "birlik", "n": "Bütün komşular müttefik", "s": 2},
+	{"k": "bolluk", "n": "Bolluk: 3000 yiyecek, odun ve taş", "s": 1},
+	{"k": "tok", "n": "Beş yıl kimse açlıktan ölmesin", "s": 2},
+	{"k": "akin10", "n": "Destan boyunca 10 akın püskürt", "s": 2},
+]
+const EPIC_T := [[0, "Ocak halkı"], [3, "Ünlü kabile"], [7, "Büyük kabile"], [12, "Efsane halkı"], [18, "Ulu soy"], [24, "Destanların halkı"]]
+
+func epic_on() -> bool:
+	return epic.get("on", false)
+
+func epic_start() -> void:
+	if epic_on() or scen != "":
+		return
+	epic = {"on": true, "done": [], "san": 0, "r0": int(stats.get("raids", 0)),
+		"ac": int(stats.get("dc", {}).get("aclik", 0)), "ac_day": day, "d0": day}
+	toast.emit("Destan başladı: %d büyük iş kabileni bekliyor (Kabile › Durum)." % EPIC.size(), false)
+
+func epic_title() -> String:
+	var t: String = EPIC_T[0][1]
+	for e in EPIC_T:
+		if int(epic.get("san", 0)) >= int(e[0]):
+			t = e[1]
+	return t
+
+func epic_max() -> int:
+	var n := 0
+	for e in EPIC:
+		n += int(e.s)
+	return n
+
+func epic_prog(k: String) -> Array:
+	match k:
+		"zafer3": return [(1 if count("anit") > 0 else 0) + (1 if int(stats.get("cwin", 0)) == 1 or (cult >= CULT_WIN and age >= 4) else 0) + (1 if int(stats.get("uwin", 0)) == 1 else 0), 3]
+		"pop150": return [vil.size(), 150]
+		"pop250": return [vil.size(), 250]
+		"cult50": return [int(cult), 50000]
+		"reis10": return [chiefs.size(), 10]
+		"yil100": return [day / (SDAYS * 4) + 1, 100]
+		"usta10": return [vil.filter(func(v): return str(v.get("ti", "")) != "").size(), 10]
+		"tas12": return [count("menhir"), 12]
+		"birlik": return union_prog()
+		"bolluk": return [mini(int(st.f), mini(int(st.w), int(st.s))), 3000]
+		"tok": return [mini(100, day - int(epic.get("ac_day", day))), 100]
+		"akin10": return [int(stats.get("raids", 0)) - int(epic.get("r0", 0)), 10]
+	return [0, 1]
+
+## en yakın bitecek destan işi (yoksa boş)
+func epic_next() -> Dictionary:
+	var best := {}
+	var bf := -1.0
+	for e in EPIC:
+		if epic.get("done", []).has(e.k):
+			continue
+		var p := epic_prog(e.k)
+		var f := float(p[0]) / float(maxi(1, p[1]))
+		if f > bf:
+			bf = f
+			best = e
+	return best
+
+func epic_check() -> void:
+	if not epic_on():
+		if won and scen == "" and not over:
+			epic_start()   # eski kayıt: zafer var, destan yok
+		return
+	var ac := int(stats.get("dc", {}).get("aclik", 0))
+	if ac > int(epic.get("ac", 0)):
+		epic.ac = ac
+		epic.ac_day = day
+	for e in EPIC:
+		if epic.done.has(e.k):
+			continue
+		var p := epic_prog(e.k)
+		if p[0] >= p[1]:
+			var t0 := epic_title()
+			epic.done.append(e.k)
+			epic.san = int(epic.san) + int(e.s)
+			cult += 200.0 * int(e.s)
+			add_mood(6, 5)
+			toast.emit("Destan: %s! +%d şan." % [e.n, e.s], false)
+			if epic_title() != t0:
+				toast.emit("Kabile artık \"%s\" diye anılıyor." % epic_title(), false)
+			return   # bir seferde bir iş: bildirimler üst üste binmesin
 
 ## birlik zaferi: Tunç Çağı'nda bulunan bütün komşular (en az 3) müttefik
 func union_prog() -> Array:
