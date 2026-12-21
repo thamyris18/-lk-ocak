@@ -210,7 +210,7 @@ const RITUALS := {
 	"ata": {"n": "Atalara saygı", "f": 12, "d": "Kabile mutlu olur, bilgi ve kültür gelir."},
 	# geç oyun: biriken odun, taş ve bilgiyi kültüre çevirir
 	"solen": {"n": "Şölen", "f": 40, "w": 40, "age": 1, "d": "Kabile toplanır: +20 kültür, mutluluk, komşularla ilişki +5."},
-	"masal": {"n": "Masallar", "f": 0, "kp": 8, "age": 1, "d": "Yaşlılar bildiklerini anlatır: 8 bilgi gider, +40 kültür gelir. Cilalı Taş Çağı'ndan sonra 3 günde bir yapılabilir."},
+	"masal": {"n": "Masallar", "f": 0, "kp": 8, "age": 1, "d": "Yaşlılar bildiklerini anlatır: her bilgi 5 kültür olur (8 bilgiyle +40). Cilalı Taş Çağı'ndan sonra 3 günde bir yapılabilir ve biriken bilginin üçte birini (en çok 40) birden anlatır."},
 	"tas": {"n": "Taş töreni", "f": 10, "w": 40, "s": 120, "age": 2, "d": "Büyük taşlar dikilir: +40 kültür, +1 bilgi."},
 }
 
@@ -395,6 +395,7 @@ var soc_t := 0.0
 var bodies: Array = []             # gömülmeyi bekleyen ölüler: {x, y, name, d, cl}
 var fest_day := -1                 # şenlik günü
 var rit_q := ""                    # şamanın yapacağı ritüel
+var rit_kp := 8                    # sıradaki masal için ödenen bilgi (kültür bununla)
 var rit_cd := {}                   # ritüel -> yeniden yapılabileceği gün
 var buffs := {}                    # geçici etkiler: {"av": gün, "sifa": gün}
 var faith := ""                    # kabile inancı
@@ -1586,6 +1587,15 @@ func ritual_why(k: String) -> String:
 		return "hasta yok"
 	return "ok"
 
+## Masallar: bilgi başına 5 kültür. Cilalı Taş'tan sonra biriken bilginin üçte biri birden (8–40):
+## geç oyunda bilgi boşta birikiyordu (2000 günlük ölçümde 700'ü geçti)
+func masal_kp() -> int:
+	return 8 if age < 2 else clampi(kp / 3, 8, 40)
+
+## şaman kartı ve Gelenekler'deki bedel yazısı (masalın bedeli bilgiye göre değişir)
+func rit_cost_now(k: String) -> String:
+	return "%d bilgi" % masal_kp() if k == "masal" else rit_cost(k)
+
 func rit_gap(k: String) -> int:
 	# Cilalı Taş'tan sonra biriken bilgi masallarla kültüre döner
 	return 3 if k == "masal" and age >= 2 else 8
@@ -1598,7 +1608,9 @@ func order_ritual(k: String) -> String:
 	st.f -= R.f
 	st.w -= int(R.get("w", 0))
 	st.s -= int(R.get("s", 0))
-	kp -= int(R.get("kp", 0))
+	var pk: int = masal_kp() if k == "masal" else int(R.get("kp", 0))
+	kp -= pk
+	rit_kp = pk
 	rit_cd[k] = day + rit_gap(k)
 	rit_q = k
 	for v in vil:
@@ -1642,8 +1654,8 @@ func do_ritual(k: String, v: Dictionary) -> void:
 					tribe_rel(t, 5)
 			say("Büyük şölen: bütün kabile ocağın başında. Komşular da davet edildi.", false, v.x, v.y)
 		"masal":
-			cult += 38.0
-			say("%s kış masallarını anlattı; çocuklar ezberledi." % v.name, false, v.x, v.y)
+			cult += 5.0 * rit_kp - 2.0
+			say("%s kış masallarını anlattı; çocuklar ezberledi (+%d kültür)." % [v.name, 5 * rit_kp], false, v.x, v.y)
 		"tas":
 			cult += 38.0
 			gain_kp(1, "taş dikme töreni")
@@ -3361,6 +3373,9 @@ func advice() -> Array:
 		out.append("Su azalıyor: sucu ata%s." % ("" if count("well") > 0 else " ya da Gelişim'den kuyu kazmayı öğren"))
 	if season() < 3 and fc.cap_short:
 		out.append("Kışın yiyeceği depoya sığmaz (%d gerekir, yer %d): depo kur ya da ambara yükselt." % [fc.store_need, scap()])
+	var fs := field_short()
+	if fs > 0:
+		out.append("Tarla az: %d kişiye %d tarla var, en az %d gerek. Kışa yiyecek yetmeyebilir: İnşa › Yiyecek'ten tarla kur." % [pop, count("field"), count("field") + fs])
 	if season() < 3 and fc.to_winter <= 10 and not (fc.ok_food and fc.ok_wood):
 		out.append("Kışa %d gün var, %s eksik: Kabile panelinden kış kuralını aç." % [fc.to_winter, "yiyecek" if not fc.ok_food else "odun"])
 	if pop >= cap() and not bld.any(func(b): return b.k == "hut" and not b.done):
@@ -3384,6 +3399,8 @@ func advice() -> Array:
 		out.append("%d bilgi puanın var: Gelişim panelinden bir buluş öğren." % kp)
 	elif TRAD.keys().any(func(tk): return trad_why(tk) == ""):
 		out.append("%d bilgi puanın var: Gelişim panelinin başındaki Gelenekler'den birini güçlendir." % kp)
+	elif age >= 1 and kp >= 24 and count("shaman") > 0:
+		out.append("%d bilgi birikti: Gelişim › Gelenekler'den Masallar ile kültüre çevir (%d bilgiyle +%d kültür)." % [kp, masal_kp(), 5 * masal_kp()])
 	var fr := free_count()
 	if fr >= 3:
 		out.append("%d köylü boşta: İşçiler panelinden iş ver." % fr)
@@ -3408,11 +3425,11 @@ func advice() -> Array:
 					tbx = tb
 			if tbx != null:
 				if not tbx.get("tr", false) and tbx.rel >= 10:
-					out.append("%s ile ticaret yolu aç (Kabile → Komşular)." % tbx.n)
+					out.append("%s ile ticaret yolu aç (Kabile › Komşular)." % tbx.n)
 				elif tbx.rel < ALLY_REL:
 					out.append("%s ile ittifak için ilişki %d olmalı (şimdi %d): hediye gönder." % [tbx.n, ALLY_REL, tbx.rel])
 				else:
-					out.append("%s ittifaka hazır: Kabile → Komşular → İttifak." % tbx.n)
+					out.append("%s ittifaka hazır: Kabile › Komşular › İttifak." % tbx.n)
 	if day >= 8 and exped == null and not specs.any(func(sp): return sp.found):
 		out.append("Çevre hâlâ bilinmiyor: bir köylüyü keşfe gönder.")
 	if out.is_empty():
@@ -4467,6 +4484,9 @@ func new_day() -> void:
 			gain_kp(1, "nüfus %d oldu" % m)
 	if day > 0 and day % (SDAYS * 4) == 0:
 		gain_kp(1, "bir yıl daha atlatıldı")
+		var fs := field_short()
+		if fs > 0:
+			toast.emit("Tarla az: %d kişiye %d tarla. Bu yıl %d tarla daha kurulmazsa kışa yiyecek yetmeyebilir." % [vil.size(), count("field"), fs], true)
 	if day % 8 == 0 and count("totem"):
 		gain_kp(mini(2, count("totem")), "atalara saygı")
 	age_day()
@@ -4897,7 +4917,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_kp": rit_kp, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
@@ -4944,6 +4964,7 @@ func load_data(d: Dictionary) -> bool:
 		bodies.append({"x": float(bd.x), "y": float(bd.y), "name": bd.name, "d": int(bd.d), "cl": false})
 	fest_day = int(d.get("fest_day", -1))
 	rit_q = d.get("rit_q", "")
+	rit_kp = int(d.get("rit_kp", 8))
 	rit_cd = {}
 	for q in d.get("rit_cd", {}):
 		rit_cd[q] = int(d.rit_cd[q])
@@ -6329,6 +6350,15 @@ func mgr_target() -> Dictionary:
 	give.call("herd", 1)
 	give.call("shaman", 1)
 	return t
+
+## büyük köyde eksik tarla sayısı (yoksa 0): Cilalı Taş'tan sonra, 30 kişiden kalabalık köyde 2 + nüfus/3 tarla.
+## Ölçümde 30 tarlada kalan köy 100 kişiyi geçince her birkaç yılda kıtlığa giriyordu, 2 + nüfus/3 kuran köy hiç girmedi.
+## Yiyecek kışın sonuna dek yetiyorsa uyarı yok.
+func field_short() -> int:
+	var pop := vil.size()
+	if age < 2 or pop < 30 or forecast().ok_food:
+		return 0
+	return maxi(0, 2 + pop / 3 - count("field"))
 
 # depoda bol odun / taş: kış odununun iki katı (en az 400) / 300 taş (en pahalı yapı 120 taş)
 func wood_ample() -> bool:
@@ -8756,7 +8786,7 @@ func chief_day() -> void:
 			chief = -1
 			succ = true
 	if day == tore_next and tore.size() < tore_max() and day > 0:
-		toast.emit("Yaşlılar toplandı: yeni bir töre konabilir (Kabile → Kurallar).", false)
+		toast.emit("Yaşlılar toplandı: yeni bir töre konabilir (Kabile › Kurallar).", false)
 
 func chief_died(v: Dictionary, why: String) -> void:
 	if not chiefs.is_empty() and int(chiefs[-1].d1) < 0:

@@ -1545,7 +1545,7 @@ func render_acts(sel) -> void:
 				var rkey: String = rk2
 				if g.age < int(Game.RITUALS[rkey].get("age", 0)):
 					continue
-				_act("%s (%s)" % [Game.RITUALS[rkey].n, Game.rit_cost(rkey)], func():
+				_act("%s (%s)" % [Game.RITUALS[rkey].n, g.rit_cost_now(rkey)], func():
 					var why := g.order_ritual(rkey)
 					show_toast(("Şaman %s için hazırlanıyor: %s" % [Game.RITUALS[rkey].n.to_lower(), Game.RITUALS[rkey].d]) if why == "ok" else "%s: %s" % [Game.RITUALS[rkey].n, why], false))
 			return

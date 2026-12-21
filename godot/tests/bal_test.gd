@@ -37,7 +37,7 @@ func want_list() -> Array:
 		w.append("hut")
 	if g.count("store") < 1 + pop / 12:
 		w.append("store")
-	if g.count("field") < mini(30, 2 + pop / 3) and g.age >= 1:
+	if g.count("field") < mini(60, 2 + pop / 3) and g.age >= 1:   # 30'da kalan köy 100 kişiyi geçince kıtlığa giriyordu
 		w.append("field")
 	for k in ["healer", "well", "workshop", "tailor", "rack", "lodge", "shaman", "grave", "totem"]:
 		if g.count(k) < 1:

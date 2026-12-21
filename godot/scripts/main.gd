@@ -429,6 +429,20 @@ func _ready() -> void:
 				g.tech[k] = 1
 			g.kp = 40
 			ui.tree.call_deferred("open")
+		elif hs == "#demomasal":
+			# Gelenekler sekmesi: Cilalı Taş, birikmiş bilgi, şaman hazır (masal kartı başta)
+			g.age = 2
+			g.kp = 150
+			var fcm := g.fire()
+			var shm = null
+			for r in range(3, 14):
+				for dx in range(-r, r + 1):
+					if shm == null and g.can_place(fcm.i + dx, fcm.j + r, "shaman"):
+						shm = g.add_bld("shaman", fcm.i + dx, fcm.j + r, true)
+			g.want.shaman = 1
+			g.assign_roles()
+			ui.tree.call_deferred("open")
+			ui.tree.call_deferred("set_tab", "trad")
 		elif hs.begins_with("#demosaman"):
 			# şaman kartı: Cilalı Taş törenleri görünsün
 			g.age = 2

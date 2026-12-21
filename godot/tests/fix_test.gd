@@ -1359,6 +1359,62 @@ func _init():
 	gcp.bld_at[cj * Game.N + ci + 1] = null
 	gcp.cell_dirty(ci + 1, cj)
 	ok.append(["bina kalkınca yol yeniden bulunur", gcp.astar(fcp.i, fcp.j + 2, ci, cj) != null])
+	# geç oyun: masallar biriken bilginin üçte birini (8–40) kültüre çevirir; tarla az uyarısı
+	var gms := Game.new()
+	gms.fresh_game()
+	var fms := gms.fire()
+	var shm = null
+	for dx in range(3, 14):
+		if gms.can_place(fms.i + dx, fms.j - 4, "shaman"):
+			shm = gms.add_bld("shaman", fms.i + dx, fms.j - 4, true)
+			break
+	gms.want.shaman = 1
+	gms.assign_roles()
+	var shv = null
+	for vq in gms.vil:
+		if vq.role == "shaman":
+			shv = vq
+	gms.age = 1
+	gms.kp = 120
+	var mk1 := gms.masal_kp()
+	gms.age = 2
+	var mk_hi := gms.masal_kp()
+	gms.kp = 30
+	var mk_mid := gms.masal_kp()
+	gms.kp = 10
+	var mk_lo := gms.masal_kp()
+	ok.append(["masal bedeli: Orta Taş 8, sonra bilginin üçte biri 8–40 (%d, %d, %d, %d)" % [mk1, mk_hi, mk_mid, mk_lo], mk1 == 8 and mk_hi == 40 and mk_mid == 10 and mk_lo == 8])
+	gms.kp = 120
+	var mwhy := gms.order_ritual("masal")
+	var kp_after: int = gms.kp
+	var gms2 := Game.new()
+	gms2.load_data(JSON.parse_string(JSON.stringify(gms.ser())))
+	var cm0: float = gms.cult
+	if shv != null:
+		gms.do_ritual("masal", shv)
+	ok.append(["masal 40 bilgi alır, +200 kültür verir, ödenen bilgi kayda girer (%s, %d, %.0f, %d)" % [mwhy, kp_after, gms.cult - cm0, gms2.rit_kp], shm != null and shv != null and mwhy == "ok" and kp_after == 80 and absf(gms.cult - cm0 - 200.0) < 0.01 and gms2.rit_kp == 40])
+	# tarla az: Cilalı Taş'ta 60 kişi, 5 tarla, yiyecek yok → 2 + 60/3 - 5 = 17 eksik
+	var gfs := Game.new()
+	gfs.fresh_game()
+	var ffs := gfs.fire()
+	while gfs.vil.size() < 60:
+		gfs.add_vil(ffs.i + 0.5, ffs.j + 1.2)
+	var nfs := 0
+	for jj in range(-12, 12):
+		for ii in range(-12, 12):
+			if nfs < 5 and gfs.can_place(ffs.i + ii, ffs.j + jj, "field"):
+				gfs.add_bld("field", ffs.i + ii, ffs.j + jj, true)
+				nfs += 1
+	gfs.age = 2
+	gfs.st.f = 0
+	var fs_a := gfs.field_short()
+	var adv_a: bool = gfs.advice().any(func(x): return str(x).begins_with("Tarla az"))
+	gfs.age = 1
+	var fs_age1 := gfs.field_short()
+	gfs.age = 2
+	gfs.st.f = 999999
+	var fs_ok := gfs.field_short()
+	ok.append(["büyük köyde tarla az uyarısı (eksik %d, danışman %s, Orta Taş %d, yiyecek bolken %d)" % [fs_a, adv_a, fs_age1, fs_ok], fs_a == 2 + 60 / 3 - gfs.count("field") and gfs.count("field") == 5 and adv_a and fs_age1 == 0 and fs_ok == 0])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

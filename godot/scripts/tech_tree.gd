@@ -29,6 +29,9 @@ var d_btn: Button
 var trad_wrap: ScrollContainer
 var trad_grid: GridContainer
 var trad_cards := {}
+var masal_box: PanelContainer   # biriken bilgi masallarla kültüre döner
+var masal_lbl: Label
+var masal_btn: Button
 
 func setup(game: Game, u) -> void:
 	g = game
@@ -183,6 +186,36 @@ func setup(game: Game, u) -> void:
 		cv.add_child(b)
 		trad_grid.add_child(cp)
 		trad_cards[tk] = {"n": n, "p": pips, "d": d, "b": b}
+	# masallar: geç oyunda bilgi boşta birikmesin (Cilalı Taş'tan sonra sekmenin başında)
+	masal_box = PanelContainer.new()
+	masal_box.add_theme_stylebox_override("panel", dsb)
+	masal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var mh := HBoxContainer.new()
+	mh.add_theme_constant_override("separation", 10)
+	masal_box.add_child(mh)
+	var mv := VBoxContainer.new()
+	mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mh.add_child(mv)
+	var mt := Label.new()
+	mt.text = "Masallar: bilgi kültüre döner"
+	mt.add_theme_font_size_override("font_size", 16)
+	mt.add_theme_color_override("font_color", FIRE)
+	mv.add_child(mt)
+	masal_lbl = Label.new()
+	masal_lbl.add_theme_font_size_override("font_size", 12)
+	masal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mv.add_child(masal_lbl)
+	masal_btn = ui._button("Anlat")
+	masal_btn.custom_minimum_size = Vector2(110, 40)
+	masal_btn.add_theme_font_size_override("font_size", 14)
+	masal_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	masal_btn.pressed.connect(func():
+		var why: String = g.order_ritual("masal")
+		ui.show_toast(("Şaman masallara hazırlanıyor: %d bilgiyle +%d kültür." % [g.rit_kp, 5 * g.rit_kp]) if why == "ok" else "Masallar: " + why, false)
+		key = ""
+		refresh())
+	mh.add_child(masal_btn)
+	tv.add_child(masal_box)
 
 func open() -> void:
 	g = ui.g
@@ -246,7 +279,7 @@ func refresh() -> void:
 	g = ui.g
 	if not visible or g == null:
 		return
-	var k := "%s|%d|%d|%d|%d|%d|%d|%s|%s" % [tab, g.kp, g.tech.size(), g.age, int(g.st.get("cu", 0)), int(g.st.get("sn", 0)), g.day, sel, str(g.trad)]
+	var k := "%s|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [tab, g.kp, g.tech.size(), g.age, int(g.st.get("cu", 0)), int(g.st.get("sn", 0)), g.day, sel, str(g.trad), g.ritual_why("masal") if tab == "trad" else ""]
 	if k == key:
 		return
 	key = k
@@ -274,7 +307,7 @@ func _detail() -> void:
 	d_state.text = ["Öğrenildi", "Şimdi alınabilir", "Bilgi yetmiyor (%d/%d)" % [g.kp, int(x.cost)], "Koşul eksik", "Sonraki çağlarda"][s] + "  ·  " + Game.AGES[int(x.age)]
 	var txt: String = x.d
 	if x.has("req"):
-		txt += "\n\nÖn koşul: %s%s" % [g.tech_def(x.req).name, " ✓" if g.tech.has(x.req) else ""]
+		txt += "\n\nÖn koşul: %s%s" % [g.tech_def(x.req).name, " (öğrenildi)" if g.tech.has(x.req) else ""]
 	if x.has("need") and s != 0:
 		txt += "\nBu çağdan en az %d buluş (%d/%d)" % [int(x.need), g._age_done(int(x.age)), int(x.need)]
 	if s != 0 and x.has("up"):
@@ -282,7 +315,7 @@ func _detail() -> void:
 		if not rq.is_empty():
 			txt += "\n\nKöyün hazır olması gerekenler:"
 			for q in rq:
-				txt += "\n%s %s: %s" % ["•" if not q[1] else "✓", q[0], "tamam" if q[1] else "%d/%d" % [q[2], q[3]]]
+				txt += "\n%s %s: %s" % ["•", q[0], "tamam" if q[1] else "%d/%d" % [q[2], q[3]]]
 	if s == 3:
 		var why: String = g.tech_why(x)
 		if why != "" and not why.begins_with("Köy henüz"):
@@ -314,7 +347,14 @@ func _trads() -> void:
 	if g.age < 1:
 		note.text = "Gelenekler Orta Taş Çağı'nda açılır."
 		trad_grid.visible = false
+		masal_box.visible = false
 		return
+	masal_box.visible = true
+	masal_box.get_parent().move_child(masal_box, 1 if g.age >= 2 else -1)
+	var mw: String = g.ritual_why("masal")
+	var mk: int = g.masal_kp()
+	masal_lbl.text = "Şaman yaşlıların bildiklerini anlatır, her bilgi 5 kültür olur. Şimdi %d bilgiyle +%d kültür, %d günde bir.%s" % [mk, 5 * mk, g.rit_gap("masal"), "" if mw == "ok" else "\n" + mw]
+	masal_btn.disabled = mw != "ok"
 	trad_grid.visible = true
 	note.text = "Gelenekler kabilenin ustalığıdır: her kademe o işi kalıcı olarak güçlendirir. Kademe sınırı şimdi %d; çağ ilerledikçe artar." % g.trad_max()
 	trad_grid.columns = 3 if size.x > 700 else 2
