@@ -396,6 +396,8 @@ var bodies: Array = []             # gömülmeyi bekleyen ölüler: {x, y, name,
 var fest_day := -1                 # şenlik günü
 var rit_q := ""                    # şamanın yapacağı ritüel
 var rit_kp := 8                    # sıradaki masal için ödenen bilgi (kültür bununla)
+var prep := {}                     # hedef çağ → çağ hazırlığıyla sayılan kış (kayda girer)
+var prep_cd := -1                  # sonraki çağ hazırlığı günü
 var rit_cd := {}                   # ritüel -> yeniden yapılabileceği gün
 var buffs := {}                    # geçici etkiler: {"av": gün, "sifa": gün}
 var faith := ""                    # kabile inancı
@@ -2272,6 +2274,8 @@ func _reset_p4() -> void:
 	fest_day = -1
 	rit_q = ""
 	rit_cd = {}
+	prep = {}
+	prep_cd = -1
 	buffs = {}
 	faith = ""
 	faith_ask = false
@@ -2447,85 +2451,123 @@ func _build_masks() -> void:
 			gr.update()
 			_grids.append(gr)
 	_wst.resize(N * N)
-	_comp = PackedInt32Array()
+	_cmaps = [CompMap.new(0), CompMap.new(1), CompMap.new(2)]
 	for j in N:
 		for i in N:
 			_cell_set(i, j)
-	_label_comps()
+	for m in 3:
+		_cmaps[m].label(self)
 
-## köylü ızgarasının bağlı bölgeleri (4 komşuluk; çapraz adım iki yan kare açıksa atıldığı için sonuç aynı).
-## Ulaşılamayan hedefe A* bütün haritayı tarıyordu (başarısız arama ~6 ms, başarılı ~0.07 ms):
-## bölgeler farklıysa yol hiç aranmaz.
-var _comp := PackedInt32Array()
-var _comp_next := 0
-var _comp_dirty := false
-var _comp_split := false
+## ızgaraların bağlı bölgeleri (4 komşuluk; çapraz adım iki yan kare açıksa atıldığı için sonuç aynı).
+## Ulaşılamayan hedefe A* bütün haritayı tarıyordu (başarısız arama ~6 ms, akıncıda ~14 ms; başarılı ~0.07 ms):
+## bölgeler farklıysa yol hiç aranmaz. Her ızgaranın (köylü, kurt, akıncı) kendi bölge haritası var.
+class CompMap:
+	var m := 0
+	var lab := PackedInt32Array()   # kare → bölge (kapalı kare -1)
+	var next := 0
+	var dirty := false              # iki bölge birleşmiş olabilir: baştan etiketlenmeli
+	var split := false              # bölge bölünmüş olabilir ("yol olabilir" demek zararsız)
 
-func _label_comps() -> void:
-	var n := N * N
-	var open := PackedByteArray()
-	open.resize(n)
-	for q in n:
-		open[q] = 1 if walk(q % N, q / N) else 0
-	_comp = PackedInt32Array()
-	_comp.resize(n)
-	_comp.fill(-1)
-	var lab := 0
-	var stack := PackedInt32Array()
-	for q0 in n:
-		if open[q0] == 0 or _comp[q0] >= 0:
-			continue
-		_comp[q0] = lab
-		stack.append(q0)
-		while not stack.is_empty():
-			var q: int = stack[stack.size() - 1]
-			stack.resize(stack.size() - 1)
-			var i := q % N
-			if i > 0 and open[q - 1] == 1 and _comp[q - 1] < 0:
-				_comp[q - 1] = lab
-				stack.append(q - 1)
-			if i < N - 1 and open[q + 1] == 1 and _comp[q + 1] < 0:
-				_comp[q + 1] = lab
-				stack.append(q + 1)
-			if q >= N and open[q - N] == 1 and _comp[q - N] < 0:
-				_comp[q - N] = lab
-				stack.append(q - N)
-			if q < n - N and open[q + N] == 1 and _comp[q + N] < 0:
-				_comp[q + N] = lab
-				stack.append(q + N)
-		lab += 1
-	_comp_next = lab
-	_comp_dirty = false
-	_comp_split = false
+	func _init(mm: int) -> void:
+		m = mm
 
-## bir karenin bölgeleri: açıksa kendi bölgesi, kapalıysa (bina, A* o an açar) açık komşularınınki
-func _comp_set(i: int, j: int) -> PackedInt32Array:
-	var r := PackedInt32Array()
-	i = clampi(i, 0, N - 1)
-	j = clampi(j, 0, N - 1)
-	var c := _comp[j * N + i]
-	if c >= 0:
-		r.append(c)
+	func label(g) -> void:
+		var N: int = Game.N
+		var n := N * N
+		var open := PackedByteArray()
+		open.resize(n)
+		var gr: AStarGrid2D = g._grids[m]   # A* ile aynı kapalılık (yürüme kuralı sonradan değişse bile)
+		for q in n:
+			open[q] = 0 if gr.is_point_solid(Vector2i(q % N, q / N)) else 1
+		lab = PackedInt32Array()
+		lab.resize(n)
+		lab.fill(-1)
+		var c := 0
+		var stack := PackedInt32Array()
+		for q0 in n:
+			if open[q0] == 0 or lab[q0] >= 0:
+				continue
+			lab[q0] = c
+			stack.append(q0)
+			while not stack.is_empty():
+				var q: int = stack[stack.size() - 1]
+				stack.resize(stack.size() - 1)
+				var i := q % N
+				if i > 0 and open[q - 1] == 1 and lab[q - 1] < 0:
+					lab[q - 1] = c
+					stack.append(q - 1)
+				if i < N - 1 and open[q + 1] == 1 and lab[q + 1] < 0:
+					lab[q + 1] = c
+					stack.append(q + 1)
+				if q >= N and open[q - N] == 1 and lab[q - N] < 0:
+					lab[q - N] = c
+					stack.append(q - N)
+				if q < n - N and open[q + N] == 1 and lab[q + N] < 0:
+					lab[q + N] = c
+					stack.append(q + N)
+			c += 1
+		next = c
+		dirty = false
+		split = false
+
+	## bir karenin bölgeleri: açıksa kendi bölgesi, kapalıysa (bina, A* o an açar) açık komşularınınki
+	func comp_set(i: int, j: int) -> PackedInt32Array:
+		var N: int = Game.N
+		var r := PackedInt32Array()
+		i = clampi(i, 0, N - 1)
+		j = clampi(j, 0, N - 1)
+		var c := lab[j * N + i]
+		if c >= 0:
+			r.append(c)
+			return r
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var ni: int = i + d.x
+			var nj: int = j + d.y
+			if ni >= 0 and nj >= 0 and ni < N and nj < N:
+				var cn := lab[nj * N + ni]
+				if cn >= 0 and not r.has(cn):
+					r.append(cn)
 		return r
-	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		var ni: int = i + d.x
-		var nj: int = j + d.y
-		if ni >= 0 and nj >= 0 and ni < N and nj < N:
-			var cn := _comp[nj * N + ni]
-			if cn >= 0 and not r.has(cn):
-				r.append(cn)
-	return r
 
-## iki kare arasında köylü yolu olabilir mi (yanlışlıkla "yok" demez; bina kurulup bölge bölününce "var" diyebilir)
-func comp_link(si: int, sj: int, ti: int, tj: int) -> bool:
-	if _wdirty or _grids.size() != 3:
+	## kare değişti: kapandıysa bölge bölünmüş olabilir, açıldıysa komşu bölgeye katılır
+	func set_cell(i: int, j: int, open_now: bool) -> void:
+		var N: int = Game.N
+		if lab.size() != N * N or dirty:
+			return
+		var q := j * N + i
+		if not open_now:
+			if lab[q] >= 0:
+				lab[q] = -1
+				split = true
+		elif lab[q] < 0:
+			var ns := comp_set(i, j)
+			if ns.is_empty():
+				lab[q] = next
+				next += 1
+			elif ns.size() == 1:
+				lab[q] = ns[0]
+			else:
+				dirty = true
+
+var _cmaps: Array = []   # m → CompMap
+
+func _label_comps(m := 0) -> void:
+	_cmaps[m].label(self)
+
+func _comp_set(i: int, j: int, m := 0) -> PackedInt32Array:
+	return _cmaps[m].comp_set(i, j)
+
+## iki kare arasında yol olabilir mi (yanlışlıkla "yok" demez; bina kurulup bölge bölününce "var" diyebilir)
+func comp_link(si: int, sj: int, ti: int, tj: int, m := 0) -> bool:
+	if _wdirty or _grids.size() != 3 or _cmaps.size() != 3:
 		_build_masks()
-	if _comp_dirty or _comp.size() != N * N:
-		_label_comps()
+	var cm: CompMap = _cmaps[m]
+	if cm.dirty or cm.lab.size() != N * N:
+		cm.label(self)
 	if absi(si - ti) + absi(sj - tj) <= 1:
 		return true
-	var a := _comp_set(si, sj)
-	var b := _comp_set(ti, tj)
+	var a := cm.comp_set(si, sj)
+	var b := cm.comp_set(ti, tj)
 	for c in a:
 		if b.has(c):
 			return true
@@ -2535,25 +2577,13 @@ func _cell_set(i: int, j: int) -> void:
 	var q := j * N + i
 	var c := Vector2i(i, j)
 	for m in 3:
-		_grids[m].set_point_solid(c, not _ok(m, i, j))
+		var op := _ok(m, i, j)
+		_grids[m].set_point_solid(c, not op)
+		if _cmaps.size() == 3:
+			_cmaps[m].set_cell(i, j, op)
 	var w := _w0(q)
 	_grids[0].set_point_weight_scale(c, w)
 	_wst[q] = 1 if wear.size() == N * N and wear[q] > 25 else 0
-	if _comp.size() == N * N and not _comp_dirty:
-		if not walk(i, j):
-			if _comp[q] >= 0:
-				_comp[q] = -1
-				_comp_split = true   # bölge bölünmüş olabilir: ilk başarısız aramada baştan etiketlenir
-		elif _comp[q] < 0:
-			# kare açıldı: komşuların tek bölgesine katılır; iki bölgeyi birleştiriyorsa baştan etiketlenir
-			var ns := _comp_set(i, j)
-			if ns.is_empty():
-				_comp[q] = _comp_next
-				_comp_next += 1
-			elif ns.size() == 1:
-				_comp[q] = ns[0]
-			else:
-				_comp_dirty = true
 
 ## bir kare değişti (bina kuruldu, kalktı, taşındı): yalnız onu güncelle
 func cell_dirty(i: int, j: int) -> void:
@@ -2760,7 +2790,7 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 		return []
 	if _wdirty:
 		_build_masks()
-	if m == 0 and not comp_link(si, sj, ti, tj):
+	if not comp_link(si, sj, ti, tj, m):
 		return null
 	var gr: AStarGrid2D = _grids[m]
 	var S := Vector2i(si, sj)
@@ -2778,8 +2808,8 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 	if es:
 		gr.set_point_solid(E, true)
 	if ids.is_empty():
-		if m == 0 and _comp_split:
-			_label_comps()   # yeni binalar bir yeri kapatmış: bir dahaki sefere aranmadan bilinsin
+		if _cmaps[m].split:
+			_cmaps[m].label(self)   # yeni binalar bir yeri kapatmış: bir dahaki sefere aranmadan bilinsin
 		return null
 	var p: Array = []
 	for k in range(1, ids.size()):
@@ -3001,7 +3031,7 @@ func _fn_try(o: Dictionary, k: String, lim: int, vx: float, vy: float, vc: Packe
 	if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t or seen[o.j * N + o.i] == 0:
 		return
 	# köylünün bölgesinden ulaşılamayan kaynak aday sayılmaz (suyun öte yanındaki orman)
-	var oc := _comp[o.j * N + o.i]
+	var oc: int = _cmaps[0].lab[o.j * N + o.i]
 	if oc >= 0 and not vc.is_empty() and not vc.has(oc):
 		return
 	var zm: int = zmask[o.j * N + o.i] if zmask.size() == N * N else 0
@@ -3323,7 +3353,9 @@ func free_tail(v: Dictionary) -> bool:
 		return true
 	if pb == 1 and try_build(v):
 		return true
-	if pw >= 1 and st.wa < water_need() * 2 and water_busy() < 2 and try_water(v):
+	# su sıkıntısında boştakiler köyün dörtte biri su taşıyana dek yardım eder (eskiden 2 kişi taşıyorsa hiç)
+	var wneed := water_need()
+	if pw >= 1 and st.wa < wneed * 2 and water_busy() < (maxi(2, vil.size() / 4) if st.wa < wneed else 2) and try_water(v):
 		return true
 	if try_gather(v, pick_kinds()):
 		return true
@@ -3391,6 +3423,8 @@ func advice() -> Array:
 	var cp := scap()
 	if st.w >= cp or st.s >= cp or st.f >= cp:
 		out.append("Depo dolu: yeni depo kur ya da ambara yükselt.")
+	if prep_why() == "":
+		out.append("Çağ şartlarından yalnız kış kaldı: Gelişim › Gelenekler'den %s ile 2 kış kazan (%s)." % [PREP[prep_age()].n, prep_cost_txt(prep_age())])
 	var cheap := 99
 	for x in TECH:
 		if tech_avail(x):
@@ -4917,7 +4951,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_kp": rit_kp, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
+		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
@@ -4965,6 +4999,11 @@ func load_data(d: Dictionary) -> bool:
 	fest_day = int(d.get("fest_day", -1))
 	rit_q = d.get("rit_q", "")
 	rit_kp = int(d.get("rit_kp", 8))
+	prep = {}
+	var pd: Dictionary = d.get("prep", {})
+	for pk in pd:
+		prep[str(pk)] = int(pd[pk])
+	prep_cd = int(d.get("prep_cd", -1))
 	rit_cd = {}
 	for q in d.get("rit_cd", {}):
 		rit_cd[q] = int(d.rit_cd[q])
@@ -5219,11 +5258,84 @@ func _age_done(a: int) -> int:
 			n += 1
 	return n
 
+## Çağ hazırlığı: öteki çağ şartları bitince yalnız kış bekleniyordu (Bakır'dan Tunç'a ~860 gün).
+## Bekleyen köy büyük bir işle (odun, taş, yiyecek, bilgi) kış şartından 2 kış düşer; 10 günde bir,
+## bir çağ geçişinde kış farkının en çok yarısı. Hiç yapılmazsa süre eskisi gibi.
+const PREP := {2: {"n": "Büyük tarla açımı", "d": "Ormanlık bir yamaç temizlenip toprağa hazırlanır."},
+	3: {"n": "Maden arayışı", "d": "Ustalar dağlarda yeşil taşlı damarları arar."},
+	4: {"n": "Döküm ocağı", "d": "Bakırı ve kalayı eritecek büyük ocak yapılır."}}
+const PREP_GAP := 10
+const PREP_W := 2
+
+func prep_got(a: int) -> int:
+	return int(prep.get(str(a), 0))
+
+func prep_cap(a: int) -> int:
+	return [0, 0, 8, 15, 21][clampi(a, 0, 4)]   # (20-4)/2, (50-20)/2, (93-50)/2
+
+func prep_cost(a: int) -> Dictionary:
+	return {"w": 150 * a, "s": 150 * a, "f": 50 * a, "kp": 5 * a}
+
+func prep_cost_txt(a: int) -> String:
+	var c := prep_cost(a)
+	return "%d odun, %d taş, %d yiyecek, %d bilgi" % [c.w, c.s, c.f, c.kp]
+
+## hazırlığın hedef çağı (yoksa -1): bir sonraki çağın gelişimi
+func prep_age() -> int:
+	var a := age + 1
+	if a < 2 or a > 4 or scen in ["kosu", "gunluk"] or age_free:
+		return -1
+	return a
+
+func prep_why() -> String:
+	var a := prep_age()
+	if a < 0:
+		return "bu çağda hazırlık yok" if age < 1 or age >= 4 else "bu oyunda çağ şartı yok"
+	var x := {}
+	for t2 in TECH:
+		if t2.has("up") and int(t2.up) == a:
+			x = t2
+	var miss := []
+	var wdone := false
+	for r in age_reqs(x):
+		if r[0].begins_with("Kış"):
+			wdone = r[1]
+		elif not r[1]:
+			miss.append(r[0])
+	if wdone:
+		return "kış şartı tamam"
+	if not miss.is_empty():
+		return "önce öteki şartlar: " + ", ".join(miss)
+	if prep_got(a) >= prep_cap(a):
+		return "bu çağ için hazırlık sınırı doldu (%d kış)" % prep_cap(a)
+	if prep_cd > day:
+		return "%d gün sonra yeniden" % (prep_cd - day)
+	var c := prep_cost(a)
+	if st.w < c.w or st.s < c.s or st.f < c.f or kp < c.kp:
+		return prep_cost_txt(a) + " gerek"
+	return ""
+
+func prep_do() -> bool:
+	if prep_why() != "":
+		return false
+	var a := prep_age()
+	var c := prep_cost(a)
+	st.w -= c.w
+	st.s -= c.s
+	st.f -= c.f
+	kp -= c.kp
+	prep[str(a)] = prep_got(a) + PREP_W
+	prep_cd = day + PREP_GAP
+	cult += 10.0
+	add_mood(4, 3)
+	toast.emit("%s tamamlandı: %s çağ şartından %d kış düştü." % [PREP[a].n, AGES[a], PREP_W], false)
+	return true
+
 # Çağ atlamak için köyün durumu: [ad, tamam mı, şimdiki, gereken]. Koşu ve günlükte yok.
 func age_reqs(x: Dictionary) -> Array:
 	if not x.has("up") or scen in ["kosu", "gunluk"] or age_free:
 		return []
-	var winters := day / (SDAYS * 4)
+	var winters := day / (SDAYS * 4) + prep_got(int(x.up))   # çağ hazırlığıyla sayılan kışlar da
 	var out := []
 	var hut_n := count("hut")
 	match int(x.up):
@@ -6285,7 +6397,8 @@ func mgr_target() -> Dictionary:
 			L.n -= m
 	# su
 	var wneed := water_need()
-	var wn := ceili(A / 7.0) + (1 if st.wa < wneed * 2 else 0) + (1 if st.wa < wneed else 0) + (1 if count("well") == 0 and A > 10 else 0)
+	# su ihtiyacın altındaysa her 12 yetişkine bir sucu daha (96 kişilik köyde yazın 15 sucu yetmedi, su haftalarca sıfırdı)
+	var wn := ceili(A / 7.0) + (1 if st.wa < wneed * 2 else 0) + (ceili(A / 12.0) if st.wa < wneed else 0) + (1 if count("well") == 0 and A > 10 else 0)
 	if st.wa > wcap() - 5:
 		wn = maxi(0, wn - 1)
 	give.call("water", maxi(1, wn))
@@ -6362,10 +6475,17 @@ func field_short() -> int:
 
 # depoda bol odun / taş: kış odununun iki katı (en az 400) / 300 taş (en pahalı yapı 120 taş)
 func wood_ample() -> bool:
-	return st.w >= maxi(400, ceili(vil.size() * 0.5 * DK * (1.0 - 0.08 * trad_lv("ocak"))) * SDAYS * 2)
+	return st.w >= maxi(maxi(400, prep_need("w")), ceili(vil.size() * 0.5 * DK * (1.0 - 0.08 * trad_lv("ocak"))) * SDAYS * 2)
 
 func stone_ample() -> bool:
-	return st.s >= 300
+	return st.s >= maxi(300, prep_need("s"))
+
+## sırada çağ hazırlığı varsa onun bedeli (+%20): yönetici odun/taşı bunun altında bol saymaz
+func prep_need(r: String) -> int:
+	var a := prep_age()
+	if a < 0 or prep_got(a) >= prep_cap(a) or day / (SDAYS * 4) + prep_got(a) >= [0, 4, 20, 50, 93][a]:
+		return 0
+	return ceili(prep_cost(a)[r] * 1.2)
 
 func mgr_tick() -> void:
 	var t := mgr_target()

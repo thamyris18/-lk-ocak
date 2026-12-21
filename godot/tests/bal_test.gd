@@ -60,7 +60,13 @@ func want_list() -> Array:
 		w.append("pottery")
 	return w
 
+var prep_n := 0
+
 func player_day() -> void:
+	# çağ hazırlığı: yalnız kış kaldıysa ve yiyecek kışa yetiyorsa
+	if g.prep_why() == "" and g.forecast().ok_food:
+		g.prep_do()
+		prep_n += 1
 	# gelişim: önce çağ, sonra en ucuz
 	var av := Game.TECH.filter(func(x): return g.tech_avail(x))
 	av.sort_custom(func(a, b): return (0 if a.has("up") else 100) + a.cost < (0 if b.has("up") else 100) + b.cost)
@@ -144,6 +150,7 @@ func _init() -> void:
 			print("  ", r)
 		print("  bitti: gün %d, köylü %d (en çok %d), çağ %d, dağıldı %s" % [g.day, g.vil.size(), g.stats.get("maxpop", 0), g.age, g.over])
 		print("  çağ günleri: ", age_day)
+		print("  çağ hazırlığı: ", prep_n)
 		print("  törenler: ", rit_n)
 		print("  ölümler: ", g.stats.get("dc", {}), " toplam ", g.stats.get("deaths", 0))
 		print("  gelenekler ", g.trad)

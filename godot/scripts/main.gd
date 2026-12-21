@@ -430,7 +430,8 @@ func _ready() -> void:
 			g.kp = 40
 			ui.tree.call_deferred("open")
 		elif hs == "#demomasal":
-			# Gelenekler sekmesi: Cilalı Taş, birikmiş bilgi, şaman hazır (masal kartı başta)
+			# Gelenekler sekmesi: Cilalı Taş, birikmiş bilgi, şaman hazır (masal ve çağ hazırlığı kartları başta)
+			g.age_free = false
 			g.age = 2
 			g.kp = 150
 			var fcm := g.fire()

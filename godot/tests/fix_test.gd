@@ -1244,6 +1244,12 @@ func _init():
 		gmc.bld.pop_back()
 	gmc.st.w = 3000
 	gmc.st.s = 3000
+	# su sıkıntısında daha çok sucu (96 kişilik köyde su haftalarca sıfırdı)
+	gmc.st.wa = 999
+	var wt_ok: int = int(gmc.mgr_target().water)
+	gmc.st.wa = 0
+	var wt_lo: int = int(gmc.mgr_target().water)
+	ok.append(["su yetmezse yönetici sucu ekler (%d → %d)" % [wt_ok, wt_lo], wt_lo >= wt_ok + 3])
 	# odun/taş bolken boştakiler çoğunlukla yiyecek toplar
 	gmc.st.f = 10
 	var bush_n := 0
@@ -1349,6 +1355,7 @@ func _init():
 				gcp.res_at[(cj + dj) * Game.N + ci + di] = null
 				gcp.tiles[(cj + dj) * Game.N + ci + di].t = "g"
 	var cp_open = gcp.astar(fcp.i, fcp.j + 2, ci, cj)
+	var cp_open2 = gcp.astar(fcp.i, fcp.j + 2, ci, cj, 2)
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
 		gcp.add_bld("store", ci + d.x, cj + d.y, true)
 	var cp_before = gcp.astar(fcp.i, fcp.j + 2, ci, cj)
@@ -1356,9 +1363,15 @@ func _init():
 	var cp_after = gcp.astar(fcp.i, fcp.j + 2, ci, cj)
 	var cp_us := Time.get_ticks_usec() - cp_t0
 	ok.append(["binalarla kapanan kareye yol yok, ikinci arama çabuk (%d µs)" % cp_us, cp_open != null and cp_before == null and cp_after == null and cp_us < 2000 and not gcp.comp_link(fcp.i, fcp.j + 2, ci, cj)])
+	# akıncı ızgarası da aynı (ulaşılamayan hedefe arama akın sırasında ~14 ms sürüyordu)
+	var cp_b2 = gcp.astar(fcp.i, fcp.j + 2, ci, cj, 2)
+	var cp_t2 := Time.get_ticks_usec()
+	var cp_a2 = gcp.astar(fcp.i, fcp.j + 2, ci, cj, 2)
+	var cp_us2 := Time.get_ticks_usec() - cp_t2
+	ok.append(["akıncı da kapalı kareye aramaz (%d µs)" % cp_us2, cp_open2 != null and cp_b2 == null and cp_a2 == null and cp_us2 < 2000 and not gcp.comp_link(fcp.i, fcp.j + 2, ci, cj, 2)])
 	gcp.bld_at[cj * Game.N + ci + 1] = null
 	gcp.cell_dirty(ci + 1, cj)
-	ok.append(["bina kalkınca yol yeniden bulunur", gcp.astar(fcp.i, fcp.j + 2, ci, cj) != null])
+	ok.append(["bina kalkınca yol yeniden bulunur (köylü ve akıncı)", gcp.astar(fcp.i, fcp.j + 2, ci, cj) != null and gcp.astar(fcp.i, fcp.j + 2, ci, cj, 2) != null])
 	# geç oyun: masallar biriken bilginin üçte birini (8–40) kültüre çevirir; tarla az uyarısı
 	var gms := Game.new()
 	gms.fresh_game()
@@ -1415,6 +1428,60 @@ func _init():
 	gfs.st.f = 999999
 	var fs_ok := gfs.field_short()
 	ok.append(["büyük köyde tarla az uyarısı (eksik %d, danışman %s, Orta Taş %d, yiyecek bolken %d)" % [fs_a, adv_a, fs_age1, fs_ok], fs_a == 2 + 60 / 3 - gfs.count("field") and gfs.count("field") == 5 and adv_a and fs_age1 == 0 and fs_ok == 0])
+	# çağ hazırlığı: öteki şartlar bitince yalnız kış kalıyordu; büyük işle 2 kış, 10 günde bir, sınırlı
+	var gpr := Game.new()
+	gpr.fresh_game()
+	var fpr := gpr.fire()
+	gpr.age = 1
+	gpr.day = Game.SDAYS * 4 * 10 + 1   # 10 kış
+	var pr_miss := gpr.prep_why()
+	var put := func(k: String) -> void:
+		for r in range(3, 30):
+			for dj in range(-r, r + 1):
+				for di in range(-r, r + 1):
+					if gpr.can_place(fpr.i + di, fpr.j + dj, k):
+						gpr.add_bld(k, fpr.i + di, fpr.j + dj, true)
+						return
+	for k in ["pen", "pen", "tower", "menhir", "menhir"]:
+		put.call(k)
+	var a1 := 0
+	for x in Game.TECH:
+		if x.age == 1 and not x.has("up") and a1 < 5:
+			gpr.tech[x.k] = 1
+			a1 += 1
+	while gpr.vil.size() < 25:
+		gpr.add_vil(fpr.i + 0.5, fpr.j + 1.2)
+	gpr.cult = 500.0
+	gpr.st.w = 2000
+	gpr.st.s = 2000
+	gpr.st.f = 2000
+	gpr.kp = 100
+	var pr_ok := gpr.prep_why()
+	gpr.st.s = 340
+	var amp_lo := gpr.stone_ample()
+	gpr.st.s = 2000
+	var amp_hi := gpr.stone_ample()
+	ok.append(["sırada çağ hazırlığı varsa yönetici taşı bedelinin altında bol saymaz (%s, %s)" % [amp_lo, amp_hi], not amp_lo and amp_hi])
+	var pr_done := gpr.prep_do()
+	var x2 := {}
+	for x in Game.TECH:
+		if x.has("up") and int(x.up) == 2:
+			x2 = x
+	var w_now := -1
+	for r in gpr.age_reqs(x2):
+		if r[0].begins_with("Kış"):
+			w_now = r[2]
+	var pr_cd := gpr.prep_why()
+	var gpr2 := Game.new()
+	gpr2.load_data(JSON.parse_string(JSON.stringify(gpr.ser())))
+	for q in 10:
+		gpr.prep_cd = -1
+		gpr.prep_do()
+	var pr_cap := gpr.prep_why()
+	ok.append(["çağ hazırlığı: önce öteki şartlar, sonra 2 kış, 10 gün bekler, sınırı var, kayda girer (%s | %s | %d | %s | %s | %d)" % [pr_miss.left(24), pr_ok, w_now, pr_cd, pr_cap.left(30), gpr2.prep_got(2)],
+		pr_miss.begins_with("önce öteki şartlar") and pr_ok == "" and pr_done and w_now == 12 and pr_cd.ends_with("gün sonra yeniden") and gpr.prep_got(2) == gpr.prep_cap(2) and pr_cap.contains("sınırı") and gpr2.prep_got(2) == 2 and gpr2.prep_cd == gpr2.day + Game.PREP_GAP])
+	gpr.scen = "kosu"
+	ok.append(["koşuda çağ hazırlığı yok", gpr.prep_age() == -1])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
