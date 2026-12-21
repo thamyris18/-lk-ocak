@@ -471,7 +471,7 @@ const ACH := [
 	{"k": "hepsi", "name": "Efsane", "d": "Tüm senaryoları kazan"},
 ]
 const DIFFN := ["Huzurlu", "Normal", "Zor"]
-const DIFFD := ["Akın ve ayı yok, kurtlar seyrek, hastalık az. Rahat kurmak için.", "Dengeli: tehlikeler köy büyüdükçe artar.", "Akınlar erken ve kalabalık, kurtlar ve hastalık daha sık."]
+const DIFFD := ["Akın ve ayı yok, kurtlar seyrek, hastalık az. Rahat kurmak için.", "Dengeli: tehlikeler köy büyüdükçe artar.", "Akınlar erken ve kalabalık, kurtlar ve hastalık daha sık, kabile %10 daha çok yer."]
 const GOALS := [
 	{"k": "hut2", "age": 0, "name": "İkinci kulübeyi kur"},
 	{"k": "field", "age": 0, "name": "Bir tarla aç"},
@@ -2435,9 +2435,89 @@ func _build_masks() -> void:
 			gr.update()
 			_grids.append(gr)
 	_wst.resize(N * N)
+	_comp = PackedInt32Array()
 	for j in N:
 		for i in N:
 			_cell_set(i, j)
+	_label_comps()
+
+## köylü ızgarasının bağlı bölgeleri (4 komşuluk; çapraz adım iki yan kare açıksa atıldığı için sonuç aynı).
+## Ulaşılamayan hedefe A* bütün haritayı tarıyordu (başarısız arama ~6 ms, başarılı ~0.07 ms):
+## bölgeler farklıysa yol hiç aranmaz.
+var _comp := PackedInt32Array()
+var _comp_next := 0
+var _comp_dirty := false
+var _comp_split := false
+
+func _label_comps() -> void:
+	var n := N * N
+	var open := PackedByteArray()
+	open.resize(n)
+	for q in n:
+		open[q] = 1 if walk(q % N, q / N) else 0
+	_comp = PackedInt32Array()
+	_comp.resize(n)
+	_comp.fill(-1)
+	var lab := 0
+	var stack := PackedInt32Array()
+	for q0 in n:
+		if open[q0] == 0 or _comp[q0] >= 0:
+			continue
+		_comp[q0] = lab
+		stack.append(q0)
+		while not stack.is_empty():
+			var q: int = stack[stack.size() - 1]
+			stack.resize(stack.size() - 1)
+			var i := q % N
+			if i > 0 and open[q - 1] == 1 and _comp[q - 1] < 0:
+				_comp[q - 1] = lab
+				stack.append(q - 1)
+			if i < N - 1 and open[q + 1] == 1 and _comp[q + 1] < 0:
+				_comp[q + 1] = lab
+				stack.append(q + 1)
+			if q >= N and open[q - N] == 1 and _comp[q - N] < 0:
+				_comp[q - N] = lab
+				stack.append(q - N)
+			if q < n - N and open[q + N] == 1 and _comp[q + N] < 0:
+				_comp[q + N] = lab
+				stack.append(q + N)
+		lab += 1
+	_comp_next = lab
+	_comp_dirty = false
+	_comp_split = false
+
+## bir karenin bölgeleri: açıksa kendi bölgesi, kapalıysa (bina, A* o an açar) açık komşularınınki
+func _comp_set(i: int, j: int) -> PackedInt32Array:
+	var r := PackedInt32Array()
+	i = clampi(i, 0, N - 1)
+	j = clampi(j, 0, N - 1)
+	var c := _comp[j * N + i]
+	if c >= 0:
+		r.append(c)
+		return r
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var ni: int = i + d.x
+		var nj: int = j + d.y
+		if ni >= 0 and nj >= 0 and ni < N and nj < N:
+			var cn := _comp[nj * N + ni]
+			if cn >= 0 and not r.has(cn):
+				r.append(cn)
+	return r
+
+## iki kare arasında köylü yolu olabilir mi (yanlışlıkla "yok" demez; bina kurulup bölge bölününce "var" diyebilir)
+func comp_link(si: int, sj: int, ti: int, tj: int) -> bool:
+	if _wdirty or _grids.size() != 3:
+		_build_masks()
+	if _comp_dirty or _comp.size() != N * N:
+		_label_comps()
+	if absi(si - ti) + absi(sj - tj) <= 1:
+		return true
+	var a := _comp_set(si, sj)
+	var b := _comp_set(ti, tj)
+	for c in a:
+		if b.has(c):
+			return true
+	return false
 
 func _cell_set(i: int, j: int) -> void:
 	var q := j * N + i
@@ -2447,6 +2527,21 @@ func _cell_set(i: int, j: int) -> void:
 	var w := _w0(q)
 	_grids[0].set_point_weight_scale(c, w)
 	_wst[q] = 1 if wear.size() == N * N and wear[q] > 25 else 0
+	if _comp.size() == N * N and not _comp_dirty:
+		if not walk(i, j):
+			if _comp[q] >= 0:
+				_comp[q] = -1
+				_comp_split = true   # bölge bölünmüş olabilir: ilk başarısız aramada baştan etiketlenir
+		elif _comp[q] < 0:
+			# kare açıldı: komşuların tek bölgesine katılır; iki bölgeyi birleştiriyorsa baştan etiketlenir
+			var ns := _comp_set(i, j)
+			if ns.is_empty():
+				_comp[q] = _comp_next
+				_comp_next += 1
+			elif ns.size() == 1:
+				_comp[q] = ns[0]
+			else:
+				_comp_dirty = true
 
 ## bir kare değişti (bina kuruldu, kalktı, taşındı): yalnız onu güncelle
 func cell_dirty(i: int, j: int) -> void:
@@ -2653,6 +2748,8 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 		return []
 	if _wdirty:
 		_build_masks()
+	if m == 0 and not comp_link(si, sj, ti, tj):
+		return null
 	var gr: AStarGrid2D = _grids[m]
 	var S := Vector2i(si, sj)
 	var E := Vector2i(ti, tj)
@@ -2669,6 +2766,8 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 	if es:
 		gr.set_point_solid(E, true)
 	if ids.is_empty():
+		if m == 0 and _comp_split:
+			_label_comps()   # yeni binalar bir yeri kapatmış: bir dahaki sefere aranmadan bilinsin
 		return null
 	var p: Array = []
 	for k in range(1, ids.size()):
@@ -2774,32 +2873,136 @@ func pick_kinds() -> Array:
 
 func find_node(v: Dictionary, k: String) -> Variant:
 	var lim := 1 if k == "bush" else 2
-	# tüm kaynakları sıralamak yerine en yakın 3 adayı tek geçişte bul
+	# en yakın 3 aday: kaynaklar 8×8 karelik kovalarda, köylünün çevresinden halka halka bakılır;
+	# 3 aday bulununca sonraki halka daha uzaksa durulur (eskiden her aramada bütün ağaç listesi taranıyordu)
 	var best: Array = []
 	var vx: float = v.x
 	var vy: float = v.y
-	for o in res_k.get(k, res):
-		if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t or seen[o.j * N + o.i] == 0:
-			continue
-		var zm: int = zmask[o.j * N + o.i] if zmask.size() == N * N else 0
-		if k == "tree" and zm & 1:
-			continue
-		var dx: float = o.i - vx
-		var dy: float = o.j - vy
-		var key: float = dx * dx + dy * dy - (1e4 if o.pri else 0.0) + (900.0 if has_gz and not (zm & 2) else 0.0)
-		if best.size() < 3 or key < best[-1][0]:
-			var at := best.size()
-			while at > 0 and best[at - 1][0] > key:
-				at -= 1
-			best.insert(at, [key, o])
-			if best.size() > 3:
-				best.pop_back()
+	comp_link(0, 0, 0, 0)   # bölgeler güncel olsun
+	var vc := _comp_set(floori(vx), floori(vy))
+	if not res_k.has(k):
+		for o in res:
+			_fn_try(o, k, lim, vx, vy, vc, best)
+	else:
+		_rb_check()
+		# öncelik verilmiş kaynaklar her şeyden önce gelir (liste en çok 1 sn eski)
+		if absf(t - _pri_t) > 1.0:
+			_pri_t = t
+			_pri_l = res.filter(func(o): return o.pri and o.amt > 0)
+		for o in _pri_l:
+			if o.pri:
+				_fn_try(o, k, lim, vx, vy, vc, best)
+		var nb := _rb_nb
+		var grid: Array = _rb[k]
+		_rb_seen_upd()
+		var bx := clampi(floori(vx) / RB, 0, nb - 1)
+		var by := clampi(floori(vy) / RB, 0, nb - 1)
+		for r in nb:
+			if r >= 1 and best.size() >= 3:
+				var lb := float((r - 1) * RB)
+				if best[2][0] <= lb * lb:
+					break
+			for cy in range(by - r, by + r + 1):
+				if cy < 0 or cy >= nb:
+					continue
+				var edge := cy == by - r or cy == by + r
+				var cx := bx - r
+				while cx <= bx + r:
+					if cx >= 0 and cx < nb and _rb_sn[cy * nb + cx] != 0:
+						for o in grid[cy * nb + cx]:
+							if not o.pri:
+								_fn_try(o, k, lim, vx, vy, vc, best)
+					cx += 1 if edge or r == 0 else 2 * r
 	for e in best:
 		var o = e[1]
 		if go_to(v, o.i, o.j):
 			return o
 		o.bad = t + 20
 	return null
+
+const RB := 8
+var _rb := {}                 # tür → kova dizisi (kova: o kovadaki kaynaklar)
+var _rb_nb := 0
+var _rb_src = null
+var _rb_n := {}
+
+func _rb_check() -> void:
+	var ok: bool = _rb_src != null and is_same(_rb_src, res_k) and _rb_nb == ceili(float(N) / RB)
+	if ok:
+		for k in res_k:
+			if int(_rb_n.get(k, -1)) != res_k[k].size():
+				ok = false
+				break
+	if ok:
+		return
+	_rb_src = res_k
+	_rb_nb = ceili(float(N) / RB)
+	_rb_sn = PackedByteArray()
+	_rb = {}
+	_rb_n = {}
+	for k in res_k:
+		var grid := []
+		grid.resize(_rb_nb * _rb_nb)
+		for q in grid.size():
+			grid[q] = []
+		for o in res_k[k]:
+			grid[(int(o.j) / RB) * _rb_nb + int(o.i) / RB].append(o)
+		_rb[k] = grid
+		_rb_n[k] = res_k[k].size()
+
+## kovanın bir karesi bile görüldüyse 1 (sis yalnız açılır; en çok 3 sn eski, görülmemiş kovalar taranmaz)
+var _rb_sn := PackedByteArray()
+var _rb_snt := -99.0
+
+func _rb_seen_upd() -> void:
+	var nb := _rb_nb
+	if _rb_sn.size() != nb * nb:
+		_rb_sn = PackedByteArray()
+		_rb_sn.resize(nb * nb)
+		_rb_sn.fill(0)
+	elif absf(t - _rb_snt) < 3.0:
+		return
+	_rb_snt = t
+	if seen.size() != N * N:
+		_rb_sn.fill(1)
+		return
+	for b in nb * nb:
+		if _rb_sn[b] != 0:
+			continue
+		var bx := (b % nb) * RB
+		var by := (b / nb) * RB
+		var hit := false
+		for j in range(by, mini(by + RB, N)):
+			var row := j * N
+			for i in range(bx, mini(bx + RB, N)):
+				if seen[row + i] != 0:
+					hit = true
+					break
+			if hit:
+				break
+		if hit:
+			_rb_sn[b] = 1
+
+func _fn_try(o: Dictionary, k: String, lim: int, vx: float, vy: float, vc: PackedInt32Array, best: Array) -> void:
+	if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t or seen[o.j * N + o.i] == 0:
+		return
+	# köylünün bölgesinden ulaşılamayan kaynak aday sayılmaz (suyun öte yanındaki orman)
+	var oc := _comp[o.j * N + o.i]
+	if oc >= 0 and not vc.is_empty() and not vc.has(oc):
+		return
+	var zm: int = zmask[o.j * N + o.i] if zmask.size() == N * N else 0
+	if k == "tree" and zm & 1:
+		return
+	var dx: float = o.i - vx
+	var dy: float = o.j - vy
+	var key: float = dx * dx + dy * dy - (1e4 if o.pri else 0.0) + (900.0 if has_gz and not (zm & 2) else 0.0)
+	if best.size() < 3 or key < best[-1][0]:
+		var at := best.size()
+		while at > 0 and best[at - 1][0] > key:
+			at -= 1
+		best.insert(at, [key, o])
+		if best.size() > 3:
+			best.pop_back()
 
 func nearest_drop(v: Dictionary) -> Variant:
 	var best = null
@@ -4123,7 +4326,7 @@ func new_day() -> void:
 	var harsh := wk() == "harsh"
 	day_water()
 	var kids := vil.filter(func(v): return v.child).size()
-	var need := ceili((pop - kids + kids * 0.5) * DK * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + mini(40, maxi(0, pop - 20)) * 0.01) * tore_food())
+	var need := ceili((pop - kids + kids * 0.5) * DK * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + mini(40, maxi(0, pop - 20)) * 0.01) * tore_food() * diff_food())
 	var hungry := false
 	var cold := false
 	if st.f >= need:
@@ -4309,13 +4512,20 @@ func new_day() -> void:
 			toast.emit("Uzakta yabancı bir kabilenin dumanı görüldü. Yarın akın olabilir!", true)
 	if diff > 0 and day >= (8 if scen in ["kosu", "gunluk"] else SDAYS * 4) and s < 2 and bears.is_empty() and not struggling() and randf() < (0.12 if diff == 1 else 0.2):
 		spawn_bear()
+	# açlık 3–4 ve susuzlukta günde en çok bir ölüm; açlığı 5'i geçen her köylü ayrıca her gün
+	# %30 (+%10/kademe) olasılıkla ölür: derin kıtlık aylarca süren bir erime olmasın, köy küçülüp toparlansın
+	var one := false
 	for v in vil.duplicate():
-		if v.hunger >= 3:
+		if over:
+			break
+		if v.hunger >= 5 and randf() < 0.3 + 0.1 * mini(5, v.hunger - 5):
 			kill_vil(v, "soğuktan öldü" if cold and not hungry else "açlıktan öldü")
-			break
-		if v.th >= 3:
+		elif v.hunger >= 3 and not one:
+			one = true
+			kill_vil(v, "soğuktan öldü" if cold and not hungry else "açlıktan öldü")
+		elif v.th >= 3 and not one:
+			one = true
 			kill_vil(v, "susuzluktan öldü")
-			break
 	if over:
 		return
 	for v in vil.duplicate():
@@ -4591,8 +4801,8 @@ func update_wolves(dt: float) -> void:
 			w.bite = 1.5
 			hurt(t2, wolf_dmg())
 			w.nb = int(w.get("nb", 0)) + 1
-			if w.nb >= 2:
-				# iki ısırıktan sonra kurt çekilir: kurt sürüsü köyü yıpratır, kolay kolay öldürmez
+			if w.nb >= wolf_bites():
+				# iki ısırıktan sonra (Zor'da üç) kurt çekilir: kurt sürüsü köyü yıpratır, kolay kolay öldürmez
 				w.leave = true
 				w.rt = 0.0
 				w.tgt = null
@@ -5993,7 +6203,7 @@ func forecast() -> Dictionary:
 	var s := season()
 	var pop := vil.size()
 	var kids := vil.filter(func(v): return v.child).size()
-	var base := ((pop - kids) + kids * 0.5) * DK * tore_food() * (1.0 + mini(40, maxi(0, pop - 20)) * 0.01)   # kalabalık köy biraz daha çok yer (tüketimle aynı; 60 kişide ×1.4 tavan)
+	var base := ((pop - kids) + kids * 0.5) * DK * tore_food() * diff_food() * (1.0 + mini(40, maxi(0, pop - 20)) * 0.01)   # kalabalık köy biraz daha çok yer (tüketimle aynı; 60 kişide ×1.4 tavan)
 	var harsh := wk() == "harsh"
 	var in_s := day % SDAYS
 	var eat_n := ceili(base)
@@ -6219,6 +6429,9 @@ func wolf_pack() -> int:
 	if day < SDAYS * 4 and diff < 2:
 		mx = 2   # ilk yıl küçük sürüler
 	return clampi(n - (1 if diff == 0 else 0), 1, mx)   # Zor'daki +1 kaldırıldı (500 günde kurt ölümü 35, Normal'de 3)
+
+func wolf_bites() -> int:
+	return 3 if diff == 2 else 2   # Zor'da kurt üç ısırıktan sonra çekilir
 
 func wolf_dmg() -> int:
 	return [10, 16, 18][diff]
@@ -6901,8 +7114,8 @@ func spawn_trader() -> void:
 			if o[2] == "cu":
 				offs.append(o)
 				break
-	if not forecast().ok_food:
-		# kıtlık yolu: fazla mal yiyeceğe döner
+	if season() >= 2 and not forecast().ok_food:
+		# kıtlık yolu (yalnız sonbahar ve kış; baharda kış tahmini hep eksik çıkar): fazla mal yiyeceğe döner
 		offs.append(["h", 10, "f", 25] if st.h >= st.w / 3 else ["w", 30, "f", 20])
 	for o in pool:
 		if offs.size() >= 4:
@@ -8365,6 +8578,10 @@ func tore_hap(v: Dictionary) -> int:
 
 func tore_food() -> float:
 	return 1.05 if tore.has("sofra") else (0.9 if tore.has("kanaat") else 1.0)
+
+## Zor'da kabile %10 daha çok yer (kış tahmini de bunu sayar)
+func diff_food() -> float:
+	return 1.1 if diff == 2 else 1.0
 
 # ---------------- reis ve soy ----------------
 func chief_v():

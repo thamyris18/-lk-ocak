@@ -1171,6 +1171,134 @@ func _init():
 	gmf.new_day()
 	var nr := mfl.filter(func(b): return b.rest).size()
 	ok.append(["yönetici yorgun tarlaların yarısını dinlendirir", nr == 2])
+	# denge 4: Zor'da kurt üç ısırık, derin kıtlık hızlanır, tüccarın kıtlık takası yalnız sonbahar/kışta
+	var gd4 := Game.new()
+	gd4.fresh_game()
+	gd4.diff = 2
+	var wb_z := gd4.wolf_bites()
+	gd4.diff = 1
+	ok.append(["Zor'da kurt 3 ısırıkta, Normal'de 2'de çekilir", wb_z == 3 and gd4.wolf_bites() == 2])
+	var fd4 := gd4.fire()
+	for q in 15:
+		gd4.add_vil(fd4.i + 0.5, fd4.j + 1.2)
+	gd4.day = Game.SDAYS * 4 + 1
+	gd4.st.wa = 999
+	gd4.st.w = 999
+	gd4.st.f = 0
+	for vq in gd4.vil:
+		vq.hunger = 3
+	gd4.stats.dc = {}
+	gd4.new_day()
+	var ac_mid := int(gd4.stats.dc.get("aclik", 0))
+	for vq in gd4.vil:
+		vq.hunger = 8
+	gd4.stats.dc = {}
+	gd4.st.f = 0
+	gd4.new_day()
+	var ac_deep := int(gd4.stats.dc.get("aclik", 0))
+	ok.append(["açlık 3–4'te günde bir ölüm, 5'i geçince toplu (%d, %d)" % [ac_mid, ac_deep], ac_mid == 1 and ac_deep >= 3])
+	var gtk := Game.new()
+	gtk.fresh_game()
+	gtk.st.f = 0
+	gtk.st.h = 0
+	gtk.st.w = 999
+	var has_wf := func(g) -> bool:
+		for o in g.trader.offers:
+			if o.give == "w" and o.get == "f":
+				return true
+		return false
+	gtk.day = Game.SDAYS * 4 + 1
+	gtk.spawn_trader()
+	var tk_spring: bool = gtk.trader != null and has_wf.call(gtk)
+	gtk.trader = null
+	gtk.day = Game.SDAYS * 6 + 1
+	gtk.spawn_trader()
+	var tk_fall: bool = gtk.trader != null and has_wf.call(gtk)
+	ok.append(["tüccarın kıtlık takası baharda yok, sonbaharda var", not tk_spring and tk_fall])
+	# yol arama: ulaşılamayan hedefe arama yapılmaz; en yakın kaynak kovalarla bulunur (sonuç tam taramayla aynı)
+	var gpf := Game.new()
+	gpf.fresh_game()
+	gpf.seen.fill(1)
+	var fpf := gpf.fire()
+	# ocağın çevresi kesilmiş olsun (arama uzağa gitsin), bir de öncelikli ağaç
+	for o in gpf.res:
+		if gpf.d2(o.i, o.j, fpf.i, fpf.j) < 400:
+			o.amt = 0
+	var far_t = null
+	for o in gpf.res_k.tree:
+		if o.amt > 0 and gpf.d2(o.i, o.j, fpf.i, fpf.j) > 1600:
+			far_t = o
+			break
+	var pf_ok := true
+	var pf_n := 0
+	gpf.comp_link(0, 0, 0, 0)
+	for q in 120:
+		var px := randf_range(10, Game.N - 10)
+		var py := randf_range(10, Game.N - 10)
+		if not gpf.walk(floori(px), floori(py)):
+			continue
+		var kk: String = ["tree", "rock", "bush"][q % 3]
+		if q == 60 and far_t != null:
+			far_t.pri = true
+			gpf._pri_t = -99.0
+		var bb := []
+		var vcq := gpf._comp_set(floori(px), floori(py))
+		for o in gpf.res_k[kk]:
+			gpf._fn_try(o, kk, 1 if kk == "bush" else 2, px, py, vcq, bb)
+		var vv := {"x": px, "y": py, "path": []}
+		var got = gpf.find_node(vv, kk)
+		if bb.is_empty():
+			continue
+		pf_n += 1
+		if got == null or not is_same(got, bb[0][1]) and absf(bb[0][0] - (gpf.d2(got.i, got.j, px, py) - (1e4 if got.pri else 0.0))) > 0.01:
+			pf_ok = false
+	ok.append(["kovalı kaynak araması tam taramayla aynı (%d deneme)" % pf_n, pf_ok and pf_n > 50])
+	# sisli harita: görülmemiş kovalar atlanır, sonuç yine aynı
+	var gfg := Game.new()
+	gfg.fresh_game()
+	gfg.comp_link(0, 0, 0, 0)
+	var ffg := gfg.fire()
+	var fg_ok := true
+	var fg_n := 0
+	for q in 90:
+		var px: float = ffg.i + randf_range(-25, 25)
+		var py: float = ffg.j + randf_range(-25, 25)
+		if not gfg.walk(floori(px), floori(py)):
+			continue
+		var kk: String = ["tree", "rock", "bush"][q % 3]
+		var bb := []
+		var vcq := gfg._comp_set(floori(px), floori(py))
+		for o in gfg.res_k[kk]:
+			gfg._fn_try(o, kk, 1 if kk == "bush" else 2, px, py, vcq, bb)
+		var got = gfg.find_node({"x": px, "y": py, "path": []}, kk)
+		if bb.is_empty():
+			continue
+		fg_n += 1
+		if got == null or not is_same(got, bb[0][1]) and absf(bb[0][0] - gfg.d2(got.i, got.j, px, py)) > 0.01:
+			fg_ok = false
+	ok.append(["sisli haritada kaynak araması aynı (%d deneme)" % fg_n, fg_ok and fg_n > 40])
+	# kapalı cep: binalarla çevrili kareye yol aranmaz, çabuk "yok" denir
+	var gcp := Game.new()
+	gcp.fresh_game()
+	var fcp := gcp.fire()
+	var ci: int = fcp.i + 12
+	var cj: int = fcp.j
+	for dj in range(-2, 3):
+		for di in range(-2, 3):
+			if gcp.inb(ci + di, cj + dj):
+				gcp.res_at[(cj + dj) * Game.N + ci + di] = null
+				gcp.tiles[(cj + dj) * Game.N + ci + di].t = "g"
+	var cp_open = gcp.astar(fcp.i, fcp.j + 2, ci, cj)
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+		gcp.add_bld("store", ci + d.x, cj + d.y, true)
+	var cp_before = gcp.astar(fcp.i, fcp.j + 2, ci, cj)
+	var cp_t0 := Time.get_ticks_usec()
+	var cp_after = gcp.astar(fcp.i, fcp.j + 2, ci, cj)
+	var cp_us := Time.get_ticks_usec() - cp_t0
+	ok.append(["binalarla kapanan kareye yol yok, ikinci arama çabuk (%d µs)" % cp_us, cp_open != null and cp_before == null and cp_after == null and cp_us < 2000 and not gcp.comp_link(fcp.i, fcp.j + 2, ci, cj)])
+	gcp.bld_at[cj * Game.N + ci + 1] = null
+	gcp.cell_dirty(ci + 1, cj)
+	ok.append(["bina kalkınca yol yeniden bulunur", gcp.astar(fcp.i, fcp.j + 2, ci, cj) != null])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
