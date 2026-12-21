@@ -1190,13 +1190,73 @@ func _init():
 	gd4.stats.dc = {}
 	gd4.new_day()
 	var ac_mid := int(gd4.stats.dc.get("aclik", 0))
+	# küçük köyde (19 kişi) açlık 8'de de günde bir ölüm; en aç olan önce ölür
+	for vq in gd4.vil:
+		vq.hunger = 3
+	var vh = gd4.vil[gd4.vil.size() / 2]
+	vh.hunger = 9
+	gd4.stats.dc = {}
+	gd4.st.f = 0
+	gd4.new_day()
+	var ac_small := int(gd4.stats.dc.get("aclik", 0))
+	var vh_dead: bool = not gd4.vil.has(vh)
+	# büyük köyde yiyecek yetmeyen gün her 30 kişiye bir ölüm
+	for q in 50:
+		gd4.add_vil(fd4.i + 0.5, fd4.j + 1.2)
+	var n_big := gd4.vil.size()
 	for vq in gd4.vil:
 		vq.hunger = 8
 	gd4.stats.dc = {}
 	gd4.st.f = 0
 	gd4.new_day()
 	var ac_deep := int(gd4.stats.dc.get("aclik", 0))
-	ok.append(["açlık 3–4'te günde bir ölüm, 5'i geçince toplu (%d, %d)" % [ac_mid, ac_deep], ac_mid == 1 and ac_deep >= 3])
+	ok.append(["açlıkta günde bir ölüm, en aç önce; büyük köyde her 30 kişiye bir (%d, %d, %d/%d)" % [ac_mid, ac_small, ac_deep, n_big], ac_mid == 1 and ac_small == 1 and vh_dead and ac_deep == maxi(1, n_big / Game.DEEP_PER) and ac_deep >= 2])
+	# yiyecek yeten günde açlığı yüksek olan toplu ölmez (yalnız günde bir)
+	for vq in gd4.vil:
+		vq.hunger = 8
+	gd4.stats.dc = {}
+	gd4.st.f = 99999
+	gd4.new_day()
+	ok.append(["yiyecek yetince derin açlıkta toplu ölüm yok", int(gd4.stats.dc.get("aclik", 0)) == 1])
+	# yönetici: depoda bol odun/taş varsa bir kişi, boştakiler yiyeceğe yönelir
+	var gmc := Game.new()
+	gmc.fresh_game()
+	var fmc := gmc.fire()
+	for q in 40:
+		gmc.add_vil(fmc.i + 0.5, fmc.j + 1.2)
+	for b9 in gmc.bld.duplicate():
+		if b9.k != "fire":
+			gmc.bld.erase(b9)
+	gmc.day = Game.SDAYS * 4 + Game.SDAYS + 1   # yaz
+	gmc.mgr = {"on": true, "f": "denge"}
+	for q in 12:
+		gmc.bld.append({"k": "store", "done": true, "up": false, "lv": 1, "i": 0, "j": 0})   # depo sınırı yüksek olsun (yalnız scap sayar)
+	gmc.st.wa = 999
+	gmc.st.f = 99999
+	gmc.st.w = 200
+	gmc.st.s = 100
+	var mt_lo: Dictionary = gmc.mgr_target()
+	gmc.st.w = 900
+	gmc.st.s = 900
+	var mt_ok: Dictionary = gmc.mgr_target()
+	ok.append(["yönetici bol odun/taşta bir kişi (%d,%d → %d,%d)" % [int(mt_lo.wood), int(mt_lo.stone), int(mt_ok.wood), int(mt_ok.stone)], int(mt_lo.wood) >= 4 and int(mt_lo.stone) >= 3 and int(mt_ok.wood) == 1 and int(mt_ok.stone) == 1])
+	for q in 12:
+		gmc.bld.pop_back()
+	gmc.st.w = 3000
+	gmc.st.s = 3000
+	# odun/taş bolken boştakiler çoğunlukla yiyecek toplar
+	gmc.st.f = 10
+	var bush_n := 0
+	for q in 400:
+		if gmc.pick_kinds()[0] == "bush":
+			bush_n += 1
+	gmc.st.w = 100
+	gmc.st.s = 100
+	var bush_lo := 0
+	for q in 400:
+		if gmc.pick_kinds()[0] == "bush":
+			bush_lo += 1
+	ok.append(["odun/taş bolken boştakiler yiyeceğe yönelir (%d, %d / 400)" % [bush_n, bush_lo], bush_n > 340 and bush_lo < bush_n - 60])
 	var gtk := Game.new()
 	gtk.fresh_game()
 	gtk.st.f = 0

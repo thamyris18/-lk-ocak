@@ -2861,7 +2861,9 @@ func pick_kinds() -> Array:
 	f *= PM[prio.food]
 	var cp := scap()
 	if st.w >= cp: w *= 0.05
+	elif wood_ample(): w *= 0.15   # odun bolken boştakiler yiyeceğe yönelsin
 	if st.s >= cp: r *= 0.05
+	elif stone_ample(): r *= 0.15
 	if st.f >= cp: f *= 0.05
 	var x := randf() * (w + r + f)
 	var fst := "tree" if x < w else ("rock" if x < w + r else "bush")
@@ -4329,6 +4331,7 @@ func new_day() -> void:
 	var need := ceili((pop - kids + kids * 0.5) * DK * (1.5 if s == 3 else 1.0) * (1.25 if harsh else 1.0) * (1.0 + mini(40, maxi(0, pop - 20)) * 0.01) * tore_food() * diff_food())
 	var hungry := false
 	var cold := false
+	var short_n := 0   # bugün aç kalan (derin kıtlıkta ölüm sınırı buna bağlı)
 	if st.f >= need:
 		st.f -= need
 		for v in vil:
@@ -4338,6 +4341,7 @@ func new_day() -> void:
 		var fed_n := floori(vil.size() * float(st.f) / float(maxi(1, need)))
 		st.f = 0
 		hungry = true
+		short_n = vil.size() - fed_n
 		var order := vil.duplicate()
 		order.sort_custom(func(a, b): return a.hunger > b.hunger)
 		for q in order.size():
@@ -4367,6 +4371,7 @@ func new_day() -> void:
 		else:
 			st.w = 0
 			cold = true
+			short_n = vil.size()
 			for v in vil:
 				v.hunger += 1
 			toast.emit("Odun bitti. Kabile üşüyor!", true)
@@ -4512,20 +4517,25 @@ func new_day() -> void:
 			toast.emit("Uzakta yabancı bir kabilenin dumanı görüldü. Yarın akın olabilir!", true)
 	if diff > 0 and day >= (8 if scen in ["kosu", "gunluk"] else SDAYS * 4) and s < 2 and bears.is_empty() and not struggling() and randf() < (0.12 if diff == 1 else 0.2):
 		spawn_bear()
-	# açlık 3–4 ve susuzlukta günde en çok bir ölüm; açlığı 5'i geçen her köylü ayrıca her gün
-	# %30 (+%10/kademe) olasılıkla ölür: derin kıtlık aylarca süren bir erime olmasın, köy küçülüp toparlansın
-	var one := false
-	for v in vil.duplicate():
-		if over:
+	# açlık (≥3) ve susuzlukta günde bir ölüm; yiyeceğin yetmediği günlerde büyük köyde her 30 kişiye bir
+	# (en aç olanlar önce): 120 kişilik köyde kıtlık 40 gün süren bir erime olmasın. Açlığı 5'i geçen herkesi
+	# öldürmek (ya da aç kalanların %15'ini) ölçümde dört koşudan üçünde köyü bitirdi: kışa eksik yiyecekle
+	# giren köy baharda ekin yetişene kadar ölüm sarmalına giriyordu
+	var lim := 1 if short_n == 0 else maxi(1, vil.size() / DEEP_PER)
+	var dq := vil.duplicate()
+	dq.shuffle()
+	dq.sort_custom(func(a, b): return a.hunger > b.hunger)
+	var died := 0
+	for v in dq:
+		if over or died >= lim or v.hunger < 3:
 			break
-		if v.hunger >= 5 and randf() < 0.3 + 0.1 * mini(5, v.hunger - 5):
-			kill_vil(v, "soğuktan öldü" if cold and not hungry else "açlıktan öldü")
-		elif v.hunger >= 3 and not one:
-			one = true
-			kill_vil(v, "soğuktan öldü" if cold and not hungry else "açlıktan öldü")
-		elif v.th >= 3 and not one:
-			one = true
-			kill_vil(v, "susuzluktan öldü")
+		died += 1
+		kill_vil(v, "soğuktan öldü" if cold and not hungry else "açlıktan öldü")
+	if died == 0 and not over:
+		for v in vil.duplicate():
+			if v.th >= 3:
+				kill_vil(v, "susuzluktan öldü")
+				break
 	if over:
 		return
 	for v in vil.duplicate():
@@ -6293,10 +6303,17 @@ func mgr_target() -> Dictionary:
 		wd_n += 1
 	if season() == 3 and st.w < 20:
 		wd_n += 1   # kışın odun biterse köy donar
+	# depoda bol odun/taş varsa (Yapı odağı dışında) bir kişi yeter; ötekiler boşa çıkar, boştakiler
+	# inşaat, su ve gereken kaynağı toplar (117 kişilik köy 6000 odunla açlıktan ölürken 24 kişi odun/taştaydı)
+	if f != "yapi" and wood_ample():
+		wd_n = 1
+	var sn_n := maxi(1 if A >= 6 else 0, ceili(A * (0.15 if f == "yapi" else 0.08)))
+	if f != "yapi" and stone_ample():
+		sn_n = mini(sn_n, 1)
 	if st.w < cp - 10:
 		give.call("wood", maxi(1, wd_n))
 	if st.s < cp - 10:
-		give.call("stone", maxi(1 if A >= 6 else 0, ceili(A * (0.15 if f == "yapi" else 0.08))))
+		give.call("stone", sn_n)
 	# savunma
 	if f == "savunma" or hostile_active() or (raid_at >= 0 and raid_at - day <= 2):
 		give.call("hunt", 2)
@@ -6312,6 +6329,13 @@ func mgr_target() -> Dictionary:
 	give.call("herd", 1)
 	give.call("shaman", 1)
 	return t
+
+# depoda bol odun / taş: kış odununun iki katı (en az 400) / 300 taş (en pahalı yapı 120 taş)
+func wood_ample() -> bool:
+	return st.w >= maxi(400, ceili(vil.size() * 0.5 * DK * (1.0 - 0.08 * trad_lv("ocak"))) * SDAYS * 2)
+
+func stone_ample() -> bool:
+	return st.s >= 300
 
 func mgr_tick() -> void:
 	var t := mgr_target()
@@ -8578,6 +8602,8 @@ func tore_hap(v: Dictionary) -> int:
 
 func tore_food() -> float:
 	return 1.05 if tore.has("sofra") else (0.9 if tore.has("kanaat") else 1.0)
+
+const DEEP_PER := 30   # kıtlıkta günlük açlık ölümü: her 30 kişiye bir (en az bir)
 
 ## Zor'da kabile %10 daha çok yer (kış tahmini de bunu sayar)
 func diff_food() -> float:
