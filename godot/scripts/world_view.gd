@@ -43,6 +43,11 @@ func _make_shadow() -> void:
 
 func _ready() -> void:
 	_make_shadow()
+	ekin = load("res://assets/ekin.png")
+	tarla = Node2D.new()
+	tarla.set_script(load("res://scripts/tarla.gd"))
+	tarla.wv = self
+	add_child(tarla)
 	shadow_layer = ShadowLayer.new()
 	shadow_layer.wv = self
 	shadow_layer.show_behind_parent = true
@@ -182,6 +187,80 @@ func ring(c: Vector2, rx: float, ry: float) -> void:
 
 var zone_a := Vector2i(-1, -1)
 
+# ---------------- tarla ----------------
+var tarla: Node2D        # toprak katmanı (tarla.gd)
+var ekin: Texture2D      # tools/ekin.py: hücre 96×72, 3 piksel/birim, kare ortası (48, 52)
+var fr := Rect2i()       # çizilmekte olan tarla ("field" kipi)
+var fr_old := Rect2i()   # büyütülen tarlanın şimdiki yeri
+var fr_fg := -1
+var fr_info := {}
+const FR_C := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]   # köşeler: üst, sağ, alt, sol
+
+## ekin -> evre başına resim satırı (filiz, genç, boylu, olgun)
+const EKS := {"bugday": [0, 1, 2, 3], "arpa": [0, 1, 5, 6], "cavdar": [0, 1, 7, 8], "keten": [0, 1, 9, 10], "mercimek": [0, 11, 12, 13]}
+
+static func ekin_bolge(st: int, v := 0) -> Rect2:
+	return Rect2(v * 288, st * 216 + (348 if st > 4 else 0), 288, 216)
+
+func fr_corner(q: int) -> Vector2:
+	return Game.iso(fr.position.x + fr.size.x * FR_C[q].x, fr.position.y + fr.size.y * FR_C[q].y)
+
+func ekin_kare(p: Vector2, st: int, h: int, col := Color.WHITE) -> void:
+	draw_texture_rect_region(ekin, Rect2(p - Vector2(48, 52), Vector2(96, 72)), ekin_bolge(st, h % 4), col)
+
+func ekin_evre(b: Dictionary, h: int) -> int:
+	if not b.done:
+		return -1
+	match b.stage:
+		"ripe": return EKS[Game._ck(b)][3]
+		"growing":
+			var t: float = b.g / Game.GROW + float(h % 7) * 0.02
+			return EKS[Game._ck(b)][0 if t < 0.3 else (1 if t < 0.62 else 2)]
+	return 4 if b.get("ns", false) and not b.rest else -1
+
+## parsel üstü: sel, yangın; tarla başına bir kez: seçim çizgisi, öncelik bayrağı, yapım göstergesi
+func draw_field_marks(seen_f: Dictionary) -> void:
+	var fgs := {}
+	for b in seen_f.values():
+		fgs[b.fg] = b
+		var c := Game.iso_v(Game.bld_mid(b))
+		if b.get("fl", -9) == g.day:
+			zquad(b.i, b.j, b.i + b.w - 1, b.j + b.h - 1, Color(0.3, 0.45, 0.6, 0.45), Color(0, 0, 0, 0))
+		if b.get("burn", 0.0) > 0.0:
+			flame(c + Vector2(0, -6), 1.1, b.i)
+			flame(c + Vector2(-14, 2), 0.8, b.j)
+	for fg in fgs:
+		var r := g.field_rect(fg)
+		var m := Game.iso(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * 0.5)
+		if sel != null and sel.get("k", "") == "field" and sel.get("fg", -1) == fg and mode == "":
+			zquad(r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, Color(1, 0.83, 0.3, 0.07), Color("ffd34a"))
+		if fgs[fg].pri:
+			flag(m)
+		var ds := g.field_sum(fg)
+		if ds.prog < 0.999:
+			bar(m + Vector2(0, -10), ds.prog)
+
+## çizilen tarla: kare kare uygunluk, sınır, dört köşe tutamağı
+func draw_field_ghost() -> void:
+	if mode != "field" or fr.size == Vector2i.ZERO:
+		return
+	var bad: Array = fr_info.get("bad", [])
+	var iyi: bool = bad.is_empty()
+	zquad(fr.position.x, fr.position.y, fr.end.x - 1, fr.end.y - 1, Color(0.42, 0.27, 0.13, 0.5), Color("ffe08a") if iyi else Color("ff8a70"))
+	for i in range(fr.position.x + 1, fr.end.x):
+		draw_line(Game.iso(i, fr.position.y), Game.iso(i, fr.end.y), Color(1, 0.9, 0.6, 0.22), 1.0)
+	for j in range(fr.position.y + 1, fr.end.y):
+		draw_line(Game.iso(fr.position.x, j), Game.iso(fr.end.x, j), Color(1, 0.9, 0.6, 0.22), 1.0)
+	for c in bad:
+		dia(Game.iso(c.x + 0.5, c.y + 0.5), Color(0.95, 0.25, 0.18, 0.6))
+	var z: float = get_viewport().get_canvas_transform().get_scale().x
+	for q in 4:
+		var p := fr_corner(q)
+		draw_circle(p, 13.0 / z, Color(0.16, 0.09, 0.04, 0.9), true, -1.0, true)
+		draw_circle(p, 10.5 / z, Color("f0a63a"), true, -1.0, true)
+		var o := (p - (fr_corner((q + 2) % 4))).normalized() * 5.0 / z   # dışa bakan iki uçlu ok
+		draw_line(p - o, p + o, Color("2a1a0a"), 2.6 / z, true)
+
 func zquad(i0: int, j0: int, i1: int, j1: int, fill: Color, edge: Color) -> void:
 	var pts := PackedVector2Array([Game.iso(i0, j0), Game.iso(i1 + 1, j0), Game.iso(i1 + 1, j1 + 1), Game.iso(i0, j1 + 1)])
 	draw_colored_polygon(pts, fill)
@@ -242,7 +321,7 @@ func _draw_all() -> void:
 	j0 = clampi(j0 - 1, 0, N - 1); j1 = clampi(j1 + 1, 0, N - 1)
 	# su dalgaları artık su gölgelendiricisinde (scripts/water.gdshader)
 	# inşa önizlemesi
-	if mode != "" and g.inb(hover.x, hover.y):
+	if mode != "" and mode != "field" and g.inb(hover.x, hover.y):
 		var c := Vector2((hover.x - hover.y) * 32, (hover.x + hover.y + 1) * 16)
 		var ok := false
 		if mode == "goto":
@@ -266,6 +345,7 @@ func _draw_all() -> void:
 	var fq := []
 	var L := []
 	var flat := []
+	var seen_f := {}   # görünen parseller
 	for j in range(j0, j1 + 1):
 		for i in range(i0, i1 + 1):
 			var p := Game.iso(i + 0.5, j + 0.5)
@@ -286,7 +366,13 @@ func _draw_all() -> void:
 				puddle(p, i * 3 + j, s)
 			var b = g.bld_at[j * N + i]
 			if b != null:
-				if (b.k == "field" and b.stage != "ripe") or b.k == "road":
+				if b.k == "field":
+					seen_f[b.j * N + b.i] = b
+					var eh: int = absi((i * 73856093) ^ (j * 19349663)) >> 4 & 1023
+					var ev := ekin_evre(b, eh)
+					if ev >= 0:
+						L.append([i + j + 1.0, 17, Vector2i(ev, eh), p])
+				elif b.k == "road":
 					flat.append([b, p])
 				else:
 					L.append([i + j + 1.0, 1, b, p])
@@ -373,6 +459,16 @@ func _draw_all() -> void:
 			ring(e[1], 24, 11)
 		if e[0].pri:
 			flag(e[1])
+	var kork := {}
+	for b in seen_f.values():
+		if not kork.has(b.fg):
+			kork[b.fg] = true
+			var kr := g.field_rect(b.fg)
+			if kr.get_area() >= 12:   # büyük tarlada korkuluk
+				var kc := Vector2(kr.position) + Vector2(floorf(kr.size.x * 0.5), floorf(kr.size.y * 0.5))
+				var kb = g.bld_at[int(kc.y) * N + int(kc.x)]
+				if kb != null and kb.k == "field" and kb.done:
+					L.append([kc.x + kc.y + 0.02, 18, null, Game.iso_v(kc)])
 	# derinlik sırası: yerleşik (hızlı) sayı sıralamasıyla
 	var keys := PackedFloat64Array()
 	keys.resize(L.size())
@@ -405,6 +501,11 @@ func _draw_all() -> void:
 					flag(p + Vector2(18, -30))
 			2:
 				draw_vil(o, p)
+			17:
+				ekin_kare(p, o.x, o.y, Color(0.86, 0.9, 1.0) if s == 3 else Color.WHITE)
+			18:
+				ellipse(p + Vector2(2, 0), 8, 3, SHADOW)
+				draw_texture_rect_region(ekin, Rect2(p - Vector2(20, 56), Vector2(40, 60)), Rect2(600, 1080, 120, 180))
 			3:
 				ellipse(p + Vector2(2, 0), 10, 3, Color(0.08, 0.12, 0.04, 0.22))
 				if o.tx != null:
@@ -459,6 +560,8 @@ func _draw_all() -> void:
 	draw_ambient(vr)
 	draw_fx()
 	draw_arrows()
+	draw_field_marks(seen_f)
+	draw_field_ghost()
 	draw_ghost()
 	# köylülerin başındaki küçük simgeler (tools/gorsel_pro.py: im_*)
 	for bd in badges:
@@ -529,8 +632,8 @@ func draw_ghost() -> void:
 	var p := Game.iso(hover.x + 0.5, hover.y + 0.5)
 	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
 	if k == "field":
-		spr("f_empty", p + Vector2(0, 6), 1.0, false, col)
-	elif (k == "market" and not SP.has("b_market")) or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
+		return
+	if (k == "market" and not SP.has("b_market")) or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
 		dia(p, col * Color(1, 1, 1, 0.6))
 	elif k == "tower" or k == "anit":
 		spr("b_" + k, p, 1.0, false, col)
@@ -568,6 +671,12 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				else:
 					spr("r_rock" if float(o.amt) / o.max > 0.5 else "r_rock2", p, 0.55 * zz, o.v == 1)
 		"bush":
+			if o.has("to"):   # yabani ekin öbeği (toplanınca kısa kalır)
+				ellipse(p + Vector2(2, 1), 15, 6, Color(SHADOW, 0.2))
+				var yr: Array = EKS[o.to]
+				var ys: int = 4 if s == 3 else (yr[1] if o.amt <= 0 else (yr[3] if s == 2 else yr[2]))
+				draw_texture_rect_region(ekin, Rect2(p - Vector2(48, 52) * 0.74, Vector2(96, 72) * 0.74), ekin_bolge(ys, (o.i + o.j) % 4))
+				return
 			ellipse(p + Vector2(3, 1), 11 * z, 4 * z, SHADOW)
 			spr("r_bush1" if o.amt > 0 else "r_bush0", p, 0.42 * z, o.v == 1)
 
@@ -687,26 +796,6 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 				spr("fire_fl%d" % ((fk + 1) % 4), p + Vector2(0, 2), 1.05, false, Color(1, 1, 1, fa))
 			else:
 				spr("fire%d" % (int(rt * 7) % 4), p + Vector2(0, 2), 1.05)
-		return
-	if b.k == "field":
-		var col := Color(1, 1, 1, 1.0 if b.done else 0.4 + 0.6 * prog)
-		var n := "f_empty" if not b.done or b.stage == "empty" else ("f_ripe" if b.stage == "ripe" else "f_grow")
-		if b.done and b.fert < 0.95:
-			var fk: float = clampf((1.0 - b.fert) / 0.6, 0.0, 1.0)
-			col = Color(1.0 - 0.15 * fk, 1.0 - 0.25 * fk, 1.0 - 0.4 * fk)
-		spr(n, p + Vector2(0, 6), 1.0, false, col)
-		if b.get("fl", -9) == g.day:
-			dia(p, Color(0.3, 0.45, 0.6, 0.45))
-		if b.get("burn", 0.0) > 0.0:
-			flame(p + Vector2(0, -6), 0.9, b.i)
-		if b.rest:
-			dia(p, Color(0.42, 0.62, 0.28, 0.4))
-		elif b.done and b.fert > 1.05:
-			dia(p, Color(0.3, 0.2, 0.1, 0.18))
-		if s == 3:
-			dia(p, Color(0.9, 0.93, 0.93, 0.5))
-		if not b.done:
-			bar(p + Vector2(0, -26), prog)
 		return
 	if b.k == "road":
 		# taş döşeli yol: yumuşak kenarlı resim komşu karelerle kaynaşır (yapılırken soluk)

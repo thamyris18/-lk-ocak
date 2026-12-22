@@ -4,7 +4,7 @@ extends Node2D
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "music": 2, "sfx": 2}
+var cfg := {"mini_tum": false, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "music": 2, "sfx": 2}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -452,6 +452,75 @@ func _ready() -> void:
 					sh.custom_minimum_size = Vector2(207, 62)
 					sh.ad = sk
 					galeri.add_child(sh)
+		elif hs.begins_with("#demotarla"):
+			# tarlalar: değişik boy ve evreler; "ciz": çizim kipi, "kart": tarla kartı, "kis": kar
+			var f0 := g.fire()
+			var ox: int = f0.i + 14
+			var oy: int = f0.j + 10
+			var eb := 99999
+			for q0 in 200:   # göl ve bina olmayan geniş bir yer
+				var yc := Vector2.from_angle(q0 * 0.9) * (12.0 + q0 * 0.12)
+				var ax := int(f0.i + yc.x)
+				var ay := int(f0.j + yc.y)
+				var kp := 0
+				for j in range(ay - 6, ay + 10):
+					for i in range(ax - 9, ax + 9):
+						if not g.inb(i, j) or g.T(i, j).t == "w" or g.bld_at[j * Game.N + i] != null:
+							kp += 1
+				if kp < eb:
+					eb = kp
+					ox = ax
+					oy = ay
+			for j in range(oy - 8, oy + 14):
+				for i in range(ox - 10, ox + 16):
+					var q: int = j * Game.N + i
+					if g.T(i, j).t == "w" or g.bld_at[q] != null:
+						continue
+					g.T(i, j).erase("hl")
+					if (i * 7 + j * 5) % 9 != 0 and g.res_at[q] != null:
+						g._bury_res(q)
+			g.seen.fill(1)
+			g.fog_full = true
+			var nn := 0
+			for e in [[-6, -5, 7, 5, "ripe"], [3, -5, 4, 5, "growing"], [-6, 2, 4, 4, "empty"], [0, 2, 8, 6, "mix"], [-8, 7, 5, 2, "growing"]]:
+				var r := Rect2i(ox + e[0], oy + e[1], e[2], e[3])
+				if not g.field_info(r).bad.is_empty():
+					continue
+				var fg: int = g.fg_next
+				g._add_parcels(r, fg, true)
+				for b in g.field_group(fg):
+					nn += 1
+					b.stage = e[4] if e[4] != "mix" else ["growing", "ripe", "empty", "growing"][nn % 4]
+					b.g = Game.GROW * fmod(nn * 0.37, 1.0) if b.stage == "growing" else 0.0
+					if b.stage == "empty":
+						b.ns = nn % 2 == 0
+					b.fert = [1.0, 0.95, 0.7, 1.1][nn % 4]
+					b.cr = Game.EKIN.keys()[fg % 5]
+					b.ck = b.cr
+					if hs.contains("kart"):
+						view.sel = b
+			g.stats.tohum = {"arpa": 1, "bugday": 1, "mercimek": 1, "cavdar": 1, "keten": 1}
+			for ek in Game.EKIN:
+				g.add_seed(ek, 7)
+			g.want.farm = 6
+			g.assign_roles()
+			if hs.contains("kis"):
+				g.day = Game.SDAYS * 3 + 1
+				g.t = (g.day + 0.4) * Game.DAY
+				g.snow = 1.0
+				for b in g.bld:
+					if b.k == "field":
+						b.stage = "empty"
+			cam.position = Game.iso(ox, oy + 1)
+			cam.zoom = Vector2.ONE * 1.0
+			if hs.contains("ciz"):
+				set_mode.call_deferred("field")
+			if hs.contains("yabani"):
+				var yb := g.res.filter(func(o): return o.has("to") and o.amt > 0)
+				yb.sort_custom(func(p, q): return Vector2(p.i - f0.i, p.j - f0.j).length() < Vector2(q.i - f0.i, q.j - f0.j).length())
+				view.sel = yb[0]
+				cam.position = Game.iso(yb[0].i, yb[0].j)
+				cam.zoom = Vector2.ONE * 1.6
 		elif hs == "#demodestan":
 			# destan: zaferden sonra, birkaç iş bitmiş, Kabile paneli hedeflerde
 			g.age = 4
@@ -861,6 +930,9 @@ func single_mode() -> bool:
 	return k != "" and k != "goto" and not Game.WALLS.has(k) and k != "road" and not k.begins_with("zone_")
 
 func _sync_ghost() -> void:
+	if view.mode == "field":
+		_field_sync()
+		return
 	var hv: Vector2i = view.hover
 	var ok := false
 	if single_mode() and g.inb(hv.x, hv.y):
@@ -872,6 +944,129 @@ func _sync_ghost() -> void:
 
 # ---------------- sürükleyerek yerleştirme (telefon) ----------------
 var gdrag := false
+
+# ---------------- tarla çizme: köşelerden çek, içinden sürükle ----------------
+var fdrag := -1                  # sürüklenen köşe (0–3), 4: bütünü, -1: yok
+var fgrab := Vector2i.ZERO       # bütünü sürüklerken tutulan kare (köşeye göre)
+var fsize := Vector2i(4, 3)      # son çizilen boy
+var grow_fg := -1                # büyütülecek tarla
+var fyard := false               # köşeden çekmeyi öğrendi: yardım satırı kalkar
+var fekin := "arpa"              # ekilecek ekin
+
+func grow_field(b: Dictionary) -> void:
+	grow_fg = b.fg
+	set_mode("field")
+
+func _field_start() -> void:
+	view.fr_fg = grow_fg
+	view.fr_old = g.field_rect(grow_fg) if grow_fg >= 0 else Rect2i()
+	grow_fg = -1
+	if view.fr_fg >= 0:
+		view.fr = view.fr_old
+		fekin = g.field_group(view.fr_fg)[0].cr
+		_field_goster()
+		return
+	if not g.ekin_known(fekin):
+		fekin = "arpa"
+	# ekran ortasına en yakın, engelsiz (yoksa engeli en az) yer
+	var vs := get_viewport().get_visible_rect().size
+	var c := _tile_at(vs * Vector2(0.5, 0.56) + Vector2((side_to - side_cur) * cam.zoom.x, 0))
+	var best := Vector2i(floori(c.x), floori(c.y)) - fsize / 2
+	var bd := 1e12
+	var f: Dictionary = g.fire()
+	var xf := get_viewport().get_canvas_transform()
+	for dj in range(-10, 11):
+		for di in range(-10, 11):
+			var o := Vector2i(floori(c.x) + di, floori(c.y) + dj) - fsize / 2
+			var sc := Vector2(di, dj).length()
+			var m := Vector2(o) + Vector2(fsize) * 0.5
+			if absf(m.x - f.i) < fsize.x * 0.5 + 3.0 and absf(m.y - f.j) < fsize.y * 0.5 + 3.0:
+				sc += 40.0   # ateş başı ve şenlik yeri boş kalsın
+			var sp: Vector2 = xf * Game.iso_v(m) - Vector2((side_to - side_cur) * cam.zoom.x, 0)
+			if sp.x < 230.0 or sp.x > vs.x - 150.0 or sp.y < 215.0 or sp.y > vs.y - 95.0:
+				sc += 30.0   # yazıların, düğmelerin altında kalmasın
+			if sc >= bd:
+				continue
+			for y in fsize.y:
+				for x in fsize.x:
+					if not g.field_ok(o.x + x, o.y + y):
+						sc += 60.0
+					elif g.res_at[(o.y + y) * Game.N + o.x + x] != null:
+						sc += 0.7
+			if sc < bd:
+				bd = sc
+				best = o
+	view.fr = Rect2i(best, fsize)
+	_field_goster()
+
+## çizilen tarla yazı kutusu ile alttaki ekin şeridi arasındaki boşluğa gelsin
+func _field_goster() -> void:
+	var vs := get_viewport().get_visible_rect().size
+	var m := Game.iso_v(Vector2(view.fr.position) + Vector2(view.fr.size) * 0.5) + Vector2(side_to, 0)
+	var to: Vector2 = m - Vector2(0.0, (0.63 - 0.5) * vs.y) / cam.zoom.x
+	var from := cam.position
+	view.follow = null
+	var tw := create_tween()
+	tw.tween_method(func(k: float):
+		if fdrag < 0 and view.mode == "field":
+			cam.position = from.lerp(to, k)
+			_clamp_cam(), 0.0, 1.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _field_sync() -> void:
+	var inf := g.field_info(view.fr, view.fr_old, fekin)
+	view.fr_info = inf
+	var why := g.field_why(view.fr, inf)
+	var r: Rect2i = view.fr
+	var t := "Tarla %d×%d · ~%d kişi doyurur\nHasatta ~%d, yılda ~%d yiyecek\nBedel: %d odun, %d tohum · %d çiftçi" % [r.size.x, r.size.y, inf.feeds, inf.harvest, inf.year, inf.cost, inf.seed, inf.farmers]
+	if inf.trees + inf.rocks > 0:
+		t += " · " + ", ".join(([("%d ağaç/çalı" % inf.trees)] if inf.trees > 0 else []) + ([("%d kaya" % inf.rocks)] if inf.rocks > 0 else [])) + " temizlenir"
+	if why != "":
+		t += "\n" + why
+	elif not fyard:
+		t += "\nKöşelerden çekip boyunu ayarla" + ("." if view.fr_fg >= 0 else ", içinden sürükleyip taşı.")
+	elif g.seeds(fekin) < inf.seed:
+		t += "\n%s tohumu az (%d): bir kısmı ekilir, hasatta tohum artar." % [Game.EKIN[fekin].n, g.seeds(fekin)]
+	ui.set_hint(t)
+	ui.set_hint_ok(true, why == "")
+
+## basılan yerde ne tutuluyor: köşe (30 px), tarlanın içi (4) ya da hiçbiri
+func _field_hit(p: Vector2) -> int:
+	var xf := get_viewport().get_canvas_transform()
+	var best := -1
+	var bd := 34.0
+	for q in 4:
+		var d: float = (xf * view.fr_corner(q)).distance_to(p)
+		if d < bd:
+			bd = d
+			best = q
+	if best >= 0:
+		return best
+	var t := _tile_at(p)
+	return 4 if view.fr_fg < 0 and Rect2(view.fr).has_point(t) else -1
+
+func _field_drag(p: Vector2) -> void:
+	var t := _tile_at(p)
+	var r: Rect2i = view.fr
+	if fdrag == 4:
+		r.position = Vector2i(floori(t.x), floori(t.y)) - fgrab
+	else:
+		# tutulan köşe parmağı izler, karşı köşe yerinde kalır
+		var u: Vector2i = view.FR_C[fdrag]
+		var k := Vector2i(roundi(t.x), roundi(t.y))
+		var a := r.position
+		var e := r.end
+		var ob: Rect2i = view.fr_old
+		for x in 2:
+			if u[x] == 1:
+				e[x] = clampi(k[x], maxi(a[x] + Game.FIELD_MIN, ob.end[x] if ob.size.x > 0 else 0), a[x] + Game.FIELD_MAX)
+			else:
+				a[x] = clampi(k[x], e[x] - Game.FIELD_MAX, mini(e[x] - Game.FIELD_MIN, ob.position[x] if ob.size.x > 0 else 1 << 20))
+		r = Rect2i(a, e - a)
+	if r != view.fr:
+		view.fr = r
+		fyard = true
+		_field_sync()
+	_edge_scroll(p)
 
 ## yerleştirme başlayınca hayalet hemen görünsün: taşınan binanın yerinde ya da ekran ortasına en yakın uygun karede
 func _ghost_start() -> void:
@@ -922,7 +1117,10 @@ func _ghost_drag(p: Vector2) -> void:
 	if hv != view.hover and g.inb(hv.x, hv.y):
 		view.hover = hv
 		_sync_ghost()
-	# ekran kenarında harita kendiliğinden kayar
+	_edge_scroll(p)
+
+## sürüklerken ekran kenarında harita kendiliğinden kayar
+func _edge_scroll(p: Vector2) -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var d := Vector2.ZERO
 	if p.x < 50: d.x = -1
@@ -934,6 +1132,14 @@ func _ghost_drag(p: Vector2) -> void:
 		_clamp_cam()
 
 func confirm_place() -> void:
+	if view.mode == "field":
+		var fb = g.place_field(view.fr, view.fr_fg, fekin)
+		if fb != null:
+			if view.fr_fg < 0:
+				fsize = view.fr.size
+			set_mode("")
+			view.sel = fb
+		return
 	var hv: Vector2i = view.hover
 	if g.inb(hv.x, hv.y):
 		_tap_tile(hv.x, hv.y)
@@ -944,6 +1150,14 @@ func set_mode(k: String) -> void:
 	view.mode = k
 	view.hover = Vector2i(-1, -1)
 	view.zone_a = Vector2i(-1, -1)
+	view.fr = Rect2i()
+	view.fr_old = Rect2i()
+	view.fr_fg = -1
+	fdrag = -1
+	if k == "field":
+		_field_start()
+		_field_sync()
+		return
 	var h := ""
 	if k == "zone_nocut" or k == "zone_gather":
 		h = "%s: alanın bir köşesine, sonra karşı köşesine dokun" % ("Kesme yasağı (ağaç kesilmez)" if k == "zone_nocut" else "Toplama alanı (toplayıcılar önce buraya gider)")
@@ -1237,13 +1451,13 @@ func _peek(p: Vector2) -> String:
 		if b.up:
 			return "%s\nYükseltiliyor" % bs
 		if not b.done:
-			return "%s\nİnşa ediliyor: %%%d" % [bs, int(b.prog / Game.BD[b.k].work * 100)]
+			return "%s\nİnşa ediliyor: %%%d" % [bs, int(b.prog / g.work_of(b) * 100)]
 		# durum satırı: kuyuda bugün kalan su, tarlada ekin ve verim, ağılda hayvan sayısı
 		var stl := ""
 		if b.k == "well":
 			stl = "\nBugün kalan su: %d / %d" % [int(b.get("wy", 0)), g.well_yield()]
 		elif b.k == "field":
-			stl = "\n%s · toprak verimi %%%d%s" % [{"empty": "Boş", "growing": "Ekin büyüyor (%%%d)" % int(minf(1.0, float(b.g) / Game.GROW) * 100), "ripe": "Ekin olgun, hasat bekliyor"}.get(b.stage, b.stage), int(float(b.fert) * 100), " · dinleniyor" if b.rest else ""]
+			return bs + "\n" + ui._field_line(b)
 		elif b.k == "pen":
 			stl = "\nİçinde %d / 4 hayvan" % g.pen_count(b)
 		return bs + stl + ("\n" + Game.BD[b.k].desc if Game.BD.has(b.k) else "")
@@ -1252,7 +1466,7 @@ func _peek(p: Vector2) -> String:
 		match o.k:
 			"tree": return "Ağaç\n%d odun" % o.amt if o.amt > 0 else "Kesilmiş ağaç\nZamanla yeniden büyür"
 			"rock": return "Kaya\n%d taş" % o.amt
-			_: return "Meyve çalısı\n%d meyve" % o.amt
+			_: return ("Yabani %s\n%d tane · toplayınca tohum da gelir" % [Game.EKIN[o.to].n.to_lower(), o.amt]) if o.has("to") else "Meyve çalısı\n%d meyve" % o.amt
 	var tt: Dictionary = g.T(i, j)
 	if tt.t == "w":
 		return "Akarsu\nSucular su alır, balıkçılar balık tutar" if tt.get("rv", false) else "Göl\nSucular su alır, balıkçılar balık tutar"
@@ -1319,6 +1533,18 @@ func _pinch_begin() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
+			if view.mode == "field":
+				if e.pressed and touches.size() < 2:
+					fdrag = _field_hit(e.position)
+					if fdrag >= 0:
+						var ft := _tile_at(e.position)
+						fgrab = Vector2i(floori(ft.x), floori(ft.y)) - view.fr.position
+						view.follow = null
+						return
+				elif not e.pressed and fdrag >= 0:
+					fdrag = -1
+					pressed = false
+					return
 			if e.pressed and single_mode() and not mouse_hover and touches.size() < 2 and _near_ghost(e.position):
 				gdrag = true   # hayaleti sürükle (harita kaymaz)
 			if not e.pressed and gdrag:
@@ -1355,7 +1581,11 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion:
 		if e.button_mask == 0:
 			mouse_hover = true
-		if view.mode != "" and (mouse_hover or not single_mode()):
+		if fdrag >= 0:
+			if touches.size() < 2:
+				_field_drag(e.position)
+			return
+		if view.mode != "" and view.mode != "field" and (mouse_hover or not single_mode()):
 			var t := _tile_at(e.position)
 			view.hover = Vector2i(floori(t.x), floori(t.y))
 		if gdrag and pressed and touches.size() < 2:
@@ -1420,6 +1650,11 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 		ui.show_toast("%s çizildi (%d×%d)." % ["Kesme yasağı" if z.k == "nocut" else "Toplama alanı", z.i1 - z.i0 + 1, z.j1 - z.j0 + 1], false)
 		set_mode("")
 		return
+	if view.mode == "field":
+		if view.fr_fg < 0 and g.inb(i, j):   # boş yere dokununca tarla oraya gelir
+			view.fr.position = Vector2i(i, j) - view.fr.size / 2
+			_field_sync()
+		return
 	if view.mode != "":
 		var b = g.place(view.mode, i, j)
 		if Game.WALLS.has(view.mode) or view.mode == "road":
@@ -1474,6 +1709,8 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 			view.sel = g.res_at[j * Game.N + i]
 			return
 	for o in g.res:
+		if o.get("fld", false):
+			continue
 		var q := Game.iso(o.i + 0.5, o.j + 0.5)
 		if absf(q.x - w.x) < 14 and w.y < q.y and w.y > q.y - 40 and g.is_seen(o.i, o.j):
 			view.sel = o

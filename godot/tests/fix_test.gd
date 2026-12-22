@@ -1585,8 +1585,118 @@ func _init():
 	var gsf2 := Game.new()
 	gsf2.load_data(JSON.parse_string(JSON.stringify(gsf.ser())))
 	ok.append(["ateş başı günü kayda girer", gsf2.hearth_d == gsf.day])
+	_tarla(ok)
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
 	print("sonuç: %d/%d" % [ok.size() - bad.size(), ok.size()])
 	quit()
+
+func _tarla(ok: Array) -> void:
+	# tarla: oyuncunun çizdiği boy; ürün, bedel ve emek alanla orantılı
+	var gtl := Game.new()
+	gtl.seed_override = 77
+	gtl.fresh_game()
+	gtl.seen.fill(1)
+	gtl.st.w = 1000
+	var ftl := gtl.fire()
+	var rtl := Rect2i()
+	for r in range(6, 40):
+		for di in range(-r, r + 1):
+			for dj in [-r, r]:
+				var rq := Rect2i(ftl.i + di, ftl.j + dj, 7, 5)
+				if rtl.size == Vector2i.ZERO and gtl.field_info(rq).bad.is_empty() and gtl.field_info(rq).trees >= 2:
+					rtl = rq
+	var inf := gtl.field_info(Rect2i(rtl.position, Vector2i(5, 3)))
+	var inf2 := gtl.field_info(Rect2i(rtl.position, Vector2i(4, 2)))
+	ok.append(["tarla getirisi ve bedeli alanla orantılı (%d kare %d yiyecek %d odun, %d kare %d)" % [inf.area, inf.harvest, inf.cost, inf2.area, inf2.harvest],
+		inf.area == 15 and inf.cost == 38 and absf(inf.harvest / 15.0 - inf2.harvest / 8.0) < 0.2])
+	var rk := {}
+	for o in gtl.res:
+		rk[o.j * Game.N + o.i] = gtl.res_at[o.j * Game.N + o.i] == o
+	var ptt = gtl.place_field(Rect2i(rtl.position, Vector2i(5, 3)))
+	var fgt: int = ptt.fg
+	var alan := 0
+	var doluu := true
+	for b in gtl.field_group(fgt):
+		alan += b.w * b.h
+		for c in gtl.bld_cells(b):
+			doluu = doluu and gtl.bld_at[c.y * Game.N + c.x] == b and gtl.res_at[c.y * Game.N + c.x] == null
+	ok.append(["5×3 tarla: parseller alanı örter, odun düşer, içindeki ağaçlar temizlenir", alan == 15 and doluu and gtl.st.w == 1000 - 38 and gtl.field_rect(fgt) == Rect2i(rtl.position, Vector2i(5, 3))])
+	gtl.place_field(rtl, fgt)
+	alan = 0
+	for b in gtl.field_group(fgt):
+		alan += b.w * b.h
+	ok.append(["tarla büyütülür, yalnız yeni kareler ödenir (%d kare, %d odun)" % [alan, gtl.st.w], alan == 35 and gtl.st.w == 1000 - 38 - 50 and gtl.field_rect(fgt) == rtl])
+	for b in gtl.field_group(fgt):
+		b.done = true
+		b.stage = "ripe"
+	ok.append(["35 kare tarla 8 birim sayılır, bekleyen ürün alanla", gtl.count("field") == 8 and absf(gtl.field_sum(fgt).food - gtl.field_info(rtl).harvest) < 1.0])
+	var gtl2 := Game.new()
+	gtl2.load_data(JSON.parse_string(JSON.stringify(gtl.ser())))
+	var ayni: bool = gtl2.field_rect(fgt) == rtl and gtl2.field_group(fgt).size() == gtl.field_group(fgt).size() and gtl2.fres.size() == gtl.fres.size() and gtl2.fg_next == gtl.fg_next
+	for b in gtl2.field_group(fgt):
+		ayni = ayni and b.stage == "ripe" and gtl2.bld_at[(b.j + b.h - 1) * Game.N + b.i + b.w - 1] == b
+	ok.append(["tarla kayda girer ve aynı yüklenir", ayni])
+	gtl.toggle_rest(gtl.field_group(fgt)[0])
+	ok.append(["dinlendir bütün tarlaya uygulanır", gtl.field_group(fgt).all(func(b): return b.rest)])
+	var su := false
+	for j in range(0, Game.N - 2):
+		for i in range(0, Game.N - 2):
+			if not su and gtl.T(i, j).t == "w":
+				su = gtl.field_why(Rect2i(i, j, 2, 2), gtl.field_info(Rect2i(i, j, 2, 2))) == "Suya tarla açılamaz."
+	ok.append(["suya tarla açılamaz, nedeni yazar", su])
+	gtl.demolish(gtl.field_group(fgt)[0])
+	var geri := gtl.fres.is_empty() and gtl.field_group(fgt).is_empty()
+	for q in rk:
+		geri = geri and (not rk[q] or gtl.res_at[q] != null)
+	ok.append(["tarla bozulunca altındaki ağaç yerleri geri gelir", geri])
+	# tohum: ekerken düşer, hasatta geri gelir; istenen ekin yoksa eldeki; kışın yalnız çavdar; yabani ekin ve tüccar
+	var gto := Game.new()
+	gto.seed_override = 78
+	gto.fresh_game()
+	var fto := gto.fire()
+	var bto := gto.add_bld("field", fto.i + 3, fto.j + 3, true)
+	ok.append(["oyun arpa tohumuyla başlar, tarla arpa ister", gto.seeds("arpa") > 0 and gto.ekilecek(bto) == "arpa"])
+	bto.cr = "bugday"
+	var e1 := gto.ekilecek(bto)
+	gto.add_seed("bugday", 5)
+	var e2 := gto.ekilecek(bto)
+	gto.day = Game.SDAYS * 3
+	gto.t = (gto.day + 0.3) * Game.DAY
+	var e3 := gto.ekilecek(bto)
+	bto.cr = "cavdar"
+	gto.add_seed("cavdar", 2)
+	var e4 := gto.ekilecek(bto)
+	ok.append(["istenen ekinin tohumu yoksa eldeki ekilir; kışın yalnız çavdar (%s, %s, '%s', %s)" % [e1, e2, e3, e4], e1 == "arpa" and e2 == "bugday" and e3 == "" and e4 == "cavdar"])
+	gto.day = 1
+	gto.t = 1.3 * Game.DAY
+	bto.cr = "bugday"
+	var vto: Dictionary = gto.vil[0]
+	vto.job = {"type": "farm", "b": bto, "ph": "work", "what": "plant"}
+	vto.timer = 0.0
+	gto.update_v(vto, 0.01)
+	var ekti: bool = bto.stage == "growing" and bto.ck == "bugday" and gto.seeds("bugday") == 4
+	bto.stage = "ripe"
+	bto.fert = 1.0
+	vto.job = {"type": "farm", "b": bto, "ph": "work", "what": "harvest"}
+	vto.timer = 0.0
+	gto.update_v(vto, 0.01)
+	ok.append(["ekim tohum düşer, hasat tohum ve ürün verir (%d tohum, %d yiyecek, arpa %d)" % [gto.seeds("bugday"), int(vto.carry.n), roundi(gto.grain_k())], ekti and gto.seeds("bugday") >= 5 and int(vto.carry.n) == roundi(gto.grain_k() * 1.3) and absf(bto.fert - 0.87) < 0.001])
+	var yab := {}
+	for o in gto.res:
+		if o.has("to"):
+			yab[o.to] = yab.get(o.to, 0) + 1
+	ok.append(["yabani ekinler haritada (%s)" % str(yab), yab.get("arpa", 0) > 5 and yab.get("bugday", 0) > 1 and yab.get("mercimek", 0) > 1 and not yab.has("keten")])
+	gto.st.w = 200
+	gto.spawn_trader()
+	var tk := -1
+	for q in gto.trader.offers.size():
+		if gto.trader.offers[q].get.begins_with("to_"):
+			tk = q
+	var tn := gto.seeds_all()
+	var tb: bool = tk >= 0 and gto.trade(tk)
+	ok.append(["tüccarda tohum var ve alınır", tb and gto.seeds_all() == tn + int(gto.trader.offers[tk].gt)])
+	var gto2 := Game.new()
+	gto2.load_data(JSON.parse_string(JSON.stringify(gto.ser())))
+	ok.append(["tohumlar ve ekin seçimi kayda girer", gto2.seeds("bugday") == gto.seeds("bugday") and gto2.ekin_known("cavdar") and gto2.bld.filter(func(b): return b.k == "field")[0].cr == "bugday"])

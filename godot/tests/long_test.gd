@@ -17,11 +17,30 @@ func spot(k: String) -> Vector2i:
 				return Vector2i(i, j)
 	return Vector2i(-1, -1)
 
+## 4×3 karelik tarla (30 odun): engelsiz en yakın yere
+func tarla_ac() -> bool:
+	if g.st.w < 30:
+		return false
+	var f := g.fire()
+	for r in range(5, 30):
+		for a in 32:
+			var q := Rect2i(f.i + roundi(cos(a * TAU / 32.0) * r) - 2, f.j + roundi(sin(a * TAU / 32.0) * r) - 1, 4, 3)
+			var iyi := true
+			for j in range(q.position.y, q.end.y):
+				for i in range(q.position.x, q.end.x):
+					if iyi and not g.field_ok(i, j):
+						iyi = false
+			if iyi:
+				return g.place_field(q) != null
+	return false
+
 func try_build(k: String) -> bool:
 	if Game.BD[k].has("tech") and not g.tech.has(Game.BD[k].tech):
 		return false
 	if not g.afford(k):
 		return false
+	if k == "field":
+		return tarla_ac()
 	var p := spot(k)
 	if p.x < 0:
 		return false

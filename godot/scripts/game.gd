@@ -22,7 +22,7 @@ const LOOKS := 20       # yetişkin görünüş sayısı (cinsiyet başına)
 const LOOKS_C := 10     # çocuk görünüş sayısı
 const BD := {
 	"hut": {"name": "Kulübe", "cost": {"w": 18, "s": 4}, "work": 10.0, "desc": "Nüfus kapasitesini 3 artırır."},
-	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Çiftçiler eker ve hasat eder. Kışın ekim olmaz."},
+	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Boyunu sen çizersin: ne kadar büyükse o kadar çok yiyecek. 4 kare 10 odun. Kışın ekim olmaz."},
 	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 45 su verir (kuraklıkta 22). Yakın tarlaları sular.", "tech": "kuyu"},
 	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Odun, taş ve yiyecek sığacak yeri 120 artırır, 45 su da alır; toplayıcılar buraya da bırakır."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
@@ -449,7 +449,8 @@ const SCEN := {
 	"gunluk": {"name": "Günlük meydan okuma", "d": "Bugün herkese aynı harita ve aynı hedef; her gün değişir. Hedef: günün hedefini 30 günde tamamla.", "need": 3, "mode": true},
 	"kosu": {"name": "Çağ koşusu", "d": "40 gün içinde Cilalı Taş Çağı'na ulaş. Kazandıkça miras puanı birikir, sonraki koşularda avantaj alırsın. Hedef: 40 günde Cilalı Taş Çağı.", "need": 8, "mode": true},
 }
-const RESN := {"w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "sn": "kalay", "p": "çömlek", "kp": "bilgi", "wa": "su"}
+const RESN := {"w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "sn": "kalay", "p": "çömlek", "kp": "bilgi", "wa": "su",
+	"to_arpa": "arpa tohumu", "to_bugday": "buğday tohumu", "to_mercimek": "mercimek tohumu", "to_cavdar": "çavdar tohumu", "to_keten": "keten tohumu"}
 const OFFERS := [["f", 30, "kp", 2], ["w", 25, "s", 12], ["h", 8, "f", 20], ["f", 20, "h", 6], ["s", 15, "fl", 5], ["c", 3, "cu", 2], ["f", 25, "cu", 2], ["b", 15, "kp", 2], ["h", 10, "cu", 3], ["w", 30, "p", 4], ["s", 20, "cu", 2], ["f", 15, "b", 8], ["f", 25, "sn", 2], ["h", 10, "sn", 3], ["s", 25, "sn", 2]]
 const ACH := [
 	{"k": "kis1", "name": "İlk kış", "d": "İlk kışı atlat"},
@@ -796,6 +797,8 @@ func is_night() -> bool:
 
 func count(k: String) -> int:
 	var n := 0
+	if k == "field":
+		return field_u()   # tarlada sayı değil alan önemli (4 kare = 1)
 	for b in bld:
 		if b.k == k and b.done:
 			n += 1
@@ -840,7 +843,11 @@ func upgrade(b: Dictionary) -> bool:
 	return true
 
 func toggle_rest(b: Dictionary) -> void:
-	b.rest = not b.rest
+	var on: bool = not b.rest
+	b.rest = on
+	if b.k == "field":
+		for q in field_group(b.fg):
+			q.rest = on
 
 func fighters() -> int:
 	var n := 0
@@ -1522,7 +1529,7 @@ func flood() -> void:
 					release(v)
 					v.job = null
 	if lost > 0:
-		toast.emit("Dere taştı! %d tarlanın ekini sular altında kaldı; çamur toprağı verimlendirdi." % lost, true)
+		toast.emit("Dere taştı! %d parselin ekini sular altında kaldı; çamur toprağı verimlendirdi." % lost, true)
 
 func mammoth_migration() -> void:
 	var f := fire()
@@ -2102,6 +2109,12 @@ func gen_world(sd: int) -> void:
 	res_k = {"tree": [], "rock": [], "bush": []}
 	for o in res:
 		res_k[o.k].append(o)
+		if o.k == "bush":   # bazı çalılar yabani ekindir (yerine göre hep aynı: eski kayıtlarda da çıkar)
+			var yh: int = absi((o.i * 83492791) ^ (o.j * 29349667) ^ (seed * 7919)) >> 3
+			for e in ["bugday", "mercimek", "arpa"]:
+				if yh % int(EKIN[e].yb) == (12 if e == "mercimek" else 1):
+					o.to = e
+					break
 	specs = []
 	spec_at = {}
 	for k in ["cave", "cave", "ruin", "ruin", "ochre", "salt", "obsidian", "copper"]:
@@ -2203,7 +2216,7 @@ func fresh_game() -> void:
 	gv = 3
 	t = DAY * 0.25
 	day = 0
-	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "sn": 0, "ar": 0, "wa": 25}
+	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "sn": 0, "ar": 0, "wa": 25, "to_arpa": 6}
 	want = {"wood": 1, "stone": 0, "gather": 1, "water": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	_reset_p4()
@@ -2357,11 +2370,281 @@ func _deer(x: float, y: float, h: int) -> Dictionary:
 
 func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
 	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false, "lv": 1, "up": false, "uprog": 0.0, "fert": 1.0, "rest": false, "wy": 45, "wet": false}
+	if k == "field":
+		# tek karelik tarla (eski kayıtlar): 4 karelik parsel kadar verir. Yeni tarlalar place_field ile kurulur
+		b.w = 1
+		b.h = 1
+		b.u = 1.0
+		b.wk = BD[k].work
+		b.cr = "arpa"   # istenen ekin
+		b.ck = ""       # büyüyen ekin
+		b.fg = fg_next
+		fg_next += 1
 	bld.append(b)
 	bld_at[j * N + i] = b
 	cell_dirty(i, j)
 	_fr_day = -1   # şenlik dans yerleri yeniden hesaplansın
 	return b
+
+# ---------------- tarla: boyunu oyuncu çizer ----------------
+## Oyuncu dikdörtgen çizer; içi 2×2 (tek sayıda kenarda 3) karelik parsellere bölünür. Her parsel bld içinde ayrı
+## kayıttır (ekim, büyüme, hasat, toprak verimi ayrı), `fg` ortak tarla numarası, `w`/`h` parselin boyu,
+## `u` ürün birimi (kare / 4). Ürün, emek ve bedel alanla orantılı: 4 kare = eski tek tarla.
+## Ekinler: her birinin tohumu ayrı (st içinde "to_<ekin>"). y ürün çarpanı, gt büyüme süresi çarpanı, so hasatta toprağın
+## kaybı (eksi: güçlenir), dr kuraklıktan etkilenmez, ks kışın da büyür, lif 4 kareye deri; yb yabanisi haritada bulunur (sıklık)
+const EKIN := {
+	"arpa": {"n": "Arpa", "y": 1.0, "gt": 1.0, "so": 0.1, "dr": true, "yb": 9, "d": "Kuraklığa dayanır. Yabanisi doğada bulunur."},
+	"bugday": {"n": "Buğday", "y": 1.3, "gt": 1.15, "so": 0.13, "yb": 22, "d": "En bol ürün; yavaş büyür, toprağı çok yorar. Yabanisi seyrektir."},
+	"mercimek": {"n": "Mercimek", "y": 0.8, "gt": 1.0, "so": -0.08, "yb": 22, "d": "Az verir ama toprağı güçlendirir. Yabanisi seyrektir."},
+	"cavdar": {"n": "Çavdar", "y": 0.95, "gt": 1.0, "so": 0.08, "ks": true, "d": "Kışın da ekilir ve büyür, donmaz. Tohumu tüccarda."},
+	"keten": {"n": "Keten", "y": 0.35, "gt": 0.9, "so": 0.1, "lif": 1.0, "d": "Az yiyecek; lifi deri yerine geçer (4 kare 1 deri). Tohumu tüccarda."},
+}
+const FIELD_MIN := 2
+const FIELD_MAX := 16
+var fg_next := 1
+var fres := {}   # tarlanın altında kalan ağaç/kaya/çalı (kare -> kaynak); tarla kalkınca geri gelir
+
+func bld_cells(b: Dictionary) -> Array:
+	var out := []
+	for dj in int(b.get("h", 1)):
+		for di in int(b.get("w", 1)):
+			out.append(Vector2i(b.i + di, b.j + dj))
+	return out
+
+## binanın orta noktası (kare)
+static func bld_mid(b: Dictionary) -> Vector2:
+	return Vector2(b.i + int(b.get("w", 1)) * 0.5, b.j + int(b.get("h", 1)) * 0.5)
+
+func work_of(b: Dictionary) -> float:
+	return maxf(0.01, float(b.get("wk", BD[b.k].work)))
+
+func field_u() -> int:
+	var u := 0.0
+	for b in bld:
+		if b.k == "field" and b.done:
+			u += float(b.u)
+	return int(u + 0.001) if u >= 1.0 else ceili(u)
+
+func field_group(fg: int) -> Array:
+	return bld.filter(func(b): return b.k == "field" and b.fg == fg)
+
+func field_rect(fg: int) -> Rect2i:
+	var r := Rect2i()
+	for b in field_group(fg):
+		var q := Rect2i(b.i, b.j, b.w, b.h)
+		r = q if r.size == Vector2i.ZERO else r.merge(q)
+	return r
+
+## bir parselin ekimine giden tohum
+static func seed_need(b: Dictionary) -> int:
+	return maxi(1, roundi(b.u))
+
+func seeds(ek: String) -> int:
+	return int(st.get("to_" + ek, 0))
+
+func seeds_all() -> int:
+	var n := 0
+	for e in EKIN:
+		n += seeds(e)
+	return n
+
+## elimize hiç geçti mi (seçim listesinde görünür)
+func ekin_known(ek: String) -> bool:
+	return ek == "arpa" or seeds(ek) > 0 or stats.get("tohum", {}).has(ek)
+
+func add_seed(ek: String, n: int, nereden := "") -> void:
+	st["to_" + ek] = mini(400, seeds(ek) + n)
+	if not stats.has("tohum"):
+		stats.tohum = {}
+	if not stats.tohum.has(ek):
+		stats.tohum[ek] = 1
+		if ek != "arpa":
+			toast.emit("Yeni tohum: %s%s. Tarla kartında Ekin'den seç." % [EKIN[ek].n.to_lower(), nereden], false)
+
+## parsele şimdi ne ekilir: istenen ekin; tohumu yoksa elde en çok olan. Kışın yalnız çavdar. Ekilemiyorsa ""
+func ekilecek(b: Dictionary) -> String:
+	var n := seed_need(b)
+	var kis := season() == 3
+	var ist: String = b.get("cr", "arpa")
+	if seeds(ist) >= n and (not kis or EKIN[ist].get("ks", false)):
+		return ist
+	if kis:
+		return ""
+	var best := ""
+	var bn := 0.0
+	for e in EKIN:
+		var k: float = seeds(e) * float(EKIN[e].y)
+		if seeds(e) >= n and k > bn:
+			bn = k
+			best = e
+	return best
+
+func set_ekin(fg: int, ek: String) -> void:
+	for b in field_group(fg):
+		b.cr = ek
+
+static func field_cost(n: int) -> int:
+	return ceili(n * 2.5)
+
+## 1 birimin (4 kare) bir hasadı
+func grain_k() -> float:
+	return (18 if tech.has("saban") else 12) * DK * (1.2 if faith == "toprak" else 1.0) * (1.1 if stats.get("seed", 0) else 1.0) * (1.1 if tech.has("takvim") else 1.0) * era_k("farm")   # saklanan yabancı tohum: hasat +%10
+
+## kare tarlaya katılabilir mi: su, tepe, yapı engel; ağaç, çalı ve kaya temizlenir
+func field_ok(i: int, j: int) -> bool:
+	if not inb(i, j):
+		return false
+	var q := j * N + i
+	return (seen.size() != N * N or seen[q] == 1) and not spec_at.has(q) and not Saga.iz_yakin(self, i, j) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and bld_at[q] == null
+
+## yılda kaç hasat: ekin GROW günde yetişir, ekim ve hasat ~0,7 gün; üç mevsim ekilir
+func field_turns(ek := "arpa") -> float:
+	var g1: float = GROW * float(EKIN[ek].gt) / (1.1 if tech.has("takvim") else 1.0)
+	return SDAYS * 3.0 / (g1 + 0.7) + (SDAYS / (g1 * 2.0 + 0.7) if EKIN[ek].get("ks", false) else 0.0)
+
+## çizilen dikdörtgen için bilgi. old: büyütülen tarlanın şimdiki yeri (yeni tarlada boş)
+func field_info(r: Rect2i, old := Rect2i(), ek := "arpa") -> Dictionary:
+	var bad := []
+	var n := 0
+	var trees := 0
+	var rocks := 0
+	for j in range(r.position.y, r.end.y):
+		for i in range(r.position.x, r.end.x):
+			if old.has_point(Vector2i(i, j)):
+				continue
+			n += 1
+			if not field_ok(i, j):
+				bad.append(Vector2i(i, j))
+				continue
+			var o = res_at[j * N + i]
+			if o != null and o.amt > 0:
+				if o.k == "rock": rocks += 1
+				else: trees += 1
+	var a := r.get_area()
+	var har: float = a / 4.0 * grain_k() * EKIN[ek].y
+	var year := har * field_turns(ek)
+	var pop := vil.size()
+	var per := DK * tore_food() * diff_food() * (1.0 + mini(40, maxi(0, pop - 20)) * 0.01) * SDAYS * 4.5 * 1.15   # bozulma payıyla
+	return {"n": n, "area": a, "bad": bad, "trees": trees, "rocks": rocks, "cost": field_cost(n), "harvest": roundi(har), "year": roundi(year / 10.0) * 10, "feeds": floori(year / per), "farmers": ceili(a / 4.0), "seed": ceili(n / 4.0)}
+
+func field_why(r: Rect2i, inf: Dictionary) -> String:
+	if not inf.bad.is_empty():
+		var c: Vector2i = inf.bad[0]
+		if inb(c.x, c.y) and res_at[c.y * N + c.x] != null:
+			return "Buraya tarla olmaz."
+		return place_why(c.x, c.y, "field").replace("inşa edilemez", "tarla açılamaz")
+	if inf.n <= 0:
+		return "Büyütmek için köşeden çek."
+	if st.w < inf.cost:
+		return "%d odun gerek, %d var." % [inf.cost, int(st.w)]
+	return ""
+
+static func _split(n: int) -> Array:
+	if n <= 1:
+		return [1] if n == 1 else []
+	var out := []
+	while n > 3:
+		out.append(2)
+		n -= 2
+	out.append(n)
+	return out
+
+func _add_parcels(r: Rect2i, fg: int, done: bool) -> void:
+	var y := r.position.y
+	for h in _split(r.size.y):
+		var x := r.position.x
+		for w in _split(r.size.x):
+			add_parcel(x, y, w, h, fg, done)
+			x += w
+		y += h
+
+func add_parcel(i: int, j: int, w: int, h: int, fg: int, done: bool) -> Dictionary:
+	var b := add_bld("field", i, j, done)
+	fg_next = maxi(fg_next - 1, fg + 1)
+	b.fg = fg
+	b.w = w
+	b.h = h
+	b.u = w * h / 4.0
+	b.wk = BD["field"].work * b.u
+	for c in bld_cells(b):
+		var q: int = c.y * N + c.x
+		if res_at[q] != null and res_at[q].amt > 0:
+			b.wk += 1.0   # ağaç kesilir, kaya taşınır
+		_bury_res(q)
+		bld_at[q] = b
+		cell_dirty(c.x, c.y)
+	if done:
+		b.prog = b.wk
+	return b
+
+func _bury_res(q: int) -> void:
+	var o = res_at[q]
+	if o == null:
+		return
+	o.amt = 0
+	o.rg = 0
+	o.pri = false
+	o.fld = true   # yeniden büyümez
+	fres[q] = o
+	res_at[q] = null
+
+func _unbury_res(q: int) -> void:
+	if fres.has(q):
+		res_at[q] = fres[q]
+		fres[q].erase("fld")
+		fres.erase(q)
+
+## tarla kur ya da büyüt (fg >= 0). Başarılıysa ilk parsel, değilse null
+func place_field(r: Rect2i, fg := -1, ek := "arpa") -> Variant:
+	var old := field_rect(fg) if fg >= 0 else Rect2i()
+	if fg >= 0:
+		r = r.merge(old)
+	if r.size.x < 1 or r.size.y < 1 or r.size.x > FIELD_MAX or r.size.y > FIELD_MAX:
+		return null
+	var inf := field_info(r, old)
+	var why := field_why(r, inf)
+	if why != "":
+		toast.emit(why, false)
+		return null
+	st.w -= inf.cost
+	if fg < 0:
+		fg = fg_next
+		_add_parcels(r, fg, false)
+	else:
+		# eski tarlanın çevresindeki şeritler: üst, alt (boydan boya), sol, sağ
+		for q in [Rect2i(r.position.x, r.position.y, r.size.x, old.position.y - r.position.y), Rect2i(r.position.x, old.end.y, r.size.x, r.end.y - old.end.y),
+				Rect2i(r.position.x, old.position.y, old.position.x - r.position.x, old.size.y), Rect2i(old.end.x, old.position.y, r.end.x - old.end.x, old.size.y)]:
+			if q.size.x > 0 and q.size.y > 0:
+				_add_parcels(q, fg, false)
+	set_ekin(fg, ek)
+	return field_group(fg)[-1]
+
+## biçilen/büyüyen ekin (eski kayıtta boş: arpa)
+static func _ck(b: Dictionary) -> String:
+	var c: String = b.get("ck", "")
+	return c if EKIN.has(c) else "arpa"
+
+## tarlanın bütünü: kare, biten kare, evre başına kare, ortalama verim, bekleyen ürün
+func field_sum(fg: int) -> Dictionary:
+	var d := {"area": 0, "done": 0, "empty": 0, "growing": 0, "ripe": 0, "u": 0.0, "fert": 0.0, "g": 0.0, "food": 0.0, "prog": 0.0, "rest": 0, "wet": 0}
+	for b in field_group(fg):
+		var a: int = b.w * b.h
+		d.area += a
+		d.u += float(b.u)
+		d.prog += a * (1.0 if b.done else clampf(b.prog / work_of(b), 0.0, 1.0))
+		if not b.done:
+			continue
+		d.done += a
+		d[b.stage] += a
+		d.fert += a * float(b.fert)
+		if b.rest: d.rest += a
+		if b.wet: d.wet += a
+		if b.stage == "growing": d.g += a * minf(1.0, b.g / GROW)
+		if b.stage == "ripe": d.food += grain_k() * b.u * b.fert * EKIN[_ck(b)].y
+	d.fert /= maxf(1.0, d.done)
+	d.g /= maxf(1.0, d.growing)
+	d.prog /= maxf(1.0, d.area)
+	return d
 
 func pick_name(nl: Array, start: int) -> String:
 	# kabilede aynı isim iki kez olmasın
@@ -3106,10 +3389,10 @@ func try_gather(v: Dictionary, kinds: Array) -> bool:
 
 func try_farm(v: Dictionary) -> bool:
 	var s := season()
-	var c := bld.filter(func(b): return b.k == "field" and b.done and b.cl < 1 and (b.stage == "ripe" or (b.stage == "empty" and s != 3 and not b.rest)))
+	var c := bld.filter(func(b): return b.k == "field" and b.done and b.cl < 1 and (b.stage == "ripe" or (b.stage == "empty" and not b.rest and ekilecek(b) != "")))
 	c.sort_custom(func(a, b): return (-50.0 if a.stage == "ripe" else 0.0) + d2(a.i, a.j, v.x, v.y) < (-50.0 if b.stage == "ripe" else 0.0) + d2(b.i, b.j, v.x, v.y))
 	for f in c:
-		if go_to(v, f.i, f.j):
+		if go_to(v, f.i + (int(f.w) - 1) / 2, f.j + (int(f.h) - 1) / 2):
 			f.cl += 1
 			v.job = {"type": "farm", "b": f, "ph": "go"}
 			return true
@@ -3355,6 +3638,8 @@ func blk_reason(v: Dictionary) -> String:
 		"farm":
 			if season() == 3:
 				return ""
+			if seeds_all() <= 0:
+				return "Tohum kalmadı: yabani ekin topla ya da tüccardan al"
 			return "Ekilecek ya da biçilecek tarla yok"
 	return ""
 
@@ -3432,9 +3717,11 @@ func advice() -> Array:
 		out.append("Su azalıyor: sucu ata%s." % ("" if count("well") > 0 else " ya da Gelişim'den kuyu kazmayı öğren"))
 	if season() < 3 and fc.cap_short:
 		out.append("Kışın yiyeceği depoya sığmaz (%d gerekir, yer %d): depo kur ya da ambara yükselt." % [fc.store_need, scap()])
+	if season() < 3 and count("field") > 0 and seeds_all() * 2 < count("field"):
+		out.append("Tohum az (%d): yabani arpa, buğday topla ya da tüccardan tohum al." % seeds_all())
 	var fs := field_short()
 	if fs > 0:
-		out.append("Tarla az: %d kişiye %d tarla var, en az %d gerek. Kışa yiyecek yetmeyebilir: İnşa › Yiyecek'ten tarla kur." % [pop, count("field"), count("field") + fs])
+		out.append("Tarla az: %d kişiye %d kare tarla var, en az %d gerek. Kışa yiyecek yetmeyebilir: yeni tarla aç ya da tarlaya dokunup Büyüt." % [pop, count("field") * 4, (count("field") + fs) * 4])
 	if season() < 3 and fc.to_winter <= 10 and not (fc.ok_food and fc.ok_wood):
 		out.append("Kışa %d gün var, %s eksik: Kabile panelinden kış kuralını aç." % [fc.to_winter, "yiyecek" if not fc.ok_food else "odun"])
 	if pop >= cap() and not bld.any(func(b): return b.k == "hut" and not b.done):
@@ -3626,6 +3913,11 @@ func forget(vk: String) -> void:
 
 func built(b: Dictionary) -> void:
 	reveal(b.i + 0.5, b.j + 0.5, 13 if b.k == "tower" else 5)
+	if b.k == "field" and field_group(b.fg).any(func(q): return not q.done):
+		upd_wet()        # parsel hazır, ekilebilir; bildirim tarlanın tamamı bitince
+		assign_roles()
+		jobs_changed.emit()
+		return
 	# inşaat biterken üstünde duran yabani hayvan binanın içinde kalmasın: en yakın boş kareye çekilir
 	if not walk_r(b.i, b.j):
 		for a in deer + wild:
@@ -3715,6 +4007,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 					release(v)
 					xp_add(v, KIND_SKILL[nd.k])
 					if n > 0:
+						if nd.has("to"):
+							add_seed(nd.to, 1 + (1 if randf() < 0.4 else 0), " (yabanisini topladık)")
 						v.carry = {"r": RK[nd.k], "n": n, "k": "berry" if nd.k == "bush" else ""}
 						to_drop(v)
 					else:
@@ -3745,7 +4039,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			else:
 				v.an += dt
 				b.prog += dt * mult(v, "build")
-				if b.prog >= BD[b.k].work:
+				if b.prog >= work_of(b):
 					b.done = true
 					cell_dirty(b.i, b.j)
 					xp_add(v, "build")
@@ -4131,36 +4425,58 @@ func update_v(v: Dictionary, dt: float) -> void:
 				return
 			if j.ph == "go":
 				if move(v, dt):
-					if f.stage == "growing" or (f.stage == "empty" and season() == 3):
+					if f.stage == "growing" or (f.stage == "empty" and ekilecek(f) == ""):
 						release(v)
 						v.job = null
 						return
 					j.ph = "work"
 					j.what = "harvest" if f.stage == "ripe" else "plant"
-					v.timer = (4.0 if j.what == "harvest" else 3.5) / mult(v, "farm")
+					v.timer = (4.0 if j.what == "harvest" else 3.5) * (0.25 + 0.75 * f.u) / mult(v, "farm")
+					j.tt = v.timer
 			else:
 				v.timer -= dt
 				v.an += dt
+				if f.w * f.h > 1:
+					# çalışırken sıra boyunca ilerler: önce bir sıra, dönüşte öteki
+					var fr: float = clampf(1.0 - v.timer / maxf(0.01, float(j.get("tt", 4.0))), 0.0, 1.0) * 2.0
+					var tx: float = f.i + 0.3 + (f.w - 0.6) * (fr if fr < 1.0 else 2.0 - fr)
+					var ty: float = f.j + f.h * (0.3 if fr < 1.0 else 0.7)
+					if absf(tx - v.x) > 0.02:
+						v.face = 1 if tx > v.x else -1
+					v.x = move_toward(v.x, tx, dt * 1.2)
+					v.y = move_toward(v.y, ty, dt * 1.2)
 				if v.timer <= 0:
 					release(v)
 					xp_add(v, "farm")
 					if j.what == "plant":
-						f.stage = "growing" if season() != 3 else "empty"   # kış geldiyse tohum tutmaz
+						f.erase("ns")
+						var ek := ekilecek(f)   # tohum ekim bitince düşer (bu arada tükenmiş ya da kış gelmiş olabilir)
+						if ek != "":
+							st["to_" + ek] -= seed_need(f)
+							f.ck = ek
+						f.stage = "growing" if ek != "" else "empty"
 						f.g = 0.0
 						v.job = null
 						v.cool = 0.3
 					else:
 						f.stage = "empty"
 						f.g = 0.0
-						v.carry = {"r": "f", "n": maxi(1, roundi((18 if tech.has("saban") else 12) * DK * f.fert * (1.2 if faith == "toprak" else 1.0) * (1.1 if stats.get("seed", 0) else 1.0) * (1.1 if tech.has("takvim") else 1.0) * era_k("farm"))), "k": "grain"}   # saklanan yabancı tohum: hasat +%10
+						var ekn := _ck(f)
+						var E: Dictionary = EKIN[ekn]
+						f.ck = ""
+						f.ns = true   # biçilmiş: ekilene dek anız görünür (yalnız görüntü)
+						v.carry = {"r": "f", "n": maxi(1, roundi(grain_k() * f.fert * f.u * E.y)), "k": "grain"}
+						add_seed(ekn, seed_need(f) + (1 if randf() < 0.5 * f.u else 0))   # tohumluk ayrılır: ekilen kadar, bazen fazlası
+						if E.has("lif"):
+							st.h += maxi(1, roundi(E.lif * f.u))
 						qc_add("harvest")
-						f.fert = maxf(0.4, f.fert - 0.1)
+						f.fert = clampf(f.fert - E.so, 0.4, maxf(1.0, f.fert))
 						if f.fert < 0.6 and warned.get("fert", -1) <= day:
 							warned["fert"] = day + 5
 							say("Bir tarlanın toprağı yoruldu. Kartından dinlendir.", false, f.i + 0.5, f.j + 0.5)
 						if not first.has("harvest"):
 							first.harvest = 1
-							toast.emit("İlk hasat yapıldı: 12 yiyecek.", false)
+							toast.emit("İlk hasat yapıldı: %d yiyecek." % v.carry.n, false)
 						to_drop(v)
 		"craft":
 			if not bld.has(j.b):
@@ -4365,7 +4681,7 @@ func new_day() -> void:
 		if s == 3:
 			var lost := 0
 			for b in bld:
-				if b.k == "field" and b.stage != "empty":
+				if b.k == "field" and b.stage != "empty" and not EKIN[_ck(b)].get("ks", false):
 					lost += 1
 					b.stage = "empty"
 					b.g = 0.0
@@ -4554,9 +4870,12 @@ func new_day() -> void:
 			gain_kp(1, "nüfus %d oldu" % m)
 	if day > 0 and day % (SDAYS * 4) == 0:
 		gain_kp(1, "bir yıl daha atlatıldı")
+		if seeds_all() < 4 and count("field") > 0:   # tarla tohumsuz kalıp köy kilitlenmesin
+			add_seed("arpa", 4)
+			toast.emit("Tohum bitmişti: yaşlılar kırdan 4 avuç yabani arpa topladı.", false)
 		var fs := field_short()
 		if fs > 0:
-			toast.emit("Tarla az: %d kişiye %d tarla. Bu yıl %d tarla daha kurulmazsa kışa yiyecek yetmeyebilir." % [vil.size(), count("field"), fs], true)
+			toast.emit("Tarla az: %d kişiye %d kare tarla. Bu yıl %d kare daha açılmazsa kışa yiyecek yetmeyebilir." % [vil.size(), count("field") * 4, fs * 4], true)
 	if day % 8 == 0 and count("totem"):
 		gain_kp(mini(2, count("totem")), "atalara saygı")
 	age_day()
@@ -4661,6 +4980,8 @@ func new_day() -> void:
 	mind_day()
 	var foresters := bld.filter(func(b): return b.k == "forester" and b.done)
 	for o in res:
+		if o.get("fld", false):
+			continue   # tarlanın altında kaldı
 		if o.k == "bush" and s != 3 and wk() != "drought":
 			o.amt = mini(o.max, o.amt + ceili(((1 if s == 2 else 2) + (1 if wk() == "rain" else 0)) * DK))
 		if o.k == "tree" and o.amt <= 0:
@@ -4701,12 +5022,16 @@ func update(dt: float) -> void:
 			spawn_wolves(wolf_pack())
 	var gm := 1.5 if wk() == "rain" else (0.5 if wk() == "drought" else 1.0)
 	var gw := 1.5 if wk() == "rain" else (0.9 if wk() == "drought" else 1.2)
-	if season() != 3:
-		for b in bld:
-			if b.k == "field" and b.stage == "growing":
-				b.g += dt / DAY * (gw if b.wet else gm) * (1.1 if tech.has("takvim") else 1.0)
-				if b.g >= GROW:
-					b.stage = "ripe"
+	var kis := season() == 3
+	for b in bld:
+		if b.k == "field" and b.stage == "growing":
+			var E: Dictionary = EKIN[_ck(b)]
+			if kis and not E.get("ks", false):
+				continue
+			var hz: float = gw if b.wet else (1.0 if E.get("dr", false) and gm < 1.0 else gm)
+			b.g += dt / DAY * hz * (1.1 if tech.has("takvim") else 1.0) / E.gt * (0.5 if kis else 1.0)
+			if b.g >= GROW:
+				b.stage = "ripe"
 	for v in vil.duplicate():
 		update_v(v, dt)
 		if over:
@@ -4987,6 +5312,9 @@ func ser() -> Dictionary:
 	var bb := []
 	for b in bld:
 		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest, "moved": b.get("moved", false), "wy": b.get("wy", 0), "gn": b.get("gn", 0)})
+		if b.k == "field":
+			for q in ["w", "h", "u", "fg", "wk", "cr", "ck"]:
+				bb[-1][q] = b[q]
 	var vv := []
 	for v in vil:
 		vv.append(vser(v))
@@ -5209,9 +5537,19 @@ func load_data(d: Dictionary) -> bool:
 	bld = []
 	bld_at = []
 	bld_at.resize(N * N)
+	fres = {}
+	fg_next = 1
 	_wdirty = true
 	for b in d.bld:
-		var n := add_bld(b.k, int(b.i), int(b.j), b.done)
+		var n: Dictionary
+		if b.k == "field" and b.has("fg"):
+			n = add_parcel(int(b.i), int(b.j), int(b.w), int(b.h), int(b.fg), b.done)
+			n.u = float(b.u)
+			n.wk = float(b.wk)
+			n.cr = b.get("cr", "arpa") if EKIN.has(b.get("cr", "arpa")) else "arpa"
+			n.ck = b.get("ck", "")
+		else:
+			n = add_bld(b.k, int(b.i), int(b.j), b.done)
 		n.prog = b.prog
 		n.stage = b.stage
 		n.g = b.g
@@ -5224,6 +5562,8 @@ func load_data(d: Dictionary) -> bool:
 		n.moved = b.get("moved", false)
 		n.wy = int(b.get("wy", 30))
 		n.gn = int(b.get("gn", 0))
+	if not d.st.has("to_arpa"):   # tohumdan önceki kayıt: tarlaları ekecek kadar arpa
+		st["to_arpa"] = 10 + field_u() * 2
 	vil = []
 	for x in d.vil:
 		vload(x)
@@ -5415,7 +5755,7 @@ func age_reqs(x: Dictionary) -> Array:
 			out.append(["Bu çağdan gelişim", _age_done(2) >= 4, _age_done(2), 4])
 			out.append(["Kış atlat", winters >= 50, winters, 50])
 			out.append(["Nüfus", vil.size() >= 40, vil.size(), 40])
-			out.append(["Tarla", count("field") >= 8, count("field"), 8])
+			out.append(["Tarla (kare)", count("field") >= 8, count("field") * 4, 32])
 			out.append(["Kuyu", count("well") >= 1, count("well"), 1])
 			out.append(["Ambar", am >= 2, am, 2])
 			out.append(["4 uzun ev (çağın büyük işi)", lh >= 4, lh, 4])
@@ -6050,8 +6390,10 @@ func steal(w: Dictionary) -> void:
 func remove_bld(b: Dictionary) -> void:
 	bld.erase(b)
 	_fr_day = -1
-	bld_at[b.j * N + b.i] = null
-	cell_dirty(b.i, b.j)
+	for c in bld_cells(b):
+		bld_at[c.y * N + c.x] = null
+		_unbury_res(c.y * N + c.x)
+		cell_dirty(c.x, c.y)
 	for v in vil:
 		var j = v.job
 		if j != null and (j.get("b") == b or j.get("w") == b or j.get("pen") == b):
@@ -6280,8 +6622,22 @@ func update_dogs(dt: float) -> void:
 
 
 # ---------------- komutlar ----------------
+func _demolish_field(fg: int) -> void:
+	var m := Vector2(field_rect(fg).get_center()) + Vector2(0.5, 0.5)
+	var w := 0.0
+	for b in field_group(fg):
+		w += 10.0 * b.u * (0.5 if b.done or b.get("moved", false) else 1.0)
+		remove_bld(b)
+	st.w += floori(w)
+	say("Tarla bozuldu. %d odun geri alındı." % floori(w), false, m.x, m.y)
+	assign_roles()
+	jobs_changed.emit()
+
 func demolish(b: Dictionary) -> void:
 	if b.k == "fire" or not bld.has(b):
+		return
+	if b.k == "field":
+		_demolish_field(b.fg)
 		return
 	var c: Dictionary = BD[b.k].cost
 	var half: bool = b.done or b.get("moved", false) or b.get("sprung", false)   # tetiklenmiş tuzak da kullanılmış sayılır
@@ -6470,7 +6826,7 @@ func mgr_target() -> Dictionary:
 	var fw := 0.0   # tarla ağırlığı: toprağı yorgun (verim <0,55) ve ekilmemiş tarla yarım, dinlenen hiç sayılmaz
 	for b in bld:
 		if b.k == "field" and b.done and not b.rest:
-			fw += 0.5 if (b.stage == "empty" and b.fert < 0.55) else 1.0
+			fw += float(b.u) * (0.5 if (b.stage == "empty" and b.fert < 0.55) else 1.0)
 	if season() < 3 and fw > 0.0:
 		give.call("farm", mini(fn, ceili(fw)))
 	fn = fn0 - int(t.farm)
@@ -6763,6 +7119,9 @@ func _quest_pool() -> Array:
 		if bd.has("tech") and not tech.has(bd.tech):
 			continue
 		if k in ["totem", "menhir", "tower", "well", "grave", "shaman", "healer", "pen"] and count(k) >= 2 + age:
+			continue
+		if k == "field" and count(k) > 0:
+			out.append({"t": "b", "b": k, "n": count(k) + 1 + big, "name": "Tarlaları %d kareye büyüt" % ((count(k) + 1 + big) * 4)})
 			continue
 		out.append({"t": "b", "b": k, "n": count(k) + 1, "name": QB[k] + " kur" + (" (%d. kez)" if count(k) > 0 else "")})
 	if tech.has("yerlesik") and count("hut") > count_lv("hut", 2):
@@ -7428,6 +7787,18 @@ func spawn_trader() -> void:
 	var list := []
 	for o in offs:
 		list.append({"give": o[0], "gn": o[1], "get": o[2], "gt": o[3], "left": 3 if tech.has("muhur") else 2})
+	# tohum: her kafilede bir, Orta Taş'tan sonra iki çeşit; elde az olan öne gelir
+	var ts := EKIN.keys()
+	var ky := {}
+	for e in ts:
+		ky[e] = seeds(e) + randf() * 6.0
+	ts.sort_custom(func(a, b): return ky[a] < ky[b])
+	var bed := [["w", 18], ["h", 5], ["f", 15], ["s", 10], ["b", 6]].filter(func(o): return st.get(o[0], 0) >= o[1])
+	if bed.is_empty():
+		bed = [["w", 18]]
+	for e in ts.slice(0, 1 if age < 1 else 2):
+		var o: Array = bed.pick_random()
+		list.append({"give": o[0], "gn": o[1], "get": "to_" + e, "gt": 5 if EKIN[e].has("yb") else 4, "left": 3})
 	trader = {"x": sp.x + 0.5, "y": sp.y + 0.5, "until": day + 2, "offers": list}
 	trader_walk(trader, false)
 	say("Bir tüccar kafilesi geldi! 2 gün kalacak; ona dokunup takas yap.", false, trader.x, trader.y)
@@ -7444,6 +7815,8 @@ func trade(k: int) -> bool:
 	st[o.give] -= o.gn
 	if o.get == "kp":
 		kp += o.gt
+	elif o.get.begins_with("to_"):
+		add_seed(o.get.substr(3), o.gt)
 	else:
 		st[o.get] = st.get(o.get, 0) + o.gt
 	o.left -= 1
@@ -8780,7 +9153,7 @@ func _g_event(id: String, d: Dictionary) -> Dictionary:
 		"g_bolluk":
 			great.on = {"k": id, "until": day + SDAYS * 2}
 			for o in res:
-				if o.k == "bush" and o.amt < o.max:
+				if o.k == "bush" and o.amt < o.max and not o.get("fld", false):
 					o.amt = o.max
 			for h in herds.size():
 				for q in 3:

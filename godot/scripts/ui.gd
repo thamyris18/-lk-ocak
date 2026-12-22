@@ -212,12 +212,32 @@ func _ready() -> void:
 	hint_lbl.custom_minimum_size = Vector2(380, 0)
 	hint_lbl.add_theme_font_size_override("font_size", 14)
 	hh.add_child(hint_lbl)
+	ekin_row = HBoxContainer.new()   # tarla çizerken sol altta: ne ekilecek
+	ekin_row.add_theme_constant_override("separation", 4)
+	ekin_row.visible = false
+	lay.add_child(ekin_row)
+	ekin_row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	ekin_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ekin_row.offset_left = 8
+	ekin_row.offset_bottom = -10
+	ekin_row.offset_top = -56
+	for ek in Game.EKIN:
+		var eb := _ekin_btn(ek)
+		eb.pressed.connect(func():
+			main.fekin = ek
+			main._field_sync())
+		ekin_row.add_child(eb)
+		ekin_b[ek] = eb
 	hint_ok = _button("Kur")
 	Stil.giydir(hint_ok, "ana")
 	hint_ok.visible = false
+	hint_ok.custom_minimum_size = Vector2(0, 58)
+	hint_ok.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint_ok.pressed.connect(func(): main.confirm_place())
 	hh.add_child(hint_ok)
 	var hx := _button("İptal")
+	hx.custom_minimum_size = Vector2(0, 58)
+	hx.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hx.pressed.connect(func(): main.set_mode(""))
 	hh.add_child(hx)
 	mid.add_child(hint)
@@ -923,6 +943,10 @@ class BIcon extends Control:
 	const ALT := {"field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
 	func _draw() -> void:
 		var name := ""
+		if kind == "field":   # küçük tarla (tools/ekin.py)
+			var fsc := minf((size.x - 4) / 570.0, (size.y - 2) / 348.0)
+			draw_texture_rect_region(view.ekin, Rect2(Vector2((size.x - 570 * fsc) * 0.5, size.y - 348 * fsc - 1), Vector2(570, 348) * fsc), Rect2(0, 1080, 570, 348), Color(1, 1, 1, 0.55 if dim else 1.0))
+			return
 		if ALT.has(kind):
 			name = ALT[kind]
 		elif not kind.begins_with("zone"):
@@ -1217,7 +1241,7 @@ func _toast_yer() -> void:
 		if c.is_queued_for_deletion():
 			continue
 		var h := c.get_combined_minimum_size().y
-		var ok := not mo and y + h <= alt
+		var ok: bool = not mo and main.view.mode != "field" and y + h <= alt
 		c.visible = ok
 		if ok:
 			y += h + 4.0
@@ -1228,9 +1252,64 @@ func _toast_yer() -> void:
 			else:
 				tw.pause()
 
+var ekin_row: HBoxContainer
+var ekin_b := {}
+
+## ekin düğmesi: olgun öbek resmi + ad ve eldeki tohum
+func _ekin_btn(ek: String) -> Button:
+	var b := _button("")
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(94, 46)
+	b.add_theme_font_size_override("font_size", 11)
+	Stil.dar(b, [5, 4, 5, 6])
+	b.add_theme_stylebox_override("hover", Stil.Kabart.yap([5, 4, 5, 6]))
+	for q in ["pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(q, Stil.Kabart.yap([5, 4, 5, 6], {"bg": Color(0.80, 0.47, 0.13), "kenar": Color(1, 0.88, 0.6, 0.9), "basili": true}))
+	for q in ["font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(q, Color("fff3dc"))
+	var tx := AtlasTexture.new()
+	tx.atlas = load("res://assets/ekin.png")
+	tx.region = main.view.ekin_bolge(main.view.EKS[ek][3])
+	b.icon = tx
+	b.add_theme_constant_override("icon_max_width", 30)
+	b.add_theme_constant_override("h_separation", 3)
+	return b
+
+func _ekin_btn_sync(b: Button, ek: String, on: bool) -> void:
+	b.visible = g.ekin_known(ek)
+	b.text = "%s\n%d tohum" % [Game.EKIN[ek].n, g.seeds(ek)]
+	b.set_pressed_no_signal(on)
+	b.modulate = Color.WHITE if on else Color(0.82, 0.8, 0.76)
+
+## tarla kartı: bütün tarlanın boyu, getirisi ve şimdiki hâli
+func _field_line(b: Dictionary) -> String:
+	var r := g.field_rect(b.fg)
+	var u := g.field_sum(b.fg)
+	var a := []
+	var ek: String = b.get("cr", "arpa")
+	var har: float = g.grain_k() * u.u * maxf(0.4, u.fert if u.done > 0 else 1.0) * Game.EKIN[ek].y
+	a.append("Ekin: %s (%d tohum)" % [Game.EKIN[ek].n, g.seeds(ek)])
+	a.append("%d×%d, %d kare" % [r.size.x, r.size.y, u.area])
+	a.append("hasatta ~%d, yılda ~%d yiyecek" % [roundi(har), roundi(har * g.field_turns(ek) / 10.0) * 10])
+	if u.prog < 0.999:
+		a.append("açılıyor %%%d" % int(u.prog * 100))
+	if u.rest > 0 and u.rest == u.done: a.append("dinleniyor")
+	elif u.ripe > 0: a.append("%d yiyecek biçilmeyi bekliyor" % roundi(u.food))
+	elif u.growing > 0: a.append("ekin %%%d büyüdü" % int(u.g * 100))
+	elif g.season() == 3 and not Game.EKIN[ek].get("ks", false): a.append("kış: ekim baharda")
+	elif u.done > 0 and g.ekilecek(b) == "": a.append("TOHUM YOK: yabani ekin topla ya da tüccardan al")
+	elif u.done > 0: a.append("ekim bekliyor" if g.vil.any(func(v): return v.role == "farm") else "ekim için çiftçi ata")
+	if u.done > 0:
+		a.append("toprak %%%d%s" % [roundi(u.fert * 100), ", sulanıyor" if u.wet * 2 > u.area else ""])
+	return " · ".join(a)
+
 func set_hint(t: String) -> void:
 	hint.visible = t != ""
 	hint_lbl.text = t
+	ekin_row.visible = main.view.mode == "field" and t != ""
+	if ekin_row.visible:
+		for ek in ekin_b:
+			_ekin_btn_sync(ekin_b[ek], ek, ek == main.fekin)
 	hint.get_child(0).get_child(2).text = "Bitti" if "art arda" in t else "İptal"
 
 func set_hint_ok(show: bool, ok: bool) -> void:
@@ -1249,7 +1328,7 @@ func _refresh() -> void:
 	if g.age_new >= 0:
 		show_age(g.age_new)
 		g.age_new = -1
-	if main.single_mode():
+	if main.single_mode() or main.view.mode == "field":
 		main._sync_ghost()   # yerleşim geçerliliği değişince "Kur/Olmaz" da güncellensin
 	var st := g.st
 	var pop := g.vil.size()
@@ -1475,12 +1554,14 @@ func _card() -> void:
 	elif sel.has("amt"):
 		var o: Dictionary = sel
 		t = {"tree": "Ağaç", "rock": "Kaya", "bush": "Meyve çalısı"}[o.k]
+		if o.has("to"):
+			t = "Yabani " + Game.EKIN[o.to].n.to_lower()
 		if o.k == "tree":
 			d = ("%d odun kaldı" % o.amt + (" · YANIYOR" if o.get("burn", 0.0) > 0 else "")) if o.amt > 0 else ("%s, yaklaşık %d gün sonra yeniden büyür (fidanlık hızlandırır)" % ["Yandı" if o.get("burnt", false) else "Kesildi", maxi(0, 20 - o.rg)])
 		elif o.k == "rock":
 			d = "%d taş kaldı" % o.amt
 		else:
-			d = "%d meyve · yenilenir" % o.amt
+			d = ("%d tane · toplayınca tohum da gelir" if o.has("to") else "%d meyve · yenilenir") % o.amt
 		if o.pri:
 			d += " · öncelikli"
 	else:
@@ -1492,14 +1573,16 @@ func _card() -> void:
 		t = g.bname(b)
 		if b.up:
 			d = "Yükseltiliyor: %s · %%%d" % [Game.UPG[b.k].name, int(b.uprog / Game.UPG[b.k].work * 100)]
+		elif b.k == "field":
+			d = _field_line(b)
 		elif not b.done:
-			d = "%s: %%%d%s" % ["Taşınıyor" if b.get("moved", false) else "İnşa ediliyor", int(b.prog / Game.BD[b.k].work * 100), " · öncelikli" if b.pri else ""]
+			d = "%s: %%%d%s" % ["Taşınıyor" if b.get("moved", false) else "İnşa ediliyor", int(b.prog / g.work_of(b) * 100), " · öncelikli" if b.pri else ""]
 		elif b.k == "hut":
 			d = "%d kişilik%s" % [5 if b.lv >= 2 else 3, "" if b.lv >= 2 else (" · Yerleşik yaşam ile uzun eve yükseltilebilir" if not g.tech.has("yerlesik") else " · uzun eve yükseltilebilir (5 kişi)")]
 		elif b.k == "store" and b.lv >= 2:
 			d = "Toplayıcılar buraya bırakır · 25 yiyeceği bozulmaktan korur"
 		elif not b.done:
-			d = "İnşa ediliyor: %%%d%s" % [int(b.prog / Game.BD[b.k].work * 100), " · öncelikli" if b.pri else ""]
+			d = "İnşa ediliyor: %%%d%s" % [int(b.prog / g.work_of(b) * 100), " · öncelikli" if b.pri else ""]
 		elif b.k == "pottery":
 			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, g.st.p * 10]
 		elif b.k == "workshop":
@@ -1521,13 +1604,6 @@ func _card() -> void:
 			d = "Kabilenin mirası tamamlandı. Mutluluk +6."
 		elif b.k == "totem":
 			d = "Mutluluk +%d · 8 günde bir bilgi verir" % g.faith_bonus()
-		elif b.k == "field":
-			var fz := " · toprak %%%d" % roundi(b.fert * 100)
-			if b.rest: d = "Dinleniyor" + fz
-			elif b.stage == "ripe": d = "Hasada hazır: %d yiyecek%s" % [roundi((18 if g.tech.has("saban") else 12) * b.fert), fz]
-			elif b.stage == "growing": d = "Büyüyor: %%%d%s" % [int(b.g / Game.GROW * 100), fz]
-			elif g.season() == 3: d = "Kış: ekim baharda"
-			else: d = ("Ekim bekliyor" if g.vil.any(func(v): return v.role == "farm") else "Ekim için İşçiler panelinden çiftçi ata") + fz
 		else:
 			d = Game.BD[b.k].desc
 	# ağaç, kaya, çalı: küçük tek satırlık kart, 5 sn dokunulmazsa kendiliğinden kapanır
@@ -1570,12 +1646,14 @@ func _card_resim(sel, compact: bool) -> void:
 	elif sel.has("camp"):
 		ad = "camp_tent"
 	elif sel.has("amt"):
-		ad = {"tree": "ic_wood", "rock": "ic_stone", "bush": "ic_berry"}[sel.k]
+		ad = "@to_" + sel.to if sel.has("to") else {"tree": "ic_wood", "rock": "ic_stone", "bush": "ic_berry"}[sel.k]
+	elif sel.has("k") and sel.k == "field":
+		ad = "@tarla"
 	elif sel.has("k"):
 		ad = BIcon.ALT.get(sel.k, "")
 		if ad == "":
 			ad = main.view.age_sp(sel.k)
-	card_im.visible = ad != "" and main.view.SP.has(ad)
+	card_im.visible = ad.begins_with("@") or ad != "" and main.view.SP.has(ad)
 	card_im.ad = ad
 	card_im.custom_minimum_size = Vector2(24, 24) if compact else Vector2(58, 54)
 
@@ -1823,7 +1901,10 @@ func render_acts(sel) -> void:
 		if b.k == "fire":
 			return
 		if not b.done or b.up:
-			_act("Öncelikli" if b.pri else "Önce bunu yap", func(): b.pri = not b.pri, b.pri)
+			_act("Öncelikli" if b.pri else "Önce bunu yap", func():
+				var on: bool = not b.pri
+				for q in (g.field_group(b.fg) if b.k == "field" else [b]):
+					q.pri = on, b.pri)
 		if Game.UPG.has(b.k) and b.done and b.lv < 2 and not b.up and g.tech.has(Game.UPG[b.k].tech):   # buluş yoksa düğme yok (kartta yazıyor)
 			_act("Yükselt: %s" % Game.UPG[b.k].name, func():
 				var why := g.can_upgrade(b)
@@ -1832,6 +1913,18 @@ func render_acts(sel) -> void:
 				else:
 					show_toast("%s (%d odun, %d taş): %s" % [Game.UPG[b.k].name, Game.UPG[b.k].cost.w, Game.UPG[b.k].cost.s, why], false))
 		if b.k == "field" and b.done:
+			if acts_role:
+				_act("‹", func(): acts_role = false)
+				for ek in Game.EKIN:
+					if g.ekin_known(ek):
+						var key2: String = ek
+						_act("%s · %d" % [Game.EKIN[ek].n, g.seeds(ek)], func():
+							g.set_ekin(b.fg, key2)
+							acts_role = false
+							show_toast("Bundan sonra %s ekilecek. %s" % [Game.EKIN[key2].n.to_lower(), Game.EKIN[key2].d], false), b.cr == ek)
+				return
+			_act("Ekin: %s ›" % Game.EKIN[b.get("cr", "arpa")].n, func(): acts_role = true)
+			_act("Büyüt", func(): main.grow_field(b))
 			_act("Dinleniyor" if b.rest else "Dinlendir", func(): g.toggle_rest(b), b.rest)
 		if b.k == "shaman" and b.done and not acts_role:
 			_act("Törenler ›", func(): acts_role = true)
@@ -1849,7 +1942,7 @@ func render_acts(sel) -> void:
 		var rk := _need_role(b.k)
 		if b.done and rk != "":
 			_act("+ İşçi", func(): g.add_worker(rk))
-		if not Game.WALLS.has(b.k) and b.k != "road":
+		if not Game.WALLS.has(b.k) and b.k != "road" and b.k != "field":
 			_act("Taşı", func(): main.set_mode("move"))
 		var armed := Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, b)
 		_act("Emin misin?" if armed else "Yık", func():
@@ -1872,7 +1965,7 @@ func _gosterge(k: String, n: String, o: float, alt: String) -> void:
 		e[1].queue_redraw()
 	e[2].text = alt
 
-const DURUM_IC := {"Destan": "im_tac", "Hikâye": "ik_hikaye", "Senaryo": "im_rozet", "Mevsim": "ic_wheat", "Yiyecek": "ic_berry", "Kış hazırlığı": "ic_snow", "Bozulma": "ic_meat", "Depo yeri": "b_store", "Su": "ic_drop", "Giysi": "ik_c", "Sağlık": "ik_ot", "Yaşlar": "ic_people", "Malzeme": "ik_h",
+const DURUM_IC := {"Tohum": "ic_wheat", "Destan": "im_tac", "Hikâye": "ik_hikaye", "Senaryo": "im_rozet", "Mevsim": "ic_wheat", "Yiyecek": "ic_berry", "Kış hazırlığı": "ic_snow", "Bozulma": "ic_meat", "Depo yeri": "b_store", "Su": "ic_drop", "Giysi": "ik_c", "Sağlık": "ik_ot", "Yaşlar": "ic_people", "Malzeme": "ik_h",
 	"Savaş": "ik_yay", "Hayvanlar": "goat_graze", "Tehlike": "im_unlem", "Gelişim": "ik_kp", "Kültür": "b_menhir", "Ölüler": "b_grave", "Akıncı kampı": "camp_tent", "Av baskısı": "deer_graze0", "Zorluk": "im_rozet"}
 
 ## "Ad: bilgi" satırları: simge, ad, bilgi. Satırlar bir kez kurulur, yazıları yerinde değişir
@@ -1943,6 +2036,11 @@ func render_kab() -> void:
 		"Akıncı kampı: %s%s · %d tuzak" % [("%s yönde (dokunup saldırabilirsin)" % g.dir_word(g.camp.x, g.camp.y)) if g.camp != null else "bilinmiyor", (" · büyük akına %d gün" % (g.horde_at - g.day)) if g.horde_at > 0 and g.horde_at - g.day <= 7 else "", g.count("trap")],
 		"Av baskısı: %s · %d fidanlık%s" % [g.hunt_word(), g.count("forester"), " · yangın var!" if not g.burning.is_empty() or not g.bburn.is_empty() else ""],
 	]
+	var tl := []
+	for ek in Game.EKIN:
+		if g.ekin_known(ek):
+			tl.append("%s %d" % [Game.EKIN[ek].n.to_lower(), g.seeds(ek)])
+	rows.append("Tohum: " + " · ".join(tl))
 	rows.append("Zorluk: %s · tehlike: %s" % [Game.DIFFN[g.diff], g.threat_word()])
 	if g.epic_on():
 		rows.push_front("Destan: %s · şan %d/%d · %d/%d büyük iş" % [g.epic_title(), int(g.epic.san), g.epic_max(), g.epic.done.size(), Game.EPIC.size()])
@@ -2038,25 +2136,32 @@ class Mini extends Control:
 	var ui
 	var tex: ImageTexture
 	var built := -1
-	var base_img: Image   # zemin (mevsime göre), ağaçsız
+	var base_img: Image   # su, tepe, çiğnenmiş toprak (ağaçsız)
 	var base_key := ""
+	var yer: Control      # zemin (mini.gdshader); noktalar bunun üstüne çizilir
+	var tum := false      # bütün harita mı, bakılan çevre mi (köşedeki düğme)
+	const YAKIN := 72.0   # yakın görünümde kenar (kare)
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		tum = ui.main.cfg.get("mini_tum", false)
+		yer = Control.new()
+		yer.show_behind_parent = true
+		yer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		yer.material = ShaderMaterial.new()
+		yer.material.shader = load("res://scripts/mini.gdshader")
+		yer.draw.connect(func():
+			var h := W / 2
+			yer.draw_colored_polygon(PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2)]), Color.WHITE))
+		add_child(yer)
 
-	## zemin: kare başına bir piksel (N×N), çizerken izometrik dönüşümle serilir. Sis üstüne fog.gd'nin dokusu çizilir:
-	## keşifte (sis değişince) yeniden kurmak gerekmez. Eskiden 2N×N resim piksel piksel boyanıyor (~16 ms) ve
-	## her seferinde yeni doku oluşturuluyordu (telefonda takılma, bazen bir kare beyaz harita).
+	## zemin bilgisi: kare başına bir piksel (r su, g tepe, b ağaç, a toprak). Renkleri gölgelendirici verir:
+	## gerçek haritayla aynı mevsim (vis_season, kar birikimi) ve aynı tonlar.
 	func _build() -> void:
 		var g: Game = ui.g
 		var N := Game.N
-		var s := g.season()
-		var gc: Color = [Color("6f9a45"), Color("86a447"), Color("a08a45"), Color("dfe5e2")][s]
-		var cols := {"g": gc, "d": Color("8a6a46"), "s": Color("cdb886"), "w": Color("2f6f93") if s != 3 else Color("a9c3cf")}
-		var hill := Color("8d8a80")
-		# zemin türleri değişmez: zemin resmi mevsimde (ya da harita değişince) bir kez kurulur, günlük yalnız ağaçlar işlenir
-		var bkey := "%d/%d/%d" % [s, N, g.tiles.size()]
+		var bkey := "%d/%d/%d" % [N, g.tiles.size(), g.seed]
 		if base_img == null or bkey != base_key:
 			base_key = bkey
 			base_img = Image.create(N, N, false, Image.FORMAT_RGBA8)
@@ -2064,17 +2169,24 @@ class Mini extends Control:
 			for j in N:
 				for i in N:
 					var tt: Dictionary = tl[j * N + i]
-					base_img.set_pixel(i, j, hill if tt.get("hl", false) else cols[tt.t])
+					base_img.set_pixel(i, j, Color(1.0 if tt.t == "w" else 0.0, 1.0 if tt.get("hl", false) else 0.0, 0.0, 1.0 if tt.t == "d" else 0.0))
 		var img: Image = base_img.duplicate()
-		var tc := Color("2f5a2a") if s != 3 else Color("5a6f5a")
 		for o in g.res:
 			if o.k == "tree" and o.amt > 0:
-				img.set_pixel(o.i, o.j, tc)
-		img.generate_mipmaps()   # küçültülünce ağaçlar karıncalanmasın
+				var c := img.get_pixel(o.i, o.j)
+				c.b = 1.0
+				img.set_pixel(o.i, o.j, c)
+		img.generate_mipmaps()
 		if tex != null and tex.get_width() == N and tex.get_height() == N:
 			tex.update(img)   # aynı boyda: dokuyu yeniden oluşturma
 		else:
 			tex = ImageTexture.create_from_image(img)
+		yer.material.set_shader_parameter("dm", tex)
+		yer.material.set_shader_parameter("n_tiles", float(N))
+		yer.material.set_shader_parameter("w", W)
+
+	func _dort(i: float, j: float, bw: float, bh: float, c: Color) -> void:
+		draw_colored_polygon(PackedVector2Array([w2m(i, j), w2m(i + bw, j), w2m(i + bw, j + bh), w2m(i, j + bh)]), c)
 
 	func nokta(p: Vector2, r: float, c: Color) -> void:
 		draw_circle(p, r + 0.9, Color(0.08, 0.05, 0.03, 0.85), true, -1.0, true)
@@ -2093,7 +2205,25 @@ class Mini extends Control:
 	func icinde(x: float, y: float) -> bool:
 		return x >= a.x and y >= a.y and x <= a.x + en and y <= a.y + en
 
+	## yakın görünümde harita kamerayı izler (küçük haritada sürüklerken durur)
+	func _izle() -> void:
+		if tum or basili or gen <= YAKIN:
+			return
+		var N := Game.N
+		en = minf(N, YAKIN)
+		var cp: Vector2 = ui.main.cam.position
+		var m := Vector2(cp.x / 32.0 + cp.y / 16.0, cp.y / 16.0 - cp.x / 32.0) * 0.5
+		a = Vector2(clampf(m.x - en / 2.0, 0, N - en), clampf(m.y - en / 2.0, 0, N - en))
+
+	var basili := false
+	var gen := 0.0   # keşfedilen bölgenin kenarı
+
 	func _alan() -> void:
+		_kesif()
+		gen = en
+		_izle()
+
+	func _kesif() -> void:
 		var g: Game = ui.g
 		var N := Game.N
 		en = N
@@ -2119,11 +2249,12 @@ class Mini extends Control:
 
 	var rd := 0.0
 	var alan_t := 0.0
+	var son := Vector2.ZERO
 
 	func _process(dt: float) -> void:
 		if ui.g == null or ui.g.tiles.is_empty() or not visible:
 			return
-		var key: int = ui.g.season() * 100000 + ui.g.day
+		var key: int = ui.g.seed * 100000 + ui.g.day
 		if key != built:   # sis değişince değil, günde bir (sis fog.gd'nin dokusundan çizilir)
 			built = key
 			_build()
@@ -2133,8 +2264,11 @@ class Mini extends Control:
 			alan_t = 4.0
 			_alan()
 		rd -= dt
-		if rd <= 0:
+		var cp: Vector2 = ui.main.cam.position
+		if rd <= 0 or (rd < 0.11 and cp != son):
+			son = cp
 			rd = 0.15
+			_izle()
 			queue_redraw()
 
 	func _draw() -> void:
@@ -2142,25 +2276,42 @@ class Mini extends Control:
 			return
 		var g: Game = ui.g
 		var h := W / 2
-		draw_colored_polygon(PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2)]), Color(0.16, 0.11, 0.07, 0.92))
-		# kare (i, j) -> küçük harita noktası: w2m ile aynı dönüşüm
 		var km := W / (en * 2.0)
-		var yer := Rect2(0, 0, en, en)
-		draw_set_transform_matrix(Transform2D(Vector2(km, km / 2), Vector2(-km, km / 2), Vector2(W / 2, 0)))
-		draw_texture_rect_region(tex, yer, Rect2(a, Vector2(en, en)))
+		var mt: ShaderMaterial = yer.material
+		mt.set_shader_parameter("a0", a)
+		mt.set_shader_parameter("en", en)
+		var vs0 := g.vis_season()
+		var ms := vs0 if vs0 < 3 else 2
+		mt.set_shader_parameter("grass", [Vector3(0.385, 0.48, 0.14), Vector3(0.42, 0.47, 0.15), Vector3(0.53, 0.395, 0.16)][ms])
+		mt.set_shader_parameter("tree", [Vector3(0.19, 0.28, 0.09), Vector3(0.17, 0.27, 0.08), Vector3(0.36, 0.2, 0.09)][ms])
+		mt.set_shader_parameter("snow", smoothstep(0.1, 0.9, g.snow))
 		var ft = ui.main.fog.tex if ui.main.fog != null else null
-		if ft != null and g.seen.size() == Game.N * Game.N:
-			var fc := Color(4.9, 2.5, 2.6)   # keşfedilmemiş yer: kapkara değil, koyu deri rengi
-			var fo: Vector2 = ft.get_size() / float(Game.N)
-			var fk := Rect2(a * fo, Vector2(en, en) * fo)
-			draw_texture_rect_region(ft, yer, fk, fc)
-			draw_texture_rect_region(ft, yer, fk, fc)   # iki kat: sis %95 opak, altındaki zemin sezilmesin
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+		mt.set_shader_parameter("has_fog", ft != null and g.seen.size() == Game.N * Game.N)
+		if ft != null:
+			mt.set_shader_parameter("fogm", ft)
+		# tarlalar ve yollar gerçek yerinde ve boyunda; yapılar küçük çatı
+		var kar := g.snow > 0.5
 		for b in g.bld:
-			if Game.WALLS.has(b.k) or b.k == "road":
+			if not icinde(b.i, b.j):
 				continue
-			if b.k != "fire" and icinde(b.i, b.j):
-				draw_circle(w2m(b.i + 0.5, b.j + 0.5), 1.1, Color("e9d3a8"), true, -1.0, true)
+			if b.k == "field":
+				var fc := Color("5e4028")
+				if kar: fc = Color("a39a90")
+				elif b.stage == "ripe": fc = Color("d8a63c")
+				elif b.stage == "growing": fc = Color("6b8a2c") if b.g > Game.GROW * 0.3 else Color("66592b")
+				_dort(b.i, b.j, b.w, b.h, fc if b.done else Color(fc, 0.5))
+			elif b.k == "road":
+				_dort(b.i, b.j, 1, 1, Color("a59c8c"))
+		for b in g.bld:
+			if b.k == "field" or b.k == "road" or b.k == "fire" or not icinde(b.i, b.j):
+				continue
+			if Game.WALLS.has(b.k):
+				draw_circle(w2m(b.i + 0.5, b.j + 0.5), maxf(0.5, km * 0.5), Color("4a3622"), true, -1.0, true)
+				continue
+			var bp := w2m(b.i + 0.5, b.j + 0.5)
+			var br := maxf(1.3, km * 1.15)
+			draw_circle(bp, br + 0.7, Color(0.13, 0.08, 0.04, 0.9), true, -1.0, true)
+			draw_circle(bp, br, Color("e2c48c"), true, -1.0, true)
 		for v in g.vil:
 			if icinde(v.x, v.y):
 				draw_circle(w2m(v.x, v.y), 0.8, Color.WHITE, true, -1.0, true)
@@ -2173,7 +2324,7 @@ class Mini extends Control:
 					nokta(w2m(w.x, w.y), 1.5, Color("ff4a2a"))
 		for sp in g.specs:
 			if sp.found and icinde(sp.i, sp.j):
-				nokta(w2m(sp.i + 0.5, sp.j + 0.5), 1.6, Color("c78bff"))
+				nokta(w2m(sp.i + 0.5, sp.j + 0.5), 1.4, Color("c78bff"))
 		for m in Game.Saga.yerler(g):
 			if icinde(m.i, m.j):
 				var suan: bool = is_same(m, g.saga.site) and g.saga.ph == "is"
@@ -2193,6 +2344,13 @@ class Mini extends Control:
 		if kr.has_area():
 			draw_rect(kr, Color(1, 1, 1, 0.8), false, 1.0)
 		_dallar(h)
+		# köşe düğmesi: bütün harita / yakın
+		var dp := Vector2(W - 9, h - 4)
+		draw_circle(dp, 11.0, Color("2a1a0e"), true, -1.0, true)
+		draw_circle(dp, 9.5, Color("6b4527"), true, -1.0, true)
+		draw_line(dp - Vector2(4.5, 0), dp + Vector2(4.5, 0), Color("ffe3b0"), 2.2, true)
+		if tum:
+			draw_line(dp - Vector2(0, 4.5), dp + Vector2(0, 4.5), Color("ffe3b0"), 2.2, true)
 
 	## panellerle aynı dal çerçeve: dört dal, köşelerde ip
 	var cer: Texture2D
@@ -2212,7 +2370,19 @@ class Mini extends Control:
 		for p in ko:
 			draw_texture_rect_region(cer, Rect2(p - Vector2(8, 8), Vector2(16, 16)), Rect2(27, 27, 66, 66))
 
+	func _has_point(p: Vector2) -> bool:
+		return Rect2(-6, -6, W + 18, W / 2 + 20).has_point(p)
+
 	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed and e.position.distance_to(Vector2(W - 9, W / 2 - 4)) < 20.0:
+				tum = not tum
+				ui.main.cfg_set("mini_tum", tum)
+				_alan()
+				queue_redraw()
+				accept_event()
+				return
+			basili = e.pressed
 		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
 			var k := W / (en * 2.0) / 32.0
 			var cam: Camera2D = ui.main.cam
@@ -3569,7 +3739,7 @@ func render_trade() -> void:
 	if g.trader == null:
 		return
 	trade_ui = []
-	trade_rows.add_child(Stil.yazi("%d gün daha kalacak. Bakır cevheri yalnızca tüccarlarda bulunur." % maxi(1, g.trader.until - g.day), 12, Color(INK, 0.75), true))
+	trade_rows.add_child(Stil.yazi("%d gün daha kalacak. Bakır cevheri ve yeni tohumlar burada." % maxi(1, g.trader.until - g.day), 12, Color(INK, 0.75), true))
 	for k in g.trader.offers.size():
 		var o: Dictionary = g.trader.offers[k]
 		var kt := Stil.kutu([10, 5, 6, 5], null, true)
@@ -3602,7 +3772,7 @@ func _mal(res: String, n: int) -> HBoxContainer:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(v)
-	var a := Stil.yazi("%d %s" % [n, "bakır" if res == "cu" else Game.RESN[res]], 15)
+	var a := Stil.yazi("%d %s" % [n, "bakır" if res == "cu" else Game.RESN[res].trim_suffix(" tohumu")], 15)
 	a.clip_text = true
 	a.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(a)
@@ -3617,11 +3787,11 @@ func _trade_sync() -> void:
 		var sende := int(g.st.get(o.give, 0))
 		trade_ui[k][0].text = "sende %d" % sende
 		trade_ui[k][0].add_theme_color_override("font_color", Color("ffab8c") if sende < int(o.gn) else Color(INK, 0.7))
-		trade_ui[k][2].text = "%d kez kaldı" % o.left if o.left > 0 else "bitti"
+		trade_ui[k][2].text = ("tohum · " if o.get.begins_with("to_") else "") + ("%d kez kaldı" % o.left if o.left > 0 else "bitti")
 		trade_ui[k][1].disabled = not g.can_trade(o)
 
 func edge_hit(p: Vector2):
-	if not edges.is_visible_in_tree():
+	if not edges.is_visible_in_tree() or main.view.mode == "field":
 		return null   # oklar gizliyken eski dokunma alanları çalışmasın
 	return edges.hit(p)
 
@@ -3642,6 +3812,8 @@ class Edges extends Control:
 
 	var us := 0
 	func _draw() -> void:
+		if ui.main.view.mode == "field":
+			return   # tarla çizerken köşe tutamaklarının üstüne binmesin
 		var t0 := Time.get_ticks_usec()
 		_d()
 		us = Time.get_ticks_usec() - t0

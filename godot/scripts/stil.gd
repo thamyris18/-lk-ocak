@@ -321,7 +321,8 @@ class Cizgi extends Control:
 		draw_polygon(PackedVector2Array([Vector2(10, y - 0.6), Vector2(size.x, y - 0.6), Vector2(size.x, y + 0.6), Vector2(10, y + 0.6)]), PackedColorArray([Color(c, 0.5), Color(c, 0.0), Color(c, 0.0), Color(c, 0.5)]))
 
 ## kaynak ve iş simgeleri: oyun anahtarı -> atlas resmi
-const KAYNAK := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "wa": "ic_drop", "p": "ic_pot", "h": "ik_h", "b": "ik_b", "fl": "ik_fl", "c": "ik_c", "cu": "ik_cu", "sn": "ik_sn", "t": "ik_t", "ar": "ik_ar", "kp": "ik_kp", "pop": "ic_people", "hap": "ic_happy"}
+const KAYNAK := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "wa": "ic_drop", "p": "ic_pot", "h": "ik_h", "b": "ik_b", "fl": "ik_fl", "c": "ik_c", "cu": "ik_cu", "sn": "ik_sn", "t": "ik_t", "ar": "ik_ar", "kp": "ik_kp", "pop": "ic_people", "hap": "ic_happy",
+	"to_arpa": "@to_arpa", "to_bugday": "@to_bugday", "to_mercimek": "@to_mercimek", "to_cavdar": "@to_cavdar", "to_keten": "@to_keten"}
 const IS := {"wood": "ik_t", "stone": "ic_cekic", "gather": "ic_berry", "water": "ic_drop", "farm": "ic_wheat", "hunt": "ik_yay", "fish": "ic_fish", "potter": "ic_pot", "tool": "ik_fl", "tailor": "ik_c", "heal": "ik_ot", "herd": "goat_graze", "guard": "b_tower", "shaman": "b_totem", "": "ic_people", "child": "ic_people"}
 const BULUS := {"kemik": "ik_b", "deri": "ik_c", "kurutma": "b_rack", "otlar": "ik_ot", "kuyu": "b_well", "ruhlar": "b_totem", "kopek": "dog_sit", "age1": "ik_fl", "cakmak": "ik_t", "evcil": "goat_graze", "yay": "ik_yay",
 	"sanat": "b_menhir", "kazik": "wl_wall_seg", "tutsu": "ic_fish", "sal": "ik_sal", "okucu": "ik_fl", "bitki": "ik_ot", "takvim": "ik_takvim", "age2": "ic_wheat", "saban": "ik_saban", "dokuma": "ik_dokuma", "deri_zirh": "ik_ar",
@@ -368,6 +369,15 @@ class Resim extends Control:
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
+		if ad == "@tarla":   # küçük tarla (tools/ekin.py)
+			var k := size.x / 570.0
+			draw_texture_rect_region(ui.main.view.ekin, Rect2(0, (size.y - 348 * k) * 0.5, size.x, 348 * k), Rect2(0, 1080, 570, 348))
+			return
+		if ad.begins_with("@to_"):   # tohum: o ekinin olgun öbeği
+			var vw = ui.main.view
+			var bg: Rect2 = vw.ekin_bolge(vw.EKS[ad.substr(4)][3])
+			draw_texture_rect_region(vw.ekin, Rect2(-size.x * 0.12, (size.y - size.x * 0.93) * 0.5, size.x * 1.24, size.x * 0.93), bg)
+			return
 		var S = load("res://scripts/stil.gd")
 		S.ciz(self, ui.main.view, ad, Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.45) if soluk else Color.WHITE)
 
