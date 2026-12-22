@@ -777,7 +777,7 @@ def hikaye(part, snow=0):
         log(cr, u * .02 + Vector((0, 0, -.12)), d * .05 + u * .02 + Vector((0, 0, -.29)), .046, .006, wob=.02); rope(rd, u * .02 + Vector((0, 0, -.125)), (0, 0, 1), .046, 2, .012)
         render('ik_hikaye', 26, 26, 13)
 
-JOBS = {'hikaye': lambda: [hikaye('halka_a'), hikaye('halka_o'), hikaye('halka_a', 1), hikaye('halka_o', 1), hikaye('buz'), hikaye('sal'), hikaye('kazik'), hikaye('ikon')], 'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
+JOBS = {'bos': lambda: None, 'hikaye': lambda: [hikaye('halka_a'), hikaye('halka_o'), hikaye('halka_a', 1), hikaye('halka_o', 1), hikaye('buz'), hikaye('sal'), hikaye('kazik'), hikaye('ikon')], 'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
         'kule': lambda: [kule(s, p) for s in (0, 1) for p in 'bf'] + [kule(0, 's')],
         'pazar': lambda: [pazar(0), pazar(1), pazar(0, 's')], 'pazar1': lambda: pazar(0),
         **{'manzara_' + q: (lambda q=q: manzara(q)) for q in ('gun', 'aksam', 'gece', 'kis')},

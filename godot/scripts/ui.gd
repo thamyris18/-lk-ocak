@@ -1431,7 +1431,7 @@ func task_of(v: Dictionary) -> String:
 			"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor", "camper": "Akıncı kampında savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
 			"assault": task = "Akıncı kampına yürüyor"
 			"flee": task = "Tehlikeden kaçıyor"
-			"craft": task = "Alet yapıyor" if j.kind == "tool" else "Giysi dikiyor"
+			"craft": task = ("%s yapıyor" % ("Kalkan" if j.gr.k == "kalkan" else Game.Don.S[j.gr.k].k)) if j.has("gr") else ("Alet yapıyor" if j.kind == "tool" else ("Zırh dikiyor" if j.get("item", "") == "ar" else "Giysi dikiyor"))
 			"heal": task = "Hasta iyileştiriyor"
 			"tame": task = "Hayvan evcilleştiriyor"
 			"hide": task = "Saklanıyor"
@@ -1486,6 +1486,7 @@ func _card() -> void:
 		card_sel = sel
 		card_t0 = Time.get_ticks_msec()
 		acts_role = false
+		acts_sil = false
 		acts_key = ""
 	if sel == null or main.view.mode != "" or any_sheet():
 		card.visible = false
@@ -1505,6 +1506,8 @@ func _card() -> void:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
 		else:
 			d = "%s · %s (%d) · en iyi: %s" % [task, Game.mood_word(v.hap), roundi(v.hap), g.best_skill(v)]
+			if Game.Don.savasci(v):
+				d = Game.Don.ozet(g, v) + " · " + d
 		if v.get("tr", "") != "":
 			d += " · %s: %s" % [Game.TRAITS[v.tr].n, Game.TRAITS[v.tr].d]
 		if not v.child:
@@ -1587,10 +1590,16 @@ func _card() -> void:
 			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, g.st.p * 10]
 		elif b.k == "workshop":
 			d = "%d alet · %s aletler · iş hızı +%%%d" % [g.st.t, Game.TOOLN[g.tool_tier], roundi((g.tool_mult() - 1) * 100)]
+			var ek := Game.Don.eksik(g)
+			if not ek.is_empty():
+				var ne: String = ek[0][2]
+				d += " · sırada %s (%s): %s%s" % ["kalkan" if ne == "kalkan" else Game.Don.S[ne].k.to_lower(), ek[0][0].name, Game.Don.bedel_yazi(g, ne), (", toplam %d parça" % ek.size()) if ek.size() > 1 else ""]
+			if not g.gear.is_empty():
+				d += " · yedekte %d silah" % g.gear.size()
 		elif b.k == "tailor":
 			d = "%d giysi · %d köylü · her giysi %d deri" % [g.st.c, g.vil.size(), 1 if g.tech.has("dokuma") else 2]
 			if g.tech.has("deri_zirh"):
-				d += " · %d zırh (%d savaşçı)" % [g.st.get("ar", 0), g.fighters()]
+				d += " · %d zırh (%d savaşçı)" % [Game.Don.zirh_n(g), g.fighters()]
 		elif b.k == "healer":
 			d = "%d hasta · %d şifacı" % [g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.role == "heal").size()]
 		elif b.k == "pen":
@@ -1675,6 +1684,7 @@ var acts: HFlowContainer
 var card_t0 := 0   # kartın açıldığı an (küçük kartlar kendiliğinden kapanır)
 var acts_key := ""
 var acts_role := false
+var acts_sil := false   # köylü kartında silah seçimi açık
 var del_t := 0
 var del_b = null   # "Yık" onayı hangi bina için
 var kab_sheet: PanelContainer
@@ -1838,6 +1848,18 @@ func _act(t: String, f: Callable, on := false) -> Button:
 	acts.add_child(b)
 	return b
 
+func silah_sec(v: Dictionary, k: String) -> void:
+	v.wc = k
+	acts_sil = false
+	Game.Don.dagit(g)
+	var ne: String = Game.Don.ister(g, v)
+	if k == "":
+		show_toast("%s silahını kendisi seçecek." % v.name, false)
+	elif v.wp == ne:
+		show_toast("%s: %s. %s" % [v.name, Game.Don.ad(v).to_lower(), Game.Don.S[k].d], false)
+	else:
+		show_toast("%s için %s atölyede yapılacak (%s). %s" % [v.name, Game.Don.S[k].k.to_lower(), Game.Don.bedel_yazi(g, k), Game.Don.S[k].d], false)
+
 func _need_role(k: String) -> String:
 	for R in Game.ROLES:
 		if R.get("need", "") == k:
@@ -1849,7 +1871,7 @@ func render_acts(sel) -> void:
 	if sel != null:
 		# kimlik kararlı olmalı: hash(sel) köylü her adım yürüdükçe değişir, düğmeler basılırken yeniden kurulurdu
 		var sid: int = sel.get_instance_id() if sel is Object else (int(sel.id) * 7919 if sel.has("hunger") and sel.has("id") else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)))
-		key = "%d|%s|%s|%s|%s|%d" % [sid, sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, sel) else 0]
+		key = "%d|%s|%s|%s|%s|%d" % [sid, sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)) + str(acts_sil) + str(sel.get("wc", "")) + str(sel.get("wp", "")), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, sel) else 0]
 		var sj = sel.get("job")
 		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + str(sj is Dictionary and str(sj.get("type", "")) == "scout") + "|" + (g.saga.ph + str(Game.Saga.yolda(g)) if sel.has("hk") else "")
 	if key == acts_key:
@@ -1862,6 +1884,16 @@ func render_acts(sel) -> void:
 		return
 	if sel.has("hunger"):
 		var v: Dictionary = sel
+		if acts_sil and Game.Don.savasci(v):
+			_act("‹", func(): acts_sil = false)
+			_act("Kendisi seçsin", func(): silah_sec(v, ""), v.wc == "")
+			for sk in Game.Don.S:
+				if g.tech.has(Game.Don.S[sk].tech):
+					var k3: String = sk
+					var sb := _act(Game.Don.S[sk].k, func(): silah_sec(v, k3), v.wc == sk)
+					sb.icon = Stil.doku(main.view, Game.Don.simge(sk, Game.Don.kademe(g)))
+					sb.add_theme_constant_override("icon_max_width", 24)
+			return
 		if acts_role:
 			_act("‹", func(): acts_role = false)
 			_act("Serbest", func(): g.set_role(v, ""); acts_role = false, v.role == "")
@@ -1875,6 +1907,8 @@ func render_acts(sel) -> void:
 		if not v.child:
 			_act("Gönder", func(): main.set_mode("goto"))
 			_act("İş ver", func(): acts_role = true)
+			if Game.Don.savasci(v) and g.tech.keys().any(func(q): return Game.Don.S.values().any(func(z): return z.tech == q)):
+				_act("Silah ›", func(): acts_sil = true)
 			_act("Keşfe gönder", func():
 				if not g.send_scout(v):
 					show_toast("Yakında keşfedilecek yer kalmadı.", false), v.job != null and v.job.type == "scout")
@@ -2029,7 +2063,7 @@ func render_kab() -> void:
 		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
 		_ages_row(),
 		"Malzeme: deri %d · kemik %d · çakmaktaşı %d · bakır %d%s" % [g.st.h, g.st.b, g.st.fl, g.st.get("cu", 0), (" · kalay %d" % g.st.sn) if g.age >= 3 or g.st.get("sn", 0) > 0 else ""],
-		"Savaş: %d savaşçı · %d zırh · vuruş %d%s" % [g.fighters(), g.st.get("ar", 0), g.wdmg(), " · yük hayvanları çalışıyor" if g.pack else ""],
+		"Savaş: %s%s" % [Game.Don.kabile(g), " · yük hayvanları çalışıyor" if g.pack else ""],
 		"Hayvanlar: %d ağılda · %d köpek" % [pens, g.dogs.size()],
 		"Tehlike: %s" % (", ".join(hz) if not hz.is_empty() else "yok"),
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],

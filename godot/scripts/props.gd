@@ -6,7 +6,19 @@ class_name Props
 const WOOD := Color(0.45, 0.3, 0.17)
 const STONE := Color(0.6, 0.58, 0.54)
 
+## savaşçı donanımı ayrı sayfada (assets/silah.png, tools/blender/silah.py)
+static var sil: Texture2D
+static var SJ := {}
+
+static func silah_yukle() -> void:
+	if sil == null:
+		sil = load("res://assets/silah.png")
+		SJ = JSON.parse_string(FileAccess.open("res://assets/silah.json", FileAccess.READ).get_as_text())
+
 static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: Vector2, r: float, p: Vector2, f: float, k: float) -> void:
+	if n.begins_with("sl_"):
+		_spr(ci, sil, SJ[n], at, r, p, f, k)
+		return
 	var key := "pp_" + n
 	if sp.has(key):
 		var rr := r if not (n.begins_with("c_") or n.begins_with("b_")) else 0.0

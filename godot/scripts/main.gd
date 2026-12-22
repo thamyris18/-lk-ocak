@@ -403,6 +403,43 @@ func _ready() -> void:
 					ib.prog = float(Game.BD[e[2]].work) * e[3]
 					ib.done = e[3] >= 1.0
 			cam.position = Game.iso(cc + 1, cc + 3)
+		elif hs.begins_with("#demosilah"):
+			# silah duruşları büyük; "kart": bir avcının kartı açık; "sec": silah seçimi açık
+			g.age = 4
+			for k in ["kemik", "deri", "cakmak", "yay", "okucu", "kalkan", "deri_zirh"] + ([] if hs.contains("tas") else ["bakir_silah", "bakir_zirh"]) + (["tunc_silah"] if hs.contains("tunc") else []):
+				g.tech[k] = true
+			g.want.hunt = 4
+			g.bld.append_array([])
+			g.assign_roles()
+			for v in g.vil:
+				if not v.child:
+					v.role = "hunt"
+					v.wp = ["mizrak", "yay", "topuz", "sapan"][int(v.id) % 4]
+					v.wl = Game.Don.kademe(g)
+					v.ar = int(v.id) % 3 != 0
+					v.sh = Game.Don.kalkanli(v.wp)
+			if hs.contains("savas"):   # üç yanda dayanıklı akıncılar, oyun akar
+				g.won = true
+				g.stats.ack = 1
+				g.raiders = []
+				g.wolves = []
+				var fo := g.fire()
+				for q in 4:
+					g.raiders.append({"kind": "raider", "x": fo.i + [10.5, 9.5, 11.5, 8.5][q], "y": fo.j + [7.5, 9.5, 9.5, 10.5][q], "hp": 60, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 90.0})
+				for v in g.vil:
+					v.x = fo.i + 7.5 + (int(v.id) % 3)
+					v.y = fo.j + 7.5 + (int(v.id) % 2)
+				cam.position = Game.iso(fo.i + 9, fo.j + 8)
+				cam.zoom = Vector2.ONE * 2.0
+				view.follow = g.vil[0]
+				(func(): g.speed = 1; ui.visible = false).call_deferred()   # arayüz gizli: yalnız savaş görünsün
+			elif hs.contains("kart") or hs.contains("sec"):
+				view.sel = g.vil[0]
+				ui.card_sel = view.sel
+				ui.acts_sil = hs.contains("sec")
+			else:
+				view.silah_demo = true
+				cam.zoom = Vector2.ONE * 3.2
 		elif hs == "#demorig":
 			view.rig_demo = true
 			for k in g.vil.size():

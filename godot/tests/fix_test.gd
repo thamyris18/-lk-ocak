@@ -3,6 +3,11 @@ extends SceneTree
 func _init():
 	seed(20261218)   # aynı sırayla rastgele: denetimler kararlı olsun
 	var ok := []
+	if "yeni" in OS.get_cmdline_user_args():   # yalnız tarla ve silah denetimleri (kısa)
+		_tarla(ok)
+		_silah(ok)
+		_bitir(ok)
+		return
 	var g := Game.new()
 	g.seed_override = 4242  # sabit harita: yer bulma testi şansa bağlı olmasın
 	g.fresh_game()
@@ -1585,7 +1590,12 @@ func _init():
 	var gsf2 := Game.new()
 	gsf2.load_data(JSON.parse_string(JSON.stringify(gsf.ser())))
 	ok.append(["ateş başı günü kayda girer", gsf2.hearth_d == gsf.day])
-	_tarla(ok)
+	if not "eski" in OS.get_cmdline_user_args():
+		_tarla(ok)
+		_silah(ok)
+	_bitir(ok)
+
+func _bitir(ok: Array) -> void:
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])
@@ -1700,3 +1710,100 @@ func _tarla(ok: Array) -> void:
 	var gto2 := Game.new()
 	gto2.load_data(JSON.parse_string(JSON.stringify(gto.ser())))
 	ok.append(["tohumlar ve ekin seçimi kayda girer", gto2.seeds("bugday") == gto.seeds("bugday") and gto2.ekin_known("cavdar") and gto2.bld.filter(func(b): return b.k == "field")[0].cr == "bugday"])
+
+
+func _silah(ok: Array) -> void:
+	# kişisel donanım (donanim.gd)
+	var D := Game.Don
+	var g := Game.new()
+	g.seed_override = 31
+	g.fresh_game()
+	g.tut = -1
+	var f := g.fire()
+	var a: Dictionary = g.vil[0]
+	var b: Dictionary = g.vil[1]
+	for v in g.vil:
+		v.role = ""
+	a.role = "hunt"
+	b.role = "tool"
+	b.job = null
+	ok.append(["silahsız avcı sopa taşır, vuruş 1", D.ad(a) == D.SOPA and D.vurus(g, a) == 1 and D.eksik(g).is_empty()])
+	g.tech.kemik = true
+	ok.append(["kemik aletlerle mızrak istenir", D.ister(g, a) == "mizrak" and D.eksik(g).size() == 1 and D.eksik(g)[0][2] == "mizrak"])
+	ok.append(["silahsız savaşçı danışmanda görünür", "atölyesi" in D.ogut(g)])
+	g.st.w = 10
+	g.st.b = 0
+	ok.append(["malzeme yoksa silah yapılmaz, eksiği söyler", D.sirada(g) == null and g.craft_ready("tool") == "kemik"])
+	g.st.b = 3
+	var j := {"type": "craft", "kind": "tool", "ph": "work"}
+	D.sec(g, j, false)
+	var yapildi: bool = j.has("gr") and D.bitir(g, j)
+	ok.append(["atölyede yapılan mızrak sahibine geçer, malzeme düşer", yapildi and a.wp == "mizrak" and a.wl == 0 and g.st.w == 9 and g.st.b == 2 and g.gear.is_empty()])
+	ok.append(["mızrak iri hayvana +1", D.vurus(g, a) == 2 and D.vurus(g, a, D.hedef({"t": "mammoth"})) == 3 and D.vurus(g, a, D.hedef({"kind": "bear"})) == 3 and D.vurus(g, a, D.hedef({"kind": "raider"})) == 2])
+	for k in ["deri", "yay", "cakmak", "okucu", "kalkan", "deri_zirh"]:
+		g.tech[k] = true
+	g.st.h = 20
+	g.st.fl = 5
+	g.st.w = 40
+	g.st.s = 10
+	a.wc = "topuz"
+	var j2 := {"type": "craft", "kind": "tool", "ph": "work"}
+	D.sec(g, j2, false)
+	var y2: bool = j2.has("gr") and j2.gr.k == "topuz" and D.bitir(g, j2)
+	ok.append(["oyuncunun seçtiği silah yapılır, eskisi yedeğe konur", y2 and a.wp == "topuz" and a.wl == 1 and g.gear == [["mizrak", 0]]])
+	ok.append(["topuz akıncıya +1", D.vurus(g, a, "insan") == D.vurus(g, a) + 1])
+	var j3 := {"type": "craft", "kind": "tool", "ph": "work"}
+	D.sec(g, j3, false)
+	ok.append(["topuzluya kalkan yapılır", j3.has("gr") and j3.gr.k == "kalkan" and D.bitir(g, j3) and a.sh])
+	g.st.ar = 1
+	D.dagit(g)
+	ok.append(["zırh giyilir, depodan düşer", a.ar and g.st.ar == 0 and D.zirh_n(g) == 1])
+	a.tr = ""
+	a.hp = 100
+	g.hurt(a, 40)
+	ok.append(["zırh ve kalkan birlikte korur", a.hp == 85])
+	b.hp = 100
+	b.tr = ""
+	g.hurt(b, 40)
+	ok.append(["donanım yalnız sahibini korur", b.hp == 60])
+	a.ar = true
+	a.sh = true
+	a.wc = "yay"
+	g.gear.append(["yay", 1])
+	D.dagit(g)
+	ok.append(["yay kalkanla taşınmaz", a.wp == "yay" and not a.sh and g.gear.has(["kalkan", 0])])
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	var a2: Dictionary = g2.vil[0]
+	ok.append(["donanım kayda girer", a2.wp == "yay" and a2.wl == 1 and a2.ar and a2.wc == "yay" and g2.gear == g.gear])
+	var es: Dictionary = JSON.parse_string(JSON.stringify(g.ser()))
+	es.erase("gear")
+	for x in es.vil:
+		x.erase("don")
+	var g3 := Game.new()
+	g3.load_data(es)
+	ok.append(["eski kayıtta avcı silahsız kalmaz", g3.vil[0].wp != "" and g3.vil[0].wl == 1])
+	a.role = ""
+	D.dagit(g)
+	ok.append(["işi bırakan donanımını yedeğe koyar", a.wp == "" and not a.ar and g.st.ar == 1 and g.gear.has(["yay", 1])])
+	g.tech.tunc_silah = true
+	ok.append(["kılıç yok: hiçbir silah ya da buluş adında geçmez", not JSON.stringify(D.S).to_lower().contains("kılıç") and not JSON.stringify(Game.TECH).to_lower().contains("kılıç")])
+	# avcı yayla geyiği vurur
+	var gh := Game.new()
+	gh.seed_override = 33
+	gh.fresh_game()
+	gh.tut = -1
+	gh.seen.fill(1)
+	var h: Dictionary = gh.vil[0]
+	h.role = "hunt"
+	h.wp = "yay"
+	gh.deer = [gh._deer(h.x + 5.0, h.y, 0)]
+	var d: Dictionary = gh.deer[0]
+	h.job = {"type": "hunt", "deer": d, "pt": "deer", "ph": "go", "rt": 0.0, "hit": 0.0}
+	var ok_at := false
+	for n in 400:
+		gh.update_v(h, 0.05)
+		ok_at = ok_at or not gh.arrows.is_empty()
+		if h.carry != null:
+			break
+	ok.append(["yaylı avcı nişan alıp geyiği vurur", ok_at and h.carry != null and gh.deer.is_empty()])

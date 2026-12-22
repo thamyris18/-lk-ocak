@@ -66,6 +66,9 @@ func _ready() -> void:
 		SP3[k] = true
 		SP2.erase(k)
 		SP[k] = sp3[k]
+	Props.silah_yukle()
+	for k in Props.SJ:
+		SP[k] = Props.SJ[k]
 	for k in SP:
 		if SP.has(k + "_snow") and not k.begins_with("r_pine") and not k.begins_with("yol"):
 			SNOWN[k] = k + "_snow"
@@ -100,6 +103,8 @@ func _process(dt: float) -> void:
 		queue_redraw()
 
 func sheet_of(n: String) -> Texture2D:
+	if Props.SJ.has(n):
+		return Props.sil
 	return atlas3 if SP3.has(n) else (atlas2 if SP2.has(n) else atlas)
 
 var SPC := {}   # ad -> [sayfa, kaynak dikdörtgeni, sol, üst, en, boy] (1 kat için hazır ölçüler)
@@ -652,6 +657,8 @@ func _draw_all() -> void:
 	for q0 in warns:
 		spr("im_unlem", q0 - Vector2(0, wb))
 	warns = []
+	if silah_demo:
+		draw_silah_gallery()
 	if rig_demo and not lod:
 		draw_rig_gallery()
 
@@ -668,14 +675,31 @@ func _mind_icon(v: Dictionary) -> String:
 	return ""
 var warns: Array = []
 
-const GALLERY := [["walk", ""], ["walk", "", 0.25], ["carry", "c_berry"], ["carryb", "b_wood"], ["spear", "spear"], ["elder", "staff"], ["chop", "axe"], ["mine", "hammer"], ["bend", ""], ["kneel", ""], ["sit", ""], ["fish", "rod"], ["dance", ""], ["fight", "spear"], ["idle", ""]]
+const GALLERY := [["walk", ""], ["walk", "", 0.25], ["carry", "c_berry"], ["carryb", "b_wood"], ["spear", "spear"], ["elder", "staff"], ["chop", "axe"], ["mine", "hammer"], ["bend", ""], ["kneel", ""], ["sit", ""], ["fish", "rod"], ["dance", ""], ["mizrakla", "sl_miz1", 1.0, {"zir": "sl_zirh0", "kal": 2}], ["idle", ""], ["okla", "sl_yay"], ["vur", "sl_topuz2", 1.0, {"kal": 2, "zir": "sl_zirh1"}], ["savur", "sl_sapan"], ["durus", "sl_miz3", 1.0, {"kal": 1}], ["durus", "sl_yay"]]
+
+const SILAH_G := [["durus", "sl_sopa", {}], ["durus", "sl_miz0", {"zir": "sl_zirh0", "kal": 1}], ["spear", "sl_miz1", {"kal": 1}], ["durus", "sl_yay", {}], ["durus", "sl_topuz0", {"zir": "sl_zirh0", "kal": 1}], ["durus", "sl_sapan", {}],
+	["mizrakla", "sl_miz2", {"zir": "sl_zirh1", "kal": 2}], ["mizrakla", "sl_miz3", {"zir": "sl_zirh1"}], ["okla", "sl_yay", {"ok": "sl_ok2"}], ["vur", "sl_topuz2", {"zir": "sl_zirh1", "kal": 2}], ["vur", "sl_topuz1", {}], ["savur", "sl_sapan", {"zir": "sl_zirh0"}]]
+var silah_demo := false   # #demosilah
+
+func draw_silah_gallery() -> void:
+	var base := _view_rect().get_center() + Vector2(-88, -8)
+	for q in SILAH_G.size():
+		var e: Array = SILAH_G[q]
+		var P := Rig.pose(e[0], rt + q * 0.31)
+		if e[0] == "spear":
+			P.tool = PI - 0.1 - P.uan - P.eln
+		elif e[1] == "sl_sapan" and e[0] == "durus":
+			P.tool = -P.uan - P.eln
+		var p := base + Vector2((q % 6) * 35, (q / 6) * 46)
+		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+		Rig.draw(self, atlas2, SP, _look("m" if q % 2 == 0 else "f", q), P, p, 1.0, 1.0, Color.WHITE, e[1], float(P.tool), e[2])
 
 func draw_rig_gallery() -> void:
 	var vr := _view_rect()
 	var base := vr.get_center() + Vector2(-88, -40)
 	for q in GALLERY.size():
 		var gq: Array = GALLERY[q]
-		var P := Rig.pose(gq[0], rt * (0.6 if gq.size() > 2 else 1.0))
+		var P := Rig.pose(gq[0], rt * (0.6 if gq.size() == 3 else 1.0))
 		var p := base + Vector2((q % 5) * 44, (q / 5) * 40)
 		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 		var cl: String = ["m", "f", "c"][q % 3]
@@ -683,7 +707,7 @@ func draw_rig_gallery() -> void:
 		var tl: float = float(P.tool)
 		if gq[0] == "elder":
 			tl = 3.14
-		Rig.draw(self, atlas2, SP, pre, P, p, 1.0, 0.68 if q % 3 == 2 else 1.0, Color.WHITE, gq[1], tl)
+		Rig.draw(self, atlas2, SP, pre, P, p, 1.0, 0.68 if q % 3 == 2 else 1.0, Color.WHITE, gq[1], tl, gq[3] if gq.size() > 3 else {})
 		draw_string(ThemeDB.fallback_font, p + Vector2(-14, 10), gq[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color.WHITE)
 var ghost_ok := false
 
@@ -1042,6 +1066,8 @@ func count_looks() -> void:
 			nl += 1
 		rig_looks[cls] = nl
 
+const SALDIRI := {"": "mizrakla", "mizrak": "mizrakla", "yay": "okla", "topuz": "vur", "sapan": "savur"}
+
 func rig_pose(v: Dictionary) -> Array:
 	# [poz, eşya, hareket ediyor mu]
 	var j = v.job
@@ -1088,17 +1114,19 @@ func rig_pose(v: Dictionary) -> Array:
 			"clay":
 				return ["sit" if j.ph == "shape" else "bend", "", false]
 			"fight":
-				return ["fight", "spear", false]
+				return [SALDIRI[v.wp], Game.Don.esya(v), false]
+			"hunt":
+				return [SALDIRI[v.wp], Game.Don.esya(v), false]
 			"craft":
 				if j.ph == "work":
 					return ["sit", "", false]
 			"watch":
-				return ["idle", "spear", false]
+				return ["durus", Game.Don.esya(v), false]
 			"heal", "tame":
 				if j.ph == "work":
 					return ["kneel", "", false]
 	if v.role == "hunt" or v.role == "guard":
-		return ["spear" if walking else "idle", "spear", walking]
+		return ["spear" if walking else "durus", Game.Don.esya(v), walking]
 	if v.age >= 55:
 		return ["elder" if walking else "idle", "staff", walking]
 	return ["walk" if walking else "idle", "", walking]
@@ -1159,6 +1187,18 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 		P.uan = 0.3
 		P.eln = 1.2
 		P.tool = 3.0   # mızrak dik
+	if rp[1] == "sl_sapan" and kind != "savur":
+		P.tool = 0.12 * sin(t * 5.0) - P.uan - P.eln   # elinden sarkar
+	elif kind == "spear" and rp[1].begins_with("sl_"):
+		P.tool = PI - 0.1 - P.uan - P.eln
+	var ek := {}
+	if v.ar and not v.child:
+		ek.zir = "sl_zirh1" if g.tech.has("bakir_zirh") else "sl_zirh0"
+		ek.en = 1.0 if v.sx == "m" else 0.88
+	if v.sh:
+		ek.kal = 2 if kind == "mizrakla" or kind == "vur" else 1
+	if v.wp == "yay":
+		ek.ok = "sl_ok%d" % v.wl
 	if kind == "elder" or (kind == "idle" and rp[1] == "staff"):
 		P.tool = 3.14
 	var k := 0.68 if v.child else 1.0
@@ -1169,7 +1209,7 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	if kind == "sit" and v.job != null and v.job.type == "hearth":
 		draw_stool(p, -1.0 if v.face < 0 else 1.0, k)
-	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool))
+	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool), ek)
 	if int(v.id) == g.chief:
 		crowns.append(top + Vector2(0, -4))
 	var mic2 := _mind_icon(v)
@@ -1456,11 +1496,16 @@ func banner(p: Vector2, h: float, w: float, th: float, col: Color, dir := 1.0) -
 
 func draw_arrows() -> void:
 	for a in g.arrows:
-		var p0: Vector2 = Game.iso(a.a.x, a.a.y) - Vector2(0, 46)
+		var p0: Vector2 = Game.iso(a.a.x, a.a.y) - Vector2(0, a.get("h", 46.0))
 		var p1: Vector2 = Game.iso(a.b.x, a.b.y) - Vector2(0, 10)
-		var k: float = 1.0 - a.t / 0.35
+		var k: float = clampf(1.0 - a.t / 0.35, 0.0, 1.0)
 		var hd := p0.lerp(p1, k)
-		draw_line(hd - (p1 - p0).normalized() * 9, hd, Color(0.95, 0.9, 0.75, 0.9), 1.5)
+		hd.y -= sin(k * PI) * 5.0   # hafif kavis
+		if a.get("k", "") == "tas":
+			draw_circle(hd, 1.5, Color(0.42, 0.4, 0.37))
+		else:
+			Props.draw(self, null, {}, a.get("k", "sl_ok0"), Vector2.ZERO, (p1 - p0).angle() - PI * 0.5, hd, 1.0, 1.0)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func draw_wall(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	if SP.has("wl_%s_seg" % b.k):

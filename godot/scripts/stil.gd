@@ -325,9 +325,9 @@ const KAYNAK := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "wa": "ic_dro
 	"to_arpa": "@to_arpa", "to_bugday": "@to_bugday", "to_mercimek": "@to_mercimek", "to_cavdar": "@to_cavdar", "to_keten": "@to_keten"}
 const IS := {"wood": "ik_t", "stone": "ic_cekic", "gather": "ic_berry", "water": "ic_drop", "farm": "ic_wheat", "hunt": "ik_yay", "fish": "ic_fish", "potter": "ic_pot", "tool": "ik_fl", "tailor": "ik_c", "heal": "ik_ot", "herd": "goat_graze", "guard": "b_tower", "shaman": "b_totem", "": "ic_people", "child": "ic_people"}
 const BULUS := {"kemik": "ik_b", "deri": "ik_c", "kurutma": "b_rack", "otlar": "ik_ot", "kuyu": "b_well", "ruhlar": "b_totem", "kopek": "dog_sit", "age1": "ik_fl", "cakmak": "ik_t", "evcil": "goat_graze", "yay": "ik_yay",
-	"sanat": "b_menhir", "kazik": "wl_wall_seg", "tutsu": "ic_fish", "sal": "ik_sal", "okucu": "ik_fl", "bitki": "ik_ot", "takvim": "ik_takvim", "age2": "ic_wheat", "saban": "ik_saban", "dokuma": "ik_dokuma", "deri_zirh": "ik_ar",
-	"yerlesik": "b_longhouse_a2", "ambar": "b_granary_a2", "gubre": "sheep_graze", "bakir": "ik_cu", "yuk": "horse_graze", "bakir_silah": "ik_bsilah", "bakir_zirh": "ik_zirh", "ticaret": "b_market", "tunc": "ik_tsilah",
-	"tunc_alet": "ik_talet", "tunc_silah": "ik_tsilah", "tekerlek": "ik_tekerlek", "muhur": "ik_muhur"}
+	"sanat": "b_menhir", "kazik": "wl_wall_seg", "tutsu": "ic_fish", "sal": "ik_sal", "okucu": "ik_miz1", "kalkan": "ik_kalkan", "bitki": "ik_ot", "takvim": "ik_takvim", "age2": "ic_wheat", "saban": "ik_saban", "dokuma": "ik_dokuma", "deri_zirh": "ik_ar",
+	"yerlesik": "b_longhouse_a2", "ambar": "b_granary_a2", "gubre": "sheep_graze", "bakir": "ik_cu", "yuk": "horse_graze", "bakir_silah": "ik_miz2", "bakir_zirh": "ik_zirh", "ticaret": "b_market", "tunc": "ik_topuz3",
+	"tunc_alet": "ik_talet", "tunc_silah": "ik_miz3", "tekerlek": "ik_tekerlek", "muhur": "ik_muhur"}
 const GELENEK := {"top": "ic_berry", "av": "ik_yay", "tar": "ic_wheat", "yapi": "ic_cekic", "sifa": "ik_ot", "ocak": "b_fire_a1"}
 
 ## atlas resmini verilen alana sığdırıp çizer
@@ -353,6 +353,15 @@ static func ciz(ci: CanvasItem, view, n: String, rc: Rect2, col := Color.WHITE, 
 	if golge:
 		ci.draw_texture_rect_region(tx, Rect2(o + Vector2(0, 1.2), z), src, Color(0, 0, 0, 0.45 * col.a))
 	ci.draw_texture_rect_region(tx, Rect2(o, z), src, col)
+
+## düğme simgesi olarak atlas resmi
+static func doku(view, n: String) -> AtlasTexture:
+	var t := AtlasTexture.new()
+	if view != null and view.SP.has(n):
+		var s: Array = view.SP[n]
+		t.atlas = view.sheet_of(n)
+		t.region = Rect2(s[0], s[1], s[2], s[3])
+	return t
 
 class Resim extends Control:
 	var ui

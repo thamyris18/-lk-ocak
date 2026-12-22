@@ -6,6 +6,7 @@ signal toast(msg: String, warn: bool)
 signal jobs_changed
 
 const Saga := preload("res://scripts/saga.gd")
+const Don := preload("res://scripts/donanim.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
@@ -35,7 +36,7 @@ const BD := {
 	"lodge": {"name": "Av kulübesi", "cost": {"w": 20, "s": 8}, "work": 8.0, "desc": "2 avcıya yer açar. Avcılar geyik ve mamut avlar, tehlikelere karşı savaşır."},
 	"fish": {"name": "Balıkçı kulübesi", "cost": {"w": 15, "s": 4}, "work": 7.0, "desc": "Su kenarına kurulur. 2 balıkçıya yer açar."},
 	"pottery": {"name": "Çömlekçi", "cost": {"w": 15, "s": 10}, "work": 8.0, "desc": "Kilden çömlek yapılır. Her çömlek 10 yiyeceği bozulmaktan korur."},
-	"workshop": {"name": "Alet atölyesi", "cost": {"w": 20, "s": 10}, "work": 8.0, "desc": "Kemik ya da çakmaktaşından alet yapılır. Aletler tüm işleri hızlandırır.", "tech": "kemik"},
+	"workshop": {"name": "Alet atölyesi", "cost": {"w": 20, "s": 10}, "work": 8.0, "desc": "Alet, mızrak, yay, topuz, sapan ve kalkan yapılır. Aletler bütün işleri hızlandırır; her savaşçı kendi silahını buradan alır.", "tech": "kemik"},
 	"tailor": {"name": "Dikimevi", "cost": {"w": 18, "s": 4}, "work": 7.0, "desc": "Deriden giysi dikilir. Giysisiz köylüler kışın üşür, hastalanır.", "tech": "deri"},
 	"rack": {"name": "Kurutma çardağı", "cost": {"w": 12, "s": 0}, "work": 4.0, "desc": "Her çardak 15 yiyeceği bozulmaktan korur.", "tech": "kurutma"},
 	"healer": {"name": "Şifacı kulübesi", "cost": {"w": 18, "s": 6}, "work": 7.0, "desc": "Şifacı hastaları iyileştirir.", "tech": "otlar"},
@@ -58,7 +59,7 @@ const ROLES := [
 	{"k": "hunt", "name": "Avcı", "need": "lodge", "per": 2, "note": "Geyik avlar, kurtlarla savaşır"},
 	{"k": "fish", "name": "Balıkçı", "need": "fish", "per": 2, "note": "Balık tutar, 3 yiyecek"},
 	{"k": "potter", "name": "Çömlekçi", "need": "pottery", "per": 2, "note": "Kil kazar, çömlek yapar"},
-	{"k": "tool", "name": "Alet ustası", "need": "workshop", "per": 2, "note": "Kemik ya da çakmaktaşından alet yapar"},
+	{"k": "tool", "name": "Alet ustası", "need": "workshop", "per": 2, "note": "Alet, silah ve kalkan yapar"},
 	{"k": "tailor", "name": "Dikişçi", "need": "tailor", "per": 2, "note": "Deriden giysi diker"},
 	{"k": "heal", "name": "Şifacı", "need": "healer", "per": 1, "note": "Hastaları iyileştirir"},
 	{"k": "herd", "name": "Çoban", "need": "pen", "per": 1, "note": "Hayvan evcilleştirir"},
@@ -79,39 +80,40 @@ const CARRY := {"tree": 3, "rock": 2, "bush": 2}
 const RK := {"tree": "w", "rock": "s", "bush": "f"}
 const TUNIC := ["8a5a32", "a06a3a", "6e4a2c", "9b7b4e", "7d5a3c", "b07a48"]
 const TECH := [
-	{"k": "kemik", "age": 0, "cost": 2, "name": "Kemik aletler", "d": "Alet atölyesi açılır. Aletler tüm işleri hızlandırır."},
-	{"k": "deri", "age": 0, "cost": 2, "name": "Deri giysiler", "d": "Dikimevi açılır. Giysiler kış soğuğundan korur."},
+	{"k": "kemik", "age": 0, "cost": 2, "name": "Kemik aletler", "d": "Alet atölyesi açılır: aletler bütün işleri hızlandırır, savaşçılara kemik uçlu mızrak yapılır."},
+	{"k": "deri", "age": 0, "cost": 2, "name": "Deri giysiler", "d": "Dikimevi açılır. Giysiler kış soğuğundan korur. Atölyede sapan yapılır."},
 	{"k": "kurutma", "age": 0, "cost": 2, "name": "Yiyecek kurutma", "d": "Kurutma çardağı açılır."},
 	{"k": "otlar", "age": 0, "cost": 2, "name": "Şifalı otlar", "d": "Şifacı kulübesi açılır."},
 	{"k": "kuyu", "age": 0, "cost": 2, "name": "Kuyu kazma", "d": "Kuyu açılır: temiz su, kısa yol; yakındaki tarlalar sulanır."},
 	{"k": "ruhlar", "age": 0, "cost": 2, "name": "Atalar ruhu", "d": "Totem açılır."},
 	{"k": "kopek", "age": 0, "cost": 3, "req": "kemik", "name": "Köpek evcilleştirme", "d": "Her av kulübesine bir köpek gelir; köpekler avcılarla birlikte savaşır."},
 	{"k": "age1", "age": 0, "cost": 3, "need": 4, "name": "Orta Taş Çağı", "d": "Yeni çağ: çakmaktaşı, hayvan evcilleştirme, yay ve ok. Kabile yerleşmeye başlar: balık 4, tarlalar biraz daha iyi verir.", "up": 1},
-	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30."},
+	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30. Atölyede akıncılara karşı taş topuz yapılır."},
 	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun."},
-	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Avcılar iki kat hasar verir ve uzaktan vurur. Gözetleme kulesi açılır."},
+	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Atölyede yay yapılır (2 odun, 1 deri, 1 kemik): avcı ve bekçiler uzaktan vurur. Gözetleme kulesi açılır."},
 	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; Tunç Çağı'nda 20000 kültüre ulaşan kabile kazanır."},
 	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar açılır; akıncılar çitleri de çok daha zor kırar."},
 	{"k": "tutsu", "age": 1, "cost": 6, "req": "kurutma", "name": "Tütsüleme", "d": "Et ve balık dumanda saklanır: depodaki yiyecek %30 daha az bozulur."},
 	{"k": "sal", "age": 1, "cost": 8, "name": "Sal", "d": "Balıkçılar sallarla derin suya açılır: her tutuş +1 balık."},
-	{"k": "okucu", "age": 1, "cost": 10, "req": "yay", "name": "Ok ucu ustalığı", "d": "Çakmaktaşı uçlar: avcılar %15 hızlı, savaşta vuruş +1."},
+	{"k": "okucu", "age": 1, "cost": 10, "req": "yay", "name": "Ok ucu ustalığı", "d": "Atölyede mızrak, ok ve topuzlara çakmaktaşı uç takılır: vuruş +1. Avcılar %15 hızlı."},
 	{"k": "bitki", "age": 1, "cost": 8, "req": "otlar", "name": "Bitki bilgisi", "d": "Hangi otun neye iyi geldiği bilinir: hastalıktan ölüm %35 azalır."},
 	{"k": "takvim", "age": 1, "cost": 12, "name": "Mevsim takvimi", "d": "Ay ve yıldızlarla ekim zamanı bilinir: ekin %10 hızlı büyür, hasat %10 fazla."},
 	{"k": "age2", "age": 1, "cost": 4, "need": 3, "name": "Cilalı Taş Çağı", "d": "Yeni çağ: saban ve dokuma. Kabile çiftçi ve çoban olur: tarlalar tam verir, toplama ve av hız kaybeder.", "up": 2},
 	{"k": "saban", "age": 2, "cost": 4, "name": "Saban", "d": "Hasat 12 yerine 18 yiyecek verir."},
 	{"k": "dokuma", "age": 2, "cost": 4, "name": "Dokuma", "d": "Giysi için 2 yerine 1 deri yeter."},
-	{"k": "deri_zirh", "age": 1, "cost": 3, "req": "deri", "name": "Deri zırh", "d": "Dikişçiler giysiden artan deriyle zırh diker. Zırhlı avcı ve bekçiler yarı hasar alır."},
+	{"k": "deri_zirh", "age": 1, "cost": 3, "req": "deri", "name": "Deri zırh", "d": "Dikişçiler giysiden artan deriyle zırh diker. Zırhı giyen avcı ve bekçi yarı hasar alır."},
+	{"k": "kalkan", "age": 1, "cost": 4, "req": "deri", "name": "Deri kalkan", "d": "Atölyede ağaç çerçeveye deri gerilir (2 odun, 2 deri): mızraklı ve topuzlu savaşçılar %25 az yaralanır."},
 	{"k": "yerlesik", "age": 2, "cost": 4, "name": "Yerleşik yaşam", "d": "Kulübeler uzun eve yükseltilebilir (5 kişilik)."},
 	{"k": "ambar", "age": 2, "cost": 3, "name": "Ambar", "d": "Depolar ambara yükseltilebilir: her ambar 25 yiyeceği bozulmaktan korur."},
 	{"k": "gubre", "age": 2, "cost": 3, "req": "evcil", "name": "Gübreleme", "d": "Ağıl yakınındaki tarlaların toprağı her gün güçlenir."},
 	{"k": "bakir", "age": 2, "cost": 6, "need": 2, "cu": 6, "name": "Bakır Çağı", "d": "6 bakır cevheri ister (yalnızca tüccarlarda bulunur). Madencilik ve ticaret: taş kırma hızlanır, tüccar iki kat sık gelir.", "up": 3},
 	{"k": "yuk", "age": 3, "cost": 4, "req": "evcil", "name": "Yük hayvanları", "d": "Ağılda hayvan varsa taşıyıcılar %30 hızlı yürür, yükleri yarı yarıya artar."},
-	{"k": "bakir_silah", "age": 3, "cost": 4, "cu": 3, "name": "Bakır silahlar", "d": "3 bakır cevheri ister. Avcı ve bekçilerin her vuruşu +1 hasar."},
+	{"k": "bakir_silah", "age": 3, "cost": 4, "cu": 3, "name": "Bakır uçlar", "d": "3 bakır cevheri ister. Atölyede mızrak, ok ve topuzların ucu bakır olur: vuruş +1 daha."},
 	{"k": "bakir_zirh", "age": 3, "cost": 4, "cu": 3, "req": "deri_zirh", "name": "Bakır pullu zırh", "d": "3 bakır cevheri ister. Zırhlılar hasarın yalnızca üçte birini alır."},
 	{"k": "ticaret", "age": 3, "cost": 5, "name": "Ticaret yolları", "d": "Pazar yeri açılır. Dost komşularla ticaret yolu (kervanlar) ve ittifak kurulur; Tunç Çağı'nda bütün komşularla ittifak birlik zaferi getirir."},
 	{"k": "tunc", "age": 3, "cost": 8, "need": 2, "cu": 6, "sn": 6, "name": "Tunç Çağı", "d": "6 bakır ve 6 kalay ister (kalay tüccarlardan, tüccar komşudan ve seferlerden gelir). Bakır kalayla eritilir: zanaatkârlar ve savaşçılar çağı; bütün işler %10 hızlı.", "up": 4},
 	{"k": "tunc_alet", "age": 4, "cost": 5, "cu": 2, "sn": 2, "name": "Tunç aletler", "d": "2 bakır, 2 kalay ister. Aletler tunç olur: iş hızı artar."},
-	{"k": "tunc_silah", "age": 4, "cost": 5, "cu": 2, "sn": 3, "name": "Tunç kılıç ve mızrak", "d": "2 bakır, 3 kalay ister. Avcı ve bekçilerin her vuruşu +1 hasar daha."},
+	{"k": "tunc_silah", "age": 4, "cost": 5, "cu": 2, "sn": 3, "name": "Tunç uçlar", "d": "2 bakır, 3 kalay ister. Atölyede mızrak, ok ve topuzların ucu tunç olur: vuruş +1 daha."},
 	{"k": "tekerlek", "age": 4, "cost": 5, "name": "Tekerlek ve kağnı", "d": "Yük taşıyan köylüler %20 hızlı yürür."},
 	{"k": "muhur", "age": 4, "cost": 5, "name": "Mühür ve işaretler", "d": "Her 5 günde +1 bilgi; tüccarlarla her takas bir kez fazla yapılır."},
 ]
@@ -385,6 +387,8 @@ var fx := []   # görsel geri bildirim: {k: "pop"/"built", x, y, ...}; world_vie
 var age_new := -1   # yeni çağa geçildi: arayüz tören penceresi açar (kayda girmez)   # yoldaki kervanlar (yalnız görsel, kayda girmez)
 var trader_next := 12
 var arrows: Array = []
+var gear: Array = []              # yedek silah ve kalkanlar (donanim.gd)
+var gear_t := 0.0
 var scen := ""                     # senaryo; "" serbest oyun
 var won := false
 var stats := {}
@@ -506,7 +510,7 @@ const GOALS := [
 	{"k": "pop30", "age": 3, "name": "Nüfusu 30'a çıkar"},
 	{"k": "bronze", "age": 3, "name": "Tunç Çağı'na ulaş"},
 	{"k": "pop40", "age": 4, "name": "Nüfusu 40'a çıkar"},
-	{"k": "tunc_silah", "age": 4, "name": "Tunç silahları öğren"},
+	{"k": "tunc_silah", "age": 4, "name": "Tunç uçları öğren"},
 ]
 
 func _init() -> void:
@@ -860,7 +864,12 @@ func wdmg_faith() -> int:
 	return 1 if faith == "ayi" else 0
 
 func wdmg() -> int:
-	return maxi(1, (2 if tech.has("yay") else 1) + (1 if tech.has("bakir_silah") else 0) + (1 if tech.has("tunc_silah") else 0) + wdmg_faith() + (1 if tore.has("savas") else 0) + (1 if tech.has("okucu") else 0) - (1 if tore.has("baris") else 0))
+	# en iyi silahın vuruşu; her köylününki taşıdığı silaha göre: Don.vurus
+	return maxi(1, (2 if tech.has("yay") else 1) + Don.kademe(self) + wdmg_ek())
+
+## inanç ve törelerin vuruşa etkisi
+func wdmg_ek() -> int:
+	return wdmg_faith() + (1 if tore.has("savas") else 0) - (1 if tore.has("baris") else 0)
 
 func upd_pack() -> void:
 	pack = tech.has("yuk") and wild.any(func(a): return a.pen != null)
@@ -1223,7 +1232,7 @@ func vser(v: Dictionary) -> Dictionary:
 		"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
 		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti, "sx": v.sx, "lk": v.lk, "ol": v.get("ol", false),
 		"mem": v.get("mem", []), "str": v.get("str", 0.0), "cr": v.get("cr", ""), "cru": v.get("cru", -1.0), "crx": v.get("crx", 0.0), "cry": v.get("cry", 0.0), "insp": v.get("insp", -1),
-		"mate": v.get("mate", -1), "pa": v.get("pa", []), "dr": v.get("dr", ""), "drd": v.get("drd", 0), "drn": v.get("drn", 0), "hd": v.get("hd", -1)}
+		"mate": v.get("mate", -1), "pa": v.get("pa", []), "dr": v.get("dr", ""), "drd": v.get("drd", 0), "drn": v.get("drn", 0), "hd": v.get("hd", -1), "don": Don.yaz(v)}
 
 func vload(x: Dictionary) -> Dictionary:
 	var v := add_vil(float(x.x), float(x.y), x.child)
@@ -1266,6 +1275,7 @@ func vload(x: Dictionary) -> Dictionary:
 	v.drd = int(x.get("drd", 0))
 	v.drn = int(x.get("drn", 0))
 	v.hd = int(x.get("hd", -1))
+	Don.oku(v, x.get("don"))
 	v.hp = int(x.hp)
 	v.carry = x.carry
 	if v.carry != null:
@@ -2299,6 +2309,7 @@ func _reset_p6() -> void:
 	trw = null
 	trader_next = 12 + randi() % 4
 	arrows = []
+	gear = []
 	won = false
 	stats = {"deaths": 0, "raids": 0, "trades": 0, "imm": 0, "maxpop": 5, "big": 0}
 	lost = false
@@ -2680,7 +2691,7 @@ func add_vil(x: float, y: float, child := false) -> Dictionary:
 		"child": child, "grow": 0.0, "hp": 100, "hap": 60.0, "xp": {}, "sick": 0, "sick_d": 0, "cold": false,
 		"tr": "" if randf() < 0.25 else TRAITS.keys()[randi() % TRAITS.size()],
 		"id": vid_next, "rel": {}, "log": [], "gr": -1, "ti": "", "sf": 1.0, "ol": false,
-		"mem": [], "str": 0.0, "cr": "", "cru": -1.0, "insp": -1, "mate": -1, "pa": [], "dr": "", "drd": 0, "drn": 0, "fat": randf() * 40.0}
+		"mem": [], "str": 0.0, "cr": "", "cru": -1.0, "insp": -1, "mate": -1, "pa": [], "dr": "", "drd": 0, "drn": 0, "fat": randf() * 40.0, "wp": "", "wl": 0, "sh": false, "ar": false, "wc": ""}
 	vid_next += 1
 	name_idx += 1
 	vil.append(v)
@@ -3890,6 +3901,8 @@ func advice() -> Array:
 		out.append("%d bilgi puanın var: Gelişim panelinin başındaki Gelenekler'den birini güçlendir." % kp)
 	elif age >= 1 and kp >= 24 and count("shaman") > 0:
 		out.append("%d bilgi birikti: Gelişim › Gelenekler'den Masallar ile kültüre çevir (%d bilgiyle +%d kültür)." % [kp, masal_kp(), 5 * masal_kp()])
+	if Don.ogut(self) != "":
+		out.append(Don.ogut(self))
 	var fr := free_count()
 	if fr >= 3:
 		out.append("%d köylü boşta: İşçiler panelinden iş ver." % fr)
@@ -4009,6 +4022,7 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	if i < 0:
 		return
 	vil.remove_at(i)
+	Don.birak(self, v)
 	if not vil.is_empty() and tore.has("yak") and st.w >= 8:
 		st.w -= 8   # töre: ölü yerinde yakılır
 		vlog(vil[0], "%s ateşe verildi." % v.name)
@@ -4232,7 +4246,14 @@ func update_v(v: Dictionary, dt: float) -> void:
 				return
 			move(v, dt)
 			var dd := d2(d.x, d.y, v.x, v.y)
-			if not big and dd < (4.0 if tech.has("yay") else 0.8):
+			if not big and Don.atar(v) and j.get("nis", 1.0) > 0.0 and dd < Don.erisim(v, d, 0.8) + (1.5 if j.has("nis") else 0.0):
+				j.nis = j.get("nis", 0.45) - dt   # nişan alır, sonra atar
+				v.path = []
+				v.an += dt
+				v.face = 1 if (d.x - d.y) > (v.x - v.y) else -1
+				if j.nis <= 0.0:
+					Don.at(self, v, d.x, d.y)
+			elif not big and dd < (Don.erisim(v, d, 0.8) + 2.5 if j.get("nis", 1.0) <= 0.0 else (0.0 if Don.atar(v) else Don.erisim(v, d, 0.8))):
 				deer.erase(d)
 				add_hunt_p(1.0)
 				xp_add(v, "hunt")
@@ -4245,7 +4266,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					toast.emit("%s ilk geyiği avladı." % v.name, false)
 					gain_kp(1, "ilk av")
 				to_drop(v)
-			elif big and dd < (3.0 if tech.has("yay") else 1.0):
+			elif big and dd < minf(3.0, Don.erisim(v, d, 1.0)):
 				var P: Dictionary = WILDP[j.pt]
 				v.path = []
 				d.tx = null
@@ -4255,7 +4276,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.face = 1 if (d.x - d.y) > (v.x - v.y) else -1
 				if j.hit <= 0:
 					j.hit = 0.9 / mult(v, "hunt")
-					d.hp -= wdmg()
+					d.hp -= Don.vurus(self, v, Don.hedef(d))
+					Don.at(self, v, d.x, d.y)
 					if d.hp <= 0:
 						wild.erase(d)
 						xp_add(v, "hunt", 1 if P.get("sm", false) else (2 if j.pt == "boar" else 4))
@@ -4306,7 +4328,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				else:
 					go_to(v, floori(w.x), floori(w.y))
 			move(v, dt)
-			var reach := (2.5 if w.kind == "raider" else 4.0) if tech.has("yay") else 0.9
+			var reach := Don.erisim(v, w)
 			if d2(w.x, w.y, v.x, v.y) < reach:
 				v.path = []
 				j.hit -= dt
@@ -4314,7 +4336,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.face = 1 if (w.x - w.y) > (v.x - v.y) else -1
 				if j.hit <= 0:
 					j.hit = 0.9 / mult(v, "hunt")
-					w.hp -= wdmg()
+					w.hp -= Don.vurus(self, v, Don.hedef(w))
+					Don.at(self, v, w.x, w.y)
 					if w.hp <= 0:
 						kill_foe(w, v)
 						xp_add(v, "hunt", 2)
@@ -4633,14 +4656,20 @@ func update_v(v: Dictionary, dt: float) -> void:
 						return
 					j.ph = "work"
 					v.timer = (6.0 if j.kind == "tool" else 7.0) / mult(v, "craft")
-					if j.kind != "tool":
+					if j.kind == "tool":
+						Don.sec(self, j, tool_ready() == "ok")
+					else:
 						j.item = "c" if st.c < vil.size() + 2 else "ar"
 			else:
 				v.timer -= dt
 				v.an += dt
 				if v.timer <= 0:
 					# malzeme iş bitince harcanır: yarıda kalan iş malzeme yakmaz
-					if j.kind == "tool":
+					if j.has("gr"):
+						if not Don.bitir(self, j):
+							v.job = null
+							return
+					elif j.kind == "tool":
 						if st.w < 1 or not ((tool_tier >= 2 and st.fl >= 1) or st.b >= 1):
 							v.job = null
 							return
@@ -4655,7 +4684,9 @@ func update_v(v: Dictionary, dt: float) -> void:
 							v.job = null
 							return
 						st.h -= hn
-					if j.kind == "tool":
+					if j.has("gr"):
+						pass
+					elif j.kind == "tool":
 						st.t += 1
 						if not first.has("tool"):
 							first.tool = 1
@@ -5478,7 +5509,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "great": great, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "gear": gear, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"vid_next": vid_next, "trad": trad, "tore": tore, "tore_next": tore_next, "chief": chief, "chiefs": chiefs, "succ": succ, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
 		# yangın ve kamp savunucuları: kaydet/yükle ile söndürülemesin, dirilmesin
@@ -5739,6 +5770,7 @@ func load_data(d: Dictionary) -> bool:
 		for x in exped.m:
 			vid_next = maxi(vid_next, int(x.get("id", 0)) + 1)
 	name_idx = int(d.name_idx)
+	Don.yukle(self, d.get("gear"))
 	upd_pack()
 	upd_wet()
 	if vil.is_empty():
@@ -6034,17 +6066,24 @@ func nearest_b(v: Dictionary, k: String) -> Variant:
 			best = b
 	return best
 
+func tool_ready() -> String:
+	if st.t >= adults().size() + 2:
+		return "full"
+	if st.w < 1:
+		return "odun"
+	if (tool_tier >= 2 and st.fl >= 1) or st.b >= 1:
+		return "ok"
+	return "çakmaktaşı ya da kemik" if tool_tier >= 2 else "kemik"
+
 func craft_ready(kind: String) -> String:
 	if kind == "tool":
-		if st.t >= adults().size() + 2:
-			return "full"
-		if st.w < 1:
-			return "odun"
-		if (tool_tier >= 2 and st.fl >= 1) or st.b >= 1:
+		var tr := tool_ready()
+		if tr == "ok" or Don.sirada(self) != null:
 			return "ok"
-		return "çakmaktaşı ya da kemik" if tool_tier >= 2 else "kemik"
+		var ek := Don.eksik(self)
+		return Don.yok(self, ek[0][2]) if tr == "full" and not ek.is_empty() else tr
 	var cl_ok: bool = st.c < vil.size() + 2
-	var ar_ok: bool = tech.has("deri_zirh") and st.get("ar", 0) < fighters() + 2
+	var ar_ok: bool = tech.has("deri_zirh") and Don.zirh_n(self) < fighters() + 2
 	if not cl_ok and not ar_ok:
 		return "full"
 	return "ok" if st.h >= ((1 if tech.has("dokuma") else 2) if cl_ok else 2) else "deri"
@@ -6380,12 +6419,7 @@ func _leave_path(w: Dictionary, m: int) -> Variant:
 # zırh ve "cesur" özelliği her hasarda (kurt, ayı, akıncı, av hayvanı) geçerli
 func hurt(tg: Dictionary, dmg: int) -> void:
 	var dm := float(dmg)
-	if (tg.role == "hunt" or tg.role == "guard") and st.get("ar", 0) > 0:
-		dm *= 0.34 if tech.has("bakir_zirh") else 0.5
-		if randf() < 0.08:
-			st.ar -= 1
-			if st.ar == 0:
-				toast.emit("Son zırh da parçalandı.", true)
+	dm *= Don.korun(self, tg)
 	if tg.get("tr", "") == "cesur":
 		dm *= 0.75
 	var hp0: int = tg.hp
@@ -7033,7 +7067,7 @@ func mgr_target() -> Dictionary:
 	var pop := vil.size()
 	if st.get("c", 0) < pop and st.get("h", 0) >= 2:
 		give.call("tailor", 1)
-	if tool_tier > 0 and st.get("t", 0) < A:
+	if (tool_tier > 0 and st.get("t", 0) < A) or not Don.eksik(self).is_empty():
 		give.call("tool", 1)
 	if st.get("p", 0) < pop / 2:
 		give.call("potter", 1)
@@ -7418,6 +7452,10 @@ func try_watch(v: Dictionary) -> bool:
 	return false
 
 func update_towers(dt: float) -> void:
+	gear_t -= dt
+	if gear_t <= 0.0:
+		gear_t = 2.0
+		Don.dagit(self)
 	if not arrows.is_empty():
 		for a in arrows:
 			a.t -= dt
@@ -7443,7 +7481,7 @@ func update_towers(dt: float) -> void:
 		if best == null:
 			j.rt = 0.5
 			continue
-		arrows.append({"a": Vector2(tb.i + 0.5, tb.j + 0.5), "b": Vector2(best.x, best.y), "t": 0.35})
+		arrows.append({"a": Vector2(tb.i + 0.5, tb.j + 0.5), "b": Vector2(best.x, best.y), "t": 0.35, "h": 46.0, "k": "sl_ok%d" % v.wl if v.wp == "yay" else "tas" if v.wp == "sapan" else "sl_ok0"})
 		xp_add(v, "hunt")
 		best.hp -= 1
 		if best.hp <= 0:
@@ -8121,7 +8159,7 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"hedef": return goals_done.size() >= GOALS.size() - (1 if diff == 0 else 0)
 		"senaryo": return meta.get("won", []).any(func(x): return x != "")
 		"hepsi": return SCEN.keys().all(func(x): return x == "" or SCEN[x].get("mode", false) or meta.get("won", []).has(x))
-		"zirh": return st.get("ar", 0) >= 3
+		"zirh": return Don.zirh_n(self) >= 3
 		"uzunev": return count_lv("hut", 2) >= 3
 		"kosu": return meta.get("won", []).has("kosu")
 		"gunluk": return not meta.get("daily", {}).is_empty()
@@ -8254,10 +8292,9 @@ func tribe_str() -> int:
 	# kabaca savaş gücümüz
 	var fighters := vil.filter(func(v): return v.role == "hunt" or v.role == "guard").size()
 	var p := fighters * 2 + dogs.size() + age * 2
-	if st.get("ar", 0) > 0 or tech.has("deri_zirh"):
-		p += fighters
-	if tech.has("bakir_silah"):
-		p += fighters
+	for v in vil:
+		if Don.savasci(v):
+			p += (1 if v.ar or v.sh else 0) + (1 if v.wp != "" and v.wl >= 1 else 0)
 	return p
 
 func tribe_power(tb: Dictionary) -> int:
@@ -9954,6 +9991,7 @@ func leave_vil(v: Dictionary, why: String) -> void:
 	if i < 0:
 		return
 	vil.remove_at(i)
+	Don.birak(self, v)
 	stats.left = int(stats.get("left", 0)) + 1
 	forget(str(v.id))
 	if int(v.id) == chief:

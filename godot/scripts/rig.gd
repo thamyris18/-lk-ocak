@@ -148,8 +148,59 @@ static func pose(kind: String, t: float) -> Dictionary:
 			P.uaf = 0.6
 			P.elf = 1.0
 			P.tool = 1.57 - 0.4 * thrust
+		"durus":   # silahı elinde, ucu yukarıda bekler
+			P.uan = 0.34 + 0.02 * sin(t * 1.6)
+			P.eln = 1.0
+			P.hd = 0.04 * sin(t * 0.7)
+			P.tool = PI - 1.34
+		"mizrakla":   # iki elle ileri dürter
+			var u3 := fmod(t / 0.8, 1.0)
+			var it := _ease(clampf((u3 - 0.45) / 0.13, 0.0, 1.0)) * (1.0 - _ease(clampf((u3 - 0.68) / 0.32, 0.0, 1.0)))
+			P.thn = 0.3 + 0.35 * it
+			P.thf = -0.4
+			P.knn = 0.3 + 0.25 * it
+			P.knf = 0.25
+			P.lean = 0.08 + 0.26 * it
+			P.uan = -0.35 + 1.25 * it
+			P.eln = 1.45 - 0.95 * it
+			P.tool = 1.62 - P.uan - P.eln
+		"okla":   # yayı gerer, bırakır
+			var u4 := fmod(t / 0.9, 1.0)
+			P.cek = _ease(clampf(u4 / 0.55, 0.0, 1.0)) if u4 < 0.72 else 0.0
+			P.thn = 0.3
+			P.thf = -0.28
+			P.knn = 0.12
+			P.knf = 0.1
+			P.lean = -0.02
+			P.uan = 1.42
+			P.eln = 0.12
+			P.tool = PI - 1.54
+		"vur":   # topuz: kaldır, indir
+			var u5 := fmod(t / 0.8, 1.0)
+			var kal := lerpf(1.0, 2.7, _ease(u5 / 0.5)) if u5 < 0.5 else (lerpf(2.7, 0.75, (u5 - 0.5) / 0.13) if u5 < 0.63 else lerpf(0.75, 1.0, (u5 - 0.63) / 0.37))
+			var ind := 1.0 if u5 >= 0.5 and u5 < 0.75 else 0.0
+			P.thn = 0.35
+			P.thf = -0.32
+			P.knn = 0.3
+			P.knf = 0.2
+			P.lean = 0.06 + 0.24 * ind
+			P.uan = kal
+			P.eln = 0.5 - 0.3 * ind
+			P.uaf = 0.75
+			P.elf = 1.1
+			P.tool = 0.95
+		"savur":   # sapanı başının üstünde çevirir
+			P.thn = 0.25
+			P.thf = -0.25
+			P.knn = 0.15
+			P.knf = 0.1
+			P.uan = 2.5 + 0.12 * sin(t * 14.0)
+			P.eln = 0.35
+			P.uaf = 0.9
+			P.elf = 0.4
+			P.tool = fmod(t * 14.0, TAU)
 	# iki elle tutulan işler: arka el sapı ya da yükü tutar (açısı draw içinde hesaplanır)
-	P.two = kind in ["chop", "mine", "fish", "fight", "carry"]
+	P.two = kind in ["chop", "mine", "fish", "fight", "carry", "mizrakla", "okla"]
 	return P
 
 static func _legs(P: Dictionary, ph: float, amp: float) -> void:
@@ -167,7 +218,7 @@ static func _dir(a: float) -> Vector2:
 
 ## Köylüyü çizer. pre: parça ön eki (ör. "pm03"). f: 1 sağa, -1 sola bakar. k: boy katı.
 ## Dönüş: başın tepesi (rol işareti için).
-static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P: Dictionary, p: Vector2, f: float, k: float, col: Color, prop: String, tp: float) -> Vector2:
+static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P: Dictionary, p: Vector2, f: float, k: float, col: Color, prop: String, tp: float, ek := {}) -> Vector2:
 	var thn: float = P.thn
 	var thf: float = P.thf
 	var shn := thn - float(P.knn)
@@ -196,7 +247,9 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	var el_n := sh + _dir(uan) * UARM
 	var hand := el_n + _dir(fan) * (FARM - 1.2)
 	if P.get("two", false) and prop != "":
-		var hedef := hand + (Vector2(1.6, 0.3) if prop.begins_with("c_") else _dir(fan + tp) * 2.2)
+		var hedef := hand + (Vector2(1.6, 0.3) if prop.begins_with("c_") else _dir(fan + tp) * (4.2 if prop.begins_with("sl_") else 2.2))
+		if prop == "sl_yay":
+			hedef = hand + Vector2(-3.3 - 4.2 * float(P.get("cek", 0.0)), 0.0)   # kirişi tutan el
 		var d := hedef - shf_
 		var b := FARM - 1.2
 		var l := clampf(d.length(), 3.0, UARM + b - 0.05)
@@ -213,11 +266,20 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	_part(ci, tex, K[1], el_f, -faf, FARM, p, f, k, dark)
 	_part(ci, tex, K[2], hip, -thf, THIGH, p, f, k, dark)
 	_part(ci, tex, K[3], kn_f, -shf, SHIN, p, f, k, dark)
+	var kal: int = ek.get("kal", 0)   # kalkan: 1 sırtta, 2 kolda
+	if kal == 1:
+		Props.draw(ci, tex, sp, "sl_kalkan", hip + up * 6.4 + Vector2(-5.4, 0), lean, p, f * 0.6, k)
 	_part(ci, tex, K[4], hip, lean, TORSO, p, f, k, col)
+	if ek.has("zir"):
+		Props.draw(ci, tex, sp, ek.zir, hip, lean, p, f * float(ek.get("en", 1.0)), k)
 	_part(ci, tex, K[2], hip, -thn, THIGH, p, f, k, col)
 	_part(ci, tex, K[3], kn_n, -shn, SHIN, p, f, k, col)
 	var ha := lean + float(P.hd)
 	_part(ci, tex, K[5], neck, ha, HEAD, p, f, k, col)
+	if kal == 2:
+		Props.draw(ci, tex, sp, "sl_kalkan", el_f + _dir(faf) * 4.0 + Vector2(1.2, 0), 0.06, p, f, k)
+	if prop == "sl_yay":
+		_kiris(ci, hand, -(fan + tp), float(P.get("cek", -1.0)), p, f, k, str(ek.get("ok", "sl_ok0")))
 	if prop != "" and prop.begins_with("b_"):
 		Props.draw(ci, tex, sp, prop, hip + up * (TORSO - 1.3) + Vector2(-3.0, 1.0), lean, p, f, k)   # sırtta
 	_part(ci, tex, K[0], sh, -uan, UARM, p, f, k, col)
@@ -227,6 +289,20 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var top := neck + Vector2(sin(ha), -cos(ha)) * HEAD
 	return p + Vector2(top.x * f, top.y) * k
+
+## yayın kirişi (cek 0–1 gerginlik, -1 boşta) ve gerilen ok
+static func _kiris(ci: CanvasItem, at: Vector2, r: float, cek: float, p: Vector2, f: float, k: float, ok: String) -> void:
+	var yer := func(q: Vector2) -> Vector2:
+		var v := at + q.rotated(r)
+		return p + Vector2(v.x * f, v.y) * k
+	# resim ucu aşağı paketli: gövde -x yanında, uçlar (3.3, ±9.8)
+	var orta := Vector2(3.3 + 4.2 * maxf(0.0, cek), 0)
+	var c := Color(0.86, 0.78, 0.62)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	if absf(f * k) > 0.01:
+		ci.draw_polyline(PackedVector2Array([yer.call(Vector2(3.3, -9.7)), yer.call(orta), yer.call(Vector2(3.3, 9.7))]), c, 0.45 * k)
+	if cek > 0.02:
+		Props.draw(ci, null, {}, ok, at + (orta + Vector2(-6.0, 0)).rotated(r), r + PI * 0.5, p, f, k)
 
 static var _kayit := {}   # ön ek -> altı parçanın hazır ölçüleri (her karede ad birleştirip aramamak için)
 
