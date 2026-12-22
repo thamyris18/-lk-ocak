@@ -67,7 +67,7 @@ const ROLES := [
 const WALLS := ["fence", "wall", "swall"]
 # köylünün başındaki rol işareti (İşçiler panelinde de aynı renk)
 const ROLE_COL := {"wood": "c98a3a", "stone": "a7a9ad", "gather": "d0405a", "water": "6fd0f0", "farm": "e8c547", "hunt": "8a2b1d", "fish": "3f8fd6",
-	"potter": "d77a45", "tool": "6f7f8f", "tailor": "9a62c9", "heal": "5fbf5a", "herd": "f2efe6", "guard": "2b2b2b", "shaman": "ffb84d"}
+	"potter": "d77a45", "tool": "6f7f8f", "tailor": "9a62c9", "heal": "5fbf5a", "herd": "f2efe6", "guard": "e2553d", "shaman": "ffb84d"}
 const ROLE_KIND := {"wood": "tree", "stone": "rock", "gather": "bush"}
 const SKILL := {"wood": "wood", "stone": "stone", "gather": "gather", "water": "gather", "farm": "farm", "hunt": "hunt", "fish": "fish", "potter": "pottery", "tool": "craft", "tailor": "craft", "heal": "heal", "herd": "herd", "guard": "hunt", "shaman": "heal"}
 const KIND_SKILL := {"tree": "wood", "rock": "stone", "bush": "gather"}
@@ -7944,7 +7944,7 @@ func _tribe_event(id: String, ti: int) -> Dictionary:
 	match id:
 		"komsu_ilk":
 			e.t = nm + " kabilesi"
-			e.d = "%s yönde %d kişilik bir kabile yaşıyor: %s. Gözcülerimize göre %s bir kabile. %s" % [dir_word(tb.i + 0.5, tb.j + 0.5).capitalize(), tb.pop, nm, TATT[tb.att].n, TATT[tb.att].d]
+			e.d = "%s yönde %d kişilik bir kabile yaşıyor: %s. Gözcülerimize göre %s bir kabile. %s" % [buyuk(dir_word(tb.i + 0.5, tb.j + 0.5)), tb.pop, nm, TATT[tb.att].n, TATT[tb.att].d]
 			e.o = ["Hediye götür (10 yiyecek)", "Uzak dur", "Gözdağı ver"]
 		"komsu_hediye":
 			e.t = nm + " hediye yolladı"
@@ -8915,6 +8915,10 @@ func chief_skill(v) -> String:
 	return b
 
 ## reisin kabileye etkisi: en iyi becerisi herkese %10, kişiliği küçük bir etki
+## yalnız ilk harf büyür, i → İ (capitalize() her sözcüğü büyütüyor, "işler"i "Işler" yapıyordu)
+static func buyuk(s: String) -> String:
+	return ("İ" if s.begins_with("i") else s.left(1).to_upper()) + s.substr(1)
+
 func chief_desc(v) -> String:
 	var out := []
 	var sk := chief_skill(v)
@@ -9086,7 +9090,7 @@ func _succ_resolve(e: Dictionary, k: int) -> void:
 				vlog(v, "Reis seçilmedi; %s'e gücendi." % pick.name)
 	add_mood(3, 3)
 	cult += 5.0
-	say("%s kabilenin yeni reisi. %s." % [pick.name, chief_desc(pick).capitalize()], false, pick.x, pick.y)
+	say("%s kabilenin yeni reisi. %s." % [pick.name, buyuk(chief_desc(pick))], false, pick.x, pick.y)
 
 
 # ---------------- köylü aklı ----------------

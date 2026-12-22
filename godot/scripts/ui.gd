@@ -24,6 +24,9 @@ var card: PanelContainer
 var card_t: Label
 var card_d: Label
 var toasts: VBoxContainer
+var ev_art: Control
+var win_art: Control
+var dim: ColorRect
 var hint: PanelContainer
 var hint_lbl: Label
 var over_box: PanelContainer
@@ -335,7 +338,7 @@ func _ready() -> void:
 	var jgrid := GridContainer.new()
 	jgrid.columns = 2
 	jgrid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	jgrid.add_theme_constant_override("h_separation", 14)
+	jgrid.add_theme_constant_override("h_separation", 8)
 	jgrid.add_theme_constant_override("v_separation", 2)
 	jobs_sheet.get_meta("body").add_child(jgrid)
 	for R in Game.ROLES:
@@ -362,12 +365,14 @@ func _ready() -> void:
 		v.add_child(note)
 		r.add_child(v)
 		var minus := _button("−")
-		minus.custom_minimum_size = Vector2(38, 40)
+		minus.custom_minimum_size = Vector2(36, 40)
+		minus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var cnt := Label.new()
-		cnt.custom_minimum_size = Vector2(26, 0)
+		cnt.custom_minimum_size = Vector2(20, 0)
 		cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var plus := _button("+")
-		plus.custom_minimum_size = Vector2(38, 40)
+		plus.custom_minimum_size = Vector2(36, 40)
+		plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var rk: String = R.k
 		minus.pressed.connect(func(): _change_job(rk, -1))
 		plus.pressed.connect(func(): _change_job(rk, 1))
@@ -601,6 +606,17 @@ func _make_theme() -> Theme:
 		sb.content_margin_top = 6
 		sb.content_margin_bottom = 6
 		th.set_stylebox(st, "Button", sb)
+	# kaydırma çubuğu: gri kutu yerine ince, yuvarlak, sıcak tonlu
+	for bar in ["VScrollBar", "HScrollBar"]:
+		for st in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0, 0, 0, 0.22) if st.begins_with("scroll") else Color(0.72, 0.52, 0.3, 0.6 if st == "grabber" else 0.85)
+			sb.set_corner_radius_all(3)
+			sb.content_margin_left = 3
+			sb.content_margin_right = 3
+			sb.content_margin_top = 3
+			sb.content_margin_bottom = 3
+			th.set_stylebox(st, bar, sb)
 	th.set_color("font_color", "Button", INK)
 	th.set_color("font_hover_color", "Button", INK)
 	th.set_color("font_pressed_color", "Button", Color("2a1a0a"))
@@ -608,6 +624,33 @@ func _make_theme() -> Theme:
 	th.set_color("font_focus_color", "Button", INK)
 	th.set_color("font_disabled_color", "Button", Color(INK, 0.35))
 	return th
+
+const Sahne := preload("res://scripts/sahne.gd")
+## kartların üstündeki resim şeridi (tören, olay, açılış, zafer)
+## deneme (#demoolay_hepsi1..4): bütün kart resimleri tek ekranda
+func sahne_galeri(n: int) -> void:
+	var ks: Array = Sahne.S.keys().slice(n * 12, n * 12 + 12)
+	var bgc := ColorRect.new()
+	bgc.color = PANEL
+	bgc.size = Vector2(844, 390)
+	root_ref().add_child(bgc)
+	for q in ks.size():
+		var s := _sahne(94)
+		s.position = Vector2(2 + (q % 3) * 281, 1 + (q / 3) * 97)
+		s.size = Vector2(278, 84 if n > 0 else 94)
+		s.ad = ks[q]
+		bgc.add_child(s)
+
+func root_ref() -> Node:
+	return newg.get_parent()
+
+func _sahne(h: float) -> Control:
+	var s := Sahne.new()
+	s.ui = self
+	s.koseler = Color(PANEL.r, PANEL.g, PANEL.b)
+	s.custom_minimum_size = Vector2(0, h)
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return s
 
 func _panel(bg := PANEL) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -756,7 +799,7 @@ class BIcon extends Control:
 			if v != dim:
 				dim = v
 				queue_redraw()
-	const ALT := {"field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "", "road": "yol0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
+	const ALT := {"field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
 	func _draw() -> void:
 		var name := ""
 		if ALT.has(kind):
@@ -1018,6 +1061,31 @@ func show_toast(msg: String, warn: bool) -> void:
 	tw.tween_interval(3.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(p.queue_free)
+	p.set_meta("tw", tw)
+	_toast_yer()
+
+## pencere açıkken bildirimler bekler (altından taşıyordu); kart açıkken yalnız üstüne sığanlar görünür
+func _toast_yer() -> void:
+	var mo := modal_open()
+	if dim != null:
+		dim.visible = mo and not (tree != null and tree.visible)
+	mid_box.modulate.a = 0.0 if mo else 1.0
+	var alt: float = card.global_position.y - 6.0 if card.visible else INF
+	var y := toasts.global_position.y
+	for c: Control in toasts.get_children():
+		if c.is_queued_for_deletion():
+			continue
+		var h := c.get_combined_minimum_size().y
+		var ok := not mo and y + h <= alt
+		c.visible = ok
+		if ok:
+			y += h + 4.0
+		var tw = c.get_meta("tw", null)
+		if tw != null and tw.is_valid():
+			if ok:
+				tw.play()
+			else:
+				tw.pause()
 
 func set_hint(t: String) -> void:
 	hint.visible = t != ""
@@ -1131,7 +1199,7 @@ func task_of(v: Dictionary) -> String:
 			"build": task = "İnşa ediyor"
 			"sleep": task = "Dinleniyor"
 			"wander": task = "Dolaşıyor"
-			"hunt": task = "Geyik avlıyor" if j.pt == "deer" else "%s avlıyor" % Game.WILDP[j.pt].name.capitalize()
+			"hunt": task = "Geyik avlıyor" if j.pt == "deer" else "%s avlıyor" % Game.buyuk(Game.WILDP[j.pt].name)
 			"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor", "camper": "Akıncı kampında savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
 			"assault": task = "Akıncı kampına yürüyor"
 			"flee": task = "Tehlikeden kaçıyor"
@@ -1726,6 +1794,10 @@ class Mini extends Control:
 		else:
 			tex = ImageTexture.create_from_image(img)
 
+	func nokta(p: Vector2, r: float, c: Color) -> void:
+		draw_circle(p, r + 0.9, Color(0.08, 0.05, 0.03, 0.85), true, -1.0, true)
+		draw_circle(p, r, c, true, -1.0, true)
+
 	func w2m(x: float, y: float) -> Vector2:
 		# kare koordinatı -> küçük harita noktası
 		var k := W / (Game.N * 2.0)
@@ -1759,28 +1831,32 @@ class Mini extends Control:
 		draw_texture_rect(tex, Rect2(0, 0, Game.N, Game.N), false)
 		var ft = ui.main.fog.tex if ui.main.fog != null else null
 		if ft != null and g.seen.size() == Game.N * Game.N:
-			draw_texture_rect(ft, Rect2(0, 0, Game.N, Game.N), false)
-			draw_texture_rect(ft, Rect2(0, 0, Game.N, Game.N), false)   # iki kat: sis %95 opak, altındaki zemin sezilmesin
+			var fc := Color(4.9, 2.5, 2.6)   # keşfedilmemiş yer: kapkara değil, koyu deri rengi
+			draw_texture_rect(ft, Rect2(0, 0, Game.N, Game.N), false, fc)
+			draw_texture_rect(ft, Rect2(0, 0, Game.N, Game.N), false, fc)   # iki kat: sis %95 opak, altındaki zemin sezilmesin
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		for b in g.bld:
 			if Game.WALLS.has(b.k) or b.k == "road":
 				continue
-			draw_rect(Rect2(w2m(b.i + 0.5, b.j + 0.5) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("f0a63a") if b.k == "fire" else Color("e9d3a8"))
+			if b.k != "fire":
+				draw_circle(w2m(b.i + 0.5, b.j + 0.5), 1.1, Color("e9d3a8"), true, -1.0, true)
 		for v in g.vil:
-			draw_rect(Rect2(w2m(v.x, v.y) - Vector2(1, 1), Vector2(2, 2)), Color.WHITE)
+			draw_circle(w2m(v.x, v.y), 0.8, Color.WHITE, true, -1.0, true)
+		var fb = g.fire()
+		if fb != null:
+			nokta(w2m(fb.i + 0.5, fb.j + 0.5), 2.0, Color("ffb23f"))
 		for arr in [g.wolves, g.bears, g.raiders]:
 			for w in arr:
-				draw_rect(Rect2(w2m(w.x, w.y) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("ff4a2a"))
+				nokta(w2m(w.x, w.y), 1.5, Color("ff4a2a"))
 		for sp in g.specs:
 			if sp.found:
-				draw_rect(Rect2(w2m(sp.i + 0.5, sp.j + 0.5) - Vector2(2, 2), Vector2(4, 4)), Color("c78bff"))
+				nokta(w2m(sp.i + 0.5, sp.j + 0.5), 1.6, Color("c78bff"))
 		if g.camp != null and g.is_seen(g.camp.x, g.camp.y):
-			draw_rect(Rect2(w2m(g.camp.x, g.camp.y) - Vector2(2.5, 2.5), Vector2(5, 5)), Color("b0201a"))
+			nokta(w2m(g.camp.x, g.camp.y), 2.2, Color("d0342a"))
 		for tb in g.tribes:
 			if tb.found:
 				var tp := w2m(tb.i + 0.5, tb.j + 0.5)
-				draw_rect(Rect2(tp - Vector2(3.5, 3.5), Vector2(7, 7)), Color(0, 0, 0, 0.7))
-				draw_rect(Rect2(tp - Vector2(2.5, 2.5), Vector2(5, 5)), Color(str(tb.col)))
+				nokta(tp, 2.6, Color(str(tb.col)))
 		# kameranın gördüğü alan
 		var cam: Camera2D = ui.main.cam
 		var vs: Vector2 = get_viewport_rect().size / cam.zoom
@@ -1944,11 +2020,11 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	_ready_p6(over_box.get_parent(), kb, nv)
 
 var age_box: PanelContainer
-var age_art: AgeArt
+var age_art: Control
 var age_t: Label
 var age_d: Label
 
-## yeni çağ töreni: resim (assets/cag/cag<N>.png varsa, yoksa kodla çizilen manzara), yaşam biçimi, açılanlar
+## yeni çağ töreni: resim (sahne.gd), yaşam biçimi, açılanlar
 func show_age(a: int) -> void:
 	a = clampi(a, 1, Game.AGES.size() - 1)
 	if age_box == null:
@@ -1957,20 +2033,17 @@ func show_age(a: int) -> void:
 		age_t = m[2]
 		age_t.add_theme_font_size_override("font_size", 24)
 		age_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		age_art = AgeArt.new()
-		age_art.custom_minimum_size = Vector2(0, 120)
+		age_art = _sahne(100)
 		m[1].add_child(age_art)
 		m[1].move_child(age_art, 0)
 		age_d = m[3]
+		age_d.add_theme_font_size_override("font_size", 13)   # düğme kaydırmadan görünsün
 		var b := _button("Yeni çağa adım at")
 		b.custom_minimum_size = Vector2(0, 44)
 		b.pressed.connect(func(): age_box.visible = false)
 		m[1].add_child(b)
 		newg.get_parent().add_child(age_box)
-	age_art.age = a
-	var path := "res://assets/cag/cag%d.png" % a
-	age_art.tex = load(path) if ResourceLoader.exists(path) else null
-	age_art.queue_redraw()
+	age_art.ad = "cag%d" % a
 	age_t.text = Game.AGES[a]
 	var opened := []
 	var techs := []
@@ -1982,80 +2055,15 @@ func show_age(a: int) -> void:
 		if Game.BD[k].has("tech") and techs.has(Game.BD[k].tech):
 			opened.append(Game.BD[k].name + " (yapı)")
 	var txt := "Yaşam biçimi: %s. %s" % [Game.ERA[a].n, Game.ERA[a].d]
-	txt += "\n\nKabilen %d kişi, %d kış gördü. Ataların ilk ateşi yaktığı günden bu yana %d gün geçti." % [g.vil.size(), g.day / (Game.SDAYS * 4), g.day]
+	txt += "\nKabilen %d kişi, %d kış gördü. Ataların ilk ateşi yaktığı günden bu yana %d gün geçti." % [g.vil.size(), g.day / (Game.SDAYS * 4), g.day]
 	if not opened.is_empty():
-		txt += "\n\nBu çağda öğrenilebilecekler: %s." % ", ".join(opened)
+		txt += "\nBu çağda öğrenilebilecekler: %s." % ", ".join(opened)
 	if a == 3:
 		txt += "\nKomşularla ticaret ve ittifak artık mümkün."
 	if a == 4:
 		txt += "\nSon hedefler: taş anıt, 20000 kültür ya da bütün komşularla birlik."
 	age_d.text = txt
 	age_box.visible = true
-
-class AgeArt extends Control:
-	var age := 1
-	var tex: Texture2D = null
-	const SKY := [["2b3a55", "e8a05a"], ["31425e", "f0b36a"], ["3c5a7a", "f4c27a"], ["4a3f5c", "f09a5a"], ["3a2c48", "e8b04a"]]
-	func _draw() -> void:
-		var w := size.x
-		var h := size.y
-		if tex != null:
-			draw_texture_rect(tex, Rect2(0, 0, w, h), false)
-			return
-		var top := Color(SKY[age][0])
-		var bot := Color(SKY[age][1])
-		draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]), PackedColorArray([top, top, bot, bot]))
-		# güneş
-		var sun := Vector2(w * 0.5, h * 0.78)
-		for r in [46.0, 34.0, 24.0]:
-			draw_circle(sun, r, Color(1.0, 0.85, 0.5, 0.18 if r > 30 else 0.9))
-		# uzak tepeler
-		var far := PackedVector2Array([Vector2(0, h)])
-		for q in 13:
-			far.append(Vector2(w * q / 12.0, h * (0.62 + 0.08 * sin(q * 1.7 + age))))
-		far.append(Vector2(w, h))
-		draw_colored_polygon(far, Color(0.25, 0.2, 0.28, 0.75))
-		var near := PackedVector2Array([Vector2(0, h)])
-		for q in 9:
-			near.append(Vector2(w * q / 8.0, h * (0.8 + 0.05 * sin(q * 2.3 + age * 0.7))))
-		near.append(Vector2(w, h))
-		draw_colored_polygon(near, Color(0.12, 0.1, 0.12))
-		# ateş ve çevresinde kollarını kaldırmış insanlar
-		var f := Vector2(w * 0.5, h * 0.86)
-		draw_circle(f, 14.0, Color(1.0, 0.6, 0.2, 0.35))
-		draw_colored_polygon(PackedVector2Array([f + Vector2(-7, 4), f + Vector2(0, -16), f + Vector2(7, 4)]), Color(1.0, 0.62, 0.18))
-		draw_colored_polygon(PackedVector2Array([f + Vector2(-3, 4), f + Vector2(0, -8), f + Vector2(3, 4)]), Color(1.0, 0.92, 0.5))
-		var n := 3 + age * 2
-		for q in n:
-			var side := -1.0 if q % 2 == 0 else 1.0
-			var x := f.x + side * (26.0 + (q / 2) * 22.0)
-			var y := f.y + 6.0 - (q / 2) * 1.5
-			var s := 1.0 - (q / 2) * 0.06
-			var c := Color(0.07, 0.06, 0.08)
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 4 * s, y), Vector2(x - 3 * s, y - 16 * s), Vector2(x + 3 * s, y - 16 * s), Vector2(x + 4 * s, y)]), c)
-			draw_circle(Vector2(x, y - 20 * s), 3.6 * s, c)
-			draw_line(Vector2(x - 2 * s, y - 14 * s), Vector2(x - 8 * s, y - 26 * s), c, 2.0 * s)
-			draw_line(Vector2(x + 2 * s, y - 14 * s), Vector2(x + 8 * s, y - 26 * s), c, 2.0 * s)
-		# çağın simgesi gökte: yay, çömlek, bakır külçe, tunç kılıç
-		var e := Vector2(w * 0.5, h * 0.3)
-		var gold := Color(1.0, 0.86, 0.55, 0.95)
-		match age:
-			1:
-				draw_arc(e + Vector2(-6, 0), 22.0, -1.2, 1.2, 20, gold, 3.0)
-				draw_line(e + Vector2(-6 + 22 * cos(-1.2), 22 * sin(-1.2)), e + Vector2(-6 + 22 * cos(1.2), 22 * sin(1.2)), gold, 1.2)
-				draw_line(e + Vector2(-14, 0), e + Vector2(22, 0), gold, 2.0)
-				draw_colored_polygon(PackedVector2Array([e + Vector2(22, -4), e + Vector2(30, 0), e + Vector2(22, 4)]), gold)
-			2:
-				draw_colored_polygon(PackedVector2Array([e + Vector2(-10, -18), e + Vector2(10, -18), e + Vector2(8, -12), e + Vector2(16, 0), e + Vector2(10, 16), e + Vector2(-10, 16), e + Vector2(-16, 0), e + Vector2(-8, -12)]), gold)
-				for q in 3:
-					draw_line(e + Vector2(-12, -4 + q * 6), e + Vector2(12, -4 + q * 6), Color(0.55, 0.35, 0.2), 1.2)
-			3:
-				draw_colored_polygon(PackedVector2Array([e + Vector2(-24, 6), e + Vector2(-14, -8), e + Vector2(14, -8), e + Vector2(24, 6)]), Color(0.85, 0.5, 0.3))
-				draw_colored_polygon(PackedVector2Array([e + Vector2(-14, -8), e + Vector2(14, -8), e + Vector2(10, -12), e + Vector2(-10, -12)]), Color(0.95, 0.66, 0.42))
-			_:
-				draw_colored_polygon(PackedVector2Array([e + Vector2(-3, -28), e + Vector2(3, -28), e + Vector2(4, 10), e + Vector2(0, 16), e + Vector2(-4, 10)]), Color(0.86, 0.7, 0.38))
-				draw_line(e + Vector2(-12, 10), e + Vector2(12, 10), gold, 3.0)
-				draw_line(e + Vector2(0, 10), e + Vector2(0, 22), Color(0.4, 0.25, 0.15), 3.0)
 
 var welcome_box: PanelContainer
 
@@ -2064,6 +2072,10 @@ func show_welcome() -> void:
 	if welcome_box == null:
 		var m := _modal(420)
 		welcome_box = m[0]
+		var art := _sahne(104)
+		art.ad = "giris"
+		m[1].add_child(art)
+		m[1].move_child(art, 0)
 		m[2].text = "İlk Ocak"
 		m[2].add_theme_font_size_override("font_size", 26)
 		m[3].text = "Buz Çağı'nın sonunda beş kişilik bir kabile ilk ateşini yakıyor. Onları kışlardan, kurtlardan ve akınlardan geçir; Taş Çağı'ndan Tunç Çağı'na taşı."
@@ -2280,6 +2292,12 @@ func fit_modals() -> void:
 		var sc: ScrollContainer = m[1]
 		var v: VBoxContainer = m[2]
 		var room: float = (p.get_parent() as Control).size.y - 24.0
+		# uzun metinli kartta seçenekler ekran dışında kalmasın: önce resim kalkar, yer varsa geri gelir
+		# (kart ilk ölçülürken yazı daha sarılmamış, boyu yanlış olabiliyor)
+		for art in [ev_art, win_art]:
+			if art != null and art.get_parent() == v:
+				var need: float = v.get_combined_minimum_size().y + (0.0 if art.visible else art.custom_minimum_size.y + 8.0)
+				art.visible = need <= room
 		var want: float = minf(v.get_combined_minimum_size().y, maxf(120.0, room))
 		if absf(sc.custom_minimum_size.y - want) > 0.5 or not p.has_meta("fit"):
 			p.set_meta("fit", true)
@@ -2427,11 +2445,22 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	edges.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(edges)
 	root.move_child(edges, 1)
+	# pencere açıkken arkadaki köy ve düğmeler hafif kararır
+	dim = ColorRect.new()
+	dim.color = Color(0.03, 0.02, 0.01, 0.42)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.visible = false
+	root.add_child(dim)
+	root.move_child(dim, 2)
 	# olay
 	var m := _modal(440)
 	ev_box = m[0]
 	ev_t = m[2]
 	ev_d = m[3]
+	ev_art = _sahne(84)
+	m[1].add_child(ev_art)
+	m[1].move_child(ev_art, 0)
 	ev_opts = VBoxContainer.new()
 	ev_opts.add_theme_constant_override("separation", 6)
 	m[1].add_child(ev_opts)
@@ -2456,6 +2485,9 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	win_box = m[0]
 	win_t = m[2]
 	win_lbl = m[3]
+	win_art = _sahne(84)
+	m[1].add_child(win_art)
+	m[1].move_child(win_art, 0)
 	var wh := HBoxContainer.new()
 	wh.add_theme_constant_override("separation", 8)
 	var wc := _button("Devam et")
@@ -2618,6 +2650,7 @@ func _kab_tabs_build() -> void:
 		b.custom_minimum_size = Vector2(0, 32)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 11)
+		b.size_flags_stretch_ratio = 2.0 + t[1].length()   # uzun ad (Komşular) kesilmesin
 		b.clip_text = true   # yedi sekme panel genişliğini aşmasın
 		row.add_child(b)   # önce sahneye: yoksa oyunun teması değil varsayılan koyu tema kopyalanıyordu (seçili sekme okunmuyordu)
 		for stn in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
@@ -2837,6 +2870,7 @@ func render_event() -> void:
 	ev_t.text = ("Büyük olay · " + g.event.t) if g.event.get("big", false) else g.event.t
 	ev_t.add_theme_color_override("font_color", Color("ffae5c") if g.event.get("big", false) else ev_tcol)
 	ev_d.text = g.event.d
+	ev_art.olay(str(g.event.get("id", "")))
 	for c in ev_opts.get_children():
 		ev_opts.remove_child(c)
 		c.queue_free()
@@ -2859,6 +2893,7 @@ func render_event() -> void:
 func render_win() -> void:
 	if not (g.won or g.lost) or g.stats.get("ack", 0) == 1 or win_box.visible:
 		return
+	win_art.ad = "zafer" if g.won else "son"
 	win_t.text = "Kabilenin mirası" if g.scen == "" else ("%s kazanıldı!" % Game.SCEN[g.scen].name if g.won else "Süre doldu: %s" % Game.SCEN[g.scen].name)
 	var st := g.stats
 	win_lbl.text = "\n".join([
@@ -2939,6 +2974,7 @@ class Edges extends Control:
 	var hits := []
 
 	func _process(_dt: float) -> void:
+		ui._toast_yer()
 		queue_redraw()
 
 	func hit(p: Vector2):
@@ -2981,6 +3017,11 @@ class Edges extends Control:
 		for pn in [ui.card, ui.build_sheet, ui.jobs_sheet, ui.tech_sheet, ui.kab_sheet, ui.trade_sheet]:
 			if pn != null and pn.is_visible_in_tree():
 				block.append(Rect2(pn.global_position - global_position, pn.size).grow(18))
+		# küçük harita ve bildirimler: işaret onların sağına kayar
+		var yana := []
+		for pn in [ui.mini, ui.hint, ui.guide] + ui.toasts.get_children():
+			if pn != null and pn.is_visible_in_tree():
+				yana.append(Rect2(pn.global_position - global_position, pn.size).grow(16))
 		for it in items:
 			var sp: Vector2 = xf * Game.iso(it[0].x, it[0].y)
 			if Rect2(Vector2.ZERO, sz).grow(-10).has_point(sp):
@@ -2996,15 +3037,27 @@ class Edges extends Control:
 			for h in hits:
 				if pos.distance_to(h[0]) < 34:
 					pos += Vector2(0, 36) if absf(d.x) * inner.size.y > absf(d.y) * inner.size.x else Vector2(36, 0)
+			for r in yana:
+				if r.has_point(pos):
+					pos = Vector2(r.end.x + 1.0, pos.y) if r.position.x < 60.0 else Vector2(pos.x, r.end.y + 1.0)
 			if d.length() < 1.0 or block.any(func(r): return r.has_point(pos)):
 				continue   # yönsüz ok bozuk üçgen olur; panelin üstündeki ok çizilmez
 			var dir := d.normalized()
-			draw_circle(pos, 15, Color(0.12, 0.08, 0.05, 0.85))
-			draw_circle(pos, 12, it[1])
 			var tip := pos + dir * 22
 			var side := Vector2(-dir.y, dir.x) * 7
-			draw_colored_polygon(PackedVector2Array([tip, pos + dir * 13 + side, pos + dir * 13 - side]), it[1])
-			draw_string(font, pos + Vector2(-5, 6), it[2], HORIZONTAL_ALIGNMENT_CENTER, 10, 16, Color(0.1, 0.06, 0.03))
+			draw_colored_polygon(PackedVector2Array([tip + dir * 3, pos + dir * 10 + side * 1.5, pos + dir * 10 - side * 1.5]), Color(0.12, 0.08, 0.05, 0.9))
+			draw_colored_polygon(PackedVector2Array([tip, pos + dir * 11 + side, pos + dir * 11 - side]), it[1])
+			draw_circle(pos, 15, Color(0.12, 0.08, 0.05, 0.9), true, -1.0, true)
+			draw_circle(pos, 12.5, it[1], true, -1.0, true)
+			var im: String = {"T": "ic_pot", "+": "im_hasta"}.get(it[2], "")
+			var vw = ui.main.view
+			if im != "" and vw != null and vw.SP.has(im):
+				draw_circle(pos, 10.5, Color(0.16, 0.11, 0.07), true, -1.0, true)
+				var s: Array = vw.SP[im]
+				var zk := 16.0 / maxf(s[2], s[3])
+				draw_texture_rect_region(vw.sheet_of(im), Rect2(pos - Vector2(s[2], s[3]) * zk * 0.5, Vector2(s[2], s[3]) * zk), Rect2(s[0], s[1], s[2], s[3]))
+			else:
+				draw_string(font, pos + Vector2(-5, 6), it[2], HORIZONTAL_ALIGNMENT_CENTER, 10, 16, Color(0.1, 0.06, 0.03))
 			hits.append([pos, it[0]])
 
 

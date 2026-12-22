@@ -320,8 +320,9 @@ func _ready() -> void:
 					var cv: Dictionary = g.caravans[0]
 					while cv.path.size() > 3:
 						cv.path.pop_front()
-					cv.x = cv.path[0].x
-					cv.y = cv.path[0].y
+					cv.x = fp.i + 2.2   # pazarın önünde, ağaçsız yerde görünsün
+					cv.y = fp.j + 0.9
+			g.bodies.append({"x": fp.i + 1.9, "y": fp.j - 0.6, "name": "Deneme", "d": g.day, "cl": false})
 			cam.position = Game.iso(fp.i + 2.5, fp.j + 0.5)
 			cam.zoom = Vector2.ONE * 2.0
 			g.speed = 0
@@ -354,6 +355,13 @@ func _ready() -> void:
 			g.speed = 0
 		elif hs == "#demokart":
 			g.event = g.make_event("h_geyik")
+		elif hs.begins_with("#demoolay_"):
+			# olay kartı ve resmi: #demoolay_av, #demoolay_x_bal ...
+			var oid := hs.substr(10)
+			if oid.begins_with("hepsi"):
+				ui.sahne_galeri(int(oid.substr(5)))
+				return
+			g.event = {"id": oid, "t": oid, "d": "Kartın resmini görmek için deneme.", "o": ["Tamam"]}
 		elif hs == "#demoinsaat":
 			# yapım aşamaları: ocağın çevresinde kule, taş anıt ve taş yol farklı ilerlemelerle
 			var cc := Game.N / 2
@@ -1140,7 +1148,7 @@ func _peek(p: Vector2) -> String:
 					_: return "Akıncı reisi" if a.get("chief", false) else "Akıncı\nKöyü yağmalamaya geldi: Silah başı!"
 			_:
 				var P: Dictionary = Game.WILDP[a.t]
-				var nm: String = P.name.capitalize()
+				var nm: String = Game.buyuk(P.name)
 				if a.get("pen") != null:
 					return "%s\nEvcil: ağılda" % nm
 				if not P.has("meat"):

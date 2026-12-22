@@ -43,7 +43,7 @@ def tone(im, k=1.0, sat=1.0):
     a[..., :3] = np.clip((l + (a[..., :3] - l) * sat) * k, 0, 255); return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 # ---- Blender resimleri: (ayak noktasının alttan payı) ----
-UP = {'b_anit': 24, 'b_tower': 24, 's_tower': 24, 'ot': 4, 'cicek': 7, 'ic_cekic': 21}
+UP = {'olu': 9, 'tabure': 5, 'yuk': 10, 'b_market': 24, 's_market': 24, 'b_anit': 24, 'b_tower': 24, 's_tower': 24, 'ot': 4, 'cicek': 7, 'ic_cekic': 21}
 for f in sorted(os.listdir(R)):
     if not f.endswith('.png'): continue
     n = f[:-4]; im = Image.open(f'{R}/{f}').convert('RGBA')
@@ -56,6 +56,7 @@ for f in sorted(os.listdir(R)):
         im = Image.fromarray(a, 'RGBA'); ax, ay = w / 2, h / 2
     else:
         u = next(v for k, v in UP.items() if n.startswith(k)); ax, ay = im.width / 2, im.height - u * 4
+        if n.endswith('_market'): im = tone(im, 1.18, 1.05)
         if n.startswith('b_anit'): im = tone(im, 1.0 if 'snow' in n else 1.22)
     im, ax, ay = trim(im, ax, ay); out[n] = (im, ax, ay, 4)
 
@@ -96,6 +97,35 @@ im = Image.new('RGBA', (36 * S, 20 * S)); d = ImageDraw.Draw(im)
 blob([(2, 10), (9, 3), (18, 1), (27, 4), (34, 10), (27, 16), (18, 19), (9, 17)], (225, 225, 225, 255)); blob([(2, 10), (9, 3), (18, 1), (27, 4), (34, 10)], (255, 255, 255, 255))
 d.line([(0, 10 * S), (33 * S, 10 * S)], fill=(150, 140, 130, 255), width=S)
 out['yaprak'] = (im.filter(ImageFilter.GaussianBlur(S * .6)).resize((36, 20), Image.LANCZOS), 18, 10, 4)
+
+# ---- küçük durum simgeleri (iş rozeti, taç, uyarı, kara bulut, ilham, üşüme, hastalık): kenarı koyu, yumuşak ----
+def simge(n, w, h, ciz, K=8, rim=1.0):
+    S = 32; im = Image.new('RGBA', (w * S, h * S)); ciz(ImageDraw.Draw(im), S)
+    a = im.getchannel('A'); m = a.filter(ImageFilter.MaxFilter(int(rim * S) // 2 * 2 + 1)).filter(ImageFilter.GaussianBlur(S * .12))
+    g = Image.new('RGBA', im.size, (26, 16, 9, 255)); g.putalpha(m.point(lambda v: int(v * .92))); g.alpha_composite(im)
+    out[n] = (g.resize((w * K, h * K), Image.LANCZOS), w * K / 2, h * K / 2, K)
+def P_(*q): return lambda S: [(x * S, y * S) for x, y in q]
+def rozet(d, S):
+    d.ellipse([2 * S, 2 * S, 10 * S, 10 * S], fill=(205, 205, 205, 255)); d.ellipse([2.5 * S, 2.3 * S, 9.5 * S, 8.9 * S], fill=(255, 255, 255, 255))
+def tac(d, S):
+    d.polygon(P_((2, 9.5), (1.6, 3.6), (4.6, 6.2), (7, 1.8), (9.4, 6.2), (12.4, 3.6), (12, 9.5))(S), fill=(242, 190, 70, 255)); d.rectangle([2 * S, 8.2 * S, 12 * S, 9.6 * S], fill=(188, 122, 32, 255))
+    for x, y in ((1.7, 3.4), (7, 1.8), (12.3, 3.4)): d.ellipse([(x - .8) * S, (y - .8) * S, (x + .8) * S, (y + .8) * S], fill=(255, 224, 130, 255))
+def unlem(d, S):
+    d.polygon(P_((7, 1.8), (12.4, 11.4), (1.6, 11.4))(S), fill=(255, 162, 31, 255)); d.line([(7 * S, 5 * S), (7 * S, 8.2 * S)], fill=(38, 20, 6, 255), width=int(1.5 * S)); d.ellipse([6.2 * S, 9 * S, 7.8 * S, 10.6 * S], fill=(38, 20, 6, 255))
+def bulut(d, S):
+    for x, y, r in ((5, 6, 3), (9, 4.8, 3.6), (12.6, 6.4, 2.7)): d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=(92, 98, 116, 255))
+    d.rounded_rectangle([2.6 * S, 6 * S, 14.6 * S, 9 * S], 1.5 * S, fill=(76, 81, 98, 255)); d.polygon(P_((9.6, 8), (6.4, 12.4), (8.5, 12.4), (7.2, 16), (11.6, 11), (9.4, 11), (11, 8))(S), fill=(255, 211, 77, 255))
+def ilham(d, S):
+    q = [(7 + np.sin(k * np.pi / 5) * (5.4 if k % 2 == 0 else 2.5), 7.2 - np.cos(k * np.pi / 5) * (5.4 if k % 2 == 0 else 2.5)) for k in range(10)]; d.polygon(P_(*q)(S), fill=(255, 214, 84, 255)); q = [(7 + (x - 7) * .6, 7 + (y - 7.2) * .6) for x, y in q]; d.polygon(P_(*q)(S), fill=(255, 243, 176, 255))
+def usume(d, S):
+    for k in range(3):
+        a = k * np.pi / 3 + np.pi / 6; u = np.array([np.cos(a), np.sin(a)]); n = np.array([-u[1], u[0]])
+        for s in (-1, 1):
+            e = np.array([6, 6]) + u * 4.6 * s; d.line([(6 * S, 6 * S), tuple(e * S)], fill=(214, 238, 255, 255), width=int(1.05 * S))
+            for t_ in (-1, 1): b = np.array([6, 6]) + u * 2.7 * s; d.line([tuple(b * S), tuple((b + u * 1.2 * s + n * 1.2 * t_) * S)], fill=(214, 238, 255, 255), width=int(.8 * S))
+def hasta(d, S):
+    for x, y, r in ((4.4, 7.4, 2.6), (8.6, 4.6, 2.0), (9.2, 9.2, 1.4)): d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=(126, 190, 62, 255)); d.ellipse([(x - r * .55) * S, (y - r * .6) * S, (x - r * .05) * S, (y - r * .1) * S], fill=(214, 246, 160, 255))
+for q in (('im_rozet', 12, 12, rozet), ('im_tac', 14, 12, tac), ('im_unlem', 14, 14, unlem), ('im_bulut', 17, 18, bulut), ('im_ilham', 14, 14, ilham), ('im_usume', 12, 12, usume), ('im_hasta', 12, 12, hasta)): simge(*q)
 
 # ---- paketle ----
 W = 4096; P = 4; x = y = P; rh = 0; pos = {}

@@ -420,50 +420,33 @@ func _draw_all() -> void:
 	draw_fx()
 	draw_arrows()
 	draw_ghost()
+	# köylülerin başındaki küçük simgeler (tools/gorsel_pro.py: im_*)
 	for bd in badges:
-		var q: Vector2 = bd[0]
-		poly([q + Vector2(0, -5.5), q + Vector2(5.5, 0), q + Vector2(0, 5.5), q + Vector2(-5.5, 0)], Color(0.1, 0.07, 0.04, 0.85))
-		poly([q + Vector2(0, -3.8), q + Vector2(3.8, 0), q + Vector2(0, 3.8), q + Vector2(-3.8, 0)], bd[1])
+		spr("im_rozet", bd[0], 0.85, false, bd[1])
 	badges = []
-	# reisin başında küçük altın taç (tüylü)
 	for q in crowns:
-		var cp := [q + Vector2(-5, 2), q + Vector2(-5, -3), q + Vector2(-2.5, 0), q + Vector2(0, -5), q + Vector2(2.5, 0), q + Vector2(5, -3), q + Vector2(5, 2)]
-		var ob := []
-		for pt: Vector2 in cp:
-			ob.append(q + (pt - q) * 1.35 + Vector2(0, 0.6))
-		poly(ob, Color(0.12, 0.07, 0.02, 0.85))
-		poly(cp, Color("f2c14a"))
-		draw_line(q + Vector2(-4, 1), q + Vector2(4, 1), Color("b07a1c"), 1.0)
+		spr("im_tac", q + Vector2(0, -1))
 	crowns = []
+	for q in states:
+		spr(q[1], q[0], 0.85)
+	states = []
 	# köylü aklı: krizde kara bulut (şimşekli), ilhamda parlayan yıldız
 	for mi in minds:
-		var q: Vector2 = mi[0]
 		if mi[1] == "cr":
-			var dk := Color(0.25, 0.26, 0.3, 0.92)
-			poly([q + Vector2(-7, 2), q + Vector2(-7, -1), q + Vector2(-4, -4), q + Vector2(0, -5), q + Vector2(4, -4), q + Vector2(7, -1), q + Vector2(7, 2)], dk)
-			poly([q + Vector2(-5, -3), q + Vector2(-2, -7), q + Vector2(2, -7), q + Vector2(4, -3)], dk)
-			poly([q + Vector2(0.5, 2), q + Vector2(-2, 6), q + Vector2(0, 6), q + Vector2(-1.5, 9.5), q + Vector2(2.5, 4.5), q + Vector2(0.6, 4.5), q + Vector2(2, 2)], Color("ffd34d"))
+			spr("im_bulut", mi[0], 0.9)
 		else:
-			var sp := 1.0 + 0.15 * sin(rt * 6.0)
-			var pts := []
-			for k in 10:
-				var a := -PI / 2 + k * PI / 5
-				pts.append(q + Vector2(cos(a), sin(a)) * (5.5 if k % 2 == 0 else 2.3) * sp)
-			poly(pts, Color("fff27a"))
+			spr("im_ilham", mi[0], 0.9 + 0.1 * sin(rt * 6.0))
 	minds = []
 	# işini yapamayan köylünün başında turuncu "!" (nedeni kartta ve uzun basınca)
 	var wb := absf(sin(rt * 4.0)) * 1.5
 	for q0 in warns:
-		var q: Vector2 = q0 - Vector2(0, wb)
-		poly([q + Vector2(0, -7), q + Vector2(6.5, 5), q + Vector2(-6.5, 5)], Color(0.1, 0.07, 0.04, 0.9))
-		poly([q + Vector2(0, -5), q + Vector2(4.8, 3.8), q + Vector2(-4.8, 3.8)], Color("ffa21f"))
-		draw_line(q + Vector2(0, -2.6), q + Vector2(0, 0.9), Color(0.15, 0.08, 0.02), 1.3)
-		draw_rect(Rect2(q.x - 0.65, q.y + 1.8, 1.3, 1.2), Color(0.15, 0.08, 0.02))
+		spr("im_unlem", q0 - Vector2(0, wb))
 	warns = []
 	if rig_demo and not lod:
 		draw_rig_gallery()
 
 var badges: Array = []
+var states: Array = []   # üşüme/hastalık: [yer, resim]
 var crowns: Array = []
 var minds: Array = []
 
@@ -929,14 +912,9 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 	if v.hp < 60:
 		draw_rect(Rect2(p.x - 6, p.y - 38, 12 * v.hp / 100.0, 2.5), Color("e5481d"))
 	if v.sick:
-		for q in 3:
-			var a := rt * 2 + q * 2.1
-			draw_circle(p + Vector2(cos(a) * 5, -44 + sin(a) * 2), 1.6, Color("8fd14f"))
+		states.append([p + Vector2(9, -38 + sin(rt * 2.0)), "im_hasta"])
 	elif v.cold:
-		for q in 3:
-			var a := q * 1.047
-			var o := Vector2(cos(a), sin(a)) * 3.5
-			draw_line(p + Vector2(9, -38) - o, p + Vector2(9, -38) + o, Color("bfe3ff"), 1.2)
+		states.append([p + Vector2(9, -38), "im_usume"])
 
 
 func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
@@ -969,7 +947,7 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 		crowns.append(top + Vector2(0, -4))
 	var mic2 := _mind_icon(v)
 	if mic2 != "" and not lod:
-		minds.append([top + Vector2(9, -10), mic2])
+		minds.append([top + Vector2(10, -17 if v.sick or v.cold else -10), mic2])
 	if v.role != "" and not v.child:
 		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
 		if g.blocked(v) != "":
@@ -977,29 +955,13 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	if v.hp < 60:
 		draw_rect(Rect2(p.x - 6, top.y - 6, 12 * v.hp / 100.0, 2.5), Color("e5481d"))
 	if v.sick:
-		for q in 3:
-			var a := rt * 2 + q * 2.1
-			draw_circle(top + Vector2(cos(a) * 5, -6 + sin(a) * 2), 1.6, Color("8fd14f"))
+		states.append([top + Vector2(9, -2 + sin(rt * 2.0)), "im_hasta"])
 	elif v.cold:
-		for q in 3:
-			var a2 := q * 1.047
-			var o := Vector2(cos(a2), sin(a2)) * 3.5
-			draw_line(top + Vector2(9, -2) - o, top + Vector2(9, -2) + o, Color("bfe3ff"), 1.2)
+		states.append([top + Vector2(9, -2), "im_usume"])
 
 ## ateş başında oturana kütük tabure: üstü oturan köylünün kalçası hizasında (sit duruşunda kalça ~9.8 px)
 func draw_stool(p: Vector2, f: float, k: float) -> void:
-	var cx := p.x - f * 0.6 * k
-	var top := p.y - 8.4 * k
-	var rx := 4.6 * k
-	var ry := 2.0 * k
-	var base := p.y + 1.0
-	poly([Vector2(cx - rx, top), Vector2(cx + rx, top), Vector2(cx + rx, base), Vector2(cx, base + ry * 0.8), Vector2(cx - rx, base)], C("4a2f1b"))
-	poly([Vector2(cx - rx * 0.35, top), Vector2(cx + rx, top), Vector2(cx + rx, base), Vector2(cx, base + ry * 0.8), Vector2(cx - rx * 0.35, base + ry * 0.5)], C("5e3c22"))
-	draw_line(Vector2(cx - rx * 0.6, top + 2.0), Vector2(cx - rx * 0.6, base - 0.5), C("38220f"), 0.8)
-	draw_line(Vector2(cx + rx * 0.5, top + 1.5), Vector2(cx + rx * 0.5, base), C("38220f"), 0.8)
-	_oval(Vector2(cx, top), rx, ry, C("b48553"))
-	_oval(Vector2(cx, top), rx * 0.55, ry * 0.55, C("9a6b3e"))
-	_oval(Vector2(cx, top), rx * 0.18, ry * 0.18, C("7c5230"))
+	spr("tabure", Vector2(p.x - f * 0.6 * k, p.y), k, false, Color(1, 1, 1, _al))
 
 func _oval(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := []
@@ -1533,10 +1495,7 @@ func _carried(bd: Dictionary) -> bool:
 func draw_body(p: Vector2) -> void:
 	# deriye sarılı ölü
 	ellipse(p + Vector2(2, 2), 13, 4, SHADOW)
-	poly([p + Vector2(-12, -1), p + Vector2(-2, -6), p + Vector2(12, -1), p + Vector2(2, 4)], Color(0.55, 0.4, 0.26))
-	poly([p + Vector2(-9, -1), p + Vector2(-1, -4.5), p + Vector2(9, -1), p + Vector2(1, 2.5)], Color(0.66, 0.5, 0.33))
-	draw_line(p + Vector2(-4, -3.6), p + Vector2(-1, 1.6), Color(0.35, 0.24, 0.14), 1.0)
-	draw_line(p + Vector2(4, -3.2), p + Vector2(6, 0.8), Color(0.35, 0.24, 0.14), 1.0)
+	spr("olu", p + Vector2(0, 1))
 
 func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: float) -> bool:
 	# ChatGPT resmi varsa onu kullan (bitmiş: b_, inşaat: s_); yoksa kodla çizim sürer
@@ -1653,39 +1612,7 @@ func draw_anit(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 
 ## pazar yeri: resim (b_market) yoksa iki tezgâh, çizgili tente, sepetler
 func draw_market(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
-	if sprite_bld(b, p, prog, s, "market", 44):
-		return
-	var a := 0.35 + 0.65 * prog
-	ellipse(p + Vector2(4, 3), 34, 11, SHADOW)
-	var wd := Color(0.45, 0.31, 0.18, a)
-	var wl := Color(0.6, 0.43, 0.26, a)
-	for o in [Vector2(-14, -2), Vector2(12, 4)]:
-		var q: Vector2 = p + o
-		# tezgâh
-		poly([q + Vector2(-13, -6), q + Vector2(13, -6), q + Vector2(13, 0), q + Vector2(-13, 0)], wl)
-		poly([q + Vector2(-13, 0), q + Vector2(13, 0), q + Vector2(13, 3), q + Vector2(-13, 3)], wd)
-		for x in [-12.0, 12.0]:
-			draw_line(q + Vector2(x, 3), q + Vector2(x, -26), wd, 2.0)
-		if prog < 0.6:
-			continue
-		# çizgili tente
-		var c1 := Color(0.78, 0.3, 0.18, a) if s != 3 else Color(0.92, 0.93, 0.95, a)
-		var c2 := Color(0.93, 0.83, 0.6, a)
-		for t in 4:
-			var x0 := -15.0 + t * 7.5
-			poly([q + Vector2(x0, -27), q + Vector2(x0 + 7.5, -27), q + Vector2(x0 + 8.5, -20), q + Vector2(x0 + 1, -20)], c1 if t % 2 == 0 else c2)
-		# mallar: sepet, çömlek, post
-		ellipse(q + Vector2(-6, -8), 4.5, 2.5, Color(0.7, 0.52, 0.26, a))
-		ellipse(q + Vector2(-6, -9), 3.5, 1.6, Color(0.82, 0.25, 0.2, a))
-		poly([q + Vector2(1, -6), q + Vector2(2, -12), q + Vector2(6, -12), q + Vector2(7, -6)], Color(0.66, 0.38, 0.22, a))
-		poly([q + Vector2(8, -6), q + Vector2(9, -9), q + Vector2(13, -9), q + Vector2(13, -6)], Color(0.55, 0.42, 0.3, a))
-	if b.done and s != 3:
-		# bayrak direği
-		var f := p + Vector2(0, -10)
-		draw_line(f, f - Vector2(0, 34), Color("3a2a1a"), 1.5)
-		poly([f - Vector2(0, 34), f - Vector2(-12, 30), f - Vector2(0, 26)], Color("e0b23a"))
-	if not b.done:
-		bar(p + Vector2(0, -36), prog)
+	sprite_bld(b, p, prog, s, "market", 44)
 
 ## kervan: iki yolcu, yük ve kabile renginde bayrak; resim (cv_walk0..3) varsa o
 func draw_caravan(c: Dictionary, p: Vector2) -> void:
@@ -1695,14 +1622,19 @@ func draw_caravan(c: Dictionary, p: Vector2) -> void:
 		ellipse(p + Vector2(0, 1), 18, 5, SHADOW)
 		spr("cv_walk%d" % fr, p, 1.0, fl)
 		return
-	ellipse(p + Vector2(2, 1), 18, 5, SHADOW)
-	var bob := 0.0 if c.path.is_empty() else absf(sin(float(c.an) * 9.0)) * 1.5
-	spr("v_walk%d" % (int(c.an * 6.0) % 4 if not c.path.is_empty() else 0), p + Vector2(-8, -bob), 1.0, fl, Color(1, 0.86, 0.66))
-	spr("v_c_pot", p + Vector2(6, 3), 0.8)
-	spr("v_walk%d" % ((int(c.an * 6.0) + 2) % 4 if not c.path.is_empty() else 0), p + Vector2(9, -bob), 1.0, fl, Color(1, 0.9, 0.72))
-	var f := p + Vector2(-16, -2)
-	draw_line(f, f - Vector2(0, 30), Color("3a2a1a"), 1.5)
-	poly([f - Vector2(0, 30), f - Vector2(-12, 26), f - Vector2(0, 22)], Color(String(c.col)))
+	# önde iki yolcu, arkada sürükledikleri yüklü kızak, kabilenin renginde flama
+	var dx := -1.0 if fl else 1.0
+	ellipse(p + Vector2(2, 1), 24, 5, SHADOW)
+	spr("yuk", p + Vector2(-11 * dx, 2), 0.9, fl)
+	var go: bool = not c.path.is_empty()
+	for q in 2:
+		var P := Rig.pose("walk" if go else "idle", float(c.an) + q * 0.37 if go else rt + q)
+		Rig.draw(self, atlas2, SP, _look("m", 4 + q * 3), P, p + Vector2((6 + q * 9) * dx, q * 2 - 1), dx, 1.0, Color(1, 1, 1, _al), "staff" if q == 1 else "", 3.14)
+	banner(p + Vector2(-20 * dx, 0), 32.0, 13.0, 8.0, Color(String(c.col)))
+
+func _look(cl: String, n: int) -> String:
+	var k: int = rig_looks.get(cl, 0)
+	return ("p%s%02d" % [cl, n % k]) if k > 0 else "px_" + cl
 
 func draw_trader(p: Vector2) -> void:
 	ellipse(p + Vector2(2, 1), 16, 5, SHADOW)

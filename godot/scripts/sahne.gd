@@ -1,0 +1,218 @@
+## Tören ve olay kartlarının üstündeki resim: Blender manzarası (assets/manzara) + oyunun kendi bina/insan/hayvan resimleri.
+extends Control
+
+const Rig := preload("res://scripts/rig.gd")
+var ui
+var ad := "":
+	set(v):
+		ad = v
+		visible = v != ""
+		queue_redraw()
+var koseler := Color("2a1b12")     # köşe yuvarlaması kartın zeminiyle aynı renk
+var _tex := {}
+var _t := 0.0
+
+# her sahne: [arka plan, [parçalar]]; parça: [resim, x (0..1), ayak y (0..1), boy (şerit boyunun katı), ters mi]
+# insan: ["@m3", x, y, boy, ters mi, duruş, eşya]   (m/f/c = erkek/kadın/çocuk)
+const ATES := ["*ates", 0.5, 0.9, 0.42]
+const S := {
+	"cag1": ["aksam", [["camp_tent", 0.2, 0.78, 0.62], ["camp_tent", 0.8, 0.79, 0.64, true], ["@m4", 0.31, 0.92, 0.5, false, "idle", "spear"], ["@f2", 0.38, 0.9, 0.48, false, "dance", ""], ["*ates", 0.5, 0.92, 0.4], ["@m7", 0.62, 0.9, 0.48, true, "dance", ""], ["@f5", 0.7, 0.93, 0.5, true, "idle", ""]]],
+	"cag2": ["gun", [["b_hut_a2", 0.14, 0.82, 0.8], ["b_pottery_a2", 0.86, 0.83, 0.74], ["f_ripe", 0.68, 0.88, 0.42], ["goat_graze", 0.27, 0.93, 0.24], ["@f3", 0.36, 0.94, 0.5, false, "carry", "c_pot"], ["*ates", 0.49, 0.94, 0.38], ["@m5", 0.58, 0.95, 0.5, true, "idle", "staff"], ["@c1", 0.43, 0.97, 0.36, false, "dance", ""]]],
+	"cag3": ["aksam", [["b_longhouse_a3", 0.15, 0.79, 0.78], ["b_market", 0.85, 0.8, 0.84], ["b_menhir_a3", 0.68, 0.8, 0.5], ["@m8", 0.33, 0.93, 0.5, false, "spear", "spear"], ["*ates", 0.5, 0.93, 0.4], ["@f6", 0.41, 0.94, 0.49, false, "dance", ""], ["@m2", 0.6, 0.94, 0.5, true, "dance", ""], ["@f9", 0.7, 0.96, 0.49, true, "carry", "c_pot"]]],
+	"cag4": ["aksam", [["b_anit", 0.5, 0.72, 0.85], ["b_hut_a4", 0.13, 0.82, 0.72], ["b_totem_a4", 0.79, 0.84, 0.74], ["b_workshop_a4", 0.9, 0.83, 0.68], ["@m9", 0.3, 0.95, 0.5, false, "spear", "spear"], ["@f4", 0.38, 0.95, 0.49, false, "dance", ""], ["*ates", 0.5, 0.97, 0.34], ["@m1", 0.61, 0.95, 0.5, true, "dance", ""], ["@f8", 0.69, 0.96, 0.49, true, "idle", ""]]],
+	"giris": ["aksam", [["camp_tent", 0.8, 0.8, 0.72, true], ["@m4", 0.28, 0.93, 0.56, false, "idle", "spear"], ["@f2", 0.38, 0.92, 0.54, false, "sit", ""], ["*ates", 0.5, 0.93, 0.46], ["@m7", 0.62, 0.93, 0.54, true, "sit", ""], ["@c1", 0.68, 0.96, 0.42, true, "idle", ""], ["@f5", 0.2, 0.95, 0.54, false, "carry", "c_berry"]]],
+	"zafer": ["aksam", [["b_anit", 0.5, 0.74, 1.0], ["b_totem", 0.17, 0.88, 0.82], ["@f4", 0.29, 0.96, 0.55, false, "dance", ""], ["@m3", 0.37, 0.95, 0.56, false, "dance", ""], ["@m1", 0.63, 0.95, 0.56, true, "dance", ""], ["@f8", 0.71, 0.96, 0.55, true, "dance", ""], ["*ates", 0.85, 0.94, 0.5]]],
+	"son": ["kis", [["b_grave_snow", 0.3, 0.86, 0.5], ["fire_ring", 0.5, 0.92, 0.26], ["camp_ruin_snow", 0.75, 0.86, 0.65]]],
+	"salgin": ["aksam", [["b_healer", 0.18, 0.9, 0.9], ["@f3", 0.42, 0.95, 0.62, false, "sit", ""], ["@m6", 0.54, 0.95, 0.62, true, "sit", ""], ["@f7", 0.72, 0.95, 0.66, true, "kneel", ""]]],
+	"cekirge": ["gun", [["f_ripe", 0.25, 0.92, 0.6], ["f_ripe", 0.52, 0.94, 0.6], ["f_ripe", 0.8, 0.92, 0.6], ["@m4", 0.4, 0.96, 0.64, false, "dance", ""], ["*cekirge", 0, 0, 1]]],
+	"senlik": ["aksam", [["b_hut", 0.12, 0.86, 0.9], ["b_totem", 0.88, 0.88, 0.95], ["@f2", 0.27, 0.95, 0.62, false, "dance", ""], ["@m3", 0.37, 0.95, 0.64, false, "dance", ""], ["*ates", 0.5, 0.94, 0.55], ["@f6", 0.63, 0.95, 0.62, true, "dance", ""], ["@m8", 0.73, 0.95, 0.64, true, "dance", ""]]],
+	"inanc": ["gece", [["b_menhir", 0.2, 0.88, 0.8], ["b_totem", 0.8, 0.9, 1.0], ["*ates", 0.5, 0.94, 0.5], ["@m9", 0.38, 0.96, 0.64, false, "idle", "staff"], ["@f5", 0.62, 0.96, 0.62, true, "kneel", ""]]],
+	"kavga": ["gun", [["b_hut", 0.13, 0.86, 0.9], ["b_store", 0.87, 0.88, 0.9], ["@m2", 0.44, 0.95, 0.68, false, "fight", ""], ["@m7", 0.56, 0.95, 0.68, true, "fight", ""], ["@f4", 0.3, 0.95, 0.62, false, "idle", ""], ["@m5", 0.72, 0.95, 0.64, true, "idle", "staff"]]],
+	"gocmen": ["gun", [["@m6", 0.52, 0.95, 0.68, false, "carryb", "b_wood"], ["@f3", 0.41, 0.95, 0.65, false, "carry", "c_pot"], ["@c1", 0.32, 0.96, 0.48, false, "walk", ""], ["@m9", 0.23, 0.95, 0.66, false, "elder", "staff"], ["b_hut", 0.85, 0.88, 0.95]]],
+	"yabanci": ["kis", [["@m6", 0.36, 0.95, 0.66, false, "elder", "staff"], ["@f7", 0.46, 0.95, 0.64, false, "walk", ""], ["@m1", 0.26, 0.95, 0.66, false, "walk", ""], ["*ates", 0.72, 0.94, 0.5]]],
+	"adak": ["gece", [["b_shaman", 0.18, 0.88, 0.95], ["*ates", 0.55, 0.94, 0.6], ["@m9", 0.42, 0.95, 0.66, false, "dance", ""], ["@f3", 0.68, 0.96, 0.62, true, "kneel", ""], ["b_totem", 0.86, 0.9, 0.95]]],
+	"bitki": ["gun", [["cicek0", 0.52, 0.95, 0.26], ["cicek2", 0.6, 0.98, 0.26], ["cicek1", 0.68, 0.93, 0.24], ["@f5", 0.42, 0.95, 0.68, false, "bend", ""], ["r_bush0", 0.82, 0.93, 0.45], ["r_rock2", 0.15, 0.92, 0.6]]],
+	"av": ["gun", [["mam_graze0", 0.76, 0.93, 0.95, true], ["deer_graze0", 0.52, 0.86, 0.4, true], ["@m4", 0.2, 0.95, 0.62, false, "spear", "spear"], ["@m8", 0.31, 0.97, 0.64, false, "spear", "spear"]]],
+	"anlatici": ["gece", [["*ates", 0.5, 0.94, 0.5], ["@m9", 0.36, 0.95, 0.66, false, "idle", "staff"], ["@f2", 0.62, 0.96, 0.62, true, "sit", ""], ["@c1", 0.7, 0.97, 0.5, true, "sit", ""], ["@m3", 0.78, 0.95, 0.62, true, "sit", ""], ["b_hut", 0.13, 0.86, 0.9]]],
+	"elci": ["gun", [["@m8", 0.4, 0.95, 0.68, false, "idle", "staff"], ["@m5", 0.58, 0.95, 0.68, true, "idle", ""], ["@f4", 0.67, 0.95, 0.65, true, "idle", ""], ["b_hut", 0.87, 0.88, 0.9], ["camp_tent", 0.12, 0.78, 0.45]]],
+	"komsu": ["gun", [["camp_tent", 0.68, 0.84, 0.7], ["camp_tent", 0.88, 0.88, 0.8, true], ["camp_fire", 0.55, 0.92, 0.4], ["@m8", 0.24, 0.95, 0.66, false, "idle", "staff"], ["@f6", 0.33, 0.95, 0.63, false, "carry", "c_berry"]]],
+	"komsu_tehdit": ["aksam", [["rd_chief", 0.5, 0.95, 0.85], ["rd_walk0", 0.36, 0.94, 0.72], ["rd_walk2", 0.24, 0.95, 0.72], ["rd_walk1", 0.64, 0.94, 0.72], ["camp_tent", 0.88, 0.82, 0.6, true]]],
+	"g_buzul": ["kis", [["b_hut_snow", 0.17, 0.88, 0.95], ["b_hut_snow", 0.83, 0.88, 0.95], ["@m6", 0.4, 0.95, 0.62, false, "sit", ""], ["*ates", 0.5, 0.94, 0.45], ["@f3", 0.6, 0.95, 0.62, true, "sit", ""], ["*kar", 0, 0, 1]]],
+	"g_kurak": ["gun", [["b_well_dry", 0.62, 0.92, 0.62], ["r_pine_dry", 0.14, 0.9, 0.95], ["r_pine_dry", 0.88, 0.88, 0.85], ["@f3", 0.46, 0.95, 0.66, false, "idle", ""], ["*sicak", 0, 0, 1]]],
+	"g_deprem": ["aksam", [["camp_ruin", 0.2, 0.9, 0.75], ["r_rock2", 0.48, 0.93, 0.6], ["camp_ruin", 0.8, 0.88, 0.75, true], ["@m4", 0.36, 0.95, 0.64, true, "walk", ""], ["@f2", 0.64, 0.95, 0.62, false, "walk", ""]]],
+	"g_goc": ["aksam", [["@m6", 0.7, 0.95, 0.66, false, "carryb", "b_wood"], ["@f3", 0.61, 0.95, 0.63, false, "carry", "c_pot"], ["@m1", 0.52, 0.94, 0.64, false, "walk", ""], ["@c1", 0.45, 0.96, 0.46, false, "walk", ""], ["@f8", 0.37, 0.95, 0.63, false, "carry", "c_berry"], ["@m9", 0.28, 0.95, 0.65, false, "elder", "staff"], ["@f5", 0.2, 0.94, 0.62, false, "walk", ""], ["@m3", 0.12, 0.95, 0.64, false, "carryb", "b_wood"]]],
+	"g_savas": ["aksam", [["rd_atk0", 0.38, 0.95, 0.8], ["rd_walk1", 0.25, 0.94, 0.74], ["rd_atk1", 0.62, 0.95, 0.8, true], ["rd_walk2", 0.75, 0.94, 0.74, true]]],
+	"g_tutulma": ["gece", [["*tutulma", 0.5, 0.25, 0.3], ["b_menhir", 0.16, 0.9, 0.8], ["@m9", 0.42, 0.95, 0.62, false, "dance", ""], ["@f2", 0.58, 0.95, 0.6, true, "kneel", ""], ["b_totem", 0.86, 0.9, 0.9]]],
+	"g_bolluk": ["gun", [["f_ripe", 0.18, 0.92, 0.62], ["f_ripe", 0.42, 0.95, 0.62], ["@f5", 0.31, 0.95, 0.64, false, "carry", "c_grain"], ["deer_graze0", 0.72, 0.9, 0.45, true], ["deer_graze1", 0.86, 0.94, 0.5, true]]],
+	"x_yildiz": ["gece", [["*yildiz", 0.68, 0.18, 1], ["@m9", 0.36, 0.95, 0.64, false, "idle", "staff"], ["@c1", 0.45, 0.97, 0.48, false, "idle", ""], ["@f4", 0.27, 0.95, 0.62, false, "idle", ""]]],
+	"x_bal": ["gun", [["r_oak0", 0.66, 0.96, 1.25], ["@f5", 0.46, 0.95, 0.66, false, "idle", ""], ["@m3", 0.36, 0.95, 0.68, false, "idle", "staff"]]],
+	"x_yavru": ["gun", [["dog_sit", 0.56, 0.94, 0.42, true], ["@m4", 0.42, 0.95, 0.68, false, "kneel", ""], ["@m8", 0.3, 0.95, 0.68, false, "idle", "spear"], ["r_bush1", 0.82, 0.92, 0.45]]],
+	"x_mezar": ["aksam", [["b_grave", 0.56, 0.95, 0.62], ["@m2", 0.4, 0.95, 0.66, false, "kneel", ""], ["@m9", 0.28, 0.95, 0.66, false, "idle", "staff"], ["r_rock2", 0.84, 0.92, 0.55]]],
+	"x_ruya": ["gece", [["sp_cave", 0.76, 0.92, 0.95], ["@f7", 0.36, 0.95, 0.66, false, "idle", "staff"]]],
+	"x_ikiz": ["aksam", [["b_hut", 0.2, 0.9, 1.0], ["@f3", 0.42, 0.95, 0.66, false, "idle", ""], ["@c1", 0.5, 0.96, 0.4, false, "dance", ""], ["@c2", 0.57, 0.96, 0.4, true, "dance", ""], ["@m5", 0.66, 0.95, 0.68, true, "idle", ""]]],
+	"x_balik": ["gun", [["b_fish", 0.7, 0.92, 0.9], ["@m6", 0.44, 0.95, 0.68, false, "carry", "c_fish"], ["@f4", 0.32, 0.95, 0.65, false, "carry", "c_fish"]]],
+	"x_hirsiz": ["gece", [["b_store", 0.62, 0.92, 1.0], ["@m7", 0.42, 0.95, 0.66, true, "carry", "c_berry"], ["@m2", 0.22, 0.95, 0.66, false, "idle", ""]]],
+	"x_masal": ["kis", [["b_hut_snow", 0.16, 0.88, 0.95], ["@m9", 0.38, 0.95, 0.64, false, "sit", ""], ["*ates", 0.5, 0.94, 0.5], ["@c1", 0.6, 0.97, 0.48, true, "sit", ""], ["@f2", 0.69, 0.95, 0.62, true, "sit", ""], ["*kar", 0, 0, 1]]],
+	"x_usta": ["gun", [["b_workshop", 0.78, 1.0, 0.95], ["@m1", 0.42, 0.95, 0.68, false, "idle", "hammer"], ["@m5", 0.56, 0.95, 0.68, true, "idle", ""], ["r_rock2", 0.22, 0.92, 0.55]]],
+	"h_yarali": ["aksam", [["r_oak1", 0.82, 0.95, 1.2], ["@m6", 0.56, 0.95, 0.64, true, "sit", ""], ["@m3", 0.42, 0.95, 0.68, false, "kneel", ""], ["@m7", 0.3, 0.95, 0.68, false, "idle", "axe"]]],
+	"h_geyik": ["aksam", [["*akgeyik", 0.66, 0.92, 0.66, true], ["r_bush0", 0.86, 0.94, 0.42], ["@m4", 0.22, 0.96, 0.64, false, "kneel", ""], ["@m8", 0.32, 0.97, 0.66, false, "idle", "spear"]]],
+	"h_tohum": ["gun", [["@m1", 0.42, 0.95, 0.68, false, "carry", "c_grain"], ["@f5", 0.55, 0.95, 0.66, true, "idle", ""], ["f_grow", 0.78, 0.92, 0.6], ["b_hut", 0.12, 0.86, 0.85]]],
+	"h_cocuk": ["gece", [["@m4", 0.3, 0.95, 0.66, false, "walk", ""], ["@f2", 0.4, 0.95, 0.64, false, "walk", ""], ["r_oak2", 0.78, 0.94, 1.15], ["@c1", 0.68, 0.96, 0.44, true, "sit", ""]]],
+	"reis": ["aksam", [["b_totem", 0.5, 0.86, 1.0], ["@m5", 0.4, 0.95, 0.66, false, "idle", "staff"], ["@f6", 0.6, 0.95, 0.64, true, "idle", "staff"], ["@m2", 0.26, 0.95, 0.62, false, "dance", ""], ["@f3", 0.74, 0.95, 0.6, true, "dance", ""]]],
+}
+const ES := {"komsu_takas": "elci", "komsu_evlilik": "senlik", "komsu_yardim": "gocmen", "komsu_hediye": "elci", "komsu_ilk": "komsu", "h_yarali2": "elci", "h_geyik_iyi": "h_geyik", "h_geyik_kotu": "salgin", "h_tohum2": "g_bolluk", "h_cocuk2": "x_ikiz"}
+
+var _isik: GradientTexture2D
+
+func _init() -> void:
+	clip_contents = true   # büyük resimler ve ışık çerçeveden taşmasın
+	_isik = GradientTexture2D.new()
+	_isik.fill = GradientTexture2D.FILL_RADIAL
+	_isik.fill_from = Vector2(0.5, 0.5)
+	_isik.fill_to = Vector2(1.0, 0.5)
+	_isik.width = 128
+	_isik.height = 128
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	gr.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.38), Color(1, 1, 1, 0)])
+	_isik.gradient = gr
+
+func _parilti(p: Vector2, r: float, c: Color) -> void:
+	draw_texture_rect(_isik, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, c)
+
+func olay(id: String) -> void:
+	ad = ES.get(id, id if S.has(id) else "senlik")
+
+func _process(dt: float) -> void:
+	if is_visible_in_tree():
+		_t += dt
+		queue_redraw()
+
+func _bg(n: String) -> Texture2D:
+	if not _tex.has(n):
+		var p := "res://assets/manzara/%s.png" % n
+		_tex[n] = load(p) if ResourceLoader.exists(p) else null
+	return _tex[n]
+
+func _draw() -> void:
+	if ad == "" or not S.has(ad) or ui == null or ui.main.view == null or ui.main.view.SP.is_empty():
+		return
+	var v = ui.main.view
+	var w := size.x
+	var h := size.y
+	var bg: String = S[ad][0]
+	var t := _bg(bg)
+	if t != null:
+		# genişliğe oturur; üstten ve alttan kırpılır, orman çizgisi hep görünür
+		var k := t.get_width() / w
+		var sh := minf(t.get_height(), h * k)
+		draw_texture_rect_region(t, Rect2(0, 0, w, h), Rect2(0, clampf(232.0 - sh * 0.6, 0.0, t.get_height() - sh), t.get_width(), sh))
+	var tint: Color = {"gun": Color.WHITE, "aksam": Color(1.0, 0.87, 0.76), "gece": Color(0.56, 0.62, 0.84), "kis": Color(0.93, 0.95, 1.0)}[bg]
+	var parts: Array = S[ad][1].duplicate()
+	parts.sort_custom(func(a, b): return a[2] < b[2])
+	for q in parts:
+		var p := Vector2(q[1] * w, q[2] * h)
+		var bh: float = q[3] * h
+		var fl: bool = q.size() > 4 and q[4]
+		var n: String = q[0]
+		if n.begins_with("@"):
+			_kisi(v, n, p, bh, fl, q[5], q[6], tint)
+		elif n.begins_with("*"):
+			_ozel(v, n, p, bh, fl, tint)
+		else:
+			_golge(p, bh * 0.42)
+			_res(v, n, p, bh, fl, tint)
+	# ocak yakınını ısıtan ışık
+	for q in parts:
+		if q[0] == "*ates":
+			var gp := Vector2(q[1] * w, q[2] * h - q[3] * h * 0.3)
+			_parilti(gp, h * 0.95, Color(1.0, 0.58, 0.2, 0.34 + 0.03 * sin(_t * 7.0)))
+	_cerceve(w, h)
+
+func _golge(p: Vector2, r: float) -> void:
+	draw_set_transform(p, 0.0, Vector2(1.0, 0.22))
+	for k in 3:
+		draw_circle(Vector2.ZERO, r * (0.7 + 0.18 * k), Color(0.03, 0.04, 0.02, 0.13))
+	draw_set_transform(Vector2.ZERO)
+
+func _res(v, n: String, p: Vector2, bh: float, fl: bool, c: Color) -> void:
+	if not v.SP.has(n):
+		var m := n.trim_suffix("_snow")
+		if not v.SP.has(m):
+			m = m.substr(0, m.rfind("_a")) if m.contains("_a") else m   # bu çağın resmi yoksa genel resim
+		if not v.SP.has(m):
+			return
+		n = m
+	var s: Array = v.SP[n]
+	var f: float = bh / s[3]
+	var src := Rect2(s[0], s[1], s[2], s[3])
+	if fl:
+		draw_texture_rect_region(v.sheet_of(n), Rect2(p.x + (s[4] - s[2]) * f, p.y - s[5] * f, -s[2] * f, s[3] * f), src, c)
+	else:
+		draw_texture_rect_region(v.sheet_of(n), Rect2(p.x - s[4] * f, p.y - s[5] * f, s[2] * f, s[3] * f), src, c)
+
+func _kisi(v, n: String, p: Vector2, bh: float, fl: bool, poz: String, esya: String, c: Color) -> void:
+	var cl := n.substr(1, 1)
+	var looks: int = v.rig_looks.get(cl, 0)
+	var pre: String = ("p%s%02d" % [cl, int(n.substr(2)) % looks]) if looks > 0 else "px_" + cl
+	var P := Rig.pose(poz, _t * 0.8 + p.x * 0.13)
+	if poz in ["elder"] or esya == "staff":
+		P.tool = 3.14
+	elif poz == "idle" and esya == "spear":
+		P.uan = 0.3
+		P.eln = 1.2
+		P.tool = 3.0
+	_golge(p, bh * 0.2)
+	if poz == "sit":
+		_res(v, "tabure", p + Vector2(0, bh * 0.02), bh * 0.36, false, c)
+	Rig.draw(self, v.atlas2, v.SP, pre, P, p, -1.0 if fl else 1.0, bh / 30.0, c, esya, float(P.tool))
+
+func _ozel(v, n: String, p: Vector2, bh: float, fl: bool, tint: Color) -> void:
+	match n:
+		"*ates":
+			_res(v, "fire_ring", p, bh * 0.5, false, tint)
+			_res(v, "alev%d" % (int(_t * 9.0) % 4), p - Vector2(0, bh * 0.12), bh * 0.85, false, Color.WHITE)
+		"*akgeyik":
+			_parilti(p - Vector2(0, bh * 0.45), bh * 1.1, Color(1.0, 0.97, 0.85, 0.5))
+			_golge(p, bh * 0.35)
+			_res(v, "deer_graze0", p, bh, fl, Color(1.9, 2.0, 2.3))
+		"*cekirge":
+			for q in 90:
+				var x := fposmod(q * 73.7 + _t * (26.0 + q % 9 * 4), size.x + 20.0) - 10.0
+				var y := size.y * (0.08 + 0.66 * fposmod(q * 0.6180339, 1.0)) + sin(_t * 5.0 + q) * 4.0
+				draw_line(Vector2(x, y), Vector2(x + 2.6, y - 0.9), Color(0.15, 0.15, 0.05, 0.9), 1.0)
+				draw_line(Vector2(x + 0.8, y - 0.3), Vector2(x - 0.4, y - 1.5 - sin(_t * 40.0 + q)), Color(0.3, 0.3, 0.16, 0.6), 0.5)
+		"*kar":
+			for q in 70:
+				var y2 := fposmod(q * 41.3 + _t * (16.0 + q % 7 * 3), size.y + 8.0) - 4.0
+				var x2 := fposmod(q * 97.1 + sin(_t + q) * 6.0 + _t * 9.0, size.x)
+				draw_circle(Vector2(x2, y2), 0.8 + 0.25 * (q % 4), Color(1, 1, 1, 0.75))
+		"*sicak":
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0.95, 0.6, 0.2, 0.2))
+		"*tutulma":
+			_parilti(p, bh * 1.7, Color(1.0, 0.82, 0.55, 0.9))
+			draw_circle(p, bh * 0.53, Color(1.0, 0.9, 0.7), true, -1.0, true)
+			draw_circle(p, bh * 0.49, Color(0.03, 0.03, 0.06), true, -1.0, true)
+		"*yildiz":
+			var d := Vector2(0.94, -0.34) * size.x * 0.3
+			draw_polyline_colors(PackedVector2Array([p, p + d * 0.4, p + d]), PackedColorArray([Color(1, 1, 0.92, 0.95), Color(0.8, 0.88, 1, 0.4), Color(0.7, 0.8, 1, 0)]), 2.6, true)
+			for r in 4:
+				draw_circle(p, 1.6 + 1.7 * r, Color(1, 0.98, 0.85, 0.3))
+
+## yumuşak alt gölge, ince çerçeve ve yuvarlak köşeler
+func _cerceve(w: float, h: float) -> void:
+	var r := 10.0
+	for c in 4:
+		var o := Vector2(w if c == 1 or c == 2 else 0.0, h if c >= 2 else 0.0)
+		var m := o + Vector2(-r if o.x > 0 else r, -r if o.y > 0 else r)
+		var pts := PackedVector2Array([o])
+		var a0: float = [PI, -PI / 2, 0.0, PI / 2][c]
+		for q in 9:
+			pts.append(m + Vector2.from_angle(a0 + PI / 2 * q / 8.0) * r)
+		draw_colored_polygon(pts, koseler)
+	var sb := StyleBoxFlat.new()
+	sb.draw_center = false
+	sb.set_corner_radius_all(int(r))
+	sb.set_border_width_all(1)
+	sb.border_color = Color(0.94, 0.65, 0.23, 0.4)
+	draw_style_box(sb, Rect2(0, 0, w, h))
