@@ -1154,6 +1154,23 @@ func _init():
 	gtr.trader = null
 	gtr.spawn_trader()
 	ok.append(["dolu köyde tüccar yer bulur", tsp != null and gtr.walk(tsp.x, tsp.y) and gtr.bld_at[tsp.y * Game.N + tsp.x] == null and gtr.trader != null])
+	# kafile yürüyerek gelir, tezgâh kurulur; giderken toplanıp uzaklaşır
+	gtr.trader = {"x": gtr.trader.x, "y": gtr.trader.y, "until": gtr.day + 2, "offers": []} if gtr.trader != null else null
+	if gtr.trader != null:
+		gtr.trader_walk(gtr.trader, false)
+		var tw_var: bool = gtr.trw != null
+		var tw_son := Vector2.ZERO
+		for q in 400:
+			if gtr.trw == null:
+				break
+			tw_son = Vector2(gtr.trw.x, gtr.trw.y)
+			gtr.update_trw(0.1)
+		ok.append(["tüccar yürüyerek yerine varır", not tw_var or (gtr.trw == null and tw_son.distance_to(Vector2(gtr.trader.x, gtr.trader.y)) < 0.8)])
+		ok.append(["tüccara dokunulur", gtr.trader_hit(Game.iso(gtr.trader.x, gtr.trader.y) - Vector2(0, 14)) and not gtr.trader_hit(Game.iso(gtr.trader.x, gtr.trader.y) + Vector2(90, 0))])
+		gtr.trader_walk(gtr.trader, true)
+		for q in 400:
+			gtr.update_trw(0.1)
+		ok.append(["giden kafile sonunda kaybolur", gtr.trw == null])
 	# yönetici yorgun tarlaları dinlendirir (en çok yarısı), yarım sayar
 	var gmf := Game.new()
 	gmf.fresh_game()

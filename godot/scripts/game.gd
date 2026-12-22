@@ -377,6 +377,7 @@ const EV_P := 0.3
 var moods: Array = []              # geçici mutluluk: {n, until}
 var trader = null
 var caravans := []
+var trw = null                     # yürüyen tüccar kafilesi (görüntü; kayda girmez): x, y, path, face, an, tr (iz), d (yol), out, k (kurulma 0–1)
 var fx := []   # görsel geri bildirim: {k: "pop"/"built", x, y, ...}; world_view çizer ve siler (kayda girmez)
 var age_new := -1   # yeni çağa geçildi: arayüz tören penceresi açar (kayda girmez)   # yoldaki kervanlar (yalnız görsel, kayda girmez)
 var trader_next := 12
@@ -519,6 +520,9 @@ func say(msg: String, warn: bool, x: float, y: float) -> void:
 # ---------------- yardımcılar ----------------
 static func iso(x: float, y: float) -> Vector2:
 	return Vector2((x - y) * 32.0, (x + y) * 16.0)
+
+static func iso_v(p: Vector2) -> Vector2:
+	return iso(p.x, p.y)
 
 func inb(i: int, j: int) -> bool:
 	return i >= 0 and j >= 0 and i < N and j < N
@@ -2253,6 +2257,7 @@ func _reset_p6() -> void:
 	moods = []
 	trader = null
 	caravans = []
+	trw = null
 	trader_next = 12 + randi() % 4
 	arrows = []
 	won = false
@@ -4553,6 +4558,7 @@ func new_day() -> void:
 	stats.maxpop = maxi(stats.get("maxpop", 0), vil.size())
 	if trader != null and day >= trader.until:
 		say("Tüccar kafilesi yola çıktı.", false, trader.x, trader.y)
+		trader_walk(trader, true)
 		trader = null
 		trader_next = day + (5 + randi() % 3 if age >= 3 else 10 + randi() % 6)
 	elif trader == null and day >= trader_next:
@@ -7264,9 +7270,80 @@ func _resolve_event(k: int) -> void:
 
 
 # ---------------- tüccar ----------------
+func trader_walk(at: Dictionary, out: bool) -> void:
+	# kafile 9–14 kare öteden yürüyerek gelir, giderken aynı biçimde uzaklaşır
+	trw = null
+	var ti := int(at.x)
+	var tj := int(at.y)
+	for r in [14, 11, 9]:
+		for q in 5:
+			var a: float = (day * 7 + q * 5) % 24 * 0.2618
+			var i := ti + roundi(cos(a) * r)
+			var j := tj + roundi(sin(a) * r)
+			if not inb(i, j) or not walk(i, j):
+				continue
+			var p = astar(ti, tj, i, j) if out else astar(i, j, ti, tj)
+			if p == null or p.is_empty() or p.size() > r * 2 + 8:
+				continue
+			var s := Vector2(at.x, at.y) if out else Vector2(i + 0.5, j + 0.5)
+			trw = {"x": s.x, "y": s.y, "path": p, "face": 1, "an": 0.0, "tr": [s], "d": 0.0, "out": out, "k": 1.0 if out else 0.0, "at": Vector2(at.x, at.y)}
+			return
+
+func update_trw(dt: float) -> void:
+	if trw == null:
+		return
+	if trw.out and trw.k > 0.0:
+		trw.k -= dt / 1.4   # önce tezgâh toplanır
+		return
+	if trw.path.is_empty():
+		trw.k += dt / 1.4   # varınca tezgâh kurulur
+		if trw.k >= 1.0:
+			trw = null
+		return
+	var o := Vector2(trw.x, trw.y)
+	step_path(trw, dt, 1.7)
+	var n := Vector2(trw.x, trw.y)
+	trw.d += o.distance_to(n)
+	if n.distance_to(trw.tr[-1]) > 0.12:
+		trw.tr.append(n)
+	if trw.path.is_empty() and trw.out:
+		trw = null
+
+func trw_at(back: float) -> Vector2:
+	# öncünün izinde 'back' kare geride kalan nokta
+	var p := Vector2(trw.x, trw.y)
+	for q in range(trw.tr.size() - 1, -1, -1):
+		var t: Vector2 = trw.tr[q]
+		var l := p.distance_to(t)
+		if l >= back:
+			return p.lerp(t, back / l) if l > 0.0 else p
+		back -= l
+		p = t
+	return p
+
+func trader_hit(w: Vector2) -> bool:
+	# w: ekran düzleminde dünya noktası (Game.iso)
+	if trader == null:
+		return false
+	if trw != null and not trw.out and (iso(trw.x, trw.y) - Vector2(0, 14)).distance_to(w) < 30:
+		return true
+	return (iso(trader.x, trader.y) - Vector2(0, 16)).distance_to(w) < 34
+
 func trader_spot():
 	# ocağın 3–15 kare çevresinde boş kare; dolu köyde ocaktan yürünerek en yakın boş kare
 	var f := fire()
+	# önce tezgâh ve yük atı rahat sığsın diye çevresi de açık bir yer aranır
+	for r in range(4, 12):
+		for a in 24:
+			var i: int = f.i + roundi(cos(a * 0.2618) * r)
+			var j: int = f.j + roundi(sin(a * 0.2618) * r)
+			var bos := true
+			for dj in range(-1, 2):
+				for di in range(-1, 2):
+					if bos and (not inb(i + di, j + dj) or not walk(i + di, j + dj) or bld_at[(j + dj) * N + i + di] != null or res_at[(j + dj) * N + i + di] != null):
+						bos = false
+			if bos:
+				return Vector2i(i, j)
 	for r in range(3, 16):
 		for a in 24:
 			var i: int = f.i + roundi(cos(a * 0.2618) * r)
@@ -7327,6 +7404,7 @@ func spawn_trader() -> void:
 	for o in offs:
 		list.append({"give": o[0], "gn": o[1], "get": o[2], "gt": o[3], "left": 3 if tech.has("muhur") else 2})
 	trader = {"x": sp.x + 0.5, "y": sp.y + 0.5, "until": day + 2, "offers": list}
+	trader_walk(trader, false)
 	say("Bir tüccar kafilesi geldi! 2 gün kalacak; ona dokunup takas yap.", false, trader.x, trader.y)
 
 func can_trade(o: Dictionary) -> bool:
@@ -7918,6 +7996,7 @@ func _caravan(tb: Dictionary) -> void:
 		caravans.append({"x": float(tb.i) + 0.5, "y": float(tb.j) + 0.5, "path": p, "face": 1, "an": 0.0, "wait": 0.0, "col": tb.col})
 
 func update_caravans(dt: float) -> void:
+	update_trw(dt)
 	for c in caravans.duplicate():
 		if c.wait > 0.0:
 			c.wait -= dt

@@ -299,6 +299,32 @@ func _ready() -> void:
 			# çağ töreni penceresi: #demotoren1..4
 			g.age = clampi(int(hs.substr(10)), 1, 4)
 			g.age_new = g.age
+		elif hs.begins_with("#demotuccar"):
+			# tüccar: tezgâh; #demotuccar1 gelirken, #demotuccar2 giderken, #demotuccar3 kışın, #demotuccar4 kurulurken
+			g.won = true
+			g.stats["ack"] = 1   # zafer penceresi açılmasın
+			if hs.ends_with("3"):   # kışın
+				g.day = Game.SDAYS * 3 + 1
+				g.t = (g.day + 0.4) * Game.DAY
+				g.snow = 1.0
+			g.spawn_trader()
+			if g.trader != null:
+				if hs.ends_with("2"):
+					g.trader_walk(g.trader, true)
+					g.trader = null
+				elif not hs.ends_with("1") and not hs.ends_with("4"):
+					g.trw = null
+				var tc: Vector2 = g.trw.at if g.trw != null else Vector2(g.trader.x, g.trader.y)
+				if hs.ends_with("1") or hs.ends_with("2"):
+					for q in 34:
+						g.update_trw(0.1)
+					if g.trw != null:
+						tc = g.trw_at(1.2)
+				elif g.trw != null:   # 4: varmak üzere (kurulma anı)
+					while not g.trw.path.is_empty() and g.trw.path.size() > 2:
+						g.update_trw(0.1)
+				cam.position = Game.iso(tc.x, tc.y) - Vector2(0, 24)
+				cam.zoom = Vector2.ONE * 2.4
 		elif hs == "#demopazar":
 			# geç oyun: pazar yeri, kervan, komşular paneli (ticaret ve ittifak)
 			g.age = 3
@@ -667,6 +693,7 @@ func _demo() -> void:
 			if fb != null:
 				fb.done = true
 	g.spawn_trader()
+	g.trw = null
 	g.tech["kuyu"] = 1
 	for e in [["grave", 4, 6], ["shaman", 6, 3], ["menhir", -6, 5]]:
 		if g.can_place(c + e[1], c + e[2], e[0]):
@@ -1114,7 +1141,7 @@ func _peek(p: Vector2) -> String:
 			return "%s kabilesi · %s · %d kişi\nİlişki: %s · dokun: Kabile paneli" % [tb.n, Game.TATT.get(tb.att, {}).get("n", ""), int(tb.pop), g.tribe_rel_word(int(tb.rel))]
 	if g.camp != null and g.is_seen(g.camp.x, g.camp.y) and (Game.iso(g.camp.x, g.camp.y) - Vector2(0, 14)).distance_to(w) < 34:
 		return "Akıncı kampı · tehlikeli\nDokun: saldırı ya da silah başı"
-	if g.trader != null and (Game.iso(g.trader.x, g.trader.y) - Vector2(0, 14)).distance_to(w) < 26:
+	if g.trader_hit(w):
 		return "Gezgin tüccar · dokun: takas"
 	for sp in g.specs:
 		if sp.found and (Game.iso(sp.i + 0.5, sp.j + 0.5) - Vector2(0, 10)).distance_to(w) < 26:
@@ -1364,11 +1391,9 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	if p == null:
 		return
 	var w := _to_world(p)
-	if g.trader != null and view.mode == "":
-		var tq: Vector2 = Game.iso(g.trader.x, g.trader.y) - Vector2(0, 14)
-		if tq.distance_to(w) < 26:
-			ui.open_trade()
-			return
+	if view.mode == "" and g.trader_hit(w):
+		ui.open_trade()
+		return
 	if g.camp != null and g.is_seen(g.camp.x, g.camp.y) and (Game.iso(g.camp.x, g.camp.y) - Vector2(0, 14)).distance_to(w) < 34:
 		view.sel = g.camp
 		return

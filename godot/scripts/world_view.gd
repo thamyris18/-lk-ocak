@@ -349,6 +349,13 @@ func _draw_all() -> void:
 		var tp := Game.iso(g.trader.x, g.trader.y)
 		if vr.has_point(tp):
 			L.append([g.trader.x + g.trader.y, 9, g.trader, tp])
+	if g.trw != null:
+		if g.trw.out and g.trw.k > 0.0 and vr.has_point(Game.iso_v(g.trw.at)):
+			L.append([g.trw.at.x + g.trw.at.y, 9, g.trw, Game.iso_v(g.trw.at)])
+		for n in 3:
+			var wp: Vector2 = g.trw_at(TRW_BACK[n])
+			if g.is_seen(wp.x, wp.y) and vr.has_point(Game.iso_v(wp)):
+				L.append([wp.x + wp.y, 16, n, Game.iso_v(wp)])
 	draw_deco(dq, s)
 	draw_fowl(fq)
 	_fish_fx(i0, i1, j0, j1, s)
@@ -409,7 +416,13 @@ func _draw_all() -> void:
 			7:
 				draw_raider(o, p)
 			9:
-				draw_trader(p)
+				var ta := 1.0
+				if g.trw != null:
+					ta = clampf(g.trw.k, 0.0, 1.0) if g.trw.out or g.trw.path.is_empty() else 0.0
+				if ta > 0.01:
+					draw_trader(p, ta)
+			16:
+				draw_trw(o, p)
 			15:
 				draw_caravan(o, p)
 			10:
@@ -1651,13 +1664,65 @@ func _look(cl: String, n: int) -> String:
 	var k: int = rig_looks.get(cl, 0)
 	return ("p%s%02d" % [cl, n % k]) if k > 0 else "px_" + cl
 
-func draw_trader(p: Vector2) -> void:
-	ellipse(p + Vector2(2, 1), 16, 5, SHADOW)
-	spr("v_walk0", p + Vector2(-7, 0), 1.0, false, Color(1, 0.86, 0.66))
-	spr("v_elder", p + Vector2(7, 1), 1.0, true, Color(1, 0.9, 0.7))
-	spr("v_c_pot", p + Vector2(0, 4), 0.8)
-	var f := p + Vector2(16, -2)
-	banner(f, 30.0, 14.0, 9.0, Color("e0b23a"))
+## gezgin tüccarın tezgâhı: tente, sergi, tüccar, taburede yardımcısı, otlayan yük atı (a: kurulma/toplanma saydamlığı)
+func draw_trader(p: Vector2, a := 1.0) -> void:
+	var c := Color(1, 1, 1, a)
+	ellipse(p + Vector2(3, 0), 30, 11, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
+	draw_pack(p + Vector2(-37, -7), -1, false, 0.0, a)
+	spr("tc_tente", p, 1.0, false, c)
+	# tüccar: arada bir elini kaldırıp malını gösterir
+	var P := Rig.pose("idle", rt)
+	var h := smoothstep(0.55, 0.8, sin(rt * 0.9))
+	P.uan = lerpf(float(P.uan), 1.25 + 0.12 * sin(rt * 5.0), h)
+	P.eln = lerpf(float(P.eln), 0.5, h)
+	P.hd = lerpf(float(P.hd), 0.1, h)
+	Rig.draw(self, atlas2, SP, _look("m", 7), P, p + Vector2(3, -1), -1.0, 1.0, c, "", 1.4)
+	spr("tc_sergi", p + Vector2(-10, 6), 1.0, false, c)
+	var q := p + Vector2(29, 9)
+	var S := Rig.pose("sit", rt * 0.45)
+	spr("tabure", q + Vector2(0.6, 0), 1.0, false, c)
+	Rig.draw(self, atlas2, SP, _look("f", 5), S, q, -1.0, 1.0, c, "", 1.4)
+	if a > 0.6:
+		banner(p + Vector2(-14.6, -44), 11.0, 12.0, 7.0, Color("e0b23a"), -1.0)
+
+## heybeli yük atı
+func draw_pack(p: Vector2, dx: int, go: bool, an: float, a := 1.0) -> void:
+	var c := Color(1, 1, 1, a)
+	ellipse(p + Vector2(0, 1), 20, 5.5, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
+	var fr := int(an * 6.0) % 4
+	spr("horse_walk%d" % fr if go else "horse_graze", p, 0.9, dx < 0, c)
+	spr("tc_semer", p + (Vector2(-2 * dx, -31.5 + (0.5 if fr % 2 == 0 else 0.0)) if go else Vector2(-13.5 * dx, -31)), 0.9, dx < 0, c)
+
+## yoldaki kafile: 0 öncü (asalı), 1 yük atı, 2 sırtı yüklü yardımcı; öncünün izinden yürürler
+const TRW_BACK := [0.0, 1.05, 2.0]
+func draw_trw(n: int, p: Vector2) -> void:
+	var w: Dictionary = g.trw
+	var go: bool = not w.path.is_empty()
+	var a := clampf(w.d - TRW_BACK[n] + 0.4, 0.0, 1.0)
+	if w.out:
+		a = minf(a, clampf(w.path.size() / 2.0 - 0.2, 0.0, 1.0)) * (1.0 - clampf(w.k, 0.0, 1.0))
+	elif not go:
+		a = 1.0 - clampf(w.k, 0.0, 1.0)
+	if a <= 0.01:
+		return
+	var dx := -1 if w.face < 0 else 1
+	if n > 0:
+		var v: Vector2 = Game.iso_v(g.trw_at(TRW_BACK[n] - 0.5)) - Game.iso_v(g.trw_at(TRW_BACK[n] + 0.1))
+		if absf(v.x) > 0.5:
+			dx = -1 if v.x < 0 else 1
+	if n == 1:
+		draw_pack(p, dx, go, w.an, a)
+		var h: Vector2 = Game.iso_v(g.trw_at(0.0)) + Vector2(-2 * dx, -13)
+		var b := p + Vector2(21 * dx, -21)
+		var pts := PackedVector2Array()
+		for q in 9:
+			var u := q / 8.0
+			pts.append(b.lerp(h, u) + Vector2(0, 4.0 * 1.8 * u * (1.0 - u)))
+		draw_polyline(pts, Color(0.42, 0.31, 0.18, a), 0.45, true)
+		return
+	ellipse(p + Vector2(1, 1), 8, 3, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
+	var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", float(w.an) + n * 0.4)
+	Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 7 if n == 0 else 5), P, p, float(dx), 1.0, Color(1, 1, 1, a), "staff" if n == 0 else "b_wood", float(P.tool))
 
 
 # ---------------- kıyı süsleri, sıçrayan balık, kuşlar, kıvılcım ----------------
