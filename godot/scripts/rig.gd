@@ -9,8 +9,8 @@ const SHIN := 8.6
 const THIGH := 7.4
 const TORSO := 10.0
 const HEAD := 8.4
-const UARM := 5.6
-const FARM := 6.6
+const UARM := 5.3     # kol boyları tools/insan.py ile aynı olmalı (parça enleri ona göre)
+const FARM := 6.4
 const FAR := Color(0.74, 0.72, 0.7)   # arkadaki kol ve bacak biraz koyu
 
 static func pose(kind: String, t: float) -> Dictionary:
@@ -94,8 +94,8 @@ static func pose(kind: String, t: float) -> Dictionary:
 			P.thf = -0.05
 			P.knn = 0.45
 			P.knf = 0.3
-			P.uan = 0.95 + 0.35 * w
-			P.uaf = 0.8 - 0.3 * w
+			P.uan = 0.5 + 0.3 * w
+			P.uaf = 0.6 - 0.3 * w
 			P.eln = 0.25
 			P.elf = 0.3
 			P.hd = 0.25
@@ -148,6 +148,8 @@ static func pose(kind: String, t: float) -> Dictionary:
 			P.uaf = 0.6
 			P.elf = 1.0
 			P.tool = 1.57 - 0.4 * thrust
+	# iki elle tutulan işler: arka el sapı ya da yükü tutar (açısı draw içinde hesaplanır)
+	P.two = kind in ["chop", "mine", "fish", "fight", "carry"]
 	return P
 
 static func _legs(P: Dictionary, ph: float, amp: float) -> void:
@@ -177,18 +179,36 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	var lean: float = P.lean
 	var up := Vector2(sin(lean), -cos(lean))
 	var neck := hip + up * TORSO
+	# omuz: giysideki kol deliği (gövde kaydının 9. ve 10. alanı); uzak omuz gövdenin öbür yanında
 	var sh := hip + up * (TORSO - 1.3)
+	var shf_ := sh
+	var bs: Array = sp.get(pre + "_body", [])
+	if bs.size() > 9:
+		var bk := TORSO / float(bs[7])
+		var o := Vector2(float(bs[8]) - float(bs[4]), float(bs[9]) - float(bs[5])) * bk
+		sh = hip + o.rotated(lean)
+		shf_ = hip + (o + Vector2(4.0, 0)).rotated(lean)
 	var uan: float = P.uan
 	var uaf: float = P.uaf
 	var fan := uan + float(P.eln)
 	var faf := uaf + float(P.elf)
 	var el_n := sh + _dir(uan) * UARM
-	var el_f := sh + _dir(uaf) * UARM
+	var hand := el_n + _dir(fan) * (FARM - 1.2)
+	if P.get("two", false) and prop != "":
+		var hedef := hand + (Vector2(1.6, 0.3) if prop.begins_with("c_") else _dir(fan + tp) * 2.2)
+		var d := hedef - shf_
+		var b := FARM - 1.2
+		var l := clampf(d.length(), 3.0, UARM + b - 0.05)
+		uaf = atan2(d.x, d.y) - acos(clampf((UARM * UARM + l * l - b * b) / (2.0 * UARM * l), -1.0, 1.0))
+		var e: Vector2 = shf_ + _dir(uaf) * UARM
+		var kalan := shf_ + d.normalized() * l - e
+		faf = atan2(kalan.x, kalan.y)
+	var el_f := shf_ + _dir(uaf) * UARM
 	var kn_n := hip + _dir(thn) * THIGH
 	var kn_f := hip + _dir(thf) * THIGH
 	var dark := Color(col.r * FAR.r, col.g * FAR.g, col.b * FAR.b, col.a)
 	# arka kol, arka bacak, gövde, ön bacak, baş, ön kol
-	_part(ci, tex, sp, pre + "_uarm", sh, -uaf, UARM, 1, p, f, k, dark)
+	_part(ci, tex, sp, pre + "_uarm", shf_, -uaf, UARM, 1, p, f, k, dark)
 	_part(ci, tex, sp, pre + "_farm", el_f, -faf, FARM, 2, p, f, k, dark)
 	_part(ci, tex, sp, pre + "_thigh", hip, -thf, THIGH, 1, p, f, k, dark)
 	_part(ci, tex, sp, pre + "_shin", kn_f, -shf, SHIN, 2, p, f, k, dark)
@@ -197,9 +217,8 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	_part(ci, tex, sp, pre + "_shin", kn_n, -shn, SHIN, 2, p, f, k, col)
 	var ha := lean + float(P.hd)
 	_part(ci, tex, sp, pre + "_head", neck, ha, HEAD, 4, p, f, k, col)
-	var hand := el_n + _dir(fan) * (FARM - 1.2)
 	if prop != "" and prop.begins_with("b_"):
-		Props.draw(ci, tex, sp, prop, sh + Vector2(-3.0, 1.0), lean, p, f, k)   # sırtta
+		Props.draw(ci, tex, sp, prop, hip + up * (TORSO - 1.3) + Vector2(-3.0, 1.0), lean, p, f, k)   # sırtta
 	_part(ci, tex, sp, pre + "_uarm", sh, -uan, UARM, 1, p, f, k, col)
 	_part(ci, tex, sp, pre + "_farm", el_n, -fan, FARM, 2, p, f, k, col)
 	if prop != "" and not prop.begins_with("b_"):

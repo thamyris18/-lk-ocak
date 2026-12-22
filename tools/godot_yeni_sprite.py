@@ -6,6 +6,7 @@ import json, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+import insan
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets/kaynak/")
 K = 4  # sayfadaki çözünürlük, oyun pikselinin 4 katı
@@ -241,6 +242,8 @@ def rig_name(cls, start, ri):
     k = start[c] + cls[:ri].count(c)
     return "p%s%02d" % (c, k)
 
+RP = {}   # köylü parçaları, kaynak boyunda
+
 def rig_sheet(name, cls, start, rows=5, body_h=None):
     """body_h verilirse her satır, gövde yüksekliği bu kadar (kaynak pikseli) olacak şekilde ölçeklenir."""
     im = unwhite(name)
@@ -290,14 +293,25 @@ def rig_sheet(name, cls, start, rows=5, body_h=None):
                 xx = np.nonzero(al[3])[0]
                 ax = (xx.min() + xx.max()) / 2; ay = (xx.max() - xx.min()) * 0.35
                 ln = H - ay
-            # premultiplied küçültme (kenarda beyaz hale kalmasın)
-            pm = c.copy(); pm[..., :3] *= pm[..., 3:] / 255
-            w2, h2 = max(1, round(W * RIG_S)), max(1, round(H * RIG_S))
-            r = np.array(Image.fromarray(pm.astype(np.uint8), "RGBA").resize((w2, h2), Image.LANCZOS)).astype(float)
-            aa = np.maximum(r[..., 3:], 1)
-            r[..., :3] = np.clip(r[..., :3] * 255 / aa, 0, 255)
-            img = Image.fromarray(r.astype(np.uint8), "RGBA")
-            out[rig_name(cls, start, ri) + "_" + nm] = (img, ax * RIG_S, ay * RIG_S, ln * RIG_S)
+            RP[rig_name(cls, start, ri) + "_" + nm] = [c, ax, ay, ln]
+
+def rig_bitir():
+    """Parçaları eklemlere uydurur (insan.py) ve sayfa boyuna küçültür."""
+    insan.duzelt(RP, RIG_S)
+    for n, it in RP.items():
+        c, ax, ay, ln = it[:4]
+        H, W = c.shape[:2]
+        # premultiplied küçültme (kenarda beyaz hale kalmasın)
+        pm = c.copy(); pm[..., :3] *= pm[..., 3:] / 255
+        w2, h2 = max(1, round(W * RIG_S)), max(1, round(H * RIG_S))
+        r = np.array(Image.fromarray(pm.astype(np.uint8), "RGBA").resize((w2, h2), Image.LANCZOS)).astype(float)
+        aa = np.maximum(r[..., 3:], 1)
+        r[..., :3] = np.clip(r[..., :3] * 255 / aa, 0, 255)
+        # yarı saydam kenarın rengi yuvarlamadan bozulur (açık çizgi): en yakın dolu pikselden al
+        ix = ndimage.distance_transform_edt(r[..., 3] < 170, return_distances=False, return_indices=True)
+        r[..., :3] = r[..., :3][ix[0], ix[1]]
+        img = Image.fromarray(r.astype(np.uint8), "RGBA")
+        out[n] = (img, ax * RIG_S, ay * RIG_S, ln * RIG_S) + tuple(it[4:])
 
 rig_sheet("21-kadinlar-1.webp", "f", 0)
 rig_sheet("21-erkekler-1.webp", "m", 0)
@@ -308,7 +322,7 @@ for fn, cl, st0 in [("21-kadinlar-2.webp", "f", 8), ("21-erkekler-2.webp", "m", 
 # tek satırlık çocuk resimleri (öncekilerden büyük çizilmiş): gövde boyu ilk çocuk sayfasınınkine eşitlenir
 for k, fn in enumerate(["22-cocuk-tek-1.webp", "22-cocuk-tek-2.webp"]):
     if os.path.exists(SRC + fn):
-        rig_sheet(fn, "c", 5 + k, rows=1, body_h=out["pc00_body"][0].height / RIG_S)
+        rig_sheet(fn, "c", 5 + k, rows=1, body_h=RP["pc00_body"][0].shape[0])
 
 # son köylü sayfaları (belgede 20–22 "Kalan köylüler"): kadın 13–17, erkek 12–16, karışık (kadın 18–19, erkek 17–19), çocuk 7–9
 for base, cl, st0, rows in [("21-kadinlar-3", "f", 13, 5), ("21-erkekler-3", "m", 12, 5),
@@ -316,10 +330,12 @@ for base, cl, st0, rows in [("21-kadinlar-3", "f", 13, 5), ("21-erkekler-3", "m"
     for ext in [".webp", ".png"]:
         if os.path.exists(SRC + base + ext):
             if cl == "c":
-                rig_sheet(base + ext, cl, st0, rows=rows, body_h=out["pc00_body"][0].height / RIG_S)
+                rig_sheet(base + ext, cl, st0, rows=rows, body_h=RP["pc00_body"][0].shape[0])
             else:
                 rig_sheet(base + ext, cl, st0, rows=rows)
             break
+
+rig_bitir()
 
 # 23: eldeki eşyalar (5×3). Aletler 180° çevrilir (baş +y ucunda, bıçak +x yönünde), tutma noktası sap ucu.
 def put_prop(name, c, size, dim, grip=None, rot=0):
@@ -636,7 +652,7 @@ for n, it in items:
     img, ax, ay = it[0], it[1], it[2]
     px, py = pos[n]
     sheet.paste(img, (px, py))
-    meta[n] = [px, py, img.width, img.height, round(ax, 1), round(ay, 1), K] + ([round(it[3], 1)] if len(it) > 3 else [])
+    meta[n] = [px, py, img.width, img.height, round(ax, 1), round(ay, 1), K] + [round(float(q), 1) for q in it[3:]]
 sheet.save(os.path.join(ROOT, "godot/assets/atlas2.png"))
 json.dump(meta, open(os.path.join(ROOT, "godot/assets/atlas2.json"), "w"))
 print("ok", len(meta), sheet.size)
