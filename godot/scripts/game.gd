@@ -552,6 +552,10 @@ func hearth_time() -> bool:
 const HEARTH_CUT := ["gather", "wander", "farm", "fish", "clay", "water"]
 var hearth_d := -1   # ateş başı etkisi verilen son gün
 const FIRST_SAFE := 20   # ilk yıl: hastalanma yarı, hastalıktan ölüm yok (yeni oyuncu ilk dakikalarda köylü yitirmesin)
+const SAFE_END := 60     # koruma 20. günden 60. güne yavaşça kalkar (keskin bitince ölümler 20. güne yığılıyordu)
+## başlangıç koruması: 0 tam koruma → 1 olağan
+func safe_k() -> float:
+	return clampf(float(day - FIRST_SAFE) / float(SAFE_END - FIRST_SAFE), 0.0, 1.0)
 
 func try_hearth(v: Dictionary) -> bool:
 	var f := fire()
@@ -4494,12 +4498,12 @@ func new_day() -> void:
 				v.sick_d = 0
 				toast.emit("%s kendi kendine iyileşti." % v.name, false)
 				vlog(v, "Hastalığı geçti.")
-			elif v.sick_d >= 2 and day >= FIRST_SAFE and randf() < (0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0):
+			elif v.sick_d >= 2 and day >= FIRST_SAFE and randf() < (0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0) * safe_k():
 				kill_vil(v, "hastalıktan öldü")
 				if over:
 					return
 		else:
-			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0) * (1.0 - 0.1 * trad_lv("sifa")) * (0.7 if tore.has("kapali") else 1.0) * chief_sick() * (0.5 if day < FIRST_SAFE else 1.0)
+			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0) * (1.0 - 0.1 * trad_lv("sifa")) * (0.7 if tore.has("kapali") else 1.0) * chief_sick() * (0.5 + 0.5 * safe_k())
 			if randf() < ch:
 				v.sick = 1
 				v.sick_d = 0
