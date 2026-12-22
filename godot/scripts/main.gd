@@ -152,6 +152,11 @@ func _ready() -> void:
 	_meta_load()
 	if OS.has_feature("web"):   # tarayıcıdan kalıcı depolama iste (Safari'nin 7 günlük silmesine karşı)
 		JavaScriptBridge.eval("try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}", true)
+		# telefona kurulan sürüm (PWA) önbellekten açılır: yeni sürüm inince açılışta hemen ona geçilir,
+		# oyun ortasında gelirse sayfa kapanıp açılınca gelir
+		JavaScriptBridge.pwa_update_available.connect(_pwa_update)
+		if JavaScriptBridge.pwa_needs_update():
+			_pwa_update.call_deferred()
 	var hs := str(JavaScriptBridge.eval("decodeURIComponent(location.hash)")) if OS.has_feature("web") else ""
 	hs = hs.replace(" ", "").to_lower()   # "# demoharita", "#DemoHarita" de çalışsın
 	if hs.begins_with("#acik"):
@@ -1382,6 +1387,13 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	view.sel = null
 
 # ---------------- kayıt ----------------
+func _pwa_update() -> void:
+	if Time.get_ticks_msec() < 45000:
+		save_game()
+		JavaScriptBridge.pwa_update()
+	else:
+		ui.show_toast("Oyunun yeni sürümü indi: sayfayı kapatıp açınca gelir.", false)
+
 func save_game() -> void:
 	if demo:
 		return

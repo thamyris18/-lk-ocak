@@ -76,6 +76,8 @@ static func _spr(ci: CanvasItem, tex: Texture2D, s: Array, at: Vector2, r: float
 	var w: float = s[2]
 	var h: float = s[3]
 	var sc := k / float(s[6])
+	if absf(sc * f) < 0.0001:
+		return   # sıfır ölçekte dörtgen üçgenlenemez (motor hata yazar)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var tw := float(tex.get_width())

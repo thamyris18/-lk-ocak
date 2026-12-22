@@ -1806,9 +1806,10 @@ const TUT := [
 	"Kabile büyümek için kulübe ister. Sağ alttan İnşa'ya, sonra Kulübe'ye bas; ocağın yakınında bir yer seçip Kur'a dokun.",
 	"Köylüler kulübeyi kendileri yapar. Şimdi İşçiler panelini aç ve + ile bir taşçı ekle.",
 	"Yiyecek için bir tarla aç (İnşa, sonra Tarla), sonra İşçiler'den bir çiftçi ata.",
+	"Su da gerekir (üstteki damla), bir sucu yetmez. İşçiler'de toplayıcıdan − ile birini al, sucuya + ile ver. Ya da en üstteki düğmeyle işleri köy kendisi dağıtsın.",
 	"Bir köylüye dokun: ne yaptığını görürsün. Kartındaki düğmelerle onu takip edebilir, bir yere gönderebilir ya da işini değiştirebilirsin.",
 	"Kış zorludur: yiyecek ve odun azalır, soğuk ve kurtlar gelir. Saatin altında kışa kaç gün kaldığı yazar. Kabile panelini açıp neyin eksik olduğuna bak.",
-	"Hedefleri tamamladıkça bilgi puanı kazanırsın. Gelişim panelinden ilk buluşunu öğren.",
+	"Hedefleri tamamladıkça bilgi puanı kazanırsın. Gelişim panelinden ilk buluşunu öğren: Şifalı otlar hastalığa iyi gelir.",
 	"Son adım: ilk kışı atlat! Yiyecek ve odun biriktir, kulübeleri tamamla.",
 ]
 
@@ -2126,6 +2127,13 @@ func _fit_newg() -> void:
 	var nv: Control = newg_scroll.get_child(0)
 	newg_scroll.custom_minimum_size = Vector2(460, minf(nv.get_combined_minimum_size().y, newg.get_viewport_rect().size.y - 36))
 
+## öğretici adımı bu kadar saniyedir açıksa (oyun zamanı) kendiliğinden geçer: dokunma adımında takılı kalmasın
+var _tut_at := {}
+func _tut_wait(sec: float) -> bool:
+	if not _tut_at.has(g.tut):
+		_tut_at[g.tut] = g.t
+	return g.t - float(_tut_at[g.tut]) >= sec
+
 func _tut_next() -> void:
 	g.tut += 1
 	if g.tut >= TUT.size():
@@ -2140,10 +2148,11 @@ func _tut_done() -> bool:
 		1: return g.bld.filter(func(b): return b.k == "hut").size() >= 2
 		2: return g.want.get("stone", 0) >= 1
 		3: return g.bld.any(func(b): return b.k == "field") and g.want.get("farm", 0) >= 1
-		4: return vs != null and vs.has("hunger")
-		5: return kab_seen
-		6: return not g.tech.is_empty()
-		7: return g.day >= 20
+		4: return g.want.get("water", 0) >= 2 or g.mgr.on
+		5: return (vs != null and vs.has("hunger")) or _tut_wait(40)
+		6: return kab_seen or _tut_wait(45)
+		7: return not g.tech.is_empty()
+		8: return g.day >= 20
 	return false
 
 func render_guide() -> void:

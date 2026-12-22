@@ -1513,6 +1513,61 @@ func _init():
 	gek.won = true
 	gek.epic_check()
 	ok.append(["koşuda destan yok", not gek.epic_on()])
+	# rapor düzeltmeleri (Aralık): şenlikte tehlike varken dans döngüsü yok
+	seed(4242)
+	var gfd := Game.new()
+	gfd.fresh_game()
+	var ffd := gfd.fire()
+	for q in 10:
+		gfd.add_vil(ffd.i + 0.5 + (q % 4) - 1.5, ffd.j + 2.5 + q / 4)
+	gfd.t = Game.DAY * (gfd.day + 0.4)
+	gfd.fest_day = gfd.day
+	gfd.spawn_bear()
+	var fd_has := gfd.hostile_active()
+	var fd_dance := 0
+	for k in 200:
+		gfd.update(0.05)
+		fd_dance += gfd.vil.filter(func(v): return v.job != null and v.job.type == "dance").size()
+	ok.append(["şenlikte ayı varken dans döngüsü yok (%s %d)" % [fd_has, fd_dance], (not fd_has) or fd_dance == 0])
+	gfd.fest_rings()
+	gfd.add_bld("hut", ffd.i + 6, ffd.j + 6, true)
+	ok.append(["bina kurulunca dans yerleri yenilenir", gfd._fr_day == -1])
+	# son köylü ayrılınca oyun biter
+	var glv := Game.new()
+	glv.fresh_game()
+	for vlv in glv.vil.duplicate():
+		glv.leave_vil(vlv, "kabileyi bıraktı")
+	ok.append(["son köylü ayrılınca oyun biter", glv.vil.is_empty() and glv.over])
+	# eski "Takıldı" uyarısı işini bulan köylüde kalmaz
+	var gbk := Game.new()
+	gbk.fresh_game()
+	var vbk = gbk.vil.filter(func(v): return not v.child)[0]
+	vbk.role = "gather"
+	vbk.job = null
+	vbk.blk = "Eski neden"
+	vbk.blk_n = 5
+	gbk.decide(vbk)
+	ok.append(["eski takıldı uyarısı silinir (%s)" % gbk.blocked(vbk), gbk.blocked(vbk) == ""])
+	ok.append(["gerekli yazısı tek büyük harf", gbk.blk_reason({"role": "tool", "child": false}).find(" Ya Da ") < 0])
+	# ilk yıl hastalıktan ölüm yok
+	seed(77)
+	var gsf := Game.new()
+	gsf.fresh_game()
+	for vsf in gsf.vil:
+		vsf.sick = 1
+		vsf.sick_d = 2
+	var n_sf := gsf.vil.size()
+	for k in 6:
+		for vsf in gsf.vil:
+			if vsf.sick:
+				vsf.sick_d = 2
+		gsf.new_day()
+	ok.append(["ilk yıl hastalık öldürmez (%d → %d %s gün %d)" % [n_sf, gsf.vil.size(), gsf.stats.get("dc", {}), gsf.day], int(gsf.stats.get("dc", {}).get("hastalik", 0)) == 0])
+	# ateş başı günü kayda girer
+	gsf.hearth_d = gsf.day
+	var gsf2 := Game.new()
+	gsf2.load_data(JSON.parse_string(JSON.stringify(gsf.ser())))
+	ok.append(["ateş başı günü kayda girer", gsf2.hearth_d == gsf.day])
 	var bad := ok.filter(func(x): return not x[1])
 	for x in ok:
 		print(("OK   " if x[1] else "HATA ") + x[0])

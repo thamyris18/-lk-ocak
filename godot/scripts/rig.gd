@@ -237,6 +237,8 @@ static func _part(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at:
 		ay = s[5]
 		src = s[7]
 	var sc := ln / maxf(1.0, src) * k
+	if absf(sc * f) < 0.0001:
+		return   # sıfır boyda parça (ör. dönerken yüz 0) üçgenlenemez, motor hata yazar
 	var cr := cos(r)
 	var sr := sin(r)
 	var pts := PackedVector2Array()

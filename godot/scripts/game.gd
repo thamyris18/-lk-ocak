@@ -551,6 +551,7 @@ func hearth_time() -> bool:
 
 const HEARTH_CUT := ["gather", "wander", "farm", "fish", "clay", "water"]
 var hearth_d := -1   # ateş başı etkisi verilen son gün
+const FIRST_SAFE := 20   # ilk yıl: hastalanma yarı, hastalıktan ölüm yok (yeni oyuncu ilk dakikalarda köylü yitirmesin)
 
 func try_hearth(v: Dictionary) -> bool:
 	var f := fire()
@@ -761,7 +762,7 @@ func _child_play(v: Dictionary, j: Dictionary, dt: float) -> void:
 ## ateş başında oturanlar: mutluluk, yanındakilerle dostluk; yaşlı varsa masal (kültür)
 func _hearth_bond() -> void:
 	hearth_d = day
-	var sit := vil.filter(func(o): return o.job != null and o.job.type == "hearth" and o.job.ph == "sit")
+	var sit := vil.filter(func(o): return not o.child and o.job != null and o.job.type == "hearth" and o.job.ph == "sit")
 	if sit.size() < 3:
 		return
 	for o in sit:
@@ -1196,7 +1197,7 @@ func vser(v: Dictionary) -> Dictionary:
 		"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
 		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti, "sx": v.sx, "lk": v.lk, "ol": v.get("ol", false),
 		"mem": v.get("mem", []), "str": v.get("str", 0.0), "cr": v.get("cr", ""), "cru": v.get("cru", -1.0), "crx": v.get("crx", 0.0), "cry": v.get("cry", 0.0), "insp": v.get("insp", -1),
-		"mate": v.get("mate", -1), "pa": v.get("pa", []), "dr": v.get("dr", ""), "drd": v.get("drd", 0), "drn": v.get("drn", 0)}
+		"mate": v.get("mate", -1), "pa": v.get("pa", []), "dr": v.get("dr", ""), "drd": v.get("drd", 0), "drn": v.get("drn", 0), "hd": v.get("hd", -1)}
 
 func vload(x: Dictionary) -> Dictionary:
 	var v := add_vil(float(x.x), float(x.y), x.child)
@@ -1238,6 +1239,7 @@ func vload(x: Dictionary) -> Dictionary:
 	v.dr = str(x.get("dr", ""))
 	v.drd = int(x.get("drd", 0))
 	v.drn = int(x.get("drn", 0))
+	v.hd = int(x.get("hd", -1))
 	v.hp = int(x.hp)
 	v.carry = x.carry
 	if v.carry != null:
@@ -2340,6 +2342,7 @@ func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
 	bld.append(b)
 	bld_at[j * N + i] = b
 	cell_dirty(i, j)
+	_fr_day = -1   # şenlik dans yerleri yeniden hesaplansın
 	return b
 
 func pick_name(nl: Array, start: int) -> String:
@@ -3219,6 +3222,8 @@ func go_home(v: Dictionary) -> bool:
 	return false
 
 func decide(v: Dictionary) -> void:
+	var pblk: String = v.get("blk", "")
+	v.blk = ""   # erken dönen (işini bulan ya da olağan bekleyen) köylüde eski uyarı kalmasın
 	if v.carry != null and st.has(str(v.carry.get("r", ""))):
 		to_drop(v)   # işi iptal olmuş (depo yıkıldı vb.): yükü kaybetme
 		return
@@ -3242,7 +3247,7 @@ func decide(v: Dictionary) -> void:
 		if not go_home(v):
 			v.cool = 2.0
 		return
-	if fest_day == day and not (v.role == "hunt" and hostile_active()) and try_dance(v):
+	if fest_day == day and not hostile_active() and not hearth_time() and try_dance(v):
 		return   # şenlik: ateşin çevresinde halka dansı
 	if not v.child and float(v.get("fat", 0.0)) >= 100.0 and not guard and not hostile_active():
 		v.job = {"type": "rest", "ph": "sit"}   # yoruldu: biraz soluklanır
@@ -3290,7 +3295,7 @@ func decide(v: Dictionary) -> void:
 			return
 	# işini yapamıyor: nedeni başında uyarı olarak görünür (art arda 2 kez aynı neden çıkınca)
 	var br := blk_reason(v)
-	v.blk_n = (int(v.get("blk_n", 0)) + 1) if br != "" and br == v.get("blk", "") else (1 if br != "" else 0)
+	v.blk_n = (int(v.get("blk_n", 0)) + 1) if br != "" and br == pblk else (1 if br != "" else 0)
 	v.blk = br
 	if free_tail(v):
 		return
@@ -3322,7 +3327,7 @@ func blk_reason(v: Dictionary) -> String:
 			var cr := craft_ready(r)
 			if cr == "full" or cr == "ok":
 				return ""
-			return "%s gerekli%s" % [cr.capitalize(), " (avcılar getirir)" if cr == "kemik" or cr == "deri" else ""]
+			return "%s gerekli%s" % [cr.substr(0, 1).to_upper() + cr.substr(1), " (avcılar getirir)" if cr == "kemik" or cr == "deri" else ""]
 		"herd":
 			if not bld.any(func(b): return b.k == "pen" and b.done and pen_load(b) < 4):
 				return "Ağıllar dolu"
@@ -3654,11 +3659,13 @@ func update_v(v: Dictionary, dt: float) -> void:
 	# akşam: işine yeni yola çıkan (elinde yük yok) köylü işi bırakıp ateşin başına gider
 	if v.job != null and v.carry == null and v.job.get("ph", "") == "go" and HEARTH_CUT.has(v.job.type) and v.role != "guard" and not v.sick:
 		var hf := day_frac()
-		if hf >= 0.85 and hf < 0.95 and not hostile_active() and wk() != "rain":
+		if hf >= 0.85 and hf < 0.95 and not hostile_active() and wk() != "rain" and int(v.get("hcut", -1)) != day:
 			release(v)
 			v.job = null
 			v.path = []
 			v.cool = randf() * 0.6
+			if not try_hearth(v):
+				v.hcut = day   # ateş başında yer yok: işine dönsün, bu akşam bir daha kesilmesin
 	var j = v.job
 	if j == null:
 		v.hidden = false   # işi dışarıdan bölünen (ritüel, keşif, şenlik) saklanmış köylü görünür olur
@@ -4487,12 +4494,12 @@ func new_day() -> void:
 				v.sick_d = 0
 				toast.emit("%s kendi kendine iyileşti." % v.name, false)
 				vlog(v, "Hastalığı geçti.")
-			elif v.sick_d >= 2 and randf() < (0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0):
+			elif v.sick_d >= 2 and day >= FIRST_SAFE and randf() < (0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0):
 				kill_vil(v, "hastalıktan öldü")
 				if over:
 					return
 		else:
-			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0) * (1.0 - 0.1 * trad_lv("sifa")) * (0.7 if tore.has("kapali") else 1.0) * chief_sick()
+			var ch: float = (0.5 if buffs.get("sifa", -1) >= day else 1.0) * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + any_sick + (0.02 if harsh else 0.0)) * [0.4, 1.0, 1.3][diff] * (0.5 if struggling() else 1.0) * (1.0 - 0.1 * trad_lv("sifa")) * (0.7 if tore.has("kapali") else 1.0) * chief_sick() * (0.5 if day < FIRST_SAFE else 1.0)
 			if randf() < ch:
 				v.sick = 1
 				v.sick_d = 0
@@ -4959,7 +4966,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
+		"bodies": bodies, "fest_day": fest_day, "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
@@ -5005,6 +5012,7 @@ func load_data(d: Dictionary) -> bool:
 	for bd in d.get("bodies", []):
 		bodies.append({"x": float(bd.x), "y": float(bd.y), "name": bd.name, "d": int(bd.d), "cl": false})
 	fest_day = int(d.get("fest_day", -1))
+	hearth_d = int(d.get("hearth_d", -1))
 	rit_q = d.get("rit_q", "")
 	rit_kp = int(d.get("rit_kp", 8))
 	prep = {}
@@ -6009,6 +6017,7 @@ func steal(w: Dictionary) -> void:
 
 func remove_bld(b: Dictionary) -> void:
 	bld.erase(b)
+	_fr_day = -1
 	bld_at[b.j * N + b.i] = null
 	cell_dirty(b.i, b.j)
 	for v in vil:
@@ -6266,6 +6275,7 @@ func move_bld(b: Dictionary, i: int, j: int) -> bool:
 	if not can_place(i, j, b.k):
 		toast.emit("Balıkçı kulübesi su kenarına kurulmalı." if b.k == "fish" and inb(i, j) and not near_water(i, j) else "Buraya taşınamaz.", false)
 		return false
+	_fr_day = -1
 	bld_at[b.j * N + b.i] = null
 	cell_dirty(b.i, b.j)
 	for v in vil:
@@ -9297,6 +9307,12 @@ func leave_vil(v: Dictionary, why: String) -> void:
 	say("%s %s." % [v.name, why], true, v.x, v.y)
 	assign_roles()
 	jobs_changed.emit()
+	if vil.is_empty() and exped != null:
+		exped_return()   # köyde kimse kalmadı: seferdekiler hemen döner
+	if vil.is_empty():
+		over = true
+		if time_limit() > 0 and not won:
+			lost = true
 
 ## boştaki köylü eşini, çocuğunu ya da bir dostunu görmeye gider
 func try_visit(v: Dictionary) -> bool:
