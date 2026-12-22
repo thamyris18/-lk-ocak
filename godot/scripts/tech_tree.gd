@@ -7,7 +7,8 @@ const FIRE := Color("f0a63a")
 const GOOD := Color("7fc46a")
 const CW := 214.0       # kart genişliği
 const COLW := 262.0     # sütun aralığı
-const NH := 44.0        # kart yüksekliği
+const Stil := preload("res://scripts/stil.gd")
+const NH := 46.0        # kart yüksekliği
 const NG := 8.0         # kartlar arası
 const TOP := 58.0       # sütun başlığı yüksekliği
 
@@ -23,6 +24,7 @@ var tree_wrap: HBoxContainer
 var sc: ScrollContainer
 var canvas: TreeCanvas
 var d_title: Label
+var d_im: Control
 var d_state: Label
 var d_body: Label
 var d_btn: Button
@@ -42,13 +44,7 @@ func setup(game: Game, u) -> void:
 	ui = u
 	visible = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.09, 0.065, 0.045, 0.985)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	add_theme_stylebox_override("panel", sb)
+	add_theme_stylebox_override("panel", Stil.Deri.yap([12, 8, 12, 10], {"bg": Color(0.105, 0.072, 0.048, 0.99), "r": 0, "dikis": false}))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	add_child(v)
@@ -56,6 +52,7 @@ func setup(game: Game, u) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	v.add_child(h)
+	h.add_child(Stil.resim(ui, "ik_kp", 30))
 	var t := Label.new()
 	t.text = "Gelişim"
 	t.add_theme_font_size_override("font_size", 20)
@@ -69,6 +66,7 @@ func setup(game: Game, u) -> void:
 		b.toggle_mode = true
 		b.custom_minimum_size = Vector2(104, 38)
 		b.add_theme_font_size_override("font_size", 14)
+		Stil.giydir(b, "sekme")
 		var k: String = e[0]
 		b.pressed.connect(func(): set_tab(k))
 		h.add_child(b)
@@ -80,8 +78,8 @@ func setup(game: Game, u) -> void:
 	kp_lbl.add_theme_font_size_override("font_size", 15)
 	kp_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	h.add_child(kp_lbl)
-	var x: Button = ui._button("×")
-	x.custom_minimum_size = Vector2(44, 40)
+	var x: Button = ui._button("")
+	Stil.kapat(x)
 	x.pressed.connect(close)
 	h.add_child(x)
 	# buluşlar: solda ağaç, sağda ayrıntı
@@ -98,15 +96,7 @@ func setup(game: Game, u) -> void:
 	canvas.tt = self
 	sc.add_child(canvas)
 	var dp := PanelContainer.new()
-	var dsb := StyleBoxFlat.new()
-	dsb.bg_color = Color(0.17, 0.12, 0.08, 0.96)
-	dsb.border_color = Color(1, 0.86, 0.63, 0.25)
-	dsb.set_border_width_all(1)
-	dsb.set_corner_radius_all(12)
-	dsb.content_margin_left = 12
-	dsb.content_margin_right = 12
-	dsb.content_margin_top = 10
-	dsb.content_margin_bottom = 10
+	var dsb := Stil.Deri.yap([14, 11, 14, 12], {"bg": Color(0.175, 0.12, 0.078, 0.97)})
 	dp.add_theme_stylebox_override("panel", dsb)
 	dp.custom_minimum_size = Vector2(286, 0)
 	tree_wrap.add_child(dp)
@@ -117,7 +107,14 @@ func setup(game: Game, u) -> void:
 	d_title.add_theme_font_size_override("font_size", 18)
 	d_title.add_theme_color_override("font_color", FIRE)
 	d_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dv.add_child(d_title)
+	var dh := HBoxContainer.new()
+	dh.add_theme_constant_override("separation", 10)
+	dv.add_child(dh)
+	d_im = Stil.resim(ui, "", 46)
+	dh.add_child(d_im)
+	d_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	d_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dh.add_child(d_title)
 	d_state = Label.new()
 	d_state.add_theme_font_size_override("font_size", 13)
 	dv.add_child(d_state)
@@ -132,6 +129,7 @@ func setup(game: Game, u) -> void:
 	d_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dsc.add_child(d_body)
 	d_btn = ui._button("Öğren")
+	Stil.giydir(d_btn, "ana")
 	d_btn.custom_minimum_size = Vector2(0, 46)
 	d_btn.pressed.connect(_learn)
 	dv.add_child(d_btn)
@@ -167,7 +165,11 @@ func setup(game: Game, u) -> void:
 		var n := Label.new()
 		n.add_theme_font_size_override("font_size", 16)
 		n.add_theme_color_override("font_color", FIRE)
-		cv.add_child(n)
+		var nh := HBoxContainer.new()
+		nh.add_theme_constant_override("separation", 8)
+		nh.add_child(Stil.resim(ui, Stil.GELENEK.get(tk, "ik_kp"), 28))
+		nh.add_child(n)
+		cv.add_child(nh)
 		var pips := Pips.new()
 		pips.custom_minimum_size = Vector2(0, 12)
 		cv.add_child(pips)
@@ -177,6 +179,7 @@ func setup(game: Game, u) -> void:
 		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cv.add_child(d)
 		var b: Button = ui._button("Geliştir")
+		Stil.giydir(b, "ana")
 		b.custom_minimum_size = Vector2(0, 40)
 		b.add_theme_font_size_override("font_size", 14)
 		var k2: String = tk
@@ -229,6 +232,7 @@ func _strip(dsb: StyleBox, title: String, btn: String, on_press: Callable) -> Di
 	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mv.add_child(ml)
 	var b: Button = ui._button(btn)
+	Stil.giydir(b, "ana")
 	b.custom_minimum_size = Vector2(110, 40)
 	b.add_theme_font_size_override("font_size", 14)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -316,6 +320,7 @@ func refresh() -> void:
 func _detail() -> void:
 	var x: Dictionary = g.tech_def(sel) if sel != "" else {}
 	if x.is_empty():
+		d_im.visible = false
 		d_title.text = "Bir buluş seç"
 		d_state.text = ""
 		d_body.text = "Soldaki kartlara dokun. Yeşil kartlar öğrenildi, parlak kenarlılar şimdi alınabilir. Çizgiler ön koşulları gösterir; her çağın sonundaki büyük kart yeni çağa geçiştir."
@@ -323,6 +328,8 @@ func _detail() -> void:
 		return
 	d_btn.visible = true
 	d_title.text = x.name
+	d_im.visible = true
+	d_im.ad = Stil.BULUS.get(x.k, "ik_kp")
 	var s := state(x)
 	var col: Color = [GOOD, FIRE, INK, Color(1, 0.6, 0.5), Color(1, 1, 1, 0.55)][s]
 	d_state.add_theme_color_override("font_color", col)
@@ -573,9 +580,11 @@ class TreeCanvas extends Control:
 				o.set_border_width_all(2)
 				draw_style_box(o, r.grow(3))
 			var ink := INK if s <= 2 else Color(1, 1, 1, 0.5 if s == 3 else 0.35)
-			var name_x := r.position.x + 30
+			var name_x := r.position.x + 46
+			var im_r := Rect2(r.position + Vector2(7, 5), Vector2(33, r.size.y - 10))
+			Stil.ciz(self, tt.ui.main.view, Stil.BULUS.get(x.k, "ik_kp"), im_r, Color(1, 1, 1, [1.0, 1.0, 0.95, 0.5, 0.35][s]), s < 3)
 			# durum simgesi
-			var ic := Vector2(r.position.x + 15, r.position.y + r.size.y * 0.5)
+			var ic := Vector2(r.end.x - 14, r.end.y - 14)
 			match s:
 				0:
 					draw_circle(ic, 8.0, Color(0.42, 0.72, 0.36))
@@ -588,7 +597,7 @@ class TreeCanvas extends Control:
 					draw_rect(Rect2(ic + Vector2(-5, -1), Vector2(10, 7)), Color(1, 1, 1, 0.35))
 					draw_arc(ic + Vector2(0, -2), 3.5, PI, TAU, 10, Color(1, 1, 1, 0.35), 1.5)
 			var fs := 15 if gate else 14
-			draw_string(f, Vector2(name_x, r.position.y + (22 if not gate else 26)), x.name, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, fs, Color("f0a63a") if gate and s != 4 else ink)
+			draw_string(f, Vector2(name_x, r.position.y + (22 if not gate else 26)), x.name, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 52, fs, Color("f0a63a") if gate and s != 4 else ink)
 			var sub := "Öğrenildi" if s == 0 else "%d bilgi" % int(x.cost)
 			if s != 0 and int(x.get("cu", 0)) > 0:
 				sub += " · %d bakır" % int(x.cu)
@@ -596,7 +605,7 @@ class TreeCanvas extends Control:
 				sub += " · %d kalay" % int(x.sn)
 			if gate:
 				sub = ("Çağ atlandı" if s == 0 else "Yeni çağa geçiş · " + sub)
-			draw_string(f, Vector2(name_x, r.position.y + (37 if not gate else 46)), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 11, Color(1, 1, 1, 0.6) if s != 1 else Color("f0a63a"))
+			draw_string(f, Vector2(name_x, r.position.y + (37 if not gate else 46)), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 74, 11, Color(1, 1, 1, 0.6) if s != 1 else Color("f0a63a"))
 
 	func _edge(a: Rect2, b: Rect2, on: bool, hl: bool) -> void:
 		# seçili buluşa bağlı çizgiler parlak, ötekiler soluk (sütunları kesen çizgiler kalabalık etmesin)

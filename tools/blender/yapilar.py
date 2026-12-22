@@ -607,7 +607,102 @@ def tuccar(part):
         pot(clay, tuple(d * .215 + u * (R + .03) + Vector((0, 0, -.19))), .042, dk)
         render('tc_semer', 40, 36, 20)
 
-JOBS = {'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
+def cerceve():
+    """panel çerçevesi: köşeleri iple bağlı dört dal (dokuz parçalı esner; 320x214 css, 3 piksel/css). stil.gd Cerceve kullanır"""
+    reset(23); q = .75 / UPB; W, H = 320, 214
+    dv = Vector((math.sqrt(.5), math.sqrt(.5), 0)); el = math.radians(30)
+    up = Vector((-math.sin(el) * math.sqrt(.5), math.sin(el) * math.sqrt(.5), math.cos(el))); dr = Vector((math.cos(el) * math.sqrt(.5), -math.cos(el) * math.sqrt(.5), math.sin(el)))
+    P = lambda x, y, z=0: (dv * x + up * y + dr * z) * q
+    BARK = [(.045, .02, .008), (.12, .06, .025), (.22, .115, .05), (.34, .195, .095)]
+    hw = mat('hw', BARK, 5, (.9, .9, 7), .55, rand=.08); rp = mat('rp', [(.3, .185, .08), (.56, .39, .2)], 30, bump=.5, rand=.08)
+    x0, y0 = W / 2 - 20, H / 2 - 20; r = 4.7 * q
+    for s in (-1, 1):
+        log(hw, P(-W / 2 + 5.5, s * y0 + s * .8), P(W / 2 - 5.5, s * y0 - s * .8), r * 1.06, r * .94, .16, 22, 60)
+        v = log(hw, P(-H / 2 + 5.5, .8), P(H / 2 - 5.5, -.8), r * .95, r * 1.05, .16, 22, 50)   # yatay kurulup çevrilir: damar boyuna aksın
+        v.matrix_world = Matrix.Translation(P(s * x0, 0, -6)) @ Matrix.Rotation(math.radians(90), 4, dr)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c = P(sx * x0, sy * y0, -3)
+            for a in (1, -1): rope(rp, c, dv + up * a, 8.6 * q, 4, 1.15 * q)
+    render('cerceve', W * .75, H * .75, H * .375)
+
+def simge(only=None):
+    """arayüz simgeleri: malzeme ve buluşlar. Q(x, y, z): x ekranda sağ, y bakana doğru, z yukarı"""
+    d = Vector((1, 1, 0)).normalized(); nn = Vector((1, -1, 0)).normalized()
+    Q = lambda x, y=0, z=0: d * x + nn * y + Vector((0, 0, z))
+    M = {}
+    def mats():
+        M.update(wd=mat('wd', [(.16, .08, .03), (.36, .2, .09), (.52, .32, .16)], 6, (3, 3, .8), .4), hd=mat('hd', [(.3, .16, .07), (.5, .3, .14), (.64, .42, .22)], 6, bump=.4, rand=.1), rp=mat('rp', [(.5, .36, .18), (.75, .58, .34)], 30, rand=.1),
+            fur=mat('fur', [(.1, .05, .02), (.26, .15, .07), (.42, .27, .13)], 26, bump=.9), bn=mat('bn', [(.62, .54, .4), (.85, .78, .64), (.95, .9, .8)], 8, bump=.15, rough=.5), clay=mat('cl', [(.25, .1, .04), (.46, .21, .1), (.6, .32, .16)], 7), cr=mat('cr', [(.62, .48, .28), (.84, .72, .5)], 14, bump=.25),
+            red=mat('red', [(.36, .05, .03), (.56, .11, .05)], 14, bump=.25), st=mat('st', [(.24, .23, .21), (.42, .4, .37), (.58, .56, .52)], 7, bump=.5), ob=mat('ob', [(.02, .025, .035), (.08, .09, .12), (.3, .33, .4)], 4, bump=.2, rough=.2),
+            cu=mat('cu', [(.45, .13, .04), (.85, .34, .12), (.95, .5, .25)], 6, bump=.35, rough=.3), gn=mat('gn', [(.06, .28, .2), (.15, .5, .38)], 9, bump=.4), sn=mat('sn', [(.34, .37, .42), (.62, .66, .72), (.86, .9, .95)], 6, bump=.35, rough=.25), tu=mat('tu', [(.42, .24, .05), (.75, .48, .14), (.95, .72, .3)], 6, bump=.2, rough=.25), dk=mat('dk', [(.05, .03, .02), (.1, .06, .04)], 9), gr=mat('gr', [(.1, .25, .05), (.24, .45, .1)], 9))
+    def tube(m, pts, r, taper=0.0):
+        c = bpy.data.curves.new('c', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = 4; s = c.splines.new('POLY'); s.points.add(len(pts) - 1)
+        for i, p in enumerate(pts): s.points[i].co = (*p, 1); s.points[i].radius = 1 - taper * abs(i / (len(pts) - 1) * 2 - 1)
+        o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); c.materials.append(m); c.use_fill_caps = True
+    def slab(m, pts, th, y=0.0, bev=.008):
+        """ekrana bakan düz parça: pts (x, z) dış çizgi, th kalınlık"""
+        n = len(pts); vs = [Q(x, y + th / 2, z) for x, z in pts] + [Q(x, y - th / 2, z) for x, z in pts]
+        me = bpy.data.meshes.new('s'); me.from_pydata(vs, [], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]); me.update(); o = link(me, m, 'slab', False)
+        b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 3; b.limit_method = 'ANGLE'; return o
+    def ball(m, p, r, sc=(1, 1, 1)):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=r, location=p); o = bpy.context.object; o.scale = sc; o.data.materials.append(m)
+        for f in o.data.polygons: f.use_smooth = True
+    TUN = [(-.085, .2), (-.15, .185), (-.235, .06), (-.165, .015), (-.125, .07), (-.135, -.2), (-.07, -.225), (0, -.205), (.07, -.23), (.135, -.2), (.125, .07), (.165, .015), (.235, .06), (.15, .185), (.085, .2), (.045, .145), (0, .125), (-.045, .145)]
+    ring = lambda r, n=40, y=0.0, cx=0.0, cz=0.0: [Q(cx + math.cos(math.tau * i / n) * r, y, cz + math.sin(math.tau * i / n) * r) for i in range(n + 1)]
+    def rocks(a, b):
+        for x, y, z, r, m in ((-.1, 0, -.09, .115, a), (.1, .02, -.1, .105, a), (0, .1, -.13, .085, b), (0, -.02, .05, .11, a), (-.17, .08, -.15, .05, b), (.17, .09, -.15, .055, a)): rock(m, (r, r * .85, r * .85), tuple(Q(x, y, z)), random.random() * 3, .3, 3, boxy=.3)
+    def tablet(): slab(M['st'], [(-.12, .215), (.05, .23), (.13, .2), (.175, .1), (.165, -.12), (.13, -.215), (-.03, -.23), (-.15, -.2), (-.18, -.05), (-.17, .12)], .08, bev=.03)
+    def spear(m, h=.23):
+        log(M['wd'], Q(-.17, 0, -.22), Q(.09, 0, .1), .013); o = slab(m, [(-.0, .22), (-.045, .09), (-.015, .0), (.015, .0), (.045, .09)], .03); o.rotation_euler = Vector((nn)).to_track_quat('Z', 'Y').to_euler() if 0 else (0, 0, 0)
+        return o
+    def blade(m, long):
+        # çapraz duran kılıç / hançer
+        a = math.radians(-38); R = lambda x, z: (x * math.cos(a) - z * math.sin(a) - .02, x * math.sin(a) + z * math.cos(a) - .02)
+        slab(m, [R(*p) for p in ((0, .27), (-.042, .19), (-.03, -.03 if long else .02), (.03, -.03 if long else .02), (.042, .19))], .026); slab(M['wd'], [R(*p) for p in ((-.075, -.03), (.075, -.03), (.075, -.065), (-.075, -.065))], .05); p0, p1 = R(0, -.06), R(0, -.2); log(M['hd'], Q(p0[0], 0, p0[1]), Q(p1[0], 0, p1[1]), .02); ball(m, Q(*[p1[0], 0, p1[1]]), .03)
+    def axe(m):
+        log(M['wd'], Q(.13, 0, -.23), Q(-.1, 0, .17), .02, .017); a = math.radians(30); R = lambda x, z: (x * math.cos(a) - z * math.sin(a) - .06, x * math.sin(a) + z * math.cos(a) + .1)
+        slab(m, [R(*p) for p in ((-.19, .1), (-.215, 0), (-.19, -.1), (-.06, -.04), (.08, -.035), (.08, .035), (-.06, .04))], .05, .0); rope(M['rp'], Q(-.065, 0, .11), Q(-.23, 0, .4), .032, 4)
+    def ic_cu(): rocks(M['cu'], M['gn'])
+    def ic_sn(): rocks(M['sn'], M['st'])
+    def ic_fl(): blade_ = [(.03, .24), (-.09, .14), (-.14, -.03), (-.09, -.19), (.0, -.235), (.1, -.16), (.135, .0), (.11, .15)]; slab(M['ob'], blade_, .06, bev=.026)
+    def ic_h():
+        vs = [(-.1, .2), (-.19, .235), (-.2, .15), (-.13, .1), (-.14, -.08), (-.22, -.16), (-.17, -.225), (-.08, -.17), (0, -.235), (.08, -.17), (.17, -.225), (.22, -.16), (.14, -.08), (.13, .1), (.2, .15), (.19, .235), (.1, .2), (0, .23)]; slab(M['hd'], vs, .02); slab(M['fur'], [(x * .62, z * .62) for x, z in vs], .02, .012)
+    def ic_b(): log(M['bn'], Q(-.13, 0, -.13), Q(.13, 0, .13), .032, wob=.05); [ball(M['bn'], Q(*p), .052) for p in ((.165, 0, .115), (.115, 0, .17), (-.165, 0, -.115), (-.115, 0, -.17))]
+    def ic_c():
+        slab(M['hd'], TUN, .07, bev=.025); tube(M['rp'], [Q(-.13, .045, -.03), Q(0, .055, -.045), Q(.13, .045, -.03)], .014); tube(M['fur'], [Q(-.09, .03, .19), Q(-.045, .045, .14), Q(0, .05, .12), Q(.045, .045, .14), Q(.09, .03, .19)], .032)
+    def ic_ar(m='bn'):
+        slab(M['hd'], [p for p in TUN if abs(p[0]) < .2], .07, bev=.02)
+        for r in range(4):
+            for c in range(4 if r % 2 else 3): x = (c - (1.5 if r % 2 else 1)) * .068; z = .085 - r * .075; slab(M[m], [(x - .031, z + .035), (x + .031, z + .035), (x + .03, z - .02), (x, z - .045), (x - .03, z - .02)], .018, .045 + r * .004, .006)
+    def ic_zirh(): ic_ar('cu')
+    def ic_kp():
+        tablet(); n = 60; tube(M['tu'], [Q(math.cos(i * .24) * (.018 + i * .0018), .052, .0 + math.sin(i * .24) * (.018 + i * .0018)) for i in range(n)], .0105)
+    def ic_takvim():
+        tablet(); tube(M['tu'], ring(.06, 30, .052, 0, 0), .011)
+        for i in range(8): a = math.tau * i / 8; tube(M['tu'], [Q(math.cos(a) * .085, .05, math.sin(a) * .085), Q(math.cos(a) * .125, .05, math.sin(a) * .125)], .01)
+    def ic_muhur(): lathe(M['clay'], [(0, -.2), (.13, -.2), (.14, -.15), (.13, -.1), (.06, -.05), (.05, .06), (.075, .12), (.06, .18), (0, .2)], (0, 0, 0)); tube(M['cr'], ring(.0, 2), .001); rope(M['rp'], Q(0, 0, .03), (0, 0, 1), .06, 3)
+    def ic_yay():
+        pts = [Q(-.02 - .15 * math.cos(a), 0, .235 * math.sin(a) / math.sin(1.25)) for a in [(-1.25 + 2.5 * i / 24) for i in range(25)]]; tube(M['wd'], pts, .02, .45); tube(M['cr'], [pts[0], pts[-1]], .005)
+        log(M['wd'], Q(-.17, .02, 0), Q(.17, .02, 0), .009); slab(M['ob'], [(-.245, 0), (-.175, .035), (-.185, 0), (-.175, -.035)], .02, .02); [slab(M['red'], [(.1, 0), (.17, s * .04), (.21, s * .04), (.16, 0)], .008, .02) for s in (-1, 1)]
+    def ic_tekerlek():
+        tube(M['wd'], ring(.19), .034); [log(M['wd'], Q(math.cos(a) * -.18, 0, math.sin(a) * -.18), Q(math.cos(a) * .18, 0, math.sin(a) * .18), .018) for a in (0.3, 0.3 + math.pi / 3, .3 + 2 * math.pi / 3)]; ball(M['hd'], Q(0, .01, 0), .052)
+    def ic_saban(): tube(M['wd'], [Q(-.2, 0, .2), Q(-.12, 0, 0), Q(-.03, 0, -.13), Q(.1, 0, -.17)], .024); log(M['wd'], Q(-.08, 0, -.06), Q(.24, 0, .1), .02); slab(M['st'], [(.06, -.13), (.22, -.21), (.05, -.215), (-.02, -.17)], .05); rope(M['rp'], Q(-.06, 0, -.055), Q(.3, 0, .15), .032, 3)
+    def ic_sal(): [log(M['wd'], Q(-.13 + i * .065, .0, -.2 + (i % 2) * .02) if 0 else Q(-.2, -.14 + i * .07, -.08), Q(.2, -.14 + i * .07, -.08), .036) for i in range(5)]; [log(M['wd'], Q(x, -.17, -.04), Q(x, .17, -.04), .014) for x in (-.12, .12)]; log(M['wd'], Q(0, 0, -.08), Q(0, 0, .24), .014); slab(M['cr'], [(.01, .22), (.17, .02), (.01, .0)], .008)
+    def ic_dokuma():
+        for i, m in enumerate(('red', 'cr', 'red', 'cr', 'red')): log(M[m], Q(-.2 + i * .08, 0, .08), Q(-.12 + i * .08, 0, .08), .075, wob=.02)
+        for i, m in enumerate(('red', 'cr', 'red', 'cr', 'red')): slab(M[m], [(-.2 + i * .08, .08), (-.12 + i * .08, .08), (-.12 + i * .08, -.2 - .02 * (i % 2)), (-.2 + i * .08, -.2)], .012, .06, .003)
+    def ic_bsilah(): blade(M['cu'], False)
+    def ic_tsilah(): blade(M['tu'], True)
+    def ic_talet(): axe(M['tu'])
+    def ic_t(): axe(M['st'])
+    def ic_ot():
+        for i, (x, z) in enumerate(((-.12, .13), (0, .21), (.12, .12), (-.06, .17), (.07, .18))): tube(M['gr'], [Q(0, 0, -.12), Q(x * .5, 0, z * .3), Q(x, 0, z)], .01); [ball(M['gr'], Q(x * q + s * .035, .01, z * q), .034, (.8, .8, .6)) for q in (.55, .8, 1) for s in (-1, 1)]
+        rope(M['rp'], Q(0, 0, -.08), (0, 0, 1), .028, 5); tube(M['gr'], [Q(0, 0, -.1), Q(-.02, 0, -.22)], .014); tube(M['gr'], [Q(0, 0, -.1), Q(.03, 0, -.22)], .012)
+    for k, f in list(locals().items()):
+        if k.startswith('ic_') and (only is None or k[3:] in only): reset(61); mats(); f(); render('ik_' + k[3:], 26, 26, 13)
+
+JOBS = {'cerceve': cerceve, 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
         'kule': lambda: [kule(s, p) for s in (0, 1) for p in 'bf'] + [kule(0, 's')],
         'pazar': lambda: [pazar(0), pazar(1), pazar(0, 's')], 'pazar1': lambda: pazar(0),
         **{'manzara_' + q: (lambda q=q: manzara(q)) for q in ('gun', 'aksam', 'gece', 'kis')},

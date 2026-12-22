@@ -10,6 +10,7 @@ const INK := Color("f3e6cf")
 const FIRE := Color("f0a63a")
 const PANEL := Color(0.16, 0.11, 0.07, 0.9)
 const EDGE := Color(1, 0.86, 0.63, 0.25)
+const Stil := preload("res://scripts/stil.gd")
 
 var lbl := {}
 var tday: Label
@@ -22,6 +23,9 @@ var free_lbl: Label
 var free_badge: Label
 var card: PanelContainer
 var card_t: Label
+var card_yuz: Control
+var card_v: VBoxContainer
+var card_im: Control
 var card_d: Label
 var toasts: VBoxContainer
 var ev_art: Control
@@ -58,7 +62,9 @@ var tree   # tam ekran gelişim ağacı (tech_tree.gd)
 var tech_rows := {}
 var kp_lbl: Label
 var kp_badge: Label
-var mats: Label
+var mats: HFlowContainer   # eldeki malzemeler: simge + sayı
+var mats_l := {}
+var mats_su: Label
 var atlas: Texture2D
 var SP := {}
 
@@ -94,11 +100,21 @@ func _ready() -> void:
 	var rh := HBoxContainer.new()
 	rh.add_theme_constant_override("separation", 7)
 	rv.add_child(rh)
-	mats = Label.new()
-	mats.add_theme_font_size_override("font_size", 12)
-	mats.modulate = Color(1, 1, 1, 0.8)
-	mats.visible = false
-	mats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # uzarsa üst şeridi ekran dışına itmesin
+	mats = HFlowContainer.new()
+	mats.add_theme_constant_override("h_separation", 7)
+	mats.add_theme_constant_override("v_separation", 0)
+	mats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for mk in ["p", "h", "b", "fl", "t", "c", "ar", "cu", "sn"]:
+		var mbx := HBoxContainer.new()
+		mbx.add_theme_constant_override("separation", 2)
+		mbx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mbx.add_child(Stil.resim(self, Stil.KAYNAK[mk], 16))
+		mbx.add_child(Stil.yazi("0", 12, Color(INK, 0.85)))
+		mbx.visible = false
+		mats.add_child(mbx)
+		mats_l[mk] = mbx
+	mats_su = Stil.yazi("", 12, Color(INK, 0.8))
+	mats.add_child(mats_su)
 	rv.add_child(mats)
 	for e in [["w", "ic_wood"], ["s", "ic_stone"], ["f", "ic_berry"], ["wa", "ic_drop"], ["p", "ic_people"], ["h", "ic_happy"]]:
 		var box := HBoxContainer.new()
@@ -177,6 +193,7 @@ func _ready() -> void:
 	hint_lbl.add_theme_font_size_override("font_size", 14)
 	hh.add_child(hint_lbl)
 	hint_ok = _button("Kur")
+	Stil.giydir(hint_ok, "ana")
 	hint_ok.visible = false
 	hint_ok.pressed.connect(func(): main.confirm_place())
 	hh.add_child(hint_ok)
@@ -200,7 +217,17 @@ func _ready() -> void:
 	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	card.custom_minimum_size = Vector2(380, 0)
 	var ch := HBoxContainer.new()
-	card.add_child(ch)
+	ch.add_theme_constant_override("separation", 9)
+	card_v = VBoxContainer.new()   # üstte resim + yazı, altta boydan boya komut düğmeleri
+	card_v.add_theme_constant_override("separation", 5)
+	card.add_child(card_v)
+	card_v.add_child(ch)
+	card_yuz = Stil.yuz(self, {}, 50)
+	card_yuz.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	ch.add_child(card_yuz)
+	card_im = Stil.resim(self, "", 54)
+	card_im.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	ch.add_child(card_im)
 	var cv := VBoxContainer.new()
 	cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ch.add_child(cv)
@@ -213,8 +240,8 @@ func _ready() -> void:
 	card_d.modulate = Color(1, 1, 1, 0.85)
 	cv.add_child(card_t)
 	cv.add_child(card_d)
-	var cx := _button("×")
-	cx.custom_minimum_size = Vector2(40, 40)
+	var cx := _button("")
+	Stil.kapat(cx)
 	cx.pressed.connect(func(): main.view.sel = null)
 	cx.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	ch.add_child(cx)
@@ -226,7 +253,7 @@ func _ready() -> void:
 	side.add_theme_constant_override("separation", 8)
 	side.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	side.offset_left = -330
-	side.offset_top = 58
+	side.offset_top = 61
 	lay.add_child(side)
 	side_gap = Control.new()
 	side_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -234,7 +261,7 @@ func _ready() -> void:
 	side.add_child(side_gap)
 
 	# inşa paneli: kategori sekmeleri + resimli kartlar
-	build_sheet = _sheet("İnşa et")
+	build_sheet = _sheet("İnşa et", "ic_cekic")
 	var bbody: VBoxContainer = build_sheet.get_meta("body")
 	var btabs := HBoxContainer.new()
 	btabs.add_theme_constant_override("separation", 3)
@@ -244,9 +271,10 @@ func _ready() -> void:
 	for ck in BCAT_ORDER:
 		var cb := _button(BCAT[ck].n)
 		cb.toggle_mode = true
-		cb.custom_minimum_size = Vector2(0, 32)
+		cb.custom_minimum_size = Vector2(0, 30)
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cb.add_theme_font_size_override("font_size", 12)
+		cb.add_theme_font_size_override("font_size", 13)
+		Stil.giydir(cb, "sekme", [4, 4, 4, 6])
 		var ck2: String = ck
 		cb.pressed.connect(func(): _set_bcat(ck2))
 		btabs.add_child(cb)
@@ -255,7 +283,7 @@ func _ready() -> void:
 	build_grid.columns = 3
 	build_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	build_grid.add_theme_constant_override("h_separation", 6)
-	build_grid.add_theme_constant_override("v_separation", 6)
+	build_grid.add_theme_constant_override("v_separation", 5)
 	bbody.add_child(build_grid)
 	for k in Game.BORDER:
 		var kk: String = k
@@ -290,11 +318,22 @@ func _ready() -> void:
 	side.add_child(build_sheet)
 
 	# işçi paneli
-	jobs_sheet = _sheet("İşçiler")
+	jobs_sheet = _sheet("İşçiler", "ic_people")
 	free_lbl = Label.new()
 	var jh: HBoxContainer = jobs_sheet.get_meta("head")
 	jh.add_child(free_lbl)
-	jh.move_child(free_lbl, 1)
+	jh.move_child(free_lbl, jh.get_child_count() - 2)
+	free_lbl.add_theme_font_size_override("font_size", 14)
+	free_lbl.add_theme_color_override("font_color", Color("2a1a0a"))
+	var fsb := StyleBoxFlat.new()
+	fsb.bg_color = FIRE
+	fsb.set_corner_radius_all(9)
+	fsb.content_margin_left = 9
+	fsb.content_margin_right = 9
+	fsb.content_margin_top = 2
+	fsb.content_margin_bottom = 2
+	free_lbl.add_theme_stylebox_override("normal", fsb)
+	free_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# kendi kendine yönetim
 	var mr := HBoxContainer.new()
 	var ml := Label.new()
@@ -303,16 +342,16 @@ func _ready() -> void:
 	ml.add_theme_color_override("font_color", FIRE)
 	ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mr.add_child(ml)
-	mgr_btn = _button("")
-	mgr_btn.custom_minimum_size = Vector2(96, 40)
-	mgr_btn.add_theme_font_size_override("font_size", 13)
+	mgr_btn = Stil.Anahtar.new()
 	mgr_btn.pressed.connect(func():
 		g.mgr.on = not g.mgr.on
 		g.mgr_t = 0.0
 		show_toast("Köy artık işleri kendisi dağıtıyor. Sen yalnızca odağı seç." if g.mgr.on else "İşleri yine sen dağıtıyorsun.", false)
 		render_jobs())
 	mr.add_child(mgr_btn)
-	jobs_sheet.get_meta("body").add_child(mr)
+	var mk := Stil.kutu([10, 1, 8, 1], null, true)
+	mk.add_child(mr)
+	jobs_sheet.get_meta("body").add_child(mk)
 	var mf := HBoxContainer.new()
 	mf.add_theme_constant_override("separation", 4)
 	for fk in Game.MGR_F:
@@ -320,6 +359,7 @@ func _ready() -> void:
 		fb.custom_minimum_size = Vector2(0, 36)
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fb.add_theme_font_size_override("font_size", 13)
+		Stil.giydir(fb, "sekme", [4, 5, 4, 7])
 		fb.toggle_mode = true
 		var fk2: String = fk
 		fb.pressed.connect(func():
@@ -338,77 +378,90 @@ func _ready() -> void:
 	var jgrid := GridContainer.new()
 	jgrid.columns = 2
 	jgrid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	jgrid.add_theme_constant_override("h_separation", 8)
-	jgrid.add_theme_constant_override("v_separation", 2)
+	jgrid.add_theme_constant_override("h_separation", 5)
+	jgrid.add_theme_constant_override("v_separation", 5)
 	jobs_sheet.get_meta("body").add_child(jgrid)
 	for R in Game.ROLES:
-		var r := HBoxContainer.new()
-		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var rk: String = R.k
+		# satırın sol yanı düğme: dokununca işin ne yaptığı yazar
+		var r := Stil.kutu([5, 2, 4, 2], Color(Game.ROLE_COL[rk], 0.9))
+		var rh2 := HBoxContainer.new()
+		rh2.add_theme_constant_override("separation", 3)
+		r.add_child(rh2)
+		var info := _button("")
+		for stn in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			info.add_theme_stylebox_override(stn, StyleBoxEmpty.new())
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.custom_minimum_size = Vector2(60, 42)
+		info.clip_contents = true
+		var need: String = R.get("need", "")
+		var acik: String = "%s: %s.%s" % [R.name, R.note, (" %s gerekir." % Game.BD[need].name) if need != "" else ""]
+		info.pressed.connect(func(): show_toast(acik, false))
+		rh2.add_child(info)
+		var ih := HBoxContainer.new()
+		ih.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		ih.add_theme_constant_override("separation", 6)
+		ih.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info.add_child(ih)
+		ih.add_child(Stil.resim(self, Stil.IS[rk], 27))
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", 0)
-		var n := Label.new()
-		n.text = R.name
-		n.add_theme_font_size_override("font_size", 15)
-		var sw := ColorRect.new()
-		sw.color = Color(Game.ROLE_COL[R.k])
-		sw.custom_minimum_size = Vector2(8, 8)
-		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		r.add_child(sw)
-		var note := Label.new()
-		note.add_theme_font_size_override("font_size", 12)
-		note.modulate = Color(1, 1, 1, 0.7)
-		note.add_theme_font_size_override("font_size", 11)
-		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # iki sütunda kısaltılmasın, alt satıra geçsin
-		note.custom_minimum_size = Vector2(60, 0)
+		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		v.add_theme_constant_override("separation", -3)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ih.add_child(v)
+		var n := Stil.yazi(R.name, 14)
+		n.clip_text = true
+		var note := Stil.yazi("", 11, Color(INK, 0.66))
+		note.clip_text = true
+		note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		v.add_child(n)
 		v.add_child(note)
-		r.add_child(v)
 		var minus := _button("−")
-		minus.custom_minimum_size = Vector2(36, 40)
-		minus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var cnt := Label.new()
+		var plus := _button("+")
+		for q in [minus, plus]:
+			q.custom_minimum_size = Vector2(33, 38)
+			q.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			q.add_theme_font_size_override("font_size", 18)
+			Stil.dar(q, [3, 1, 3, 4])
+		var cnt := Stil.yazi("0", 17)
 		cnt.custom_minimum_size = Vector2(20, 0)
 		cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var plus := _button("+")
-		plus.custom_minimum_size = Vector2(36, 40)
-		plus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var rk: String = R.k
+		cnt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		minus.pressed.connect(func(): _change_job(rk, -1))
 		plus.pressed.connect(func(): _change_job(rk, 1))
-		r.add_child(minus)
-		r.add_child(cnt)
-		r.add_child(plus)
+		rh2.add_child(minus)
+		rh2.add_child(cnt)
+		rh2.add_child(plus)
 		jgrid.add_child(r)
 		job_rows[rk] = {"note": note, "cnt": cnt, "minus": minus, "plus": plus, "row": r}
-	var ph := Label.new()
-	ph.text = "Boştakilerin önceliği"
-	ph.add_theme_font_size_override("font_size", 15)
-	ph.add_theme_color_override("font_color", FIRE)
-	jobs_sheet.get_meta("body").add_child(ph)
-	var pn := Label.new()
-	pn.text = "İşi olmayan köylüler hangi işe önce koşsun? Dokunarak Az / Normal / Yüksek arasında değiştir."
-	pn.add_theme_font_size_override("font_size", 12)
-	pn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pn.modulate = Color(1, 1, 1, 0.7)
-	jobs_sheet.get_meta("body").add_child(pn)
+	var jb2: VBoxContainer = jobs_sheet.get_meta("body")
+	jb2.add_child(Stil.baslik("Boştakilerin önceliği"))
+	jb2.add_child(Stil.yazi("İşi olmayan köylüler hangi işe önce koşsun?", 12, Color(INK, 0.7), true))
 	for pk in Game.PRIOK:
+		var pk_box := Stil.kutu([8, 2, 3, 2])
 		var pr := HBoxContainer.new()
-		var pl := Label.new()
-		pl.text = Game.PRION[pk]
-		pl.add_theme_font_size_override("font_size", 14)
+		pr.add_theme_constant_override("separation", 3)
+		pk_box.add_child(pr)
+		pr.add_child(Stil.resim(self, {"build": "ic_cekic", "water": "ic_drop", "food": "ic_berry", "wood": "ic_wood", "stone": "ic_stone"}[pk], 22))
+		var pl := Stil.yazi(" " + Game.PRION[pk], 14)
 		pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pr.add_child(pl)
-		var pb := _button("")
-		pb.custom_minimum_size = Vector2(96, 38)
-		pb.add_theme_font_size_override("font_size", 13)
-		var pk2: String = pk
-		pb.pressed.connect(func():
-			g.prio[pk2] = (int(g.prio[pk2]) + 1) % 3
-			_sync_prio())
-		pr.add_child(pb)
-		jobs_sheet.get_meta("body").add_child(pr)
-		prio_btns[pk] = pb
+		prio_btns[pk] = []
+		for lv in 3:
+			var pb := _button(Game.PRIOW[lv])
+			pb.toggle_mode = true
+			pb.custom_minimum_size = Vector2(66, 36)
+			pb.add_theme_font_size_override("font_size", 13)
+			Stil.giydir(pb, "sekme", [4, 4, 4, 6])
+			var pk2: String = pk
+			var lv2: int = lv
+			pb.pressed.connect(func():
+				g.prio[pk2] = lv2
+				_sync_prio())
+			pr.add_child(pb)
+			prio_btns[pk].append(pb)
+		jb2.add_child(pk_box)
 	side.add_child(jobs_sheet)
 
 	# gelişim paneli
@@ -417,7 +470,7 @@ func _ready() -> void:
 	kp_lbl.add_theme_font_size_override("font_size", 13)
 	var th: HBoxContainer = tech_sheet.get_meta("head")
 	th.add_child(kp_lbl)
-	th.move_child(kp_lbl, 1)
+	th.move_child(kp_lbl, th.get_child_count() - 2)
 	var tb: VBoxContainer = tech_sheet.get_meta("body")
 	var note := Label.new()
 	note.text = "Bilgi puanı; ilk kez yapılan işler, nüfus artışı, her yeni yıl ve totemlerle kazanılır."
@@ -517,7 +570,10 @@ func _ready() -> void:
 	bs.content_margin_right = 7
 	free_badge.add_theme_stylebox_override("normal", bs)
 	free_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	free_badge.position = Vector2(-16, -8)
+	free_badge.offset_left = 3
+	free_badge.offset_right = 3
+	free_badge.offset_top = -8
+	free_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # sola büyür: yandaki düğmenin altında kalmaz
 	jb.add_child(free_badge)
 	var tbn := _button("Gelişim")
 	tbn.custom_minimum_size = Vector2(0, 50)
@@ -532,7 +588,10 @@ func _ready() -> void:
 	ks.content_margin_right = 6
 	kp_badge.add_theme_stylebox_override("normal", ks)
 	kp_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	kp_badge.position = Vector2(-16, -8)
+	kp_badge.offset_left = 3
+	kp_badge.offset_right = 3
+	kp_badge.offset_top = -8
+	kp_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	tbn.add_child(kp_badge)
 	bb.text = "İnşa"
 	mainrow.add_child(bb)
@@ -544,7 +603,7 @@ func _ready() -> void:
 	side.offset_left = -350
 
 	# oyun bitti
-	over_box = _panel()
+	over_box = _cerceveli([24, 16, 24, 18])
 	over_box.visible = false
 	over_box.set_anchors_preset(Control.PRESET_CENTER)
 	var ov := VBoxContainer.new()
@@ -556,6 +615,7 @@ func _ready() -> void:
 	over_lbl = Label.new()
 	ov.add_child(over_lbl)
 	var ob := _button("Yeni kabile kur")
+	Stil.giydir(ob, "ana")
 	ob.pressed.connect(func(): open_newg())
 	ov.add_child(ob)
 	root.add_child(over_box)
@@ -593,19 +653,13 @@ func _make_theme() -> Theme:
 	var th := Theme.new()
 	th.default_font_size = 16
 	th.set_color("font_color", "Label", INK)
-	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.2, 0.14, 0.09, 0.94) if st != "pressed" and st != "hover_pressed" else FIRE
-		if st == "focus":
-			sb.bg_color = Color(0, 0, 0, 0)
-		sb.border_color = EDGE
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(12)
-		sb.content_margin_left = 10
-		sb.content_margin_right = 10
-		sb.content_margin_top = 6
-		sb.content_margin_bottom = 6
-		th.set_stylebox(st, "Button", sb)
+	var pay := [10, 5, 10, 7]
+	th.set_stylebox("normal", "Button", Stil.Kabart.yap(pay))
+	th.set_stylebox("hover", "Button", Stil.Kabart.yap(pay, {"bg": Color(0.31, 0.215, 0.135, 0.98)}))
+	th.set_stylebox("pressed", "Button", Stil.Kabart.yap(pay, {"bg": FIRE, "kenar": Color(1, 0.9, 0.62, 0.85), "basili": true}))
+	th.set_stylebox("hover_pressed", "Button", Stil.Kabart.yap(pay, {"bg": FIRE, "kenar": Color(1, 0.9, 0.62, 0.85), "basili": true}))
+	th.set_stylebox("disabled", "Button", Stil.Kabart.yap(pay, {"bg": Color(0.17, 0.12, 0.082, 0.85), "kenar": Color(0.6, 0.45, 0.28, 0.22)}))
+	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	# kaydırma çubuğu: gri kutu yerine ince, yuvarlak, sıcak tonlu
 	for bar in ["VScrollBar", "HScrollBar"]:
 		for st in ["scroll", "scroll_focus", "grabber", "grabber_highlight", "grabber_pressed"]:
@@ -654,11 +708,15 @@ func _sahne(h: float) -> Control:
 
 func _panel(bg := PANEL) -> PanelContainer:
 	var p := PanelContainer.new()
+	if bg == PANEL:
+		p.add_theme_stylebox_override("panel", Stil.Deri.yap([13, 8, 13, 8], {"pah": 9}))
+		return p
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = EDGE
 	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(12)
+	sb.corner_detail = 1   # kesik köşe: üst şeritlerle aynı biçim
+	sb.set_corner_radius_all(8)
 	sb.content_margin_left = 12
 	sb.content_margin_right = 12
 	sb.content_margin_top = 7
@@ -666,25 +724,39 @@ func _panel(bg := PANEL) -> PanelContainer:
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
+## büyük panel: dal çerçeveye gerilmiş deri
+func _cerceveli(m: Array) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Stil.Deri.yap(m, {"bg": Color(0.155, 0.105, 0.068, 0.985), "cerceve": true, "dikis": false, "r": 3}))
+	return p
+
+## bölüm başlığı (Kabile sekmelerine dağıtılırken "hdr" etiketiyle tanınır)
+func _hdr(s: String) -> HBoxContainer:
+	var h := Stil.baslik(s)
+	h.set_meta("hdr", s)
+	return h
+
 func _button(t: String) -> Button:
 	var b := Button.new()
 	b.text = t
 	b.focus_mode = Control.FOCUS_NONE
 	return b
 
-func _sheet(title: String) -> PanelContainer:
-	var p := _panel()
+func _sheet(title: String, simge := "") -> PanelContainer:
+	var p := _cerceveli([13, 9, 13, 9])
 	p.visible = false
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	var h := HBoxContainer.new()
-	var l := Label.new()
-	l.text = title
-	l.add_theme_font_size_override("font_size", 18)
+	h.add_theme_constant_override("separation", 8)
+	if simge != "":
+		h.add_child(Stil.resim(self, simge, 28))
+	var l := Stil.baslik(title)
+	(l.get_child(0) as Label).add_theme_font_size_override("font_size", 19)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(l)
-	var x := _button("×")
-	x.custom_minimum_size = Vector2(40, 40)
+	var x := _button("")
+	Stil.kapat(x)
 	x.pressed.connect(func(): open_sheet(null))
 	h.add_child(x)
 	v.add_child(h)
@@ -722,21 +794,21 @@ func any_sheet() -> bool:
 ## inşa kartı: üstte resim, altında ad ve bedel
 func _bcard(k: String, title: String, f: Callable) -> Button:
 	var b := _button("")
-	b.custom_minimum_size = Vector2(0, 80)
+	b.custom_minimum_size = Vector2(0, 76)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.clip_contents = true
 	b.pressed.connect(f)
 	var v := VBoxContainer.new()
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	v.offset_top = 3
-	v.offset_bottom = -3
-	v.add_theme_constant_override("separation", 0)
+	v.offset_bottom = -5
+	v.add_theme_constant_override("separation", -2)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
 	var ic := BIcon.new()
 	ic.kind = k
 	ic.view = main.view
-	ic.custom_minimum_size = Vector2(0, 40)
+	ic.custom_minimum_size = Vector2(0, 34)
 	ic.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(ic)
@@ -755,8 +827,15 @@ func _bcard(k: String, title: String, f: Callable) -> Button:
 	c.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(c)
+	var bd := HBoxContainer.new()   # bedel: simge + sayı
+	bd.alignment = BoxContainer.ALIGNMENT_CENTER
+	bd.add_theme_constant_override("separation", 8)
+	bd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bd.visible = false
+	v.add_child(bd)
 	b.set_meta("icon", ic)
 	b.set_meta("cost", c)
+	b.set_meta("bedel", bd)
 	return b
 
 func _set_bcat(k: String) -> void:
@@ -784,11 +863,27 @@ func _render_build() -> void:
 		var lock: bool = tk != "" and not g.tech.has(tk)
 		var cl: Label = b.get_meta("cost")
 		var ok: bool = g.afford(k)
-		cl.text = ("Gelişim: " + g.tech_def(tk).name) if lock else _cost_s(Game.BD[k].cost)
-		cl.add_theme_color_override("font_color", Color(1, 1, 1, 0.55) if lock else (Color("f3e6cf") if ok else Color("ff9a7a")))
-		b.modulate = Color(1, 1, 1, 0.45 if lock else 1.0)
+		cl.text = g.tech_def(tk).name if lock else "bedava"
+		cl.add_theme_color_override("font_color", Color("e9c48c") if lock else Color(INK, 0.8))
+		var bd: HBoxContainer = b.get_meta("bedel")
+		var cst: Dictionary = Game.BD[k].cost
+		var ucretli: bool = int(cst.w) > 0 or int(cst.s) > 0
+		cl.visible = lock or not ucretli
+		bd.visible = not cl.visible
+		var wok: bool = g.st.w >= cst.w
+		var sok: bool = g.st.s >= cst.s
+		var bkey := "%d%s%d%s" % [cst.w, wok, cst.s, sok]
+		if bd.visible and str(b.get_meta("bkey", "")) != bkey:
+			b.set_meta("bkey", bkey)
+			var e := []
+			if int(cst.w) > 0:
+				e.append(["w", int(cst.w), wok])
+			if int(cst.s) > 0:
+				e.append(["s", int(cst.s), sok])
+			Stil.bedel(self, bd, e, 13, 17.0)
+		b.modulate = Color(1, 1, 1, 0.62 if lock else 1.0)
 		b.get_meta("icon").dim = lock or not ok
-	build_note.text = BCAT[bcat].d + " Kilitli yapılar soluk; bedeli yetmeyenin bedeli kırmızı."
+	build_note.text = BCAT[bcat].d + " Soluk yapılar kilitli: altında gereken buluş yazar. Kırmızı sayı: malzeme yetmiyor."
 
 ## inşa kartının resmi: oyundaki çizim, yoksa sade kodla çizim
 class BIcon extends Control:
@@ -943,9 +1038,10 @@ const MGR_D := {"denge": "Her işe ihtiyaca göre kişi verir, biraz boşta bır
 
 func _sync_prio() -> void:
 	for pk in prio_btns:
-		var lv: int = g.prio.get(pk, 1)
-		prio_btns[pk].text = Game.PRIOW[lv]
-		prio_btns[pk].modulate = [Color(0.75, 0.75, 0.75), Color.WHITE, Color(1.0, 0.8, 0.45)][lv]
+		for lv in 3:
+			prio_btns[pk][lv].button_pressed = lv == int(g.prio.get(pk, 1))
+
+const JOBN := {"wood": "odun", "stone": "taş", "gather": "meyve", "water": "su"}
 
 func render_jobs() -> void:
 	if g == null:
@@ -965,14 +1061,13 @@ func render_jobs() -> void:
 		row.cnt.text = str(cnt[R.k])
 		row.row.modulate = Color(1, 1, 1, 0.55 if lock else 1.0)
 		if R.has("need"):
-			row.note.text = "%s gerekli" % Game.BD[R.need].name if lock else "%d/%d yer · %s" % [cnt[R.k], sl, R.note]
+			row.note.text = Game.BD[R.need].name if lock else "%d/%d yer" % [cnt[R.k], sl]
 		else:
-			row.note.text = R.note
+			row.note.text = JOBN.get(R.k, "")
 		row.minus.disabled = cnt[R.k] == 0
 		row.plus.disabled = fc == 0 or cnt[R.k] >= sl
 	free_lbl.text = "Serbest: %d" % fc
-	mgr_btn.text = "Açık" if g.mgr.on else "Kapalı"
-	mgr_btn.modulate = Color(1.0, 0.8, 0.45) if g.mgr.on else Color.WHITE
+	mgr_btn.button_pressed = g.mgr.on
 	for fk in mgr_focus:
 		mgr_focus[fk].button_pressed = g.mgr.on and g.mgr.f == fk
 	mgr_note.text = ("Odak: %s. %s +/− ile elle değiştirirsen kip kapanır." % [Game.MGR_F[g.mgr.f], MGR_D[g.mgr.f]]) if g.mgr.on else "Açarsan köy işleri ihtiyaca göre kendisi dağıtır."
@@ -1174,12 +1269,15 @@ func _refresh() -> void:
 	if build_sheet.visible:
 		_render_build()
 	# yalnız elde olanlar yazılır; hiçbiri yoksa su yeri
-	var ms: Array = []
-	for e in [["Çömlek", st.p], ["Deri", st.h], ["Kemik", st.b], ["Çakmak", st.fl], ["Alet", st.t], ["Giysi", st.c], ["Zırh", st.get("ar", 0)], ["Bakır", st.get("cu", 0)], ["Kalay", st.get("sn", 0)]]:
-		if int(e[1]) > 0:
-			ms.append("%s %d" % [e[0], int(e[1])])
-	mats.visible = true
-	mats.text = " · ".join(ms) if not ms.is_empty() else "Su sığası %d" % g.wcap()   # en çok bu kadar su saklanır
+	var var_mi := false
+	for mk in mats_l:
+		var q: int = int(st.get(mk, 0))
+		mats_l[mk].visible = q > 0
+		if q > 0:
+			var_mi = true
+			mats_l[mk].get_child(1).text = str(q)
+	mats_su.visible = not var_mi
+	mats_su.text = "Su sığası %d" % g.wcap()   # en çok bu kadar su saklanır
 	var can := Game.TECH.any(func(x): return g.tech_avail(x) and g.kp >= x.cost)
 	kp_badge.text = str(g.kp)
 	kp_badge.get_theme_stylebox("normal").bg_color = Color("8fd14f") if can else Color("c9b89a")
@@ -1397,12 +1495,14 @@ func _card() -> void:
 		main.view.sel = null
 		card.visible = false
 		return
-	card.custom_minimum_size = Vector2(320, 0) if compact else Vector2(380, 0)
+	card.custom_minimum_size = Vector2(320, 0) if compact else Vector2(440, 0)
 	card_t.add_theme_font_size_override("font_size", 14 if compact else 16)
 	card_t.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
 	card_t.text = (t + " · " + d) if compact else t
 	card_d.text = d
 	card_d.visible = not compact
+	card_t.add_theme_color_override("font_color", INK if compact else FIRE)
+	_card_resim(sel, compact)
 	card.visible = true
 	render_acts(sel)
 	if compact:
@@ -1412,6 +1512,29 @@ func _card() -> void:
 				c.add_theme_font_size_override("font_size", 12)
 	if card.size.x > card.get_combined_minimum_size().x + 1:
 		card.size = Vector2(0, 0)   # büyük karttan küçüğe geçince eski genişlikte kalmasın
+
+## kartın solundaki resim: köylünün yüzü ya da yapının kendisi
+func _card_resim(sel, compact: bool) -> void:
+	card_yuz.visible = sel.has("hunger")
+	var ad := ""
+	if sel.has("hunger"):
+		if not is_same(card_yuz.v, sel) or str(card_yuz.get_meta("r", "")) != str(sel.role):
+			card_yuz.v = sel
+			card_yuz.set_meta("r", str(sel.role))
+			card_yuz.queue_redraw()
+	elif sel.has("spk"):
+		ad = "sp_" + str(sel.spk)
+	elif sel.has("camp"):
+		ad = "camp_tent"
+	elif sel.has("amt"):
+		ad = {"tree": "ic_wood", "rock": "ic_stone", "bush": "ic_berry"}[sel.k]
+	elif sel.has("k"):
+		ad = BIcon.ALT.get(sel.k, "")
+		if ad == "":
+			ad = main.view.age_sp(sel.k)
+	card_im.visible = ad != "" and main.view.SP.has(ad)
+	card_im.ad = ad
+	card_im.custom_minimum_size = Vector2(24, 24) if compact else Vector2(58, 54)
 
 func _rn(r: String) -> String:
 	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban", "guard": "bekçi", "water": "sucu", "shaman": "şaman"}.get(r, r)
@@ -1434,7 +1557,10 @@ var acts_role := false
 var del_t := 0
 var del_b = null   # "Yık" onayı hangi bina için
 var kab_sheet: PanelContainer
-var stat_lbl: Label
+var durum_box: VBoxContainer   # göstergeler ve satırlar
+var durum_rows := []
+var gost := {}
+var gost_row: HBoxContainer
 var auto_rows := {}
 var log_box: VBoxContainer
 var log_key := ""
@@ -1444,26 +1570,45 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 	acts = HFlowContainer.new()
 	acts.add_theme_constant_override("h_separation", 6)
 	acts.add_theme_constant_override("v_separation", 6)
-	cv.add_child(acts)
+	card_v.add_child(acts)
 	# kabile paneli
-	kab_sheet = _sheet("Kabile")
+	kab_sheet = _sheet("Kabile", "b_totem")
 	var kb: VBoxContainer = kab_sheet.get_meta("body")
-	stat_lbl = Label.new()
-	stat_lbl.add_theme_font_size_override("font_size", 13)
-	stat_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	kb.add_child(stat_lbl)
-	var ah := Label.new()
-	ah.text = "Otomatik kurallar"
-	ah.add_theme_font_size_override("font_size", 15)
-	ah.add_theme_color_override("font_color", FIRE)
-	kb.add_child(ah)
+	durum_box = VBoxContainer.new()
+	durum_box.add_theme_constant_override("separation", 3)
+	kb.add_child(durum_box)
+	durum_box.add_child(Stil.baslik("Ayrıntılar"))
+	var gh2 := HBoxContainer.new()
+	gh2.add_theme_constant_override("separation", 5)
+	gost_row = gh2
+	kb.add_child(gh2)   # göstergeler Durum sekmesinin en başında (_kab_tabs_build taşır)
+	for e in [["f", "ic_berry", "yiyecek"], ["w", "ic_wood", "odun"], ["wa", "ic_drop", "su"], ["hap", "ic_happy", "keyif"]]:
+		var gk := Stil.kutu([7, 4, 7, 5], null, true)
+		var gv2 := VBoxContainer.new()
+		gv2.add_theme_constant_override("separation", 1)
+		gk.add_child(gv2)
+		var gu := HBoxContainer.new()
+		gu.add_theme_constant_override("separation", 5)
+		gu.add_child(Stil.resim(self, e[1], 24))
+		var gn := Stil.yazi("", 18)
+		gu.add_child(gn)
+		gv2.add_child(gu)
+		var gc := Stil.cubuk(0.0, FIRE, 40, 7)
+		gc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gv2.add_child(gc)
+		var gl2 := Stil.yazi(e[2], 11, Color(INK, 0.7))
+		gl2.clip_text = true
+		gv2.add_child(gl2)
+		gh2.add_child(gk)
+		gost[e[0]] = [gn, gc, gl2]
+	kb.add_child(_hdr("Otomatik kurallar"))
 	for e in [["wood", "Odun"], ["stone", "Taş"], ["food", "Yiyecek"], ["water", "Su"], ["winter", ""]]:
 		var key: String = e[0]
 		var r := HBoxContainer.new()
-		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 12)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		r.add_child(Stil.resim(self, {"wood": "ic_wood", "stone": "ic_stone", "food": "ic_berry", "water": "ic_drop", "winter": "ic_snow"}[key], 24))
+		var l := Stil.yazi("", 13, null, true)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		r.add_child(l)
 		var row := {"l": l, "name": e[1]}
 		if key != "winter":
@@ -1475,19 +1620,15 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 			pl.pressed.connect(func(): g.auto[key].thr = mini(300, g.auto[key].thr + 10); render_kab())
 			r.add_child(mi)
 			r.add_child(pl)
-		var tg := _button("")
-		tg.custom_minimum_size = Vector2(66, 36)
-		tg.toggle_mode = true
+		var tg := Stil.Anahtar.new()
 		tg.pressed.connect(func(): g.auto[key].on = tg.button_pressed; g.auto_t = 0.0; render_kab())
 		r.add_child(tg)
 		row.tg = tg
-		kb.add_child(r)
+		var rk2 := Stil.kutu([8, 2, 5, 2])
+		rk2.add_child(r)
+		kb.add_child(rk2)
 		auto_rows[key] = row
-	var lh := Label.new()
-	lh.text = "Olaylar (dokun: oraya git)"
-	lh.add_theme_font_size_override("font_size", 15)
-	lh.add_theme_color_override("font_color", FIRE)
-	kb.add_child(lh)
+	kb.add_child(_hdr("Olaylar (dokun: oraya git)"))
 	log_box = VBoxContainer.new()
 	log_box.add_theme_constant_override("separation", 3)
 	kb.add_child(log_box)
@@ -1568,6 +1709,10 @@ func _act(t: String, f: Callable, on := false) -> Button:
 	if on:
 		b.toggle_mode = true
 		b.button_pressed = true
+	if t in ["Saldır!", "Emin misin?", "Herkes silah başına"]:
+		Stil.giydir(b, "tehlike")
+	elif t.begins_with("Yükselt"):
+		Stil.giydir(b, "ana")
 	b.pressed.connect(f)
 	acts.add_child(b)
 	return b
@@ -1671,6 +1816,55 @@ func render_acts(sel) -> void:
 				del_t = Time.get_ticks_msec()
 				del_b = b)
 
+func _gosterge(k: String, n: String, o: float, alt: String) -> void:
+	var e: Array = gost[k]
+	e[0].text = n
+	e[1].o = clampf(o, 0.0, 1.0)
+	var c := Color("e5664a") if o < 0.45 else (FIRE if o < 0.95 else Color("8fc653"))
+	if e[1].renk != c:
+		e[1].renk = c
+		e[1].queue_redraw()
+	e[2].text = alt
+
+const DURUM_IC := {"Destan": "im_tac", "Senaryo": "im_rozet", "Mevsim": "ic_wheat", "Yiyecek": "ic_berry", "Kış hazırlığı": "ic_snow", "Bozulma": "ic_meat", "Depo yeri": "b_store", "Su": "ic_drop", "Giysi": "ik_c", "Sağlık": "ik_ot", "Yaşlar": "ic_people", "Malzeme": "ik_h",
+	"Savaş": "ik_yay", "Hayvanlar": "goat_graze", "Tehlike": "im_unlem", "Gelişim": "ik_kp", "Kültür": "b_menhir", "Ölüler": "b_grave", "Akıncı kampı": "camp_tent", "Av baskısı": "deer_graze0", "Zorluk": "im_rozet"}
+
+## "Ad: bilgi" satırları: simge, ad, bilgi. Satırlar bir kez kurulur, yazıları yerinde değişir
+func _durum_yaz(rows: Array) -> void:
+	while durum_rows.size() < rows.size():
+		var k := Stil.kutu([7, 2, 8, 2], null, durum_rows.size() % 2 == 1)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 7)
+		k.add_child(h)
+		var im := Stil.resim(self, "", 20)
+		h.add_child(im)
+		var a := Stil.yazi("", 13, FIRE)
+		a.custom_minimum_size = Vector2(92, 0)
+		a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(a)
+		var b := Stil.yazi("", 13, null, true)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(b)
+		durum_box.add_child(k)
+		durum_rows.append([k, im, a, b, false])
+	for i in durum_rows.size():
+		var r: Array = durum_rows[i]
+		r[0].visible = i < rows.size()
+		if i >= rows.size():
+			continue
+		var s: String = rows[i]
+		var p := s.find(": ")
+		var ad := s.left(p)
+		var de := s.substr(p + 2)
+		r[1].ad = DURUM_IC.get(ad, "im_rozet")
+		r[2].text = ad.get_slice(" (", 0)
+		r[3].text = Game.buyuk(de)
+		var kotu: bool = "eksik" in de or "SIĞMAZ" in de or "yangın" in de or (ad == "Tehlike" and de != "yok")
+		if kotu != r[4]:
+			r[4] = kotu
+			r[3].add_theme_color_override("font_color", Color("ffab8c") if kotu else INK)
+
 func render_kab() -> void:
 	if g == null or g.auto.is_empty():
 		return
@@ -1741,7 +1935,11 @@ func render_kab() -> void:
 		al[0].dolu = var_mi
 		al[0].queue_redraw()
 		al[1].add_theme_color_override("font_color", FIRE if var_mi else Color(0.95, 0.9, 0.8))
-	stat_lbl.text = "\n".join(rows)
+	_gosterge("f", str(int(g.st.f)), float(g.st.f) / maxf(1.0, fc.need_food), "%d gün yeter" % fc.food_days)
+	_gosterge("w", str(int(g.st.w)), float(g.st.w) / maxf(1.0, fc.winter_wood), "kışa %d gerek" % fc.winter_wood)
+	_gosterge("wa", str(int(g.st.get("wa", 0))), float(g.st.get("wa", 0)) / maxf(1.0, g.water_need() * 2.0), "günde %d içilir" % g.water_need())
+	_gosterge("hap", str(roundi(g.avg_hap())), g.avg_hap() / 100.0, Game.mood_word(g.avg_hap()))
+	_durum_yaz(rows)
 	render_goals()
 	var role_n := {"wood": "oduncu", "stone": "taşçı", "food": "yiyecek işçisi", "water": "sucu"}
 	for key in auto_rows:
@@ -1752,7 +1950,6 @@ func render_kab() -> void:
 		else:
 			row.l.text = "%s %d altına düşerse %s ekle" % [row.name, g.auto[key].thr, role_n[key]]
 		row.tg.button_pressed = on
-		row.tg.text = "Açık" if on else "Kapalı"
 	var lk := "%d|%s" % [g.elog.size(), g.elog[-1].m if not g.elog.is_empty() else ""]
 	if lk != log_key:
 		log_key = lk
@@ -1768,10 +1965,13 @@ func render_kab() -> void:
 		for k in range(g.elog.size() - 1, -1, -1):
 			var e: Dictionary = g.elog[k]
 			var b := _button("Gün %d · %s" % [e.d + 1, e.m])
-			b.add_theme_font_size_override("font_size", 12)
+			b.add_theme_font_size_override("font_size", 13)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.custom_minimum_size = Vector2(0, 30)
+			b.custom_minimum_size = Vector2(0, 32)
+			var ser := Color("e5664a") if e.w else (Color(FIRE, 0.75) if e.at != null else Color(INK, 0.22))
+			for stn in ["normal", "hover", "disabled"]:
+				b.add_theme_stylebox_override(stn, Stil.satir([10, 5, 8, 5], ser, stn == "hover"))
 			if e.w:
 				b.add_theme_color_override("font_color", Color("ffb08f"))
 			var at = e.at
@@ -1959,7 +2159,8 @@ var guide: PanelContainer
 var guide_lbl: Label
 var guide_ok: Button
 var guide_skip: Button
-var goal_lbl: Label
+var goal_box: VBoxContainer
+var goal_rows := []
 var newg: PanelContainer
 var newg_diff := 1
 var newg_btns := []
@@ -2000,6 +2201,7 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 			render_kab())
 	gh.add_child(guide_lbl)
 	guide_ok = _button("Tamam")
+	Stil.giydir(guide_ok, "ana")
 	guide_ok.add_theme_font_size_override("font_size", 13)
 	guide_ok.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	guide_ok.pressed.connect(func(): _tut_next())
@@ -2014,19 +2216,15 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	mid.add_child(guide)
 	mid.move_child(guide, 0)
 	# kabile panelinde hedefler
-	var hh := Label.new()
-	hh.text = "Hedefler"
-	hh.add_theme_font_size_override("font_size", 15)
-	hh.add_theme_color_override("font_color", FIRE)
+	var hh := _hdr("Hedefler")
 	kb.add_child(hh)
 	kb.move_child(hh, 0)
-	goal_lbl = Label.new()
-	goal_lbl.add_theme_font_size_override("font_size", 13)
-	goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	kb.add_child(goal_lbl)
-	kb.move_child(goal_lbl, 1)
+	goal_box = VBoxContainer.new()
+	goal_box.add_theme_constant_override("separation", 3)
+	kb.add_child(goal_box)
+	kb.move_child(goal_box, 1)
 	# yeni oyun paneli
-	newg = _panel()
+	newg = _cerceveli([19, 13, 17, 13])
 	newg.visible = false
 	newg.set_anchors_preset(Control.PRESET_CENTER)
 	newg.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -2037,12 +2235,24 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	newg_scroll = ScrollContainer.new()
 	newg_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	newg.add_child(newg_scroll)
-	newg_scroll.add_child(nv)
+	# başlık ve Başla/Vazgeç hep görünür; yalnız ortası kayar
+	var no := VBoxContainer.new()
+	no.add_theme_constant_override("separation", 8)
+	newg.add_child(no)
 	var nt := Label.new()
 	nt.text = "Yeni kabile"
 	nt.add_theme_font_size_override("font_size", 20)
-	nv.add_child(nt)
+	nt.add_theme_color_override("font_color", FIRE)
+	var nh := HBoxContainer.new()
+	nh.add_theme_constant_override("separation", 10)
+	nh.add_child(nt)
+	var nc := Stil.Cizgi.new()
+	nc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nh.add_child(nc)
+	no.add_child(nh)
+	no.add_child(newg_scroll)
+	newg_scroll.add_child(nv)
+	nv.add_child(Stil.baslik("Zorluk"))
 	var nr := HBoxContainer.new()
 	nr.add_theme_constant_override("separation", 6)
 	nv.add_child(nr)
@@ -2064,6 +2274,7 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	newg_tut.text = "Öğretici (İlk kış)"
 	newg_tut.focus_mode = Control.FOCUS_NONE
 	nv.add_child(newg_tut)
+	nv.add_child(Stil.baslik("Harita"))
 	var mr := HBoxContainer.new()
 	mr.add_theme_constant_override("separation", 4)
 	nv.add_child(mr)
@@ -2079,12 +2290,13 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 		map_btns[mk] = mb
 	var nb := HBoxContainer.new()
 	nb.add_theme_constant_override("separation", 8)
-	nv.add_child(nb)
+	no.add_child(nb)
 	var cancel := _button("Vazgeç")
 	cancel.custom_minimum_size = Vector2(0, 44)
 	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cancel.pressed.connect(func(): newg.visible = false)
 	var go := _button("Başla")
+	Stil.giydir(go, "ana")
 	go.custom_minimum_size = Vector2(0, 44)
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	go.pressed.connect(func():
@@ -2119,6 +2331,7 @@ func show_age(a: int) -> void:
 		age_d = m[3]
 		age_d.add_theme_font_size_override("font_size", 13)   # düğme kaydırmadan görünsün
 		var b := _button("Yeni çağa adım at")
+		Stil.giydir(b, "ana")
 		b.custom_minimum_size = Vector2(0, 44)
 		b.pressed.connect(func(): age_box.visible = false)
 		m[1].add_child(b)
@@ -2160,6 +2373,7 @@ func show_welcome() -> void:
 		m[2].add_theme_font_size_override("font_size", 26)
 		m[3].text = "Buz Çağı'nın sonunda beş kişilik bir kabile ilk ateşini yakıyor. Onları kışlardan, kurtlardan ve akınlardan geçir; Taş Çağı'ndan Tunç Çağı'na taşı."
 		var a := _button("Öğreticiyle başla (önerilen)")
+		Stil.giydir(a, "ana")
 		a.custom_minimum_size = Vector2(0, 46)
 		a.pressed.connect(func():
 			welcome_box.visible = false
@@ -2227,7 +2441,7 @@ func _sync_newg() -> void:
 
 func _fit_newg() -> void:
 	var nv: Control = newg_scroll.get_child(0)
-	newg_scroll.custom_minimum_size = Vector2(460, minf(nv.get_combined_minimum_size().y, newg.get_viewport_rect().size.y - 36))
+	newg_scroll.custom_minimum_size = Vector2(500, minf(nv.get_combined_minimum_size().y, newg.get_viewport_rect().size.y - 46 - 92))
 
 ## öğretici adımı bu kadar saniyedir açıksa (oyun zamanı) kendiliğinden geçer: dokunma adımında takılı kalmasın
 var _tut_at := {}
@@ -2301,33 +2515,87 @@ func goal_lines() -> Array:
 	return out
 
 func render_goals() -> void:
+	# [ad, şimdi, gereken, ödül]; gereken 0 = yalnız yazı, -1 = ara başlık
 	var rows := []
 	if g.epic_on():
-		rows.append("Destan · %s · şan %d/%d" % [g.epic_title(), int(g.epic.san), g.epic_max()])
+		rows.append(["Destan: %s · şan %d/%d" % [g.epic_title(), int(g.epic.san), g.epic_max()], 0, -1, ""])
 		for e in Game.EPIC:
-			if g.epic.done.has(e.k):
-				rows.append("%s · tamam" % e.n)
-			else:
-				var ep: Array = g.epic_prog(e.k)
-				rows.append("%s · %d/%d · +%d şan" % [e.n, mini(ep[0], ep[1]), ep[1], e.s])
-		rows.append("")
+			var ep: Array = [1, 1] if g.epic.done.has(e.k) else g.epic_prog(e.k)
+			rows.append([e.n, ep[0], ep[1], "+%d şan" % e.s])
+		rows.append(["Köyün hedefleri", 0, -1, ""])
 	for x in g.goal_list():
-		if g.goals_done.has(x.k):
-			rows.append("%s · tamam" % x.name)
-		else:
-			var pr := g.goal_prog(x.k)
-			rows.append("%s · %d/%d" % [x.name, mini(pr[0], pr[1]), pr[1]])
+		var pr: Array = [1, 1] if g.goals_done.has(x.k) else g.goal_prog(x.k)
+		if not g.goals_done.has(x.k) and pr[0] >= pr[1]:
+			pr = [pr[1], pr[1] + 1] if pr[1] <= 0 else [pr[1], pr[1]]
+		rows.append([x.name, pr[0], pr[1], ""])
 	if not g.quests.is_empty():
-		rows.append("")
-		rows.append("Değişen hedefler (biri bitince yenisi gelir):")
+		rows.append(["Değişen hedefler (biri bitince yenisi gelir)", 0, -1, ""])
 		for q in g.quests:
 			var qp := g.quest_prog(q)
-			rows.append("%s · %s" % [q.name, "kış bitince" if q.t == "nodeath" else "%d/%d" % [qp[0], qp[1]]])
+			if q.t == "nodeath":
+				rows.append([q.name, 0, 0, "kış bitince"])
+			else:
+				rows.append([q.name, qp[0], qp[1], ""])
 	var left := Game.GOALS.filter(func(x): return x.age > g.age).size()
 	if left > 0:
-		rows.append("Yeni çağda %d hedef daha açılır." % left)
-	goal_lbl.text = "\n".join(rows)
+		rows.append(["Yeni çağda %d hedef daha açılır." % left, 0, -1, ""])
+	while goal_rows.size() < rows.size():
+		var k := Stil.kutu([6, 2, 8, 2])
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		k.add_child(h)
+		var im := Onay.new()
+		im.custom_minimum_size = Vector2(18, 18)
+		im.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(im)
+		var a := Stil.yazi("", 13, null, true)
+		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(a)
+		var c := Stil.cubuk(0.0, FIRE, 74, 7)
+		h.add_child(c)
+		var n := Stil.yazi("", 12, Color(INK, 0.85))
+		n.custom_minimum_size = Vector2(58, 0)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(n)
+		goal_box.add_child(k)
+		goal_rows.append([k, im, a, c, n, -1])
+	for i in goal_rows.size():
+		var r: Array = goal_rows[i]
+		r[0].visible = i < rows.size()
+		if i >= rows.size():
+			continue
+		var w: Array = rows[i]
+		var ara: bool = w[2] < 0
+		var tamam: bool = w[2] > 0 and w[1] >= w[2]
+		var tur := 0 if ara else (2 if tamam else 1)
+		r[2].text = w[0]
+		r[3].visible = w[2] > 0 and not tamam
+		if w[2] > 0:
+			r[3].o = clampf(float(w[1]) / float(w[2]), 0.0, 1.0)
+		r[4].visible = not ara
+		r[4].text = "tamam" if tamam else (w[3] if w[2] == 0 else "%d/%d" % [mini(w[1], w[2]), w[2]])
+		if r[5] != tur:
+			r[5] = tur
+			r[1].visible = not ara
+			r[1].dolu = tamam
+			r[1].queue_redraw()
+			r[2].add_theme_color_override("font_color", FIRE if ara else (Color(INK, 0.6) if tamam else INK))
+			r[4].add_theme_color_override("font_color", Color("9be07a") if tamam else Color(INK, 0.85))
 
+## hedef kutucuğu: boş halka ya da yeşil onay
+class Onay extends Control:
+	var dolu := false
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var c := size * 0.5
+		if dolu:
+			draw_circle(c, 7.5, Color(0.42, 0.66, 0.3), true, -1.0, true)
+			draw_polyline(PackedVector2Array([c + Vector2(-3.6, 0.2), c + Vector2(-1, 2.9), c + Vector2(3.9, -2.7)]), Color("f6ffe9"), 1.9, true)
+		else:
+			draw_arc(c, 6.8, 0, TAU, 28, Color(0.86, 0.68, 0.44, 0.75), 1.5, true)
 
 # ---------------- 2. kademe: olaylar, takas, zafer, dönüş özeti, kenar okları ----------------
 var ev_box: PanelContainer
@@ -2372,7 +2640,7 @@ func fit_modals() -> void:
 			continue
 		var sc: ScrollContainer = m[1]
 		var v: VBoxContainer = m[2]
-		var room: float = (p.get_parent() as Control).size.y - 24.0
+		var room: float = (p.get_parent() as Control).size.y - 34.0
 		# uzun metinli kartta seçenekler ekran dışında kalmasın: önce resim kalkar, yer varsa geri gelir
 		# (kart ilk ölçülürken yazı daha sarılmamış, boyu yanlış olabiliyor)
 		for art in [ev_art, win_art]:
@@ -2482,18 +2750,7 @@ func _boost_wheels() -> void:
 		_wheel_boost(n)
 
 func _modal(w: float) -> Array:
-	var p := _panel(Color(PANEL.r, PANEL.g, PANEL.b, 0.97))
-	var msb: StyleBoxFlat = p.get_theme_stylebox("panel").duplicate()
-	msb.border_color = Color(FIRE, 0.45)
-	msb.set_border_width_all(2)
-	msb.set_corner_radius_all(16)
-	msb.shadow_color = Color(0, 0, 0, 0.5)
-	msb.shadow_size = 16
-	msb.content_margin_left = 16
-	msb.content_margin_right = 16
-	msb.content_margin_top = 12
-	msb.content_margin_bottom = 12
-	p.add_theme_stylebox_override("panel", msb)
+	var p := _cerceveli([19, 14, 19, 15])
 	p.visible = false
 	p.set_anchors_preset(Control.PRESET_CENTER)
 	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -2510,9 +2767,15 @@ func _modal(w: float) -> Array:
 	modals.append([p, sc, v])
 	p.visibility_changed.connect(func(): fit_modals.call_deferred())   # açılır açılmaz doğru boyda olsun
 	var t := Label.new()
-	t.add_theme_font_size_override("font_size", 20)
+	t.add_theme_font_size_override("font_size", 21)
 	t.add_theme_color_override("font_color", FIRE)
-	v.add_child(t)
+	var th := HBoxContainer.new()
+	th.add_theme_constant_override("separation", 10)
+	th.add_child(t)
+	var tc := Stil.Cizgi.new()
+	tc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	th.add_child(tc)
+	v.add_child(th)
 	var d := Label.new()
 	d.add_theme_font_size_override("font_size", 14)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2553,6 +2816,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	back_lbl = m[3]
 	back_lbl.add_theme_font_size_override("font_size", 13)
 	var bb := _button("Devam")
+	Stil.giydir(bb, "ana")
 	bb.custom_minimum_size = Vector2(0, 44)
 	bb.pressed.connect(func():
 		back_box.visible = false
@@ -2572,6 +2836,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	var wh := HBoxContainer.new()
 	wh.add_theme_constant_override("separation", 8)
 	var wc := _button("Devam et")
+	Stil.giydir(wc, "ana")
 	wc.custom_minimum_size = Vector2(0, 44)
 	wc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wc.pressed.connect(func(): g.stats.ack = 1; win_box.visible = false)
@@ -2586,18 +2851,21 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	root.move_child(newg, root.get_child_count() - 1)
 	root.move_child(turn, root.get_child_count() - 1)
 	# takas paneli
-	trade_sheet = _sheet("Tüccar")
+	trade_sheet = _sheet("Tüccar", "ik_cu")
 	trade_rows = trade_sheet.get_meta("body")
 	side.add_child(trade_sheet)
 	side.move_child(trade_sheet, side.get_child_count() - 2)
 	# kabile paneli: tüccar düğmesi ve başarımlar
 	kab_trade = _button("Tüccar burada: takas et")
 	kab_trade.add_theme_font_size_override("font_size", 14)
+	kab_trade.custom_minimum_size = Vector2(0, 42)
+	Stil.giydir(kab_trade, "ana")
 	kab_trade.pressed.connect(func(): open_trade())
 	kb.add_child(kab_trade)
 	kb.move_child(kab_trade, 0)
 	var adv := _button("Şimdi ne yapmalıyım?")
 	adv.add_theme_font_size_override("font_size", 14)
+	adv.custom_minimum_size = Vector2(0, 38)
 	adv.add_theme_color_override("font_color", FIRE)
 	adv.pressed.connect(func():
 		adv_on = true
@@ -2610,23 +2878,22 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	adv_lbl.visible = false
 	kb.add_child(adv_lbl)
 	kb.move_child(adv_lbl, 1)
-	var xh := Label.new()
-	xh.text = "Keşif"
-	xh.add_theme_font_size_override("font_size", 15)
-	xh.add_theme_color_override("font_color", FIRE)
+	var xh := _hdr("Keşif")
 	kb.add_child(xh)
 	kb.move_child(xh, 3)
 	exped_lbl = Label.new()
 	exped_lbl.add_theme_font_size_override("font_size", 13)
 	exped_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	kb.add_child(exped_lbl)
-	kb.move_child(exped_lbl, 4)
+	var xk2 := Stil.kutu([10, 7, 10, 7])
+	xk2.add_child(exped_lbl)
+	kb.add_child(xk2)
+	kb.move_child(xk2, 4)
 	var xr := HBoxContainer.new()
 	xr.add_theme_constant_override("separation", 6)
 	kb.add_child(xr)
 	kb.move_child(xr, 5)
 	for n in [2, 3]:
-		var eb := _button("%d kişi · %d yiyecek" % [n, n * 6])
+		var eb := _button("Sefer: %d kişi, %d yiyecek" % [n, n * 6])
 		eb.add_theme_font_size_override("font_size", 13)
 		eb.clip_text = true
 		eb.custom_minimum_size = Vector2(60, 40)
@@ -2643,15 +2910,16 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	tribe_box.add_theme_constant_override("separation", 4)
 	kb.add_child(tribe_box)
 	kb.move_child(tribe_box, 3)
-	var ah := Label.new()
-	ah.text = "Başarımlar"
-	ah.add_theme_font_size_override("font_size", 15)
-	ah.add_theme_color_override("font_color", FIRE)
-	kb.add_child(ah)
+	kb.add_child(_hdr("Başarımlar"))
 	ach_lbl = Label.new()
 	ach_lbl.add_theme_font_size_override("font_size", 12)
 	ach_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	kb.add_child(ach_lbl)
+	var ag := GridContainer.new()
+	ag.columns = 2
+	ag.add_theme_constant_override("h_separation", 5)
+	ag.add_theme_constant_override("v_separation", 5)
+	kb.add_child(ag)
 	for a in Game.ACH:
 		var ro := HBoxContainer.new()
 		ro.add_theme_constant_override("separation", 8)
@@ -2668,24 +2936,25 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		var dl := Label.new()
 		dl.text = a.d
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dl.custom_minimum_size = Vector2(100, 0)
 		dl.add_theme_font_size_override("font_size", 11)
 		dl.add_theme_color_override("font_color", Color(0.72, 0.65, 0.56))
 		iv.add_child(dl)
 		ro.add_child(iv)
-		kb.add_child(ro)
+		var ak := Stil.kutu([6, 4, 6, 4])
+		ak.add_child(ro)
+		ag.add_child(ak)
 		ach_rows[a.k] = [yl, al]
 	_kab_tabs_build.call_deferred()
 	# yeni oyun: senaryolar
-	var sl := Label.new()
-	sl.text = "Senaryo"
-	sl.add_theme_font_size_override("font_size", 14)
+	var sl := Stil.baslik("Senaryo")
 	nv.add_child(sl)
-	nv.move_child(sl, 1)
+	nv.move_child(sl, 0)
 	var sf := HFlowContainer.new()
 	sf.add_theme_constant_override("h_separation", 6)
 	sf.add_theme_constant_override("v_separation", 6)
 	nv.add_child(sf)
-	nv.move_child(sf, 2)
+	nv.move_child(sf, 1)
 	for k in Game.SCEN:
 		var b := _button(Game.SCEN[k].name)
 		b.toggle_mode = true
@@ -2701,12 +2970,12 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 			_sync_newg())
 		sf.add_child(b)
 		scen_btns[k] = b
-	newg.custom_minimum_size = Vector2(460, 0)
+	newg.custom_minimum_size = Vector2(540, 0)
 	_ready_d(root)
 	perk_box = VBoxContainer.new()
 	perk_box.add_theme_constant_override("separation", 4)
 	nv.add_child(perk_box)
-	nv.move_child(perk_box, 3)
+	nv.move_child(perk_box, 2)
 	perk_lbl = Label.new()
 	perk_lbl.add_theme_font_size_override("font_size", 13)
 	perk_lbl.add_theme_color_override("font_color", FIRE)
@@ -2750,17 +3019,13 @@ func _kab_tabs_build() -> void:
 	for t in KTABS:
 		var b := _button(t[1])
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(0, 32)
+		b.custom_minimum_size = Vector2(0, 34)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 11)
+		b.add_theme_font_size_override("font_size", 12)
 		b.size_flags_stretch_ratio = 2.0 + t[1].length()   # uzun ad (Komşular) kesilmesin
 		b.clip_text = true   # yedi sekme panel genişliğini aşmasın
 		row.add_child(b)   # önce sahneye: yoksa oyunun teması değil varsayılan koyu tema kopyalanıyordu (seçili sekme okunmuyordu)
-		for stn in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-			var tsb: StyleBox = b.get_theme_stylebox(stn).duplicate()
-			tsb.content_margin_left = 3
-			tsb.content_margin_right = 3
-			b.add_theme_stylebox_override(stn, tsb)
+		Stil.giydir(b, "sekme", [3, 5, 3, 7])
 		var k: String = t[0]
 		b.pressed.connect(func(): _kab_show(k))
 		kab_tbtns[k] = b
@@ -2773,14 +3038,15 @@ func _kab_tabs_build() -> void:
 		kab_boxes[t[0]] = box
 	var cur := "durum"
 	for c in kids:
-		if c is Label and KHDR.has(c.text):
-			cur = KHDR[c.text]
+		if c.has_meta("hdr") and KHDR.has(c.get_meta("hdr")):
+			cur = KHDR[c.get_meta("hdr")]
 		var t: String = cur
 		if c == tribe_box:
 			t = "komsu"
-		elif c == stat_lbl:
+		elif c == durum_box or c == gost_row:
 			t = "durum"
 		c.reparent(kab_boxes[t])
+	kab_boxes["durum"].move_child(gost_row, 0)
 	_halk_build()
 	_soy_build()
 	_tore_build()
@@ -2788,9 +3054,12 @@ func _kab_tabs_build() -> void:
 
 # ---------------- Halk: bütün köylülerin listesi ----------------
 var halk_f := "hepsi"
+const HALK_AD := {"hepsi": "Hepsi", "cocuk": "Çocuk", "yetiskin": "Yetişkin", "yasli": "Yaşlı", "hasta": "Hasta"}
 var halk_key := ""
 var halk_sum: Label
-var halk_list: VBoxContainer
+var halk_list: GridContainer
+var halk_bos: Label
+var halk_p := []   # satır havuzu: her yenilemede baştan kurulmasın
 var halk_fb := {}
 
 func open_kabile(tab := "durum") -> void:
@@ -2820,12 +3089,13 @@ func _halk_build() -> void:
 	var fr := HBoxContainer.new()
 	fr.add_theme_constant_override("separation", 4)
 	box.add_child(fr)
-	for e in [["hepsi", "Hepsi"], ["cocuk", "Çocuklar"], ["yetiskin", "Yetişkinler"], ["yasli", "Yaşlılar"], ["hasta", "Hasta"]]:
+	for e in HALK_AD.keys().map(func(q): return [q, HALK_AD[q]]):
 		var b := _button(e[1])
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(0, 30)
+		b.custom_minimum_size = Vector2(0, 34)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 11)
+		b.add_theme_font_size_override("font_size", 12)
+		Stil.giydir(b, "sekme", [3, 5, 3, 7])
 		b.clip_text = true
 		var k: String = e[0]
 		b.pressed.connect(func():
@@ -2834,8 +3104,12 @@ func _halk_build() -> void:
 			render_halk())
 		fr.add_child(b)
 		halk_fb[k] = b
-	halk_list = VBoxContainer.new()
-	halk_list.add_theme_constant_override("separation", 3)
+	halk_bos = Stil.yazi("Bu grupta kimse yok.", 13, Color(INK, 0.7))
+	box.add_child(halk_bos)
+	halk_list = GridContainer.new()
+	halk_list.columns = 2
+	halk_list.add_theme_constant_override("h_separation", 5)
+	halk_list.add_theme_constant_override("v_separation", 5)
 	box.add_child(halk_list)
 
 func render_halk() -> void:
@@ -2855,7 +3129,10 @@ func render_halk() -> void:
 		if v.sick:
 			sick += 1
 	var n: int = g.vil.size()
-	halk_sum.text = "Nüfus %d · kulübelerde yer %d\n%d çocuk · %d yetişkin · %d yaşlı · %d kadın, %d erkek%s" % [n, g.cap(), kids, n - kids - old, old, f, n - f, (" · %d hasta" % sick) if sick > 0 else ""]
+	halk_sum.text = "%d kişi · kulübelerde %d yer · %d kadın, %d erkek" % [n, g.cap(), f, n - f]
+	var say := {"hepsi": n, "cocuk": kids, "yetiskin": n - kids - old, "yasli": old, "hasta": sick}
+	for k in halk_fb:
+		halk_fb[k].text = "%s %d" % [HALK_AD[k], say[k]]
 	for k in halk_fb:
 		halk_fb[k].button_pressed = k == halk_f
 	var list := g.vil.filter(func(v):
@@ -2868,49 +3145,95 @@ func render_halk() -> void:
 	list.sort_custom(func(a, b): return a.age > b.age)
 	var key := halk_f + "|"
 	for v in list:
-		key += "%d%s%d%d%d%s," % [v.id, v.role, int(v.age), int(v.hap / 20), 1 if v.sick else 0, v.get("cr", "")]
+		key += "%d%s%d%d%d%s," % [v.id, v.role, int(v.age), int(v.hap / 20), (1 if v.sick else 0) + (2 if v.get("cold", false) else 0), v.get("cr", "")]
 	key += str(g.chief)
 	if key == halk_key:
 		return
 	halk_key = key
-	for c in halk_list.get_children():
-		halk_list.remove_child(c)
-		c.queue_free()
-	if list.is_empty():
-		var l := Label.new()
-		l.text = "Bu grupta kimse yok."
-		l.add_theme_font_size_override("font_size", 12)
-		halk_list.add_child(l)
-		return
-	for v in list:
-		var who: String = "çocuk" if v.child else _rn(v.role)
-		var tags := []
-		if int(v.id) == g.chief:
-			tags.append("REİS")
-		if v.get("cr", "") != "":
-			tags.append("kriz")
+	halk_bos.visible = list.is_empty()
+	while halk_p.size() < list.size():
+		halk_p.append(_halk_satir())
+	for i in halk_p.size():
+		var r: Dictionary = halk_p[i]
+		r.b.visible = i < list.size()
+		if i >= list.size():
+			continue
+		var v: Dictionary = list[i]
+		r.v = v
+		r.yuz.v = v
+		r.yuz.queue_redraw()
+		r.ad.text = v.name
+		r.ad.add_theme_color_override("font_color", FIRE if int(v.id) == g.chief else INK)
+		var alt: String = "Reis · " if int(v.id) == g.chief else ""
+		alt += "%d yaş · %s" % [int(v.age), "çocuk" if v.child else _rn(v.role)]
+		if v.sick:
+			alt += " · hasta"
+		r.alt.text = alt
+		r.alt.add_theme_color_override("font_color", Color("ffab8c") if v.sick else Color(INK, 0.72))
+		r.hap.o = v.hap / 100.0
+		r.hap.renk = Color("e5664a") if v.hap < 35 else (FIRE if v.hap < 65 else Color("8fc653"))
+		r.hap.queue_redraw()
+		# sağda tek simge: en önemli durum
+		var im := ""
+		if v.sick:
+			im = "im_hasta"
+		elif v.get("cr", "") != "":
+			im = "im_bulut"
+		elif v.get("cold", false):
+			im = "im_usume"
 		elif int(v.get("insp", -1)) == g.day:
-			tags.append("ilham")
-		if v.age >= Game.OLD_AGE:
-			tags.append("yaşlı")
-		if v.sick:
-			tags.append("hasta")
-		if v.get("ti", "") != "":
-			tags.append(Game.TITLES[v.ti])
-		var b := _button("%s · %d yaşında · %s · %s · %s%s" % [v.name, int(v.age), "kadın" if v.get("sx", "m") == "f" else "erkek", who, Game.mood_word(v.hap), (" · " + ", ".join(tags)) if not tags.is_empty() else ""])
-		b.add_theme_font_size_override("font_size", 12)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 30)
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		if v.sick:
-			b.add_theme_color_override("font_color", Color("ffb08f"))
-		var vv: Dictionary = v
-		b.pressed.connect(func():
-			open_sheet(null)
-			main.view.sel = vv
-			main.jump_to(vv.x, vv.y))
-		halk_list.add_child(b)
+			im = "im_ilham"
+		elif int(v.id) == g.chief:
+			im = "im_tac"
+		elif v.get("ti", "") != "":
+			im = "im_rozet"
+		r.im.ad = im
+
+func _halk_satir() -> Dictionary:
+	var r := {"v": {}}
+	var b := _button("")
+	b.custom_minimum_size = Vector2(0, 48)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_stylebox_override("normal", Stil.satir())
+	b.add_theme_stylebox_override("hover", Stil.satir([8, 5, 8, 5], null, true))
+	var h := HBoxContainer.new()
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 6
+	h.offset_right = -6
+	h.add_theme_constant_override("separation", 7)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(h)
+	r.yuz = Stil.yuz(self, {}, 38)
+	h.add_child(r.yuz)
+	var w := VBoxContainer.new()
+	w.add_theme_constant_override("separation", -2)
+	w.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(w)
+	r.ad = Stil.yazi("", 14)
+	r.alt = Stil.yazi("", 11)
+	for l in [r.ad, r.alt]:
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		w.add_child(l)
+	var ara := Control.new()
+	ara.custom_minimum_size = Vector2(0, 4)
+	ara.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.add_child(ara)
+	r.hap = Stil.cubuk(0.5, FIRE, 40, 5)
+	r.hap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w.add_child(r.hap)
+	r.im = Stil.resim(self, "", 20)
+	h.add_child(r.im)
+	b.pressed.connect(func():
+		var vv: Dictionary = r.v
+		open_sheet(null)
+		main.view.sel = vv
+		main.jump_to(vv.x, vv.y))
+	r.b = b
+	halk_list.add_child(b)
+	return r
 
 func _kab_show(k: String) -> void:
 	kab_tab = k
@@ -3023,6 +3346,7 @@ func open_trade() -> void:
 	render_trade()
 
 var trade_key := ""
+var trade_ui := []   # teklif kartlarının değişen parçaları
 func render_trade() -> void:
 	# yalnız teklifler ya da stok değişince yeniden kur (düğme basılırken silinmesin)
 	# satırlar yalnız teklif değişince kurulur; stok yazısı ve düğmenin açıklığı yerinde güncellenir
@@ -3031,11 +3355,7 @@ func render_trade() -> void:
 		tk = str(g.trader.until - g.day) + "|" + str(g.trader.offers.size())
 	if tk == trade_key and trade_rows.get_child_count() == 1 + (g.trader.offers.size() if g.trader != null else 0):
 		if g.trader != null:
-			for k in g.trader.offers.size():
-				var o: Dictionary = g.trader.offers[k]
-				var r: HBoxContainer = trade_rows.get_child(k + 1)
-				(r.get_child(0) as Label).text = "%d %s ver, %d %s al\n%d kez kaldı · sende %d" % [o.gn, Game.RESN[o.give], o.gt, Game.RESN[o.get], o.left, g.st.get(o.give, 0)]
-				(r.get_child(1) as Button).disabled = not g.can_trade(o)
+			_trade_sync()
 		return
 	trade_key = tk
 	for c in trade_rows.get_children():
@@ -3043,28 +3363,57 @@ func render_trade() -> void:
 		c.queue_free()
 	if g.trader == null:
 		return
-	var n := Label.new()
-	n.text = "%d gün daha kalacak. Bakır cevheri yalnızca tüccarlarda bulunur." % maxi(1, g.trader.until - g.day)
-	n.add_theme_font_size_override("font_size", 12)
-	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	n.modulate = Color(1, 1, 1, 0.75)
-	trade_rows.add_child(n)
+	trade_ui = []
+	trade_rows.add_child(Stil.yazi("%d gün daha kalacak. Bakır cevheri yalnızca tüccarlarda bulunur." % maxi(1, g.trader.until - g.day), 12, Color(INK, 0.75), true))
 	for k in g.trader.offers.size():
 		var o: Dictionary = g.trader.offers[k]
+		var kt := Stil.kutu([10, 5, 6, 5], null, true)
 		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", 8)
-		var l := Label.new()
-		l.text = "%d %s ver, %d %s al\n%d kez kaldı · sende %d" % [o.gn, Game.RESN[o.give], o.gt, Game.RESN[o.get], o.left, g.st.get(o.give, 0)]
-		l.add_theme_font_size_override("font_size", 14)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.add_child(l)
+		r.add_theme_constant_override("separation", 6)
+		kt.add_child(r)
+		var ver := _mal(o.give, o.gn)
+		r.add_child(ver)
+		r.add_child(Stil.simge("ok", 24, FIRE))
+		r.add_child(_mal(o.get, o.gt))
 		var b := _button("Takas")
-		b.custom_minimum_size = Vector2(96, 46)
-		b.disabled = not g.can_trade(o)
+		Stil.giydir(b, "ana")
+		b.custom_minimum_size = Vector2(84, 44)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var kk: int = k
 		b.pressed.connect(func(): if g.trade(kk): render_trade())   # stok yazısı yerinde güncellenir
 		r.add_child(b)
-		trade_rows.add_child(r)
+		trade_rows.add_child(kt)
+		trade_ui.append([ver.get_meta("alt"), b, r.get_child(2).get_meta("alt")])
+	_trade_sync()
+
+## takas kartında bir mal: büyük simge, miktar ve ad, altında küçük yazı
+func _mal(res: String, n: int) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_theme_constant_override("separation", 7)
+	h.add_child(Stil.resim(self, Stil.KAYNAK.get(res, ""), 36))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -3)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(v)
+	var a := Stil.yazi("%d %s" % [n, "bakır" if res == "cu" else Game.RESN[res]], 15)
+	a.clip_text = true
+	a.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	v.add_child(a)
+	var b := Stil.yazi("", 11, Color(INK, 0.7))
+	v.add_child(b)
+	h.set_meta("alt", b)
+	return h
+
+func _trade_sync() -> void:
+	for k in mini(trade_ui.size(), g.trader.offers.size()):
+		var o: Dictionary = g.trader.offers[k]
+		var sende := int(g.st.get(o.give, 0))
+		trade_ui[k][0].text = "sende %d" % sende
+		trade_ui[k][0].add_theme_color_override("font_color", Color("ffab8c") if sende < int(o.gn) else Color(INK, 0.7))
+		trade_ui[k][2].text = "%d kez kaldı" % o.left if o.left > 0 else "bitti"
+		trade_ui[k][1].disabled = not g.can_trade(o)
 
 func edge_hit(p: Vector2):
 	if not edges.is_visible_in_tree():
@@ -3187,7 +3536,7 @@ func backup_result(err: String) -> void:
 		show_toast("Geri yüklenemedi: " + err, true)
 var slot_rows: VBoxContainer
 var cfg_box: PanelContainer
-var cfg_rows: VBoxContainer
+var cfg_rows: GridContainer
 var stat_box: PanelContainer
 var vlog_box: PanelContainer
 var alarm_btn: Button
@@ -3196,35 +3545,39 @@ var vlog_lbl: Label
 var stat_lbl2: Label
 var stat_graph: Graph
 
-func _mbtn(parent: Control, t: String, f: Callable) -> Button:
+func _mbtn(parent: Control, t: String, f: Callable, simge := "", tur := "") -> Button:
 	var b := _button(t)
-	b.custom_minimum_size = Vector2(0, 44)
+	b.custom_minimum_size = Vector2(0, 46)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if tur != "":
+		Stil.giydir(b, tur)
+	if simge != "":
+		Stil.simgeli(b, simge)
 	b.pressed.connect(f)
 	parent.add_child(b)
 	return b
 
 func _back_row(parent: Control, box: PanelContainer) -> void:
-	_mbtn(parent, "Geri", func(): box.visible = false; menu_box.visible = true)
+	_mbtn(parent, "Geri", func(): box.visible = false; menu_box.visible = true, "geri")
 
 func _ready_d(root: Control) -> void:
-	var m := _modal(360)
+	var m := _modal(420)
 	menu_box = m[0]
 	m[2].text = "Menü"
 	m[3].visible = false
 	# telefonda (390 px) 7 düğme alt alta sığmıyordu: "Devam et" boydan boya, ötekiler iki sütun
-	_mbtn(m[1], "Devam et", func(): menu_box.visible = false)
+	_mbtn(m[1], "Devam et", func(): menu_box.visible = false, "", "ana")
 	var mv := GridContainer.new()
 	mv.columns = 2
 	mv.add_theme_constant_override("h_separation", 6)
 	mv.add_theme_constant_override("v_separation", 6)
 	m[1].add_child(mv)
-	_mbtn(mv, "Yeni kabile", func(): menu_box.visible = false; open_newg())
-	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true)
-	_mbtn(mv, "Yedekle / geri yükle", func(): menu_box.visible = false; bak_box.visible = true)
-	_mbtn(mv, "İstatistik", func(): menu_box.visible = false; render_stats(); stat_box.visible = true)
-	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true)
-	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true))
+	_mbtn(mv, "Yeni kabile", func(): menu_box.visible = false; open_newg(), "yeni")
+	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true, "kayit")
+	_mbtn(mv, "Yedekleme", func(): menu_box.visible = false; bak_box.visible = true, "yedek")
+	_mbtn(mv, "İstatistik", func(): menu_box.visible = false; render_stats(); stat_box.visible = true, "grafik")
+	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true, "ayar")
+	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true), "foto")
 	root.add_child(menu_box)
 	# kayıt yuvaları
 	m = _modal(460)
@@ -3247,12 +3600,14 @@ func _ready_d(root: Control) -> void:
 	_back_row(m[1], bak_box)
 	root.add_child(bak_box)
 	# ayarlar
-	m = _modal(460)
+	m = _modal(560)
 	cfg_box = m[0]
 	m[2].text = "Ayarlar"
 	m[3].visible = false
-	cfg_rows = VBoxContainer.new()
-	cfg_rows.add_theme_constant_override("separation", 6)
+	cfg_rows = GridContainer.new()
+	cfg_rows.columns = 2
+	cfg_rows.add_theme_constant_override("h_separation", 7)
+	cfg_rows.add_theme_constant_override("v_separation", 6)
 	m[1].add_child(cfg_rows)
 	_back_row(m[1], cfg_box)
 	root.add_child(cfg_box)
@@ -3284,6 +3639,7 @@ func _ready_d(root: Control) -> void:
 	_back_row(m[1], vlog_box)
 	root.add_child(vlog_box)
 	alarm_btn = _button("Silah başı!")
+	Stil.giydir(alarm_btn, "tehlike")
 	alarm_btn.add_theme_font_size_override("font_size", 15)
 	# sağda, ana düğme sırasının üstünde (soldaki bilgi kartının üstüne binmesin)
 	alarm_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -3359,8 +3715,11 @@ func render_slots() -> void:
 	for k in range(1, 4):
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 6)
+		var no := Stil.yazi(str(k), 20, FIRE)
+		no.custom_minimum_size = Vector2(20, 0)
+		r.add_child(no)
 		var l := Label.new()
-		l.text = "Yuva %d: %s" % [k, main.slot_info(k)]
+		l.text = main.slot_info(k)
 		l.add_theme_font_size_override("font_size", 13)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -3382,42 +3741,53 @@ func render_slots() -> void:
 			else:
 				show_toast("Yüklenemedi.", false))
 		r.add_child(lb)
-		slot_rows.add_child(r)
+		var sk := Stil.kutu([10, 4, 6, 4], null, true)
+		sk.add_child(r)
+		slot_rows.add_child(sk)
 
 func _cfg_row(t: String, opts: Array, cur: int, f: Callable) -> void:
 	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 6)
-	var l := Label.new()
-	l.text = t
-	l.add_theme_font_size_override("font_size", 14)
+	r.add_theme_constant_override("separation", 2)
+	var l := Stil.yazi(t, 13)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(l)
+	if opts.is_empty():
+		# aç/kapa anahtarı
+		var a := Stil.Anahtar.new()
+		a.button_pressed = cur == 1
+		a.pressed.connect(func(): f.call(a.button_pressed))
+		r.add_child(a)
 	for k in opts.size():
 		var b := _button(opts[k])
 		b.toggle_mode = true
 		b.button_pressed = k == cur
-		b.custom_minimum_size = Vector2(0, 38)
-		b.add_theme_font_size_override("font_size", 13)
+		b.custom_minimum_size = Vector2(0, 36)
+		b.add_theme_font_size_override("font_size", 12)
+		Stil.giydir(b, "sekme", [7, 4, 7, 6])
 		var kk: int = k
 		b.pressed.connect(func(): f.call(kk); render_cfg())
 		r.add_child(b)
-	cfg_rows.add_child(r)
+	var kt := Stil.kutu([10, 2, 5, 2], null, true)
+	kt.custom_minimum_size = Vector2(0, 42)
+	kt.add_child(r)
+	cfg_rows.add_child(kt)
 
 func render_cfg() -> void:
 	for c in cfg_rows.get_children():
 		cfg_rows.remove_child(c)
 		c.queue_free()
 	var c: Dictionary = main.cfg
-	_cfg_row("Arayüz boyutu", ["Küçük", "Normal", "Büyük"], int(c.ui), func(k): main.cfg_set("ui", k))
-	_cfg_row("Ekran kenarı okları", ["Açık", "Kapalı"], 0 if c.edges else 1, func(k): main.cfg_set("edges", k == 0))
-	_cfg_row("Uygulamadan çıkınca duraklat", ["Açık", "Kapalı"], 0 if c.pause_bg else 1, func(k): main.cfg_set("pause_bg", k == 0))
-	_cfg_row("Bildirimler", ["Önemliler", "Hepsi"], 0 if c.quiet else 1, func(k): main.cfg_set("quiet", k == 0))
-	_cfg_row("Gece karanlığı", ["Açık", "Hafif"], 0 if c.night else 1, func(k): main.cfg_set("night", k == 0))
-	_cfg_row("Görüntü efektleri", ["Açık", "Kapalı"], 0 if c.get("fx", true) else 1, func(k): main.cfg_set("fx", k == 0))
-	_cfg_row("Uzun gölgeler", ["Açık", "Kapalı"], 0 if c.get("shad", true) else 1, func(k): main.cfg_set("shad", k == 0))
-	_cfg_row("Ateş parlaması", ["Açık", "Gece"], 0 if c.get("glowfx", true) else 1, func(k): main.cfg_set("glowfx", k == 0))
+	_cfg_row("Arayüz", ["Küçük", "Normal", "Büyük"], int(c.ui), func(k): main.cfg_set("ui", k))
+	_cfg_row("Yalnız önemli bildirimler", [], 1 if c.quiet else 0, func(k): main.cfg_set("quiet", k))
 	_cfg_row("Müzik", ["Kapalı", "Az", "Normal"], int(c.get("music", 2)), func(k): main.cfg_set("music", k))
+	_cfg_row("Ekran kenarı okları", [], 1 if c.edges else 0, func(k): main.cfg_set("edges", k))
 	_cfg_row("Sesler", ["Kapalı", "Az", "Normal"], int(c.get("sfx", 2)), func(k): main.cfg_set("sfx", k))
+	_cfg_row("Çıkınca oyunu duraklat", [], 1 if c.pause_bg else 0, func(k): main.cfg_set("pause_bg", k))
+	_cfg_row("Koyu gece", [], 1 if c.night else 0, func(k): main.cfg_set("night", k))
+	_cfg_row("Görüntü efektleri", [], 1 if c.get("fx", true) else 0, func(k): main.cfg_set("fx", k))
+	_cfg_row("Uzun gölgeler", [], 1 if c.get("shad", true) else 0, func(k): main.cfg_set("shad", k))
+	_cfg_row("Gündüz de ateş parlaması", [], 1 if c.get("glowfx", true) else 0, func(k): main.cfg_set("glowfx", k))
 
 func render_stats() -> void:
 	var st: Dictionary = g.stats
@@ -3488,33 +3858,51 @@ func render_tribes() -> void:
 	tribe_key = key
 	for c in tribe_box.get_children():
 		c.queue_free()
-	var h := Label.new()
-	h.text = "Komşular"
-	h.add_theme_font_size_override("font_size", 15)
-	h.add_theme_color_override("font_color", FIRE)
-	tribe_box.add_child(h)
+	tribe_box.add_child(Stil.baslik("Komşular"))
 	var unk := 0
 	for tb in g.tribes:
 		if not tb.found:
 			unk += 1
 			continue
-		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 13)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var tags := ""
+		var tc := Color(tb.col).lerp(INK, 0.35)
+		var k := Stil.kutu([11, 6, 8, 7], tc, true)
+		var kv := VBoxContainer.new()
+		kv.add_theme_constant_override("separation", 3)
+		k.add_child(kv)
+		tribe_box.add_child(k)
+		var h1 := HBoxContainer.new()
+		h1.add_theme_constant_override("separation", 7)
+		kv.add_child(h1)
+		h1.add_child(Stil.yazi(tb.n, 16, tc))
+		var ozet := Stil.yazi("%s · %d kişi · %s yönde" % [Game.TATT[tb.att].n, tb.pop, g.dir_word(tb.i + 0.5, tb.j + 0.5)], 12, Color(INK, 0.75))
+		ozet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ozet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ozet.clip_text = true
+		ozet.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		h1.add_child(ozet)
 		if tb.get("al", false):
-			tags += " · Müttefik"
+			h1.add_child(Stil.yazi("Müttefik", 13, Color("9be07a")))
+		var h2 := HBoxContainer.new()
+		h2.add_theme_constant_override("separation", 7)
+		kv.add_child(h2)
+		var rc := Color("e5664a") if tb.rel < -20 else (FIRE if tb.rel < 30 else Color("8fc653"))
+		h2.add_child(Stil.yazi("İlişki", 12, Color(INK, 0.7)))
+		h2.add_child(Stil.cubuk((tb.rel + 100) / 200.0, rc, 90, 8))
+		var rl := Stil.yazi("%s (%d)" % [g.tribe_rel_word(tb.rel), tb.rel], 13, rc.lerp(INK, 0.3))
+		rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h2.add_child(rl)
+		var bz: int = g.tribe_str()
+		var on: int = g.tribe_power(tb)
+		h2.add_child(Stil.resim(self, "ik_yay", 18))
+		h2.add_child(Stil.yazi("biz %d, onlar %d" % [bz, on], 13, Color("9be07a") if bz > on else Color("ffab8c")))
 		if tb.get("tr", false):
-			tags += " · ticaret yolu (kervan %d gün sonra)" % maxi(0, int(tb.get("cv", 0)) - g.day)
-		l.text = "%s · %s · %d kişi · %s yönde%s\nİlişki: %s (%d) · güçleri %d, bizim gücümüz %d" % [tb.n, Game.TATT[tb.att].n, tb.pop, g.dir_word(tb.i + 0.5, tb.j + 0.5), tags, g.tribe_rel_word(tb.rel), tb.rel, g.tribe_power(tb), g.tribe_str()]
-		l.add_theme_color_override("font_color", Color(tb.col).lerp(INK, 0.55))
-		tribe_box.add_child(l)
+			kv.add_child(Stil.yazi("Ticaret yolu açık: kervan %d gün sonra" % maxi(0, int(tb.get("cv", 0)) - g.day), 12, Color("e9c48c")))
 		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", 6)
-		tribe_box.add_child(r)
-		var bt: Array = [["Hediye (20 yiyecek)", "gift"]]
+		r.add_theme_constant_override("separation", 5)
+		kv.add_child(r)
+		var bt: Array = [["Hediye: 20 yiyecek", "gift"]]
 		if tb.rel < -20:
-			bt.append(["Barış (30 yiy., 10 deri)", "peace"])
+			bt.append(["Barış: 30 yiy, 10 deri", "peace"])
 		if g.tech.has("ticaret") and not tb.get("tr", false):
 			bt.append(["Ticaret yolu", "route"])
 		if g.tech.has("ticaret") and not tb.get("al", false):
@@ -3523,10 +3911,14 @@ func render_tribes() -> void:
 			bt.append(["Emin misin?" if tribe_arm == int(tb.id) else "Saldır!", "atk"])
 		for e in bt:
 			var b := _button(e[0])
-			b.add_theme_font_size_override("font_size", 13)
+			b.add_theme_font_size_override("font_size", 13 if bt.size() < 4 else 11)
 			b.clip_text = true
 			b.custom_minimum_size = Vector2(60, 38)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.size_flags_stretch_ratio = 4.0 + str(e[0]).length()
+			Stil.dar(b, [5, 5, 5, 7])
+			if e[1] == "atk":
+				Stil.giydir(b, "tehlike", [5, 5, 5, 7])
 			var act: String = e[1]
 			var t: Dictionary = tb
 			b.pressed.connect(func(): _tribe_act(t, act))
@@ -3590,32 +3982,37 @@ func _ages_row() -> String:
 
 # ---------------- Reis ve soy (Halk sekmesinin başı) ----------------
 var soy_lbl: Label
+var soy_yuz: Control
 
 func _soy_build() -> void:
 	var box: VBoxContainer = kab_boxes["halk"]
-	var h := Label.new()
-	h.text = "Reis ve soy"
-	h.add_theme_font_size_override("font_size", 15)
-	h.add_theme_color_override("font_color", FIRE)
+	var h := Stil.baslik("Reis ve soy")
 	box.add_child(h)
 	box.move_child(h, 0)
 	soy_lbl = Label.new()
 	soy_lbl.add_theme_font_size_override("font_size", 12)
 	soy_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(soy_lbl)
-	box.move_child(soy_lbl, 1)
-	var h2 := Label.new()
-	h2.text = "Halk"
-	h2.add_theme_font_size_override("font_size", 15)
-	h2.add_theme_color_override("font_color", FIRE)
-	box.add_child(h2)
-	box.move_child(h2, 2)
+	soy_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	soy_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var sk := Stil.kutu([8, 6, 10, 6], null, true)
+	var sh := HBoxContainer.new()
+	sh.add_theme_constant_override("separation", 10)
+	sk.add_child(sh)
+	soy_yuz = Stil.yuz(self, {}, 46)
+	sh.add_child(soy_yuz)
+	sh.add_child(soy_lbl)
+	box.add_child(sk)
+	box.move_child(sk, 1)
 
 func render_soy() -> void:
 	if soy_lbl == null or g == null:
 		return
 	var cv = g.chief_v()
 	var ls := []
+	soy_yuz.visible = cv != null
+	if cv != null and not is_same(soy_yuz.v, cv):
+		soy_yuz.v = cv
+		soy_yuz.queue_redraw()
 	if cv != null:
 		var tr: String = cv.get("tr", "")
 		ls.append("Reis: %s, %d yaşında%s · %s" % [cv.name, int(cv.age), (" · " + Game.TRAITS[tr].n) if Game.TRAITS.has(tr) else "", g.chief_desc(cv)])
@@ -3640,10 +4037,7 @@ var tore_btns := {}
 func _tore_build() -> void:
 	var box: VBoxContainer = kab_boxes["kural"]
 	var at := 0
-	var h := Label.new()
-	h.text = "Töreler"
-	h.add_theme_font_size_override("font_size", 15)
-	h.add_theme_color_override("font_color", FIRE)
+	var h := Stil.baslik("Töreler")
 	box.add_child(h)
 	box.move_child(h, at)
 	at += 1
@@ -3661,13 +4055,15 @@ func _tore_build() -> void:
 		done[k] = 1
 		done[x] = 1
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
+		row.add_theme_constant_override("separation", 6)
 		for kk in [k, x]:
+			if kk == x:
+				row.add_child(Stil.yazi("ya da", 11, Color(INK, 0.55)))
 			var b := _button(Game.TORE[kk].n)
 			b.toggle_mode = true
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.custom_minimum_size = Vector2(0, 30)
-			b.add_theme_font_size_override("font_size", 12)
+			b.custom_minimum_size = Vector2(0, 36)
+			b.add_theme_font_size_override("font_size", 13)
 			b.clip_text = true
 			var key: String = kk
 			b.pressed.connect(func():
@@ -3679,13 +4075,16 @@ func _tore_build() -> void:
 		box.move_child(row, at)
 		at += 1
 	tore_desc = Label.new()
-	tore_desc.add_theme_font_size_override("font_size", 12)
+	tore_desc.add_theme_font_size_override("font_size", 13)
 	tore_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(tore_desc)
-	box.move_child(tore_desc, at)
+	var tk := Stil.kutu([10, 6, 10, 6], Color(FIRE, 0.8), true)
+	tk.add_child(tore_desc)
+	box.add_child(tk)
+	box.move_child(tk, at)
 	at += 1
 	tore_go = _button("Töreyi koy (geri alınmaz)")
-	tore_go.custom_minimum_size = Vector2(0, 34)
+	tore_go.custom_minimum_size = Vector2(0, 42)
+	Stil.giydir(tore_go, "ana")
 	tore_go.pressed.connect(func():
 		if tore_sel == "":
 			return

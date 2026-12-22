@@ -189,7 +189,7 @@ func _init():
 		gc.update(0.05)
 		if gc.cult >= c0 + 5:
 			break
-	ok.append(["şaman ritüeli yapar", why == "ok" and gc.cult >= c0 + 5 and gc.rit_cd.get("ata", 0) > gc.day])
+	ok.append(["şaman ritüeli yapar (harita %d: %s)" % [gc.seed, why], why == "ok" and gc.cult >= c0 + 5 and gc.rit_cd.get("ata", 0) > gc.day])
 	# geç oyun töreni: taş ve odun harcar, kültür getirir; çağı gelmeden açılmaz
 	var z_age0: int = gc.age
 	gc.age = 0
@@ -205,7 +205,7 @@ func _init():
 		gc.update(0.05)
 		if gc.cult >= z_c1 + 39.9:
 			break
-	ok.append(["taş dikme töreni taş harcar, kültür getirir", z_rw0 != "ok" and z_rw == "ok" and z_s1 <= 80 and gc.cult >= z_c1 + 39.9])   # kayan nokta payı
+	ok.append(["taş dikme töreni taş harcar, kültür getirir (%s)" % z_rw, z_rw0 != "ok" and z_rw == "ok" and z_s1 <= 80 and gc.cult >= z_c1 + 39.9])   # kayan nokta payı
 	gc.age = z_age0
 	gc.event = gc.make_event("senlik")
 	gc.resolve_event(0)
