@@ -32,6 +32,24 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
+// hücre sınırına yaklaşık uzaklık (düz kenarlı çokgenler)
+float catlak(vec2 p) {
+	vec2 g = floor(p);
+	vec2 f = fract(p);
+	float a = 8.0;
+	float b = 8.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 o = vec2(float(x), float(y));
+			vec2 h = g + o;
+			vec2 r = o + 0.15 + 0.7 * vec2(hash(h + 0.31), hash(h * 1.7 + 11.13)) - f;
+			float d = length(r);
+			if (d < a) { b = a; a = d; } else if (d < b) { b = d; }
+		}
+	}
+	return (b - a) * 0.5;
+}
+
 void fragment() {
 	// alan 8 bit: komşu örneklerin ortalaması basamakları siler, kıyı pürüzsüz akar
 	vec2 px = SCREEN_PIXEL_SIZE;
@@ -67,9 +85,20 @@ void fragment() {
 			col = mix(col, c_deep, depth * 0.85);
 			if (ice > 0.5) {
 				// donmuş: akış yok, buz çatlakları
-				vec3 ic = vec3(0.78, 0.86, 0.90) + (noise(wpos / 60.0) - 0.5) * 0.08;
-				float cr = abs(noise(wpos / 26.0) - 0.5);
-				ic -= (1.0 - smoothstep(0.0, 0.03, cr)) * 0.16;
+				vec3 ic = vec3(0.72, 0.82, 0.88) + (noise(wpos / 60.0) - 0.5) * 0.10;
+				ic = mix(ic, ic * vec3(0.84, 0.92, 0.97), depth * 0.7);
+				// düz kenarlı, kırık kırık çatlaklar: büyük buz levhaları ve daha soluk küçükler
+				vec2 cw = wpos * vec2(1.0, 1.9) + (noise(wpos / 9.0) - 0.5) * 5.0;
+				float c1 = catlak(cw / 120.0) * 120.0;
+				float c2 = catlak(cw / 47.0 + 3.7) * 47.0;
+				float m1 = smoothstep(0.30, 0.55, noise(wpos / 70.0 + 5.0));
+				float m2 = smoothstep(0.52, 0.72, noise(wpos / 38.0));
+				ic += vec3(0.13, 0.11, 0.09) * (1.0 - smoothstep(0.0, 5.0, c1)) * m1 * 0.6;   // çatlak boyunca beyaz kırılma
+				ic -= vec3(0.20, 0.15, 0.11) * (1.0 - smoothstep(0.4, 1.5, c1)) * m1;
+				ic -= vec3(0.12, 0.09, 0.06) * (1.0 - smoothstep(0.3, 1.1, c2)) * m2;
+				// rüzgârın yığdığı ince kar
+				float kr = noise(wpos / vec2(46.0, 15.0)) * 0.65 + noise(wpos / vec2(15.0, 6.0) + 8.0) * 0.35;
+				ic = mix(ic, vec3(0.90, 0.93, 0.95), smoothstep(0.50, 0.74, kr) * 0.75);
 				col = mix(ic * 0.93, ic, sh);
 			} else {
 				vec2 fd = normalize(flow);

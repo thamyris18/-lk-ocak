@@ -87,12 +87,19 @@ for i in range(3):
 # ---- kelebek kanadı (sağ; beyaz zemin, koyu kenar), yaprak ----
 S = 8; im = Image.new('RGBA', (28 * S, 32 * S)); d = ImageDraw.Draw(im)
 def blob(pts, c): d.polygon([(x * S, y * S) for x, y in pts], fill=c)
-up = [(1, 15), (6, 6), (14, 1), (23, 1), (27, 5), (25, 12), (17, 17), (5, 18)]; lo = [(2, 16), (12, 17), (20, 20), (21, 26), (15, 31), (8, 28), (3, 21)]
-for p in (up, lo):
-    blob(p, (40, 28, 22, 255)); cx = sum(x for x, _ in p) / len(p); cy = sum(y for _, y in p) / len(p)
-    blob([(cx + (x - cx) * .74 - .6, cy + (y - cy) * .74) for x, y in p], (255, 255, 255, 255))
-    d.ellipse([(cx + 2.4) * S, (cy - 2.6) * S, (cx + 5.4) * S, (cy + .4) * S], fill=(70, 48, 36, 255))
-out['kelebek'] = (im.filter(ImageFilter.GaussianBlur(S * .7)).resize((28, 32), Image.LANCZOS), 0, 16, 4)
+def kanat(cx, cy, rx, ry, ac):
+    """yumuşak, köke doğru koyulan kanat: ince koyu kenar, kenarda açık benekler"""
+    yy, xx = np.mgrid[0:32 * S, 0:28 * S] / S; c, s = np.cos(ac), np.sin(ac)
+    u = ((xx - cx) * c + (yy - cy) * s) / rx; v = (-(xx - cx) * s + (yy - cy) * c) / ry
+    v = v * (1.25 - .3 * u); r = np.hypot(u, v)                         # köke doğru sivrilir
+    a = np.clip((1 - r) * 9, 0, 1); k = np.clip((.86 - r) * 9, 0, 1); kok = np.clip((np.hypot(xx, yy - 16) - 2) / 13, .35, 1)
+    dm = (np.abs(np.sin(np.arctan2(v, u) * 7)) < .16) * (r > .3) * .22   # damarlar
+    f = (1 - dm) * (.72 + .28 * kok); L = [92, 62, 44]
+    rgb = np.stack([L[q] * (1 - k) + 255 * f * k for q in range(3)], -1)
+    bn = (np.abs(r - .9) < .045) & (np.abs(np.sin(np.arctan2(v, u) * 6 + .5)) < .35) & (u > 0); rgb[bn] = 238
+    return Image.fromarray(np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+im.alpha_composite(kanat(10.5, 22.5, 11, 7.2, .62)); im.alpha_composite(kanat(13.2, 9.6, 14.5, 8.0, -.52))
+out['kelebek'] = (im.filter(ImageFilter.GaussianBlur(S * .25)).resize((28, 32), Image.LANCZOS), 0, 16, 4)
 im = Image.new('RGBA', (36 * S, 20 * S)); d = ImageDraw.Draw(im)
 blob([(2, 10), (9, 3), (18, 1), (27, 4), (34, 10), (27, 16), (18, 19), (9, 17)], (225, 225, 225, 255)); blob([(2, 10), (9, 3), (18, 1), (27, 4), (34, 10)], (255, 255, 255, 255))
 d.line([(0, 10 * S), (33 * S, 10 * S)], fill=(150, 140, 130, 255), width=S)

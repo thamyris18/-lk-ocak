@@ -42,7 +42,8 @@ def feather(name, tint=None, k=1.0, blur=0):
 
 for q in range(4):
     # çimen ve toprak sakin olsun ki ağaçlar, binalar ve köylüler öne çıksın
-    feather(f"t_g{q}", k=0.45, blur=1.6).save(f"{out}/g{q}.png")
+    # çimen tek renk: ayrıntıyı ground.gdshader verir; karedeki doku uzaktan ızgara gibi tekrar ediyordu
+    feather(f"t_g{q}", k=0.0, blur=1.6).save(f"{out}/g{q}.png")
     feather(f"t_d{q}", k=0.45, blur=1.5).save(f"{out}/d{q}.png")
     feather(f"t_d{q}", (240, 242, 245, .35) if q == 3 else (206, 186, 138, .45), k=0.45, blur=1.5).save(f"{out}/s{q}.png")
     feather(f"t_w{q}", k=0.35, blur=3).save(f"{out}/w{q}.png")

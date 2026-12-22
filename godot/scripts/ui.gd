@@ -1030,6 +1030,16 @@ func show_toast(msg: String, warn: bool) -> void:
 	# önemsiz haberler yalnızca olay günlüğüne yazılır (Kabile paneli)
 	if not warn and main.cfg.quiet and MINOR.any(func(m): return m in msg):
 		return
+	# aynı bildirim üst üste yığılmasın: ekrandakinin yanına ×2, ×3 yazılır, süresi baştan başlar
+	for c: Control in toasts.get_children():
+		if not c.is_queued_for_deletion() and c.get_meta("msg", "") == msg:
+			var kac: int = int(c.get_meta("kac", 1)) + 1
+			c.set_meta("kac", kac)
+			var cl: Label = c.get_child(0)
+			cl.text = "%s  ×%d" % [msg, kac]
+			cl.custom_minimum_size.x = minf(262, 7 * cl.text.length())
+			_toast_sure(c)
+			return
 	var p := _panel(Color(0.27, 0.08, 0.04, 0.9) if warn else Color(PANEL.r, PANEL.g, PANEL.b, 0.86))
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1057,12 +1067,20 @@ func show_toast(msg: String, warn: bool) -> void:
 	p.modulate.a = 0.0
 	var tin := p.create_tween()
 	tin.tween_property(p, "modulate:a", 1.0, 0.25)
+	p.set_meta("msg", msg)
+	_toast_sure(p)
+	_toast_yer()
+
+func _toast_sure(p: Control) -> void:
+	var eski = p.get_meta("tw") if p.has_meta("tw") else null
+	if eski != null and eski.is_valid():
+		eski.kill()
+		p.modulate.a = 1.0
 	var tw := p.create_tween()
 	tw.tween_interval(3.6)
 	tw.tween_property(p, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(p.queue_free)
 	p.set_meta("tw", tw)
-	_toast_yer()
 
 ## pencere açıkken bildirimler bekler (altından taşıyordu); kart açıkken yalnız üstüne sığanlar görünür
 func _toast_yer() -> void:
@@ -1080,7 +1098,7 @@ func _toast_yer() -> void:
 		c.visible = ok
 		if ok:
 			y += h + 4.0
-		var tw = c.get_meta("tw", null)
+		var tw = c.get_meta("tw") if c.has_meta("tw") else null
 		if tw != null and tw.is_valid():
 			if ok:
 				tw.play()
@@ -1510,6 +1528,19 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 	lay.add_child(mini)
 
 ## ana düğme simgeleri: oyunun kendi resimlerinden
+## başarım yıldızı (yazı tipinde yıldız yok): kazanılınca dolu altın, yoksa boş çizgi
+class Yildiz extends Control:
+	var dolu := false
+	func _draw() -> void:
+		var c := Vector2(size.x * 0.5, size.y * 0.5 + 0.5)
+		var pts := PackedVector2Array()
+		for q in 11:
+			var r := 8.5 if q % 2 == 0 else 3.8
+			pts.append(c + Vector2(0, -r).rotated(q * PI / 5.0))
+		if dolu:
+			draw_colored_polygon(pts.slice(0, 10), FIRE)
+		draw_polyline(pts, FIRE if dolu else Color(0.55, 0.48, 0.4), 1.3, true)
+
 class MIcon extends Control:
 	var kind := ""
 	var ui
@@ -1524,9 +1555,9 @@ class MIcon extends Control:
 		var src := Rect2(s[0], s[1], s[2], s[3])
 		if kind == "kab":
 			src.size.y *= 0.34   # totemin kartal başı
-		var k := minf((size.x + 4.0) / src.size.x, (size.y + 5.0) / src.size.y)
+		var k := minf(size.x / src.size.x, (size.y + 2.0) / src.size.y)
 		var z := src.size * k
-		var o := (size - z) * 0.5 + Vector2(0, -1)
+		var o := (size - z) * 0.5 + Vector2(0, 1)
 		draw_texture_rect_region(view.sheet_of(n), Rect2(o + Vector2(0, 1.2), z), src, Color(0, 0, 0, 0.45))
 		draw_texture_rect_region(view.sheet_of(n), Rect2(o, z), src)
 
@@ -1703,10 +1734,13 @@ func render_kab() -> void:
 		render_soy()
 	elif kab_tab == "kural":
 		render_tore()
-	var ar := []
+	ach_lbl.text = "%d / %d kazanıldı" % [main.meta.ach.size(), Game.ACH.size()]
 	for a in Game.ACH:
-		ar.append("%s%s · %s" % ["[x] " if main.meta.ach.has(a.k) else "[ ] ", a.name, a.d])
-	ach_lbl.text = "%d/%d kazanıldı\n" % [main.meta.ach.size(), Game.ACH.size()] + "\n".join(ar)
+		var al: Array = ach_rows[a.k]
+		var var_mi: bool = main.meta.ach.has(a.k)
+		al[0].dolu = var_mi
+		al[0].queue_redraw()
+		al[1].add_theme_color_override("font_color", FIRE if var_mi else Color(0.95, 0.9, 0.8))
 	stat_lbl.text = "\n".join(rows)
 	render_goals()
 	var role_n := {"wood": "oduncu", "stone": "taşçı", "food": "yiyecek işçisi", "water": "sucu"}
@@ -1762,6 +1796,7 @@ class Mini extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 	## zemin: kare başına bir piksel (N×N), çizerken izometrik dönüşümle serilir. Sis üstüne fog.gd'nin dokusu çizilir:
 	## keşifte (sis değişince) yeniden kurmak gerekmez. Eskiden 2N×N resim piksel piksel boyanıyor (~16 ms) ve
@@ -1798,12 +1833,45 @@ class Mini extends Control:
 		draw_circle(p, r + 0.9, Color(0.08, 0.05, 0.03, 0.85), true, -1.0, true)
 		draw_circle(p, r, c, true, -1.0, true)
 
+	# haritanın gösterdiği kare bölge: sol üst köşe (a) ve kenar (en). Başta yalnız keşfedilen çevre büyük görünür,
+	# keşfettikçe açılır; sonunda bütün harita
+	var a := Vector2.ZERO
+	var en := 0.0
+
 	func w2m(x: float, y: float) -> Vector2:
 		# kare koordinatı -> küçük harita noktası
-		var k := W / (Game.N * 2.0)
-		return Vector2((x - y) * k + W / 2, (x + y) * k / 2)
+		var k := W / (en * 2.0)
+		return Vector2((x - a.x - y + a.y) * k + W / 2, (x - a.x + y - a.y) * k / 2)
+
+	func icinde(x: float, y: float) -> bool:
+		return x >= a.x and y >= a.y and x <= a.x + en and y <= a.y + en
+
+	func _alan() -> void:
+		var g: Game = ui.g
+		var N := Game.N
+		en = N
+		a = Vector2.ZERO
+		if g.seen.size() != N * N:
+			return
+		var x0 := N
+		var y0 := N
+		var x1 := 0
+		var y1 := 0
+		# ikişer atlayarak bakmak yeter
+		for j in range(0, N, 2):
+			for i in range(0, N, 2):
+				if g.seen[j * N + i]:
+					x0 = mini(x0, i); x1 = maxi(x1, i)
+					y0 = mini(y0, j); y1 = maxi(y1, j)
+		if x1 < x0:
+			return
+		# 8'lik adımlarla büyür: her keşifte kıpırdamasın
+		var boy := maxi(x1 - x0, y1 - y0) + 8
+		en = minf(N, maxf(32.0, ceilf(boy / 8.0) * 8.0))
+		a = Vector2(clampf(roundf((x0 + x1 - en) / 2.0), 0, N - en), clampf(roundf((y0 + y1 - en) / 2.0), 0, N - en))
 
 	var rd := 0.0
+	var alan_t := 0.0
 
 	func _process(dt: float) -> void:
 		if ui.g == null or ui.g.tiles.is_empty() or not visible:
@@ -1812,13 +1880,18 @@ class Mini extends Control:
 		if key != built:   # sis değişince değil, günde bir (sis fog.gd'nin dokusundan çizilir)
 			built = key
 			_build()
+			alan_t = 0.0
+		alan_t -= dt
+		if alan_t <= 0:
+			alan_t = 4.0
+			_alan()
 		rd -= dt
 		if rd <= 0:
 			rd = 0.15
 			queue_redraw()
 
 	func _draw() -> void:
-		if tex == null:
+		if tex == null or en <= 0:
 			return
 		var g: Game = ui.g
 		var h := W / 2
@@ -1826,50 +1899,57 @@ class Mini extends Control:
 		var fr := PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2), Vector2(W / 2, -3)])
 		draw_polyline(fr, Color(0.55, 0.45, 0.3, 0.7), 1.0, true)
 		# kare (i, j) -> küçük harita noktası: w2m ile aynı dönüşüm
-		var km := W / (Game.N * 2.0)
+		var km := W / (en * 2.0)
+		var yer := Rect2(0, 0, en, en)
 		draw_set_transform_matrix(Transform2D(Vector2(km, km / 2), Vector2(-km, km / 2), Vector2(W / 2, 0)))
-		draw_texture_rect(tex, Rect2(0, 0, Game.N, Game.N), false)
+		draw_texture_rect_region(tex, yer, Rect2(a, Vector2(en, en)))
 		var ft = ui.main.fog.tex if ui.main.fog != null else null
 		if ft != null and g.seen.size() == Game.N * Game.N:
 			var fc := Color(4.9, 2.5, 2.6)   # keşfedilmemiş yer: kapkara değil, koyu deri rengi
-			draw_texture_rect(ft, Rect2(0, 0, Game.N, Game.N), false, fc)
-			draw_texture_rect(ft, Rect2(0, 0, Game.N, Game.N), false, fc)   # iki kat: sis %95 opak, altındaki zemin sezilmesin
+			var fo: Vector2 = ft.get_size() / float(Game.N)
+			var fk := Rect2(a * fo, Vector2(en, en) * fo)
+			draw_texture_rect_region(ft, yer, fk, fc)
+			draw_texture_rect_region(ft, yer, fk, fc)   # iki kat: sis %95 opak, altındaki zemin sezilmesin
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		for b in g.bld:
 			if Game.WALLS.has(b.k) or b.k == "road":
 				continue
-			if b.k != "fire":
+			if b.k != "fire" and icinde(b.i, b.j):
 				draw_circle(w2m(b.i + 0.5, b.j + 0.5), 1.1, Color("e9d3a8"), true, -1.0, true)
 		for v in g.vil:
-			draw_circle(w2m(v.x, v.y), 0.8, Color.WHITE, true, -1.0, true)
+			if icinde(v.x, v.y):
+				draw_circle(w2m(v.x, v.y), 0.8, Color.WHITE, true, -1.0, true)
 		var fb = g.fire()
-		if fb != null:
+		if fb != null and icinde(fb.i, fb.j):
 			nokta(w2m(fb.i + 0.5, fb.j + 0.5), 2.0, Color("ffb23f"))
 		for arr in [g.wolves, g.bears, g.raiders]:
 			for w in arr:
-				nokta(w2m(w.x, w.y), 1.5, Color("ff4a2a"))
+				if icinde(w.x, w.y):
+					nokta(w2m(w.x, w.y), 1.5, Color("ff4a2a"))
 		for sp in g.specs:
-			if sp.found:
+			if sp.found and icinde(sp.i, sp.j):
 				nokta(w2m(sp.i + 0.5, sp.j + 0.5), 1.6, Color("c78bff"))
-		if g.camp != null and g.is_seen(g.camp.x, g.camp.y):
+		if g.camp != null and g.is_seen(g.camp.x, g.camp.y) and icinde(g.camp.x, g.camp.y):
 			nokta(w2m(g.camp.x, g.camp.y), 2.2, Color("d0342a"))
 		for tb in g.tribes:
-			if tb.found:
+			if tb.found and icinde(tb.i, tb.j):
 				var tp := w2m(tb.i + 0.5, tb.j + 0.5)
 				nokta(tp, 2.6, Color(str(tb.col)))
 		# kameranın gördüğü alan
 		var cam: Camera2D = ui.main.cam
 		var vs: Vector2 = get_viewport_rect().size / cam.zoom
-		var k := W / (Game.N * 2.0) / 32.0
-		var c: Vector2 = Vector2(cam.position.x * k + W / 2, cam.position.y * k)
-		draw_rect(Rect2(c - vs * k / 2, vs * k), Color(1, 1, 1, 0.8), false, 1.0)
+		var k := W / (en * 2.0) / 32.0
+		var c: Vector2 = Vector2(cam.position.x * k, cam.position.y * k) + w2m(0, 0)
+		var kr := Rect2(c - vs * k / 2, vs * k).intersection(Rect2(0, 0, W, h))
+		if kr.has_area():
+			draw_rect(kr, Color(1, 1, 1, 0.8), false, 1.0)
 
 	func _gui_input(e: InputEvent) -> void:
 		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
-			var k := W / (Game.N * 2.0) / 32.0
+			var k := W / (en * 2.0) / 32.0
 			var cam: Camera2D = ui.main.cam
 			ui.main.view.follow = null
-			cam.position = Vector2((e.position.x - W / 2) / k, e.position.y / k)
+			cam.position = (e.position - w2m(0, 0)) / k
 			ui.main._clamp_cam()
 			accept_event()
 
@@ -2272,6 +2352,7 @@ var perk_box: VBoxContainer
 var perk_lbl: Label
 var perk_btns := {}
 var ach_lbl: Label
+var ach_rows := {}   # başarım -> [yıldız, ad]
 var kab_trade: Button
 var exped_lbl: Label
 var adv_lbl: Label
@@ -2571,6 +2652,28 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	ach_lbl.add_theme_font_size_override("font_size", 12)
 	ach_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	kb.add_child(ach_lbl)
+	for a in Game.ACH:
+		var ro := HBoxContainer.new()
+		ro.add_theme_constant_override("separation", 8)
+		var yl := Yildiz.new()
+		yl.custom_minimum_size = Vector2(22, 22)
+		ro.add_child(yl)
+		var iv := VBoxContainer.new()
+		iv.add_theme_constant_override("separation", -2)
+		iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var al := Label.new()
+		al.text = a.name
+		al.add_theme_font_size_override("font_size", 13)
+		iv.add_child(al)
+		var dl := Label.new()
+		dl.text = a.d
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dl.add_theme_font_size_override("font_size", 11)
+		dl.add_theme_color_override("font_color", Color(0.72, 0.65, 0.56))
+		iv.add_child(dl)
+		ro.add_child(iv)
+		kb.add_child(ro)
+		ach_rows[a.k] = [yl, al]
 	_kab_tabs_build.call_deferred()
 	# yeni oyun: senaryolar
 	var sl := Label.new()
@@ -3040,14 +3143,24 @@ class Edges extends Control:
 			for r in yana:
 				if r.has_point(pos):
 					pos = Vector2(r.end.x + 1.0, pos.y) if r.position.x < 60.0 else Vector2(pos.x, r.end.y + 1.0)
+			# kaydırma iki işareti üst üste getirdiyse yana diz
+			for q in hits.size():
+				for h in hits:
+					if pos.distance_to(h[0]) < 34:
+						pos.x = h[0].x + 36.0
 			if d.length() < 1.0 or block.any(func(r): return r.has_point(pos)):
 				continue   # yönsüz ok bozuk üçgen olur; panelin üstündeki ok çizilmez
 			var dir := d.normalized()
 			var tip := pos + dir * 22
 			var side := Vector2(-dir.y, dir.x) * 7
-			draw_colored_polygon(PackedVector2Array([tip + dir * 3, pos + dir * 10 + side * 1.5, pos + dir * 10 - side * 1.5]), Color(0.12, 0.08, 0.05, 0.9))
-			draw_colored_polygon(PackedVector2Array([tip, pos + dir * 11 + side, pos + dir * 11 - side]), it[1])
-			draw_circle(pos, 15, Color(0.12, 0.08, 0.05, 0.9), true, -1.0, true)
+			# damla biçimi: uç daireye teğet birleşir
+			var kop := Color(0.12, 0.08, 0.05)
+			var dis := PackedVector2Array([tip + dir * 3.5, pos + dir * 7.0 + side * 1.9, pos + dir * 7.0 - side * 1.9])
+			draw_colored_polygon(dis, kop)
+			dis.append(dis[0])
+			draw_polyline(dis, kop, 1.0, true)
+			draw_circle(pos, 15, kop, true, -1.0, true)
+			draw_colored_polygon(PackedVector2Array([tip - dir * 0.5, pos + dir * 6.5 + side * 1.5, pos + dir * 6.5 - side * 1.5]), it[1])
 			draw_circle(pos, 12.5, it[1], true, -1.0, true)
 			var im: String = {"T": "ic_pot", "+": "im_hasta"}.get(it[2], "")
 			var vw = ui.main.view
@@ -3099,13 +3212,13 @@ func _ready_d(root: Control) -> void:
 	menu_box = m[0]
 	m[2].text = "Menü"
 	m[3].visible = false
-	# telefonda (390 px) 7 düğme alt alta sığmıyordu: iki sütun
+	# telefonda (390 px) 7 düğme alt alta sığmıyordu: "Devam et" boydan boya, ötekiler iki sütun
+	_mbtn(m[1], "Devam et", func(): menu_box.visible = false)
 	var mv := GridContainer.new()
 	mv.columns = 2
 	mv.add_theme_constant_override("h_separation", 6)
 	mv.add_theme_constant_override("v_separation", 6)
 	m[1].add_child(mv)
-	_mbtn(mv, "Devam et", func(): menu_box.visible = false)
 	_mbtn(mv, "Yeni kabile", func(): menu_box.visible = false; open_newg())
 	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true)
 	_mbtn(mv, "Yedekle / geri yükle", func(): menu_box.visible = false; bak_box.visible = true)
@@ -3176,8 +3289,8 @@ func _ready_d(root: Control) -> void:
 	alarm_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	alarm_btn.offset_left = -190
 	alarm_btn.offset_right = -12
-	alarm_btn.offset_top = -108
-	alarm_btn.offset_bottom = -64
+	alarm_btn.offset_top = -120
+	alarm_btn.offset_bottom = -76   # altındaki düğmelerin sayı rozetlerini örtmesin
 	alarm_btn.visible = false
 	alarm_btn.pressed.connect(func():
 		g.alarm = not g.alarm

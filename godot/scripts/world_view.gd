@@ -192,8 +192,20 @@ func dia(c: Vector2, col: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -16), c + Vector2(32, 0), c + Vector2(0, 16), c + Vector2(-32, 0)]), col)
 
 func bar(p: Vector2, v: float) -> void:
-	draw_rect(Rect2(p.x - 17, p.y, 34, 6), Color(0.08, 0.05, 0.03, 0.75))
-	draw_rect(Rect2(p.x - 16, p.y + 1, 32 * v, 4), Color("f0a63a"))
+	hap(Rect2(p.x - 17, p.y, 34, 6), v, Color("f0a63a"))
+
+var _hap := [StyleBoxFlat.new(), StyleBoxFlat.new()]
+
+## yuvarlak uçlu gösterge (yapım, can)
+func hap(r: Rect2, v: float, c: Color) -> void:
+	for q in 2:
+		_hap[q].set_corner_radius_all(ceili(r.size.y * 0.5))
+	_hap[0].bg_color = Color(0.08, 0.05, 0.03, 0.8)
+	_hap[1].bg_color = c
+	draw_style_box(_hap[0], r)
+	var ic := r.grow(-r.size.y * 0.17)
+	ic.size.x = maxf(ic.size.y, ic.size.x * clampf(v, 0.0, 1.0))
+	draw_style_box(_hap[1], ic)
 
 func _view_rect() -> Rect2:
 	var cam := get_viewport().get_camera_2d()
@@ -248,7 +260,7 @@ func _draw_all() -> void:
 	var zon: bool = mode.begins_with("zone_")
 	for z in g.zones:
 		var zc := Color(0.9, 0.3, 0.2) if z.k == "nocut" else Color(0.35, 0.8, 0.95)
-		zquad(z.i0, z.j0, z.i1, z.j1, Color(zc, 0.2 if zon else 0.11), Color(zc, 0.9 if zon else 0.6))
+		zquad(z.i0, z.j0, z.i1, z.j1, Color(zc, 0.2 if zon else 0.05), Color(zc, 0.9 if zon else 0.28))
 	_deco_check()
 	var dq := []
 	var fq := []
@@ -266,6 +278,9 @@ func _draw_all() -> void:
 			elif deco[j * N + i] != 0 and o == null and g.bld_at[j * N + i] == null:
 				dq.append([deco[j * N + i], p, i * 31 + j * 17])
 			if o != null:
+				if o.k != "rock":   # ağaç ve çalılar kare ortasından biraz kayık: düz sıra gibi dizilmesin
+					var hk: int = absi((i * 73856093) ^ (j * 19349663))
+					p += Vector2(float(hk % 19) - 9.0, float((hk >> 6) % 9) - 4.0)
 				L.append([i + j + 1.0, 0, o, p])
 			elif g.wet > 0.05 and not lod and (i * 7 + j * 13) % 11 == 0 and g.bld_at[j * N + i] == null and g.T(i, j).t != "w":
 				puddle(p, i * 3 + j, s)
@@ -386,7 +401,7 @@ func _draw_all() -> void:
 				var n := "wolf_atk2" if o.bite > 1.0 else ("wolf_run" if o.tgt != null else ("wolf_eye" if g.is_night() else "wolf_walk")) + str(int(o.an * (10 if o.tgt != null else 7)) % 4)
 				spr(n, p, 1.0, o.face < 0)
 				if o.hp < 3:
-					draw_rect(Rect2(p.x - 6, p.y - 24, 12 * o.hp / 3.0, 2.5), Color("e5481d"))
+					hap(Rect2(p.x - 7, p.y - 24, 14, 3), o.hp / 3.0, Color("e5481d"))
 			5:
 				draw_wild(o, p)
 			6:
@@ -910,7 +925,7 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		if g.blocked(v) != "":
 			warns.append(Vector2(cx, p.y - sd[5] * f - 6 - bob))
 	if v.hp < 60:
-		draw_rect(Rect2(p.x - 6, p.y - 38, 12 * v.hp / 100.0, 2.5), Color("e5481d"))
+		hap(Rect2(p.x - 7, p.y - 38, 14, 3), v.hp / 100.0, Color("e5481d"))
 	if v.sick:
 		states.append([p + Vector2(9, -38 + sin(rt * 2.0)), "im_hasta"])
 	elif v.cold:
@@ -953,7 +968,7 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 		if g.blocked(v) != "":
 			warns.append(top + Vector2(0, -9))
 	if v.hp < 60:
-		draw_rect(Rect2(p.x - 6, top.y - 6, 12 * v.hp / 100.0, 2.5), Color("e5481d"))
+		hap(Rect2(p.x - 7, top.y - 6, 14, 3), v.hp / 100.0, Color("e5481d"))
 	if v.sick:
 		states.append([top + Vector2(9, -2 + sin(rt * 2.0)), "im_hasta"])
 	elif v.cold:
@@ -1001,7 +1016,7 @@ func qcurve(a: Vector2, c: Vector2, b: Vector2, col: Color, w: float) -> void:
 	draw_polyline(pts, col, w, true)
 
 func hpbar(p: Vector2, wd: float, v: float) -> void:
-	draw_rect(Rect2(p.x - wd / 2, p.y, wd * v, 2.5), Color("e5481d"))
+	hap(Rect2(p.x - wd / 2, p.y, wd, 3), v, Color("e5481d"))
 
 
 # ---------------- yeni binalar ----------------
