@@ -231,11 +231,80 @@ static func yazi(t: String, boy: int, renk = null, sar := false) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
+const YAZI := preload("res://assets/yazi/baslik.ttf")
+## başlık yazı tipi (yontma taş havasında)
+static func tac(l: Control) -> Control:
+	l.add_theme_font_override("font", YAZI)
+	return l
+
+## simgeli sekme: üstte resim, altta küçük ad (panelin başlığının yerini tutar)
+static func sekme_ic(ui, b: Button, ikon: String, ad: String) -> void:
+	b.text = ""
+	b.tooltip_text = ad
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(0, 45)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	giydir(b, "sekme", [2, 3, 2, 3])
+	var im := resim(ui, ikon, 25)
+	im.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	im.offset_top = 3
+	im.offset_bottom = 28
+	b.add_child(im)
+	var l := yazi(ad, 11, Color(INK, 0.8))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	l.offset_top = -17
+	l.offset_bottom = -1
+	b.add_child(l)
+	im.modulate.a = 0.75
+	b.toggled.connect(func(on):
+		im.modulate.a = 1.0 if on else 0.75
+		l.add_theme_color_override("font_color", Color("2a1a0a") if on else Color(INK, 0.8)))
+
+## günün saati: yay üstünde güneş ya da ay, altta mevsim renginde toprak
+class Gokyuzu extends Control:
+	var o := 0.3        # günün kesri
+	var mevsim := 0
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func ver(f: float, m: int) -> void:
+		if absf(f - o) > 0.008 or m != mevsim:
+			o = f
+			mevsim = m
+			queue_redraw()
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(c.x, c.y) - 1.0
+		var gece := o >= 0.9 or o < 0.12
+		var alaca := clampf(1.0 - absf(o - 0.82) / 0.09, 0.0, 1.0) + clampf(1.0 - absf(o - 0.14) / 0.06, 0.0, 1.0)
+		var gok := Color("1b2745") if gece else Color("6fa9cf").lerp(Color("e38a4c"), clampf(alaca, 0.0, 1.0))
+		draw_circle(c, r, gok, true, -1.0, true)
+		# gündüz 0.12–0.9 soldan sağa; gece aynı yayda ay
+		var u := (o - 0.12) / 0.78 if not gece else fposmod(o - 0.9, 1.0) / 0.22
+		var a := PI + PI * clampf(u, 0.0, 1.0)
+		var p := c + Vector2(cos(a) * (r - 5.5), sin(a) * (r - 6.0) + 3.0)
+		if gece:
+			for q in 4:
+				draw_circle(c + Vector2([-7, 3, 8, -2][q], [-6, -10, -3, -1][q]), 0.7, Color(1, 1, 1, 0.8))
+			draw_circle(p, 3.6, Color("f1ecd2"), true, -1.0, true)
+			draw_circle(p + Vector2(1.8, -1.0), 3.0, gok, true, -1.0, true)
+		else:
+			draw_circle(p, 6.2, Color(1, 0.85, 0.45, 0.3), true, -1.0, true)
+			draw_circle(p, 4.0, Color("ffd860"), true, -1.0, true)
+		var yer: Color = [Color("6f9a45"), Color("8aa53c"), Color("b87a35"), Color("e6ecee")][mevsim]
+		if gece:
+			yer = yer.darkened(0.45)
+		var pts := PackedVector2Array()
+		for q in 17:
+			pts.append(c + Vector2.from_angle(lerpf(PI * 0.1, PI * 0.9, q / 16.0)) * r)
+		draw_colored_polygon(pts, yer)
+		draw_arc(c, r, 0, TAU, 40, Color(0.62, 0.45, 0.27), 1.6, true)
+
 ## bölüm başlığı: simge, ad, sağa uzanan ince çizgi
 static func baslik(t: String) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
-	h.add_child(yazi(t, 15, FIRE))
+	h.add_child(tac(yazi(t, 15, FIRE)))
 	var c := Cizgi.new()
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.custom_minimum_size = Vector2(10, 8)
@@ -356,6 +425,10 @@ class Cubuk extends Control:
 				o = v
 				queue_redraw()
 	var renk := Color("f0a63a")
+	func renk_ver(c: Color) -> void:
+		if c != renk:
+			renk = c
+			queue_redraw()
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -465,6 +538,9 @@ class Simge extends Control:
 			"foto":
 				_yol([3, 8, 8, 8, 9.5, 5, 14.5, 5, 16, 8, 21, 8, 21, 19, 3, 19, 3, 8])
 				_halka(12, 13.2, 3.4)
+			"menu":
+				for y in [6, 12, 18]:
+					_yol([4, y, 20, y], 2.6)
 			"geri":
 				_yol([14.5, 5, 7.5, 12, 14.5, 19], 2.4)
 			"kilit":

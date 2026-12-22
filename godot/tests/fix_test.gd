@@ -123,8 +123,8 @@ func _init():
 	g8.st.w = 100
 	g8.st.s = 100
 	var wl = null
-	for dx in range(2, 10):
-		wl = g8.place("well", Game.N / 2 - dx, Game.N / 2 + 3)
+	for q in 160:   # harita saatten gelir: tek sırada yer olmayabilir
+		wl = g8.place("well", Game.N / 2 - 2 - q % 16, Game.N / 2 + 3 + q / 16)
 		if wl != null:
 			break
 	wl.done = true

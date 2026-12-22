@@ -166,7 +166,7 @@ func _ready() -> void:
 		g.seen.fill(1)
 		g.fog_full = true
 		if hs == "#acik":
-			ui.show_back("Açık harita: sis yok, oyun kaydedilmez.")   # deneme sahnelerini kapatmasın
+			ui.show_acilis(false, "Açık harita: sis yok, oyun kaydedilmez.")   # deneme sahnelerini kapatmasın
 		if hs.begins_with("#aciksenlik"):
 			# şenlik dansı: kalabalık köy, öğle, şenlik günü
 			var fc1 := g.fire()
@@ -205,9 +205,9 @@ func _ready() -> void:
 		_start_fresh(1, true)
 		if not hs.begins_with("#demo"):
 			g.speed = 0
-			ui.show_welcome()
+			ui.show_acilis(true)
 	elif not hs.begins_with("#demo"):
-		ui.show_back("Kaldığın yerden devam ediyorsun.")
+		ui.show_acilis(false)
 	perf_on = hs.contains("perf")
 	if hs.begins_with("#demo"):
 		_demo()
@@ -1575,6 +1575,9 @@ func backup_restore(code: String) -> String:
 		view.rig_demo = false
 		ui.win_box.visible = false
 		ui.back_box.visible = false
+		if ui.acilis_acik():
+			ui.bak_box.visible = false
+			ui.acilis.kapat(1)
 		ui.kab_seen = false
 		ui.adv_on = false
 		set_mode("")

@@ -466,7 +466,7 @@ def pazar(snow, part='b'):
         for i in range(4): log(wd, (.05 + i * .05, -.5, .025 + (i % 2) * .03), (.2 + i * .05, -.1, .025 + (i % 2) * .03), .024)
     render({'b': 'b_market', 's': 's_market'}[part] + ('_snow' if snow else ''), 88, 92, 24)
 
-def manzara(tur):
+def manzara(tur, ad=None, boy=(1200, 380), kay=.015):
     """tören ve olay kartlarının arkası: sisli dağlar, orman, önde açık çayır (gökyüzünü tools/manzara.py koyar)"""
     reset(31)
     s = bpy.context.scene; kis = tur == 'kis'; ak = tur in ('aksam', 'gece')
@@ -511,8 +511,8 @@ def manzara(tur):
         o = bpy.data.objects.new('a', random.choice(trees)); s.collection.objects.link(o); k = random.uniform(1.1, 2.0); o.scale = (k, k, k * random.uniform(1, 1.25)); o.location = (x, y, H(x, y) - .1); o.rotation_euler.z = random.random() * 6; c += 1
         if c > 2600: break
     cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); s.collection.objects.link(cam); s.camera = cam; cd.sensor_width = 36; cd.lens = 25; cd.clip_end = 400
-    cam.location = (0, -7.5, 2.5); cam.rotation_euler = (math.radians(87), 0, 0); cd.shift_y = .015
-    s.render.resolution_x = 1200; s.render.resolution_y = 380; s.render.resolution_percentage = 100; s.render.filepath = f'{OUT}/manzara_{tur}.png'; bpy.ops.render.render(write_still=True)
+    cam.location = (0, -7.5, 2.5); cam.rotation_euler = (math.radians(87), 0, 0); cd.shift_y = kay
+    s.render.resolution_x, s.render.resolution_y = boy; s.render.resolution_percentage = 100; s.render.filepath = f'{OUT}/manzara_{ad or tur}.png'; bpy.ops.render.render(write_still=True)
 
 def esya():
     """küçük eşya: deriye sarılı ölü, kütük tabure, kervanın sürükleme kızağı"""
@@ -606,6 +606,28 @@ def tuccar(part):
         for x in (-.13, .08): rope(rp, d * x + Vector((0, 0, .06)), d, .108, 2, .008)
         pot(clay, tuple(d * .215 + u * (R + .03) + Vector((0, 0, -.19))), .042, dk)
         render('tc_semer', 40, 36, 20)
+
+def logo():
+    """açılış yazısı: yontma taş harfler, alttan ocak ışığı. İ'nin noktası yok: oyunda orada alev yanar (acilis.gd)"""
+    import os
+    reset(77); s = bpy.context.scene
+    f = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baslik_kalin.ttf'))
+    c = bpy.data.curves.new('l', 'FONT'); c.font = f; c.body = 'Ilk Ocak'; c.size = 2; c.extrude = .12; c.offset = -.045; c.bevel_depth = .085; c.bevel_resolution = 1; c.space_character = 1.13; c.space_word = .8
+    o = bpy.data.objects.new('l', c); s.collection.objects.link(o); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    o = bpy.data.objects.new('logo', me); s.collection.objects.link(o)
+    r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = .014
+    for ad, tip, bo, gu in (('a', 'VORONOI', .3, .06), ('b', 'CLOUDS', .16, .02)):
+        x = bpy.data.textures.new(ad, tip); x.noise_scale = bo; d = o.modifiers.new(ad, 'DISPLACE'); d.texture = x; d.strength = gu; d.mid_level = .5
+    o.data.materials.clear(); o.data.materials.append(mat('ts', [(.26, .2, .15), (.5, .42, .33), (.72, .63, .5)], 3.2, bump=.55, rand=0, pit=.45))
+    bb = [Vector(q) for q in o.bound_box]; x0, x1 = min(q.x for q in bb), max(q.x for q in bb); y0, y1 = min(q.y for q in bb), max(q.y for q in bb); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    su = bpy.data.objects['sun']; su.rotation_euler = Vector((.62, -.95, -.5)).to_track_quat('-Z', 'Y').to_euler(); su.data.energy = 4.6; su.data.color = (1, .87, .7)
+    bg = s.world.node_tree.nodes['Background']; bg.inputs[1].default_value = .3
+    for x, e in ((x0 + .3, 45), (cx, 60), (x1 - .4, 45)):
+        l = bpy.data.lights.new('p', 'POINT'); l.energy = e; l.color = (1, .38, .08); l.shadow_soft_size = .4; q = bpy.data.objects.new('p', l); q.location = (x, y0 - .75, .75); s.collection.objects.link(q)
+    cd = bpy.data.cameras.new('c'); cd.type = 'ORTHO'; cam = bpy.data.objects.new('c', cd); s.collection.objects.link(cam); s.camera = cam
+    W, H = x1 - x0 + .3, y1 - y0 + .3; cd.ortho_scale = W; cam.location = (cx, cy, 10)
+    s.render.resolution_x = 1100; s.render.resolution_y = round(1100 * H / W); s.render.resolution_percentage = 100; s.render.filepath = f'{OUT}/logo.png'; bpy.ops.render.render(write_still=True)
 
 def cerceve():
     """panel çerçevesi: köşeleri iple bağlı dört dal (dokuz parçalı esner; 320x214 css, 3 piksel/css). stil.gd Cerceve kullanır"""
@@ -702,7 +724,7 @@ def simge(only=None):
     for k, f in list(locals().items()):
         if k.startswith('ic_') and (only is None or k[3:] in only): reset(61); mats(); f(); render('ik_' + k[3:], 26, 26, 13)
 
-JOBS = {'cerceve': cerceve, 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
+JOBS = {'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
         'kule': lambda: [kule(s, p) for s in (0, 1) for p in 'bf'] + [kule(0, 's')],
         'pazar': lambda: [pazar(0), pazar(1), pazar(0, 's')], 'pazar1': lambda: pazar(0),
         **{'manzara_' + q: (lambda q=q: manzara(q)) for q in ('gun', 'aksam', 'gece', 'kis')},

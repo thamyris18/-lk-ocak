@@ -9,6 +9,8 @@ var ad := "":
 		visible = v != ""
 		queue_redraw()
 var koseler := Color("2a1b12")     # köşe yuvarlaması kartın zeminiyle aynı renk
+var tam := false       # tam ekran (açılış): çerçeve yok, manzara ekranı doldurur
+var ozel = null        # sözlükte olmayan sahne: [arka plan, parçalar]
 var _tex := {}
 var _t := 0.0
 
@@ -95,20 +97,25 @@ func _bg(n: String) -> Texture2D:
 	return _tex[n]
 
 func _draw() -> void:
-	if ad == "" or not S.has(ad) or ui == null or ui.main.view == null or ui.main.view.SP.is_empty():
+	if ad == "" or not (ozel != null or S.has(ad)) or ui == null or ui.main.view == null or ui.main.view.SP.is_empty():
 		return
 	var v = ui.main.view
 	var w := size.x
 	var h := size.y
-	var bg: String = S[ad][0]
+	var sh_: Array = ozel if ozel != null else S[ad]
+	var bg: String = sh_[0]
 	var t := _bg(bg)
-	if t != null:
+	if t != null and tam:
+		var kt := minf(t.get_width() / w, t.get_height() / h)
+		var bo := Vector2(w, h) * kt
+		draw_texture_rect_region(t, Rect2(0, 0, w, h), Rect2((t.get_width() - bo.x) * 0.5, (t.get_height() - bo.y) * 0.6, bo.x, bo.y))
+	elif t != null:
 		# genişliğe oturur; üstten ve alttan kırpılır, orman çizgisi hep görünür
 		var k := t.get_width() / w
 		var sh := minf(t.get_height(), h * k)
 		draw_texture_rect_region(t, Rect2(0, 0, w, h), Rect2(0, clampf(232.0 - sh * 0.6, 0.0, t.get_height() - sh), t.get_width(), sh))
-	var tint: Color = {"gun": Color.WHITE, "aksam": Color(1.0, 0.87, 0.76), "gece": Color(0.56, 0.62, 0.84), "kis": Color(0.93, 0.95, 1.0)}[bg]
-	var parts: Array = S[ad][1].duplicate()
+	var tint: Color = {"gun": Color.WHITE, "aksam": Color(1.0, 0.87, 0.76), "acilis": Color(1.0, 0.86, 0.74), "gece": Color(0.56, 0.62, 0.84), "kis": Color(0.93, 0.95, 1.0)}[bg]
+	var parts: Array = sh_[1].duplicate()
 	parts.sort_custom(func(a, b): return a[2] < b[2])
 	for q in parts:
 		var p := Vector2(q[1] * w, q[2] * h)
@@ -126,8 +133,9 @@ func _draw() -> void:
 	for q in parts:
 		if q[0] == "*ates":
 			var gp := Vector2(q[1] * w, q[2] * h - q[3] * h * 0.3)
-			_parilti(gp, h * 0.95, Color(1.0, 0.58, 0.2, 0.34 + 0.03 * sin(_t * 7.0)))
-	_cerceve(w, h)
+			_parilti(gp, h * (0.42 if tam else 0.95), Color(1.0, 0.58, 0.2, 0.34 + 0.03 * sin(_t * 7.0)))
+	if not tam:
+		_cerceve(w, h)
 
 func _golge(p: Vector2, r: float) -> void:
 	draw_set_transform(p, 0.0, Vector2(1.0, 0.22))
