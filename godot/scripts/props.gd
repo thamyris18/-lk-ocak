@@ -15,6 +15,7 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: 
 			rr = atan2(-d.x, d.y)
 		_spr(ci, tex, sp[key], at, rr, p, f, k)
 		return
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var T := func(q: Vector2) -> Vector2:
 		var rr := r if not n.begins_with("c_") else 0.0
 		var x := q.x * cos(rr) - q.y * sin(rr) + at.x
@@ -78,15 +79,8 @@ static func _spr(ci: CanvasItem, tex: Texture2D, s: Array, at: Vector2, r: float
 	var sc := k / float(s[6])
 	if absf(sc * f) < 0.0001:
 		return   # sıfır ölçekte dörtgen üçgenlenemez (motor hata yazar)
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var tw := float(tex.get_width())
-	var th := float(tex.get_height())
-	for c in [Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]:
-		var lx: float = (c.x - float(s[4])) * sc
-		var ly: float = (c.y - float(s[5])) * sc
-		var x := at.x * k + lx * cos(r) - ly * sin(r)
-		var y := at.y * k + lx * sin(r) + ly * cos(r)
-		pts.append(p + Vector2(x * f, y))
-		uvs.append(Vector2((float(s[0]) + c.x) / tw, (float(s[1]) + c.y) / th))
-	ci.draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, tex)
+	# dönüşümle çizilir (Rig._part gibi); dönüşümü Rig.draw sıfırlar
+	var cr := cos(r) * sc
+	var sr := sin(r) * sc
+	ci.draw_set_transform_matrix(Transform2D(Vector2(cr * f, sr), Vector2(-sr * f, cr), Vector2(p.x + at.x * k * f, p.y + at.y * k)))
+	ci.draw_texture_rect_region(tex, Rect2(-float(s[4]), -float(s[5]), w, h), Rect2(s[0], s[1], w, h))

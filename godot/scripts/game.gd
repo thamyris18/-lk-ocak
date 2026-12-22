@@ -990,23 +990,29 @@ func is_seen(x: float, y: float) -> bool:
 	var j := floori(y)
 	return inb(i, j) and seen[j * N + i] == 1
 
+var _rv_w := {}
+
 func reveal(cx: float, cy: float, r: int) -> void:
 	if seen.size() != N * N:
 		return
 	var ci := floori(cx)
 	var cj := floori(cy)
 	var any := false
+	if not _rv_w.has(r):   # yarıçapa göre her satırın yarı eni
+		var ws := PackedInt32Array()
+		for dj in range(-r, r + 1):
+			ws.append(floori(sqrt(float(r * r - dj * dj))))
+		_rv_w[r] = ws
+	var hw: PackedInt32Array = _rv_w[r]
 	for dj in range(-r, r + 1):
 		var j := cj + dj
 		if j < 0 or j >= N:
 			continue
-		for di in range(-r, r + 1):
-			if di * di + dj * dj > r * r:
-				continue
-			var i := ci + di
-			if i < 0 or i >= N:
-				continue
-			var q := j * N + i
+		var q0 := j * N + maxi(ci - hw[dj + r], 0)
+		var q1 := j * N + mini(ci + hw[dj + r], N - 1)
+		if q1 < q0 or seen.slice(q0, q1 + 1).find(0) < 0:
+			continue   # satırın hepsi zaten keşfedilmiş (köyün çevresinde hep böyle)
+		for q in range(q0, q1 + 1):
 			if seen[q] == 0:
 				seen[q] = 1
 				fog_new.append(q)
@@ -1769,10 +1775,10 @@ func rivals_of(v: Dictionary) -> Array:
 func social_hap(v: Dictionary) -> float:
 	var f := 0
 	var r := 0
-	for k in v.rel:
-		if v.rel[k] >= FRIEND:
+	for q in v.rel.values():
+		if q >= FRIEND:
 			f += 1
-		elif v.rel[k] <= RIVAL:
+		elif q <= RIVAL:
 			r += 1
 	return mini(f, 2) * 3.0 - mini(r, 2) * 4.0 - (12.0 if v.get("gr", -1) > day else 0.0)
 
@@ -1789,10 +1795,16 @@ func social_day() -> void:
 	# her köylü bugün birkaç kişiyle vakit geçirdi: çoğu zaman yakınlaşır, bazen tartışır
 	if vil.size() < 2:
 		return
+	var by := {}   # görev → köylüler
+	for v in vil:
+		if not by.has(v.role):
+			by[v.role] = []
+		by[v.role].append(v)
 	for v in vil:
 		var mates: Array = []
 		if v.role != "":
-			mates = vil.filter(func(o): return o != v and o.role == v.role)
+			mates = by[v.role].duplicate()
+			mates.remove_at(mates.find(v))
 		var others: Array = []
 		if not mates.is_empty():
 			others.append(mates[randi() % mates.size()])
@@ -1814,15 +1826,20 @@ func social_day() -> void:
 				n += 2
 			rel_add(v, o, n)
 
+var _soc_i := 0
+
 func social_tick() -> void:
 	# yakında çalışan dost işi hızlandırır, küs olduğu biri yavaşlatır
 	var ids := {}
 	for v in vil:
 		ids[str(v.id)] = v
-	for v in vil:
+	_soc_i = (_soc_i + 1) % 8   # her çağrıda köyün sekizde biri: herkes 2 saniyede bir, iş tek adıma yığılmaz
+	for n in range(_soc_i, vil.size(), 8):
+		var v: Dictionary = vil[n]
 		var sf := 1.0
-		for k in v.rel:
-			var r: int = v.rel[k]
+		var rel: Dictionary = v.rel
+		for k in rel:
+			var r: int = rel[k]
 			if r > RIVAL and r < FRIEND:
 				continue
 			var o = ids.get(k)
@@ -2756,17 +2773,61 @@ func _build_masks() -> void:
 			gr.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 			gr.update()
 			_grids.append(gr)
-	_wst.resize(N * N)
+	var n := N * N
+	_wst.resize(n)
 	_cmaps = [CompMap.new(0), CompMap.new(1), CompMap.new(2)]
+	# çoğu kare boş kara ya da su: kural çağrılmadan bilinir. Yapılı kareler ve (kurt için) ateşin çevresi
+	# yürüme kurallarından geçer. Tek tek _cell_set çağırmak açılışta yarım saniyeye yakın sürüyordu
+	var g0: AStarGrid2D = _grids[0]
+	var g1: AStarGrid2D = _grids[1]
+	var g2: AStarGrid2D = _grids[2]
+	var all := Rect2i(0, 0, N, N)
+	for gr: AStarGrid2D in _grids:
+		gr.fill_solid_region(all, false)
+	g0.fill_weight_scale_region(all, 1.0)
+	var o0 := PackedByteArray()
+	o0.resize(n)
+	o0.fill(1)
+	var o1 := o0.duplicate()
+	var o2 := o0.duplicate()
+	var hw := wear.size() == n
+	var fi := -99
+	var fj := -99
+	if not bld.is_empty():
+		fi = bld[0].i
+		fj = bld[0].j
+	var q := -1
 	for j in N:
 		for i in N:
-			_cell_set(i, j)
-	for m in 3:
-		_cmaps[m].label(self)
+			q += 1
+			var tl: Dictionary = tiles[q]
+			if tl.t == "w":
+				o0[q] = 0
+				o1[q] = 0
+				o2[q] = 0
+				var c := Vector2i(i, j)
+				g0.set_point_solid(c, true)
+				g1.set_point_solid(c, true)
+				g2.set_point_solid(c, true)
+			elif bld_at[q] != null or (absi(i - fi) < 5 and absi(j - fj) < 5):
+				var c := Vector2i(i, j)
+				if not walk(i, j):
+					o0[q] = 0
+					g0.set_point_solid(c, true)
+				if not walk_w(i, j):
+					o1[q] = 0
+					g1.set_point_solid(c, true)
+				if not walk_r(i, j):
+					o2[q] = 0
+					g2.set_point_solid(c, true)
+			var on := hw and wear[q] > 25
+			_wst[q] = 1 if on else 0
+			if on or tl.has("hl") or bld_at[q] != null:
+				g0.set_point_weight_scale(Vector2i(i, j), _w0(q))
+	_cmaps[0].etiketle(o0)
+	_cmaps[1].etiketle(o1)
+	_cmaps[2].etiketle(o2)
 
-## ızgaraların bağlı bölgeleri (4 komşuluk; çapraz adım iki yan kare açıksa atıldığı için sonuç aynı).
-## Ulaşılamayan hedefe A* bütün haritayı tarıyordu (başarısız arama ~6 ms, akıncıda ~14 ms; başarılı ~0.07 ms):
-## bölgeler farklıysa yol hiç aranmaz. Her ızgaranın (köylü, kurt, akıncı) kendi bölge haritası var.
 class CompMap:
 	var m := 0
 	var lab := PackedInt32Array()   # kare → bölge (kapalı kare -1)
@@ -2785,34 +2846,50 @@ class CompMap:
 		var gr: AStarGrid2D = g._grids[m]   # A* ile aynı kapalılık (yürüme kuralı sonradan değişse bile)
 		for q in n:
 			open[q] = 0 if gr.is_point_solid(Vector2i(q % N, q / N)) else 1
+		etiketle(open)
+
+	## açık kareleri (1) dört komşulukla bölgelere ayırır: her satır parçası üsttekilere bağlanır, sonra kökler yazılır
+	func etiketle(open: PackedByteArray) -> void:
+		var N: int = Game.N
 		lab = PackedInt32Array()
-		lab.resize(n)
-		lab.fill(-1)
-		var c := 0
-		var stack := PackedInt32Array()
-		for q0 in n:
-			if open[q0] == 0 or lab[q0] >= 0:
-				continue
-			lab[q0] = c
-			stack.append(q0)
-			while not stack.is_empty():
-				var q: int = stack[stack.size() - 1]
-				stack.resize(stack.size() - 1)
-				var i := q % N
-				if i > 0 and open[q - 1] == 1 and lab[q - 1] < 0:
-					lab[q - 1] = c
-					stack.append(q - 1)
-				if i < N - 1 and open[q + 1] == 1 and lab[q + 1] < 0:
-					lab[q + 1] = c
-					stack.append(q + 1)
-				if q >= N and open[q - N] == 1 and lab[q - N] < 0:
-					lab[q - N] = c
-					stack.append(q - N)
-				if q < n - N and open[q + N] == 1 and lab[q + N] < 0:
-					lab[q + N] = c
-					stack.append(q + N)
-			c += 1
-		next = c
+		lab.resize(N * N)
+		var up := PackedInt32Array()   # geçici etiket → üstü
+		var q := 0
+		for j in N:
+			var run := -1
+			for i in N:
+				if open[q] == 0:
+					lab[q] = -1
+					run = -1
+				else:
+					var a := lab[q - N] if j > 0 else -1
+					if run < 0:
+						if a >= 0:
+							run = a
+						else:
+							run = up.size()
+							up.append(run)
+					elif a >= 0 and a != run:
+						var x := a
+						while up[x] != x:
+							x = up[x]
+						var y := run
+						while up[y] != y:
+							y = up[y]
+						if x < y:
+							up[y] = x
+						elif y < x:
+							up[x] = y
+						run = a
+					lab[q] = run
+				q += 1
+		for k in up.size():
+			up[k] = up[up[k]]   # üst her zaman küçük: tek geçişte köke iner
+		for k in N * N:
+			var c := lab[k]
+			if c >= 0:
+				lab[k] = up[c]
+		next = up.size()
 		dirty = false
 		split = false
 
@@ -2910,16 +2987,6 @@ func _wear_b64() -> String:
 		wb[q] = clampi(int(wear[q]), 0, 255)
 	return Marshalls.raw_to_base64(wb.compress(FileAccess.COMPRESSION_DEFLATE))
 
-func wear_sync() -> void:
-	if _wdirty or _grids.size() != 3:
-		return
-	var gr: AStarGrid2D = _grids[0]
-	for q in N * N:
-		var on := 1 if wear[q] > 25 else 0
-		if on != _wst[q]:
-			_wst[q] = on
-			gr.set_point_weight_scale(Vector2i(q % N, q / N), _w0(q))
-
 ## kovalamada yakın hedefe düz koşu: çizgi suyun üstünden (köşesinden) geçmesin.
 ## Bina kareleri sayılmaz: kurt/ayı/akıncı kulübeye kaçan köylünün kapısına kadar gelebilir.
 func dry_line(x0: float, y0: float, x1: float, y1: float) -> bool:
@@ -2988,6 +3055,8 @@ func aim(a: Dictionary, x: float, y: float, far := false) -> bool:
 	a.wp = p
 	return true
 
+const DIRS8: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+
 ## hayvan yolu: başlangıç çevresinde (en çok 24 kare) walk_a karelerinde genişlik öncelikli arama.
 ## Çapraz adım iki yan kare de açıksa atılır. Yol kare ortalarından geçer; başlangıç karesi yola girmez.
 func _animal_path(si: int, sj: int, ti: int, tj: int) -> Variant:
@@ -3005,8 +3074,13 @@ func _animal_path(si: int, sj: int, ti: int, tj: int) -> Variant:
 	var q := [s0]
 	var qi := 0
 	var goal := (tj - y0) * W + (ti - x0)
-	var ok := func(cx: int, cy: int) -> bool:
-		return cx >= 0 and cy >= 0 and cx < W and cy < W and walk_a(x0 + cx, y0 + cy)
+	if not comp_link(si, sj, ti, tj, 2):
+		return null   # suyun ya da çitin öte yanı: bütün çevre boşuna aranmasın
+	var ok := PackedByteArray()   # kare açık mı: 0 bakılmadı, 1 açık, 2 kapalı
+	ok.resize(W * W)
+	ok[s0] = 1 if walk_a(si, sj) else 2
+	if _cep_kapali(W, x0, y0, s0, goal):
+		return null
 	while qi < q.size():
 		var n: int = q[qi]
 		qi += 1
@@ -3014,17 +3088,22 @@ func _animal_path(si: int, sj: int, ti: int, tj: int) -> Variant:
 			break
 		var cx := n % W
 		var cy := n / W
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
-			var nx: int = cx + d.x
-			var ny: int = cy + d.y
-			if nx < 0 or ny < 0 or nx >= W or ny >= W or came[ny * W + nx] != -2:
+		for d: Vector2i in DIRS8:
+			var nx := cx + d.x
+			var ny := cy + d.y
+			var m := ny * W + nx
+			if nx < 0 or ny < 0 or nx >= W or ny >= W or came[m] != -2:
 				continue
-			if not ok.call(nx, ny):
+			if ok[m] == 0:
+				ok[m] = 1 if walk_a(x0 + nx, y0 + ny) else 2
+			if ok[m] == 2:
 				continue
-			if d.x != 0 and d.y != 0 and not (ok.call(cx + d.x, cy) and ok.call(cx, cy + d.y)):
-				continue
-			came[ny * W + nx] = n
-			q.append(ny * W + nx)
+			if d.x != 0 and d.y != 0:
+				# iki yan kare de açık olmalı (düz komşular önce gezildiği için ikisi de bakılmış durumda)
+				if ok[cy * W + nx] != 1 or ok[ny * W + cx] != 1:
+					continue
+			came[m] = n
+			q.append(m)
 	if goal < 0 or goal >= W * W or came[goal] == -2:
 		return null
 	var p: Array = []
@@ -3034,6 +3113,33 @@ func _animal_path(si: int, sj: int, ti: int, tj: int) -> Variant:
 		k = came[k]
 	p.reverse()
 	return p
+
+## hedef, ağaçların arasında çevresi kapalı küçük bir cepte mi: öyleyse bütün çevre boşuna aranmaz.
+## Hedeften geriye en çok 40 kare bakılır; başlangıca değmeden biterse yol yoktur.
+func _cep_kapali(W: int, x0: int, y0: int, s0: int, goal: int) -> bool:
+	var sx := s0 % W
+	var sy := s0 / W
+	var q := [goal]
+	var gor := {goal: 1}
+	var qi := 0
+	while qi < q.size():
+		if q.size() > 40:
+			return false
+		var n: int = q[qi]
+		qi += 1
+		var cx := n % W
+		var cy := n / W
+		if absi(cx - sx) <= 1 and absi(cy - sy) <= 1:
+			return false
+		for d: Vector2i in DIRS8:
+			var nx := cx + d.x
+			var ny := cy + d.y
+			var m := ny * W + nx
+			if nx < 0 or ny < 0 or nx >= W or ny >= W or gor.has(m) or not walk_a(x0 + nx, y0 + ny):
+				continue
+			gor[m] = 1
+			q.append(m)
+	return true
 
 func _flee(a: Dictionary, fd: Vector2) -> bool:
 	if aim(a, a.x + fd.x * 5.0, a.y + fd.y * 5.0) or aim(a, a.x + fd.x * 3.0 + fd.y * 2.0, a.y + fd.y * 3.0 - fd.x * 2.0) or aim(a, a.x + fd.x * 3.0 - fd.y * 2.0, a.y + fd.y * 3.0 + fd.x * 2.0):
@@ -3176,8 +3282,41 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 	o.an += dt
 	return o.path.is_empty()
 
+# bu adımda herkes için aynı olan yürüme etkileri (mevsim, yağmur, tekerlek): her köylüde yeniden bakılmaz
+var _mv_t := -1.0
+var _mv_s := false
+var _mv_r := false
+var _mv_w := false
+
+func _mv_prep() -> void:
+	_mv_t = t
+	_mv_s = season() == 3
+	_mv_r = wk() == "rain"
+	_mv_w = tech.has("tekerlek")
+
 func move(v: Dictionary, dt: float) -> bool:
-	var sp := (1.25 if v.hunger > 0 else 1.7) * (0.85 if season() == 3 else 1.0) * (0.85 if wk() == "rain" else 1.0) * (0.85 if v.age >= 55 else 1.0) * (0.8 if v.child else 1.0) * ((1.6 if v.child or v.age >= 55 else 1.35) if v.job != null and v.job.type == "flee" else 1.0) * (0.6 if v.sick else 1.0) * (1.3 if pack and v.carry != null else 1.0) * (1.2 if v.carry != null and tech.has("tekerlek") else 1.0) * tile_speed(v.x, v.y)
+	if _mv_t != t:
+		_mv_prep()
+	var sp := 1.25 if v.hunger > 0 else 1.7
+	if _mv_s:
+		sp *= 0.85
+	if _mv_r:
+		sp *= 0.85
+	var old: bool = v.age >= 55
+	if old:
+		sp *= 0.85
+	if v.child:
+		sp *= 0.8
+	if v.job != null and v.job.type == "flee":
+		sp *= 1.6 if v.child or old else 1.35
+	if v.sick:
+		sp *= 0.6
+	if v.carry != null:
+		if pack:
+			sp *= 1.3
+		if _mv_w:
+			sp *= 1.2
+	sp *= tile_speed(v.x, v.y)
 	if not v.path.is_empty():
 		var q := clampi(floori(v.y), 0, N - 1) * N + clampi(floori(v.x), 0, N - 1)
 		if wear[q] < 80:
@@ -3194,7 +3333,7 @@ func pick_kinds() -> Array:
 	var w := 1.0 + maxf(0, 40 - st.w) / 40.0 + (0.7 if s >= 2 else 0.0)
 	var r := 0.45 + maxf(0, 20 - st.s) / 25.0
 	var f := 1.0 + maxf(0, pop * 6 - st.f) / (pop * 6) * 1.6 + (0.6 if s == 2 else 0.0)
-	if absf(t - _pri_t) > 1.0:
+	if absf(t - _pri_t) > 4.0:
 		_pri_t = t
 		_pri_l = res.filter(func(o): return o.pri and o.amt > 0)
 	for o in _pri_l:
@@ -3221,6 +3360,9 @@ func pick_kinds() -> Array:
 			out.append(k)
 	return out
 
+var _fn_bos := {}   # tür + bölge → bu ana kadar yeniden aranmaz
+const FN_BEKLE := {"bush": 2.3, "tree": 3.1, "rock": 4.3}   # sn; farklı ki üç uzun arama aynı ana denk gelmesin
+
 func find_node(v: Dictionary, k: String) -> Variant:
 	var lim := 1 if k == "bush" else 2
 	# en yakın 3 aday: kaynaklar 8×8 karelik kovalarda, köylünün çevresinden halka halka bakılır;
@@ -3234,9 +3376,12 @@ func find_node(v: Dictionary, k: String) -> Variant:
 		for o in res:
 			_fn_try(o, k, lim, vx, vy, vc, best)
 	else:
+		var bos := k + str(vc)
+		if float(_fn_bos.get(bos, -9.0)) > t:
+			return null   # az önce bütün keşfedilmiş yerlere bakıldı, bu türden boşta kaynak yoktu
 		_rb_check()
-		# öncelik verilmiş kaynaklar her şeyden önce gelir (liste en çok 1 sn eski)
-		if absf(t - _pri_t) > 1.0:
+		# öncelik verilmiş kaynaklar her şeyden önce gelir (liste en çok 4 sn eski; arayüz değiştirince hemen yenilenir)
+		if absf(t - _pri_t) > 4.0:
 			_pri_t = t
 			_pri_l = res.filter(func(o): return o.pri and o.amt > 0)
 		for o in _pri_l:
@@ -3260,9 +3405,11 @@ func find_node(v: Dictionary, k: String) -> Variant:
 				while cx <= bx + r:
 					if cx >= 0 and cx < nb and _rb_sn[cy * nb + cx] != 0:
 						for o in grid[cy * nb + cx]:
-							if not o.pri:
+							if o.amt > 0 and o.cl < lim and not o.pri:   # tükenmiş ve dolu olanlar çağrıya değmez
 								_fn_try(o, k, lim, vx, vy, vc, best)
 					cx += 1 if edge or r == 0 else 2 * r
+		if best.is_empty():
+			_fn_bos[bos] = t + float(FN_BEKLE.get(k, 3.0))
 	for e in best:
 		var o = e[1]
 		if go_to(v, o.i, o.j):
@@ -3321,17 +3468,11 @@ func _rb_seen_upd() -> void:
 			continue
 		var bx := (b % nb) * RB
 		var by := (b / nb) * RB
-		var hit := false
+		var x1 := mini(bx + RB, N)
 		for j in range(by, mini(by + RB, N)):
-			var row := j * N
-			for i in range(bx, mini(bx + RB, N)):
-				if seen[row + i] != 0:
-					hit = true
-					break
-			if hit:
+			if seen.slice(j * N + bx, j * N + x1).find(1) >= 0:
+				_rb_sn[b] = 1
 				break
-		if hit:
-			_rb_sn[b] = 1
 
 func _fn_try(o: Dictionary, k: String, lim: int, vx: float, vy: float, vc: PackedInt32Array, best: Array) -> void:
 	if o.k != k or o.amt <= 0 or o.cl >= lim or o.bad >= t or seen[o.j * N + o.i] == 0:
@@ -3944,6 +4085,8 @@ func built(b: Dictionary) -> void:
 	assign_roles()
 	jobs_changed.emit()
 
+const DINGIN := {"wander": 1, "hearth": 1, "sleep": 1, "rest": 1, "visit": 1, "dance": 1, "flee": 1, "hide": 1}   # yormayan işler
+
 func update_v(v: Dictionary, dt: float) -> void:
 	if v.child:
 		v.grow += dt / YEAR
@@ -3957,7 +4100,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			jobs_changed.emit()
 	else:
 		v.age += dt / YEAR
-		if v.job != null and not ["wander", "hearth", "sleep", "rest", "visit", "dance", "flee", "hide"].has(v.job.type):
+		if v.job != null and not DINGIN.has(v.job.type):
 			v.fat = float(v.get("fat", 0.0)) + dt * (100.0 / (DAY * 0.55))
 	v.cool -= dt
 	if (not wolves.is_empty() or not bears.is_empty() or not raiders.is_empty() or not campers.is_empty()) and (v.role != "hunt" or v.hp < WOUND_HP) and not (alarm and not v.child and v.hp >= WOUND_HP) and not (camp != null and camp.atk and v.role == "guard") and not v.hidden and not (v.job != null and (v.job.type == "flee" or v.job.type == "hide")):
@@ -3969,9 +4112,9 @@ func update_v(v: Dictionary, dt: float) -> void:
 				start_flee(v)
 				return
 	# akşam: işine yeni yola çıkan (elinde yük yok) köylü işi bırakıp ateşin başına gider
-	if v.job != null and v.carry == null and v.job.get("ph", "") == "go" and HEARTH_CUT.has(v.job.type) and v.role != "guard" and not v.sick:
-		var hf := day_frac()
-		if hf >= 0.85 and hf < 0.95 and not hostile_active() and wk() != "rain" and int(v.get("hcut", -1)) != day:
+	var hf := fmod(t / DAY, 1.0)
+	if hf >= 0.85 + (int(v.id) % 32) * 0.0004 and hf < 0.95 and v.job != null and v.carry == null and v.job.get("ph", "") == "go" and HEARTH_CUT.has(v.job.type) and v.role != "guard" and not v.sick:
+		if not hostile_active() and wk() != "rain" and int(v.get("hcut", -1)) != day:
 			release(v)
 			v.job = null
 			v.path = []
@@ -4883,9 +5026,17 @@ func new_day() -> void:
 		gain_kp(1, "mühürlü kayıtlar")
 	if day % 10 == 5 and vil.any(func(v): return v.age >= 45):
 		gain_kp(1, "yaşlılar bilgilerini aktarıyor")
+	# patikalar her gün biraz silinir (çoğu kare hiç çiğnenmemiştir); eşiğin altına inenin yol ağırlığı da düzelir
+	var g0: AStarGrid2D = _grids[0] if not _wdirty and _grids.size() == 3 else null
 	for k in wear.size():
-		wear[k] *= 0.9
-	wear_sync()
+		var w := wear[k]
+		if w == 0.0:
+			continue
+		wear[k] = w * 0.9
+		var on := 1 if wear[k] > 25 else 0
+		if g0 != null and on != _wst[k]:
+			_wst[k] = on
+			g0.set_point_weight_scale(Vector2i(k % N, k / N), _w0(k))
 	moods = moods.filter(func(m): return m.until > day)
 	stats.maxpop = maxi(stats.get("maxpop", 0), vil.size())
 	if trader != null and day >= trader.until:
@@ -4979,12 +5130,13 @@ func new_day() -> void:
 		toast.emit("Yeni doğum için kulübe gerek.", false)
 	mind_day()
 	var foresters := bld.filter(func(b): return b.k == "forester" and b.done)
-	for o in res:
-		if o.get("fld", false):
-			continue   # tarlanın altında kaldı
-		if o.k == "bush" and s != 3 and wk() != "drought":
-			o.amt = mini(o.max, o.amt + ceili(((1 if s == 2 else 2) + (1 if wk() == "rain" else 0)) * DK))
-		if o.k == "tree" and o.amt <= 0:
+	if s != 3 and wk() != "drought":
+		var add := ceili(((1 if s == 2 else 2) + (1 if wk() == "rain" else 0)) * DK)
+		for o in res_k.bush:
+			if o.amt < o.max and not o.has("fld"):   # fld: tarlanın altında kaldı
+				o.amt = mini(o.max, o.amt + add)
+	for o in res_k.tree:
+		if o.amt <= 0 and not o.has("fld"):
 			o.rg += 1
 			for fb in foresters:
 				if d2(fb.i, fb.j, o.i, o.j) <= 100:
@@ -5070,7 +5222,7 @@ func update(dt: float) -> void:
 		update_campers(dt)
 	soc_t -= dt
 	if soc_t <= 0:
-		soc_t = 2.0
+		soc_t = 0.25
 		social_tick()
 	if mgr.on:
 		mgr_t -= dt
@@ -5939,7 +6091,11 @@ func try_herd(v: Dictionary) -> bool:
 	if pens.is_empty():
 		return false
 	# başka bir çobanın peşine düştüğü hayvan seçilmez (iki kez evcilleştirme olmasın)
-	var c := wild.filter(func(a): return (a.t == "goat" or a.t == "sheep") and a.pen == null and a.follow == null and not vil.any(func(o): return o.job != null and o.job.type == "tame" and is_same(o.job.get("a"), a)))
+	var tam := []
+	for o in vil:
+		if o.job != null and o.job.type == "tame":
+			tam.append(o.job.get("a"))
+	var c := wild.filter(func(a): return (a.t == "goat" or a.t == "sheep") and a.pen == null and a.follow == null and not tam.any(func(q): return is_same(q, a)))
 	c.sort_custom(func(a, b): return d2(a.x, a.y, v.x, v.y) < d2(b.x, b.y, v.x, v.y))
 	for n in mini(3, c.size()):
 		if go_to(v, floori(c[n].x), floori(c[n].y)):
@@ -6095,8 +6251,11 @@ func respawn_wild() -> void:
 			if cnt.call(tp) < 3:
 				spawn_group(tp, 3, rf)
 
+var _gone := false   # göçen hayvan harita kıyısına vardı: bir sonraki adımda listeden çıkar
+
 func update_wild(dt: float) -> void:
-	if wild.any(func(a): return a.get("gone", false)):
+	if _gone:
+		_gone = false
 		wild = wild.filter(func(a): return not a.get("gone", false))
 	herd_tick(dt)
 	for a in wild:
@@ -6130,6 +6289,7 @@ func update_wild(dt: float) -> void:
 			var to := Vector2(mg.x - a.x, mg.y - a.y)
 			if to.length() < 3.0:
 				a.gone = true
+				_gone = true
 				continue
 			var stp := to.normalized() * minf(5.0, to.length())
 			for k in 6:
@@ -6570,7 +6730,12 @@ func sync_dogs(silent: bool) -> void:
 			toast.emit("Av kulübesine bir köpek geldi.", false)
 
 func update_dogs(dt: float) -> void:
-	var hunters := vil.filter(func(v): return v.role == "hunt")
+	if dogs.is_empty():
+		return
+	var hunters := []
+	for v in vil:
+		if v.role == "hunt":
+			hunters.append(v)
 	for k in dogs.size():
 		var d: Dictionary = dogs[k]
 		d.rt -= dt
@@ -6743,6 +6908,7 @@ func send_to(v: Dictionary, i: int, j: int) -> bool:
 	return false
 
 func mark_area(o: Dictionary) -> int:
+	_pri_t = -99.0
 	var n := 0
 	for q in res:
 		if q.k == o.k and q.amt > 0 and d2(q.i, q.j, o.i, o.j) <= 9:
@@ -7252,9 +7418,10 @@ func try_watch(v: Dictionary) -> bool:
 	return false
 
 func update_towers(dt: float) -> void:
-	for a in arrows:
-		a.t -= dt
-	arrows = arrows.filter(func(a): return a.t > 0)
+	if not arrows.is_empty():
+		for a in arrows:
+			a.t -= dt
+		arrows = arrows.filter(func(a): return a.t > 0)
 	for v in vil:
 		var j = v.job
 		if j == null or j.type != "watch" or j.ph != "work":

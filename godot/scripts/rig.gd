@@ -182,10 +182,11 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	# omuz: giysideki kol deliği (gövde kaydının 9. ve 10. alanı); uzak omuz gövdenin öbür yanında
 	var sh := hip + up * (TORSO - 1.3)
 	var shf_ := sh
-	var bs: Array = sp.get(pre + "_body", [])
-	if bs.size() > 9:
-		var bk := TORSO / float(bs[7])
-		var o := Vector2(float(bs[8]) - float(bs[4]), float(bs[9]) - float(bs[5])) * bk
+	var K = _kayit.get(pre)
+	if K == null:
+		K = _parcalar(sp, pre)
+	if K[6] != null:
+		var o: Vector2 = K[6]
 		sh = hip + o.rotated(lean)
 		shf_ = hip + (o + Vector2(4.0, 0)).rotated(lean)
 	var uan: float = P.uan
@@ -208,67 +209,76 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	var kn_f := hip + _dir(thf) * THIGH
 	var dark := Color(col.r * FAR.r, col.g * FAR.g, col.b * FAR.b, col.a)
 	# arka kol, arka bacak, gövde, ön bacak, baş, ön kol
-	_part(ci, tex, sp, pre + "_uarm", shf_, -uaf, UARM, 1, p, f, k, dark)
-	_part(ci, tex, sp, pre + "_farm", el_f, -faf, FARM, 2, p, f, k, dark)
-	_part(ci, tex, sp, pre + "_thigh", hip, -thf, THIGH, 1, p, f, k, dark)
-	_part(ci, tex, sp, pre + "_shin", kn_f, -shf, SHIN, 2, p, f, k, dark)
-	_part(ci, tex, sp, pre + "_body", hip, lean, TORSO, 3, p, f, k, col)
-	_part(ci, tex, sp, pre + "_thigh", hip, -thn, THIGH, 1, p, f, k, col)
-	_part(ci, tex, sp, pre + "_shin", kn_n, -shn, SHIN, 2, p, f, k, col)
+	_part(ci, tex, K[0], shf_, -uaf, UARM, p, f, k, dark)
+	_part(ci, tex, K[1], el_f, -faf, FARM, p, f, k, dark)
+	_part(ci, tex, K[2], hip, -thf, THIGH, p, f, k, dark)
+	_part(ci, tex, K[3], kn_f, -shf, SHIN, p, f, k, dark)
+	_part(ci, tex, K[4], hip, lean, TORSO, p, f, k, col)
+	_part(ci, tex, K[2], hip, -thn, THIGH, p, f, k, col)
+	_part(ci, tex, K[3], kn_n, -shn, SHIN, p, f, k, col)
 	var ha := lean + float(P.hd)
-	_part(ci, tex, sp, pre + "_head", neck, ha, HEAD, 4, p, f, k, col)
+	_part(ci, tex, K[5], neck, ha, HEAD, p, f, k, col)
 	if prop != "" and prop.begins_with("b_"):
 		Props.draw(ci, tex, sp, prop, hip + up * (TORSO - 1.3) + Vector2(-3.0, 1.0), lean, p, f, k)   # sırtta
-	_part(ci, tex, sp, pre + "_uarm", sh, -uan, UARM, 1, p, f, k, col)
-	_part(ci, tex, sp, pre + "_farm", el_n, -fan, FARM, 2, p, f, k, col)
+	_part(ci, tex, K[0], sh, -uan, UARM, p, f, k, col)
+	_part(ci, tex, K[1], el_n, -fan, FARM, p, f, k, col)
 	if prop != "" and not prop.begins_with("b_"):
 		Props.draw(ci, tex, sp, prop, hand, -(fan + tp), p, f, k)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var top := neck + Vector2(sin(ha), -cos(ha)) * HEAD
 	return p + Vector2(top.x * f, top.y) * k
 
-## Bir parçayı döndürülmüş dörtgen olarak çizer. mode: 1 iki uçta eklem (üst kol, üst bacak),
-## 2 tek eklem (alt kol, alt bacak: el ve ayak ucu), 3 gövde (kalçadan yukarı), 4 baş (boyundan yukarı).
-static func _part(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: Vector2, r: float, ln: float, mode: int, p: Vector2, f: float, k: float, col: Color) -> void:
-	if not sp.has(n):
+static var _kayit := {}   # ön ek -> altı parçanın hazır ölçüleri (her karede ad birleştirip aramamak için)
+
+## Parçaların kaynak dikdörtgeni, dönme noktasına göre yeri ve boy katı: üst kol, alt kol, üst bacak, alt bacak
+## (el ve ayak ucu), gövde (kalçadan yukarı), baş (boyundan yukarı). Resmi olmayan parça null. Son sıra omuz yeri.
+static func _parcalar(sp: Dictionary, pre: String) -> Array:
+	var K := []
+	for q in [["_uarm", 1], ["_farm", 2], ["_thigh", 1], ["_shin", 2], ["_body", 3], ["_head", 4]]:
+		var n: String = pre + q[0]
+		if not sp.has(n):
+			K.append(null)
+			continue
+		var s: Array = sp[n]
+		var w: float = s[2]
+		var h: float = s[3]
+		var ax := w * 0.5
+		var ay: float
+		var src: float
+		match q[1]:
+			1:   # iki uçta eklem
+				ay = w * 0.42
+				src = h - w * 0.84
+			2:   # tek eklem
+				ay = w * 0.42
+				src = h - w * 0.42
+			3:
+				ay = h - w * 0.22
+				src = h - w * 0.38
+			_:
+				ax = w * 0.45
+				ay = h - w * 0.06
+				src = h - w * 0.06
+		if s.size() > 7:   # gerçek parça: dönme noktası ve eklem uzunluğu kayıtta
+			ax = s[4]
+			ay = s[5]
+			src = s[7]
+		K.append([Rect2(s[0], s[1], w, h), Rect2(-ax, -ay, w, h), 1.0 / maxf(1.0, src)])
+	var bs: Array = sp.get(pre + "_body", [])   # kalçaya göre omuz yeri (yalnız gerçek parçada)
+	K.append(Vector2(float(bs[8]) - float(bs[4]), float(bs[9]) - float(bs[5])) * (TORSO / float(bs[7])) if bs.size() > 9 else null)
+	_kayit[pre] = K
+	return K
+
+## Bir parçayı döndürüp çizer. Dörtgeni elde üçgenlemek yerine dönüşümle resim çizilir: ekran kartı bütün
+## köylülerin parçalarını tek seferde alır (kalabalık köyde yüzlerce ayrı çizim komutu yerine).
+## Çizim bitince dönüşümü Rig.draw sıfırlar.
+static func _part(ci: CanvasItem, tex: Texture2D, q, at: Vector2, r: float, ln: float, p: Vector2, f: float, k: float, col: Color) -> void:
+	if q == null:
 		return
-	var s: Array = sp[n]
-	var w: float = s[2]
-	var h: float = s[3]
-	var ax := w * 0.5
-	var ay: float
-	var src: float
-	match mode:
-		1:
-			ay = w * 0.42
-			src = h - w * 0.84
-		2:
-			ay = w * 0.42
-			src = h - w * 0.42
-		3:
-			ay = h - w * 0.22
-			src = h - w * 0.38
-		_:
-			ax = w * 0.45
-			ay = h - w * 0.06
-			src = h - w * 0.06
-	if s.size() > 7:   # gerçek parça: dönme noktası ve eklem uzunluğu kayıtta
-		ax = s[4]
-		ay = s[5]
-		src = s[7]
-	var sc := ln / maxf(1.0, src) * k
+	var sc: float = ln * q[2] * k
 	if absf(sc * f) < 0.0001:
-		return   # sıfır boyda parça (ör. dönerken yüz 0) üçgenlenemez, motor hata yazar
-	var cr := cos(r)
-	var sr := sin(r)
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var tw := float(tex.get_width())
-	var th := float(tex.get_height())
-	for c in [Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]:
-		var lx: float = (c.x - ax) * sc
-		var ly: float = (c.y - ay) * sc
-		var x := at.x * k + lx * cr - ly * sr
-		var y := at.y * k + lx * sr + ly * cr
-		pts.append(p + Vector2(x * f, y))
-		uvs.append(Vector2((float(s[0]) + c.x) / tw, (float(s[1]) + c.y) / th))
-	ci.draw_polygon(pts, PackedColorArray([col]), uvs, tex)
+		return   # sıfır boyda parça (ör. dönerken yüz 0)
+	var cr := cos(r) * sc
+	var sr := sin(r) * sc
+	ci.draw_set_transform_matrix(Transform2D(Vector2(cr * f, sr), Vector2(-sr * f, cr), Vector2(p.x + at.x * k * f, p.y + at.y * k)))
+	ci.draw_texture_rect_region(tex, q[1], q[0], col)

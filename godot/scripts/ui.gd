@@ -1892,7 +1892,9 @@ func render_acts(sel) -> void:
 	elif sel.has("amt"):
 		var o: Dictionary = sel
 		if o.amt > 0:
-			_act("Öncelikli" if o.pri else "Öncelik ver", func(): o.pri = not o.pri, o.pri)
+			_act("Öncelikli" if o.pri else "Öncelik ver", func():
+				o.pri = not o.pri
+				g._pri_t = -99.0, o.pri)
 			_act("Çevredekiler de", func():
 				var n := g.mark_area(o)
 				show_toast("%d kaynak daha öncelikli." % n if n > 0 else "Çevrede başka yok.", false))
@@ -2185,12 +2187,51 @@ class Mini extends Control:
 		yer.material.set_shader_parameter("n_tiles", float(N))
 		yer.material.set_shader_parameter("w", W)
 
+	# tarla ve yol dörtgenleri biriktirilip tek çizim komutunda gönderilir (parsel sayısı yüzü geçebilir)
+	var dn := PackedVector2Array()
+	var dc := PackedColorArray()
+	var dx := PackedInt32Array()
+
 	func _dort(i: float, j: float, bw: float, bh: float, c: Color) -> void:
-		draw_colored_polygon(PackedVector2Array([w2m(i, j), w2m(i + bw, j), w2m(i + bw, j + bh), w2m(i, j + bh)]), c)
+		var n := dn.size()
+		for q: Vector2 in [w2m(i, j), w2m(i + bw, j), w2m(i + bw, j + bh), w2m(i, j + bh)]:
+			dn.append(q)
+			dc.append(c)
+		for q: int in [0, 1, 2, 0, 2, 3]:
+			dx.append(n + q)
+
+	func _dort_ciz() -> void:
+		if not dx.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), dx, dn, dc)
+		dn.clear()
+		dc.clear()
+		dx.clear()
+
+	# hazır yuvarlak: her nokta bu resimden çizilir. draw_circle (yumuşak kenarlı) nokta başına birkaç çizim komutu
+	# harcıyordu; 90 kişilik köyde küçük harita tek başına dünyadan üç kat çok komut istiyordu
+	var yuv: ImageTexture
+	const YUM := 1.25   # yumuşak kenarın eni
+
+	func _yuvarlak() -> void:
+		# yan yana iki daire: küçük noktalar için geniş, büyükler için dar yumuşak kenarlı
+		var im := Image.create(32, 16, false, Image.FORMAT_RGBA8)
+		for q in 2:
+			var ic: float = [0.42, 0.7][q]
+			for y in 16:
+				for x in 16:
+					var d := Vector2(x - 7.5, y - 7.5).length() / 7.0
+					im.set_pixel(q * 16 + x, y, Color(1, 1, 1, clampf((1.0 - d) / (1.0 - ic), 0.0, 1.0)))
+		yuv = ImageTexture.create_from_image(im)
+
+	func daire(p: Vector2, r: float, c: Color) -> void:
+		if yuv == null:
+			_yuvarlak()
+		var b := (r + YUM) * 8.0 / 7.0
+		draw_texture_rect_region(yuv, Rect2(p.x - b, p.y - b, b * 2.0, b * 2.0), Rect2(0 if r < 1.7 else 16, 0, 16, 16), c)
 
 	func nokta(p: Vector2, r: float, c: Color) -> void:
-		draw_circle(p, r + 0.9, Color(0.08, 0.05, 0.03, 0.85), true, -1.0, true)
-		draw_circle(p, r, c, true, -1.0, true)
+		daire(p, r + 0.9, Color(0.08, 0.05, 0.03, 0.85))
+		daire(p, r, c)
 
 	# haritanın gösterdiği kare bölge: sol üst köşe (a) ve kenar (en). Başta yalnız keşfedilen çevre büyük görünür,
 	# keşfettikçe açılır; sonunda bütün harita
@@ -2302,19 +2343,20 @@ class Mini extends Control:
 				_dort(b.i, b.j, b.w, b.h, fc if b.done else Color(fc, 0.5))
 			elif b.k == "road":
 				_dort(b.i, b.j, 1, 1, Color("a59c8c"))
+		_dort_ciz()
 		for b in g.bld:
 			if b.k == "field" or b.k == "road" or b.k == "fire" or not icinde(b.i, b.j):
 				continue
 			if Game.WALLS.has(b.k):
-				draw_circle(w2m(b.i + 0.5, b.j + 0.5), maxf(0.5, km * 0.5), Color("4a3622"), true, -1.0, true)
+				daire(w2m(b.i + 0.5, b.j + 0.5), maxf(0.5, km * 0.5), Color("4a3622"))
 				continue
 			var bp := w2m(b.i + 0.5, b.j + 0.5)
 			var br := maxf(1.3, km * 1.15)
-			draw_circle(bp, br + 0.7, Color(0.13, 0.08, 0.04, 0.9), true, -1.0, true)
-			draw_circle(bp, br, Color("e2c48c"), true, -1.0, true)
+			daire(bp, br + 0.7, Color(0.13, 0.08, 0.04, 0.9))
+			daire(bp, br, Color("e2c48c"))
 		for v in g.vil:
 			if icinde(v.x, v.y):
-				draw_circle(w2m(v.x, v.y), 0.8, Color.WHITE, true, -1.0, true)
+				daire(w2m(v.x, v.y), 0.8, Color.WHITE)
 		var fb = g.fire()
 		if fb != null and icinde(fb.i, fb.j):
 			nokta(w2m(fb.i + 0.5, fb.j + 0.5), 2.0, Color("ffb23f"))

@@ -102,29 +102,41 @@ func _process(dt: float) -> void:
 func sheet_of(n: String) -> Texture2D:
 	return atlas3 if SP3.has(n) else (atlas2 if SP2.has(n) else atlas)
 
+var SPC := {}   # ad -> [sayfa, kaynak dikdörtgeni, sol, üst, en, boy] (1 kat için hazır ölçüler)
+
+func _spc(n: String) -> Array:
+	var s: Array = SP[n]
+	var f: float = 1.0 / s[6]
+	var r := [sheet_of(n), Rect2(s[0], s[1], s[2], s[3]), s[4] * f, s[5] * f, s[2] * f, s[3] * f]
+	SPC[n] = r
+	return r
+
 func spr(n: String, p: Vector2, k := 1.0, flip := false, col := Color.WHITE) -> void:
-	if not SP.has(n):
-		return
 	if snowy and SNOWN.has(n):
 		n = SNOWN[n]
-	var s: Array = SP[n]
-	var f: float = k / s[6]
-	var src := Rect2(s[0], s[1], s[2], s[3])
-	var tx: Texture2D = sheet_of(n)
+	var s = SPC.get(n)
+	if s == null:
+		if not SP.has(n):
+			return
+		s = _spc(n)
 	if flip:
 		# eksi genişlik resmi aynalar ama sol kenarı yerinde bırakır: aynalanmış resmin sol kenarı buraya
-		draw_texture_rect_region(tx, Rect2(p.x + s[4] * f - s[2] * f, p.y - s[5] * f, -s[2] * f, s[3] * f), src, col)
+		draw_texture_rect_region(s[0], Rect2(p.x + (s[2] - s[4]) * k, p.y - s[3] * k, -s[4] * k, s[5] * k), s[1], col)
 	else:
-		draw_texture_rect_region(tx, Rect2(p.x - s[4] * f, p.y - s[5] * f, s[2] * f, s[3] * f), src, col)
+		draw_texture_rect_region(s[0], Rect2(p.x - s[2] * k, p.y - s[3] * k, s[4] * k, s[5] * k), s[1], col)
 
-var shq: Array = []   # bu karenin gölgeleri: arkadaki katman tek seferde çizer
-var shq_draw: Array = []
+# bu karenin gölgeleri (orta, yarıçap, renk): arkadaki katman tek seferde çizer
+var sh_c := PackedVector2Array()
+var sh_r := PackedVector2Array()
+var sh_k := PackedColorArray()
 var shadow_layer: Node2D
 
 ## gölgeler: her biri dibinde yumuşak bir temas gölgesi + güneşe göre uzayan, yön değiştiren bir gölge.
 ## Hepsi tek üçgen dizisiyle (tek çizim komutu) çizilir.
 class ShadowLayer extends Node2D:
 	var wv
+	var uvs := PackedVector2Array()   # her dörtgende aynı: yalnız sayı artınca uzatılır
+	var idx := PackedInt32Array()
 	func _draw() -> void:
 		var t: Texture2D = wv.shadow_tex
 		var f: float = wv.g.day_frac() if wv.g != null else 0.5
@@ -137,48 +149,66 @@ class ShadowLayer extends Node2D:
 		var dir := Vector2(cos(ang), sin(ang) * 0.5).normalized()
 		var nrm := Vector2(-dir.y, dir.x)
 		var cast_a := (0.5 if day and wv.long_shadows else 0.0) * (0.4 + 0.6 * minf(1.0, (1.0 - elev) * 1.6 + 0.35))
+		var C: PackedVector2Array = wv.sh_c
+		var R: PackedVector2Array = wv.sh_r
+		var K: PackedColorArray = wv.sh_k
+		var n := C.size()
+		if n == 0:
+			return
 		var pts := PackedVector2Array()
 		var cols := PackedColorArray()
-		var uvs := PackedVector2Array()
-		var idx := PackedInt32Array()
-		var UV := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-		for e in wv.shq_draw:
-			var r: Rect2 = e[0]
-			var col: Color = e[1]
-			var n := pts.size()
+		pts.resize(n * 8)
+		cols.resize(n * 8)
+		var ca := 0.75 if day else 0.9
+		var q := 0
+		for e in n:
+			var c := C[e]
+			var rx := R[e].x
+			var ry := R[e].y
+			var col := K[e]
+			var al := col.a
 			# temas gölgesi (dikey eksenli)
-			pts.append_array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)])
-			var cb := Color(col.r, col.g, col.b, col.a * (0.75 if day else 0.9))
-			for q in 4:
-				cols.append(cb)
-				uvs.append(UV[q])
-			idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
-			if cast_a <= 0.01 or r.size.x < 14.0:
+			pts[q] = Vector2(c.x - rx, c.y - ry)
+			pts[q + 1] = Vector2(c.x + rx, c.y - ry)
+			pts[q + 2] = Vector2(c.x + rx, c.y + ry)
+			pts[q + 3] = Vector2(c.x - rx, c.y + ry)
+			col.a = al * ca
+			cols[q] = col
+			cols[q + 1] = col
+			cols[q + 2] = col
+			cols[q + 3] = col
+			q += 4
+			if cast_a <= 0.01 or rx < 7.0:
 				continue
 			# uzayan gölge: tabandan güneşin tersine
-			var c := r.get_center()
-			var rx := r.size.x * 0.5
-			var ry := r.size.y * 0.5
 			var ha := rx * 0.75 * L
-			var hb := ry * 0.8
 			var cc := c + dir * (ha - rx * 0.55)
 			var ax := dir * ha
-			var bx := nrm * hb * 1.4
-			n = pts.size()
-			pts.append_array([cc - ax - bx, cc + ax - bx, cc + ax + bx, cc - ax + bx])
-			var ca := Color(col.r, col.g, col.b, col.a * cast_a)
-			for q in 4:
-				cols.append(ca)
-				uvs.append(UV[q])
-			idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
-		if pts.is_empty():
-			return
-		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), t.get_rid())
+			var bx := nrm * (ry * 1.12)
+			pts[q] = cc - ax - bx
+			pts[q + 1] = cc + ax - bx
+			pts[q + 2] = cc + ax + bx
+			pts[q + 3] = cc - ax + bx
+			col.a = al * cast_a
+			cols[q] = col
+			cols[q + 1] = col
+			cols[q + 2] = col
+			cols[q + 3] = col
+			q += 4
+		pts.resize(q)
+		cols.resize(q)
+		while uvs.size() < q:
+			var k := uvs.size()
+			uvs.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+			idx.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx.slice(0, q / 4 * 6), pts, cols, uvs.slice(0, q), PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 
 func ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	if lod and rx < 12:
 		return
-	shq.append([Rect2(c.x - rx * 1.15, c.y - ry * 1.15, rx * 2.3, ry * 2.3), col])
+	sh_c.append(c)
+	sh_r.append(Vector2(rx * 1.15, ry * 1.15))
+	sh_k.append(col)
 
 func ring(c: Vector2, rx: float, ry: float) -> void:
 	draw_set_transform(c, 0, Vector2(1, ry / rx))
@@ -218,6 +248,26 @@ func ekin_evre(b: Dictionary, h: int) -> int:
 			return EKS[Game._ck(b)][0 if t < 0.3 else (1 if t < 0.62 else 2)]
 	return 4 if b.get("ns", false) and not b.rest else -1
 
+## tarla numarası -> [yeri, karesi, biten iş]. Karede bir kez, tek geçişte: field_rect/field_sum her çağrıda
+## bütün yapıları süzer, büyük köyde tarla başına üç kez çağırmak pahalı
+var tar_tab := {}
+
+func _tarla_tab() -> void:
+	tar_tab = {}
+	for b in g.bld:
+		if b.k != "field":
+			continue
+		var r := Rect2i(b.i, b.j, b.w, b.h)
+		var a := float(b.w * b.h)
+		var pr := a if b.done else a * clampf(b.prog / g.work_of(b), 0.0, 1.0)
+		var e = tar_tab.get(b.fg)
+		if e == null:
+			tar_tab[b.fg] = [r, a, pr]
+		else:
+			e[0] = e[0].merge(r)
+			e[1] += a
+			e[2] += pr
+
 ## parsel üstü: sel, yangın; tarla başına bir kez: seçim çizgisi, öncelik bayrağı, yapım göstergesi
 func draw_field_marks(seen_f: Dictionary) -> void:
 	var fgs := {}
@@ -230,15 +280,15 @@ func draw_field_marks(seen_f: Dictionary) -> void:
 			flame(c + Vector2(0, -6), 1.1, b.i)
 			flame(c + Vector2(-14, 2), 0.8, b.j)
 	for fg in fgs:
-		var r := g.field_rect(fg)
+		var r: Rect2i = tar_tab[fg][0]
 		var m := Game.iso(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * 0.5)
 		if sel != null and sel.get("k", "") == "field" and sel.get("fg", -1) == fg and mode == "":
 			zquad(r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, Color(1, 0.83, 0.3, 0.07), Color("ffd34a"))
 		if fgs[fg].pri:
 			flag(m)
-		var ds := g.field_sum(fg)
-		if ds.prog < 0.999:
-			bar(m + Vector2(0, -10), ds.prog)
+		var pr: float = tar_tab[fg][2] / maxf(1.0, tar_tab[fg][1])
+		if pr < 0.999:
+			bar(m + Vector2(0, -10), pr)
 
 ## çizilen tarla: kare kare uygunluk, sınır, dört köşe tutamağı
 func draw_field_ghost() -> void:
@@ -293,9 +343,10 @@ func _view_rect() -> Rect2:
 
 func _draw() -> void:
 	var t0 := Time.get_ticks_usec()
-	shq = []
+	sh_c.clear()
+	sh_r.clear()
+	sh_k.clear()
 	_draw_all()
-	shq_draw = shq
 	shadow_layer.queue_redraw()
 	draw_us = Time.get_ticks_usec() - t0
 
@@ -306,6 +357,8 @@ func _draw_all() -> void:
 	var vr := _view_rect()
 	var s := g.vis_season()
 	snowy = s == 3
+	_tree_prep(s)
+	smoke_d = 0.62 + (0.14 if g.season() == 3 else 0.0) + (0.08 if g.is_night() else 0.0)
 	var N := Game.N
 	# ekranda görünen kare aralığı
 	var i0 := N
@@ -346,32 +399,42 @@ func _draw_all() -> void:
 	var L := []
 	var flat := []
 	var seen_f := {}   # görünen parseller
+	# her sırada yalnız ekrana düşen kareler gezilir (kare ortası x = (i-j)*32, y = (i+j+1)*16)
+	var res_at: Array = g.res_at
+	var bld_at: Array = g.bld_at
+	var dx0 := ceili(vr.position.x / 32.0)
+	var dx1 := ceili(vr.end.x / 32.0) - 1
+	var dy0 := ceili(vr.position.y / 16.0) - 1
+	var dy1 := ceili(vr.end.y / 16.0) - 2
+	var pud: bool = g.wet > 0.05 and not lod
 	for j in range(j0, j1 + 1):
-		for i in range(i0, i1 + 1):
-			var p := Game.iso(i + 0.5, j + 0.5)
-			if not vr.has_point(p):
+		var row := j * N
+		for i in range(maxi(i0, maxi(j + dx0, dy0 - j)), mini(i1, mini(j + dx1, dy1 - j)) + 1):
+			var o = res_at[row + i]
+			var b = bld_at[row + i]
+			var dk := deco[row + i]
+			if o == null and b == null and dk == 0 and not pud:
 				continue
-			var o = g.res_at[j * N + i]
-			if deco[j * N + i] == 16:
+			var p := Vector2((i - j) * 32.0, (i + j + 1) * 16.0)
+			if dk == 16:
 				if s != 3 and g.is_seen(i + 0.5, j + 0.5):
 					fq.append([p, i * 31 + j * 17])
-			elif deco[j * N + i] != 0 and o == null and g.bld_at[j * N + i] == null:
-				dq.append([deco[j * N + i], p, i * 31 + j * 17])
+			elif dk != 0 and o == null and b == null:
+				dq.append([dk, p, i * 31 + j * 17])
 			if o != null:
 				if o.k != "rock":   # ağaç ve çalılar kare ortasından biraz kayık: düz sıra gibi dizilmesin
 					var hk: int = absi((i * 73856093) ^ (j * 19349663))
 					p += Vector2(float(hk % 19) - 9.0, float((hk >> 6) % 9) - 4.0)
 				L.append([i + j + 1.0, 0, o, p])
-			elif g.wet > 0.05 and not lod and (i * 7 + j * 13) % 11 == 0 and g.bld_at[j * N + i] == null and g.T(i, j).t != "w":
+			elif pud and (i * 7 + j * 13) % 11 == 0 and b == null and g.T(i, j).t != "w":
 				puddle(p, i * 3 + j, s)
-			var b = g.bld_at[j * N + i]
 			if b != null:
 				if b.k == "field":
 					seen_f[b.j * N + b.i] = b
 					var eh: int = absi((i * 73856093) ^ (j * 19349663)) >> 4 & 1023
 					var ev := ekin_evre(b, eh)
 					if ev >= 0:
-						L.append([i + j + 1.0, 17, Vector2i(ev, eh), p])
+						L.append([i + j + 1.0, 30, Vector2i(ev, eh), p])
 				elif b.k == "road":
 					flat.append([b, p])
 				else:
@@ -459,16 +522,20 @@ func _draw_all() -> void:
 			ring(e[1], 24, 11)
 		if e[0].pri:
 			flag(e[1])
+	if seen_f.is_empty():
+		tar_tab = {}
+	else:
+		_tarla_tab()
 	var kork := {}
 	for b in seen_f.values():
 		if not kork.has(b.fg):
 			kork[b.fg] = true
-			var kr := g.field_rect(b.fg)
+			var kr: Rect2i = tar_tab[b.fg][0]
 			if kr.get_area() >= 12:   # büyük tarlada korkuluk
 				var kc := Vector2(kr.position) + Vector2(floorf(kr.size.x * 0.5), floorf(kr.size.y * 0.5))
 				var kb = g.bld_at[int(kc.y) * N + int(kc.x)]
 				if kb != null and kb.k == "field" and kb.done:
-					L.append([kc.x + kc.y + 0.02, 18, null, Game.iso_v(kc)])
+					L.append([kc.x + kc.y + 0.02, 31, null, Game.iso_v(kc)])
 	# derinlik sırası: yerleşik (hızlı) sayı sıralamasıyla
 	var keys := PackedFloat64Array()
 	keys.resize(L.size())
@@ -482,7 +549,7 @@ func _draw_all() -> void:
 		match e[1]:
 			0:
 				draw_res(o, p, s)
-				if sel == o:
+				if is_same(sel, o):
 					ring(p, 16, 8)
 				if o.pri:
 					flag(p + Vector2(8, -20))
@@ -495,15 +562,15 @@ func _draw_all() -> void:
 				if o.get("burn", 0.0) > 0.0:
 					flame(p + Vector2(-6, -26), 1.0, o.i)
 					flame(p + Vector2(10, -16), 0.85, o.j + 1)
-				if sel == o:
+				if is_same(sel, o):
 					ring(p + Vector2(0, 2), 24, 11)
 				if o.pri:
 					flag(p + Vector2(18, -30))
 			2:
 				draw_vil(o, p)
-			17:
+			30:   # ekin (17 ve 18 hikâye işaretlerinin)
 				ekin_kare(p, o.x, o.y, Color(0.86, 0.9, 1.0) if s == 3 else Color.WHITE)
-			18:
+			31:   # korkuluk
 				ellipse(p + Vector2(2, 0), 8, 3, SHADOW)
 				draw_texture_rect_region(ekin, Rect2(p - Vector2(20, 56), Vector2(40, 60)), Rect2(600, 1080, 120, 180))
 			3:
@@ -540,7 +607,7 @@ func _draw_all() -> void:
 				spr("camp_ruin", p, 1.0)
 			12:
 				draw_spec(o, p, s)
-				if sel == o:
+				if is_same(sel, o):
 					ring(p + Vector2(0, 2), 26, 12)
 			14:
 				draw_tribe(o, p)
@@ -550,7 +617,7 @@ func _draw_all() -> void:
 				spr("hk_halka_o", p, 1.0, false, HK_MAVI if g.saga.perk.has("halkam") else Color.WHITE)
 			11:
 				draw_camp(o, p)
-				if sel == o:
+				if is_same(sel, o):
 					ring(p + Vector2(0, 2), 40, 18)
 			8:
 				ellipse(p + Vector2(1, 0), 7, 2.4, Color(0.08, 0.12, 0.04, 0.25))
@@ -654,11 +721,8 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				flame(p + Vector2(0, -30 * z), 1.1 * z, o.i)
 				flame(p + Vector2(-8, -14 * z), 0.8 * z, o.j + 2)
 			else:
-				var tn := tree_spr(o, s)
-				var tc := tree_tint(o, s)
-				if tn == "r_oak0":
-					tc *= Color(0.70, 0.80, 0.62)   # bahar meşesi resmi çok açık sarı-yeşil: koyulaştır
-				spr(tn, p, 0.78 * z, z > 1.02, tc)
+				var tb: Array = tree_tab[(4 if o.v == 0 else 0) + (o.i * 7 + o.j * 13) % 4]
+				spr(tb[0], p, 0.78 * z, z > 1.02, tb[1])
 		"rock":
 			if o.amt <= 0:
 				ellipse(p, 6, 3, Color("8d8a83"))
@@ -680,6 +744,19 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 			ellipse(p + Vector2(3, 1), 11 * z, 4 * z, SHADOW)
 			spr("r_bush1" if o.amt > 0 else "r_bush0", p, 0.42 * z, o.v == 1)
 
+
+## ağacın resmi ve rengi yalnız türüne, karesine (4 hâl) ve güne bağlı: her karede bir kez hazırlanır
+var tree_tab: Array = []
+
+func _tree_prep(s: int) -> void:
+	tree_tab.clear()
+	for q in 8:
+		var o := {"v": 0 if q >= 4 else 1, "i": 0, "j": q % 4}   # (0*7 + j*13) % 4 == j
+		var n := tree_spr(o, s)
+		var c := tree_tint(o, s)
+		if n == "r_oak0":
+			c *= Color(0.70, 0.80, 0.62)   # bahar meşesi resmi çok açık sarı-yeşil: koyulaştır
+		tree_tab.append([n, c])
 
 func tree_spr(o: Dictionary, s: int) -> String:
 	# mevsim resimleri: karlı/taze/kuru çam; kızıl, sarı, dökülen meşe; çiçekli ağaç
@@ -708,17 +785,24 @@ func tree_tint(o: Dictionary, s: int) -> Color:
 
 func smoke(p: Vector2, seed: float, k: float) -> void:
 	# bacadan yükselen duman: yumuşak, dağılan topaklar; kışın ve gece daha yoğun
-	var dens := 0.62 + (0.14 if g.season() == 3 else 0.0) + (0.08 if g.is_night() else 0.0)
+	var dens := smoke_d
+	var s7 := int(seed * 7.0)
 	for q in 5:
 		var ph := fmod(rt * 0.2 + q * 0.2 + seed, 1.0)
 		var c := p + Vector2(sin(ph * 5.0 + seed * 3.0) * 2.5 + ph * ph * 18.0, -ph * 48.0 * k)
 		var r := (4.0 + ph * 12.0) * k
 		var a := dens * pow(1.0 - ph, 1.3) * minf(1.0, ph * 7.0)
-		puff((q + int(seed * 7.0)) % 3, c, r, Color(0.9, 0.89, 0.87, a))
+		puff((q + s7) % 3, c, r, Color(0.9, 0.89, 0.87, a))
+
+var _puf: Array = []
+var smoke_d := 0.62   # bu karenin duman yoğunluğu
 
 func puff(v: int, c: Vector2, r: float, col: Color) -> void:
-	var z: Array = SP["duman%d" % absi(v)]
-	draw_texture_rect_region(atlas3, Rect2(c.x - r, c.y - r * 0.9, r * 2.0, r * 1.8), Rect2(z[0], z[1], z[2], z[3]), col)
+	if _puf.is_empty():
+		for q in 3:
+			var z: Array = SP["duman%d" % q]
+			_puf.append(Rect2(z[0], z[1], z[2], z[3]))
+	draw_texture_rect_region(atlas3, Rect2(c.x - r, c.y - r * 0.9, r * 2.0, r * 1.8), _puf[absi(v)], col)
 
 func puddle(p: Vector2, seed: int, s: int) -> void:
 	# yağmur sonrası su birikintisi; yağarken halkalar
@@ -927,6 +1011,16 @@ func vil_sprite(v: Dictionary) -> Array:
 var rig_demo := false   # #demorig: herkes geçici parçalarla eklemli çizilir
 const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide"}
 
+var _look_n := {}   # sınıf -> hazır ön ekler (her karede yazı biçimlememek için)
+var _role_c := {}   # görev -> rozet rengi
+
+func _rozet_rengi(r: String) -> Color:
+	var c = _role_c.get(r)
+	if c == null:
+		c = Color(Game.ROLE_COL.get(r, "ffffff"))
+		_role_c[r] = c
+	return c
+
 func rig_prefix(v: Dictionary) -> String:
 	var cls: String = "c" if v.child else str(v.get("sx", "m"))
 	if rig_demo and rig_looks.get(cls, 0) == 0:
@@ -934,7 +1028,11 @@ func rig_prefix(v: Dictionary) -> String:
 	var nl: int = rig_looks.get(cls, 0)
 	if nl == 0:
 		return ""
-	return "p%s%02d" % [cls, int(v.get("lk", 0)) % nl]
+	var nm: Array = _look_n.get(cls, [])
+	if nm.size() != nl:
+		nm = range(nl).map(func(q): return "p%s%02d" % [cls, q])
+		_look_n[cls] = nm
+	return nm[int(v.get("lk", 0)) % nl]
 
 var rig_looks := {}   # sınıf başına kaç görünüş parçası var (m, f, c)
 func count_looks() -> void:
@@ -1016,9 +1114,9 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		bob = absf(sin(v.an * 12)) * 1.6
 	elif r.size() > 2:
 		bob = absf(sin(v.an * 7)) * 1.2
-	if sel == v:
+	if is_same(sel, v):
 		ring(p, 10, 5)
-	if follow == v:
+	if is_same(follow, v):
 		ring(p, 14, 7)
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	spr(r[0], p - Vector2(0, bob), 1.0, v.face < 0)
@@ -1035,7 +1133,7 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		var sd: Array = SP[r[0]]
 		var f: float = 1.0 / sd[6]
 		var cx: float = (p.x + sd[4] * f - sd[2] * f * 0.5) if v.face < 0 else (p.x - sd[4] * f + sd[2] * f * 0.5)
-		badges.append([Vector2(cx - 9, p.y - sd[5] * f + 8 - bob), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
+		badges.append([Vector2(cx - 9, p.y - sd[5] * f + 8 - bob), _rozet_rengi(v.role)])
 		if g.blocked(v) != "":
 			warns.append(Vector2(cx, p.y - sd[5] * f - 6 - bob))
 	if v.hp < 60:
@@ -1064,9 +1162,9 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	if kind == "elder" or (kind == "idle" and rp[1] == "staff"):
 		P.tool = 3.14
 	var k := 0.68 if v.child else 1.0
-	if sel == v:
+	if is_same(sel, v):
 		ring(p, 10, 5)
-	if follow == v:
+	if is_same(follow, v):
 		ring(p, 14, 7)
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	if kind == "sit" and v.job != null and v.job.type == "hearth":
@@ -1078,7 +1176,7 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	if mic2 != "" and not lod:
 		minds.append([top + Vector2(10, -17 if v.sick or v.cold else -10), mic2])
 	if v.role != "" and not v.child:
-		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), Color(Game.ROLE_COL.get(v.role, "ffffff"))])
+		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), _rozet_rengi(v.role)])
 		if g.blocked(v) != "":
 			warns.append(top + Vector2(0, -9))
 	if v.hp < 60:
