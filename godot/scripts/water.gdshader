@@ -33,9 +33,18 @@ float noise(vec2 p) {
 }
 
 void fragment() {
+	// alan 8 bit: komşu örneklerin ortalaması basamakları siler, kıyı pürüzsüz akar
+	vec2 px = SCREEN_PIXEL_SIZE;
 	vec4 s = textureLod(field_tex, SCREEN_UV, 0.0);
+	if (s.r > 0.06) {   // sudan uzak piksellerde ek okuma yapma
+		s *= 0.28;
+		s += textureLod(field_tex, SCREEN_UV + px * vec2(3.5, 1.5), 0.0) * 0.18;
+		s += textureLod(field_tex, SCREEN_UV + px * vec2(-1.5, 3.5), 0.0) * 0.18;
+		s += textureLod(field_tex, SCREEN_UV + px * vec2(-3.5, -1.5), 0.0) * 0.18;
+		s += textureLod(field_tex, SCREEN_UV + px * vec2(1.5, -3.5), 0.0) * 0.18;
+	}
 	float fld = s.r;
-	float aa = fwidth(fld) * 1.2 + 0.002;
+	float aa = max(fwidth(fld) * 1.3, 0.006);
 	float inside = smoothstep(thr - aa, thr + aa, fld);
 	float t = TIME;
 	// suyun dışında ince, yuvarlak kıyı şeridi (kum); dışa doğru çimene karışır
@@ -72,9 +81,16 @@ void fragment() {
 				vec2 uv = mix(uvl, uvr, rv);
 				float n1 = noise(uv) * 0.6 + noise(uv * 2.3 + vec2(t * 0.1, -t * 0.07)) * 0.4;
 				col += (n1 - 0.5) * 0.11;
-				// güneş parıltısı
-				float sp = noise(vec2(wpos.x / 11.0, wpos.y / 4.0) + vec2(t * (0.2 + 0.7 * rv), t * 0.15)) * noise(wpos / 23.0 - vec2(t * 0.1, 0.0));
-				col += smoothstep(0.42, 0.62, sp) * 0.16 * (1.0 - depth * 0.6);
+				// ince dalga çizgileri: iki kayan gürültünün kesiştiği yerler ışıldar
+				vec2 rp = mix(vec2(wpos.x / 26.0, wpos.y / 9.0), vec2(q.x / 34.0 - t * 0.55, q.y / 8.0), rv);
+				float ra = noise(rp + vec2(t * 0.16, t * 0.10));
+				float rb = noise(rp * 1.23 + vec2(4.7 - t * 0.13, 9.1 + t * 0.12));
+				float line = smoothstep(0.90, 1.0, 1.0 - abs(ra - rb));
+				float msk = smoothstep(0.35, 0.75, noise(wpos / 48.0 + vec2(t * 0.05, 0.0)));
+				col += vec3(0.75, 0.95, 1.0) * line * (0.05 + 0.13 * msk) * (1.0 - depth * 0.45);
+				// tek tük güneş pırıltısı
+				float gl = noise(vec2(wpos.x / 5.0, wpos.y / 2.2) + vec2(t * 0.5, -t * 0.3)) * line * msk;
+				col += smoothstep(0.62, 0.85, gl) * 0.35;
 				// kıyı köpüğü
 				float foam = (1.0 - smoothstep(0.0, 0.35, sh)) * smoothstep(0.35, 0.75, noise(wpos / 7.0 + vec2(t * 0.3, 0.0)));
 				col = mix(col, vec3(0.92, 0.96, 0.94), foam * 0.5);

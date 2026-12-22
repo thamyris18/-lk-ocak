@@ -25,6 +25,8 @@ class Chunk extends Node2D:
 		gr.draw_chunk(self, ci, cj, pass_i)
 
 func _ready() -> void:
+	at3 = load("res://assets/atlas3.png")
+	SP3 = JSON.parse_string(FileAccess.open("res://assets/atlas3.json", FileAccess.READ).get_as_text())
 	for k in ["g", "d", "s", "w"]:
 		for q in 4:
 			tex[k + str(q)] = load("res://assets/ground/%s%d.png" % [k, q])
@@ -44,6 +46,14 @@ func _ready() -> void:
 	for q in 4:
 		if ResourceLoader.exists("res://assets/ground/h%d.png" % q):
 			tex["h" + str(q)] = load("res://assets/ground/h%d.png" % q)
+	# ayrıntı dokusu: 0. geçiş çimen/kar, 1. geçiş toprak
+	var dt := load("res://assets/ground/detay.png")
+	for p in 2:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://scripts/ground.gdshader")
+		m.set_shader_parameter("detay", dt)
+		m.set_shader_parameter("kanal", Vector3(1, 0, 0) if p == 0 else Vector3(0, 1, 0))
+		gmat.append(m)
 	var n := ceili(Game.NMAX / float(C))
 	for p in PASSES:
 		for cj in n:
@@ -58,10 +68,13 @@ func _ready() -> void:
 					wgroup.add_child(c)
 				else:
 					c.z_index = p - 10
+					if p < 2:
+						c.material = gmat[p]
 					add_child(c)
 				chunks.append(c)
 
 var mixq := 0
+var gmat: Array[ShaderMaterial] = []
 
 func _mixq() -> int:
 	return 0 if g.snow >= 0.999 else ceili(g.snow * 4.0)
@@ -78,6 +91,12 @@ func _process(_dt: float) -> void:
 		season = 3 if g.snow >= 0.999 else (2 if g.season() == 3 else g.season())
 		wday = g.day
 		_water_look()
+		var sk := season == 3
+		gmat[0].set_shader_parameter("guc", 0.55 if sk else 1.0)
+		gmat[1].set_shader_parameter("guc", 0.75)
+		gmat[0].set_shader_parameter("kanal", Vector3(0, 0, 1) if sk else Vector3(1, 0, 0))
+		gmat[0].set_shader_parameter("kazanc", [Vector3(1.12, 1.2, 1.1), Vector3(1.16, 1.16, 1.2), Vector3(1.1, 1.1, 1.05), Vector3(1.28, 1.3, 1.34)][season])
+		gmat[1].set_shader_parameter("kazanc", Vector3(1.3, 1.32, 1.38) if sk else Vector3(1.12, 1.08, 1.04))
 		for c in chunks:
 			c.queue_redraw()
 	elif g and not g.tiles.is_empty() and g.day != wday:
@@ -97,9 +116,6 @@ func _water_look() -> void:
 	wmat.set_shader_parameter("c_sand", [Vector3(0.74, 0.66, 0.50), Vector3(0.76, 0.67, 0.49), Vector3(0.70, 0.62, 0.48), Vector3(0.88, 0.9, 0.93)][s])
 
 ## çimen öbekleri, kır çiçekleri ve geniş renk lekeleri: parça başına renk başına tek çizim komutu
-# öbek: tabanları biraz aralıklı 4–6 eğri sap; alt yarısı koyu, uç yarısı açık (ok gibi "v" görünmesin)
-const TUFT_C := [[Color(0.26, 0.38, 0.13, 0.7), Color(0.46, 0.56, 0.22, 0.6)], [Color(0.24, 0.36, 0.12, 0.7), Color(0.48, 0.55, 0.21, 0.6)], [Color(0.42, 0.36, 0.16, 0.7), Color(0.62, 0.53, 0.27, 0.6)]]
-const FLOWER_C := [Color(0.95, 0.94, 0.86, 0.8), Color(0.95, 0.85, 0.42, 0.8), Color(0.78, 0.66, 0.88, 0.75), Color(0.92, 0.66, 0.66, 0.75)]
 const PATCH_C := [[Color(0.16, 0.26, 0.06, 0.13), Color(0.72, 0.76, 0.36, 0.09)], [Color(0.15, 0.24, 0.05, 0.13), Color(0.74, 0.70, 0.32, 0.10)], [Color(0.30, 0.24, 0.08, 0.12), Color(0.80, 0.68, 0.40, 0.10)]]
 
 func _tufts(ci: CanvasItem, bi: int, bj: int) -> void:
@@ -107,9 +123,9 @@ func _tufts(ci: CanvasItem, bi: int, bj: int) -> void:
 	if s == 3 or mixq > 1:
 		return
 	var N := Game.N
-	var lo := PackedVector2Array()
-	var hi := PackedVector2Array()
-	var fl := [PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
+	_tp = PackedVector2Array()
+	_tu = PackedVector2Array()
+	_ti = PackedInt32Array()
 	for j in range(bj * C, mini(N, bj * C + C)):
 		for i in range(bi * C, mini(N, bi * C + C)):
 			var t := g.T(i, j)
@@ -122,33 +138,41 @@ func _tufts(ci: CanvasItem, bi: int, bj: int) -> void:
 				_put(ci, blob, c + Vector2(float(h % 23) - 11.0, float((h >> 5) % 11) - 5.0), 1.6 + float((h >> 3) % 5) * 0.25, h % 2 == 0, PATCH_C[s][(h >> 7) % 2])
 			if g.wear[j * N + i] > 15:
 				continue
-			# karede 0–2 öbek
+			# karede 0–2 ot öbeği
 			for k in (h % 7) / 3:
 				var q := h >> (4 + k * 6)
-				var b := c + Vector2(float(q % 37) - 18.0, float((q >> 3) % 15) - 7.0)
-				var n := 4 + q % 3
-				for m in n:
-					var u := float(m) / float(n - 1) - 0.5          # -0.5 … 0.5
-					var base := b + Vector2(u * 7.0 + float((q >> (m + 3)) % 3 - 1) * 0.7, float((q >> m) % 3) * 0.7)
-					var tall := 3.5 + float((q >> (m + 2)) % 4) * 0.9 - absf(u) * 2.0
-					var lean := u * 2.2 + float((q >> (m + 5)) % 3 - 1) * 0.6
-					var mid := base + Vector2(lean * 0.35, -tall * 0.55)
-					var tip := base + Vector2(lean, -tall)
-					lo.append_array([base, mid])
-					hi.append_array([mid, tip])
-			# kır çiçekleri: baharda bol, yazın az
-			if s < 2 and h % (6 if s == 0 else 15) == 0:
-				var fc: int = (h >> 9) % 4
-				for k in 3 + (h >> 12) % 3:
-					var q := h >> (k * 3)
-					var b := c + Vector2(float((q * 7) % 31) - 15.0, float((q * 5) % 13) - 6.0)
-					fl[fc].append_array([b, b + Vector2(1.2, 0)])
-	if not lo.is_empty():
-		ci.draw_multiline(lo, TUFT_C[s][0], 1.1)
-		ci.draw_multiline(hi, TUFT_C[s][1], 0.9)
-	for k in 4:
-		if not fl[k].is_empty():
-			ci.draw_multiline(fl[k], FLOWER_C[k], 2.0)
+				_quad("ot%d_%d" % [q % 4, s], c + Vector2(float(q % 37) - 18.0, float((q >> 3) % 15) - 7.0), 0.75 + float((q >> 2) % 5) * 0.09, q % 2 == 0)
+			# kır çiçekleri: baharda bol, yazın az; öbek öbek aynı renk
+			if s < 2 and h % (7 if s == 0 else 16) == 0:
+				_quad("cicek%d" % ((i / 5 * 7 + j / 5 * 3) % 4), c + Vector2(float((h >> 4) % 25) - 12.0, float((h >> 8) % 9) - 4.0), 0.7 + float((h >> 6) % 4) * 0.1, (h >> 3) % 2 == 0)
+	if not _ti.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _ti, _tp, PackedColorArray([Color.WHITE]), _tu, PackedInt32Array(), PackedFloat32Array(), at3.get_rid())
+
+var at3: Texture2D
+var SP3 := {}
+var _tp: PackedVector2Array
+var _tu: PackedVector2Array
+var _ti: PackedInt32Array
+
+## ot ve çiçek resimleri parça başına tek üçgen dizisinde toplanır (tek çizim komutu)
+func _quad(n: String, p: Vector2, k: float, flip: bool) -> void:
+	var z: Array = SP3[n]
+	var f: float = k / z[6]
+	var x0: float = p.x - z[4] * f
+	var y0: float = p.y - z[5] * f
+	var ts := at3.get_size()
+	var u0: float = z[0] / ts.x
+	var u1: float = (z[0] + z[2]) / ts.x
+	var v0: float = z[1] / ts.y
+	var v1: float = (z[1] + z[3]) / ts.y
+	if flip:
+		var t := u0
+		u0 = u1
+		u1 = t
+	var b := _tp.size()
+	_tp.append_array([Vector2(x0, y0), Vector2(x0 + z[2] * f, y0), Vector2(x0 + z[2] * f, y0 + z[3] * f), Vector2(x0, y0 + z[3] * f)])
+	_tu.append_array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)])
+	_ti.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
 
 func _put(ci: CanvasItem, t: Texture2D, c: Vector2, k: float, flip: bool, col := Color.WHITE) -> void:
 	var w := 68.0 * k
@@ -190,7 +214,12 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 					elif t.get("hl", false):
 						# kayalık tepe: taşlı, çorak zemin
 						if s != 3 and tex.has("h0"):
-							_put(ci, tex["h%d" % ((i * 7 + j * 13) % 4)], c, 1.6, fl)
+							# resim, yer, boy ve ton kareden kareye değişir: aynı taş sıra sıra dizilmesin
+							var hh: int = absi((i * 73856093) ^ (j * 19349663))
+							var ho := Vector2(float(hh % 25) - 12.0, float((hh >> 5) % 13) - 6.0)
+							var hv := 0.86 + float((hh >> 9) % 8) * 0.025
+							_put(ci, tex["d%d" % s], c, 1.6, fl, Color(0.86, 0.84, 0.8))
+							_put(ci, tex["h%d" % ((hh >> 3) % 4)], c + ho, 1.35 + float((hh >> 7) % 6) * 0.09, (hh >> 12) % 2 == 0, Color(hv, hv, hv, 0.8))
 						else:
 							_put(ci, tex["d%d" % s], c, 1.6, fl, Color(0.8, 0.78, 0.74, 0.95))
 					elif t.t == "g" and g.wear[j * N + i] > 25:

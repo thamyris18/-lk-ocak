@@ -5,6 +5,10 @@ var g: Game
 var atlas: Texture2D
 var atlas2: Texture2D
 var SP2 := {}   # ikinci sayfadaki (3. aşama) sprite adları
+var atlas3: Texture2D   # Blender yapıları, karlı hâller, duman/alev (tools/gorsel_pro.py)
+var SP3 := {}
+var SNOWN := {}         # ad -> karlı hâlinin adı
+var snowy := false      # kar örtüsü varken spr() karlı hâli çizer
 var SP := {}
 var sel = null          # seçili nesne (Dictionary) ya da null
 var hover := Vector2i(-1, -1)
@@ -51,6 +55,15 @@ func _ready() -> void:
 	for k in sp2:
 		SP2[k] = true
 		SP[k] = sp2[k]
+	atlas3 = load("res://assets/atlas3.png")
+	var sp3: Dictionary = JSON.parse_string(FileAccess.open("res://assets/atlas3.json", FileAccess.READ).get_as_text())
+	for k in sp3:
+		SP3[k] = true
+		SP2.erase(k)
+		SP[k] = sp3[k]
+	for k in SP:
+		if SP.has(k + "_snow") and not k.begins_with("r_pine") and not k.begins_with("yol"):
+			SNOWN[k] = k + "_snow"
 	count_looks()
 	for k in SP:  # yürüyen sprite'lar ayak ortasından tutturulur
 		if k.begins_with("v_walk") or k.begins_with("deer_") or k.begins_with("wolf_"):
@@ -81,13 +94,18 @@ func _process(dt: float) -> void:
 		last_zoom = z
 		queue_redraw()
 
+func sheet_of(n: String) -> Texture2D:
+	return atlas3 if SP3.has(n) else (atlas2 if SP2.has(n) else atlas)
+
 func spr(n: String, p: Vector2, k := 1.0, flip := false, col := Color.WHITE) -> void:
 	if not SP.has(n):
 		return
+	if snowy and SNOWN.has(n):
+		n = SNOWN[n]
 	var s: Array = SP[n]
 	var f: float = k / s[6]
 	var src := Rect2(s[0], s[1], s[2], s[3])
-	var tx: Texture2D = atlas2 if SP2.has(n) else atlas
+	var tx: Texture2D = sheet_of(n)
 	if flip:
 		# eksi genişlik resmi aynalar ama sol kenarı yerinde bırakır: aynalanmış resmin sol kenarı buraya
 		draw_texture_rect_region(tx, Rect2(p.x + s[4] * f - s[2] * f, p.y - s[5] * f, -s[2] * f, s[3] * f), src, col)
@@ -196,6 +214,7 @@ func _draw_all() -> void:
 	lod = get_viewport().get_canvas_transform().get_scale().x < 0.7
 	var vr := _view_rect()
 	var s := g.vis_season()
+	snowy = s == 3
 	var N := Game.N
 	# ekranda görünen kare aralığı
 	var i0 := N
@@ -488,8 +507,12 @@ func draw_ghost() -> void:
 	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
 	if k == "field":
 		spr("f_empty", p + Vector2(0, 6), 1.0, false, col)
-	elif (k == "market" and not SP.has("b_market")) or k == "tower" or k == "anit" or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
+	elif (k == "market" and not SP.has("b_market")) or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
 		dia(p, col * Color(1, 1, 1, 0.6))
+	elif k == "tower" or k == "anit":
+		spr("b_" + k, p, 1.0, false, col)
+		if k == "tower":
+			spr("b_tower_f", p, 1.0, false, col)
 	else:
 		spr("b_" + k, p + Vector2(0, 4), 1.0, false, col)
 
@@ -552,13 +575,18 @@ func tree_tint(o: Dictionary, s: int) -> Color:
 	return Color(0.94 + h * 0.02, 1.0, 0.95 + h * 0.01)
 
 func smoke(p: Vector2, seed: float, k: float) -> void:
-	# bacadan yükselen duman: kışın ve gece daha yoğun
-	var dens := 0.42 + (0.15 if g.season() == 3 else 0.0) + (0.1 if g.is_night() else 0.0)
-	for q in 4:
-		var ph := fmod(rt * 0.22 + q * 0.25 + seed, 1.0)
-		var c := p + Vector2(sin(ph * 5.0 + seed * 3.0) * 3.0 + ph * 14.0, -ph * 44.0 * k)
-		var r := (3.0 + ph * 8.0) * k
-		oval(c, r, r * 0.8, Color(0.72, 0.7, 0.68, dens * (1.0 - ph) * minf(1.0, ph * 6.0)), 8)
+	# bacadan yükselen duman: yumuşak, dağılan topaklar; kışın ve gece daha yoğun
+	var dens := 0.62 + (0.14 if g.season() == 3 else 0.0) + (0.08 if g.is_night() else 0.0)
+	for q in 5:
+		var ph := fmod(rt * 0.2 + q * 0.2 + seed, 1.0)
+		var c := p + Vector2(sin(ph * 5.0 + seed * 3.0) * 2.5 + ph * ph * 18.0, -ph * 48.0 * k)
+		var r := (4.0 + ph * 12.0) * k
+		var a := dens * pow(1.0 - ph, 1.3) * minf(1.0, ph * 7.0)
+		puff((q + int(seed * 7.0)) % 3, c, r, Color(0.9, 0.89, 0.87, a))
+
+func puff(v: int, c: Vector2, r: float, col: Color) -> void:
+	var z: Array = SP["duman%d" % absi(v)]
+	draw_texture_rect_region(atlas3, Rect2(c.x - r, c.y - r * 0.9, r * 2.0, r * 1.8), Rect2(z[0], z[1], z[2], z[3]), col)
 
 func puddle(p: Vector2, seed: int, s: int) -> void:
 	# yağmur sonrası su birikintisi; yağarken halkalar
@@ -566,8 +594,9 @@ func puddle(p: Vector2, seed: int, s: int) -> void:
 	var sz := 0.7 + float(seed % 5) * 0.12
 	var off := Vector2(float(seed % 9) - 4.0, float(seed % 5) - 2.0)
 	var col := Color(0.62, 0.72, 0.8, 0.5 * w) if s != 3 else Color(0.8, 0.88, 0.95, 0.5 * w)
-	oval(p + off, 11.0 * sz * w, 4.2 * sz * w, Color(0.25, 0.3, 0.32, 0.25 * w), 10)
-	oval(p + off + Vector2(-1, -0.5), 8.5 * sz * w, 3.0 * sz * w, col, 10)
+	for e in [[13.0, 5.4, Color(0.2, 0.22, 0.2, 0.4 * w)], [10.5, 4.0, col]]:
+		var rz := Vector2(e[0], e[1]) * sz * w
+		draw_texture_rect(shadow_tex, Rect2(p + off - rz, rz * 2.0), false, e[2])
 	if g.wk() == "rain":
 		var ph := fmod(rt * 1.3 + seed * 0.17, 1.0)
 		var rr := 1.0 + ph * 6.0 * sz
@@ -657,14 +686,8 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 			bar(p + Vector2(0, -26), prog)
 		return
 	if b.k == "road":
-		var a := 0.45 + 0.55 * prog
-		var pts := PackedVector2Array([p + Vector2(0, -16), p + Vector2(32, 0), p + Vector2(0, 16), p + Vector2(-32, 0)])
-		draw_colored_polygon(pts, Color(0.5, 0.38, 0.25, 0.7 * a))
-		var pts2 := PackedVector2Array([p + Vector2(0, -10), p + Vector2(20, 0), p + Vector2(0, 10), p + Vector2(-20, 0)])
-		draw_colored_polygon(pts2, Color(0.66, 0.53, 0.37, 0.7 * a) if s != 3 else Color(0.86, 0.86, 0.84, 0.7 * a))
-		for q in 4:
-			var h: int = (b.i * 31 + b.j * 17 + q * 13) % 97
-			ellipse(p + Vector2((h % 30) - 15, ((h / 7) % 12) - 6), 2.2, 1.2, Color(0.42, 0.4, 0.36, 0.8 * a))
+		# taş döşeli yol: yumuşak kenarlı resim komşu karelerle kaynaşır (yapılırken soluk)
+		spr("yol%d%s" % [(b.i * 7 + b.j * 13) % 4, "_snow" if s == 3 else ""], p, 1.0, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
 		if not b.done:
 			bar(p + Vector2(0, -18), prog)
 		return
@@ -1217,8 +1240,29 @@ func draw_raider(w: Dictionary, p: Vector2) -> void:
 
 
 func flag(p: Vector2) -> void:
-	draw_line(p, p + Vector2(0, -16), Color("3a2a1a"), 1.5)
-	draw_colored_polygon(PackedVector2Array([p + Vector2(0, -16), p + Vector2(10, -12.5), p + Vector2(0, -9)]), Color("f0a63a"))
+	banner(p, 17.0, 11.0, 6.5, Color("f0a63a"))
+
+## dalgalanan kumaş sancak: ışık/gölge kıvrımlı, ucu çatallı
+func banner(p: Vector2, h: float, w: float, th: float, col: Color, dir := 1.0) -> void:
+	draw_line(p, p - Vector2(0, h + 1.5), Color(0.16, 0.1, 0.05), 1.7, true)
+	draw_line(p, p - Vector2(0, h + 1.5), Color(0.5, 0.35, 0.2), 0.8, true)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var top := p - Vector2(0, h)
+	for k in 7:
+		var u := k / 6.0
+		var ph := rt * 4.5 - u * 5.0 + p.x * 0.05
+		var y := sin(ph) * 1.5 * u * th / 7.0
+		var x := top.x + dir * u * w
+		var c := col.lightened(0.2 * maxf(0.0, cos(ph)) * u).darkened(0.28 * maxf(0.0, -cos(ph)) * u + 0.05)
+		c.a = col.a
+		pts.append_array([Vector2(x, top.y + y + u * th * 0.12), Vector2(x, top.y + y + th * (1.0 - u * 0.22))])
+		cols.append_array([c, c.darkened(0.12)])
+		if k > 0:
+			var n := k * 2
+			idx.append_array([n - 2, n - 1, n, n - 1, n + 1, n])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
 
 
 func draw_arrows() -> void:
@@ -1335,15 +1379,15 @@ func draw_well(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 var _flames_after := false
 
 func flame(p: Vector2, sc: float, seed: float) -> void:
-	# kodla çizilen titrek alev: üç dil, dışı turuncu içi sarı
-	for k in 3:
-		var ph := rt * 9.0 + seed * 1.7 + k * 2.1
-		var h := (16.0 + sin(ph) * 4.0 + k * 3.0) * sc
-		var w := (6.0 - k * 1.2) * sc
-		var x := (k - 1) * 5.0 * sc + sin(ph * 0.7) * 1.5
-		var b := p + Vector2(x, 0)
-		poly([b + Vector2(-w, 0), b + Vector2(-w * 0.6, -h * 0.5), b + Vector2(sin(ph) * 2.0, -h), b + Vector2(w * 0.6, -h * 0.5), b + Vector2(w, 0)], Color(0.95, 0.42, 0.1, 0.85))
-		poly([b + Vector2(-w * 0.5, 0), b + Vector2(sin(ph) * 1.2, -h * 0.62), b + Vector2(w * 0.5, 0)], Color(1.0, 0.85, 0.35, 0.9))
+	# titrek alev: boyalı alev kareleri yumuşak geçişle, iki dil üst üste
+	for k in 2:
+		var ft := rt * (7.0 + k * 1.6) + seed * 1.7 + k * 2.3
+		var fk := int(ft) % 4
+		var fa := ft - floorf(ft)
+		var q := p + Vector2((k * 2 - 1) * 3.0 * sc, 2.0 - k * 2.0)
+		var z := sc * (1.15 - k * 0.25)
+		spr("alev%d" % fk, q, z, k == 1, Color(1, 1, 1, 1.0 - fa * 0.6))
+		spr("alev%d" % ((fk + 1) % 4), q, z, k == 1, Color(1, 1, 1, fa))
 
 func draw_forester(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	if sprite_bld(b, p, prog, s, "forester", 56):
@@ -1409,8 +1453,7 @@ func _tribe_mid(tb: Dictionary, p: Vector2, col: Color) -> void:
 	var q := p + Vector2(16, -2)
 	if tb.att == "savas" and SP.has("camp_pole"):
 		spr("camp_pole", q + Vector2(14, -4), 0.9)
-	draw_line(q, q + Vector2(0, -52), Color(0.3, 0.2, 0.12), 2.0)
-	poly([q + Vector2(0, -52), q + Vector2(18, -47), q + Vector2(0, -41)], col)
+	banner(q, 52.0, 19.0, 11.0, col)
 
 func draw_camp(c: Dictionary, p: Vector2) -> void:
 	if SP.has("camp_tent"):
@@ -1581,79 +1624,32 @@ func draw_menhir(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		bar(p + Vector2(0, -H - 10), prog)
 
 func draw_tower(b: Dictionary, p: Vector2, prog: float) -> void:
-	var a := 0.35 + 0.65 * prog
-	ellipse(p + Vector2(6, 2), 20, 8, SHADOW)
-	var wood := Color(0.42, 0.29, 0.17, a)
-	var lite := Color(0.6, 0.43, 0.26, a)
-	var H := 44.0
-	for o in [Vector2(-14, 0), Vector2(14, 0), Vector2(0, -7), Vector2(0, 7)]:
-		draw_line(p + o, p + o * 0.75 - Vector2(0, H), wood.darkened(0.2), 5.0)
-		draw_line(p + o + Vector2(-1, 0), p + o * 0.75 - Vector2(1, H), lite, 1.5)
-	draw_line(p + Vector2(-12, 0) - Vector2(0, 14), p + Vector2(12, 0) - Vector2(0, 26), wood, 1.5)
-	draw_line(p + Vector2(12, 0) - Vector2(0, 14), p + Vector2(-12, 0) - Vector2(0, 26), wood, 1.5)
-	var top := p - Vector2(0, H)
-	draw_colored_polygon(PackedVector2Array([top + Vector2(0, -7), top + Vector2(14, 0), top + Vector2(0, 7), top + Vector2(-14, 0)]), lite)
-	draw_rect(Rect2(top.x - 14, top.y - 6, 28, 6), wood)
-	draw_colored_polygon(PackedVector2Array([top + Vector2(-16, -14), top + Vector2(16, -14), top + Vector2(0, -30)]), Color(0.55, 0.45, 0.28, a))
-	for o in [-12.0, 12.0]:
-		draw_line(top + Vector2(o, -6), top + Vector2(o, -14), wood, 2.0)
-	var guard := false
+	ellipse(p + Vector2(6, 2), 24, 9, SHADOW)
+	if not b.done:
+		# önce iskelet, sona doğru tabliye ve çatı belirir
+		spr("s_tower", p, 1.0, false, Color(1, 1, 1, 0.4 + 0.6 * minf(1.0, prog * 2.0)))
+		if prog > 0.5:
+			var fa := Color(1, 1, 1, (prog - 0.5) * 2.0)
+			spr("b_tower", p, 1.0, false, fa)
+			spr("b_tower_f", p, 1.0, false, fa)
+		bar(p + Vector2(0, -92), prog)
+		return
+	spr("b_tower", p)
 	for v in g.vil:
 		if v.job != null and v.job.type == "watch" and v.job.b == b and v.job.ph == "work":
-			guard = true
-	if guard:
-		spr("v_hunter", top + Vector2(0, -4), 0.7)
-	if not b.done:
-		bar(p + Vector2(0, -H - 36), prog)
-
-func _stone(c: Vector2, w: float, h: float, base: Color, s: int) -> void:
-	if w < 0.3 or h < 0.3:
-		return
-	var pts := PackedVector2Array([c + Vector2(-w, 0), c + Vector2(w, 0), c + Vector2(w * 0.8, -h), c + Vector2(-w * 0.75, -h - 2)])
-	draw_colored_polygon(pts, base)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(w * 0.15, 0), c + Vector2(w, 0), c + Vector2(w * 0.8, -h), c + Vector2(w * 0.1, -h - 1)]), base.darkened(0.25))
-	draw_line(c + Vector2(-w * 0.75, -h - 2), c + Vector2(w * 0.8, -h), base.lightened(0.25), 1.5)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-w, 0), c + Vector2(-w * 0.2, 0), c + Vector2(-w * 0.5, -h * 0.25)]), Color(0.35, 0.45, 0.22, base.a * 0.6))
-	if s == 3:
-		draw_rect(Rect2(c.x - w * 0.75, c.y - h - 3, w * 1.55, 3), Color(0.95, 0.96, 0.97, base.a))
-	var o := pts.duplicate()
-	o.append(pts[0])
-	draw_polyline(o, Color(0.2, 0.19, 0.17, base.a * 0.7), 1.0)
+			spr("v_hunter", p + Vector2(0, -40), 0.7)
+			break
+	spr("b_tower_f", p)   # ön korkuluk ve çatı nöbetçinin önünde
 
 func draw_anit(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
-	var a := 0.35 + 0.65 * prog
-	ellipse(p + Vector2(6, 3), 40, 15, SHADOW)
-	ellipse(p, 32, 13, Color(0.55, 0.47, 0.36, 0.35 * a))
-	var n := 8
-	var shown := ceili(n * maxf(prog, 0.15))
-	var order := []
-	for k in n:
-		order.append(k)
-	order.sort_custom(func(x, y): return sin(x * TAU / n) < sin(y * TAU / n))
-	var back := []
-	var front := []
-	for k in order:
-		if k >= shown:
-			continue
-		if sin(k * TAU / n) < 0.1:
-			back.append(k)
-		else:
-			front.append(k)
-	var done: bool = prog >= 1.0 or b.done
-	for k in back:
-		var ang: float = k * TAU / n
-		_stone(p + Vector2(cos(ang) * 30, sin(ang) * 13), 5.5, 26.0 + (k % 3) * 4, Color(0.66, 0.65, 0.61, a), s)
-	if done:
-		_stone(p + Vector2(-11, -2), 6.5, 38, Color(0.6, 0.59, 0.55), s)
-		_stone(p + Vector2(11, -2), 6.5, 38, Color(0.58, 0.57, 0.53), s)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(-20, -40), p + Vector2(20, -40), p + Vector2(19, -48), p + Vector2(-19, -48)]), Color(0.64, 0.63, 0.59))
-		draw_colored_polygon(PackedVector2Array([p + Vector2(-20, -40), p + Vector2(20, -40), p + Vector2(20, -42), p + Vector2(-20, -42)]), Color(0.45, 0.44, 0.41))
-		draw_line(p + Vector2(-19, -48), p + Vector2(19, -48), Color(0.8, 0.79, 0.75), 1.5)
-	for k in front:
-		var ang: float = k * TAU / n
-		_stone(p + Vector2(cos(ang) * 30, sin(ang) * 13), 5.5, 24.0 + (k % 3) * 4, Color(0.62, 0.61, 0.57, a), s)
-	if not b.done:
-		bar(p + Vector2(0, -60), prog)
+	ellipse(p + Vector2(6, 3), 40, 16, SHADOW)
+	if b.done:
+		spr("b_anit", p)
+		return
+	# üç aşama: seyrek halka, büyük dikmeler, bitmiş anıt
+	var a := Color(1, 1, 1, 0.35 + 0.65 * minf(1.0, prog * 3.0))
+	spr("b_anit_p1" if prog < 0.55 else "b_anit_p2", p, 1.0, false, a)
+	bar(p + Vector2(0, -60), prog)
 
 ## pazar yeri: resim (b_market) yoksa iki tezgâh, çizgili tente, sepetler
 func draw_market(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
@@ -1714,8 +1710,7 @@ func draw_trader(p: Vector2) -> void:
 	spr("v_elder", p + Vector2(7, 1), 1.0, true, Color(1, 0.9, 0.7))
 	spr("v_c_pot", p + Vector2(0, 4), 0.8)
 	var f := p + Vector2(16, -2)
-	draw_line(f, f - Vector2(0, 30), Color("3a2a1a"), 1.5)
-	draw_colored_polygon(PackedVector2Array([f - Vector2(0, 30), f - Vector2(-12, 26), f - Vector2(0, 22)]), Color("e0b23a"))
+	banner(f, 30.0, 14.0, 9.0, Color("e0b23a"))
 
 
 # ---------------- kıyı süsleri, sıçrayan balık, kuşlar, kıvılcım ----------------
@@ -1972,18 +1967,21 @@ func draw_ambient(vr: Rect2) -> void:
 			var fl := absf(sin(rt * 14.0 + e.ph))
 			var c: Color = e.c
 			c.a = fade
-			var w := 4.5 * (0.35 + 0.65 * fl)
-			draw_colored_polygon(PackedVector2Array([b, b + Vector2(-w, -3.5), b + Vector2(-w * 0.8, 1.5)]), c)
-			draw_colored_polygon(PackedVector2Array([b, b + Vector2(w, -3.5), b + Vector2(w * 0.8, 1.5)]), c)
-			draw_line(b + Vector2(0, -1.5), b + Vector2(0, 1.5), Color(0.15, 0.1, 0.05, fade), 1.0)
+			var w := 5.2 * (0.3 + 0.7 * fl)
+			var kz: Array = SP["kelebek"]
+			var ks := Rect2(kz[0], kz[1], kz[2], kz[3])
+			draw_texture_rect_region(atlas3, Rect2(b.x, b.y - 3.5, w, 6.2), ks, c)
+			draw_texture_rect_region(atlas3, Rect2(b.x - w, b.y - 3.5, -w, 6.2), ks, c)
+			draw_line(b + Vector2(0, -2.0), b + Vector2(0, 1.8), Color(0.15, 0.1, 0.05, fade), 0.9)
 		else:
 			e.p += Vector2(sin(rt * 2.2 + e.ph) * 14.0, 16.0) * dt
 			var r: float = rt * 3.0 + e.ph
-			var d := Vector2(cos(r), sin(r) * 0.5) * 2.6
-			var n := Vector2(-d.y, d.x) * 0.55
 			var c2: Color = e.c
 			c2.a = fade
-			draw_colored_polygon(PackedVector2Array([e.p - d, e.p + n, e.p + d, e.p - n]), c2)
+			var lz: Array = SP["yaprak"]
+			draw_set_transform(e.p, r, Vector2(1.0, 0.35 + 0.65 * absf(sin(r * 1.7))))
+			draw_texture_rect_region(atlas3, Rect2(-3.2, -1.8, 6.4, 3.6), Rect2(lz[0], lz[1], lz[2], lz[3]), c2)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
 
 const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat"}
 
@@ -2080,9 +2078,9 @@ func sparks(p: Vector2, seed: float) -> void:
 		var ph := rt * 0.6 + k * 0.125 + seed * 0.1
 		var u := ph - floorf(ph)
 		var n := floorf(ph) * 3.7 + k * 12.9 + seed
-		var x := sin(n) * 7.0 * u + sin(rt * 3.0 + k) * 2.0 * u
+		var x := sin(n) * (3.0 + 11.0 * u) + sin(rt * 3.0 + k) * 3.0 * u
 		var q := p + Vector2(x, -12.0 - u * 44.0)
-		pts.append_array([q, q + Vector2(0.4, -1.6)])
+		pts.append_array([q, q + Vector2(sin(n * 1.7) * 0.8, -2.0 * (1.2 - u))])
 		var c := Color(1.0, 0.75 - u * 0.4, 0.25, (1.0 - u) * 0.95)
 		cols.append(c)
-	draw_multiline_colors(pts, cols, 1.8)
+	draw_multiline_colors(pts, cols, 1.1)

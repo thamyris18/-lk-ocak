@@ -5,8 +5,21 @@ var g: Game
 var drops := []
 var rt := 0.0
 var vig: Texture2D
+var flake: Texture2D
 
 func _ready() -> void:
+	var ft := GradientTexture2D.new()
+	var fg := Gradient.new()
+	fg.set_color(0, Color.WHITE)
+	fg.set_color(1, Color(1, 1, 1, 0))
+	fg.add_point(0.45, Color(1, 1, 1, 0.8))
+	ft.gradient = fg
+	ft.fill = GradientTexture2D.FILL_RADIAL
+	ft.fill_from = Vector2(0.5, 0.5)
+	ft.fill_to = Vector2(1.0, 0.5)
+	ft.width = 32
+	ft.height = 32
+	flake = ft
 	for k in 160:
 		drops.append(Vector3(randf(), randf(), 0.5 + randf()))
 
@@ -43,7 +56,8 @@ func _d() -> void:
 			var p: Vector3 = drops[k]
 			var x := fposmod(p.x * sz.x + sin(rt * 0.8 + p.y * 9) * 14, sz.x)
 			var y := fposmod(p.y * sz.y + rt * spd * p.z, sz.y)
-			draw_rect(Rect2(x, y, 2 * p.z, 2 * p.z), Color(1, 1, 1, 0.75))
+			var r := 1.5 + 1.7 * p.z   # yakın taneler iri ve yumuşak
+			draw_texture_rect(flake, Rect2(x - r, y - r, r * 2, r * 2), false, Color(1, 1, 1, 0.45 + 0.35 * fposmod(p.x * 7.0, 1.0)))
 	var f := g.day_frac()
 	var gh := maxf(0, 1 - absf(f - 0.2) / 0.09) + maxf(0, 1 - absf(f - 0.79) / 0.09)
 	var c := sz / 2
@@ -52,7 +66,7 @@ func _d() -> void:
 		var gt := GradientTexture2D.new()
 		var gr := Gradient.new()
 		gr.set_color(0, Color(0.04, 0.03, 0.02, 0))
-		gr.set_color(1, Color(0.04, 0.03, 0.02, 0.32))
+		gr.set_color(1, Color(0.04, 0.03, 0.02, 0.16))
 		gr.add_point(0.7, Color(0.04, 0.03, 0.02, 0))
 		gt.gradient = gr
 		gt.fill = GradientTexture2D.FILL_RADIAL

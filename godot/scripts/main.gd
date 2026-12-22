@@ -354,6 +354,21 @@ func _ready() -> void:
 			g.speed = 0
 		elif hs == "#demokart":
 			g.event = g.make_event("h_geyik")
+		elif hs == "#demoinsaat":
+			# yapım aşamaları: ocağın çevresinde kule, taş anıt ve taş yol farklı ilerlemelerle
+			var cc := Game.N / 2
+			g.st.w = 900
+			g.st.s = 900
+			for e in [[-6, 2, "tower", 0.3], [-3, 6, "tower", 0.8], [3, 6, "anit", 0.3], [6, 3, "anit", 0.8], [7, -2, "tower", 1.0]]:
+				var ib = null
+				for r in range(0, 5):
+					for dd in range(-r, r + 1):
+						if ib == null and g.can_place(cc + e[0] + dd, cc + e[1] + r, e[2]):
+							ib = g.place(e[2], cc + e[0] + dd, cc + e[1] + r)
+				if ib != null:
+					ib.prog = float(Game.BD[e[2]].work) * e[3]
+					ib.done = e[3] >= 1.0
+			cam.position = Game.iso(cc + 1, cc + 3)
 		elif hs == "#demorig":
 			view.rig_demo = true
 			for k in g.vil.size():
@@ -1004,7 +1019,7 @@ func _light() -> void:
 		post_mat.set_shader_parameter("haze_col", Vector3(c.r, c.g, c.b).lerp(Vector3(0.9, 0.88, 0.84), 0.6))
 		var vs := get_viewport().get_visible_rect().size
 		post_mat.set_shader_parameter("aspect", vs.x / maxf(1.0, vs.y))
-		post_mat.set_shader_parameter("vig", 0.34 if dark > 0.3 else 0.26)
+		post_mat.set_shader_parameter("vig", 0.32 if dark > 0.3 else 0.18)
 		# bulut gölgeleri gündüz; yağmurda ve kurak olmayan havada daha belirgin
 		var vs2 := get_viewport().get_visible_rect().size / cam.zoom
 		post_mat.set_shader_parameter("cam_tl", cam.get_screen_center_position() - vs2 * 0.5)

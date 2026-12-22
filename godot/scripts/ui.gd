@@ -756,7 +756,7 @@ class BIcon extends Control:
 			if v != dim:
 				dim = v
 				queue_redraw()
-	const ALT := {"field": "f_ripe", "anit": "", "tower": "", "market": "", "road": "", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
+	const ALT := {"field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "", "road": "yol0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
 	func _draw() -> void:
 		var name := ""
 		if ALT.has(kind):
@@ -766,12 +766,22 @@ class BIcon extends Control:
 		var col := Color(1, 1, 1, 0.55 if dim else 1.0)
 		if name != "" and view.SP.has(name):
 			var s: Array = view.SP[name]
-			var tx: Texture2D = view.atlas2 if view.SP2.has(name) else view.atlas
+			var tx: Texture2D = view.sheet_of(name)
 			var src := Rect2(s[0], s[1], s[2], s[3])
 			var sc := minf((size.x - 8) / s[2], (size.y - 2) / s[3])
 			var w: float = s[2] * sc
 			var h: float = s[3] * sc
-			draw_texture_rect_region(tx, Rect2((size.x - w) * 0.5, size.y - h - 1, w, h), src, col)
+			var o := Vector2((size.x - w) * 0.5, size.y - h - 1)
+			if kind == "tower":
+				# kule iki katman: gövde + ön korkuluk/çatı, ortak ayak noktasıyla
+				var t: Array = view.SP["b_tower_f"]
+				var top: float = t[5] - s[5]
+				sc = (size.y - 2) / (s[3] + maxf(0.0, top))
+				var ft := Vector2(size.x * 0.5, size.y - 1 - (s[3] - s[5]) * sc)
+				draw_texture_rect_region(tx, Rect2(ft - Vector2(s[4], s[5]) * sc, Vector2(s[2], s[3]) * sc), src, col)
+				draw_texture_rect_region(tx, Rect2(ft - Vector2(t[4], t[5]) * sc, Vector2(t[2], t[3]) * sc), Rect2(t[0], t[1], t[2], t[3]), col)
+				return
+			draw_texture_rect_region(tx, Rect2(o, Vector2(w, h)), src, col)
 			return
 		var c := Vector2(size.x * 0.5, size.y - 8)
 		var wd := Color(0.55, 0.38, 0.22, col.a)
@@ -1416,10 +1426,11 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 			mb.add_theme_stylebox_override(stn, sbx)
 		var mi := MIcon.new()
 		mi.kind = e[1]
+		mi.ui = self
 		mi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mi.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		mi.offset_top = 4
-		mi.offset_bottom = 22
+		mi.offset_top = 3
+		mi.offset_bottom = 25
 		mb.add_child(mi)
 		mb.move_child(mi, 0)
 	# küçük harita
@@ -1430,30 +1441,26 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 	mini.custom_minimum_size = mini.size
 	lay.add_child(mini)
 
-## ana düğme simgeleri (kodla çizilir)
+## ana düğme simgeleri: oyunun kendi resimlerinden
 class MIcon extends Control:
 	var kind := ""
+	var ui
 	func _draw() -> void:
-		var c := Vector2(size.x * 0.5, size.y * 0.5)
-		var ink := Color("f3e6cf")
-		var fire := Color("f0a63a")
-		match kind:
-			"build":
-				draw_line(c + Vector2(-6, 7), c + Vector2(4, -3), Color(0.72, 0.52, 0.32), 2.5)
-				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(9, 0), c + Vector2(6, 3), c + Vector2(-3, -6)]), ink)
-			"jobs":
-				for o in [Vector2(-5, 0), Vector2(5, 0)]:
-					draw_circle(c + o + Vector2(0, -4), 3.2, ink)
-					draw_colored_polygon(PackedVector2Array([c + o + Vector2(-4.5, 8), c + o + Vector2(-3.5, 0), c + o + Vector2(3.5, 0), c + o + Vector2(4.5, 8)]), ink)
-			"tech":
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-6, 7), c + Vector2(-5, -1), c + Vector2(-1, -9), c + Vector2(1, -3), c + Vector2(4, -7), c + Vector2(6, 1), c + Vector2(6, 7)]), fire)
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-3, 7), c + Vector2(-2, 1), c + Vector2(0, -3), c + Vector2(3, 2), c + Vector2(3, 7)]), Color(1.0, 0.9, 0.55))
-			"kab":
-				draw_rect(Rect2(c + Vector2(-3, -9), Vector2(6, 18)), Color(0.72, 0.52, 0.32))
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -6), c + Vector2(-10, -9), c + Vector2(-8, -3), c + Vector2(-3, -2)]), ink)
-				draw_colored_polygon(PackedVector2Array([c + Vector2(3, -6), c + Vector2(10, -9), c + Vector2(8, -3), c + Vector2(3, -2)]), ink)
-				draw_circle(c + Vector2(-1.2, -6), 0.9, Color(0.1, 0.06, 0.03))
-				draw_circle(c + Vector2(1.2, -6), 0.9, Color(0.1, 0.06, 0.03))
+		var view = ui.main.view
+		if view == null or view.SP.is_empty():
+			return
+		var n: String = {"build": "ic_cekic", "jobs": "ic_people", "tech": "b_fire_a1", "kab": "b_totem"}.get(kind, "")
+		if not view.SP.has(n):
+			return
+		var s: Array = view.SP[n]
+		var src := Rect2(s[0], s[1], s[2], s[3])
+		if kind == "kab":
+			src.size.y *= 0.34   # totemin kartal başı
+		var k := minf((size.x + 4.0) / src.size.x, (size.y + 5.0) / src.size.y)
+		var z := src.size * k
+		var o := (size - z) * 0.5 + Vector2(0, -1)
+		draw_texture_rect_region(view.sheet_of(n), Rect2(o + Vector2(0, 1.2), z), src, Color(0, 0, 0, 0.45))
+		draw_texture_rect_region(view.sheet_of(n), Rect2(o, z), src)
 
 func _act(t: String, f: Callable, on := false) -> Button:
 	var b := _button(t)
@@ -1713,6 +1720,7 @@ class Mini extends Control:
 		for o in g.res:
 			if o.k == "tree" and o.amt > 0:
 				img.set_pixel(o.i, o.j, tc)
+		img.generate_mipmaps()   # küçültülünce ağaçlar karıncalanmasın
 		if tex != null and tex.get_width() == N and tex.get_height() == N:
 			tex.update(img)   # aynı boyda: dokuyu yeniden oluşturma
 		else:
@@ -1743,6 +1751,8 @@ class Mini extends Control:
 		var g: Game = ui.g
 		var h := W / 2
 		draw_colored_polygon(PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2)]), Color(0.16, 0.11, 0.07, 0.85))
+		var fr := PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2), Vector2(W / 2, -3)])
+		draw_polyline(fr, Color(0.55, 0.45, 0.3, 0.7), 1.0, true)
 		# kare (i, j) -> küçük harita noktası: w2m ile aynı dönüşüm
 		var km := W / (Game.N * 2.0)
 		draw_set_transform_matrix(Transform2D(Vector2(km, km / 2), Vector2(-km, km / 2), Vector2(W / 2, 0)))
