@@ -60,6 +60,29 @@ const S := {
 	"h_geyik": ["aksam", [["*akgeyik", 0.66, 0.92, 0.66, true], ["r_bush0", 0.86, 0.94, 0.42], ["@m4", 0.22, 0.96, 0.64, false, "kneel", ""], ["@m8", 0.32, 0.97, 0.66, false, "idle", "spear"]]],
 	"h_tohum": ["gun", [["@m1", 0.42, 0.95, 0.68, false, "carry", "c_grain"], ["@f5", 0.55, 0.95, 0.66, true, "idle", ""], ["f_grow", 0.78, 0.92, 0.6], ["b_hut", 0.12, 0.86, 0.85]]],
 	"h_cocuk": ["gece", [["@m4", 0.3, 0.95, 0.66, false, "walk", ""], ["@f2", 0.4, 0.95, 0.64, false, "walk", ""], ["r_oak2", 0.78, 0.94, 1.15], ["@c1", 0.68, 0.96, 0.44, true, "sit", ""]]],
+	"s_gerdan": ["gun", [["ik_hikaye", 0.54, 0.62, 0.5], ["*su", 0.5, 0.84, 0.2], ["@m9", 0.28, 0.95, 0.66, false, "idle", "staff"], ["@f4", 0.4, 0.95, 0.64, false, "kneel", ""], ["@c2", 0.68, 0.96, 0.46, true, "idle", ""], ["r_rock2", 0.86, 0.92, 0.5]]],
+	"s_ocakizi": ["aksam", [["fire_ring", 0.52, 0.95, 0.3], ["camp_ruin", 0.76, 0.88, 0.7], ["@m4", 0.36, 0.95, 0.66, false, "kneel", ""], ["@f7", 0.24, 0.94, 0.64, false, "idle", "spear"], ["r_pine", 0.92, 0.9, 1.0]]],
+	"s_kardes": ["aksam", [["ik_hikaye", 0.5, 0.45, 0.4], ["*ates", 0.5, 0.97, 0.46], ["@f6", 0.38, 0.95, 0.64, false, "idle", "staff"], ["@m8", 0.27, 0.95, 0.64, false, "dance", ""], ["@m9", 0.62, 0.95, 0.66, true, "idle", "staff"], ["@f3", 0.72, 0.95, 0.62, true, "dance", ""], ["@c1", 0.81, 0.97, 0.46, true, "dance", ""], ["b_hut", 0.12, 0.86, 0.85]]],
+	"s_gozler": ["gece", [["*gozler", 0.74, 0.74, 0.2], ["r_oak1", 0.86, 0.96, 1.25], ["*ates", 0.38, 0.95, 0.44], ["@m4", 0.26, 0.95, 0.66, false, "idle", "spear"], ["@f2", 0.15, 0.95, 0.62, false, "sit", ""]]],
+	"s_yavru": ["gun", [["dog_sit|e8b768", 0.6, 0.94, 0.34, true], ["r_rock2", 0.7, 0.9, 0.6], ["r_rock", 0.53, 0.97, 0.3], ["@f5", 0.42, 0.95, 0.66, false, "kneel", ""], ["@m3", 0.3, 0.95, 0.68, false, "idle", ""]]],
+	"s_in": ["gece", [["sp_cave", 0.72, 0.95, 1.0], ["*gozler", 0.72, 0.8, 0.17], ["@m4", 0.22, 0.95, 0.64, false, "spear", "spear"], ["@m8", 0.33, 0.96, 0.66, false, "spear", "spear"], ["@f7", 0.43, 0.95, 0.64, false, "idle", ""]]],
+	"s_bekci": ["gece", [["*gozler", 0.2, 0.66, 0.2], ["wolf_run0", 0.62, 0.93, 0.36], ["wolf_run2", 0.76, 0.9, 0.34], ["wolf_run1", 0.89, 0.94, 0.36], ["r_oak2", 0.1, 0.96, 1.2]]],
+	"s_golge": ["gun", [["b_menhir", 0.6, 0.93, 0.95], ["dc_stone0", 0.46, 0.96, 0.12], ["dc_stone1", 0.41, 0.93, 0.12], ["dc_stone0", 0.37, 0.89, 0.11], ["dc_stone1", 0.34, 0.85, 0.1], ["@c1", 0.28, 0.96, 0.48, false, "bend", ""], ["@m9", 0.78, 0.95, 0.66, true, "idle", "staff"]]],
+	"s_kazik": ["gun", [["hk_kazik", 0.62, 0.98, 0.85], ["@m9", 0.3, 0.95, 0.66, false, "idle", "staff"], ["@m1", 0.4, 0.95, 0.66, false, "idle", "hammer"], ["@f8", 0.88, 0.95, 0.62, true, "carry", "c_wood"]]],
+	"s_tasima": ["aksam", [["hl_rock0|a9bcd8", 0.68, 0.94, 0.62], ["@m1", 0.5, 0.95, 0.64, false, "walk", ""], ["@m4", 0.41, 0.96, 0.66, false, "walk", ""], ["@f6", 0.32, 0.95, 0.63, false, "walk", ""], ["@m8", 0.23, 0.96, 0.66, false, "walk", ""], ["@m3", 0.86, 0.95, 0.66, true, "bend", ""]]],
+	"s_halka": ["aksam", [["*gunes", 0.555, 0.5, 0.2], ["hk_halka_a", 0.5, 0.97, 0.98], ["@m9", 0.16, 0.95, 0.62, false, "idle", "staff"], ["@c1", 0.24, 0.96, 0.46, false, "dance", ""], ["@f4", 0.8, 0.95, 0.6, true, "dance", ""], ["@m3", 0.89, 0.95, 0.62, true, "idle", ""]]],
+	"s_dere": ["gun", [["*su", 0.5, 0.88, 0.3], ["@f3", 0.34, 0.94, 0.64, false, "carry", "c_pot"], ["@m9", 0.22, 0.92, 0.66, false, "idle", "staff"], ["dc_reed0", 0.72, 0.92, 0.4], ["dc_reed1", 0.8, 0.95, 0.42], ["r_rock2", 0.9, 0.92, 0.5]]],
+	"s_buz": ["kis", [["hk_buz", 0.62, 0.96, 1.05], ["@m4", 0.2, 0.95, 0.56, false, "idle", "staff"], ["@f7", 0.29, 0.96, 0.54, false, "idle", ""], ["*kar", 0, 0, 1]]],
+	"s_sel": ["aksam", [["*sel", 0.5, 0.96, 0.5], ["b_hut", 0.14, 0.72, 0.6], ["@m6", 0.3, 0.74, 0.44, false, "idle", ""], ["@f3", 0.37, 0.74, 0.42, false, "idle", ""], ["r_pine", 0.88, 0.8, 0.85], ["r_stump", 0.6, 0.95, 0.2]]],
+	"s_yesil": ["gece", [["*yesilates", 0.52, 0.95, 0.56], ["@c1", 0.38, 0.96, 0.48, false, "idle", ""], ["@m5", 0.68, 0.95, 0.68, true, "kneel", ""], ["@f2", 0.25, 0.95, 0.62, false, "sit", ""], ["b_workshop", 0.88, 0.95, 0.85]]],
+	"s_damar": ["gun", [["hl_rock1|9ff0c4", 0.7, 0.92, 0.95], ["hl_rock2|9ff0c4", 0.88, 0.95, 0.6], ["@m1", 0.5, 0.95, 0.66, false, "mine", "hammer"], ["@m7", 0.3, 0.95, 0.66, false, "carry", "c_stone"], ["@f8", 0.19, 0.95, 0.63, false, "idle", ""]]],
+	"s_goc": ["aksam", [["hl_rock0|b9d8c4", 0.74, 0.92, 0.95], ["r_rock2", 0.56, 0.95, 0.4], ["r_rock", 0.63, 0.98, 0.32], ["@m9", 0.44, 0.95, 0.66, false, "mine", "hammer"], ["@m2", 0.31, 0.95, 0.66, false, "walk", ""], ["@f3", 0.2, 0.95, 0.63, false, "walk", ""]]],
+	"s_daru": ["gece", [["b_hut", 0.14, 0.86, 0.9], ["@m9", 0.42, 0.95, 0.62, false, "sit", ""], ["@m5", 0.58, 0.95, 0.66, true, "kneel", ""], ["*ates", 0.78, 0.94, 0.46]]],
+	"s_daru2": ["aksam", [["b_workshop", 0.78, 0.96, 1.0], ["*yesilates", 0.54, 0.95, 0.5], ["@m1", 0.4, 0.95, 0.68, false, "idle", "axe"], ["@m5", 0.29, 0.95, 0.66, false, "idle", ""], ["@f4", 0.19, 0.95, 0.63, false, "idle", ""]]],
+	"s_kabuk": ["aksam", [["@c1", 0.5, 0.96, 0.62, false, "idle", ""], ["@m8", 0.66, 0.95, 0.66, true, "carryb", "b_wood"], ["b_hut", 0.17, 0.86, 0.95], ["r_bush0", 0.88, 0.93, 0.42]]],
+	"s_sal": ["gun", [["*su", 0.68, 0.86, 0.27], ["hk_sal", 0.68, 0.87, 0.9], ["@m1", 0.4, 0.95, 0.64, false, "carry", "c_wood"], ["@f6", 0.29, 0.95, 0.62, false, "carry", "c_berry"], ["@m9", 0.17, 0.95, 0.64, false, "idle", "staff"]]],
+	"s_bekleyis": ["gece", [["*su", 0.62, 0.84, 0.28], ["*ates", 0.3, 0.92, 0.46], ["@c1", 0.42, 0.95, 0.46, false, "sit", ""], ["@c2", 0.49, 0.96, 0.44, false, "sit", ""], ["@f4", 0.18, 0.94, 0.62, false, "idle", ""]]],
+	"s_donus": ["aksam", [["*su", 0.5, 0.86, 0.27], ["hk_sal", 0.6, 0.87, 0.9], ["@m2", 0.55, 0.875, 0.4, true, "idle", ""], ["@f5", 0.65, 0.875, 0.39, true, "dance", ""], ["@f3", 0.26, 0.95, 0.62, false, "dance", ""], ["@c1", 0.34, 0.96, 0.46, false, "dance", ""], ["@m9", 0.16, 0.95, 0.64, false, "idle", "staff"]]],
 	"reis": ["aksam", [["b_totem", 0.5, 0.86, 1.0], ["@m5", 0.4, 0.95, 0.66, false, "idle", "staff"], ["@f6", 0.6, 0.95, 0.64, true, "idle", "staff"], ["@m2", 0.26, 0.95, 0.62, false, "dance", ""], ["@f3", 0.74, 0.95, 0.6, true, "dance", ""]]],
 }
 const ES := {"komsu_takas": "elci", "komsu_evlilik": "senlik", "komsu_yardim": "gocmen", "komsu_hediye": "elci", "komsu_ilk": "komsu", "h_yarali2": "elci", "h_geyik_iyi": "h_geyik", "h_geyik_kotu": "salgin", "h_tohum2": "g_bolluk", "h_cocuk2": "x_ikiz"}
@@ -116,7 +139,8 @@ func _draw() -> void:
 		draw_texture_rect_region(t, Rect2(0, 0, w, h), Rect2(0, clampf(232.0 - sh * 0.6, 0.0, t.get_height() - sh), t.get_width(), sh))
 	var tint: Color = {"gun": Color.WHITE, "aksam": Color(1.0, 0.87, 0.76), "acilis": Color(1.0, 0.86, 0.74), "gece": Color(0.56, 0.62, 0.84), "kis": Color(0.93, 0.95, 1.0)}[bg]
 	var parts: Array = sh_[1].duplicate()
-	parts.sort_custom(func(a, b): return a[2] < b[2])
+	var sira := func(q): return {"*su": 0.5, "*gunes": 0.1, "*gozler": 2.0}.get(q[0], q[2])
+	parts.sort_custom(func(a, b): return sira.call(a) < sira.call(b))
 	for q in parts:
 		var p := Vector2(q[1] * w, q[2] * h)
 		var bh: float = q[3] * h
@@ -144,6 +168,9 @@ func _golge(p: Vector2, r: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 func _res(v, n: String, p: Vector2, bh: float, fl: bool, c: Color) -> void:
+	if "|" in n:      # "resim|renk"
+		c *= Color(n.get_slice("|", 1))
+		n = n.get_slice("|", 0)
 	if not v.SP.has(n):
 		var m := n.trim_suffix("_snow")
 		if not v.SP.has(m):
@@ -180,6 +207,59 @@ func _ozel(v, n: String, p: Vector2, bh: float, fl: bool, tint: Color) -> void:
 		"*ates":
 			_res(v, "fire_ring", p, bh * 0.5, false, tint)
 			_res(v, "alev%d" % (int(_t * 9.0) % 4), p - Vector2(0, bh * 0.12), bh * 0.85, false, Color.WHITE)
+		"*yesilates":
+			_parilti(p - Vector2(0, bh * 0.4), bh * 1.5, Color(0.3, 1.0, 0.45, 0.42))
+			_res(v, "fire_ring", p, bh * 0.5, false, tint)
+			_res(v, "alev%d" % (int(_t * 9.0) % 4), p - Vector2(0, bh * 0.12), bh * 0.85, false, Color(0.35, 1.5, 0.75))
+		"*gozler":
+			if fmod(_t, 4.3) > 0.16:
+				for x in [-0.42, 0.42]:
+					var e := p + Vector2(bh * x, 0)
+					_parilti(e, bh * 0.75, Color(0.35, 1.0, 0.35, 0.55))
+					draw_circle(e, bh * 0.14, Color(0.66, 1.0, 0.45), true, -1.0, true)
+					draw_line(e - Vector2(0, bh * 0.1), e + Vector2(0, bh * 0.1), Color(0.04, 0.1, 0.03), bh * 0.05, true)
+		"*gunes":
+			_parilti(p, bh * 5.0, Color(1.0, 0.8, 0.4, 0.75))
+			draw_circle(p, bh * 0.55, Color(1.0, 0.95, 0.76), true, -1.0, true)
+		"*su", "*sel":
+			var sel := n == "*sel"
+			# *su: arkadan geçen akarsu şeridi (p.y alt kıyısı) · *sel: önü tamamen kaplayan sel
+			var uy := p.y - bh
+			var ust := PackedVector2Array()
+			var alt := PackedVector2Array()
+			for q in 41:
+				var x := size.x * q / 40.0
+				ust.append(Vector2(x, uy + sin(q * 0.7 + _t * (3.0 if sel else 0.5)) * (3.0 if sel else 0.8) + sin(q * 0.23) * bh * 0.07))
+				alt.append(Vector2(x, size.y if sel else p.y + sin(q * 0.31 + 1.0) * bh * 0.07 + sin(q * 0.8 - _t * 0.6) * 0.7))
+			var su := PackedVector2Array(ust)
+			var ters := PackedVector2Array(alt)
+			ters.reverse()
+			su.append_array(ters)
+			var tk := Color(tint.r, tint.g, tint.b)
+			var renk := PackedColorArray()
+			for q in su.size():
+				renk.append(((Color(0.56, 0.45, 0.32) if q <= 40 else Color(0.2, 0.14, 0.09)) if sel else (Color(0.36, 0.56, 0.62) if q <= 40 else Color(0.1, 0.29, 0.38))) * tk)
+			draw_polygon(su, renk)
+			if sel:
+				# art arda gelen köpüklü dalgalar ve sürüklenen kütükler
+				for z in 4:
+					var d := PackedVector2Array()
+					for q in 41:
+						d.append(Vector2(size.x * q / 40.0, uy + z * bh * 0.24 + sin(q * (0.62 - z * 0.07) + _t * (2.6 + z * 0.5) + z * 2.1) * (2.2 + z * 1.2)))
+					draw_polyline(d, Color(0.93, 0.87, 0.75, 0.62 - z * 0.12) * tk, 2.2 - z * 0.3, true)
+				for z in 3:
+					var kx := fposmod(z * 171.0 + _t * 46.0, size.x + 60.0) - 30.0
+					var ky := uy + bh * (0.3 + 0.2 * z) + sin(_t * 3.0 + z) * 2.0
+					draw_line(Vector2(kx - 13, ky + 2), Vector2(kx + 13, ky - 3), Color(0.2, 0.12, 0.06), 4.5, true)
+					draw_line(Vector2(kx - 12, ky + 0.8), Vector2(kx + 12, ky - 4), Color(0.45, 0.31, 0.18), 1.6, true)
+			else:
+				draw_polyline(ust, Color(0.1, 0.09, 0.05, 0.45), 1.6, true)
+				draw_polyline(alt, Color(0.55, 0.48, 0.32, 0.7) * tk, 2.4, true)
+				draw_polyline(alt, Color(0.86, 0.94, 0.94, 0.4) * tk, 0.9, true)
+				for q in 14:
+					var lx := fposmod(q * 83.7 + _t * 7.0, size.x + 40.0) - 20.0
+					var ly := uy + bh * (0.2 + 0.15 * (q % 5))
+					draw_line(Vector2(lx, ly), Vector2(lx + 8 + q % 4 * 5, ly), Color(0.9, 0.96, 0.96, 0.24) * tk, 0.9, true)
 		"*akgeyik":
 			_parilti(p - Vector2(0, bh * 0.45), bh * 1.1, Color(1.0, 0.97, 0.85, 0.5))
 			_golge(p, bh * 0.35)

@@ -43,7 +43,7 @@ def tone(im, k=1.0, sat=1.0):
     a[..., :3] = np.clip((l + (a[..., :3] - l) * sat) * k, 0, 255); return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 # ---- Blender resimleri: (ayak noktasının alttan payı) ----
-UP = {'ik_': 13, 'tc_tente': 16, 'tc_sergi': 15, 'tc_semer': 20, 'olu': 9, 'tabure': 5, 'yuk': 10, 'b_market': 24, 's_market': 24, 'b_anit': 24, 'b_tower': 24, 's_tower': 24, 'ot': 4, 'cicek': 7, 'ic_cekic': 21}
+UP = {'ik_': 13, 'hk_halka': 62, 'hk_buz': 30, 'hk_sal': 22, 'hk_kazik': 26, 'tc_tente': 16, 'tc_sergi': 15, 'tc_semer': 20, 'olu': 9, 'tabure': 5, 'yuk': 10, 'b_market': 24, 's_market': 24, 'b_anit': 24, 'b_tower': 24, 's_tower': 24, 'ot': 4, 'cicek': 7, 'ic_cekic': 21}
 for f in sorted(os.listdir(R)):
     if not f.endswith('.png'): continue
     n = f[:-4]; im = Image.open(f'{R}/{f}').convert('RGBA')
@@ -59,6 +59,9 @@ for f in sorted(os.listdir(R)):
         if n.endswith('_market'): im = tone(im, 1.18, 1.05)
         if n.startswith('b_anit'): im = tone(im, 1.0 if 'snow' in n else 1.22)
     im, ax, ay = trim(im, ax, ay); out[n] = (im, ax, ay, 4)
+    if n.startswith('hk_'):                  # hikâye yerleri büyük: %65 boyda saklanır
+        im = im.resize((round(im.width * .65), round(im.height * .65)), Image.LANCZOS); ax *= .65; ay *= .65; out[n] = (im, ax, ay, 2.6)
+        if n in ('hk_sal', 'hk_kazik'): out[n + '_snow'] = (kar.snow(im, 81, foot=0.0, cap=5.0, dust=0.6), ax, ay, 2.6)
     if n == 'tc_tente': out[n + '_snow'] = (kar.snow(im, 77, foot=0.0, cap=8.0, dust=0.6), ax, ay, 4)
 
 # ---- karlı hâller ----

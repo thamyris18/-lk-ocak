@@ -5,6 +5,7 @@ extends RefCounted
 signal toast(msg: String, warn: bool)
 signal jobs_changed
 
+const Saga := preload("res://scripts/saga.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
@@ -361,6 +362,8 @@ var great := {}                   # büyük olaylar: {next, n, plan, on, last}
 var tribes: Array = []            # komşu kabileler (yalnız büyük haritada): {id, n, i, j, pop, att, rel, found, cd, col}
 var mgr := {"on": false, "f": "denge"}   # kendi kendine yönetim: işleri köy dağıtır, oyuncu odak seçer
 var mgr_t := 0.0
+var saga := Saga.bos()            # hikâye zinciri (saga.gd)
+var marks: Array = []             # hikâyelerin haritadaki kalıcı izleri: {i, j, hk}
 var quests: Array = []             # değişen hedefler: {t, n, name, rw, ...}
 var qc := {}                       # hedef sayaçları: av, balık, hasat, evcil, ritüel
 var tut := -1                      # öğretici adımı; -1 kapalı
@@ -467,6 +470,8 @@ const ACH := [
 	{"k": "hayal", "name": "Hayaller gerçek olur", "d": "25 köylünün hayali gerçekleşsin"},
 	{"k": "tore4", "name": "Töre ehli", "d": "4 töre koy"},
 	{"k": "anit", "name": "Miras", "d": "Taş anıtı tamamla"},
+	{"k": "hikaye", "name": "Anlatacak bir şey", "d": "Bir hikâye zincirini tamamla"},
+	{"k": "hikaye4", "name": "Destan kuşağı", "d": "Bir oyunda 4 hikâye zinciri tamamla"},
 	{"k": "tuccar", "name": "Tüccar dostu", "d": "10 takas yap"},
 	{"k": "gocmen", "name": "Kapımız açık", "d": "10 göçmen kabul et"},
 	{"k": "zor", "name": "Zorlu yıllar", "d": "Zor'da 3 yıl ayakta kal"},
@@ -1874,6 +1879,8 @@ func mult(v: Dictionary, k: String) -> float:
 	if k == "hunt" or k == "fish":
 		tm *= 1.15 if tore.has("avpayi") else (0.92 if tore.has("ortak") else 1.0)
 	tm *= chief_mult(k)
+	if not saga.perk.is_empty():
+		tm *= (1.06 if (k == "hunt" and saga.perk.has("avci")) or (k == "farm" and saga.perk.has("bereket")) else (1.1 if k == "fish" and saga.perk.has("gol") else 1.0)) * (1.03 if saga.perk.has("dokum") else 1.0)
 	if int(v.get("insp", -1)) == day:
 		tm *= 2.0   # ilham
 	var old_k := 0.85
@@ -2251,6 +2258,8 @@ func fresh_game() -> void:
 
 func _reset_p6() -> void:
 	story = []
+	saga = Saga.bos()
+	marks = []
 	great_reset()
 	event = null
 	last_event = 0
@@ -3415,6 +3424,8 @@ func advice() -> Array:
 	if not great.get("plan", {}).is_empty():
 		var gk: String = great.plan.k
 		out.append({"g_buzul": "Büyük soğuk geliyor: odun ve yiyecek biriktir, giysi dik.", "g_kurak": "Kurak yıl geliyor: su biriktir, kuyu kaz, çömlek yap.", "g_deprem": "Yer sarsılabilir: yapı ustalarını hazır tut.", "g_goc": "Büyük göç geliyor: yer ve yiyecek ayır.", "g_savas": "İki komşu savaşacak: hangisinin yanında olacağını düşün.", "g_tutulma": "Gökte işaret var: biraz yiyecek ayır, şaman ritüel isteyecek.", "g_bolluk": "Bereketli bir bahar geliyor: avcı ve toplayıcıları hazırla."}.get(gk, "Büyük bir olay yaklaşıyor."))
+	if saga.ph == "is" and saga.tk.t == "yer" and Saga.git_neden(self) == "":
+		out.append("Hikâye: %s. Mor işaretli yere dokun ya da Kabile › Durum'dan yola çıkar." % saga.tk.ad)
 	if fc.food_days < 4:
 		out.append("Yiyecek %d gün yeter: İşçiler'den toplayıcı, avcı ya da çiftçi ekle." % fc.food_days)
 	if st.wa < water_need() * 2:
@@ -4276,6 +4287,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 					j.ph = "work"
 			else:
 				v.an += dt * 0.3
+		"saga":
+			Saga.is_yap(self, v, j, dt)
 		"goto":
 			if move(v, dt):
 				v.job = null
@@ -4565,6 +4578,7 @@ func new_day() -> void:
 		spawn_trader()
 	great_day()
 	chief_day()
+	Saga.gun(self)
 	if event == null and succ and not adults().is_empty():
 		event = make_event("reis")
 	elif event == null and faith_ask:
@@ -4572,6 +4586,9 @@ func new_day() -> void:
 		event = make_event("inanc")
 	elif event == null and day > 0 and vil.size() >= 3 and not hostile_active() and (tut < 0 or day >= SDAYS * 4) and st.f >= maxi(10, vil.size() * 2) * 2 and (s == 2 and day % SDAYS == SDAYS - 1):   # yılda bir, hasatta (bahar şenliği hasadın 6 gün ardından geliyordu: çok sıktı)   # kurt/akın varken şenlik önerilmez
 		event = make_event("senlik")
+		last_event = day
+	elif event == null and Saga.sira(self):
+		event = Saga.kart(self)
 		last_event = day
 	elif event == null and _story_pop():
 		last_event = day
@@ -4677,7 +4694,7 @@ func update(dt: float) -> void:
 	if day >= 3 and f >= 0.72 and f < 0.8 and wolf_roll != day:
 		wolf_roll = day
 		# kurtlar kışın sık gelir; gözetleme kuleleri onları uzak tutar
-		var ch: float = ([0.08, 0.1, 0.22, 0.3][season()] + (0.2 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0) * (1.0 - 0.2 * mini(3, count("tower")) - 0.05 * mini(4, count("trap")))
+		var ch: float = ([0.08, 0.1, 0.22, 0.3][season()] + (0.2 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0) * (1.0 - 0.2 * mini(3, count("tower")) - 0.05 * mini(4, count("trap"))) * (0.75 if saga.perk.has("bekci") else 1.0)
 		if diff == 0 and day < SDAYS * 4:
 			ch = 0.0   # huzurlu: ilk yıl kurt yok
 		if randf() < ch:
@@ -4755,6 +4772,7 @@ func update(dt: float) -> void:
 	if goal_t <= 0:
 		goal_t = 2.0
 		check_goals()
+		Saga.yokla(self)
 		check_win()
 		epic_check()
 
@@ -4906,7 +4924,7 @@ func update_wolves(dt: float) -> void:
 
 # ---------------- inşa ----------------
 func can_place(i: int, j: int, k := "") -> bool:
-	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
+	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and not Saga.iz_yakin(self, i, j) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
 
 ## yer neden uygun değil: oyuncuya tek cümle
 func place_why(i: int, j: int, k := "") -> String:
@@ -4926,6 +4944,8 @@ func place_why(i: int, j: int, k := "") -> String:
 		return {"tree": "Burada ağaç var: önce kesilmeli.", "rock": "Burada kaya var: önce kırılmalı.", "bush": "Burada çalı var: önce toplanmalı."}.get(o.k, "Burası dolu.")
 	if spec_at.has(q):
 		return "Burası özel bir yer: üstüne inşa edilemez."
+	if Saga.iz_yakin(self, i, j):
+		return "Burası hikâyemizin yeri: üstüne inşa edilemez."
 	if not tribes.is_empty() and tribe_near(i, j):
 		return "Komşu kabilenin topraklarına çok yakın."
 	if k == "fish" and not near_water(i, j):
@@ -4978,7 +4998,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "great": great, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "great": great, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"vid_next": vid_next, "trad": trad, "tore": tore, "tore_next": tore_next, "chief": chief, "chiefs": chiefs, "succ": succ, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
 		# yangın ve kamp savunucuları: kaydet/yükle ile söndürülemesin, dirilmesin
@@ -5086,6 +5106,8 @@ func load_data(d: Dictionary) -> bool:
 	tribes = d.get("tribes", [])
 	caravans = []
 	story = d.get("story", [])
+	saga = Saga.yukle(d.get("saga"))
+	marks = d.get("marks", []).map(func(m): return {"i": int(m.i), "j": int(m.j), "hk": str(m.hk)})
 	var gd = d.get("great", {})
 	if gd is Dictionary and gd.has("next"):
 		great = gd
@@ -7075,6 +7097,9 @@ func _resolve_event(k: int) -> void:
 	if e.id == "reis":
 		_succ_resolve(e, k)
 		return
+	if e.id == "s_kart":
+		Saga.sec(self, e, k)
+		return
 	var short := false
 	match e.id:
 		"salgin":
@@ -7547,6 +7572,8 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"hayal": return int(stats.get("dreams", 0)) >= 25
 		"tore4": return tore.size() >= 4
 		"anit": return count("anit") > 0
+		"hikaye": return int(stats.get("saga", 0)) >= 1
+		"hikaye4": return int(stats.get("saga", 0)) >= 4
 		"tuccar": return stats.get("trades", 0) >= 10
 		"gocmen": return stats.get("imm", 0) >= 10
 		"zor": return diff == 2 and day >= 60
@@ -8952,6 +8979,8 @@ func tore_hap(v: Dictionary) -> int:
 		n -= 3
 	if tore.has("kanaat"):
 		n -= 6
+	if saga.perk.has("kabuk"):
+		n += 2
 	return n
 
 func tore_food() -> float:

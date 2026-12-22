@@ -410,6 +410,48 @@ func _ready() -> void:
 		elif hs == "#demowin":
 			g.won = true
 			g.epic_start()
+		elif hs.begins_with("#demohikaye"):
+			# "#demohikaye" ilk kart · "#demohikaye=buz,2" o hikâyenin o bölümü · sonuna ",is" iş verilmiş, ",iz" bütün izler haritada
+			g.age = 3
+			g.tut = -1
+			g.reveal(Game.N / 2.0, Game.N / 2.0, 40)
+			var hp := (hs.get_slice("=", 1) if "=" in hs else "kardes,1").split(",")
+			g.saga = Game.Saga.bos()
+			g.saga.k = hp[0]
+			g.saga.c = int(hp[1]) - 1
+			g.saga.ph = "kart"
+			g.event = Game.Saga.kart(g)
+			if hp.size() > 2:
+				if hp[2] == "iz":
+					# dördüncü değer: kamera o ize bakar
+					var hc := Game.N / 2
+					var hx := [["halka", -9, -9], ["kamp", 9, -9], ["buz", -12, 4], ["sal", 4, 12], ["in", 12, 2], ["damar", 0, -14], ["ocakizi", -4, 12], ["iz", 13, 9], ["kazik", -14, -3], ["tasocak", 8, -15]]
+					g.event = null
+					for h in hx:
+						for o in g.res.duplicate():
+							if o.amt > 0 and absi(o.i - hc - h[1]) <= 3 and absi(o.j - hc - h[2]) <= 3:
+								o.amt = 0
+								g.res_at[o.j * Game.N + o.i] = null
+								g.res.erase(o)
+						g.marks.append({"i": hc + h[1], "j": hc + h[2], "hk": h[0]})
+						if hp.size() > 3 and hp[3] == h[0]:
+							cam.position = Game.iso(hc + h[1] + 0.5, hc + h[2] + 0.5)
+				else:
+					g.resolve_event(0)
+					if g.saga.site != null:
+						cam.position = Game.iso(g.saga.site.i + 0.5, g.saga.site.j + 0.5)
+		elif hs == "#demosahne":
+			# hikâye sahnelerinin hepsi yan yana
+			var galeri := GridContainer.new()
+			galeri.columns = 4
+			galeri.z_index = 50
+			ui.add_child(galeri)
+			for sk in ui.ev_art.S:
+				if str(sk).begins_with("s_"):
+					var sh: Control = ui._sahne(62)
+					sh.custom_minimum_size = Vector2(207, 62)
+					sh.ad = sk
+					galeri.add_child(sh)
 		elif hs == "#demodestan":
 			# destan: zaferden sonra, birkaç iş bitmiş, Kabile paneli hedeflerde
 			g.age = 4
@@ -1404,6 +1446,10 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	for sp in g.specs:
 		if sp.found and (Game.iso(sp.i + 0.5, sp.j + 0.5) - Vector2(0, 10)).distance_to(w) < 26:
 			view.sel = sp
+			return
+	for m in Game.Saga.yerler(g):
+		if (Game.iso(m.i + 0.5, m.j + 0.5) - Vector2(0, 12)).distance_to(w) < (52.0 if m.hk in ["halka", "buz", "kamp"] else 32.0) and not g.vil.any(func(v): return not v.hidden and (Game.iso(v.x, v.y) - Vector2(0, 14)).distance_to(w) < 14):
+			view.sel = m
 			return
 	# köylü: yürüyen köylü dokunuşa kadar yer değiştirir, onun alanı daha geniş (30 px, duranlar 22 px)
 	var best = null

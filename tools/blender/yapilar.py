@@ -724,7 +724,60 @@ def simge(only=None):
     for k, f in list(locals().items()):
         if k.startswith('ic_') and (only is None or k[3:] in only): reset(61); mats(); f(); render('ik_' + k[3:], 26, 26, 13)
 
-JOBS = {'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
+def hikaye(part, snow=0):
+    """hikâye yerleri: taş halka (arka ve ön yarı ayrı), buz duvarı, sal, yer kazıkları, bakır damarı"""
+    reset(71); d = Vector((1, 1, 0)).normalized(); u = Vector((1, -1, 0)).normalized()   # d: ekranda sağ, u: bakana doğru
+    if part in ('halka_a', 'halka_o'):
+        st = mat('st', [(.10, .11, .13), (.22, .24, .27), (.38, .40, .43), (.52, .54, .56)], 3.2, bump=1.0, moss=.3, snow=snow, rand=.18, pit=.8)
+        n = 13; R = 1.62; arka = part == 'halka_a'; P = []
+        for i in range(n):
+            a = math.tau * (i + .25) / n; v = d * math.cos(a) * R - u * math.sin(a) * R; P.append((a, v, .40 + .05 * random.uniform(-1, 1)))
+            t = (random.uniform(-.05, .05), random.uniform(-.05, .05)); fz = math.atan2(v.y, v.x)
+            if (math.sin(a) > 0) == arka: rock(st, (.09, .17, P[-1][2]), (v.x, v.y, -.03), fz, .075, boxy=.74, taper=.13, tilt=t)
+            else: rock(st, (.09, .17, P[-1][2]), (90, 90, 0), fz, .075, boxy=.74, taper=.13, tilt=t)   # rastgele sıra iki yarıda aynı kalsın
+        if arka:
+            for i in (0, 1, 3, 4, 5):          # üst taşları
+                a = (P[i][0] + P[i + 1][0]) / 2; r = R * math.cos(math.pi / n); v = d * math.cos(a) * r - u * math.sin(a) * r
+                rock(st, (.10, .40, .062), (v.x, v.y, P[i][2] + P[i + 1][2] - .05), math.atan2(v.y, v.x), .07, boxy=.8)
+            rock(st, (.30, .16, .085), (0, 0, -.01), math.pi / 4 + math.pi / 2, .07, boxy=.72)            # ortadaki sunak
+            for q in range(8): a = q * .8; rock(st, (.05, .045, .035), (math.cos(a) * .52, math.sin(a) * .52, 0), a, .14, 3, bury=.3)
+        render('hk_' + part + ('_snow' if snow else ''), 260, 170, 62)
+    elif part == 'buz':
+        ic = mat('ic', [(.18, .42, .58), (.42, .68, .8), (.72, .88, .94), (.93, .98, 1)], 2.4, (1, 1, 2.2), .8, rand=.12, rough=.22); kr = mat('kr', [(.6, .74, .82), (.86, .93, .97), (.97, .99, 1)], 7, bump=.5, rand=.1, rough=.7); st = mat('st', STONE, 5, bump=.8, rand=.3)
+        for i in range(9):
+            x = -1.0 + i * .25; h = .34 + .30 * math.sin((i + 1) / 10 * math.pi) + random.uniform(-.08, .1); v = d * x - u * (.22 + random.uniform(-.08, .08))
+            rock(ic, (.19, .21, h), (v.x, v.y, -.03), random.uniform(-.5, .5), .17, boxy=.62, taper=.3, tilt=(random.uniform(-.1, .1), random.uniform(-.1, .1)))
+            rock(kr, (.17, .18, .06), (v.x, v.y, 2 * h - .14), random.random() * 3, .2)
+        for i in range(15): v = d * random.uniform(-1.05, 1.05) + u * random.uniform(.0, .38); z = random.uniform(.03, .1); rock(ic if i % 3 else st, (z * 1.2, z, z * .9), (v.x, v.y, 0), random.random() * 6, .2, 3, boxy=.4, bury=.25)
+        me = bpy.data.meshes.new('su'); me.from_pydata([d * math.cos(a) * .72 + u * (.30 + math.sin(a) * .26) + Vector((0, 0, .012)) for a in (math.tau * q / 40 for q in range(40))], [], [tuple(range(40))]); me.update(); link(me, mat('su', [(.10, .30, .38), (.2, .46, .54)], 5, bump=.1, rough=.05), 'su')
+        render('hk_buz', 170, 120, 30)
+    elif part == 'sal':
+        wd = mat('wd', WOOD, 5, (3, 3, .7), .5); rp = mat('rp', ROPE, 30, rand=.1); hd = mat('hd', HIDE, 5, bump=.6, rand=.35); red = mat('red', [(.26, .035, .02), (.42, .08, .035)], 14, bump=.25); cr = mat('cr', [(.62, .48, .28), (.8, .67, .45)], 14, bump=.25)
+        for i in range(8): y = -.31 + i * .09; log(wd, d * (-.62 + random.uniform(-.04, .04)) + u * y + Vector((0, 0, .06)), d * (.62 + random.uniform(-.04, .04)) + u * y + Vector((0, 0, .06)), .05, .044)
+        for x in (-.42, .42): log(wd, d * x - u * .40 + Vector((0, 0, .125)), d * x + u * .40 + Vector((0, 0, .125)), .026); [rope(rp, d * x + u * y + Vector((0, 0, .10)), d, .055, 3, .009) for y in (-.27, 0, .27)]
+        log(wd, Vector((0, 0, .08)), Vector((0, 0, 1.28)), .028, .02); log(wd, d * -.36 + Vector((0, 0, 1.16)), d * .36 + Vector((0, 0, 1.16)), .018)
+        cloth((cr, red), d * -.34 + Vector((0, 0, 1.14)), d * .34 + Vector((0, 0, 1.14)), d * .30 + u * .06 + Vector((0, 0, .42)), d * -.30 + u * .06 + Vector((0, 0, .42)), .09, 26, 5)
+        for s in (-1, 1): log(rp, Vector((0, 0, 1.24)), d * .56 * s + Vector((0, 0, .12)), .007)
+        rock(hd, (.10, .08, .085), d * -.30 + u * .16 + Vector((0, 0, .10)), .4, .12); rock(hd, (.08, .07, .065), d * -.14 + u * .2 + Vector((0, 0, .10)), 1.2, .12); log(wd, d * .1 + u * .36 + Vector((0, 0, .13)), d * .6 + u * .22 + Vector((0, 0, .2)), .012)
+        render('hk_sal', 110, 104, 22)
+    elif part == 'kazik':
+        wd = mat('wd', WOOD, 5, (3, 3, .7), .5); rp = mat('rp', ROPE, 30, rand=.1); red = mat('red', [(.26, .035, .02), (.42, .08, .035)], 14, bump=.25); st = mat('st', STONE, 6, bump=.8, rand=.3); base(.62, 0, 700, 0); K_ = []
+        for i in range(6):
+            a = math.tau * (i + .3) / 6; v = Vector((math.cos(a) * .5, math.sin(a) * .5, 0)); h = .42 + random.uniform(-.05, .05); K_.append(v + Vector((0, 0, h - .06)))
+            log(wd, v - Vector((0, 0, .03)), v + Vector((random.uniform(-.03, .03), random.uniform(-.03, .03), h)), .022, .014); rope(rp, K_[-1], (0, 0, 1), .024, 3)
+        for i in range(6): a, b = K_[i], K_[(i + 1) % 6]; m = (a + b) / 2 - Vector((0, 0, .05)); log(rp, a, m, .006); log(rp, m, b, .006); cloth((red, red), m - d * .03, m + d * .03, m + d * .02 - Vector((0, 0, .11)), m - d * .02 - Vector((0, 0, .11)), .01, 6, 1)
+        rock(st, (.13, .11, .10), (0, 0, 0), .5, .14); log(wd, Vector((.03, .02, 0)), Vector((.05, .04, .7)), .02, .014)
+        render('hk_kazik', 90, 70, 26)
+    elif part == 'ikon':
+        cr = mat('cr', [(.7, .55, .32), (.9, .8, .6)], 9, bump=.2, rand=.2, rough=.5); tq = mat('tq', [(.05, .3, .32), (.16, .55, .52)], 7, bump=.2, rand=.2, rough=.4); rd = mat('rd', [(.45, .08, .03), (.7, .2, .08)], 7, bump=.2, rand=.2, rough=.4)
+        n = 17                                 # boncuk gerdanlık, ucunda pençe
+        for i in range(n):
+            a = math.pi * (1.0 + .0) + math.pi * i / (n - 1); r = .032 + .012 * math.sin(math.pi * i / (n - 1)); p = d * math.cos(a) * .185 + Vector((0, 0, .11 + math.sin(a) * .22))
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=r, location=p); o = bpy.context.object; o.data.materials.append((cr, tq, rd)[i % 3 if i % 4 else 0]); [setattr(f, 'use_smooth', True) for f in o.data.polygons]
+        log(cr, u * .02 + Vector((0, 0, -.12)), d * .05 + u * .02 + Vector((0, 0, -.29)), .046, .006, wob=.02); rope(rd, u * .02 + Vector((0, 0, -.125)), (0, 0, 1), .046, 2, .012)
+        render('ik_hikaye', 26, 26, 13)
+
+JOBS = {'hikaye': lambda: [hikaye('halka_a'), hikaye('halka_o'), hikaye('halka_a', 1), hikaye('halka_o', 1), hikaye('buz'), hikaye('sal'), hikaye('kazik'), hikaye('ikon')], 'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
         'kule': lambda: [kule(s, p) for s in (0, 1) for p in 'bf'] + [kule(0, 's')],
         'pazar': lambda: [pazar(0), pazar(1), pazar(0, 's')], 'pazar1': lambda: pazar(0),
         **{'manzara_' + q: (lambda q=q: manzara(q)) for q in ('gun', 'aksam', 'gece', 'kis')},

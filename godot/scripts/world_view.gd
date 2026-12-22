@@ -341,6 +341,14 @@ func _draw_all() -> void:
 		var sq := Game.iso(sp.i + 0.5, sp.j + 0.5)
 		if vr.grow(40).has_point(sq):
 			L.append([sp.i + sp.j + 1.0, 12, sp, sq])
+	for m in Game.Saga.yerler(g):
+		var mq := Game.iso(m.i + 0.5, m.j + 0.5)
+		if vr.grow(150).has_point(mq):
+			if m.hk == "halka":      # köylü halkanın ortasından geçebilsin: arka ve ön yarı ayrı sırada
+				L.append([m.i + m.j + 1.0 - 1.1, 17, m, mq])
+				L.append([m.i + m.j + 1.0 + 1.6, 18, m, mq])
+			else:
+				L.append([m.i + m.j + 1.0, 17, m, mq])
 	for cv in g.caravans:
 		var cq := Game.iso(cv.x, cv.y)
 		if vr.has_point(cq) and g.is_seen(cv.x, cv.y):
@@ -435,6 +443,10 @@ func _draw_all() -> void:
 					ring(p + Vector2(0, 2), 26, 12)
 			14:
 				draw_tribe(o, p)
+			17:
+				draw_mark(o, p)
+			18:
+				spr("hk_halka_o", p, 1.0, false, HK_MAVI if g.saga.perk.has("halkam") else Color.WHITE)
 			11:
 				draw_camp(o, p)
 				if sel == o:
@@ -1444,6 +1456,61 @@ func _tribe_mid(tb: Dictionary, p: Vector2, col: Color) -> void:
 	if tb.att == "savas" and SP.has("camp_pole"):
 		spr("camp_pole", q + Vector2(14, -4), 0.9)
 	banner(q, 52.0, 19.0, 11.0, col)
+
+const HK_MAVI := Color(0.84, 0.97, 1.16)
+const HK_YESIL := Color(0.62, 1.12, 0.84)
+
+## hikâyelerin haritadaki yerleri
+func draw_mark(m: Dictionary, p: Vector2) -> void:
+	match str(m.hk):
+		"halka":
+			spr("hk_halka_a", p, 1.0, false, HK_MAVI if g.saga.perk.has("halkam") else Color.WHITE)
+		"kazik", "buz", "sal":
+			spr("hk_" + str(m.hk), p)
+		"ocakizi":
+			ellipse(p, 26, 12, Color(0.16, 0.12, 0.09, 0.35))
+			spr("fire_ring", p + Vector2(0, 2), 0.95, false, Color(0.72, 0.72, 0.76))
+			spr("camp_ruin", p + Vector2(-26, -6), 0.55, false, Color(0.9, 0.9, 0.92))
+			spr("dc_stone0", p + Vector2(20, 6), 0.9)
+		"kamp":
+			spr("b_hut", p + Vector2(-34, -12), 0.85)
+			spr("camp_tent", p + Vector2(32, -14), 0.95, true)
+			spr("b_fire", p + Vector2(0, 6), 0.8)
+			flame(p + Vector2(0, 2), 0.45, 2.3)
+			banner(p + Vector2(20, 6), 44.0, 16.0, 10.0, Color("b48cff"))
+		"iz":
+			var iz := Color(0.1, 0.06, 0.035, 0.85)
+			for q in 5:
+				var c := p + Vector2(-40 + q * 17, 16 - q * 8 + (5 if q % 2 == 0 else -5))
+				ellipse(c, 12, 7, Color(0.36, 0.26, 0.15, 0.5))      # ezilmiş toprak
+				ellipse(c + Vector2(-1.5, 1.2), 4.8, 3.4, iz)
+				for z in 4:
+					var pz := c + Vector2(-1.0 + z * 2.6, -4.8 + z * 1.9)
+					ellipse(pz, 1.8, 1.5, iz)
+					draw_line(pz + Vector2(1.0, -0.8), pz + Vector2(3.2, -2.6), iz, 0.9, true)
+			spr("r_rock2", p + Vector2(44, 10), 0.65)
+		"in":
+			spr("sp_cave", p, 1.0, false, Color(0.8, 0.8, 0.86))
+			if fmod(rt + 1.3, 5.0) > 0.22:
+				for x in [-3.2, 3.2]:
+					draw_circle(p + Vector2(x, -9), 1.5, Color(0.55, 1.0, 0.45))
+					draw_circle(p + Vector2(x, -9), 3.2, Color(0.4, 1.0, 0.4, 0.22))
+		"tasocak", "damar":
+			var c2 := HK_MAVI if m.hk == "tasocak" else HK_YESIL
+			spr("hl_rock0", p + Vector2(-14, -8), 0.95, false, c2)
+			spr("hl_rock2", p + Vector2(18, -4), 0.8, false, c2)
+			spr("r_rock2", p + Vector2(2, 8), 0.7, false, c2)
+	if sel == m:
+		ring(p + Vector2(0, 2), 74 if m.hk == "halka" else 44, 34 if m.hk == "halka" else 20)
+	if is_same(m, g.saga.site) and g.saga.ph == "is" and g.saga.tk.get("t", "") == "yer":
+		var a := 0.5 + 0.5 * sin(rt * 2.6)
+		draw_set_transform(p + Vector2(0, 2), 0, Vector2(1, 0.48))
+		draw_arc(Vector2.ZERO, 40 + 7 * a, 0, TAU, 40, Color(0.78, 0.6, 1.0, 0.85 - 0.5 * a), 2.6, true)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		var y: float = {"buz": -96.0, "sal": -78.0, "kamp": -72.0}.get(str(m.hk), -58.0) - 4.0 * a
+		draw_circle(p + Vector2(0, y), 13.5, Color(0.16, 0.1, 0.2, 0.92), true, -1.0, true)
+		draw_arc(p + Vector2(0, y), 13.5, 0, TAU, 32, Color("c79bff"), 1.8, true)
+		spr("ik_hikaye", p + Vector2(0, y), 0.85)
 
 func draw_camp(c: Dictionary, p: Vector2) -> void:
 	if SP.has("camp_tent"):

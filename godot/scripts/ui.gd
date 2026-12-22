@@ -1366,6 +1366,7 @@ func task_of(v: Dictionary) -> String:
 			"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"
 			"bury": task = "Ölüyü gömüyor"
 			"douse": task = "Yangın söndürüyor"
+			"saga": task = "Hikâye yolculuğunda: %s" % (Game.Saga.YER[g.saga.site.hk][0] if g.saga.site != null else "dönüyor")
 			"scout": task = "Keşfe çıktı, bilinmeyen yerlere gidiyor"
 			"paint": task = "Mağara duvarına resim yapıyor" if j.ph == "work" else "Mağaraya gidiyor"
 			"rest": task = "Yoruldu, soluklanıyor"
@@ -1455,6 +1456,13 @@ func _card() -> void:
 			d += " Duvarlar resimli: her gün +1 kültür." if sp.done else " Duvarlar henüz boş."
 		elif (sp.spk == "obsidian" or sp.spk == "copper") and g.want.get("stone", 0) == 0:
 			d += " (Şu an taşçı yok.)"
+	elif sel.has("hk"):
+		if not Game.Saga.yerler(g).any(func(m): return is_same(m, sel)):
+			main.view.sel = null
+			card.visible = false
+			return
+		t = Game.Saga.YER[sel.hk][0]
+		d = Game.Saga.kart_yazi(g, sel)
 	elif sel.has("camp"):
 		if g.camp != sel:
 			main.view.sel = null
@@ -1557,6 +1565,8 @@ func _card_resim(sel, compact: bool) -> void:
 			card_yuz.queue_redraw()
 	elif sel.has("spk"):
 		ad = "sp_" + str(sel.spk)
+	elif sel.has("hk"):
+		ad = "ik_hikaye"
 	elif sel.has("camp"):
 		ad = "camp_tent"
 	elif sel.has("amt"):
@@ -1763,7 +1773,7 @@ func render_acts(sel) -> void:
 		var sid: int = sel.get_instance_id() if sel is Object else (int(sel.id) * 7919 if sel.has("hunger") and sel.has("id") else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)))
 		key = "%d|%s|%s|%s|%s|%d" % [sid, sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, sel) else 0]
 		var sj = sel.get("job")
-		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + str(sj is Dictionary and str(sj.get("type", "")) == "scout")
+		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + str(sj is Dictionary and str(sj.get("type", "")) == "scout") + "|" + (g.saga.ph + str(Game.Saga.yolda(g)) if sel.has("hk") else "")
 	if key == acts_key:
 		return
 	acts_key = key
@@ -1794,6 +1804,9 @@ func render_acts(sel) -> void:
 		var sp: Dictionary = sel
 		if sp.spk == "cave" and not sp.done:
 			_act("Duvar resmi yap", func(): show_toast(g.order_paint(sp), false))
+	elif sel.has("hk"):
+		if is_same(sel, g.saga.site) and g.saga.ph == "is" and g.saga.tk.get("t", "") == "yer":
+			_act("Kafile yolda" if Game.Saga.yolda(g) > 0 else "Kafileyi yolla", saga_yolla, Game.Saga.yolda(g) > 0)
 	elif sel.has("camp"):
 		var cp: Dictionary = sel
 		_act("Geri çağır" if cp.atk else "Saldır!", func(): g.camp_order(not cp.atk), cp.atk)
@@ -1859,7 +1872,7 @@ func _gosterge(k: String, n: String, o: float, alt: String) -> void:
 		e[1].queue_redraw()
 	e[2].text = alt
 
-const DURUM_IC := {"Destan": "im_tac", "Senaryo": "im_rozet", "Mevsim": "ic_wheat", "Yiyecek": "ic_berry", "Kış hazırlığı": "ic_snow", "Bozulma": "ic_meat", "Depo yeri": "b_store", "Su": "ic_drop", "Giysi": "ik_c", "Sağlık": "ik_ot", "Yaşlar": "ic_people", "Malzeme": "ik_h",
+const DURUM_IC := {"Destan": "im_tac", "Hikâye": "ik_hikaye", "Senaryo": "im_rozet", "Mevsim": "ic_wheat", "Yiyecek": "ic_berry", "Kış hazırlığı": "ic_snow", "Bozulma": "ic_meat", "Depo yeri": "b_store", "Su": "ic_drop", "Giysi": "ik_c", "Sağlık": "ik_ot", "Yaşlar": "ic_people", "Malzeme": "ik_h",
 	"Savaş": "ik_yay", "Hayvanlar": "goat_graze", "Tehlike": "im_unlem", "Gelişim": "ik_kp", "Kültür": "b_menhir", "Ölüler": "b_grave", "Akıncı kampı": "camp_tent", "Av baskısı": "deer_graze0", "Zorluk": "im_rozet"}
 
 ## "Ad: bilgi" satırları: simge, ad, bilgi. Satırlar bir kez kurulur, yazıları yerinde değişir
@@ -1974,6 +1987,7 @@ func render_kab() -> void:
 	_gosterge("hap", str(roundi(g.avg_hap())), g.avg_hap() / 100.0, Game.mood_word(g.avg_hap()))
 	_durum_yaz(rows)
 	render_goals()
+	render_saga()
 	var role_n := {"wood": "oduncu", "stone": "taşçı", "food": "yiyecek işçisi", "water": "sucu"}
 	for key in auto_rows:
 		var row: Dictionary = auto_rows[key]
@@ -2160,6 +2174,10 @@ class Mini extends Control:
 		for sp in g.specs:
 			if sp.found and icinde(sp.i, sp.j):
 				nokta(w2m(sp.i + 0.5, sp.j + 0.5), 1.6, Color("c78bff"))
+		for m in Game.Saga.yerler(g):
+			if icinde(m.i, m.j):
+				var suan: bool = is_same(m, g.saga.site) and g.saga.ph == "is"
+				nokta(w2m(m.i + 0.5, m.j + 0.5), 2.8 if suan else 1.7, Color("e3b6ff") if suan else Color("c78bff"))
 		if g.camp != null and g.is_seen(g.camp.x, g.camp.y) and icinde(g.camp.x, g.camp.y):
 			nokta(w2m(g.camp.x, g.camp.y), 2.2, Color("d0342a"))
 		for tb in g.tribes:
@@ -2283,6 +2301,7 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	goal_box.add_theme_constant_override("separation", 3)
 	kb.add_child(goal_box)
 	kb.move_child(goal_box, 1)
+	_saga_kur(kb)
 	# yeni oyun paneli
 	newg = _cerceveli([19, 13, 17, 13])
 	newg.visible = false
@@ -2571,6 +2590,9 @@ func hedefler() -> Array:
 	if x != null:
 		var pr := g.goal_prog(x.k)
 		out.append([x.name, mini(pr[0], pr[1]), pr[1], "+2 bilgi"])
+	var sg: Array = Game.Saga.satir(g)
+	if not sg.is_empty():
+		out.append(["Hikâye: %s" % sg[0], sg[1], sg[2], sg[3]])
 	if g.epic_on():
 		var en: Dictionary = g.epic_next()
 		if not en.is_empty():
@@ -2583,6 +2605,92 @@ func hedefler() -> Array:
 
 func goal_lines() -> Array:
 	return hedefler().map(func(r): return "• %s%s%s" % [r[0], " (%d/%d)" % [r[1], r[2]] if r[2] > 0 else "", " · " + r[3] if r[3] != "" else ""])
+
+# ---------------- hikâye: Durum'daki kutu ve Günlük'teki defter ----------------
+var saga_box: PanelContainer
+var saga_im: Control
+var saga_t: Label
+var saga_d: Label
+var saga_is: HBoxContainer
+var saga_btns: HBoxContainer
+var saga_git: Button
+var defter: Label
+
+func _saga_kur(kb: VBoxContainer) -> void:
+	var hd := _hdr("Hikâye")
+	kb.add_child(hd)
+	kb.move_child(hd, 0)
+	saga_box = Stil.kutu([9, 7, 10, 8], Color("b48cff"))
+	kb.add_child(saga_box)
+	kb.move_child(saga_box, 1)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 9)
+	saga_box.add_child(h)
+	saga_im = Stil.resim(self, "ik_hikaye", 38)
+	saga_im.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(saga_im)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 5)
+	h.add_child(v)
+	saga_t = Stil.yazi("", 15, FIRE)
+	v.add_child(saga_t)
+	saga_d = Stil.yazi("", 13, null, true)
+	v.add_child(saga_d)
+	saga_is = hedef_satiri(["", 0, 0, ""])
+	v.add_child(saga_is)
+	saga_btns = HBoxContainer.new()
+	saga_btns.add_theme_constant_override("separation", 8)
+	v.add_child(saga_btns)
+	saga_git = _button("Kafileyi yolla")
+	Stil.giydir(saga_git, "ana")
+	saga_git.custom_minimum_size = Vector2(150, 40)
+	saga_git.pressed.connect(saga_yolla)
+	saga_btns.add_child(saga_git)
+	var gor := _button("Haritada göster")
+	gor.custom_minimum_size = Vector2(140, 40)
+	gor.pressed.connect(func():
+		var s = g.saga.site
+		if s != null:
+			main.set_mode("")
+			open_sheet(null)
+			main.cam.position = Game.iso(s.i + 0.5, s.j + 0.5)
+			main.view.sel = s)
+	saga_btns.add_child(gor)
+	var dh := _hdr("Hikâye defteri")
+	kb.add_child(dh)
+	defter = Stil.yazi("", 13, null, true)
+	kb.add_child(defter)
+
+func saga_yolla() -> void:
+	var w: String = Game.Saga.git(g)
+	if w != "":
+		show_toast("Kafile çıkamadı: %s." % w, false)
+	render_kab()
+
+func render_saga() -> void:
+	var o: Array = Game.Saga.ozet(g)
+	saga_t.text = o[0] if not o.is_empty() else ("Şimdilik sakin günler" if g.age >= 1 else "Hikâyeler Orta Taş Çağı'nda başlar")
+	saga_is.visible = not o.is_empty() and not o[2].is_empty()
+	var yer: bool = g.saga.ph == "is" and g.saga.tk.get("t", "") == "yer"
+	saga_btns.visible = yer
+	if yer:
+		saga_git.disabled = Game.Saga.git_neden(g) != ""
+		saga_git.text = "Kafile yolda" if Game.Saga.yolda(g) > 0 else "Kafileyi yolla"
+	if saga_is.visible:
+		hedef_yaz(saga_is, o[2])
+	var ar := []
+	for p in g.saga.perk:
+		ar.append("%s: %s" % Game.Saga.PERK[p])
+	saga_d.text = o[1] if not o.is_empty() else ("Kazanılanlar: " + " · ".join(ar) + "." if not ar.is_empty() else "Köyün başına yeni bir şey gelince burada göreceksin.")
+	var sat := []
+	var ad := ""
+	for q in g.saga.book:
+		if q[1] != ad:
+			ad = q[1]
+			sat.append(("\n" if not sat.is_empty() else "") + "— %s —" % ad)
+		sat.append("Gün %d · %s" % [int(q[0]) + 1, q[2]])
+	defter.text = "\n".join(sat) if not sat.is_empty() else "Henüz yazılmış bir hikâye yok."
 
 func hedef_satiri(r: Array) -> HBoxContainer:
 	var h := HBoxContainer.new()
@@ -2697,6 +2805,7 @@ class Onay extends Control:
 # ---------------- 2. kademe: olaylar, takas, zafer, dönüş özeti, kenar okları ----------------
 var ev_box: PanelContainer
 var ev_t: Label
+var ev_alt: Label                 # hikâye kartında: "Kayıp ocak · bölüm 2/5"
 var ev_d: Label
 var ev_opts: VBoxContainer
 var ev_shown = null
@@ -2903,6 +3012,9 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	ev_art = _sahne(84)
 	m[1].add_child(ev_art)
 	m[1].move_child(ev_art, 0)
+	ev_alt = Stil.yazi("", 13, Color("d9bcff"))
+	m[1].add_child(ev_alt)
+	m[1].move_child(ev_alt, 1)
 	ev_opts = VBoxContainer.new()
 	ev_opts.add_theme_constant_override("separation", 6)
 	m[1].add_child(ev_opts)
@@ -3102,7 +3214,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 
 ## Kabile paneli sekmeleri: gövdedeki bölümler başlıklarına göre sekme kutularına taşınır
 const KTABS := [["durum", "Durum", "ic_happy"], ["halk", "Halk", "ic_people"], ["komsu", "Komşular", "camp_tent"], ["kesif", "Keşif", "sp_cave"], ["kural", "Kurallar", "b_menhir"], ["gunluk", "Günlük", "ik_takvim"], ["basari", "Başarı", "b_anit"]]
-const KHDR := {"Hedefler": "durum", "Keşif": "kesif", "Otomatik kurallar": "kural", "Olaylar (dokun: oraya git)": "gunluk", "Başarımlar": "basari"}
+const KHDR := {"Hikâye": "durum", "Hikâye defteri": "gunluk", "Hedefler": "durum", "Keşif": "kesif", "Otomatik kurallar": "kural", "Olaylar (dokun: oraya git)": "gunluk", "Başarımlar": "basari"}
 var kab_tab := "durum"
 var kab_boxes := {}
 var kab_tbtns := {}
@@ -3387,7 +3499,9 @@ func render_event() -> void:
 	ev_t.text = ("Büyük olay · " + g.event.t) if g.event.get("big", false) else g.event.t
 	ev_t.add_theme_color_override("font_color", Color("ffae5c") if g.event.get("big", false) else ev_tcol)
 	ev_d.text = g.event.d
-	ev_art.olay(str(g.event.get("id", "")))
+	ev_art.olay(str(g.event.get("sc", g.event.get("id", ""))))
+	ev_alt.visible = g.event.has("alt")
+	ev_alt.text = str(g.event.get("alt", ""))
 	for c in ev_opts.get_children():
 		ev_opts.remove_child(c)
 		c.queue_free()
@@ -3548,6 +3662,8 @@ class Edges extends Control:
 			items.append([c / act.size(), Color("e5481d"), "!"])
 		if g.trader != null:
 			items.append([Vector2(g.trader.x, g.trader.y), Color("e0b23a"), "T"])
+		if g.saga.ph == "is" and g.saga.site != null and g.saga.tk.get("t", "") == "yer":
+			items.append([Vector2(g.saga.site.i + 0.5, g.saga.site.j + 0.5), Color("c79bff"), "H"])
 		var sick: Array = g.vil.filter(func(v): return v.sick)
 		if not sick.is_empty():
 			items.append([Vector2(sick[0].x, sick[0].y), Color("6fcf4a"), "+"])
@@ -3602,7 +3718,7 @@ class Edges extends Control:
 			draw_circle(pos, 15, kop, true, -1.0, true)
 			draw_colored_polygon(PackedVector2Array([tip - dir * 0.5, pos + dir * 6.5 + side * 1.5, pos + dir * 6.5 - side * 1.5]), it[1])
 			draw_circle(pos, 12.5, it[1], true, -1.0, true)
-			var im: String = {"T": "ic_pot", "+": "im_hasta"}.get(it[2], "")
+			var im: String = {"T": "ic_pot", "+": "im_hasta", "H": "ik_hikaye"}.get(it[2], "")
 			var vw = ui.main.view
 			if im != "" and vw != null and vw.SP.has(im):
 				draw_circle(pos, 10.5, Color(0.16, 0.11, 0.07), true, -1.0, true)

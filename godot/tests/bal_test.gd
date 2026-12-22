@@ -136,6 +136,8 @@ func _init() -> void:
 			if g.day != last:
 				last = g.day
 				player_day()
+				if Game.Saga.git_neden(g) == "":
+					Game.Saga.git(g)
 				if not age_day.has(g.age):
 					age_day[g.age] = g.day
 				if g.day % (10 if days <= 400 else 50) == 0:
@@ -154,6 +156,7 @@ func _init() -> void:
 		print("  törenler: ", rit_n)
 		print("  ölümler: ", g.stats.get("dc", {}), " toplam ", g.stats.get("deaths", 0))
 		print("  gelenekler ", g.trad)
+		print("  hikâye: ", g.saga.book.map(func(q): return "g%d %s" % [q[0], q[1]]), " bitti ", g.saga.done, " şimdi ", g.saga.k, " ", g.saga.tk, " armağan ", g.saga.perk)
 		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
 		print("  akıl: kriz ", g.stats.get("crises", 0), " ilham ", g.stats.get("insp", 0), " hayal ", g.stats.get("dreams", 0), " ayrılan ", g.stats.get("left", 0), " eş ", g.vil.filter(func(v): return int(v.get("mate", -1)) >= 0).size() / 2, " ortalama keyif ", int(g.avg_hap()))
 		var reqs := []
