@@ -293,6 +293,7 @@ func _init():
 	for hv in gw.vil:
 		hv.role = "hunt"
 		hv.hp = 100
+		hv.wp = "yay"   # silahlar artık kişisel: yalnız buluş yetmez
 	gw.tech["yay"] = 1
 	gw.camp_order(true)
 	var cleared := false

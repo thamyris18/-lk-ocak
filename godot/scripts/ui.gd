@@ -1552,6 +1552,9 @@ func _card() -> void:
 			return
 		t = "Akıncı kampı"
 		d = "Akınlar buradan geliyor (%s, köye %d kare). Saldırınca kamptakiler silaha sarılır: %d savunucu bekle. Dağıtırsan ganimet alırsın, akınlar uzun süre durur. Savaşçın: %d." % [g.dir_word(sel.x, sel.y), int(sqrt(Game.d2(sel.x, sel.y, g.fire().i, g.fire().j))), 3 + g.age + g.raid_size() / 2, g.fighters()]
+		var sil: int = g.vil.filter(func(v): return Game.Don.savasci(v) and v.wp != "").size()
+		if sil < g.fighters():
+			d += " Yalnız %d tanesi silahlı: sopayla kamp dağıtılmaz, önce atölyede silah yaptır." % sil
 		if sel.atk:
 			d += " · SALDIRI SÜRÜYOR (%d savunucu kaldı)" % g.campers.size()
 	elif sel.has("amt"):

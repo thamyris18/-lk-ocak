@@ -433,6 +433,12 @@ func _ready() -> void:
 				cam.zoom = Vector2.ONE * 2.0
 				view.follow = g.vil[0]
 				(func(): g.speed = 1; ui.visible = false).call_deferred()   # arayüz gizli: yalnız savaş görünsün
+			elif hs.contains("kamp"):   # akıncı kampının kartı, avcıların yarısı silahsız
+				if g.camp == null:
+					g.make_camp()
+				g.vil[0].wp = ""
+				g.vil[1].wp = ""
+				view.sel = g.camp
 			elif hs.contains("kart") or hs.contains("sec"):
 				view.sel = g.vil[0]
 				ui.card_sel = view.sel
