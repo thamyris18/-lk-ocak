@@ -1,7 +1,7 @@
 extends RefCounted
 ## Giyecekler: giysi (Game.st.c) ve soğuğa dayanıklı kışlık (st.kc). Bütün işlevler `g` (Game) üstünde çalışır.
 ## Malzeme: deri (st.h), lif (st.li: keten ve pamuk tarlası), yün (st.yu: ağıldaki koyun).
-## Giysi: Dokuma varsa 2 lif, yoksa deri (2, Dokuma ile 1). Kışlık (buluş `kislik`): 2 yün, yoksa 3 deri.
+## Giysi: 1 kumaş (tezgâhta 2 lif, zincir.gd "doku"), yoksa deri (2, Dokuma ile 1). Zırh: 2 deri, bakır külçe varsa +1 ile bakır pullu. Kışlık (buluş `kislik`): 2 yün, yoksa 3 deri.
 ## Kışın giysisiz üşür. Kışlıklı (v.kg) sert kışta da üşümez ve karda yavaşlamaz; önce dışarıda çalışanlara verilir.
 const DIS := {"hunt": 1, "guard": 1, "wood": 1, "stone": 1, "water": 1, "gather": 1, "fish": 1, "herd": 1}   # dışarıda çalışanlar
 const YIP := 0.05      # kışın günde eskiyen giysi payı
@@ -11,12 +11,12 @@ static func bedel(g, k: String) -> Dictionary:
 	if k == "kc":
 		return {"yu": 2} if g.st.get("yu", 0) >= 2 else {"h": 3}
 	if k == "ar":
-		return {"h": 2}
+		return {"h": 2, "bk": 1} if g.Don.bakir_zirh(g) else {"h": 2}
 	if k == "tamir":
 		return {"h": 1}
-	if g.tech.has("dokuma"):
-		return {"li": 2} if g.st.get("li", 0) >= 2 else {"h": 1}
-	return {"h": 2}
+	if g.st.get("km", 0) >= 1:
+		return {"km": 1}
+	return {"h": 1 if g.tech.has("dokuma") else 2}
 
 static func yeter(g, k: String) -> bool:
 	var c := bedel(g, k)

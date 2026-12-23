@@ -43,7 +43,7 @@ def tone(im, k=1.0, sat=1.0):
     a[..., :3] = np.clip((l + (a[..., :3] - l) * sat) * k, 0, 255); return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 # ---- Blender resimleri: (ayak noktasının alttan payı) ----
-UP = {'b_ogut': 25, 's_ogut': 25, 'b_firin': 25, 's_firin': 25, 'b_gergi': 25, 's_gergi': 25, 'degirmen': 6, 'hamur': 6, 'gerpost': 6, 'b_odunluk': 25, 's_odunluk': 25, 'odl': 25, 'kutuk': 6, 'b_otcu': 25, 's_otcu': 25, 'sot': 8, 'havan': 5, 'c_ot': 6, 'ik_': 13, 'hk_halka': 62, 'hk_buz': 30, 'hk_sal': 22, 'hk_kazik': 26, 'tc_tente': 16, 'tc_sergi': 15, 'tc_semer': 20, 'olu': 9, 'tabure': 5, 'yuk': 10, 'b_market': 24, 's_market': 24, 'b_anit': 24, 'b_tower': 24, 's_tower': 24, 'ot': 4, 'cicek': 7, 'ic_cekic': 21}
+UP = {'b_dokum': 25, 's_dokum': 25, 'b_tezgah': 25, 's_tezgah': 25, 'b_tutsu': 25, 'yg_': 9, 'sb_': 8, 'ar_': 10, 'sl_sal': 20, 'sm_yigin': 9, 'b_ogut': 25, 's_ogut': 25, 'b_firin': 25, 's_firin': 25, 'b_gergi': 25, 's_gergi': 25, 'degirmen': 6, 'hamur': 6, 'gerpost': 6, 'b_odunluk': 25, 's_odunluk': 25, 'odl': 25, 'kutuk': 6, 'b_otcu': 25, 's_otcu': 25, 'sot': 8, 'havan': 5, 'c_ot': 6, 'ik_': 13, 'hk_halka': 62, 'hk_buz': 30, 'hk_sal': 22, 'hk_kazik': 26, 'tc_tente': 16, 'tc_sergi': 15, 'tc_semer': 20, 'olu': 9, 'tabure': 5, 'yuk': 10, 'b_market': 24, 's_market': 24, 'b_anit': 24, 'b_tower': 24, 's_tower': 24, 'ot': 4, 'cicek': 7, 'ic_cekic': 21}
 for f in sorted(os.listdir(R)):
     if not f.endswith('.png'): continue
     n = f[:-4]; im = Image.open(f'{R}/{f}').convert('RGBA')

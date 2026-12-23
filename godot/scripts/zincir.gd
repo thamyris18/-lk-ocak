@@ -7,28 +7,51 @@ extends RefCounted
 const Z := {
 	"ogut": {"b": "ogut", "al": {"ta": 4}, "ver": "un", "n": 4, "sn": 5.0, "is": "Tahıl öğütüyor", "yol": "Öğütme taşına gidiyor", "ilk": "ilk un öğütüldü"},
 	"firin": {"b": "firin", "al": {"un": 4, "yk": 1}, "ver": "f", "n": 6, "sn": 6.0, "is": "Ekmek pişiriyor", "yol": "Fırına gidiyor", "ilk": "ilk ekmek pişti"},
+	"kurut": {"b": "rack", "al": {"et": 5}, "ver": "ke", "n": 4, "sn": 6.0, "is": "Et ve balık kurutuyor", "yol": "Kurutma çardağına gidiyor", "ilk": "ilk et kurutuldu"},
+	"dokum": {"b": "dokum", "al": {"cu": 1, "yk": 2}, "ver": "bk", "n": 3, "sn": 8.0, "is": "Cevher eritip döküyor", "yol": "Döküm ocağına gidiyor", "ilk": "ilk külçe döküldü"},
+	"doku": {"b": "tezgah", "al": {"li": 4}, "ver": "km", "n": 2, "sn": 7.0, "is": "Kumaş dokuyor", "yol": "Dokuma tezgâhına gidiyor", "ilk": "ilk kumaş dokundu"},
 	"derici": {"b": "gergi", "al": {"hd": 2}, "ver": "h", "n": 2, "sn": 6.0, "is": "Ham deriyi gerip kazıyor", "yol": "Deri germe yerine gidiyor", "ilk": "ilk deri gerildi"},
 }
+const TUNC := {"al": {"cu": 1, "sn": 1, "yk": 3}, "ver": "tn", "n": 3}   # Tunç buluşuyla: bakır + kalay
+const TUTSU := {"al": {"et": 5, "yk": 1}, "ver": "ke", "n": 5}             # tütsühanede et eksilmez, iki kat hızlı
 const UN_YER := 60     # öğütme taşı başına un
 const KISI := 2        # bina başına çalışan
+
+## o binada şimdi yapılan iş: çoğu halkada Z satırı, döküm ocağında bakır ya da tunç, tütsühanede dumanla kurutma
+static func tarif(g, k: String, b = null) -> Dictionary:
+	if k == "dokum" and g.tech.has("tunc") and int(g.st.sn) >= 1 and int(g.st.tn) < _kulce(g, true):
+		return TUNC
+	if k == "kurut" and int(g.st.yk) >= 1 and not g.Odun.acil(g) and (b.lv >= 2 if b != null else g.count_lv("rack", 2) > 0):
+		return TUTSU
+	return Z[k]
+
+static func _kulce(g, tunc: bool) -> int:
+	return mini(g.Yig.mal_yer(g), 6 + g.fighters() + (g.adults().size() / 3 if tunc else 0))
 
 ## çıkan malın üst sınırı: bundan çoğu yapılmaz
 static func sinir(g, k: String) -> int:
 	match k:
+		"kurut": return g.scap() / 2
+		"dokum": return _kulce(g, tarif(g, k).ver == "tn")
+		"doku": return mini(g.Yig.mal_yer(g), 4 + g.vil.size() / 2)
 		"ogut": return UN_YER * g.count("ogut")
 		"firin": return mini(g.scap() - 6, maxi(40, ceili(g.vil.size() * g.DK * (12.0 if g.season() == 3 else 8.0))))   # ekmek bozulur: ~8 günlük yiyecek yeter, tahıl depoda durur
-		"derici": return 20 + g.vil.size()
+		"derici": return mini(20 + g.vil.size(), g.Yig.mal_yer(g))
 	return 0
 
-static func malzeme(g, k: String) -> bool:
-	var al: Dictionary = Z[k].al
+static func malzeme(g, k: String, b = null) -> bool:
+	var al: Dictionary = tarif(g, k, b).al
 	for r in al:
 		if int(g.st.get(r, 0)) < al[r]:
 			return false
 	return true
 
-static func gerek(g, k: String) -> bool:
-	if int(g.st[Z[k].ver]) >= sinir(g, k) or not malzeme(g, k):
+static func gerek(g, k: String, b = null) -> bool:
+	if int(g.st[tarif(g, k, b).ver]) >= sinir(g, k) or not malzeme(g, k, b):
+		return false
+	if k == "kurut":   # günlük et sofraya kalır, artanı kurutulur; kurusu depoya sığmalı
+		return int(g.st.et) >= 5 + g.vil.size() / 2
+	if k == "dokum" and g.Odun.acil(g):
 		return false
 	return k != "firin" or not g.Odun.acil(g)   # yakacak azsa ocak önce gelir
 
@@ -38,6 +61,8 @@ static func neden(g, k: String) -> String:
 		return "Fırına yakacak gerekli"
 	if k == "firin" and int(g.st.un) < 4 and g.count("ogut") == 0:
 		return "Un yok: Öğütme taşı kur"
+	if k == "dokum" and int(g.st.cu) >= 1 and (int(g.st.yk) < 2 or g.Odun.acil(g)):
+		return "Döküm ocağına yakacak gerekli"
 	return ""
 
 static func bos_kare(g, v: Dictionary, b: Dictionary) -> Variant:
@@ -89,10 +114,11 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 		v.job = null
 		return
 	var z: Dictionary = Z[j.k]
+	var hiz: float = 2.0 if j.k == "kurut" and j.b.lv >= 2 else 1.0
 	if j.ph == "go":
 		if g.move(v, dt):
 			j.ph = "work"
-			v.timer = z.sn / g.mult(v, "craft")
+			v.timer = z.sn / g.mult(v, "craft") / hiz
 			v.face = 1 if (j.b.i - j.b.j) - (j.i - j.j) >= 0 else -1
 		return
 	j.b.sicak = g.t   # çalışan fırının dumanı (yalnız görüntü)
@@ -101,33 +127,37 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	if v.timer > 0:
 		return
 	# malzeme iş bitince harcanır: yarıda kalan iş boşa gitmez
-	if not gerek(g, j.k):
+	if not gerek(g, j.k, j.b):
 		v.job = null
 		return
-	for r in z.al:
-		g.st[r] = int(g.st[r]) - z.al[r]
-	g.st[z.ver] = int(g.st[z.ver]) + z.n
-	g.stats["z_" + j.k] = int(g.stats.get("z_" + j.k, 0)) + z.n   # toplam üretim
+	var T := tarif(g, j.k, j.b)
+	for r in T.al:
+		g.st[r] = int(g.st[r]) - T.al[r]
+	g.st[T.ver] = int(g.st[T.ver]) + T.n
+	g.stats["z_" + j.k] = int(g.stats.get("z_" + j.k, 0)) + T.n   # toplam üretim
 	if j.k == "firin":
 		g.food_today["ekmek"] = 1
 	if g.fx.size() < 40:
-		g.fx.append({"k": "pop", "x": v.x, "y": v.y, "r": "ek" if j.k == "firin" else z.ver, "n": z.n, "t": -1.0})
+		g.fx.append({"k": "pop", "x": v.x, "y": v.y, "r": "ek" if j.k == "firin" else T.ver, "n": T.n, "t": -1.0})
 	g.xp_add(v, "craft")
 	if not g.first.has("z_" + j.k):
 		g.first["z_" + j.k] = 1
 		g.gain_kp(1, z.ilk)
-	if gerek(g, j.k) and not g.hearth_time() and not g.is_night() and float(v.get("fat", 0.0)) < 100.0:
-		v.timer = z.sn / g.mult(v, "craft")
+	if gerek(g, j.k, j.b) and not g.hearth_time() and not g.is_night() and float(v.get("fat", 0.0)) < 100.0:
+		v.timer = z.sn / g.mult(v, "craft") / hiz
 	else:
 		v.job = null
 
 # ---------------- sofra ----------------
-## yenebilecek her şey: yiyecek + lapa olacak tahıl ve un
+## yenebilecek her şey: yiyecek, çiğ et, kuru et + lapa olacak tahıl ve un
 static func yiyecek(g) -> int:
-	return int(g.st.f) + int(g.st.ta) + int(g.st.un)
+	return int(g.st.f) + int(g.st.et) + int(g.st.ke) + int(g.st.ta) + int(g.st.un)
 
-## sofradan n yiyecek alır. Fırın yokken günün yarısı lapadır (tahıl), varken tahıl ancak yiyecek yetmezse yenir.
+## sofradan n yiyecek alır: önce et ve balık (çabuk kokar), en son kuru et. Fırın yokken günün yarısı lapadır (tahıl), varken tahıl ancak yiyecek yetmezse yenir.
 static func ye(g, n: int) -> void:
+	var et := mini(int(g.st.et), n)
+	g.st.et -= et
+	n -= et
 	var lapa := 0
 	if g.count("firin") == 0:
 		lapa = mini(int(g.st.ta), n / 2)
@@ -135,6 +165,11 @@ static func ye(g, n: int) -> void:
 	g.st.f -= f
 	n -= f + lapa
 	g.st.ta -= lapa
+	var ke := mini(int(g.st.ke), n)
+	g.st.ke -= ke
+	n -= ke
+	if ke > 0:
+		g.food_today["meat"] = 1
 	for r in ["ta", "un"]:
 		var a := mini(int(g.st[r]), n)
 		g.st[r] -= a
@@ -148,12 +183,15 @@ static func ozet(g, k: String) -> String:
 	var c := ("%d kişi çalışıyor" % n) if n > 0 else ""
 	if c == "":
 		if not malzeme(g, k):
-			c = {"ogut": "tahıl bekliyor (hasatla gelir)", "firin": "yakacak bekliyor" if int(g.st.un) >= 4 else "un bekliyor", "derici": "ham deri bekliyor (avdan gelir)"}[k]
+			c = {"ogut": "tahıl bekliyor (hasatla gelir)", "firin": "yakacak bekliyor" if int(g.st.un) >= 4 else "un bekliyor", "derici": "ham deri bekliyor (avdan gelir)", "kurut": "et ve balık bekliyor", "dokum": "bakır cevheri bekliyor (damardan ya da tüccardan)" if int(g.st.cu) < 1 else "yakacak bekliyor", "doku": "lif bekliyor (keten ya da pamuk tarlası)"}[k]
 		elif not gerek(g, k):
-			c = {"ogut": "un yeterli", "firin": "yiyecek yeterli, tahıl saklanıyor" if not g.Odun.acil(g) else "yakacak ocağa ayrıldı", "derici": "deri yeterli"}[k]
+			c = {"ogut": "un yeterli", "firin": "yiyecek yeterli, tahıl saklanıyor" if not g.Odun.acil(g) else "yakacak ocağa ayrıldı", "derici": "deri yeterli", "kurut": "günlük et sofraya ayrıldı" if int(g.st.ke) < sinir(g, k) else "kuru et yeterli", "dokum": "külçe yeterli" if not g.Odun.acil(g) else "yakacak ocağa ayrıldı", "doku": "kumaş yeterli"}[k]
 		else:
 			c = "işçi bekliyor"
 	match k:
 		"ogut": return "%d tahıl · %d / %d un · %s" % [g.st.ta, g.st.un, sinir(g, k), c]
 		"firin": return "%d un · 4 un + 1 yakacak = 6 yiyecek · %s" % [g.st.un, c]
+		"kurut": return "%d çiğ et ve balık · %d kuru et (bozulmaz) · %s" % [g.st.et, g.st.ke, c]
+		"dokum": return "%d bakır cevheri, %d kalay · %d bakır, %d tunç külçe · %s" % [g.st.cu, g.st.sn, g.st.bk, g.st.tn, c]
+		"doku": return "%d lif · %d kumaş · %s" % [g.st.li, g.st.km, c]
 	return "%d ham deri · %d deri · %s" % [g.st.hd, g.st.h, c]

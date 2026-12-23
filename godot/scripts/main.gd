@@ -492,6 +492,8 @@ func _ready() -> void:
 			g.speed = 1 if hs.contains("canli") else 0
 			cam.position = Game.iso(dc.x - 1.6, dc.y + 0.9) if not hs.contains("sonuk") and not hs.contains("ekmek") else Game.iso(dc.x + 0.5, dc.y + 1.2) if hs.contains("ekmek") else Game.iso(g.fire().i + 0.5, g.fire().j + 0.5)
 			cam.zoom = Vector2.ONE * (2.2 if hs.contains("ekmek") else 3.0)
+		elif hs.begins_with("#demozincir"):
+			preload("res://scripts/deneme.gd").zincir(self, hs)
 		elif hs.begins_with("#demokislik"):
 			# sert kış: yarısı kışlıklı, biri giysisiz; "kart": dikimevinin kartı
 			g.age = 3
@@ -1633,14 +1635,20 @@ func _peek(p: Vector2) -> String:
 			stl = "\nBugün kalan su: %d / %d" % [int(b.get("wy", 0)), g.well_yield()]
 		elif b.k == "odunluk":
 			stl = "\nYakacak: %d / %d" % [int(g.st.yk), Game.Odun.yer(g)]
-		elif b.k == "ogut" or b.k == "firin" or b.k == "gergi":
-			return bs + "\n" + Game.Zin.ozet(g, "derici" if b.k == "gergi" else b.k)
+		elif b.k in ["ogut", "firin", "gergi", "rack", "dokum", "tezgah"]:
+			return bs + "\n" + Game.Zin.ozet(g, {"gergi": "derici", "rack": "kurut", "tezgah": "doku"}.get(b.k, b.k))
+		elif b.k == "tower":
+			return bs + "\n" + Game.KuleOk.ozet(g, b)
+		elif b.k == "forester":
+			return bs + "\n" + Game.Orm.ozet(g, b)
+		elif b.k == "hut":
+			return bs + "\n" + ", ".join(Game.Ev.oturan(g, b).map(func(v): return v.name))
 		elif b.k == "otcu" or b.k == "healer":
 			stl = "\nŞifalı ot: " + Game.Sifa.ozet(g)
 		elif b.k == "field":
 			return bs + "\n" + ui._field_line(b)
 		elif b.k == "pen":
-			stl = "\nİçinde %d / 4 hayvan" % g.pen_count(b)
+			stl = "\n" + Game.Agil.ozet(g, b)
 		return bs + stl + ("\n" + Game.BD[b.k].desc if Game.BD.has(b.k) else "")
 	for q in g.otlar:
 		if q.i == i and q.j == j and Game.Sifa.hazir(g, q):

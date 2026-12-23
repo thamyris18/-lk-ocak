@@ -1,0 +1,145 @@
+extends RefCounted
+## Deneme sahneleri: #demozincir<bölüm> (bölümler: maden, orman, kule, et, agil, tarla, depo; sonuna "kart", "kis", "canli" eklenebilir)
+
+static func zincir(main, hs: String) -> void:
+	var g: Game = main.g
+	var view = main.view
+	g.age = 4
+	for k in ["bakir", "tunc", "saban", "tekerlek", "dokuma", "evcil", "yay", "kemik", "deri", "kurutma", "tutsu", "sal", "okucu", "bakir_silah", "tunc_silah"]:
+		g.tech[k] = true
+	g.tool_tier = 3
+	g.tut = -1
+	for b in g.bld.duplicate():
+		if b.k == "anit":
+			g.remove_bld(b)
+	g.won = false
+	g.epic = {}
+	g.raid_at = -1
+	g.horde_at = -1
+	for o in g.burning + g.bburn:
+		o.burn = 0.0
+	g.burning = []
+	g.bburn = []
+	g.camp = null
+	g.bodies = []
+	g.raiders = []
+	g.wolves = []
+	g.bears = []
+	g.event = null
+	g.mgr.on = false
+	var c := Vector2i(Game.N / 2, Game.N / 2)
+	var bul := false
+	for r in range(12, 60, 3):   # düz, boş bir alan
+		for q in 24:
+			var w := c + Vector2i(roundi(cos(q * TAU / 24) * r), roundi(sin(q * TAU / 24) * r))
+			var ok := true
+			for y in range(-7, 9):
+				for x in range(-7, 9):
+					ok = ok and g.inb(w.x + x, w.y + y) and g.T(w.x + x, w.y + y).t == "g" and not g.T(w.x + x, w.y + y).get("hl", false) and g.bld_at[(w.y + y) * Game.N + w.x + x] == null
+			if ok:
+				c = w
+				bul = true
+				break
+		if bul:
+			break
+	g.reveal(c.x, c.y, 18)
+	for y in range(c.y - 7, c.y + 9):
+		for x in range(c.x - 7, c.x + 9):
+			var o = g.res_at[y * Game.N + x]
+			if o != null:
+				g.res_at[y * Game.N + x] = null
+				g.res.erase(o)
+				g.res_k[o.k].erase(o)
+	g.vil = g.vil.slice(0, 2)
+	for q in 6:
+		g.add_vil(c.x, c.y)
+	for q in g.vil.size():
+		var v: Dictionary = g.vil[q]
+		v.x = c.x - 2.0 + q * 0.6
+		v.y = c.y + 2.5
+		v.path = []
+		v.job = null
+	g.st.merge({"cu": 9, "sn": 6, "yk": 80, "li": 20, "et": 60, "w": 120, "s": 40, "f": 60, "ta": 60, "b": 12, "sm": 40, "hd": 6, "h": 12, "fl": 5, "ok": 0}, true)
+	g.day = Game.SDAYS * 3 + 1 if hs.contains("kis") else 21
+	g.snow = 1.0 if hs.contains("kis") else 0.0
+	g.t = (g.day + 0.3) * Game.DAY
+	g.last_event = g.day
+	g.wolf_roll = g.day
+	var sec = null
+	var adim := 160
+	var kay := Vector2(0.5, 0.5)
+	var yak := 2.2
+	if hs.contains("maden"):
+		sec = g.add_bld("dokum", c.x - 3, c.y, true)
+		g.add_bld("tezgah", c.x, c.y - 1 + 3, true)
+		var r = g.add_bld("rack", c.x + 3, c.y, true)
+		r.lv = 2
+		g.want = {"dokum": 2, "doku": 2, "kurut": 1}
+	elif hs.contains("orman"):
+		sec = g.add_bld("forester", c.x, c.y, true)
+		g.want = {"orman": 2}
+		for q in 20:
+			var i: int = c.x - 4 + (q * 5) % 9
+			var j: int = c.y - 4 + (q * 7) % 9
+			if (i + j) % 2 == 0 and g.can_place(i, j) and absi(i - c.x) + absi(j - c.y) > 1:
+				var o = g.Orm.ekle(g, i, j, 12 if q % 3 == 0 else 0, [2, 9, 17][q % 3], q % 2)
+				if o.amt == 0:
+					o.fd = true
+		yak = 1.5
+	elif hs.contains("kule"):
+		var t1 = g.add_bld("tower", c.x - 1, c.y + 1, true)
+		t1.ok = 0
+		sec = t1
+		var t2 = g.add_bld("tower", c.x + 4, c.y + 1, true)
+		t2.ok = 22
+		g.add_bld("workshop", c.x + 1, c.y + 4, true)
+		g.want = {"guard": 1, "tool": 1}
+		if hs.contains("canli") or hs.contains("tasi"):
+			g.st.ok = 24
+			adim = 90
+	elif hs.contains("et"):
+		g.add_bld("rack", c.x - 3, c.y, true)
+		g.Yig.birak(g, c.x + 0.5, c.y + 0.5, {"et": 30, "hd": 3, "b": 6})
+		g.Yig.birak(g, c.x + 2.5, c.y - 0.5, {"hd": 2, "b": 3})
+		sec = g.add_bld("store", c.x + 4, c.y + 3, true)
+		adim = 70
+		yak = 2.6
+	elif hs.contains("agil"):
+		sec = g.add_bld("pen", c.x, c.y, true)
+		for tp in ["goat", "goat", "sheep", "ox"]:
+			g.wild.append(g._wild(tp, c.x + (1.5 if tp == "ox" else 0.5), c.y + (0.1 if tp == "ox" else 0.5), sec))
+		g.want = {"herd": 1}
+		yak = 2.6
+	elif hs.contains("tarla"):
+		var pen = g.add_bld("pen", c.x - 5, c.y - 4, true)
+		g.wild.append(g._wild("ox", pen.i + 0.5, pen.j + 0.5, pen))
+		var f = g.place_field(Rect2i(c.x - 3, c.y - 2, 8, 4))
+		if f != null:
+			for b in g.bld:
+				if b.k == "field":
+					b.done = true
+					b.stage = "empty"
+		g.st.to_arpa = 40
+		g.want = {"farm": 3}
+		for q in 3:   # sürmeye başlamış olsunlar
+			g.vil[q].x = c.x - 3.0
+			g.vil[q].y = c.y - 1.5 + q
+		g.t = (20 + 0.3) * Game.DAY
+		g.day = 20
+		adim = 45
+		yak = 2.4
+	elif hs.contains("depo"):
+		g.st.merge({"hd": 40, "fl": 40, "w": g.scap(), "ke": 30, "bk": 7, "tn": 3, "tz": 5, "km": 6}, true)
+	g.assign_roles()
+	g.speed = 1
+	for q in adim:
+		g.update(0.05)
+	g.speed = 1 if hs.contains("canli") else 0
+	main.cam.position = Game.iso(c.x + kay.x, c.y + kay.y) + Vector2(0, -14)
+	if not hs.contains("kart") and not hs.contains("depo") and main.ui != null:
+		(func(): main.ui.visible = false).call_deferred()
+	main.cam.zoom = Vector2.ONE * yak
+	if hs.contains("kart"):
+		view.sel = sec
+	if hs.contains("depo"):
+		main.ui.show_depo.call_deferred()

@@ -2,6 +2,7 @@ extends RefCounted
 ## Savaşçı donanımı: her avcı ve bekçi kendi silahını, kalkanını ve zırhını taşır. Bütün işlevler `g` (Game) üstünde çalışır.
 ## Köylüde: wp silah ("" = ucu yakılmış sopa), wl uç kademesi (0 kemik, 1 çakmaktaşı, 2 bakır, 3 tunç), sh kalkan, ar zırh, wc oyuncunun seçtiği silah ("" = kendisi seçsin).
 ## Ömür 0–1: wo silah, so kalkan, ao zırh. Her vuruşta silah, her yenen darbede kalkan ve zırh eskir; %40'ın altında tamire girer (ucuz), 0'da kırılır.
+## Uç için külçe gerekir: bakır uç st.bk, tunç uç st.tn (döküm ocağından), çakmaktaşı st.fl; yoksa bir alt kademe yapılır. Bakır pullu zırh st.ab, giyende v.az 1.
 ## Game.gear: ocaktaki yedekler [[ad, kademe, ömür], …] ("kalkan" ve kullanılmış "zirh" de buraya konur); yeni zırhlar Game.st.ar. Kılıç bilerek yok: demir yok, uçlar mızrak ve oktadır.
 const S := {
 	"mizrak": {"n": ["Kemik uçlu mızrak", "Çakmaktaşı uçlu mızrak", "Bakır uçlu mızrak", "Tunç uçlu mızrak"], "k": "Mızrak", "tech": "kemik", "v": 2, "r": 1.7, "c": {"w": 1}, "uc": true, "im": "ik_miz", "d": "Yakından savaşır; mamut, gergedan, bizon ve ayıya vuruşu +1. Kalkanla taşınır."},
@@ -16,13 +17,23 @@ const OMUR_K := {"mizrak": 1.0, "yay": 1.0, "topuz": 1.4, "sapan": 0.9}
 const KALKAN_OM := 10.0               # kaç darbe
 const ZIRH_OM := [10.0, 16.0]         # deri, bakır pullu
 const TAMIR := 0.4
-const RN := {"w": "odun", "h": "deri", "s": "taş", "b": "kemik"}
+const RN := {"w": "odun", "h": "deri", "s": "taş", "b": "kemik", "fl": "çakmaktaşı", "bk": "bakır külçe", "tn": "tunç külçe"}
+const UC := ["b", "fl", "bk", "tn"]   # uç kademesinin malzemesi
 
 static func savasci(v: Dictionary) -> bool:
 	return v.role == "hunt" or v.role == "guard"
 
 static func kademe(g) -> int:
 	return 3 if g.tech.has("tunc_silah") else (2 if g.tech.has("bakir_silah") else (1 if g.tech.has("okucu") else 0))
+
+## eldeki malzemeyle yapılabilecek en iyi uç
+static func yapilir(g, k: String) -> int:
+	if k == "kalkan" or not S[k].uc:
+		return 0
+	for l in range(kademe(g), 0, -1):
+		if int(g.st.get(UC[l], 0)) >= 1:
+			return l
+	return 0
 
 static func ad(v: Dictionary) -> String:
 	return SOPA if v.wp == "" else S[v.wp].n[v.wl]
@@ -111,8 +122,8 @@ static func korun(g, v: Dictionary) -> float:
 	if not v.ar:
 		_giy(g, v)
 	if v.ar:
-		m *= 0.34 if g.tech.has("bakir_zirh") else 0.5
-		v.ao -= 1.0 / ZIRH_OM[1 if g.tech.has("bakir_zirh") else 0]
+		m *= 0.34 if v.az == 1 else 0.5
+		v.ao -= 1.0 / ZIRH_OM[v.az]
 		if v.ao <= 0.0001:
 			v.ar = false
 			g.vlog(v, "Zırhı parçalandı.")
@@ -124,20 +135,33 @@ static func korun(g, v: Dictionary) -> float:
 			g.vlog(v, "Kalkanı kırıldı.")
 	return m
 
-## önce kullanılmış yedek zırh, yoksa yenisi
+## önce bakır pullu, sonra kullanılmış yedek, yoksa yeni deri zırh
 static func _giy(g, v: Dictionary) -> void:
+	if int(g.st.get("ab", 0)) > 0:
+		g.st.ab -= 1
+		v.ar = true
+		v.az = 1
+		v.ao = 1.0
+		return
 	for i in g.gear.size():
 		if g.gear[i][0] == "zirh":
 			v.ao = g.gear[i][2]
+			v.az = clampi(int(g.gear[i][1]), 0, 1)
 			v.ar = true
 			g.gear.remove_at(i)
 			return
 	if g.st.get("ar", 0) > 0:
 		g.st.ar -= 1
 		v.ar = true
+		v.az = 0
 		v.ao = 1.0
 
+static func bakir_zirh(g) -> bool:
+	return g.tech.has("bakir_zirh") and int(g.st.bk) >= 1
+
 static func zirh_n(g) -> int:
+	if bakir_zirh(g):   # pul dikilebiliyor: yalnız bakır pullular sayılır, deri zırhlar yenilenir
+		return int(g.st.get("ab", 0)) + g.vil.filter(func(v): return v.ar and v.az == 1).size()
 	return int(g.st.get("ar", 0)) + g.gear.filter(func(q): return q[0] == "zirh").size() + g.vil.filter(func(v): return v.ar).size()
 
 ## dikişçinin tamir edeceği zırhın sahibi (yoksa null); bedeli 1 deri
@@ -167,7 +191,6 @@ static func eksik(g) -> Array:
 	for o in g.vil:
 		if o.job != null and o.job.type == "craft" and o.job.has("gr"):
 			yap[str(o.job.gr.v) + o.job.gr.s] = true
-	var tk := kademe(g)
 	var a := []
 	var t := []
 	var b := []
@@ -179,10 +202,10 @@ static func eksik(g) -> Array:
 		if k != "" and not yap.has(str(v.id) + "wp"):
 			if v.wp == "" or (v.wc == k and v.wp != k):   # silahsızlar ve oyuncunun istedikleri önce
 				a.append([v, "wp", k, false])
-			elif v.wp != k or (S[k].uc and v.wl < tk):
+			elif v.wp != k or v.wl < yapilir(g, k):
 				c.append([v, "wp", k, false])
 			elif v.wo < TAMIR:
-				t.append([v, "wp", k, true])
+				t.append([v, "wp", k, true, int(v.wl)])
 		if g.tech.has("kalkan") and kalkanli(k) and kalkanli(v.wp) and not yap.has(str(v.id) + "sh"):   # yaylıya kalkan yapılmaz: taşıyamaz, yedekte birikirdi
 			if not v.sh:
 				b.append([v, "sh", "kalkan", false])
@@ -190,34 +213,36 @@ static func eksik(g) -> Array:
 				t.append([v, "sh", "kalkan", true])
 	return a + t + b + c
 
-static func bedel(g, k: String, tamir := false) -> Dictionary:
+static func bedel(g, k: String, tamir := false, wl := 0) -> Dictionary:
 	if tamir:   # yalnız uç, kiriş ya da deri yenilenir
 		if k == "kalkan" or k == "sapan" or k == "yay":
 			return {"h": 1}
 		if k == "topuz":
 			return {"s": 1}
-		return {"fl" if kademe(g) >= 1 and g.st.get("fl", 0) >= 1 else "b": 1}
+		return {UC[wl]: 1}
 	var c: Dictionary = (KALKAN if k == "kalkan" else S[k].c).duplicate()
-	if k != "kalkan" and S[k].uc and k != "topuz":
-		c["fl" if kademe(g) >= 1 and g.st.get("fl", 0) >= 1 else "b"] = 1
+	if k != "kalkan" and S[k].uc:
+		var l := yapilir(g, k)
+		if k != "topuz" or l > 0:   # taş topuzun başı zaten taş
+			c[UC[l]] = 1
 	return c
 
-static func bedel_yazi(g, k: String, tamir := false) -> String:
-	var c := bedel(g, k, tamir)
-	return ", ".join(c.keys().map(func(r): return "%d %s" % [c[r], RN.get(r, "çakmaktaşı")]))
+static func bedel_yazi(g, k: String, tamir := false, wl := 0) -> String:
+	var c := bedel(g, k, tamir, wl)
+	return ", ".join(c.keys().map(func(r): return "%d %s" % [c[r], RN.get(r, r)]))
 
 ## bedelin eksik malzemesi ("" = tamam)
-static func yok(g, k: String, tamir := false) -> String:
-	var c := bedel(g, k, tamir)
+static func yok(g, k: String, tamir := false, wl := 0) -> String:
+	var c := bedel(g, k, tamir, wl)
 	for r in c:
 		if g.st.get(r, 0) < c[r]:
-			return RN.get(r, "çakmaktaşı")
+			return RN.get(r, r)
 	return ""
 
 ## atölyede sıradaki parça: {v, s, k, t} ya da null
 static func sirada(g) -> Variant:
 	for e in eksik(g):
-		if yok(g, e[2], e[3]) == "":
+		if yok(g, e[2], e[3], e[4] if e.size() > 4 else 0) == "":
 			return {"v": int(e[0].id), "s": e[1], "k": e[2], "t": e[3]}
 	return null
 
@@ -235,9 +260,13 @@ static func bitir(g, j: Dictionary) -> bool:
 		var v = g.vil_by_id(int(j.gr.v))
 		if v == null or (v.wp != k if j.gr.s == "wp" else not v.sh):
 			return true
-	if yok(g, k, tamir) != "":
+	var wl := 0
+	if tamir and j.gr.s == "wp":
+		wl = int(g.vil_by_id(int(j.gr.v)).wl)
+	if yok(g, k, tamir, wl) != "":
 		return false
-	var c := bedel(g, k, tamir)
+	var uc := yapilir(g, k)
+	var c := bedel(g, k, tamir, wl)
 	for r in c:
 		g.st[r] -= c[r]
 	if tamir:
@@ -250,10 +279,10 @@ static func bitir(g, j: Dictionary) -> bool:
 			o.so = 1.0
 			g.vlog(o, "Kalkanı onarıldı.")
 		return true
-	g.gear.append([k, 0 if k == "kalkan" else kademe(g), 1.0])
+	g.gear.append([k, uc, 1.0])
 	if not g.first.has("gear"):
 		g.first.gear = 1
-		g.toast.emit("Atölyeden ilk silah çıktı: %s. Her avcı ve bekçi kendi silahını taşır; köylü kartında \"Silah\"tan seçebilirsin." % ("Deri kalkan" if k == "kalkan" else S[k].n[kademe(g)].to_lower()), false)
+		g.toast.emit("Atölyeden ilk silah çıktı: %s. Her avcı ve bekçi kendi silahını taşır; köylü kartında \"Silah\"tan seçebilirsin." % ("Deri kalkan" if k == "kalkan" else S[k].n[uc].to_lower()), false)
 	dagit(g)
 	return true
 
@@ -261,6 +290,9 @@ static func bitir(g, j: Dictionary) -> bool:
 static func dagit(g) -> void:
 	for v in g.vil:
 		if savasci(v):
+			if v.ar and v.az == 0 and int(g.st.get("ab", 0)) > 0:
+				g.gear.append(["zirh", 0, v.ao])
+				v.ar = false
 			if not v.ar:
 				_giy(g, v)
 		else:
@@ -308,16 +340,17 @@ static func birak(g, v: Dictionary) -> void:
 	if v.sh:
 		g.gear.append(["kalkan", 0, v.so])
 	if v.ar:
-		g.gear.append(["zirh", 0, v.ao])
+		g.gear.append(["zirh", v.az, v.ao])
 	v.wp = ""
 	v.wl = 0
 	v.wo = 1.0
 	v.sh = false
 	v.ar = false
+	v.az = 0
 
 # ---------------- yazılar ----------------
 static func ozet(g, v: Dictionary) -> String:
-	return ad(v) + ("" if v.wp == "" else " (ömrü %s)" % yuzde(v.wo)) + (", kalkan (%s)" % yuzde(v.so) if v.sh else "") + (", %s (%s)" % ["bakır pullu zırh" if g.tech.has("bakir_zirh") else "deri zırh", yuzde(v.ao)] if v.ar else "") + " · vuruş %d" % vurus(g, v)
+	return ad(v) + ("" if v.wp == "" else " (ömrü %s)" % yuzde(v.wo)) + (", kalkan (%s)" % yuzde(v.so) if v.sh else "") + (", %s (%s)" % ["bakır pullu zırh" if v.az == 1 else "deri zırh", yuzde(v.ao)] if v.ar else "") + " · vuruş %d" % vurus(g, v)
 
 static func yuzde(o: float) -> String:
 	return "%%%d" % maxi(1, roundi(o * 100.0))
@@ -342,9 +375,9 @@ static func ogut(g) -> String:
 
 # ---------------- kayıt ----------------
 static func yaz(v: Dictionary) -> Array:
-	return [v.wp, v.wl, v.sh, v.ar, v.wc, snappedf(v.wo, 0.0001), snappedf(v.so, 0.0001), snappedf(v.ao, 0.0001)]
+	return [v.wp, v.wl, v.sh, v.ar, v.wc, snappedf(v.wo, 0.0001), snappedf(v.so, 0.0001), snappedf(v.ao, 0.0001), v.az]
 
-static func oku(v: Dictionary, a) -> void:
+static func oku(v: Dictionary, a, bakir := false) -> void:
 	if a is Array and a.size() >= 5:
 		v.wp = str(a[0]) if S.has(str(a[0])) else ""
 		v.wl = clampi(int(a[1]), 0, 3)
@@ -355,6 +388,7 @@ static func oku(v: Dictionary, a) -> void:
 			v.wo = clampf(float(a[5]), 0.01, 1.0)
 			v.so = clampf(float(a[6]), 0.01, 1.0)
 			v.ao = clampf(float(a[7]), 0.01, 1.0)
+		v.az = clampi(int(a[8]), 0, 1) if a.size() >= 9 else (1 if v.ar and bakir else 0)   # eskiden buluş herkesin zırhını bakır sayıyordu
 
 static func yukle(g, d) -> void:
 	g.gear = []

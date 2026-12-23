@@ -19,7 +19,7 @@ const VEC := {}   # kodla çizilen bina kalmadı; b_* fonksiyonları yedek olara
 var _al := 1.0
 const SHADOW := Color(0.04, 0.07, 0.02, 0.34)
 const SHB := {"rack": [20, 7], "totem": [9, 3.5], "pen": [0, 0], "tailor": [30, 12]}
-const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot", "wa": "v_c_pot", "body": "v_c_grain"}
+const CARRY_SPR := {"w": "v_c_wood", "s": "v_c_stone", "berry": "v_c_berry", "grain": "v_c_grain", "meat": "v_c_meat", "fish": "v_c_fish", "clay": "v_c_pot", "wa": "v_c_pot", "body": "v_c_grain", "deri": "v_c_grain", "kemik": "v_c_stone", "cevher": "v_c_stone", "ok": "v_c_wood", "milk": "v_c_pot"}
 
 var shadow_tex: Texture2D
 var long_shadows := true   # Ayarlar: güneşe göre uzayan gölgeler (kapalıysa yalnız temas gölgesi)
@@ -399,6 +399,12 @@ func _draw_all() -> void:
 	for z in g.zones:
 		var zc := Color(0.9, 0.3, 0.2) if z.k == "nocut" else Color(0.35, 0.8, 0.95)
 		zquad(z.i0, z.j0, z.i1, z.j1, Color(zc, 0.2 if zon else 0.05), Color(zc, 0.9 if zon else 0.28))
+	# ormancı alanları: hep belli belirsiz, kulübe seçiliyken ya da kurulurken belirgin
+	if mode == "forester" and g.inb(hover.x, hover.y):
+		_orman_alani(hover.x, hover.y, true)
+	for b in g.bld:
+		if b.k == "forester":
+			_orman_alani(b.i, b.j, is_same(sel, b) or mode == "forester")
 	_deco_check()
 	var dq := []
 	var fq := []
@@ -452,6 +458,11 @@ func _draw_all() -> void:
 			var p := Vector2((o.i - o.j) * 32.0, (o.i + o.j + 1) * 16.0)
 			if vr.has_point(p) and g.is_seen(o.i, o.j):
 				L.append([o.i + o.j + 0.99, 32, o, p])
+	_cift = 0
+	for yg in g.yig:
+		var p := Game.iso(yg.x, yg.y)
+		if vr.has_point(p):
+			L.append([yg.x + yg.y - 0.02, 33, yg, p])
 	for v in g.vil:
 		if v.hidden:
 			continue
@@ -572,6 +583,10 @@ func _draw_all() -> void:
 					sparks(p, o.i * 1.3 + o.j)
 				if o.done and not lod and (o.k == "hut" or o.k == "fire") and not g.sonuk():
 					smoke(p + (Vector2(6, -40) if o.k == "hut" else Vector2(0, -16)), o.i * 0.37 + o.j * 0.11, 1.0 if o.k == "hut" else 1.4)
+				if (o.k == "dokum" or (o.k == "rack" and o.lv >= 2)) and o.done and not lod and g.t - float(o.get("sicak", -99.0)) < 4.0:
+					smoke(p + (Vector2(3, -56) if o.k == "dokum" else Vector2(0, -58)), o.i * 0.37, 1.3)
+				if o.k == "pen" and o.done and int(g.st.sm) > 0 and SP.has("sm_yigin"):
+					spr("sm_yigin", p + Vector2(26, 6), 0.55 + 0.45 * minf(1.0, g.st.sm / 60.0))
 				if o.k == "firin" and o.done and not lod and g.t - float(o.get("sicak", -99.0)) < 4.0:
 					smoke(p + Vector2(1, -36), o.i * 0.37, 1.1)   # çalışan fırın tüter
 				if o.get("burn", 0.0) > 0.0:
@@ -585,6 +600,9 @@ func _draw_all() -> void:
 				draw_vil(o, p)
 			30:   # ekin (17 ve 18 hikâye işaretlerinin)
 				ekin_kare(p, o.x, o.y, Color(0.86, 0.9, 1.0) if s == 3 else Color.WHITE)
+			33:
+				ellipse(p + Vector2(2, 1), 15, 6, Color(SHADOW, 0.25))
+				spr("yg_av" if o.r.has("et") else "yg_mal", p)
 			32:
 				spr(SOT[e[2].k], e[3])
 			31:   # korkuluk
@@ -669,11 +687,22 @@ func _draw_all() -> void:
 	for q0 in warns:
 		spr("im_unlem", q0 - Vector2(0, wb))
 	warns = []
+	# oku biten kule: büyük, sıçrayan "!" (kuleok.gd)
+	for q0 in kule_bos:
+		spr("im_unlem", q0 - Vector2(0, wb * 2.0), 1.5)
+	kule_bos = []
 	if silah_demo:
 		draw_silah_gallery()
 	if rig_demo and not lod:
 		draw_rig_gallery()
 
+func _orman_alani(i: int, j: int, belirgin: bool) -> void:
+	var R: int = Game.Orm.R
+	var c := Color(0.45, 0.85, 0.35)
+	zquad(maxi(0, i - R), maxi(0, j - R), mini(Game.N - 1, i + R), mini(Game.N - 1, j + R), Color(c, 0.16 if belirgin else 0.04), Color(c, 0.9 if belirgin else 0.4))
+
+var kule_bos: Array = []
+var _cift := 0   # bu karede çizilen saban çifti
 var badges: Array = []
 var states: Array = []   # üşüme/hastalık: [yer, resim]
 var crowns: Array = []
@@ -749,8 +778,14 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 	var z: float = o.sz
 	match o.k:
 		"tree":
-			ellipse(p + Vector2(7, 2), 22 * z, 8 * z, SHADOW)
-			if o.amt <= 0:
+			if o.amt > 0 or not o.has("fd"):
+				ellipse(p + Vector2(7, 2), 22 * z, 8 * z, SHADOW)
+			if o.amt <= 0 and o.has("fd"):   # ormancının diktiği fidan: günden güne büyür
+				var fk: float = 0.2 + 0.42 * minf(1.0, o.rg / 20.0)
+				var ft: Array = tree_tab[(4 if o.v == 0 else 0) + (o.i * 7 + o.j * 13) % 4]
+				ellipse(p + Vector2(1, 1), 7, 3, Color(0.2, 0.13, 0.07, 0.5))
+				spr(ft[0], p, fk * z, z > 1.02, ft[1])
+			elif o.amt <= 0:
 				spr("r_stump", p, 0.42 * z, false, Color(0.35, 0.3, 0.28) if o.get("burnt", false) else Color.WHITE)
 			elif o.get("burn", 0.0) > 0.0:
 				spr("r_pine" if o.v == 0 else "r_oak%d" % s, p, 0.78 * z, z > 1.02, Color(0.45, 0.32, 0.25))
@@ -860,7 +895,7 @@ func puddle(p: Vector2, seed: int, s: int) -> void:
 
 # Çağa göre bina resmi: b_<tür>_a<çağ> varsa onu, yoksa bir önceki çağınkini, en sonda b_<tür>.
 # Yükseltilmiş kulübe/depo için b_longhouse / b_granary (çağlı ya da çağsız) aranır.
-const UPG_SP := {"hut": "b_longhouse", "store": "b_granary"}
+const UPG_SP := {"hut": "b_longhouse", "store": "b_granary", "rack": "b_tutsu"}
 var _bn_cache := {}
 var _bn_age := -1
 
@@ -1047,9 +1082,9 @@ func vil_sprite(v: Dictionary) -> Array:
 			if SP.has("v_pull"):
 				return ["v_pull" if j.b != null else "v_fill", false, true]
 			return ["v_grind", false, true]
-		if j.type == "yar" and j.ph == "work":
+		if (j.type == "yar" or j.type == "kaz") and j.ph == "work":
 			return ["v_chop", false, true]
-		if (j.type == "ot" or j.type == "zin") and j.ph == "work":
+		if (j.type == "ot" or j.type == "zin" or j.type == "dik" or j.type == "bakim") and j.ph == "work":
 			return ["v_grind", false, true]
 		if j.type == "clay":
 			return ["v_craft" if j.ph == "shape" else "v_grind", false, true]
@@ -1070,7 +1105,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	return ["v_walk0", false]
 
 var rig_demo := false   # #demorig: herkes geçici parçalarla eklemli çizilir
-const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "li": "c_lif", "lif": "c_lif", "ot": "c_ot"}
+const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "deri": "c_hide", "kemik": "c_stone", "cevher": "c_stone", "ok": "b_wood", "milk": "c_clay", "li": "c_lif", "lif": "c_lif", "ot": "c_ot"}
 
 var _look_n := {}   # sınıf -> hazır ön ekler (her karede yazı biçimlememek için)
 var _role_c := {}   # görev -> rozet rengi
@@ -1133,9 +1168,18 @@ func rig_pose(v: Dictionary) -> Array:
 			"zin":
 				if j.ph == "work":
 					return ["kneel", "", false]
-			"ot":
+			"ot", "dik":
 				if j.ph == "work":
 					return ["bend", "", false]
+			"tasi", "okt":
+				if j.ph == "al":
+					return ["bend", "", false]
+			"kaz":
+				if j.ph == "work":
+					return ["mine", "hammer", false]
+			"bakim":
+				if j.ph == "work":
+					return ["kneel", "", false]
 			"build":
 				if j.ph == "work":
 					return ["chop", "hammer", false]
@@ -1220,6 +1264,52 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 
 func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	var rp := rig_pose(v)
+	var on := 0   # 1: araba ya da öküz köylünün önünde (sonra çizilir)
+	var ek_p := Vector2.ZERO
+	var ek_f := false
+	var ek_n := ""
+	if v.job != null and v.job.type == "fish" and v.job.ph == "work" and g.tech.has("sal") and snowy == false:
+		# sal: balıkçı kıyıdan açılmış, salın üstünde
+		p = Game.iso(v.job.spot.i + 0.5 + v.job.spot.wa, v.job.spot.j + 0.5 + v.job.spot.wb) + Vector2(0, sin(rt * 1.3 + float(v.id)) * 0.8)
+		spr("sl_sal", p + Vector2(0, 6), 0.8, v.face < 0)
+	elif v.carry != null and rp[2] and g.tech.has("tekerlek") and int(v.carry.n) >= 3 and ARABA.has(v.carry.r) and not v.path.is_empty():
+		var d: Vector2 = (Game.iso_v(v.path[0]) - p).normalized()
+		if absf(d.x) > 0.35:   # iki tekerli araba, köylünün arkasında
+			ek_n = ARABA[v.carry.r]
+			ek_f = d.x < 0.0
+			ek_p = p - Vector2(signf(d.x) * 25.0, d.y * 20.0)
+			on = 1 if d.y < -0.15 else 0
+			rp = ["walk", "", true]
+	elif v.job != null and v.job.type == "farm" and v.job.ph == "work" and v.job.get("what", "") == "plant" and g.tech.has("saban"):
+		# saban: öküz varsa çiftin önünde, yoksa çiftçi kendi iter
+		var f1 := -1.0 if v.face < 0 else 1.0
+		_cift += 1
+		ek_f = f1 < 0.0
+		on = 1
+		ek_n = "sb_saban"
+		ek_p = p + Vector2(13.0 * f1, 6.0 * f1)
+		rp = ["walk", "", true]
+	if on == 0 and ek_n != "":
+		spr(ek_n, ek_p, 0.72, ek_f)
+	_vil_rig(v, p, pre, rp)
+	if on == 1:
+		var cift: bool = ek_n == "sb_saban" and _cift <= Game.Agil.okuz(g)
+		if cift and not ek_f:   # öküz sağ-aşağıda: en önde
+			spr(ek_n, ek_p, 0.72, false)
+			_cift_okuz(v, p + Vector2(40, 20), false)
+		elif cift:
+			spr(ek_n, ek_p, 0.72, true)
+			_cift_okuz(v, p + Vector2(-40, -18), true)
+		else:
+			spr(ek_n, ek_p, 0.72, ek_f)
+
+const ARABA := {"w": "ar_odun", "s": "ar_cuval", "ta": "ar_cuval", "f": "ar_cuval", "et": "ar_cuval"}
+
+func _cift_okuz(v: Dictionary, p: Vector2, ters: bool) -> void:
+	ellipse(p + Vector2(0, 0.5), 20, 6, Color(0.05, 0.08, 0.03, 0.38))
+	spr("bison_walk%d" % (int(v.an * 4.0) % 4), p, 0.8, ters, OKUZ)
+
+func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	var kind: String = rp[0]
 	var t: float = v.an if (rp[2] or kind != "idle") else rt + float(v.get("id", 0)) * 0.37
 	var P := Rig.pose(kind, t)
@@ -1415,9 +1505,9 @@ func b_pen(b: Dictionary, p: Vector2, s: int) -> void:
 # ---------------- hayvanlar ve düşmanlar ----------------
 const WCOL := {"goat": ["d9d2c4", "a08a6a"], "sheep": ["ece6d8", "3b332c"], "boar": ["4a3a2c", "2e241b"]}
 
-const WSH := {"mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 3], "goat": [9, 3], "sheep": [9, 3],
+const WSH := {"ox": [20, 6], "mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 3], "goat": [9, 3], "sheep": [9, 3],
 	"horse": [18, 5.5], "bison": [22, 6.5], "rein": [16, 4.5], "mega": [20, 5.5], "hare": [9, 2.6], "fox": [11, 3], "ibex": [13, 3.8], "beaver": [10, 3]}
-const WPRE := {"mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep",
+const WPRE := {"ox": "bison", "mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep",
 	"horse": "horse", "bison": "bison", "rein": "rein", "mega": "mega", "hare": "hare", "fox": "fox", "ibex": "ibex", "beaver": "beaver"}
 ## resmi henüz gelmemiş hayvanlar için geçici görünüş: [benzer resim, ölçek, renk, can çubuğu yüksekliği]
 const WFALL := {
@@ -1433,11 +1523,13 @@ const WFALL := {
 
 ## bir yürüme döngüsünde (4 kare) alınan yol, kare biriminde: bacaklar yere basar, kaymaz
 ## (ekran pikseli; 4 karelik bir yürüme döngüsünde gövdenin ilerlediği yol)
-const STRIDE := {"mammoth": 62.0, "rhino": 44.0, "boar": 24.0, "goat": 24.0, "sheep": 22.0, "deer": 34.0,
+const STRIDE := {"ox": 42.0, "mammoth": 62.0, "rhino": 44.0, "boar": 24.0, "goat": 24.0, "sheep": 22.0, "deer": 34.0,
 	"horse": 50.0, "bison": 48.0, "rein": 42.0, "mega": 54.0, "hare": 30.0, "fox": 30.0, "ibex": 32.0, "beaver": 14.0}
 
 func gait(a: Dictionary, kind: String) -> int:
 	return int(float(a.get("ad", a.an * 30.0)) / STRIDE.get(kind, 32.0) * 4.0) % 4
+
+const OKUZ := Color(1.12, 0.98, 0.84)   # evcil öküz bizondan küçük ve açık renk
 
 func draw_wild(a: Dictionary, p: Vector2) -> void:
 	var mv: bool = a.tx != null or a.follow != null
@@ -1462,6 +1554,9 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 		n = "rhino_walk0"
 	else:
 		n = ("%s_graze" % pre) if int(rt * 0.25 + a.x * 3) % 3 != 0 else "%s_walk0" % pre
+	if a.t == "ox":
+		spr(n, p, 0.8, a.face < 0, OKUZ)
+		return
 	spr(n, p, 1.0, a.face < 0)
 	if a.t != "goat" and a.t != "sheep" and a.hp < Game.WILDP[a.t].hp:
 		var top: float = {"mammoth": 66.0, "rhino": 42.0, "boar": 25.0}.get(a.t, WFALL.get(a.t, [0, 0, 0, 26.0])[3])
@@ -1984,6 +2079,8 @@ func draw_tower(b: Dictionary, p: Vector2, prog: float) -> void:
 		if v.job != null and v.job.type == "watch" and v.job.b == b and v.job.ph == "work":
 			spr("v_hunter", p + Vector2(0, -40), 0.7)
 			break
+	if int(b.ok) <= 0:
+		kule_bos.append(p + Vector2(0, -92))
 	spr("b_tower_f", p)   # ön korkuluk ve çatı nöbetçinin önünde
 
 func draw_anit(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
@@ -2353,7 +2450,7 @@ func draw_ambient(vr: Rect2) -> void:
 			draw_texture_rect_region(atlas3, Rect2(-3.2, -1.8, 6.4, 3.6), Rect2(lz[0], lz[1], lz[2], lz[3]), c2)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 
-const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot", "ta": "ik_ta", "un": "ik_un", "ek": "ik_ekmek"}
+const POPI := {"et": "ik_et", "ke": "ik_ke", "hd": "ik_hd", "b": "ik_b", "fl": "ik_fl", "cu": "ik_cu", "tz": "ik_tz", "km": "ik_km", "bk": "ik_bk", "tn": "ik_tn", "ok": "ik_okd", "sm": "ik_sm", "w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ik_h", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot", "ta": "ik_ta", "un": "ik_un", "ek": "ik_ekmek"}
 
 ## geri bildirim: depoya bırakılan malın üstünde "+N", biten binada toz halkası ve parıltı
 func draw_fx() -> void:

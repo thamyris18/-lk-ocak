@@ -9,6 +9,7 @@ func _init():
 		_giysi(ok)
 		_zincir(ok)
 		_ekmek(ok)
+		_mallar(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -1036,8 +1037,8 @@ func _init():
 	gnt.st.f = 300
 	gnt.st.p = 0
 	var spn0: int = gnt.forecast().spoil
-	gnt.tech["tutsu"] = 1
-	ok.append(["tütsüleme bozulmayı azaltır", gnt.forecast().spoil < spn0 or spn0 == 0])
+	gnt.st.tz = 9
+	ok.append(["tuz bozulmayı azaltır", gnt.forecast().spoil < spn0 or spn0 == 0])
 	ok.append(["yeni buluşlar Orta Taş'ta", ["tutsu", "sal", "okucu", "bitki", "takvim"].all(func(k): return Game.TECH.any(func(x): return x.k == k and int(x.age) == 1))])
 	# denge 4–8: töreler, akın, akıl
 	var gtb := Game.new()
@@ -1601,6 +1602,7 @@ func _init():
 		_giysi(ok)
 		_zincir(ok)
 		_ekmek(ok)
+		_mallar(ok)
 	_bitir(ok)
 
 func _bitir(ok: Array) -> void:
@@ -1930,8 +1932,10 @@ func _giysi(ok: Array) -> void:
 	g.st.h = 5
 	ok.append(["dokumadan önce giysi 2 deri", Y.sirada(g) == "c" and Y.bedel(g, "c") == {"h": 2}])
 	g.tech.dokuma = true
-	g.st.li = 4
-	ok.append(["dokumayla giysi liften, deri kalır", Y.bedel(g, "c") == {"li": 2} and Y.harca(g, "c") and g.st.h == 5 and g.st.li == 2])
+	g.st.km = 2
+	g.st.li = 2
+	ok.append(["giysi kumaştan, deri kalır; lif dokunmadan dikilmez", Y.bedel(g, "c") == {"km": 1} and Y.harca(g, "c") and g.st.h == 5 and g.st.km == 1 and g.st.li == 2])
+	g.st.km = 0
 	g.st.li = 0
 	ok.append(["lif yoksa 1 deri yeter", Y.bedel(g, "c") == {"h": 1}])
 	g.st.yu = 4
@@ -2006,6 +2010,7 @@ func _zincir(ok: Array) -> void:
 	g.seed_override = 57
 	g.fresh_game()
 	g.tut = -1
+	g.st.yk = 0
 	var pop := g.vil.size()
 	var kis := Game.Odun.ihtiyac(g)
 	var f0 := g.forecast()
@@ -2036,8 +2041,8 @@ func _zincir(ok: Array) -> void:
 		if g.vil[0].job != null and g.vil[0].job.type == "yar":
 			g.update_v(g.vil[0], 0.05)
 	ok.append(["baltacı 1 odundan 2 yakacak çıkarır (%d odun, %d yakacak)" % [g.st.w, g.st.yk], gitti and g.st.yk > 0 and g.st.yk == (100 - g.st.w) * 2])
+	g.st.yk = Game.Odun.pisir(g) * 3   # yemek yakacağı var: acele yok
 	g.st.w = Game.Odun.ayrilan(g) + 2
-	g.st.yk = 0
 	ok.append(["yapılara ayrılan odun yarılmaz", not Game.Odun.gerek(g)])
 	g.st.yk = Game.Odun.hedef(g)
 	g.st.w = 100
@@ -2259,3 +2264,278 @@ func _ekmek(ok: Array) -> void:
 	var g3 := Game.new()
 	g3.load_data(d)
 	ok.append(["tahıl, un, ham deri kayda girer; eski kayıt açılır", g2.st.ta == g.st.ta and g2.st.un == 7 and g2.st.hd == 5 and g3.st.ta == 0 and g3.st.hd == 0])
+
+## taşıma, depo sınırı, kule oku, ormancı, maden, et, ağıl, tezgâh, evler (23 Aralık)
+func _mallar(ok: Array) -> void:
+	var c: int = Game.NEW_N / 2
+	var g := Game.new()
+	g.seed_override = 77
+	g.fresh_game()
+	g.tut = -1
+	g.st.wa = 60
+	for v in g.vil:
+		v.role = ""
+		v.child = false
+		v.age = 25.0
+		v.job = null
+	var kur := func(k: String):
+		for r in range(3, 26):
+			for q in [3, -3, 5, -5, 7, -7]:
+				if g.can_place(c + r, c + q, k):
+					return g.add_bld(k, c + r, c + q, true)
+		return null
+	var kos := func(v: Dictionary, n: int):   # yalnız bu köylü n adım çalışır (0,05 sn)
+		for q in n:
+			if v.job != null:
+				g.update_v(v, 0.05)
+	g.day = 6
+	g.t = 6.3 * Game.DAY
+	# --- 12: taşıma
+	var v0: Dictionary = g.vil[0]
+	var hd0: int = g.st.hd
+	g.kill_foe({"kind": "bear", "x": v0.x + 2.0, "y": v0.y, "hp": 0}, null)
+	ok.append(["ayının malı yerde kalır, depoya kendiliğinden girmez", g.st.hd == hd0 and g.yig.size() == 1 and g.yig[0].r.hd == 2 and g.yig[0].r.et == 15])
+	var tur := 0
+	while not g.yig.is_empty() and tur < 8:
+		tur += 1
+		if v0.job == null and not g.Yig.dene(g, v0):
+			break
+		kos.call(v0, 1200)
+	ok.append(["köylü yığını seferlerle taşır (%d sefer)" % tur, g.yig.is_empty() and tur >= 3 and g.st.hd == hd0 + 2 and g.st.et == 15 and g.st.b == 3])
+	g.Yig.birak(g, v0.x, v0.y, {"et": 5, "b": 1})
+	g.day += 2
+	g.Yig.gun(g)
+	var kokan: bool = not g.yig[0].r.has("et") and g.yig[0].r.has("b")
+	g.day += 3
+	g.Yig.gun(g)
+	ok.append(["yerdeki et iki günde kokar, gerisi dört günde yok olur", kokan and g.yig.is_empty()])
+	# --- 13: depo sınırı
+	var y0: int = g.Yig.mal_yer(g)
+	g.st.b = y0 - 1
+	var kon: int = g.Yig.koy(g, "b", 5, v0.x, v0.y)
+	ok.append(["her malın sınırı var: sığmayan girmez", kon == 1 and g.st.b == y0 and "kemik" in g.Yig.dolu(g) and g.advice().any(func(q): return "Depo doldu" in q)])
+	kur.call("store")
+	ok.append(["yeni depo yer açar", g.Yig.mal_yer(g) == y0 + 40 and g.Yig.bos(g, "b") == 40])
+	g.st.f = g.scap() - 3
+	g.st.et = 0
+	g.st.ke = 0
+	ok.append(["yiyecek, çiğ ve kuru et aynı yeri paylaşır", g.Yig.koy(g, "et", 10, 0, 0) == 3 and g.Yig.bos(g, "f") == 0])
+	g.st.f = 60
+	g.st.b = 5
+	# --- 14: köpekler
+	var a0: float = g.agiz()
+	g.dogs = [{}, {}]
+	var a1: float = g.agiz()
+	g.dogs = []
+	ok.append(["köpekler sofradan yer", is_equal_approx(a1, a0 + 1.0)])
+	# --- 10: kule oku
+	var ku = kur.call("tower")
+	ok.append(["yeni kule az okla gelir", int(ku.ok) == g.KuleOk.ILK and g.KuleOk.biten(g) == 0])
+	ku.ok = 0
+	ok.append(["oku biten kule bildirilir: atölye yok", g.KuleOk.biten(g) == 1 and "atölye" in g.KuleOk.uyari(g).to_lower()])
+	var at = kur.call("workshop")
+	g.tech.kemik = true
+	g.st.w = 40
+	g.st.t = 99
+	var ker0: int = g.st.b
+	var bk: bool = g.KuleOk.gerek(g) and g.craft_ready("tool") == "ok" and g.KuleOk.bitir(g)
+	ok.append(["usta odun ve kemikten ok yapar", bk and g.st.ok == 8 and g.st.w == 39 and g.st.b == ker0 - 1])
+	var t0: bool = g.KuleOk.dene(g, v0)
+	kos.call(v0, 40)
+	var yol_ok: bool = int(ku.ok) == 0
+	kos.call(v0, 1600)
+	ok.append(["ok atölyeden kuleye elde taşınır", t0 and yol_ok and int(ku.ok) == 8 and g.st.ok == 0])
+	var bek: Dictionary = g.vil[1]
+	bek.role = "guard"
+	bek.x = ku.i + 0.5
+	bek.y = ku.j + 0.5
+	bek.job = {"type": "watch", "b": ku, "ph": "work"}
+	g.wolves = [{"kind": "wolf", "x": ku.i + 3.0, "y": ku.j + 0.5, "hp": 50, "leave": false}]
+	for q in 400:
+		bek.job = {"type": "watch", "b": ku, "ph": "work"}
+		g.update_towers(2.0)
+	ok.append(["kule yalnız oku kadar atar", int(ku.ok) == 0 and int(g.stats.okat) == 8 and g.wolves[0].hp == 42])
+	g.wolves = []
+	bek.role = ""
+	bek.job = null
+	# --- 11: ormancı
+	var fo = kur.call("forester")
+	g.want = {"orman": 1}
+	g.Orm.kur(g)
+	ok.append(["ormancı alanı 9×9 kare", g.ormk.size() == 81 and g.Orm.bizim(g, fo.j * g.N + fo.i + 2)])
+	var o1 = null
+	for o in g.res_k.tree:
+		if g.ormk.has(o.j * g.N + o.i):
+			o.amt = 0
+			o.rg = 0
+	var n0: int = g.res.size()
+	v0.role = "orman"
+	v0.job = null
+	for q in 6:
+		if v0.job == null:
+			g.Orm.dene(g, v0)
+		kos.call(v0, 900)
+	var fid: Array = g.res_k.tree.filter(func(o): return o.has("fd"))
+	ok.append(["ormancı fidan diker (%d), boş kareye de yeni ağaç gelir (%d)" % [fid.size(), g.res.size() - n0], fid.size() >= 4])
+	for q in 5:
+		g.Orm.gun(g)
+	ok.append(["fidan beş günde ağaç olur", fid.all(func(o): return o.amt == o.max and not o.has("fd"))])
+	v0.job = null
+	for o in g.res_k.tree:
+		if o.amt <= 0:
+			o.fd = true   # dikilmemiş kütük kalmadı: sıra kesimde
+	var kes := false
+	for q in 20:
+		v0.job = null
+		if g.Orm.dene(g, v0) and v0.job.type == "gather":
+			kes = true
+	v0.job = null
+	g.reveal(fo.i, fo.j, 40)
+	g._fn_bos = {}
+	var fn = g.find_node(v0, "tree")
+	ok.append(["ormancı büyüyeni keser, oduncu bu alana girmez (%s %s)" % [kes, fn != null], kes and fn != null and not g.ormk.has(fn.j * g.N + fn.i)])
+	for o in g.res_k.tree:   # alandaki her ağaç büyük: boş kareye dikilir
+		o.cl = 0
+	var bk0 = g.Orm._bos_kare(g, fo, v0)
+	ok.append(["boş kareye yeni ağaç dikilir", bk0 != null and g.ormk.has(bk0.y * g.N + bk0.x)])
+	if bk0 != null:
+		g.Orm.ekle(g, bk0.x, bk0.y, 12, 0, 1)
+	var yeni := g.Orm.ekle(g, fo.i, fo.j + 40 if fo.j + 40 < g.N else fo.j - 40, 0, 0, 0)
+	g.Orm.gun(g)
+	ok.append(["alan dışındaki dikme kütük silinir", not g.res.has(yeni)])
+	# --- 1, 5, 6: maden
+	g.age = 3
+	g.tech.bakir = true
+	g.tech.bakir_silah = true
+	g.tech.okucu = true
+	g.st.merge({"cu": 2, "sn": 2, "bk": 0, "tn": 0, "fl": 0, "yk": 20, "w": 30, "b": 20}, true)
+	ok.append(["külçesiz bakır uç yapılmaz: kemik uç yapılır", g.Don.kademe(g) == 2 and g.Don.yapilir(g, "mizrak") == 0 and g.Don.bedel(g, "mizrak") == {"w": 1, "b": 1}])
+	var dk = kur.call("dokum")
+	v0.role = "dokum"
+	v0.job = null
+	var dn: bool = g.Zin.dene(g, v0, "dokum")
+	kos.call(v0, 1500)
+	ok.append(["cevher ve yakacaktan bakır külçe dökülür (%d)" % g.st.bk, dn and g.st.bk >= 3 and g.st.cu < 2 and g.st.yk < 20])
+	ok.append(["külçeyle bakır uç", g.Don.yapilir(g, "mizrak") == 2 and g.Don.bedel(g, "mizrak") == {"w": 1, "bk": 1}])
+	g.tech.tunc = true
+	g.st.cu = 1
+	ok.append(["Tunç Çağı'nda kalayla tunç", g.Zin.tarif(g, "dokum").ver == "tn" and g.Zin.tarif(g, "dokum").al.sn == 1])
+	g.tool_tier = 3
+	g.st.t = 0
+	g.tq = 0.0
+	g.st.tn = 1
+	g.st.fl = 1
+	g.alet_yap()
+	var q1: float = g.tq
+	g.alet_yap()
+	g.alet_yap()
+	ok.append(["aletin niteliği malzemesi kadar (tunç, çakmaktaşı, kemik: %.1f)" % g.tq, q1 == 3.0 and is_equal_approx(g.tq, 2.0) and g.st.tn == 0 and g.st.fl == 0])
+	var sp = null
+	for q in g.specs:
+		if q.spk == "copper":
+			sp = q
+	if sp != null:
+		sp.found = true
+		g.st.cu = 0
+		v0.role = "stone"
+		v0.x = sp.i + 1.5
+		v0.y = sp.j + 0.5
+		v0.job = null
+		var md: bool = g.Mad.dene(g, v0)
+		kos.call(v0, 300)
+		ok.append(["taşçı damardan cevher kazıp sırtlar", md and v0.carry != null and v0.carry.r == "cu" and v0.carry.n == 2 and g.st.cu == 0 and not g.Mad.gerek(g, sp)])
+		v0.carry = null
+		v0.job = null
+		v0.x = c + 1.5
+		v0.y = c + 2.5
+	# --- 3, 7: et
+	g.st.merge({"et": 30, "ke": 0, "f": 40, "ta": 0, "un": 0, "yk": 40}, true)
+	kur.call("rack")
+	v0.role = "kurut"
+	var kr: bool = g.Zin.dene(g, v0, "kurut")
+	kos.call(v0, 1500)
+	ok.append(["et çardakta kurur (%d kuru et)" % g.st.ke, kr and g.st.ke >= 4 and g.st.et < 30])
+	g.st.merge({"et": 5, "ke": 10, "f": 10}, true)
+	g.Zin.ye(g, 18)
+	ok.append(["sofrada önce çiğ et, en son kuru et", g.st.et == 0 and g.st.f == 0 and g.st.ke == 7])
+	ok.append(["yemek her mevsim yakacak ister", g.Odun.pisir(g) >= 1 and g.season() < 3 and g.Odun.bugun(g) == g.Odun.pisir(g)])
+	# --- 2, 9: ağıl
+	var pe = kur.call("pen")
+	for tp in ["goat", "goat", "goat", "sheep", "sheep"]:
+		g.wild.append(g._wild(tp, pe.i + 0.5, pe.j + 0.5, pe))
+	g.day = 8
+	v0.role = "herd"
+	v0.job = null
+	var bk2: bool = g.Agil.dene(g, v0)
+	for q in 400:
+		if v0.carry == null:
+			g.update_v(v0, 0.05)
+	ok.append(["çoban sağar, kırkar, fazlayı keser", bk2 and v0.carry != null and v0.carry.r == "et" and v0.carry.ek.f == 9 and v0.carry.ek.yu == 2 and g.pen_count(pe) == 4])
+	v0.carry = null
+	v0.job = null
+	g.day = Game.SDAYS * 3 + 1
+	g.st.sm = 4
+	g.st.ta = 0
+	g.Agil.gun(g)
+	var yem_ok: bool = g.st.sm == 0 and int(pe.ac) == 0
+	g.Agil.gun(g)
+	ok.append(["kışın saman yerler, bitince aç kalırlar", yem_ok and int(pe.ac) == 1])
+	g.Agil.gun(g)
+	g.Agil.gun(g)
+	ok.append(["üç gün aç kalan ağılda bir hayvan ölür", g.pen_count(pe) == 3])
+	g.day = 8
+	ok.append(["kurt açık ağıla girip bir hayvan kapar, gecede bir", g.Agil.kurt_kap(g, pe) and g.pen_count(pe) == 2 and not g.Agil.kurt_kap(g, pe)])
+	g.tech.saban = true
+	var s0: float = g.grain_k()
+	g.wild.append(g._wild("ox", pe.i + 0.5, pe.j + 0.5, pe))
+	ok.append(["öküz sabanın hasadını artırır (%.1f › %.1f)" % [s0, g.grain_k()], g.grain_k() > s0])
+	# --- 8: tezgâh
+	g.tech.dokuma = true
+	g.st.li = 8
+	g.st.km = 0
+	kur.call("tezgah")
+	v0.role = "doku"
+	v0.job = null
+	var dq: bool = g.Zin.dene(g, v0, "doku")
+	kos.call(v0, 1500)
+	ok.append(["lif tezgâhta kumaş olur", dq and g.st.km >= 2 and g.st.li <= 4])
+	# --- 4: evler
+	for b in g.bld.duplicate():
+		if b.k == "hut":
+			g.remove_bld(b)
+	var h1 = kur.call("hut")
+	g.vil[0].mate = g.vil[1].id
+	g.vil[1].mate = g.vil[0].id
+	for v in g.vil:
+		v.ev = -1
+	g.Ev.dagit(g)
+	var o3: Array = g.Ev.oturan(g, h1)
+	ok.append(["eşler aynı evde, ev dolunca kalan ocak başında", o3.size() == 3 and o3.has(g.vil[0]) and o3.has(g.vil[1]) and g.Ev.evsiz(g) == g.vil.size() - 3])
+	var ev0: int = g.vil[0].ev
+	g.Ev.dagit(g)
+	g.vil[0].job = null
+	g.go_home(g.vil[0])
+	ok.append(["herkes kendi evinde yatar, ev değişmez", g.vil[0].ev == ev0 and g.vil[0].job != null and is_same(g.vil[0].job.b, h1)])
+	# --- kayıt
+	g.yig = []
+	g.Yig.birak(g, v0.x, v0.y, {"et": 5, "hd": 1})
+	ku.ok = 13
+	g.st.merge({"km": 3, "bk": 4, "tz": 5, "sm": 6}, true)
+	fid[0].amt = 0
+	fid[0].rg = 7
+	fid[0].fd = true
+	var yn: int = g.res.filter(func(o): return o.has("yeni")).size()
+	var dd: Dictionary = JSON.parse_string(JSON.stringify(g.ser()))
+	var g2 := Game.new()
+	g2.load_data(dd)
+	var fo2 = g2.res_at[fid[0].j * g.N + fid[0].i]
+	ok.append(["yeni mallar, yığın, ok, fidan, ev kayda girer (%d yeni ağaç)" % yn, g2.st.km == 3 and g2.st.bk == 4 and g2.st.tz == 5 and g2.st.sm == 6 and g2.yig.size() == 1 and g2.yig[0].r.et == 5 and g2.bld.any(func(b): return b.k == "tower" and b.ok == 13)
+		and g2.res.size() == g.res.size() and fo2 != null and fo2.has("fd") and fo2.rg == 7 and g2.vil[0].ev == ev0 and is_equal_approx(g2.tq, g.tq)])
+	for k in ["zv", "fid", "fdl", "yig", "tq"]:
+		dd.erase(k)
+	for k in ["et", "ke", "ok", "sm", "tz", "km", "bk", "tn", "ab"]:
+		dd.st.erase(k)
+	for b in dd.bld:
+		b.erase("ok")
+	var g3 := Game.new()
+	ok.append(["eski kayıt açılır: kule oklu, külçe payı var", g3.load_data(dd) and g3.bld.any(func(b): return b.k == "tower" and b.ok == Game.KuleOk.YER) and g3.st.bk == 4 and g3.tq == 3.0])

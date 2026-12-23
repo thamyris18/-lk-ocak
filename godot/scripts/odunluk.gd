@@ -14,9 +14,16 @@ static func yer(g) -> int:
 static func gunluk(g, kis := true) -> int:
 	return ceili(g.vil.size() * 0.5 * g.DK * (2.0 if kis and g.wk() == "harsh" else 1.0) * (1.25 if g.faith == "kartal" else 1.0) * (0.6 if kis and g.buffs.get("ocak", -1) >= g.day else 1.0) * (1.0 - 0.08 * g.trad_lv("ocak")))
 
+## yemek pişirmek: ocak her mevsim biraz yakacak ister (kışın ısınma ateşinde pişer)
+static func pisir(g) -> int:
+	return ceili(g.vil.size() * 0.08 * g.DK)
+
+static func bugun(g) -> int:
+	return gunluk(g) if g.season() == 3 else pisir(g)
+
 static func ihtiyac(g) -> int:
 	if g.season() < 3:
-		return gunluk(g, false) * g.SDAYS
+		return gunluk(g, false) * g.SDAYS + pisir(g) * mini(10, (3 - g.season()) * g.SDAYS - g.day % g.SDAYS)
 	return gunluk(g) * (g.SDAYS - g.day % g.SDAYS)
 
 ## istifte olması istenen: kışlık ve yarısı kadar pay (sert kış), en çok odunluğun aldığı
@@ -31,15 +38,15 @@ static func odun_gerek(g, isi: int) -> int:
 static func yeter(g, isi: int) -> bool:
 	return int(g.st.yk) >= isi or (g.count("odunluk") > 0 and int(g.st.w) >= odun_gerek(g, isi))
 
-## soğuk mevsimde iki günlük yakacak kalmadı: oduncu ve boştakiler de yarmaya koşar
+## iki günlük yakacak kalmadı (soğuk mevsimde ısınmaya, ötekilerde yemeğe göre): oduncu ve boştakiler de yarmaya koşar
 static func acil(g) -> bool:
-	return g.season() >= 2 and int(g.st.yk) < gunluk(g) * 2
+	return int(g.st.yk) < (gunluk(g) if g.season() >= 2 else pisir(g)) * 2
 
 ## yapılara ayrılan odun: bahar ve yazda daha çok, kışın yakacak azsa hiç
 static func ayrilan(g) -> int:
-	if g.season() < 2:
-		return 25
-	return 0 if acil(g) else 8
+	if acil(g):
+		return 0
+	return 25 if g.season() < 2 else 8
 
 static func gerek(g) -> bool:
 	return int(g.st.yk) < hedef(g) and int(g.st.w) - ayrilan(g) >= (1 if acil(g) else PARTI)

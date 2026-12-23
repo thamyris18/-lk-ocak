@@ -1039,7 +1039,150 @@ def zincir_esya():
     m = M(99); post(m['fr'], Vector((0, 0, 0)), d, (up * .8 - u * .6).normalized(), .185, .20, .01); render('ik_hd', 26, 26, 13)
     m = M(100); basket(m['wk'], m['tn'], (0, 0, -.15), .185, 150, .022); render('ik_ta', 26, 26, 13)
 
-JOBS = {'zincir': lambda: [f(*a) for f in (ogutme, firin, gergi) for a in ((0,), (1,), (0, 's'))] + [zincir_esya()], 'otcu': lambda: [otcu(0), otcu(1), otcu(0, 's')] + [sifali(i) for i in range(3)] + [otesya()], 'odunluk': lambda: [odunluk(k, s, 'odl%d' % k if k < 4 else 'b_odunluk') for k in range(5) for s in (0, 1)] + [odunluk(-1), kutuk(0), kutuk(1), yakacak()], 'odunluk1': lambda: [odunluk(4, 0, 'b_odunluk'), kutuk(0), kutuk(1), yakacak()],
+# ---------------- maden, dokuma, tütsü, taşıma (23 Aralık) ----------------
+BAKIR = [(.30, .10, .04), (.62, .25, .11), (.86, .44, .24)]; TUNC = [(.30, .17, .04), (.62, .40, .12), (.86, .64, .28)]
+CEVHER = [(.05, .16, .11), (.12, .34, .24), (.26, .52, .38)]; ET = [(.22, .03, .02), (.42, .08, .05), (.60, .20, .14)]
+def _y3(): return Vector((1, 1, 0)).normalized(), Vector((1, -1, 0)).normalized(), Vector((0, 0, 1))
+def _koz(ad='kz', g=3.2):
+    kz = bpy.data.materials.new(ad); kz.use_nodes = True; b = kz.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.6, .1, .01, 1); b.inputs['Emission Color'].default_value = (1, .30, .04, 1); b.inputs['Emission Strength'].default_value = g; return kz
+def kulce(m, p, rot=0.0, k=1.0): return rock(m, (.062 * k, .032 * k, .022 * k), p, rot, .05, 3, boxy=.55, taper=.2)
+
+def dokum(snow=0, part='b'):
+    """döküm ocağı: kil gövdeli dik fırın, tepesinde köz, yanında körük, önünde kalıp ve külçeler, cevher sepeti"""
+    reset(111); d, u, up = _y3(); kp = mat('kp', [(.16, .085, .05), (.30, .17, .10), (.44, .27, .17), (.54, .36, .24)], 6, bump=.8, snow=snow, rand=.04); st = mat('st', STONE, 6, bump=.8, snow=snow, rand=.25); dk = mat('dk', [(.010, .006, .004), (.03, .018, .01)], 9, rand=0); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, rand=.2); cl = mat('cl', [(.2, .08, .035), (.38, .17, .08), (.5, .26, .13)], 7, rand=.2); hd = mat('hd', [(.30, .17, .08), (.46, .29, .15), (.58, .40, .24)], 6, bump=.5, rand=.1); rp = mat('rp', ROPE, 30); ba = mat('ba', BAKIR, 8, bump=.15, rough=.35, rand=.1); cv = mat('cv', CEVHER, 7, bump=.7, rand=.25); wk = mat('wk', [(.2, .12, .045), (.42, .28, .12), (.58, .42, .2)], 34, bump=.8, rand=.15); kr = mat('kr', [(.008, .008, .008), (.03, .028, .026)], 9, bump=.7, rand=.2); kz = _koz()
+    base(.68, snow, 1000, 9, 21); O = Vector((.10, .18, 0)); k = Vector((.62, -.785, 0)).normalized(); y = Vector((-k.y, k.x, 0))
+    for h in range(2):
+        for i in range(12): a = math.tau * (i + h * .5) / 12; v = O + Vector((math.cos(a), math.sin(a), 0)) * .27; rock(st, (.06, .075, .05), (v.x, v.y, h * .08 - .01), a, .12, 3, boxy=.35)
+    if part == 'b':
+        lathe(kp, [(.26, .10), (.25, .22), (.205, .42), (.165, .60), (.155, .70), (.115, .70), (.105, .64), (0, .62)], O, 56, .07)
+        for i in range(26): a = random.random() * 6.3; r = .095 * math.sqrt(random.random()); rock(kz if i % 4 else kr, (.022, .02, .015), O + Vector((math.cos(a) * r, math.sin(a) * r, .635)), i, .2, 2)
+        P = [O + k * .262 + y * .075 * math.cos(math.pi * i / 12) + up * (.125 + .10 * math.sin(math.pi * i / 12)) for i in range(13)]; me = bpy.data.meshes.new('a'); me.from_pydata(P, [], [tuple(range(13))]); link(me, dk, 'agiz', False)
+        for i in range(12): rock(st, (.026, .026, .022), (P[i] + P[i + 1]) / 2 + k * .004 - up * .015, i, .12, 3, boxy=.3)
+        for i in range(10): rock(kz, (.016, .014, .011), O + k * .268 + y * random.uniform(-.06, .06) + up * .125, i, .2, 2)
+        # körük: iki deri tulum, borusu ocağa girer
+        B = Vector((-.34, -.02, 0)); bx = (O - B); bx.z = 0; bx.normalize(); by = Vector((-bx.y, bx.x, 0))
+        for s_ in (-1, 1): o = rock(hd, (.115, .075, .07), B + by * .085 * s_ + up * .01, math.atan2(bx.y, bx.x), .10, 4); log(wd, B + by * .085 * s_ - bx * .10 + up * .10, B + by * .085 * s_ - bx * .16 + up * .27, .012, seg=10); log(cl, B + by * .06 * s_ + bx * .10 + up * .05, B + bx * .24 + up * .07, .018, .015, seg=10, bk=0); rope(rp, B + by * .07 * s_ + bx * .095 + up * .05, bx, .026, 3, .007)
+        # kalıp taşı, külçeler, cevher sepeti, pota
+        K = Vector((.30, -.40, 0)); rock(st, (.13, .10, .045), K, .5, .06, 4, boxy=.6)
+        for i in (-1, 0, 1): kulce(ba, K + Vector((.045 * i, .055 * i, .078)), -.6, .78)
+        for (x, yy, r) in ((.02, -.50, .3), (.10, -.53, 1.2), (.055, -.505, .8)): kulce(ba, Vector((x, yy, .035 if r == .8 else 0)), r)
+        basket(wk, cv, (-.24, -.36, 0), .095, 8, .02)
+        for i in range(13): a = random.random() * 6.3; r = .07 * math.sqrt(random.random()); rock(cv, (.03, .025, .022), (-.24 + math.cos(a) * r, -.36 + math.sin(a) * r, .085), i, .25, 2)
+        for i in range(12): rock(kr, (.032, .026, .02), (.46 + random.uniform(-.07, .07), -.10 + random.uniform(-.09, .09), random.choice((0, .02))), i, .25, 2)
+    else:
+        for i in range(3): log(wd, (-.45 + i * .06, -.45, .025), (-.2 + i * .06, -.25, .025), .02)
+    render({'b': 'b_dokum', 's': 's_dokum'}[part] + ('_snow' if snow else ''), 84, 84, 25)
+
+def tezgah(snow=0, part='b'):
+    """ağırlıklı dik dokuma tezgâhı: sundurma altında çözgü ipleri, yarı dokunmuş kumaş, alt uçta kil ağırlıklar, iplik sepetleri"""
+    reset(112); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.2); rp = mat('rp', ROPE, 30, rand=.1); sz = mat('sz', STRAW, 9, bump=.2, snow=snow, rand=.1); ip = mat('ip', [(.62, .55, .42), (.80, .74, .60)], 20, bump=.1, rand=.05); km = mat('km', [(.70, .62, .46), (.86, .80, .64)], 40, (1, 6, 1), .5, rand=0); k2 = mat('k2', [(.40, .10, .05), (.62, .20, .10)], 40, (1, 6, 1), .5, rand=0); cl = mat('cl', [(.2, .08, .035), (.38, .17, .08), (.5, .26, .13)], 7, rand=.2); wk = mat('wk', [(.2, .12, .045), (.42, .28, .12), (.58, .42, .2)], 34, bump=.8, rand=.15); st = mat('st', STONE, 6, bump=.7, rand=.2)
+    base(.70, snow, 1000, 9, 22); X = .44; Y0, Y1 = -.02, .40; H0, H1 = .84, .70
+    for x in (-X, X):
+        for y, h in ((Y0, H0), (Y1, H1)): log(wd, (x, y, -.03), (x, y, h), .025, .02); rope(rp, (x, y, h - .03), (0, 0, 1), .027, 4)
+    if part == 'b':
+        for y, h in ((Y0, H0), (Y1, H1)): log(wd, (-X - .08, y, h), (X + .08, y, h), .02)
+        dn = Vector((0, Y1 - Y0, H1 - H0)).normalized(); nr = Vector((0, -dn.z, dn.y)); T0 = Vector((0, Y0 - .10, H0 + .055)); L = .62
+        for i in range(9): x = -X - .06 + i * (2 * X + .12) / 8; log(wd, T0 + Vector((x, 0, 0)), T0 + Vector((x, 0, 0)) + dn * L, .012, wob=.1, seg=8, rings=5)
+        thatch(sz, lambda q, t: (T0 + Vector(((q - .5) * 2 * (X + .10), 0, .012)) + dn * (t * L), dn, nr), 9, 300, .15, .0065, .022)
+        # tezgâh
+        W = .30; Yt = .02
+        for s_ in (-1, 1): log(wd, (W * s_, Yt, -.02), (W * s_, Yt + .09, .70), .02, .017)
+        log(wd, (-W - .06, Yt + .085, .67), (W + .06, Yt + .085, .67), .022, bk=.1); log(wd, (-W - .04, Yt - .015, .27), (W + .04, Yt - .015, .27), .012, bk=.1)
+        n = 30
+        for i in range(n): x = -W + .045 + i * (2 * W - .09) / (n - 1); log(ip, (x, Yt + .07, .66), (x, Yt - .02 + (.03 if i % 2 else 0), .12), .0042, seg=5, rings=3, bk=0)
+        def bez(m, z0, z1): vs = [(x, Yt + .055 - (.66 - z) * .145 - .012, z) for z in (z0, z1) for x in (-W + .035, W - .035)]; me = bpy.data.meshes.new('b'); me.from_pydata([Vector(v) for v in vs], [], [(0, 1, 3, 2)]); link(me, m, 'bez', False); bpy.context.view_layer.objects.active = bpy.data.objects[-1]
+        for z0, z1, m in ((.60, .66, km), (.575, .60, k2), (.50, .575, km), (.475, .50, k2), (.40, .475, km)): bez(m, z0, z1)
+        for i in range(9): x = -W + .06 + i * (2 * W - .12) / 8; lathe(cl, [(0, 0), (.026, .004), (.03, .03), (.02, .055), (0, .058)], (x, Yt - .025, .075), 14, .05)
+        for (x, y, r) in ((-.33, -.38, .085), (-.12, -.47, .075)): basket(wk, ip, (x, y, 0), r, 5, .02); [rock(ip, (.036, .036, .034), (x + math.cos(a) * r * .45, y + math.sin(a) * r * .45, r * .75), a, .06, 3) for a in (0, 2.1, 4.2)]
+        for i in range(3): log(km if i % 2 == 0 else k2, (.20, -.42 + i * .02, .035 + i * .045), (.46, -.30 + i * .02, .035 + i * .045), .036, wob=.05, bk=0)     # sarılı kumaş topları
+        rock(st, (.10, .08, .05), (.10, -.27, 0), .3, .1, 3, boxy=.4)
+    else:
+        for i in range(3): log(wd, (-.2 + i * .06, -.42, .025), (.1 + i * .06, -.26, .025), .02)
+    render({'b': 'b_tezgah', 's': 's_tezgah'}[part] + ('_snow' if snow else ''), 84, 84, 25)
+
+def tutsuhane(snow=0):
+    """tütsühane: sivri sazlı dar kulübe; açık önünde asılı et ve balık, altında tüten köz çukuru"""
+    reset(113); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.2); rp = mat('rp', ROPE, 30, rand=.1); sz = mat('sz', STRAW, 9, bump=.2, snow=snow, rand=.1); et = mat('et', ET, 9, bump=.5, rand=.2); bl = mat('bl', [(.30, .20, .11), (.52, .38, .22), (.70, .55, .36)], 12, bump=.3, rand=.15); st = mat('st', STONE, 6, bump=.8, snow=snow, rand=.25); kr = mat('kr', [(.008, .008, .008), (.03, .028, .026)], 9, bump=.7, rand=.2); dk = mat('dk', [(.012, .008, .005), (.035, .024, .014)], 9, rand=0); bk = mat('bk', [(.05, .03, .018), (.13, .085, .05), (.23, .16, .1)], 14, bump=.9, rand=.3); ic = mat('ic', [(.42, .27, .13), (.62, .44, .24), (.76, .58, .35)], 12, bump=.35, rand=.2); kz = _koz()
+    base(.68, snow, 1000, 9, 23); X = .30; Y0, Y1 = -.10, .38; H = .44; T = .95
+    for x in (-X, X):
+        for y in (Y0, Y1): log(wd, (x, y, -.03), (x, y, H), .027, .022); rope(rp, (x, y, H - .03), (0, 0, 1), .029, 4)
+    for i in range(12): y = Y0 + (Y1 - Y0) * i / 11; [log(wd, (s_ * X, y, 0), (s_ * X, y, H), .021, wob=.1, seg=9, rings=6) for s_ in (-1, 1)]     # yan duvarlar: dizili kazık
+    for i in range(14): log(wd, (-X + i * 2 * X / 13, Y1, 0), (-X + i * 2 * X / 13, Y1, H + .1), .021, wob=.1, seg=9, rings=6)
+    me = bpy.data.meshes.new('i'); me.from_pydata([(-X, Y1 - .02, 0), (X, Y1 - .02, 0), (X, Y1 - .02, .8), (-X, Y1 - .02, .8)], [], [(0, 1, 2, 3)]); link(me, dk, 'ic', False)
+    for s_ in (-1, 1):
+        A = Vector((0, 0, T)); E = Vector((s_ * (X + .13), 0, H - .06)); dn = (E - A).normalized(); nr = Vector((-dn.z * s_, 0, abs(dn.x))).normalized(); L = (E - A).length; ym = (Y0 + Y1) / 2; hy = (Y1 - Y0) / 2 + .09
+        for y in (Y0 - .07, Y1 + .07): log(wd, A + Vector((0, y, 0)), E + Vector((0, y, 0)), .018)
+        me = bpy.data.meshes.new('r'); me.from_pydata([A + Vector((0, ym - hy + .02, -.004)), A + Vector((0, ym + hy - .02, -.004)), E + Vector((0, ym + hy - .02, -.004)), E + Vector((0, ym - hy + .02, -.004))], [], [(0, 1, 2, 3)]); link(me, sz, 'altkat', False)
+        thatch(sz, lambda q, t: (A + Vector((0, ym + (q - .5) * 2 * hy, .01)) + dn * (t * L), dn, nr), 13, 230, .15, .0068, .022)
+    log(wd, (0, Y0 - .13, T + .01), (0, Y1 + .13, T + .01), .022); lathe(dk, [(0, 0), (.001, 0)], (0, 0, -1), 4)
+    for z, yy in ((.47, Y0 + .02), (.64, Y0 + .10)): log(wd, (-X * (1 if z < .5 else .55), yy, z), (X * (1 if z < .5 else .55), yy, z), .012, bk=.1)
+    for i in range(7):
+        x = -.235 + i * .078
+        rope(rp, (x, Y0 + .02, .455), (0, 0, 1), .006, 5, .004)
+        if i % 2: o = rock(bl, (.017, .026, .072), (x, Y0 + .015, .285), 1.57, .10, 3); rock(bl, (.004, .024, .016), (x, Y0 + .015, .262), 1.57, .1, 2)
+        else: rock(et, (.026, .020, .075), (x, Y0 + .015, .27), random.random(), .25, 3)
+    for i in range(5): rock(et, (.024, .02, .055), (-.12 + i * .06, Y0 + .10, .50), i, .25, 3)
+    C = Vector((0, -.05, 0))
+    for i in range(10): a = math.tau * i / 10; rock(st, (.036, .032, .03), C + Vector((math.cos(a) * .13, math.sin(a) * .10, 0)), a, .14, 3)
+    for i in range(22): a = random.random() * 6.3; r = math.sqrt(random.random()); rock(kz if i % 3 == 0 else kr, (.022, .018, .014), C + Vector((math.cos(a) * r * .10, math.sin(a) * r * .075, .012)), i, .2, 2)
+    for i in range(6): z = .035 + (i // 3) * .06; yarma(bk, ic, Vector((.40 + (i % 3) * .06, -.32, z)), Vector((.46 + (i % 3) * .06, -.10, z)), .04, random.random() * 6)
+    render('b_tutsu' + ('_snow' if snow else ''), 84, 92, 25)
+
+def tasima():
+    """yerdeki yığınlar, saban, el arabası, sal, saman, ok sepeti, külçe kalıbı ve simgeler"""
+    d, u, up = _y3()
+    def M(sd): reset(sd); return dict(wd=mat('wd', WOOD, 5, (3, 3, .7), .6, rand=.2), rp=mat('rp', ROPE, 30), et=mat('et', ET, 7, bump=.4, rand=.15), yg=mat('yg', [(.62, .48, .36), (.80, .68, .54)], 9, bump=.3), km=mat('km', [(.55, .50, .40), (.76, .71, .60), (.88, .84, .74)], 9, bump=.3, rand=.05), fr=mat('fr', [(.12, .065, .03), (.26, .15, .08), (.42, .27, .15)], 24, bump=1, rand=.2), sz=mat('sz', STRAW, 9, bump=.2, rand=.1), wk=mat('wk', [(.2, .12, .045), (.42, .28, .12), (.58, .42, .2)], 34, bump=.8), st=mat('st', STONE, 6, bump=.6, rand=.15), ba=mat('ba', BAKIR, 8, bump=.15, rough=.3, rand=.08), tu=mat('tu', TUNC, 8, bump=.15, rough=.3, rand=.08), tz=mat('tz', [(.62, .62, .64), (.84, .84, .86), (.96, .96, .97)], 9, bump=.3, rand=.05), bl=mat('bl', [(.16, .20, .22), (.36, .42, .44), (.62, .66, .66)], 10, bump=.2), ku=mat('ku', [(.14, .035, .015), (.28, .09, .04), (.42, .17, .08)], 14, bump=.8, rand=.2), cu=mat('cu', [(.34, .24, .13), (.52, .40, .24), (.64, .52, .34)], 24, bump=.5, rand=.1), ip=mat('ip', [(.70, .62, .46), (.86, .80, .64)], 20, bump=.2), ky=mat('ky', [(.34, .08, .04), (.55, .17, .08)], 20, bump=.2), fl=mat('fl', [(.05, .055, .06), (.15, .16, .17), (.32, .33, .34)], 5, bump=.4))
+    def kemik(m, a, b, r=.014):
+        log(m['km'], a, b, r, seg=10, bk=.1); a, b = Vector(a), Vector(b); k = (b - a).normalized(); y = k.cross(up).normalized() if abs(k.z) < .9 else u
+        for e in (a, b):
+            for q in (-1, 1): rock(m['km'], (r * 1.35,) * 3, e + y * r * q - up * r * .6, 0, .05, 2)
+    m = M(121)                                                   # av yığını: post üstünde etler, kemikler
+    post(m['fr'], Vector((0, 0, .012)), d, u, .30, .20, 0)
+    for i, (x, y, s_) in enumerate(((-.10, 0, 1.1), (.05, .03, 1.2), (-.02, -.09, .9), (.15, -.04, .8))): p = d * x + u * y; rock(m['et'], (.075 * s_, .05 * s_, .045 * s_), p + up * .02, i * 1.7, .18, 4); rock(m['yg'], (.055 * s_, .016, .008), p + up * (.088 * s_ + .012), i * 1.7 + .3, .2, 3)
+    kemik(m, d * -.26 - u * .08 + up * .03, d * -.10 - u * .17 + up * .03, .016); kemik(m, d * .10 + u * .13 + up * .03, d * .27 + u * .05 + up * .035, .016); render('yg_av', 40, 28, 9)
+    m = M(122)                                                   # mal yığını: rulo post, kemik, çakmak, sepet
+    for i, (y, z) in enumerate(((-.06, .05), (.05, .05), (-.005, .135))): log(m['fr'], d * -.15 + u * y + up * z, d * .13 + u * y + up * z, .052, wob=.2, bk=.1); rope(m['rp'], d * -.02 + u * y + up * z, d, .056, 3, .007)
+    kemik(m, d * .16 - u * .12 + up * .02, d * .26 + u * .05 + up * .03, .015); kemik(m, d * .14 + u * .02 + up * .02, d * .27 - u * .06 + up * .05, .015); [rock(m['fl'], (.03, .022, .016), d * -.22 + u * q * .06, q, .2, 2, boxy=.3) for q in (-1, 0, 1)]; render('yg_mal', 36, 26, 9)
+    # saban: ağaç gövde, boyunduruğa giden ok, tutamak (sağa sürer)
+    m = M(123); r = (d + u * -.0).normalized(); A = d * -.05; log(m['wd'], A - d * .02 + up * .02, A - d * .20 + up * .42, .017, .013, bk=.2); log(m['wd'], A - d * .16 + up * .33, A - d * .21 + up * .34 + u * .07, .012, seg=8); log(m['wd'], A - d * .16 + up * .33, A - d * .21 + up * .34 - u * .07, .012, seg=8); log(m['wd'], A - d * .06 + up * .06, A + d * .13 - up * .035, .026, .010, bk=0); log(m['wd'], A - d * .055 + up * .12, A + d * .55 + up * .36, .016, .012, bk=.5); rock(m['st'], (.05, .025, .016), A + d * .11 - up * .03, math.pi / 4, .1, 3, boxy=.3, tilt=(0, .3)); rope(m['rp'], A + d * .005 + up * .145, d, .025, 4, .008); render('sb_saban', 60, 44, 8)
+    # iki tekerli araba: köylünün arkasında çekilir (sağa gider)
+    m = M(124)
+    def teker(c):
+        lathe_ = []; n = 26
+        for i in range(n): a0, a1 = math.tau * i / n, math.tau * (i + 1) / n; log(m['wd'], c + (d * math.cos(a0) + up * math.sin(a0)) * .125, c + (d * math.cos(a1) + up * math.sin(a1)) * .125, .017, seg=8, rings=2, bk=0)
+        for i in range(3): a = math.pi * i / 3 + .3; v = d * math.cos(a) + up * math.sin(a); log(m['wd'], c - v * .12, c + v * .12, .013, seg=8, rings=3, bk=0)
+        log(m['wd'], c - u * .025, c + u * .025, .032, seg=12, rings=2, bk=0)
+    teker(-u * -.17 + up * .14); teker(u * .19 + up * .14); log(m['wd'], u * -.20 + up * .14, u * .22 + up * .14, .016)
+    for i in range(6): y = -.13 + i * .052; log(m['wd'], d * -.21 + u * y + up * .20, d * .19 + u * y + up * .20, .025, wob=.06, bk=.05)
+    for y in (-.15, .15): log(m['wd'], d * -.22 + u * y + up * .30, d * .20 + u * y + up * .30, .014); [log(m['wd'], d * x + u * y + up * .2, d * x + u * y + up * .31, .012, seg=8) for x in (-.2, 0, .18)]; log(m['wd'], d * .15 + u * y * .8 + up * .20, d * .50 + u * y * .55 + up * .27, .014, bk=.2)
+    render('ar_bos', 56, 40, 10)
+    for i in range(5): log(m['wd'], d * -.23 + u * (-.10 + (i % 3) * .10 + (i // 3) * .05) + up * (.265 + (i // 3) * .085), d * .20 + u * (-.10 + (i % 3) * .10 + (i // 3) * .05) + up * (.265 + (i // 3) * .085), .046, wob=.12, bk=.1)
+    render('ar_odun', 56, 44, 10)
+    m = M(125); teker(u * .17 + up * .14); teker(u * -.17 + up * .14); log(m['wd'], u * -.20 + up * .14, u * .22 + up * .14, .016)
+    for i in range(6): y = -.13 + i * .052; log(m['wd'], d * -.21 + u * y + up * .20, d * .19 + u * y + up * .20, .025, wob=.06, bk=.05)
+    for y in (-.15, .15): log(m['wd'], d * .15 + u * y * .8 + up * .20, d * .50 + u * y * .55 + up * .27, .014, bk=.2)
+    for i, (x, y, z) in enumerate(((-.12, -.07, .22), (-.11, .08, .22), (.05, -.06, .22), (.07, .08, .22), (-.03, .01, .33))): rock(m['cu'], (.085, .07, .062), d * x + u * y + up * z, i, .10, 3); rope(m['rp'], d * x + u * y + up * (z + .115), up, .022, 2, .007)
+    render('ar_cuval', 56, 46, 10)
+    m = M(126)                                                   # sal
+    for i in range(7): y = -.21 + i * .07; log(m['wd'], d * -.40 + d * random.uniform(-.03, .03) + u * y + up * .02, d * .40 + d * random.uniform(-.03, .03) + u * y + up * .02, .036, wob=.12, bk=.1)
+    for x in (-.26, .26): log(m['wd'], d * x - u * .25 + up * .062, d * x + u * .25 + up * .062, .016); [rope(m['rp'], d * x + u * (-.21 + i * .07) + up * .025, d, .041, 2, .007) for i in range(7)]
+    basket(m['wk'], m['bl'], d * -.30 + u * .10 + up * .05, .06, 7, .02); render('sl_sal', 72, 40, 20)
+    m = M(127)                                                   # saman yığını
+    def yarim(q, t): a = q * math.tau; o = Vector((math.cos(a), math.sin(a), 0)); e = Vector((0, 0, .30)).lerp(o * .19, t) + up * .05 * math.sin(t * math.pi); dn = (o * .19 - Vector((0, 0, .30))).normalized(); return e, dn, (o - dn * o.dot(dn)).normalized()
+    lathe(m['sz'], [(.18, 0), (.16, .10), (.09, .22), (0, .30)], (0, 0, 0), 30, .1); thatch(m['sz'], yarim, 9, 130, .12, .0065, .03); log(m['wd'], (0, 0, 0), (0, 0, .38), .011, seg=8); render('sm_yigin', 32, 34, 9)
+    # simgeler
+    m = M(128); [log(m['wd'], d * (-.12 + i * .035) - up * .17, d * (-.03 + i * .035) + up * .10, .009, seg=8, bk=0) for i in range(5)]; [rock(m['fl'], (.018, .010, .03), d * (-.027 + i * .035) + up * .10, .8, .1, 2, boxy=.2) for i in range(5)]; rope(m['rp'], d * -.02 - up * .06, (d * .3 + up), .085, 4, .011); render('ik_okd', 26, 26, 13)
+    m = M(129); [kulce(m['ba'], d * x + u * y + up * z, -.78 + r, 1.75) for x, y, z, r in ((-.09, .03, -.13, .2), (.09, -.03, -.13, -.1), (.0, 0, -.05, .9))]; render('ik_bk', 26, 26, 13)
+    m = M(130); [kulce(m['tu'], d * x + u * y + up * z, -.78 + r, 1.75) for x, y, z, r in ((-.09, .03, -.13, .2), (.09, -.03, -.13, -.1), (.0, 0, -.05, .9))]; render('ik_tn', 26, 26, 13)
+    m = M(131); kase(m['wk'], m['tz'], (0, 0, -.14), .17, .75); [rock(m['tz'], (.022, .02, .018), d * (.05 * i) + up * .03 - u * .08, i, .2, 2, boxy=.6) for i in (-1, 0, 1)]; render('ik_tz', 26, 26, 13)
+    m = M(132); o = rock(m['et'], (.15, .11, .085), d * -.02 - up * .07, .4, .12, 4); rock(m['yg'], (.11, .03, .016), d * -.03 + up * .055 - u * .05, .8, .15, 3); kemik(m, d * .09 + up * .02, d * .21 + up * .11, .022); render('ik_et', 26, 26, 13)
+    m = M(133); [rock(m['ku'], (.034, .022, .125), d * x - up * .15, .5 + x, .22, 4) for x in (-.11, -.01, .09)]; log(m['wd'], d * -.19 + up * .11, d * .19 + up * .12, .013, seg=10); [rope(m['rp'], d * x + up * .10, up, .010, 3, .006) for x in (-.11, -.01, .09)]; render('ik_ke', 26, 26, 13)
+    m = M(134); [log(m['ip' if i != 1 else 'ky'], d * -.16 + u * y + up * z, d * .16 + u * y + up * z, .062, wob=.05, bk=0) for i, (y, z) in enumerate(((-.065, -.09), (.065, -.09), (0, .02)))]; render('ik_km', 26, 26, 13)
+    m = M(135)
+    for i in range(150): a = random.random() * 6.3; q = math.sqrt(random.random()) * .045; o = d * math.cos(a) * q + u * math.sin(a) * q; k = 1 + 2.6 * abs(random.uniform(-1, 1)); log(m['sz'], o * 2.6 - up * .19, o * 2.4 + up * .15, .0055, seg=4, rings=2, bk=0)
+    rope(m['rp'], -up * .02, up, .098, 5, .011); render('ik_sm', 26, 26, 13)
+
+JOBS = {'maden': lambda: [f(*a) for f in (dokum, tezgah) for a in ((0,), (1,), (0, 's'))] + [tutsuhane(0), tutsuhane(1), tasima()], 'maden1': lambda: [dokum(), dokum(1), dokum(0, 's')], 'maden2': lambda: [tezgah(), tezgah(1), tezgah(0, 's')], 'maden3': lambda: [tutsuhane(), tutsuhane(1)], 'tasima': tasima, 'zincir': lambda: [f(*a) for f in (ogutme, firin, gergi) for a in ((0,), (1,), (0, 's'))] + [zincir_esya()], 'otcu': lambda: [otcu(0), otcu(1), otcu(0, 's')] + [sifali(i) for i in range(3)] + [otesya()], 'odunluk': lambda: [odunluk(k, s, 'odl%d' % k if k < 4 else 'b_odunluk') for k in range(5) for s in (0, 1)] + [odunluk(-1), kutuk(0), kutuk(1), yakacak()], 'odunluk1': lambda: [odunluk(4, 0, 'b_odunluk'), kutuk(0), kutuk(1), yakacak()],
         'bos': lambda: None, 'hikaye': lambda: [hikaye('halka_a'), hikaye('halka_o'), hikaye('halka_a', 1), hikaye('halka_o', 1), hikaye('buz'), hikaye('sal'), hikaye('kazik'), hikaye('ikon')], 'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
         'kule': lambda: [kule(s, p) for s in (0, 1) for p in 'bf'] + [kule(0, 's')],
         'pazar': lambda: [pazar(0), pazar(1), pazar(0, 's')], 'pazar1': lambda: pazar(0),

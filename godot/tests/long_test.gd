@@ -56,13 +56,15 @@ func want_list() -> Array:
 		w.append("odunluk")
 	if g.cap() - pop <= 1:
 		w.append("hut")
-	if g.count("store") < 1 + pop / 12:
+	if g.count("store") < 1 + pop / 12 or (g.count("store") < 2 + pop / 8 and not Game.Yig.dolu(g).is_empty()):
 		w.append("store")
 	if g.count("field") < mini(30, 2 + pop / 3) and g.age >= 1:
 		w.append("field")
-	for k in ["healer", "otcu", "well", "workshop", "gergi", "tailor", "ogut", "firin", "rack", "lodge", "shaman", "grave", "totem"]:
+	for k in ["healer", "otcu", "well", "workshop", "gergi", "tailor", "ogut", "firin", "rack", "tezgah", "dokum", "lodge", "shaman", "grave", "totem"]:
 		if g.count(k) < 1:
 			w.append(k)
+	if g.day > 25 and g.count("forester") < 1 + pop / 40:
+		w.append("forester")
 	if g.count("fish") < 1:
 		w.append("fish")
 	if g.count("pen") < 2:
@@ -104,7 +106,7 @@ func player_day() -> void:
 			break
 	# yükseltme
 	for b in g.bld:
-		if b.done and not b.up and (b.k == "hut" or b.k == "store") and b.lv < 2 and g.can_upgrade(b) == "ok":
+		if b.done and not b.up and (b.k == "hut" or b.k == "store" or b.k == "rack") and b.lv < 2 and g.can_upgrade(b) == "ok":
 			g.upgrade(b)
 			break
 	# yapı

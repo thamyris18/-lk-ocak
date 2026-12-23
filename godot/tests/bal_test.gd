@@ -56,13 +56,15 @@ func want_list() -> Array:
 		w.append("odunluk")
 	if g.cap() - pop <= 1:
 		w.append("hut")
-	if g.count("store") < 1 + pop / 12:
+	if g.count("store") < 1 + pop / 12 or (g.count("store") < 2 + pop / 8 and not Game.Yig.dolu(g).is_empty()):
 		w.append("store")
 	if g.count("field") < mini(60, 2 + pop / 3) and g.age >= 1:   # 30'da kalan köy 100 kişiyi geçince kıtlığa giriyordu
 		w.append("field")
-	for k in ["healer", "otcu", "well", "workshop", "gergi", "tailor", "ogut", "firin", "rack", "lodge", "shaman", "grave", "totem"]:
+	for k in ["healer", "otcu", "well", "workshop", "gergi", "tailor", "ogut", "firin", "rack", "tezgah", "dokum", "lodge", "shaman", "grave", "totem"]:
 		if g.count(k) < 1:
 			w.append(k)
+	if g.day > 25 and g.count("forester") < 1 + pop / 40:
+		w.append("forester")
 	if g.count("fish") < 1:
 		w.append("fish")
 	if g.count("pen") < 2:
@@ -110,7 +112,7 @@ func player_day() -> void:
 			break
 	# yükseltme
 	for b in g.bld:
-		if b.done and not b.up and (b.k == "hut" or b.k == "store") and b.lv < 2 and g.can_upgrade(b) == "ok":
+		if b.done and not b.up and (b.k == "hut" or b.k == "store" or b.k == "rack") and b.lv < 2 and g.can_upgrade(b) == "ok":
 			g.upgrade(b)
 			break
 	# yapı
@@ -167,7 +169,7 @@ func _init() -> void:
 				if not age_day.has(g.age):
 					age_day[g.age] = g.day
 				if g.day % (10 if days <= 400 else 50) == 0:
-					rows.append("g%d k%d y%d o%d t%d su%d bil%d kül%d çağ%d hasta%d soğuk%d ceset%d şifacı%d kuyu%d giysi%d" % [g.day, g.vil.size(), int(g.st.f), int(g.st.w), int(g.st.s), int(g.st.wa), g.kp, int(g.cult), g.age, g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.cold).size(), g.bodies.size(), g.vil.filter(func(v): return v.role == "heal").size(), g.count("well"), int(g.st.get("c", 0))])
+					rows.append("g%d k%d y%d(et%d kuru%d) yk%d o%d t%d su%d bil%d kül%d çağ%d hasta%d soğuk%d ceset%d şifacı%d kuyu%d giysi%d" % [g.day, g.vil.size(), int(g.st.f), g.st.et, g.st.ke, g.st.yk, int(g.st.w), int(g.st.s), int(g.st.wa), g.kp, int(g.cult), g.age, g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.cold).size(), g.bodies.size(), g.vil.filter(func(v): return v.role == "heal").size(), g.count("well"), int(g.st.get("c", 0))])
 					var rc := {}
 					for v in g.vil:
 						if not v.child:
@@ -185,6 +187,7 @@ func _init() -> void:
 		print("  hikâye: ", g.saga.book.map(func(q): return "g%d %s" % [q[0], q[1]]), " bitti ", g.saga.done, " şimdi ", g.saga.k, " ", g.saga.tk, " armağan ", g.saga.perk)
 		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
 		print("  zincir: un %d, ekmek %d, deri %d · depoda tahıl %d, un %d, ham deri %d, yakacak %d, ot %d" % [g.stats.get("z_ogut", 0), g.stats.get("z_firin", 0), g.stats.get("z_derici", 0), g.st.ta, g.st.un, g.st.hd, g.st.yk, g.st.ot])
+		print("  yeni: kuru et %d, kumaş %d, külçe %d · fidan %d · kule oku yapılan %d atılan %d · kesilen hayvan %d, kurt kapan %d · öküz %d saman %d · cevher %d tuz %d çakmak %d · alet niteliği %.1f · dolu %s · yığın %d · depo %d" % [g.stats.get("z_kurut", 0), g.stats.get("z_doku", 0), g.stats.get("z_dokum", 0), g.stats.get("fidan", 0), g.stats.get("okn", 0), g.stats.get("okat", 0), g.stats.get("kes", 0), g.stats.get("agil_kurt", 0), Game.Agil.okuz(g), g.st.sm, g.st.cu, g.st.tz, g.st.fl, g.tq, str(Game.Yig.dolu(g)), g.yig.size(), g.count("store")])
 		print("  silah: %s · kırılan %d, tamir %d · alet %d · deri %d kemik %d · " % [Game.Don.kabile(g), int(g.stats.get("kirik", 0)), int(g.stats.get("tamir", 0)), g.st.t, g.st.h, g.st.b] + Game.Giy.ozet(g) + " · lif %d yün %d" % [g.st.li, g.st.yu])
 		print("  akıl: kriz ", g.stats.get("crises", 0), " ilham ", g.stats.get("insp", 0), " hayal ", g.stats.get("dreams", 0), " ayrılan ", g.stats.get("left", 0), " eş ", g.vil.filter(func(v): return int(v.get("mate", -1)) >= 0).size() / 2, " ortalama keyif ", int(g.avg_hap()))
 		var reqs := []
