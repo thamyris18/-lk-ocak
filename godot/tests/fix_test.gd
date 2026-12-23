@@ -3497,6 +3497,22 @@ func _parti3(ok: Array) -> void:
 	var kz: int = h.kp
 	h.day = 25
 	Game.Saga.gun(h)
+	# eklentilerden önceki gerçek bir kayıt: açılır, üç gün oynanır, tek betik hatası çıkmaz (bal alanı yoktu, şifacı takılıyordu)
+	var hs := HataSay.new()
+	OS.add_logger(hs)
+	var ek := Game.new()
+	ek.load_data(JSON.parse_string(FileAccess.get_file_as_string("res://tests/eski_kayit.json")))
+	var eg := ek.day
+	while ek.day < eg + 3:
+		ek.update(0.1)
+		if ek.event != null:
+			ek.resolve_event(0)
+	ek.do_ritual("solen", ek.vil[0])
+	OS.remove_logger(hs)
+	ok.append(["eski kayıt hatasız oynanır (%d hata) %s" % [hs.n, hs.ilk], hs.n == 0 and ek.st.has("bl") and ek.vil.size() > 20])
+	var dg := Game.new()
+	ok.append(["yiyecek çeşidinin payı giderek azalır", dg.cesit_hap(1) == 8 and dg.cesit_hap(5) < 30 and dg.cesit_hap(20) == 32])
+	ok.append(["keyif tavanı yumuşak", dg.hap_hedef(70.0) == 70.0 and dg.hap_hedef(110.0) < 95.0 and dg.hap_hedef(110.0) > 90.0])
 	ok.append(["yeni armağanlar işler", h.cult >= c0 + 4.0 and int(h.st.yu) == yu + 3 and h.kp > kz])
 
 func _parti2(ok: Array) -> void:
@@ -3663,3 +3679,12 @@ func _parti2(ok: Array) -> void:
 	g.day = Game.SDAYS * 11
 	Game.Bah.gun(g)
 	ok.append(["kışın toplanmayan elma düşer", int(ag.el) == 0])
+
+
+class HataSay extends Logger:
+	var n := 0
+	var ilk := ""
+	func _log_error(_f, dosya, satir, kod, neden, _e, _t, _b) -> void:
+		n += 1
+		if ilk == "":
+			ilk = "%s:%d %s %s" % [dosya, satir, kod, neden]

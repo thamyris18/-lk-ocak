@@ -8,13 +8,14 @@ var ust := 0      # köyün ortalama keyfi 95'in üstünde olan gün
 var sefer := {}
 var sel_n := 0
 var kr_n := 0
+var su_alti := 0
 
 func want_list() -> Array:
 	var w := super()
 	if not yeni:
 		return w
 	var pop := g.vil.size()
-	if g.day > 25 and w.filter(func(k): return k in ["hut", "store", "field", "odunluk"]).is_empty():
+	if g.day > 25 and w.filter(func(k): return k in ["hut", "store", "field", "odunluk", "tower", "healer", "tailor", "otcu"]).is_empty():
 		for k in ["oyun", "mesale", "ciceklik", "kutuk", "flama", "kafatasi", "iskele"]:
 			if g.count(k) < 1:
 				w.push_front(k)
@@ -74,7 +75,9 @@ func _initialize() -> void:
 	var t0 := Time.get_ticks_msec()
 	var ara := []
 	g.toast.connect(func(m, _k):
-		if m.begins_with("Akarsu taştı"): sel_n += 1
+		if m.begins_with("Akarsu taştı"): 
+			sel_n += 1
+			su_alti += g.bld.filter(func(b): return Game.Sel.suda(g, b.i, b.j)).size()
 		if m.begins_with("Setler tuttu"): kr_n += 1
 		if m.begins_with("Taşkın:"): ara.append("g%d %s" % [g.day, m]))
 	while g.day < int(a[0]) and not g.over:
@@ -87,8 +90,8 @@ func _initialize() -> void:
 			player_day()
 			if Game.Saga.git_neden(g) == "":
 				Game.Saga.git(g)
-			if g.day % 40 == 0:
-				ara.append("g%d k%d keyif%d" % [g.day, g.vil.size(), roundi(g.vil.reduce(func(t, v): return t + v.hap, 0.0) / maxi(1, g.vil.size()))])
-	print("z%d t%s %s | gün %d köylü %d (en çok %d) çağ %d keyif %.0f (95+ %d gün) ölüm %d %s | bilgi %d buluş %d kültür %d hikâye %d | yiy %d bal %d | taşkın %d set tuttu %d sefer %s | %.0f sn%s" % [g.diff, a[1], a[3], g.day, g.vil.size(), g.stats.get("maxpop", 0), g.age, hap_t / maxf(1, hap_n), ust, g.stats.get("deaths", 0), str(g.stats.get("dc", {})), g.kp, g.tech.size(), int(g.cult), g.saga.done.size(), g.yiyecek(), g.st.bl, sel_n, kr_n, str(sefer), (Time.get_ticks_msec() - t0) / 1000.0, " DAĞILDI" if g.over else ""])
+			if g.day % 20 == 0:
+				ara.append("g%d k%d ham%d çeşit%d bekl%d olay%d keyif%d" % [g.day, g.vil.size(), g.hap_ham, g.cesit, g.beklenti(), g.mood_bonus(), roundi(g.vil.reduce(func(t, v): return t + v.hap, 0.0) / maxi(1, g.vil.size()))])
+	print("z%d t%s %s | gün %d köylü %d (en çok %d) çağ %d keyif %.0f (95+ %d gün) ölüm %d %s | bilgi %d buluş %d kültür %d hikâye %d | yiy %d bal %d | taşkın %d (su altında %d) set tuttu %d sefer %s | %.0f sn%s" % [g.diff, a[1], a[3], g.day, g.vil.size(), g.stats.get("maxpop", 0), g.age, hap_t / maxf(1, hap_n), ust, g.stats.get("deaths", 0), str(g.stats.get("dc", {})), g.kp, g.tech.size(), int(g.cult), g.saga.done.size(), g.yiyecek(), g.st.bl, sel_n, su_alti, kr_n, str(sefer), (Time.get_ticks_msec() - t0) / 1000.0, " DAĞILDI" if g.over else ""])
 	print("   ", ara)
 	quit()

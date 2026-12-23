@@ -80,7 +80,7 @@ static func tehlike(g, y: String, m: Array) -> int:
 	var av := 0.0
 	for v in m:
 		av += g.lvl(v, "hunt") + (2.0 if v.role == "hunt" else 0.0)
-	return clampi(roundi(17.0 * float(YER[y].rs) - minf(12.0, av * 1.6) - (m.size() - 2) * 1.5), 3, 45)
+	return clampi(roundi((17.0 * float(YER[y].rs) - minf(12.0, av * 1.6) - (m.size() - 2) * 1.5) * [0.6, 1.0, 1.3][g.diff]), 3, 45)
 
 static func tehlike_ad(p: int) -> String:
 	return "az" if p < 10 else ("orta" if p < 20 else "yüksek")
@@ -193,7 +193,7 @@ static func don(g) -> void:
 	var kazan := {}
 	match _cek(YER[y].h):
 		"bilgi":
-			var n := roundi((2 + randi() % 3) * maxf(1.0, k))
+			var n := roundi((4 + randi() % 4 + g.age * 2) * maxf(1.0, k))
 			g.gain_kp(n, "uzak sefer")
 			msg.append("Uzak bir kabilenin ateşinde yeni şeyler öğrendiler (+%d bilgi)." % n)
 		"ganimet":
@@ -275,14 +275,14 @@ static func _yer_bul(g) -> String:
 		g.reveal(tb.i + 0.5, tb.j + 0.5, 6)
 		return "Uzakta duman gördüler: %s kabilesinin köyünü haritaya işlediler." % tb.n
 	if hid.is_empty():
-		g.gain_kp(2, "uzak sefer")
-		return "Gezdikleri yerleri bir bir anlattılar (+2 bilgi)."
+		g.gain_kp(4, "uzak sefer")
+		return "Gezdikleri yerleri bir bir anlattılar (+4 bilgi)."
 	var sp: Dictionary = hid.pick_random()
 	g.reveal(sp.i + 0.5, sp.j + 0.5, 6)
 	return "Yeni bir yer buldular, haritaya işlediler: %s." % g.SPECS[sp.spk].n.to_lower()
 
 static func _kaza(g, geri: Array) -> String:
-	if randf() < 0.35 and geri.size() > 1:
+	if randf() < [0.0, 0.35, 0.45][g.diff] and geri.size() > 1:   # Huzurlu'da yolda kimse ölmez
 		var o: Dictionary = geri.pick_random()
 		geri.erase(o)
 		g.vil.erase(o)

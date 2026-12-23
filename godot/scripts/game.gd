@@ -465,6 +465,8 @@ var ad := ""                       # köyün adı (oyuncu değiştirebilir)
 var oyku: Array = []               # köyün öyküsü (oyku.gd)
 var oyku_o := 0                    # son yılbaşındaki ölü sayısı
 var kapi_n := 0                    # bitmiş duvar kapısı sayısı (kapi.gd)
+var hap_ham := 0.0                 # keyfin tavansız hedefi, köy ortalaması (denge ölçümü; kayda girmez)
+var cesit := 0                     # dünkü yiyecek çeşidi
 var sel := {}                      # bahar taşkını (sel.gd)
 var sel_k := {}                    # su altındaki kareler (hızlı arama; kayda girmez)
 var sel_ver := 0
@@ -968,6 +970,16 @@ func upd_pack() -> void:
 ## büyüyen ve gelişen kabile daha çok şey bekler (Huzurlu'da yok): keyif tavanda takılı kalmasın, olaylar hissedilsin
 func beklenti() -> int:
 	return 0 if diff == 0 else clampi((vil.size() - 20) / 4, 0, 20) + 3 * mini(age, 3)
+
+## yiyecek çeşidi: ilk iki çeşit çok, sonrakiler giderek az sevindirir (bal, elma, ekmek derken keyif tavana yapışıyordu)
+const CESIT_HAP := [0, 8, 16, 21, 25, 28, 30, 31, 32]
+
+func cesit_hap(n: int) -> int:
+	return CESIT_HAP[clampi(n, 0, CESIT_HAP.size() - 1)]
+
+## 80'in üstünde her yeni sevinç yarıdan az sayılır: iyi köy 85–93'te gezer, kötü gün de şenlik de hissedilir
+func hap_hedef(x: float) -> float:
+	return x if x <= 80.0 else 80.0 + (x - 80.0) * 0.45
 
 func trait_hap(v: Dictionary) -> int:
 	match v.get("tr", ""):
@@ -5322,12 +5334,17 @@ func new_day() -> void:
 	var shelter := pop <= cap()   # ocağın başında iki kişilik yer var; fazlası açıkta
 	var old_bodies := bodies.filter(func(bd): return day - bd.d >= 2).size()
 	# herkese ortak pay bir kez hesaplanır (kalabalık köyde gün başı takılmasın)
-	var ortak: float = 40 - beklenti() - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + variety * 8 + suslu - (15 if cold else (5 if cig else 0)) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if yiyecek() > pop * 8 else 0) - (roundi(6.0 * lapa) if tech.has("ekmek") else 0) + (3 if st.p > 0 else 0) + faith_bonus() + mood_bonus() + chief_hap()
+	var ortak: float = 40 - beklenti() - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + cesit_hap(variety) + suslu - (15 if cold else (5 if cig else 0)) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if yiyecek() > pop * 8 else 0) - (roundi(6.0 * lapa) if tech.has("ekmek") else 0) + (3 if st.p > 0 else 0) + faith_bonus() + mood_bonus() + chief_hap()
+	var ham := 0.0
 	for v in vil:
 		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
 		var target: float = ortak - v.th * 15 + social_hap(v) + (8 if int(v.ev) >= 0 else (0 if shelter else -12)) - v.hunger * 15 + ((8 if int(v.get("oyd", -9)) >= day - 1 else 5) if v.child else 0) - (12 if v.cold else 0) - (10 if v.sick else 0) + trait_hap(v) + (4 if int(v.get("hd", -9)) >= day - 1 else 0) + tore_hap(v) + mem_hap(v)
+		ham += target
+		target = hap_hedef(target)
 		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
+	hap_ham = ham / maxf(1.0, vil.size())
+	cesit = variety
 	food_yest = food_today
 	food_today = {}
 	# bulaşma hasta oranıyla büyür: kalabalık köyde tek hasta salgın başlatmasın
@@ -5911,6 +5928,9 @@ func load_data(d: Dictionary) -> bool:
 	st["ar"] = int(d.st.get("ar", 0))
 	for lk in ["li", "yu", "kc", "yk", "ot", "ta", "un", "hd", "et", "ke", "ok", "sm", "tz", "km", "bk", "tn", "ab"]:
 		st[lk] = int(d.st.get(lk, 0))
+	for lk in RESN:   # sonradan eklenen her kaynak (bal gibi) eski kayıtta sıfırdan başlar
+		if not st.has(lk):
+			st[lk] = 0
 	st["wa"] = int(d.st.get("wa", 25))
 	want = {"wood": 0, "stone": 0, "gather": 0, "water": 0, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
