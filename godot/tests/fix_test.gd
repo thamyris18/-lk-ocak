@@ -5,6 +5,7 @@ func _init():
 		seed(1)
 		var oky := []
 		_yikim(oky)
+		_kalabalik(oky)
 		_bitir(oky)
 		return
 	seed(20261218)   # aynı sırayla rastgele: denetimler kararlı olsun
@@ -17,6 +18,7 @@ func _init():
 		_ekmek(ok)
 		_mallar(ok)
 		_yikim(ok)
+		_kalabalik(ok)
 		_harita_on(ok)
 		_bitir(ok)
 		return
@@ -867,7 +869,16 @@ func _init():
 		gl.st.h = 60
 		gl.st.cu = 20
 		gl.tribe_ally(tbq)
-	ok.append(["bütün komşular müttefik: birlik zaferi", gl.allies() == gl.tribes.size() and int(gl.stats.get("uwin", 0)) == 1 and gl.scen_goal()[0] == 1])
+	gl.check_union()
+	ok.append(["bütün komşular müttefik: iki yıllık birlik sayımı başlar", int(gl.stats.get("uwin", 0)) == 0 and gl.birlik_kalan() == Game.BIRLIK_GUN])
+	gl.tribes[0].al = false
+	gl.check_union()
+	ok.append(["bir komşu ayrılınca sayım bozulur", gl.birlik_kalan() == -1])
+	gl.tribes[0].al = true
+	gl.check_union()
+	gl.day += Game.BIRLIK_GUN
+	gl.check_union()
+	ok.append(["birlik iki yıl sürünce birlik zaferi", gl.allies() == gl.tribes.size() and int(gl.stats.get("uwin", 0)) == 1 and gl.scen_goal()[0] == 1])
 	ok.append(["müttefik akını küçültür", gl.raid_size() >= 2])
 	tbL.rel = 20
 	gl.late_tribe_day(tbL)
@@ -1612,6 +1623,7 @@ func _init():
 		_ekmek(ok)
 		_mallar(ok)
 		_yikim(ok)
+		_kalabalik(ok)
 		_harita_on(ok)
 	_bitir(ok)
 
@@ -2710,6 +2722,87 @@ func _yikim(ok: Array) -> void:
 	for b in g.field_group(fg):
 		Y.kaldir(g, b)
 	ok.append(["tarla parsel parsel sökülür", g.field_group(fg).is_empty()])
+
+## İpuçları (ipucu.gd) ve kalabalık köy: doğum arası, ekmek kişisi, lapa
+func _kalabalik(ok: Array) -> void:
+	var I = load("res://scripts/ipucu.gd")
+	var St = load("res://scripts/stil.gd")
+	var kotu := []
+	var BCAT: Dictionary = load("res://scripts/ui.gd").BCAT
+	for k in I.L:
+		var e: Dictionary = I.L[k]
+		if not BCAT.has(e.kat) or (e.has("tech") and not Game.TECH.any(func(x): return x.k == e.tech)) or (not e.has("tech") and not e.get("hz", false)):
+			kotu.append(k)
+		for h in e.h:
+			var ad: String = h[0] if h is Array else h
+			if ad.begins_with("bina:"):
+				if not Game.BD.has(ad.substr(5)):
+					kotu.append(ad)
+			elif ad.begins_with("is:"):
+				if not St.IS.has(ad.substr(3)):
+					kotu.append(ad)
+			elif not ad.begins_with("=") and not ad.begins_with("@") and not (St.KAYNAK.has(ad) and (h is Array or Game.RESN.has(ad))):
+				kotu.append(ad)
+	ok.append(["ipuçlarındaki bina, mal, buluş ve sekmeler var %s" % str(kotu), kotu.is_empty()])
+	var g := Game.new()
+	g.seed_override = 91
+	g.fresh_game()
+	var gec := []
+	g.day = 0
+	ok.append(["ilk gün ipucu yok", I.sirada(g, [], gec) == "" and gec.is_empty()])
+	g.day = 3
+	ok.append(["odunluk yoksa yakacak ipucu çıkar, okununca çıkmaz", I.sirada(g, [], gec) == "odun" and I.sirada(g, ["odun"], gec) == ""])
+	g.tech.ekmek = 1
+	ok.append(["buluş öğrenilince zinciri anlatılır, eksik binalar bilinir", I.sirada(g, ["odun"], gec) == "ekmek" and I.eksik(g, "ekmek") == ["ogut", "firin"]])
+	var f := g.fire()
+	g.add_bld("ogut", f.i + 3, f.j, true)
+	g.add_bld("firin", f.i - 3, f.j, true)
+	ok.append(["binaları kurulu zincir sessizce geçilir", I.sirada(g, ["odun"], gec) == "" and gec == ["ekmek"]])
+	# doğum arası
+	g.faith = ""
+	g.tore = {}
+	var a0 := g.dogum_ara()
+	while g.vil.size() < 120:
+		g.add_vil(f.i + 1.0, f.j + 1.0)
+	ok.append(["kalabalıkta doğum seyrekleşir (%d → %d gün)" % [a0, g.dogum_ara()], a0 == 3 and g.dogum_ara() == 11])
+	# izci: köyün çevresi bilinince haritanın ucuna gider, komşular bulunur
+	var gi := Game.new()
+	gi.seed_override = 300
+	gi.fresh_game()
+	gi.reveal(gi.fire().i, gi.fire().j, 60)
+	var iz: Dictionary = gi.vil[0]
+	var sn := 0
+	for q in 14:
+		if iz.job == null and not gi.send_scout(iz):
+			break
+		sn += 1
+		for w in 40:
+			if iz.job != null and not iz.path.is_empty():
+				var son: Vector2 = iz.path[-1]
+				iz.x = son.x
+				iz.y = son.y
+				iz.path = []
+				gi.reveal(iz.x, iz.y, 9)
+			if iz.job == null:
+				break
+			gi.update_v(iz, 0.05)
+	gi.tribe_day()
+	ok.append(["izci uzaktaki komşuları da bulur (%d keşif, %d komşu)" % [sn, gi.tribes.filter(func(tb): return tb.found).size()], sn >= 5 and gi.tribes.filter(func(tb): return tb.found).size() >= 2])
+	# ekmek: yönetim kalabalığa yetecek fırıncı ayırır, danışman eksik fırını söyler
+	g.st.merge({"ta": 2000, "un": 55, "f": 0, "et": 0, "ke": 0, "yk": 300, "w": 400, "s": 300, "wa": 400}, true)
+	for q in 4:
+		g.add_bld("ogut", f.i + 4 + q, f.j + 4, true)
+		g.add_bld("firin", f.i - 4 - q, f.j - 4, true)
+	var t := g.mgr_target()
+	ok.append(["yönetim 120 kişiye yetecek fırıncı ve öğütücü ayırır (%d, %d)" % [t.firin, t.ogut], t.firin >= 5 and t.ogut >= 4])
+	g.Zin.ye(g, 100)
+	ok.append(["hazır yemek yokken yemek lapadır", is_equal_approx(g.lapa, 1.0)])
+	for b in g.bld.filter(func(b): return b.k == "firin").slice(1):
+		g.remove_bld(b)
+	ok.append(["danışman eksik fırını söyler", g.Zin.firin_az(g) >= 1 and g.advice().size() > 0])
+	g.st.f = 300
+	g.Zin.ye(g, 100)
+	ok.append(["ekmek varken lapa yenmez", g.lapa == 0.0 and g.Zin.firin_az(g) == 0])
 
 ## Yeni kabile penceresindeki harita resmi, oynanacak haritanın aynısı mı (harita_on.gd)
 func _harita_on(ok: Array) -> void:

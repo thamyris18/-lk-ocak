@@ -163,6 +163,7 @@ func _init() -> void:
 	var foes0 := g.raiders.size()
 	run(40)
 	print("kule bekçi ", g.vil.filter(func(v): return v.role == "guard").size(), " ok atışı sonrası akıncı ", foes0, "->", g.raiders.size(), " taş duvar ", wl)
+	g.st.merge({"w": 400, "s": 700, "tn": 40}, true)
 	var an = null
 	for dx in range(-10, 10):
 		an = g.place("anit", c0.x + dx, c0.y + 13)

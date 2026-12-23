@@ -11,7 +11,7 @@ boot_splash/fullsize=true
 boot_splash/use_filter=true
 
 config/name="İlk Ocak"
-config/version="1.3"
+config/version="1.4"
 config/quit_on_go_back=false
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")

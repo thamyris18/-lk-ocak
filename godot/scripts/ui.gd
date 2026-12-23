@@ -11,6 +11,7 @@ const FIRE := Color("f0a63a")
 const PANEL := Color(0.16, 0.11, 0.07, 0.9)
 const EDGE := Color(1, 0.86, 0.63, 0.25)
 const Stil := preload("res://scripts/stil.gd")
+const Ipu := preload("res://scripts/ipucu.gd")
 
 var lbl := {}
 var tday: Label
@@ -956,7 +957,8 @@ func _render_build() -> void:
 		bd.visible = not cl.visible
 		var wok: bool = g.st.w >= cst.w
 		var sok: bool = g.st.s >= cst.s
-		var bkey := "%d%s%d%s" % [cst.w, wok, cst.s, sok]
+		var tok: bool = int(g.st.get("tn", 0)) >= int(cst.get("tn", 0))
+		var bkey := "%d%s%d%s%s" % [cst.w, wok, cst.s, sok, tok]
 		if bd.visible and str(b.get_meta("bkey", "")) != bkey:
 			b.set_meta("bkey", bkey)
 			var e := []
@@ -964,7 +966,9 @@ func _render_build() -> void:
 				e.append(["w", int(cst.w), wok])
 			if int(cst.s) > 0:
 				e.append(["s", int(cst.s), sok])
-			Stil.bedel(self, bd, e, 13, 17.0)
+			if int(cst.get("tn", 0)) > 0:
+				e.append(["tn", int(cst.tn), tok])
+			Stil.bedel(self, bd, e, 13 if e.size() < 3 else 11, 17.0 if e.size() < 3 else 13.0)   # üç bedel karta sığsın
 		b.modulate = Color(1, 1, 1, 0.62 if lock else 1.0)
 		b.get_meta("icon").dim = lock or not ok
 	build_note.text = BCAT[bcat].d + " Soluk yapılar kilitli: altında gereken buluş yazar. Kırmızı sayı: malzeme yetmiyor."
@@ -1279,6 +1283,9 @@ func _toast_yer() -> void:
 		dim.visible = mo and not (tree != null and tree.visible)
 	mid_box.modulate.a = 0.0 if mo else 1.0
 	var alt: float = card.global_position.y - 6.0 if card.visible else INF
+	toasts.position.y = 148.0 if mini.acik else 100.0
+	if ipu_box != null and ipu_box.visible:   # ipucu kutusunun altına binmesinler
+		toasts.position.y = maxf(toasts.position.y, ipu_box.position.y + mid_box.position.y + ipu_box.size.y + 4.0)
 	var y := toasts.global_position.y
 	for c: Control in toasts.get_children():
 		if c.is_queued_for_deletion():
@@ -1519,14 +1526,13 @@ func show_depo() -> void:
 		depo_v = m[1]
 		root_ref().add_child(depo_box)
 		m[2].text = "Depo"
-		var kx := _button("")
-		kx.custom_minimum_size = Vector2(38, 32)
-		kx.icon = null
-		var kxs := Stil.simge("kapat", 16.0)
-		kxs.set_anchors_preset(Control.PRESET_FULL_RECT)
-		kx.add_child(kxs)
-		kx.pressed.connect(func(): depo_box.visible = false)
-		m[2].get_parent().add_child(kx)
+		var nb := _button("Nasıl yapılır?")
+		nb.add_theme_font_size_override("font_size", 13)
+		nb.pressed.connect(func():
+			depo_box.visible = false
+			show_nasil())
+		m[2].get_parent().add_child(nb)
+		_modal_kapat(m[2], func(): depo_box.visible = false)
 		depo_l = m[3]
 		depo_v.add_theme_constant_override("separation", 5)
 		for gr in DEPO:
@@ -1889,6 +1895,8 @@ func _cost_s(c: Dictionary) -> String:
 		a.append("%d odun" % c.w)
 	if c.s > 0:
 		a.append("%d taş" % c.s)
+	if int(c.get("tn", 0)) > 0:
+		a.append("%d tunç külçe" % c.tn)
 	return ", ".join(a) if not a.is_empty() else "bedava"
 
 
@@ -2124,7 +2132,7 @@ func render_acts(sel) -> void:
 				_act("Silah ›", func(): acts_sil = true)
 			_act("Keşfe gönder", func():
 				if not g.send_scout(v):
-					show_toast("Yakında keşfedilecek yer kalmadı.", false), v.job != null and v.job.type == "scout")
+					show_toast("Gidilebilecek yerlerin hepsi biliniyor.", false), v.job != null and v.job.type == "scout")
 	elif sel.has("spk"):
 		var sp: Dictionary = sel
 		if sp.spk == "cave" and not sp.done:
@@ -2773,6 +2781,142 @@ const TUT := [
 	"Son adım: ilk kışı atlat! Yiyecek ve yakacak biriktir, kulübeleri tamamla.",
 ]
 
+# ---------------- ipuçları (ipucu.gd): zincir simgeleriyle, her biri bir kez ----------------
+var ipu_box: PanelContainer
+var ipu_v: VBoxContainer
+var ipu_k := ""            # görünen ipucu
+var ipu_t := 0.0           # ne zaman açıldı
+var ipu_son := -99.0       # son kapanış (gerçek saniye)
+var ipu_bak := 0.0
+
+func _ipu_kur(mid: VBoxContainer) -> void:
+	ipu_box = _panel(Color(0.2, 0.13, 0.06, 0.95))
+	ipu_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ipu_box.get_theme_stylebox("panel").border_color = FIRE
+	ipu_box.visible = false
+	ipu_v = VBoxContainer.new()
+	ipu_v.add_theme_constant_override("separation", 3)
+	ipu_v.custom_minimum_size = Vector2(286, 0)   # küçük harita ile görevler kutusunun arası
+	ipu_box.add_child(ipu_v)
+	mid.add_child(ipu_box)
+	mid.move_child(ipu_box, 0)
+
+func _ipu_tick(busy: bool) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var uygun: bool = not busy and not any_sheet() and not modal_open() and main.cfg.get("ipucu", true) and main.ipucu_ac and not g.over and (g.tut < 0 or g.tut == TUT.size() - 1) and not g.hostile_active()
+	ipu_box.visible = uygun and ipu_k != ""
+	if ipu_k != "":
+		if not ipu_box.visible or g.speed == 0:
+			ipu_t += minf(0.3, now - ipu_bak)   # görünmezken ve oyun dururken süre işlemez
+		elif now - ipu_t > Ipu.SURE:
+			ipu_kapat()
+		ipu_bak = now
+		return
+	if not uygun or now - ipu_bak < 1.0 or now - ipu_son < Ipu.ARA:
+		return
+	ipu_bak = now
+	var gec := []
+	var k := Ipu.sirada(g, main.meta.ipucu, gec)
+	for q in gec:
+		_ipu_okundu(q)
+	if k != "":
+		ipu_goster(k)
+
+func _ipu_okundu(k: String) -> void:
+	if not main.meta.ipucu.has(k):
+		main.meta.ipucu.append(k)
+		if not main.demo:
+			main._meta_save()
+
+func ipu_kapat() -> void:
+	_ipu_okundu(ipu_k)
+	ipu_k = ""
+	ipu_box.visible = false
+	ipu_son = Time.get_ticks_msec() / 1000.0
+
+func ipu_goster(k: String) -> void:
+	ipu_k = k
+	ipu_t = Time.get_ticks_msec() / 1000.0
+	ipu_bak = ipu_t
+	for c in ipu_v.get_children():
+		ipu_v.remove_child(c)
+		c.queue_free()
+	var I: Dictionary = Ipu.L[k]
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	var bas := Stil.yazi("İpucu · " + I.n, 14, FIRE)
+	bas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(bas)
+	if not Ipu.eksik(g, k).is_empty():
+		var ks: String = I.kat
+		var gb := _button("İnşa'yı aç")
+		gb.add_theme_font_size_override("font_size", 12)
+		gb.custom_minimum_size = Vector2(0, 34)
+		gb.pressed.connect(func():
+			ipu_kapat()
+			main.view.sel = null
+			if not build_sheet.visible:
+				open_sheet(build_sheet)
+			_set_bcat(ks))
+		h.add_child(gb)
+	var tb := _button("Tamam")
+	Stil.giydir(tb, "ana")
+	tb.add_theme_font_size_override("font_size", 12)
+	tb.custom_minimum_size = Vector2(0, 34)
+	tb.pressed.connect(ipu_kapat)
+	h.add_child(tb)
+	ipu_v.add_child(h)
+	ipu_v.add_child(Ipu.zincir(self, k))
+	ipu_v.add_child(Stil.yazi(I.d, 12, Color(INK, 0.92), true))
+	ipu_box.visible = true
+	ipu_box.modulate.a = 0.0
+	ipu_box.create_tween().tween_property(ipu_box, "modulate:a", 1.0, 0.25)
+
+# "Nasıl yapılır": bütün zincirler tek listede (Depo penceresinden ve menüden)
+var nasil_box: PanelContainer
+var nasil_v: VBoxContainer
+func show_nasil() -> void:
+	if nasil_box == null:
+		var m := _modal(600)
+		nasil_box = m[0]
+		root_ref().add_child(nasil_box)
+		m[2].text = "Nasıl yapılır"
+		m[3].text = "Hangi mal nerede işlenir. Kırmızı adlı bina köyde yok; soluk satırın buluşu öğrenilmedi."
+		_modal_kapat(m[2], func(): nasil_box.visible = false)
+		nasil_v = VBoxContainer.new()
+		nasil_v.add_theme_constant_override("separation", 5)
+		m[1].add_child(nasil_v)
+	for c in nasil_v.get_children():
+		nasil_v.remove_child(c)
+		c.queue_free()
+	for tur in 2:   # önce bilinenler
+		for k in Ipu.L:
+			var bil := Ipu.bilir(g, k)
+			if bil != (tur == 0):
+				continue
+			var I: Dictionary = Ipu.L[k]
+			var kt := Stil.kutu([9, 5, 9, 6], FIRE if bil and not Ipu.eksik(g, k).is_empty() else null, bil)
+			var v := VBoxContainer.new()
+			v.add_theme_constant_override("separation", 2)
+			kt.add_child(v)
+			v.add_child(Stil.yazi(I.n + ("" if bil else " · Gelişim: " + g.tech_def(I.tech).name), 14, FIRE if bil else Color(INK, 0.8)))
+			v.add_child(Ipu.zincir(self, k, 30.0))
+			v.add_child(Stil.yazi(I.d, 12, Color(INK, 0.85), true))
+			kt.modulate.a = 1.0 if bil else 0.6
+			nasil_v.add_child(kt)
+	nasil_box.visible = true
+	ustte(nasil_box)
+
+## pencere başlığının sağına çarpı
+func _modal_kapat(bas: Label, f: Callable) -> void:
+	var kx := _button("")
+	kx.custom_minimum_size = Vector2(38, 32)
+	var kxs := Stil.simge("kapat", 16.0)
+	kxs.set_anchors_preset(Control.PRESET_FULL_RECT)
+	kx.add_child(kxs)
+	kx.pressed.connect(f)
+	bas.get_parent().add_child(kx)
+
 # ---------------- görevler: sağ üstte küçük kutu; başlığındaki tikle açılıp kapanır ----------------
 var gorev: PanelContainer
 var gorev_v: VBoxContainer
@@ -2877,6 +3021,7 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	gh.add_child(guide_skip)
 	mid.add_child(guide)
 	mid.move_child(guide, 0)
+	_ipu_kur(mid)
 	# kabile panelinde hedefler
 	var hh := _hdr("Hedefler")
 	kb.add_child(hh)
@@ -3007,7 +3152,7 @@ func show_age(a: int) -> void:
 	if a == 3:
 		txt += "\nKomşularla ticaret ve ittifak artık mümkün."
 	if a == 4:
-		txt += "\nSon hedefler: taş anıt, 20000 kültür ya da bütün komşularla birlik."
+		txt += "\nSon hedefler: taş anıt, %d kültür ya da bütün komşularla iki yıl süren birlik." % Game.CULT_WIN + ""
 	age_d.text = txt
 	age_box.visible = true
 
@@ -3199,7 +3344,8 @@ func render_guide() -> void:
 	if g.tut >= 0 and g.tut < TUT.size() and _tut_done():
 		_tut_next()
 	var busy: bool = main.view.mode != "" or newg.visible
-	guide.visible = g.tut >= 0 and not busy
+	_ipu_tick(busy)
+	guide.visible = g.tut >= 0 and not busy and not ipu_box.visible
 	gorev.visible = g.tut < 0 and not (any_sheet() or busy or modal_open())
 	if g.tut >= 0:
 		guide_lbl.text = "Öğretici %d/%d · %s" % [g.tut + 1, TUT.size(), TUT[g.tut]]
@@ -4104,7 +4250,7 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (depo_box != null and depo_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (depo_box != null and depo_box.visible) or (nasil_box != null and nasil_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -4187,7 +4333,7 @@ func render_win() -> void:
 		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), (" (kültür zaferi)" if st.get("cwin", 0) == 1 else "") + (" (birlik zaferi)" if int(st.get("uwin", 0)) == 1 else "")],
 		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
 		"",
-		("Destan başladı: %d büyük iş (250 kişilik kabile, 50 000 kültür, 10 reislik soy, yüzüncü yıl...). Her biri şan getirir, şan arttıkça kabilenin unvanı yükselir. Hedefler ekranın üstünde ve Kabile › Durum'da." % Game.EPIC.size()) if g.epic_on() else "İstersen bu köyle oynamaya devam edebilirsin.",
+		("Destan başladı: %d büyük iş (180 kişilik kabile, 50 000 kültür, 10 reislik soy, yüzüncü yıl...). Her biri şan getirir, şan arttıkça kabilenin unvanı yükselir. Hedefler ekranın üstünde ve Kabile › Durum'da." % Game.EPIC.size()) if g.epic_on() else "İstersen bu köyle oynamaya devam edebilirsin.",
 	])
 	if g.scen == "kosu":
 		win_lbl.text += "\nMiras puanı: +%d (toplam %d). Yeni koşuda avantaj alabilirsin." % [g.legacy_gain(), main.meta.legacy + (0 if g.stats.get("legacy", -1) >= 0 else g.legacy_gain())]
@@ -4334,7 +4480,7 @@ class Edges extends Control:
 				block.append(Rect2(pn.global_position - global_position, pn.size).grow(18))
 		# küçük harita ve bildirimler: işaret onların sağına kayar
 		var yana := []
-		for pn in [ui.mini, ui.hint, ui.guide, ui.gorev] + ui.toasts.get_children():
+		for pn in [ui.mini, ui.hint, ui.guide, ui.ipu_box, ui.gorev] + ui.toasts.get_children():
 			if pn != null and pn.is_visible_in_tree():
 				yana.append(Rect2(pn.global_position - global_position, pn.size).grow(29))   # okun ucu da sığsın
 		for it in items:
@@ -4439,6 +4585,7 @@ func _ready_d(root: Control) -> void:
 	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true, "kayit")
 	_mbtn(mv, "Yedekleme", func(): menu_box.visible = false; bak_box.visible = true, "yedek")
 	_mbtn(mv, "İstatistik", func(): menu_box.visible = false; render_stats(); stat_box.visible = true, "grafik")
+	_mbtn(mv, "Nasıl yapılır", func(): menu_box.visible = false; show_nasil(), "bilgi")
 	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true, "ayar")
 	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true), "foto")
 	root.add_child(menu_box)
@@ -4528,7 +4675,7 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	for p in [nasil_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed
@@ -4679,6 +4826,12 @@ func render_cfg() -> void:
 	_cfg_row("Çıkınca oyunu duraklat", [], 1 if c.pause_bg else 0, func(k): main.cfg_set("pause_bg", k))
 	_cfg_row("Koyu gece", [], 1 if c.night else 0, func(k): main.cfg_set("night", k))
 	_cfg_row("Görüntü efektleri", [], 1 if c.get("fx", true) else 0, func(k): main.cfg_set("fx", k))
+	_cfg_row("İpuçları", [], 1 if c.get("ipucu", true) else 0, func(k):
+		main.cfg_set("ipucu", k)
+		if k:   # yeniden açılınca baştan gösterilir
+			main.meta.ipucu = []
+			if not main.demo:
+				main._meta_save())
 	_cfg_row("Uzun gölgeler", [], 1 if c.get("shad", true) else 0, func(k): main.cfg_set("shad", k))
 	_cfg_row("Gündüz de ateş parlaması", [], 1 if c.get("glowfx", true) else 0, func(k): main.cfg_set("glowfx", k))
 
@@ -4822,7 +4975,7 @@ func render_tribes() -> void:
 	nl.text = ("%d kabile henüz bulunmadı: haritanın köşelerine izci ya da sefer gönder." % unk) if unk > 0 else "Akınlar en düşman komşudan gelir; hepsi dostsa akın olmaz."
 	if g.tech.has("ticaret"):
 		var u: Array = g.union_prog()
-		nl.text += "\nTicaret yolu: pazar yeri + 40 odun, 30 taş. İttifak: ilişki %d+, 40 yiyecek, 10 deri, 2 bakır. Birlik: %d/%d müttefik%s." % [Game.ALLY_REL, u[0], u[1], " (Tunç Çağı'nda hepsi müttefik olunca birlik zaferi)" if g.scen == "" and int(g.stats.get("uwin", 0)) == 0 else ""]
+		nl.text += "\nTicaret yolu: pazar yeri + 40 odun, 30 taş. İttifak: ilişki %d+, 40 yiyecek, 10 deri, 2 bakır. Birlik: %d/%d müttefik%s." % [Game.ALLY_REL, u[0], u[1], (" (birlik zaferine %d gün)" % g.birlik_kalan() if g.birlik_kalan() >= 0 else " (Tunç Çağı'nda hepsi iki yıl müttefik kalınca birlik zaferi)") if g.scen == "" and int(g.stats.get("uwin", 0)) == 0 else ""]
 	tribe_box.add_child(nl)
 
 var tribe_arm := -1

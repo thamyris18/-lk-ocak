@@ -5,7 +5,7 @@ const Kayit := preload("res://scripts/kayit.gd")
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "music": 2, "sfx": 2}
+var cfg := {"mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -36,8 +36,9 @@ var z_at := Vector2.ZERO
 var save_t := 10.0
 var hud_t := 0.0
 var demo := false
+var ipucu_ac := true            # deneme sahnelerinde kapalı ("ipucu" geçen adres dışında)
 const META := "user://ilk-ocak-meta.json"
-var meta := {"goals": [], "ach": [], "won": [], "legacy": 0, "daily": {}}
+var meta := {"goals": [], "ach": [], "won": [], "legacy": 0, "daily": {}, "ipucu": []}
 var meta_t := 2.0
 var away_ms := 0
 
@@ -246,7 +247,12 @@ func _ready() -> void:
 		_kurtar()
 	perf_on = hs.contains("perf")
 	if hs.begins_with("#demo"):
+		ipucu_ac = hs.contains("ipucu")
 		_demo()
+		if hs.contains("ipucu-"):   # ör. #demozincirmadenkartipucu-ekmek
+			ui.ipu_goster.call_deferred(hs.get_slice("ipucu-", 1))
+		if hs.contains("nasil"):
+			ui.show_nasil.call_deferred()
 		g.age_new = -1   # deneme kurulumundaki buluşlar çağ töreni açmasın
 		if hs == "#demoev":
 			g.event = g.make_event("gocmen")
@@ -1104,6 +1110,8 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 	g.fresh_game()
 	g.diff = diff
 	g.tut = 0 if tut else -1
+	if tut and not demo:   # öğreticiyle başlayan yeni oyuncudur: ipuçları baştan
+		meta.ipucu = []
 	g.setup_scen(scen)
 	if scen == "gunluk":
 		g.daily_key = dk

@@ -26,7 +26,7 @@ static func tarif(g, k: String, b = null) -> Dictionary:
 	return Z[k]
 
 static func _kulce(g, tunc: bool) -> int:
-	return mini(g.Yig.mal_yer(g), 6 + g.fighters() + (g.adults().size() / 3 if tunc else 0))
+	return mini(g.Yig.mal_yer(g), 6 + g.fighters() + ((g.adults().size() / 3 + (0 if g.count("anit") > 0 else int(g.BD.anit.cost.tn))) if tunc else 0))   # anıt için de biriksin
 
 ## çıkan malın üst sınırı: bundan çoğu yapılmaz
 static func sinir(g, k: String) -> int:
@@ -101,6 +101,19 @@ static func dene(g, v: Dictionary, k: String, kisi := KISI) -> bool:
 	v.job = {"type": "zin", "k": k, "b": best, "i": p.x, "j": p.y, "ph": "go"}
 	return true
 
+## köyün ekmeğine yetecek kişi (yönetim): bir fırıncı günde ~40 yiyecek, bir öğütücü ~32 un çıkarır
+static func kac_kisi(g, k: String, gunluk: int) -> int:
+	match k:
+		"firin": return maxi(1, ceili(gunluk / 40.0))
+		"ogut": return maxi(1, ceili(gunluk * 0.67 / 32.0))
+	return 1
+
+## kalabalık köyde ekmek yetmiyorsa kurulması gereken fırın sayısı (yoksa 0): 2 fırıncı günde ~80 yiyecek
+static func firin_az(g) -> int:
+	if not g.tech.has("ekmek") or g.vil.size() < 30 or g.lapa < 0.5 or int(g.st.ta) < g.vil.size() * 4:
+		return 0
+	return maxi(0, ceili(g.forecast().eat_now / 80.0) - g.count("firin"))
+
 ## boştaki köylü: işçisi atanmamış binada bir kişi çalışır
 static func yardim(g, v: Dictionary) -> bool:
 	for k in Z:
@@ -155,6 +168,7 @@ static func yiyecek(g) -> int:
 
 ## sofradan n yiyecek alır: önce et ve balık (çabuk kokar), en son kuru et. Fırın yokken günün yarısı lapadır (tahıl), varken tahıl ancak yiyecek yetmezse yenir.
 static func ye(g, n: int) -> void:
+	var top := n
 	var et := mini(int(g.st.et), n)
 	g.st.et -= et
 	n -= et
@@ -177,6 +191,7 @@ static func ye(g, n: int) -> void:
 		lapa += a
 	if lapa > 0:
 		g.food_today["grain"] = 1
+	g.lapa = 0.0 if top <= 0 else float(lapa) / top
 
 static func ozet(g, k: String) -> String:
 	var n: int = g.vil.filter(func(v): return v.job != null and v.job.type == "zin" and v.job.k == k).size()

@@ -25,9 +25,9 @@ static func donen(g, b: Dictionary) -> Dictionary:
 	var half: bool = b.done or b.get("moved", false) or b.get("sprung", false)   # tetiklenmiş tuzak da kullanılmış sayılır
 	var f := 0.5 if half else 1.0
 	if b.k == "field":
-		return {"w": floori(10.0 * b.u * f), "s": 0, "cu": 0, "half": half}
+		return {"w": floori(10.0 * b.u * f), "s": 0, "tn": 0, "half": half}
 	var c: Dictionary = g.BD[b.k].cost
-	var o := {"w": floori(c.w * f), "s": floori(c.s * f), "cu": (2 if half else 4) if b.k == "anit" else 0, "half": half}
+	var o := {"w": floori(c.w * f), "s": floori(c.s * f), "tn": floori(int(c.get("tn", 0)) * f), "half": half}
 	if g.UPG.has(b.k) and (b.up or b.lv >= 2):
 		var uc: Dictionary = g.UPG[b.k].cost
 		var uf := 1.0 if b.up else 0.5
@@ -90,7 +90,7 @@ static func kaldir(g, b: Dictionary) -> void:
 		g.say("%s söküldü, malzemesi yerde." % g.BD[b.k].name, false, m.x, m.y)
 
 static func yigin(g, m: Vector2, d: Dictionary) -> void:
-	g.Yig.birak(g, m.x, m.y, {"w": d.w, "s": d.s, "cu": d.cu}, DUR, YAKIN)
+	g.Yig.birak(g, m.x, m.y, {"w": d.w, "s": d.s, "tn": d.tn}, DUR, YAKIN)
 
 # ---------------- alan ----------------
 static func suzulur(b: Dictionary, sz: String) -> bool:
@@ -228,7 +228,7 @@ static func guc_isle(g, v: Dictionary, b: Dictionary, dt: float) -> bool:
 	g.cell_dirty(b.i, b.j)
 	g.xp_add(v, "build")
 	# sökülen kazıkların yarısı (yeni duvarda kullanılmayan) yanında yığın kalır
-	yigin(g, Vector2(b.i + 0.5, b.j + 0.5), {"w": maxi(0, c0.w - c1.w) / 2, "s": maxi(0, c0.s - c1.s) / 2, "cu": 0})
+	yigin(g, Vector2(b.i + 0.5, b.j + 0.5), {"w": maxi(0, c0.w - c1.w) / 2, "s": maxi(0, c0.s - c1.s) / 2, "tn": 0})
 	if not g.bld.any(func(q): return q.get("dg", "") != ""):
 		g.say("Duvar güçlendirildi: %s." % g.BD[b.k].name.to_lower(), false, b.i + 0.5, b.j + 0.5)
 	return true
@@ -281,7 +281,7 @@ static func kucult(g, fg: int, r: Rect2i) -> int:
 		b.prog = b.wk if b.done else o * b.wk
 	if mn > 0:
 		g._fr_day = -1
-		yigin(g, m / mn, {"w": w, "s": 0, "cu": 0})
+		yigin(g, m / mn, {"w": w, "s": 0, "tn": 0})
 		g.upd_wet()
 		g.assign_roles()
 		g.jobs_changed.emit()

@@ -98,8 +98,9 @@ func player_day() -> void:
 	# gelişim: önce çağ, sonra en ucuz
 	var av := Game.TECH.filter(func(x): return g.tech_avail(x))
 	av.sort_custom(func(a, b): return (0 if a.has("up") else 100) + a.cost < (0 if b.has("up") else 100) + b.cost)
+	var sakla: bool = g.prep_why().ends_with(" gerek")   # çağ hazırlığının bilgisini biriktiriyor
 	for x in av:
-		if g.kp >= x.cost:
+		if g.kp >= x.cost and (x.has("up") or not sakla):
 			g.research(x.k)
 			break
 	# gelenekler: bilgi ve fazla odun/taş varsa en düşük kademeliyi güçlendir
@@ -107,7 +108,7 @@ func player_day() -> void:
 	tks.sort_custom(func(a, b): return g.trad_lv(a) < g.trad_lv(b))
 	for tk in tks:
 		var tc: Array = g.trad_cost(tk)
-		if g.trad_why(tk) == "" and int(g.st.get(tc[1], 0)) - tc[2] > g.scap() * 0.4:
+		if not sakla and g.trad_why(tk) == "" and int(g.st.get(tc[1], 0)) - tc[2] > g.scap() * 0.4:
 			g.trad_up(tk)
 			break
 	# yükseltme
@@ -125,7 +126,7 @@ func player_day() -> void:
 	for rk in ["tas", "solen", "masal"]:
 		var R: Dictionary = Game.RITUALS[rk]
 		var rich: bool = g.st.w > cap * 0.6 or g.st.s > cap * 0.6 or g.kp > 40
-		if rich and g.forecast().ok_food and g.ritual_why(rk) == "ok" and g.st.f >= R.f + g.vil.size() * 6:
+		if rich and not (sakla and rk == "masal") and g.forecast().ok_food and g.ritual_why(rk) == "ok" and g.st.f >= R.f + g.vil.size() * 6:
 			g.order_ritual(rk)
 			rit_n[rk] = rit_n.get(rk, 0) + 1
 			break
@@ -136,7 +137,7 @@ func player_day() -> void:
 			if (o.get == "cu" and g.st.cu < 12) or (o.get == "sn" and g.st.sn < 8):
 				g.trade(q)
 
-func _init() -> void:
+func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var days := int(args[0]) if args.size() > 0 else 200
 	var games := int(args[1]) if args.size() > 1 else 2
