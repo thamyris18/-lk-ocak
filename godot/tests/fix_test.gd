@@ -18,6 +18,7 @@ func _init():
 		_ekmek(ok)
 		_mallar(ok)
 		_yikim(ok)
+		_sinav(ok)
 		_kalabalik(ok)
 		_harita_on(ok)
 		_bitir(ok)
@@ -2766,6 +2767,7 @@ func _kalabalik(ok: Array) -> void:
 		g.add_vil(f.i + 1.0, f.j + 1.0)
 	ok.append(["kalabalıkta doğum seyrekleşir (%d → %d gün)" % [a0, g.dogum_ara()], a0 == 3 and g.dogum_ara() == 11])
 	# izci: köyün çevresi bilinince haritanın ucuna gider, komşular bulunur
+	seed(5)   # keşif yönü zarla seçilir: sonuç önceki denetimlerin attığı zara bağlı kalmasın (12 tohumdan 3'ünde 1 komşu çıkıyor)
 	var gi := Game.new()
 	gi.seed_override = 300
 	gi.fresh_game()
@@ -2832,3 +2834,79 @@ func _harita_on(ok: Array) -> void:
 			if f > 0:
 				kotu.append([mt, f])
 		ok.append(["harita önizlemesi oynanan haritayla kare kare aynı (tohum %d) %s" % [sd, kotu], kotu.is_empty() and H.im.size() == 5])
+
+## yaklaşan sınavlar (sinav.gd)
+func _koy(d: int, n: int) -> Game:
+	var g := Game.new()
+	g.seed_override = 11
+	g.fresh_game()
+	g.tut = -1
+	g.diff = d
+	g.day = 81
+	g.age = 1
+	while g.vil.size() < n:
+		g.add_vil(g.fire().i + 0.5, g.fire().j + 1.5, false)
+	return g
+
+func _sinav(ok: Array) -> void:
+	var S := Game.Sinav
+	var g := _koy(1, 30)
+	S.gun(g)
+	ok.append(["sınavlar Orta Taş ve 20 kişiyle başlar", S.acik(g) and int(g.sinav.next) == g.day + 5 and g.sinav.k == ""])
+	var h := _koy(0, 30)
+	S.gun(h)
+	h.horde_at = h.day + 3
+	ok.append(["Huzurlu'da sınav yok", not S.acik(h) and S.simdi(h).is_empty() and h.beklenti() == 0])
+	var kc := _koy(1, 12)
+	S.gun(kc)
+	ok.append(["küçük köyde sınav yok", not S.acik(kc)])
+	for q in g.vil:
+		q.hap = 70.0
+	g.st.f = 900
+	g.day = int(g.sinav.next)
+	S.gun(g)
+	var kl := int(g.sinav.at) - g.day
+	ok.append(["sınav en az 6, en çok 14 gün önceden duyurulur (%d)" % kl, g.sinav.k != "" and kl >= 6 and kl <= 14])
+	var y := Game.new()
+	y.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["yaklaşan sınav kayda girer", str(y.sinav) == str(g.sinav)])
+	var es := g.ser()
+	es.erase("sinav")
+	y.load_data(JSON.parse_string(JSON.stringify(es)))
+	ok.append(["eski kayıtta sınav boş başlar", str(y.sinav) == str(S.bos())])
+	g.day = int(g.sinav.at)
+	S.gun(g)
+	ok.append(["günü gelince kart açılır, plan silinir", g.event != null and g.event.id == "sinav" and g.sinav.k == "" and int(g.sinav.next) > g.day])
+	for k in ["kis", "kurak", "salgin", "fare", "akin"]:
+		var a := S.isler(_koy(1, 30), k)
+		var b := S.isler(_koy(1, 90), k)
+		ok.append(["%s: üç hazırlık, gereken köyle büyür" % k, a.size() == 3 and range(3).all(func(q): return int(b[q][2]) > int(a[q][2]) or q == 2 and k == "kurak")])
+	for k in ["kis", "kurak", "salgin", "fare"]:
+		for c in 2:
+			for tam in 2:
+				var t := _koy(1, 40)
+				t.st.merge({"f": 600, "ta": 300, "w": 400, "yk": 200, "wa": 200}, true)
+				t.sinav.merge({"next": 0, "k": k, "at": t.day, "n": 6}, true)
+				var e: Dictionary = S.kart(t)
+				if tam == 1:
+					e.ek = []
+				else:
+					e.ek = [0, 1, 2]
+					e.cost = 40
+				# kart kayıttan dönünce sayılar kesirli gelir
+				t.event = JSON.parse_string(JSON.stringify(e))
+				var once := int(t.st.f) + int(t.st.ta) + int(t.st.w) + int(t.st.yk) + int(t.st.wa) - t.vil.filter(func(v): return v.sick).size() * 10
+				t.resolve_event(c)
+				var son := int(t.st.f) + int(t.st.ta) + int(t.st.w) + int(t.st.yk) + int(t.st.wa) - t.vil.filter(func(v): return v.sick).size() * 10
+				if tam == 1:
+					ok.append(["%s eksiksiz, seçim %d: ödül var, kayıp yok" % [k, c], int(t.sinav.tam) == 1 and son >= once - 30 and t.cult > 0.0])
+				else:
+					ok.append(["%s eksik, seçim %d: bedeli var" % [k, c], int(t.sinav.tam) == 0 and son < once and t.st.values().all(func(n): return n >= 0)])
+	var ak := _koy(1, 60)
+	var az := S.akin_boyu(ak)
+	for q in 8:
+		ak.vil[q].role = "hunt"
+		ak.vil[q].wp = "mizrak"
+	for q in 3:
+		ak.bld.append({"k": "tower", "done": true, "lv": 1, "i": 0, "j": 0})
+	ok.append(["hazır köye daha küçük akın gelir (%d < %d)" % [S.akin_boyu(ak), az], S.akin_boyu(ak) < az])

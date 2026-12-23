@@ -1508,6 +1508,8 @@ func _refresh() -> void:
 		danger = "Kurtlar geldi!"
 	elif not g.great.get("plan", {}).is_empty() and int(g.great.plan.at) - g.day <= 3:
 		danger = "%s yakın" % Game.GREAT[g.great.plan.k].n
+	elif g.sinav.k != "" and int(g.sinav.at) - g.day <= 3:
+		danger = "%s: %s" % [Game.Sinav.T[g.sinav.k].n, Game.Sinav.kalan(g, g.sinav)]
 	# ilk satır gün ve mevsim, ikinci satır tek önemli şey: tehlike, yoksa kışa kalan gün
 	var fc := g.forecast()
 	tday.text = "Gün %d · %s" % [g.day + 1, "gece" if g.is_night() else Game.SEASONS[g.season()]]
@@ -1516,6 +1518,8 @@ func _refresh() -> void:
 		tsea.text += " · " + Game.WEATHER[g.weather.k].to_lower()
 	tsea.add_theme_color_override("font_color", Color("ff8f6e") if danger != "" else (Color("ffb08f") if fc.s == 2 and not (fc.ok_food and fc.ok_wood) else Color(INK, 0.9)))
 	_ust_sigdir()
+	if sinav_box != null and sinav_box.visible:
+		_sinav_yaz()
 	if kab_sheet.visible:
 		render_kab()
 	mini.visible = (not any_sheet() or (kab_sheet.visible and g.tut < 0)) and not (card.visible and card.position.y < mini.position.y + mini.size.y)   # uzun kart haritanın üstüne binmesin
@@ -2342,6 +2346,7 @@ func render_kab() -> void:
 		"Giysi: %s · Alet: %d (%s)" % [Game.Giy.ozet(g), g.st.t, g.alet_ad()],
 		"Sağlık: %d hasta · %d üşüyor · şifalı ot %d" % [sick, cold, g.st.ot],
 		_ages_row(),
+		"Keyif: ortalama %d%s" % [roundi(g.avg_hap()), (" · büyüyen kabile daha çok şey bekler (−%d): çeşitli yemek, şenlik ve iyi kulübe ister" % g.beklenti()) if g.beklenti() > 0 else ""],
 		"Malzeme: ham deri %d · deri %d · kumaş %d · yün %d · kemik %d · çakmaktaşı %d%s" % [g.st.hd, g.st.h, g.st.km, g.st.yu, g.st.b, g.st.fl, (" · bakır %d · tunç %d" % [g.st.bk, g.st.tn]) if g.age >= 3 else ""],
 		"Savaş: %s%s" % [Game.Don.kabile(g), " · yük hayvanları çalışıyor" if g.pack else ""],
 		"Hayvanlar: %d ağılda%s · %d saman · %d köpek%s" % [pens, " (%d öküz)" % Game.Agil.okuz(g) if Game.Agil.okuz(g) > 0 else "", int(g.st.sm), g.dogs.size(), " (aç, dövüşmez)" if g.kopek_ac and not g.dogs.is_empty() else ""],
@@ -2943,6 +2948,84 @@ func show_nasil() -> void:
 	nasil_box.visible = true
 	ustte(nasil_box)
 
+# ---------------- yaklaşan sınav: hazırlık listesi (sinav.gd) ----------------
+var sinav_box: PanelContainer
+var sinav_v: VBoxContainer
+var sinav_m: Array
+var sinav_key := ""
+
+func show_sinav() -> void:
+	if modal_open() or Game.Sinav.simdi(g).is_empty():
+		return
+	if sinav_box == null:
+		sinav_m = _modal(560)
+		sinav_box = sinav_m[0]
+		root_ref().add_child(sinav_box)
+		_modal_kapat(sinav_m[2], func(): sinav_box.visible = false)
+		sinav_v = VBoxContainer.new()
+		sinav_v.add_theme_constant_override("separation", 6)
+		sinav_m[1].add_child(sinav_v)
+	sinav_key = ""
+	sinav_box.visible = true
+	ustte(sinav_box)
+	_sinav_yaz()
+
+func _sinav_yaz() -> void:
+	var s: Dictionary = Game.Sinav.simdi(g)
+	if s.is_empty():
+		sinav_box.visible = false
+		return
+	var a: Array = Game.Sinav.isler(g, s.k)
+	var key := str(s) + str(g.day) + str(a.map(func(q): return [q[1], q[2]]))
+	if key == sinav_key:
+		return
+	sinav_key = key
+	var kl: String = Game.Sinav.kalan(g, s)
+	sinav_m[2].text = "%s · %s%s" % [Game.Sinav.T[s.k].n, kl, " kaldı" if kl.ends_with("gün") and kl != "bugün" else ""]
+	sinav_m[3].text = "Hazır olan her satır kaybı azaltır. Akın hazırlıklı köye daha az kişiyle gelir." if s.k == "akin" else "Eksik kalan her satırın bedeli olur. Üçü de hazırsa köy kayıpsız atlatır ve ödül alır."
+	for c in sinav_v.get_children():
+		sinav_v.remove_child(c)
+		c.queue_free()
+	for q in a:
+		var tm: bool = Game.Sinav.tamam(q)
+		var kt := Stil.kutu([10, 6, 8, 6], Color("8fc653") if tm else FIRE, true)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		kt.add_child(h)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 1)
+		h.add_child(v)
+		var u := HBoxContainer.new()
+		u.add_theme_constant_override("separation", 8)
+		u.add_child(Stil.yazi(q[0], 16, INK))
+		var cb := Stil.cubuk(clampf(float(q[1]) / maxf(1.0, q[2]), 0.0, 1.0), Color("8fc653") if tm else FIRE, 90, 7)
+		cb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		u.add_child(cb)
+		u.add_child(Stil.yazi("hazır" if tm else "%d/%d" % [q[1], q[2]], 15, Color("a9dd7c") if tm else Color("ffc79a")))
+		v.add_child(u)
+		if not tm:
+			v.add_child(Stil.yazi("%s. %s" % [q[3], q[5]], 14, Color(INK, 0.88), true))
+			var b := _button("İnşa" if q[4].begins_with("insa") else "İşçiler")
+			b.custom_minimum_size = Vector2(84, 44)
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			b.pressed.connect(_sinav_git.bind(str(q[4])))
+			h.add_child(b)
+		sinav_v.add_child(kt)
+
+func _sinav_git(nere: String) -> void:
+	sinav_box.visible = false
+	main.set_mode("")
+	main.view.sel = null
+	if nere.begins_with("insa:"):
+		if not build_sheet.visible:
+			open_sheet(build_sheet)
+		_set_bcat(nere.substr(5))
+	else:
+		if not jobs_sheet.visible:
+			open_sheet(jobs_sheet)
+		render_jobs()
+
 ## pencere başlığının sağına çarpı
 func _modal_kapat(bas: Label, f: Callable) -> void:
 	var kx := _button("")
@@ -3039,7 +3122,10 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	guide_h.mouse_filter = Control.MOUSE_FILTER_STOP
 	guide_h.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and g.tut < 0:
-			open_kabile("durum"))
+			if Game.Sinav.simdi(g).is_empty():
+				open_kabile("durum")
+			else:
+				show_sinav())
 	gorev_v.add_child(guide_h)
 	guide_ok = _button("Tamam")
 	Stil.giydir(guide_ok, "ana")
@@ -3420,6 +3506,10 @@ func render_guide() -> void:
 ## şeritteki hedefler: [ad, şimdi, gereken (0: sayısız), ödül]
 func hedefler() -> Array:
 	var out := []
+	var sn: Dictionary = Game.Sinav.simdi(g)
+	if not sn.is_empty():
+		var sl: Array = Game.Sinav.isler(g, sn.k)
+		out.append(["%s: %s" % [Game.Sinav.T[sn.k].n, Game.Sinav.kalan(g, sn)], sl.filter(func(q): return Game.Sinav.tamam(q)).size(), sl.size(), ""])
 	var gw: String = g.great_warn()
 	if gw != "":
 		out.append(["İşaret: %s" % gw, 0, 0, ""])
@@ -4287,7 +4377,7 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (depo_box != null and depo_box.visible) or (nasil_box != null and nasil_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (depo_box != null and depo_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -4712,7 +4802,7 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [nasil_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	for p in [nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed

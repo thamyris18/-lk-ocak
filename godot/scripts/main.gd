@@ -400,6 +400,25 @@ func _ready() -> void:
 			for k in mini(4, g.vil.size()):
 				g.vil[k].age = 56.0 if k < 3 else 71.0
 			g.age_day()
+		elif hs.begins_with("#demosinav-"):
+			# yaklaşan sınav: #demosinav-<kis|kurak|salgin|fare|akin>, sonuna "-kart" gün gelmiş kartı, "-liste" açık liste
+			var sk := hs.substr(11).split("-")
+			g.tut = -1
+			g.diff = 1
+			g.day = maxi(g.day, 90)
+			g.age = maxi(g.age, 1)
+			for k in 18:
+				g.add_vil(g.fire().i + 1.0 + k % 6, g.fire().j + 2.0 + k / 6, false)
+			if sk[0] == "akin":
+				g.horde_at = g.day + 8
+			else:
+				g.sinav.next = g.day
+				g.sinav.k = sk[0]
+				g.sinav.at = g.day + 9
+			if sk.size() > 1 and sk[1] == "kart":
+				g.event = Game.Sinav.kart(g)
+			elif sk.size() > 1:
+				ui.show_sinav.call_deferred()
 		elif hs.begins_with("#demobuyuk"):
 			# büyük olay: #demobuyuk (deprem kartı), #demobuyukisaret (işaret ve danışman)
 			g.day = maxi(g.day, 60)

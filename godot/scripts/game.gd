@@ -18,6 +18,7 @@ const Mad := preload("res://scripts/maden.gd")
 const Agil := preload("res://scripts/agil.gd")
 const Ev := preload("res://scripts/evler.gd")
 const Yik := preload("res://scripts/yikim.gd")
+const Sinav := preload("res://scripts/sinav.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
@@ -399,6 +400,7 @@ var diff := 1                      # 0 huzurlu, 1 normal, 2 zor
 var goals_done: Array = []
 var goal_t := 0.0
 var story: Array = []             # sıradaki hikâye adımları: {id, at, d}
+var sinav := Sinav.bos()           # yaklaşan sınav (sinav.gd): {next, k, at, n, tam, son}
 var great := {}                   # büyük olaylar: {next, n, plan, on, last}
 var tribes: Array = []            # komşu kabileler (yalnız büyük haritada): {id, n, i, j, pop, att, rel, found, cd, col}
 var mgr := {"on": false, "f": "denge"}   # kendi kendine yönetim: işleri köy dağıtır, oyuncu odak seçer
@@ -512,6 +514,7 @@ const ACH := [
 	{"k": "bakir", "name": "Bakırın sesi", "d": "Bakır Çağı'na ulaş"},
 	{"k": "tunc", "name": "Tunç ustası", "d": "Tunç Çağı'na ulaş"},
 	{"k": "buyuk", "name": "Fırtınalara dayanan", "d": "5 büyük olay atlat"},
+	{"k": "sinav", "name": "Her yıla hazır", "d": "5 zor günü eksiksiz hazırlıkla atlat"},
 	{"k": "soy", "name": "Yedi kuşak", "d": "7 reis gör"},
 	{"k": "ilham", "name": "İlham perisi", "d": "25 ilham anı"},
 	{"k": "hayal", "name": "Hayaller gerçek olur", "d": "25 köylünün hayali gerçekleşsin"},
@@ -916,6 +919,10 @@ func wdmg_ek() -> int:
 
 func upd_pack() -> void:
 	pack = tech.has("yuk") and wild.any(func(a): return a.pen != null)
+
+## büyüyen ve gelişen kabile daha çok şey bekler (Huzurlu'da yok): keyif tavanda takılı kalmasın, olaylar hissedilsin
+func beklenti() -> int:
+	return 0 if diff == 0 else clampi((vil.size() - 20) / 4, 0, 20) + 3 * mini(age, 3)
 
 func trait_hap(v: Dictionary) -> int:
 	match v.get("tr", ""):
@@ -1489,7 +1496,7 @@ func spawn_horde() -> void:
 		sp = _spot(22, 30, 2)
 	if sp == null:
 		return
-	var n := mini(11, raid_size() * 2)   # reisle en çok 12
+	var n: int = Sinav.akin_boyu(self) if Sinav.olur(self) else mini(11, raid_size() * 2)   # hazırlığa göre (sinav.gd)
 	var hp := 4 + age / 2 + (1 if tech.has("deri_zirh") else 0) + (2 if tech.has("bakir_silah") else 0)
 	for k in n + 1:
 		var chief := k == n
@@ -1500,6 +1507,7 @@ func spawn_horde() -> void:
 	raid_stole = false
 	raid_base = {"f": yiyecek(), "w": int(st.w)}
 	horde_on = true
+	Sinav.akin_basla(self)
 	at_hint = Vector2(sp.x + 0.5, sp.y + 0.5)
 	toast.emit("BÜYÜK AKIN! Reisleriyle birlikte %d savaşçı geliyor. Reis düşerse diğerleri kaçar." % (n + 1), true)
 
@@ -2378,6 +2386,7 @@ func _reset_p6() -> void:
 	saga = Saga.bos()
 	marks = []
 	great_reset()
+	sinav = Sinav.bos()
 	event = null
 	last_event = 0
 	moods = []
@@ -4111,6 +4120,12 @@ func advice() -> Array:
 	if not great.get("plan", {}).is_empty():
 		var gk: String = great.plan.k
 		out.append({"g_buzul": "Büyük soğuk geliyor: yakacak ve yiyecek biriktir, kışlık dik.", "g_kurak": "Kurak yıl geliyor: su biriktir, kuyu kaz, çömlek yap.", "g_deprem": "Yer sarsılabilir: yapı ustalarını hazır tut.", "g_goc": "Büyük göç geliyor: yer ve yiyecek ayır.", "g_savas": "İki komşu savaşacak: hangisinin yanında olacağını düşün.", "g_tutulma": "Gökte işaret var: biraz yiyecek ayır, şaman ritüel isteyecek.", "g_bolluk": "Bereketli bir bahar geliyor: avcı ve toplayıcıları hazırla."}.get(gk, "Büyük bir olay yaklaşıyor."))
+	var sn := Sinav.simdi(self)
+	if not sn.is_empty():
+		for q in Sinav.isler(self, sn.k):
+			if not Sinav.tamam(q):
+				out.append("%s (%s): %s %d/%d. %s" % [Sinav.T[sn.k].n, Sinav.kalan(self, sn), q[0], q[1], q[2], q[5]])
+				break
 	if saga.ph == "is" and saga.tk.t == "yer" and Saga.git_neden(self) == "":
 		out.append("Hikâye: %s. Mor işaretli yere dokun ya da Kabile › Durum'dan yola çıkar." % saga.tk.ad)
 	var yku := Odun.uyari(self) if count("odunluk") == 0 or season() >= 1 else ""
@@ -5332,7 +5347,7 @@ func new_day() -> void:
 	var shelter := pop <= cap()   # ocağın başında iki kişilik yer var; fazlası açıkta
 	var old_bodies := bodies.filter(func(bd): return day - bd.d >= 2).size()
 	# herkese ortak pay bir kez hesaplanır (kalabalık köyde gün başı takılmasın)
-	var ortak: float = 40 - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + variety * 8 - (15 if cold else (5 if cig else 0)) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if yiyecek() > pop * 8 else 0) - (roundi(6.0 * lapa) if tech.has("ekmek") else 0) + (3 if st.p > 0 else 0) + faith_bonus() + mood_bonus() + chief_hap()
+	var ortak: float = 40 - beklenti() - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + variety * 8 - (15 if cold else (5 if cig else 0)) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if yiyecek() > pop * 8 else 0) - (roundi(6.0 * lapa) if tech.has("ekmek") else 0) + (3 if st.p > 0 else 0) + faith_bonus() + mood_bonus() + chief_hap()
 	for v in vil:
 		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
@@ -5358,7 +5373,7 @@ func new_day() -> void:
 				v.sick_d = 0
 				toast.emit("%s kendi kendine iyileşti." % v.name, false)
 				vlog(v, "Hastalığı geçti.")
-			elif v.sick_d >= 2 and day >= FIRST_SAFE and randf() < (0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0) * safe_k():
+			elif v.sick_d >= 2 and day >= FIRST_SAFE and randf() < (0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0) * safe_k() * Sinav.olum(self):
 				kill_vil(v, "hastalıktan öldü")
 				if over:
 					return
@@ -5415,6 +5430,7 @@ func new_day() -> void:
 	elif trader == null and day >= trader_next:
 		spawn_trader()
 	great_day()
+	Sinav.gun(self)
 	chief_day()
 	Saga.gun(self)
 	if event == null and succ and not adults().is_empty():
@@ -5434,8 +5450,9 @@ func new_day() -> void:
 		roll_event()
 	if diff > 0 and day >= 45 and age >= 2 and horde_at < 0:
 		horde_at = day + 20 + randi() % 15
-	if horde_at > 0 and horde_at - day == 5:
-		toast.emit("Gözcüler haber getirdi: büyük bir akıncı ordusu 5 gün içinde burada olacak! Avcı, kule, duvar ve tuzak hazırla.", true)
+	var hg: int = Sinav.AKIN_ONCE if Sinav.olur(self) else 5   # hazırlık listesi de bu gün açılır
+	if horde_at > 0 and horde_at - day == hg:
+		toast.emit("Gözcüler haber getirdi: büyük bir akıncı ordusu %d gün içinde burada olacak! Avcı, silah ve kule hazırla.%s" % [hg, " Hazırlık listesi sağ üstte." if hg > 5 else ""], true)
 	elif horde_at > 0 and horde_at - day > 0 and horde_at - day <= 2:
 		toast.emit("Büyük akına %d gün kaldı!" % (horde_at - day), true)
 	if raid_at < 0 and diff > 0 and raid_ready():
@@ -5483,7 +5500,7 @@ func new_day() -> void:
 	# ayrıca çocuklar yetişkinlerden çok olmaz ve su kıtken doğum olmaz (bebekler işgücünü bitirip kabileyi çökertmesin)
 	var nkids := vil.filter(func(o): return o.child).size()
 	var ngrown := vil.size() - nkids
-	if vil.size() < cap() and s != 3 and yiyecek() >= vil.size() * 6 and (s < 2 or forecast().ok_food) and day - int(stats.get("dogum", -9)) >= dogum_ara() and not (lapa > 0.5 and tech.has("ekmek") and vil.size() >= 30) and ah >= 40 and nkids < maxi(2, ngrown) and st.wa >= water_need():
+	if vil.size() < cap() and day > int(sinav.agir_g) and s != 3 and yiyecek() >= vil.size() * 6 and (s < 2 or forecast().ok_food) and day - int(stats.get("dogum", -9)) >= dogum_ara() and not (lapa > 0.5 and tech.has("ekmek") and vil.size() >= 30) and ah >= 40 and nkids < maxi(2, ngrown) and st.wa >= water_need():
 		var f := fire()
 		var v := add_vil(f.i + 0.5, f.j + 1.2, true)
 		var pr := _birth_parents(v)
@@ -5868,7 +5885,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "otlar": otlar.map(func(o): return [o.i, o.j, o.k, o.r]), "gear": gear, "tw": tw, "great": great, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "otlar": otlar.map(func(o): return [o.i, o.j, o.k, o.r]), "gear": gear, "tw": tw, "great": great, "sinav": sinav, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"vid_next": vid_next, "trad": trad, "tore": tore, "tore_next": tore_next, "chief": chief, "chiefs": chiefs, "succ": succ, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
 		# yangın ve kamp savunucuları: kaydet/yükle ile söndürülemesin, dirilmesin
@@ -5984,6 +6001,7 @@ func load_data(d: Dictionary) -> bool:
 	story = d.get("story", [])
 	saga = Saga.yukle(d.get("saga"))
 	marks = d.get("marks", []).map(func(m): return {"i": int(m.i), "j": int(m.j), "hk": str(m.hk)})
+	sinav = Sinav.yukle(d.get("sinav"))
 	var gd = d.get("great", {})
 	if gd is Dictionary and gd.has("next"):
 		great = gd
@@ -6867,7 +6885,7 @@ func bite_check(w: Dictionary, dmg: int, cool: float, why: String) -> void:
 	var tg = w.tgt
 	if tg != null and vil.has(tg) and not tg.hidden and not fire_safe(tg.x, tg.y) and d2(tg.x, tg.y, w.x, w.y) < 0.6 and w.bite <= 0:
 		w.bite = cool
-		hurt(tg, dmg)
+		hurt(tg, roundi(dmg * Sinav.vurus(self)) if w.kind == "raider" else dmg)
 		if tg.hp <= 0:
 			kill_vil(tg, why)
 		elif tg.role != "hunt" and tg.get("tr", "") != "cesur" and not (tg.job != null and tg.job.type == "flee"):
@@ -7018,6 +7036,8 @@ func steal(w: Dictionary) -> void:
 		raid_stole = true
 	if f + wd > 0:
 		say("Akıncılar %d yiyecek ve %d odun çaldı!" % [f, wd], true, w.x, w.y)
+	if horde_on:
+		Sinav.yak(self, w)
 	w.leave = true
 	w.rt = 0.0
 
@@ -7169,6 +7189,11 @@ func kill_foe(w: Dictionary, v) -> void:
 		raid_killed += 1
 		if w.get("chief", false):
 			say("Akıncı reisi düştü!", false, w.x, w.y)
+			for o in raiders:
+				o.leave = true
+				o.rt = 0.0
+		elif Sinav.bozgun(self):
+			say("Akıncılar bozguna uğradı, kaçıyorlar!", false, w.x, w.y)
 			for o in raiders:
 				o.leave = true
 				o.rt = 0.0
@@ -7484,6 +7509,9 @@ func mgr_target() -> Dictionary:
 	var fn0: int = fn
 	if A >= 12 and fc.food_days >= 4 and diff > 0:
 		give.call("hunt", clampi(A / 15, 1, 4))   # köy hiç savaşçısız kalmasın (av da getirirler)
+	if f == "savunma" and A >= 12:   # büyük akın hazırlığı kadar savaşçı (sinav.gd): kuleler dolar, kalanı avcı
+		give.call("guard", count("tower"))
+		give.call("hunt", maxi(0, ceili(vil.size() / 9.0) - int(t.guard) - int(t.hunt)))
 	var fw := 0.0   # tarla ağırlığı: toprağı yorgun (verim <0,55) ve ekilmemiş tarla yarım, dinlenen hiç sayılmaz
 	for b in bld:
 		if b.k == "field" and b.done and not b.rest:
@@ -7537,7 +7565,7 @@ func mgr_target() -> Dictionary:
 	# savunma
 	if f == "savunma" or hostile_active() or (raid_at >= 0 and raid_at - day <= 2):
 		give.call("hunt", 2)
-		give.call("guard", count("tower"))
+		give.call("guard", count("tower") - int(t.guard))
 	# zanaat ve diğerleri
 	var pop := vil.size()
 	if craft_ready("tailor") == "ok":
@@ -8069,7 +8097,7 @@ func roll_event() -> void:
 		pool.append(["elci", 3])
 	if not rival_pair().is_empty():
 		pool.append(["kavga", 3])
-	if vil.size() >= 10 and day > 20:
+	if vil.size() >= 10 and day > 20 and not Sinav.acik(self):   # sonra salgın önceden duyurulan sınavla gelir
 		pool.append(["salgin", 1])
 	if season() == 1 and bld.filter(func(b): return b.k == "field" and b.stage == "growing").size() >= 2:
 		pool.append(["cekirge", 2])
@@ -8208,6 +8236,9 @@ func _resolve_event(k: int) -> void:
 	var f := fire()
 	if e.id.begins_with("komsu"):
 		_tribe_resolve(e, k)
+		return
+	if e.id == "sinav":
+		Sinav.coz(self, e, k)
 		return
 	if e.id.begins_with("g_"):
 		_g_resolve(e, k)
@@ -8663,6 +8694,7 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"bakir": return age >= 3
 		"tunc": return age >= 4
 		"buyuk": return int(great.get("n", 0)) >= 5
+		"sinav": return int(sinav.tam) >= 5
 		"soy": return chiefs.size() >= 7
 		"ilham": return int(stats.get("insp", 0)) >= 25
 		"hayal": return int(stats.get("dreams", 0)) >= 25
@@ -9726,8 +9758,9 @@ func _season_start(sx: int, from: int) -> int:
 func _great_pool() -> Array:
 	var pool := []
 	var met := tribes.filter(func(tb): return tb.met)
-	pool.append(["g_buzul", 3])
-	pool.append(["g_kurak", 3])
+	if not Sinav.acik(self):   # sonra bunların yerini hazırlıklı sınavlar alır
+		pool.append(["g_buzul", 3])
+		pool.append(["g_kurak", 3])
 	if bld.filter(func(b): return b.done and _quake_ok(b)).size() >= 4:
 		pool.append(["g_deprem", 2])
 	if not tore.has("kapali"):
