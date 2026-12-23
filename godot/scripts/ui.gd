@@ -3246,6 +3246,8 @@ var age_box: PanelContainer
 var age_art: Control
 var age_t: Label
 var age_d: Label
+var age_n: Label
+var age_f: HBoxContainer      # açılanların resimleri
 
 ## yeni çağ töreni: resim (sahne.gd), yaşam biçimi, açılanlar
 func show_age(a: int) -> void:
@@ -3256,11 +3258,17 @@ func show_age(a: int) -> void:
 		age_t = m[2]
 		age_t.add_theme_font_size_override("font_size", 24)
 		age_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		age_art = _sahne(100)
+		age_art = _sahne(92)
 		m[1].add_child(age_art)
 		m[1].move_child(age_art, 0)
 		age_d = m[3]
 		age_d.add_theme_font_size_override("font_size", 14)   # düğme kaydırmadan görünsün
+		age_f = HBoxContainer.new()
+		age_f.add_theme_constant_override("separation", 4)
+		m[1].add_child(age_f)
+		age_n = Stil.yazi("", 13, Color(INK, 0.8), true)
+		age_n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		m[1].add_child(age_n)
 		var b := _button("Yeni çağa adım at")
 		Stil.giydir(b, "ana")
 		b.custom_minimum_size = Vector2(0, 44)
@@ -3269,24 +3277,48 @@ func show_age(a: int) -> void:
 		newg.get_parent().add_child(age_box)
 	age_art.ad = "cag%d" % a
 	age_t.text = Game.AGES[a]
-	var opened := []
-	var techs := []
+	# açılanlar: önce yapılar, sonra yapısı olmayan buluşlar; en çok altı resim, kalanı sayıyla
+	var acilan := []   # [resim, ad]
+	var bul := []
 	for x in Game.TECH:
-		if int(x.age) == a and not x.has("up"):
-			techs.append(x.k)
-			opened.append(x.name)
-	for k in Game.BD:
-		if Game.BD[k].has("tech") and techs.has(Game.BD[k].tech):
-			opened.append(Game.BD[k].name + " (yapı)")
-	var txt := "Yaşam biçimi: %s. %s" % [Game.ERA[a].n, Game.ERA[a].d]
-	txt += "\nKabilen %d kişi, %d kış gördü. Ataların ilk ateşi yaktığı günden bu yana %d gün geçti." % [g.vil.size(), g.day / (Game.SDAYS * 4), g.day]
-	if not opened.is_empty():
-		txt += "\nBu çağda öğrenilebilecekler: %s." % ", ".join(opened)
+		if int(x.age) != a or x.has("up"):
+			continue
+		var yapi := Game.BD.keys().filter(func(k): return Game.BD[k].get("tech", "") == x.k)
+		for k in yapi:
+			acilan.append(["bina:" + k, Game.BD[k].name])
+		if yapi.is_empty():
+			bul.append([Stil.BULUS.get(x.k, "ik_kp"), x.name])
+	acilan.append_array(bul)
+	for c in age_f.get_children():
+		age_f.remove_child(c)
+		c.queue_free()
+	for e in acilan.slice(0, 6):
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var r: Control
+		if e[0].begins_with("bina:"):   # inşa kartındaki resim (duvar ve kule de doğru çıkar)
+			r = BIcon.new()
+			r.kind = e[0].substr(5)
+			r.view = main.view
+			r.custom_minimum_size = Vector2(52, 36)
+		else:
+			r = Stil.resim(self, e[0], 36)
+		r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(r)
+		var y := Stil.yazi(e[1], 12, INK, true)
+		y.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		y.custom_minimum_size = Vector2(60, 0)
+		v.add_child(y)
+		age_f.add_child(v)
+	age_d.text = "%d kişi, %d kış. Artık %s: %s" % [g.vil.size(), g.day / (Game.SDAYS * 4), Game.ERA[a].n.to_lower(), Game.ERA[a].d]
+	var son := "%d yenilik daha Gelişim'de. " % (acilan.size() - 6) if acilan.size() > 6 else ""
 	if a == 3:
-		txt += "\nKomşularla ticaret ve ittifak artık mümkün."
+		son += "Komşularla ticaret ve ittifak artık mümkün."
 	if a == 4:
-		txt += "\nSon hedefler: taş anıt, %d kültür ya da bütün komşularla iki yıl süren birlik." % Game.CULT_WIN + ""
-	age_d.text = txt
+		son += "Son hedefler: taş anıt, %d kültür ya da bütün komşularla iki yıl süren birlik." % Game.CULT_WIN
+	age_n.text = son.strip_edges()
+	age_n.visible = son != ""
 	age_box.visible = true
 
 
@@ -4964,6 +4996,8 @@ func render_cfg() -> void:
 	_cfg_row("Ekran kenarı okları", [], 1 if c.edges else 0, func(k): main.cfg_set("edges", k))
 	_cfg_row("Sesler", ["Kapalı", "Az", "Normal"], int(c.get("sfx", 2)), func(k): main.cfg_set("sfx", k))
 	_cfg_row("Çıkınca oyunu duraklat", [], 1 if c.pause_bg else 0, func(k): main.cfg_set("pause_bg", k))
+	_cfg_row("Titreşim", [], 1 if c.get("titre", true) else 0, func(k): main.cfg_set("titre", k))
+	_cfg_row("Pil tasarrufu (30 kare)", [], 1 if c.get("pil", false) else 0, func(k): main.cfg_set("pil", k))
 	_cfg_row("Koyu gece", [], 1 if c.night else 0, func(k): main.cfg_set("night", k))
 	_cfg_row("Görüntü efektleri", [], 1 if c.get("fx", true) else 0, func(k): main.cfg_set("fx", k))
 	_cfg_row("İpuçları", [], 1 if c.get("ipucu", true) else 0, func(k):
@@ -4974,6 +5008,7 @@ func render_cfg() -> void:
 				main._meta_save())
 	_cfg_row("Uzun gölgeler", [], 1 if c.get("shad", true) else 0, func(k): main.cfg_set("shad", k))
 	_cfg_row("Gündüz de ateş parlaması", [], 1 if c.get("glowfx", true) else 0, func(k): main.cfg_set("glowfx", k))
+	_cfg_row("Kırmızı-yeşil renk yardımı", [], 1 if c.get("renk", false) else 0, func(k): main.cfg_set("renk", k))
 
 func render_stats() -> void:
 	var st: Dictionary = g.stats

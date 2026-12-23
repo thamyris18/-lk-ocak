@@ -1,12 +1,13 @@
 extends Node
-## Sesler: müzik (gündüz / gece / tehlike), ortam (kuş, cırcırböceği, rüzgâr, yağmur), olay efektleri.
+## Sesler: müzik (mevsim, gece, metal çağı, şenlik, tehlike: `parcalar`), ortam (kuş, cırcırböceği, rüzgâr, yağmur), olay efektleri.
 ## Oyun durumunu her karede yoklar; Game'e dokunmaz. Sesler tools/ses_uret.py ile üretilir (assets/ses).
 
 var main: Node
 var S := {}
 var mus: Array = []        # iki müzik çalar: geçişte biri kısılır biri açılır
 var mus_cur := 0
-var mus_k := ""
+var mus_k := ""            # çalan parça
+var mus_onceki := []       # son çalanlar: aynı parça art arda gelmesin
 var mus_gap := 8.0         # parça bitince bir süre sessizlik (ortam sesi sürer)
 var amb := {}              # ad → çalar
 var sfx: Array = []
@@ -23,7 +24,7 @@ func _ready() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, n)
 			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
-	for f in ["m_gun", "m_gece", "m_tehlike", "a_kus", "a_cekirge", "a_ruzgar", "a_yagmur", "s_tik", "s_insa", "s_balta", "s_tas", "s_olay", "s_boru", "s_kurt", "s_dogum", "s_olum", "s_cag", "s_bulus", "s_sicra"]:
+	for f in ["m_gun", "m_ilkbahar", "m_yaz", "m_guz", "m_kis", "m_maden", "m_gece", "m_gece2", "m_senlik", "m_tehlike", "a_kus", "a_cekirge", "a_ruzgar", "a_yagmur", "s_tik", "s_insa", "s_balta", "s_tas", "s_olay", "s_boru", "s_kurt", "s_dogum", "s_olum", "s_cag", "s_bulus", "s_sicra"]:
 		var p := "res://assets/ses/%s.ogg" % f
 		if ResourceLoader.exists(p):
 			S[f] = load(p)
@@ -104,21 +105,15 @@ func _process(dt: float) -> void:
 
 func _music(g: Game, dt: float) -> void:
 	var danger: bool = g.horde_on or g.raiders.any(func(w): return not w.get("leave", false))
-	var want := "m_tehlike" if danger else ("m_gece" if g.is_night() else "m_gun")
+	var senlik: bool = not danger and g.fest_day == g.day and not g.is_night()
 	var cur: AudioStreamPlayer = mus[mus_cur]
-	if want != mus_k:
-		if danger or mus_k == "m_tehlike" or not cur.playing:
-			# tehlikede hemen, değilse sessizlikteyken değişir
-			mus_k = want
-			mus_cur = 1 - mus_cur
-			cur = mus[mus_cur]
-			var st: AudioStreamOggVorbis = S.get(want)
-			if st != null:
-				st.loop = want == "m_tehlike"
-				cur.stream = st
-				cur.volume_db = -30.0
-				cur.play()
-			mus_gap = 0.0
+	# tehlike ve şenlik hemen girer, bitince hemen çıkar; ötekiler parça bitip sessizlik geçince değişir
+	var ozel := "m_tehlike" if danger else ("m_senlik" if senlik else "")
+	if ozel != "" and mus_k != ozel:
+		_cal(ozel, true)
+	elif ozel == "" and (mus_k == "" or DONGU.has(mus_k)):
+		_cal(_sec(g), false)
+	cur = mus[mus_cur]
 	# yumuşak geçiş
 	for k in 2:
 		var pl: AudioStreamPlayer = mus[k]
@@ -130,9 +125,41 @@ func _music(g: Game, dt: float) -> void:
 	if not cur.playing and mus_k != "":
 		mus_gap += dt
 		if mus_gap > 25.0 + float(hash(g.day) % 30):
-			mus_gap = 0.0
-			cur.volume_db = -30.0
-			cur.play()
+			_cal(_sec(g), false)
+
+const DONGU := ["m_tehlike", "m_senlik"]
+
+## şimdi çalabilecek parçalar: gece iki parça; gündüz mevsiminki, eski günlerin ezgisi ve Bakır Çağı'ndan sonra metal çağı parçası
+static func parcalar(sezon: int, gece: bool, cag: int) -> Array:
+	if gece:
+		return ["m_gece", "m_gece2"]
+	var out := [["m_ilkbahar", "m_yaz", "m_guz", "m_kis"][sezon], "m_gun"]
+	if cag >= 3:
+		out.append("m_maden")
+	return out
+
+## en uzun süredir çalmayanı seçer: iki parça art arda aynı olmaz
+func _sec(g: Game) -> String:
+	var c: Array = parcalar(g.season(), g.is_night(), g.age).filter(func(k): return S.has(k))
+	if c.is_empty():
+		return ""
+	c.sort_custom(func(a, b): return mus_onceki.rfind(a) < mus_onceki.rfind(b))
+	return c[0]
+
+func _cal(k: String, dongu: bool) -> void:
+	mus_k = k
+	mus_gap = 0.0
+	mus_onceki.append(k)
+	if mus_onceki.size() > 12:
+		mus_onceki.pop_front()
+	mus_cur = 1 - mus_cur
+	var st: AudioStreamOggVorbis = S.get(k)
+	if st == null:
+		return
+	st.loop = dongu
+	mus[mus_cur].stream = st
+	mus[mus_cur].volume_db = -30.0
+	mus[mus_cur].play()
 
 func _ambience(g: Game, dt: float) -> void:
 	var s := g.season()
@@ -176,6 +203,7 @@ func _events(g: Game) -> void:
 		return
 	if now.age > last.age:
 		play("s_cag")
+		main.titre(160)
 	elif now.tech > last.tech:
 		play("s_bulus", -4.0)
 	if now.dead > last.dead:
@@ -186,8 +214,10 @@ func _events(g: Game) -> void:
 		play("s_insa", -6.0, 0.5)
 	if now.ev and not last.ev:
 		play("s_olay", -4.0)
+		main.titre(35)
 	if now.raid and not last.raid:
 		play("s_boru", -2.0, 5.0)
+		main.titre(320)
 	if now.wolf and not last.wolf:
 		play("s_kurt", -6.0, 8.0)
 	if now.fish > last.fish:

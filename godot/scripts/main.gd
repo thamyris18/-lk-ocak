@@ -5,7 +5,7 @@ const Kayit := preload("res://scripts/kayit.gd")
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2}
+var cfg := {"mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -110,14 +110,50 @@ func cfg_set(k: String, v) -> void:
 	if k == "shad" and view != null:
 		view.long_shadows = v
 		view.queue_redraw()
+	if k == "pil":
+		_kare()
+	if k == "renk":
+		_renk()
+	if k == "titre" and v:
+		titre(40)
 	if k == "glowfx" and glow != null:
 		glow.full = v
 	if (k == "music" or k == "sfx") and audio != null:
 		audio.apply_cfg()
 
+## pil tasarrufu: saniyede 30 kare (benzetim 0.05 sn adımla yürür, köyün hızı değişmez)
+func _kare() -> void:
+	Engine.max_fps = 30 if cfg.get("pil", false) else 60
+
+## kısa titreşim (Ayarlar'dan kapanır). Android'de tek izin budur; bilgisayarda ve iPhone tarayıcısında etkisiz
+var titre_n := 0         # denetim için sayaç
+func titre(ms: int) -> void:
+	if cfg.get("titre", true) and not demo:
+		titre_n += 1
+		Input.vibrate_handheld(ms)
+
+## kırmızı-yeşil renk yardımı: bütün ekranın üstünde süzgeç; kapalıyken hiç kurulmaz
+var renk_l: CanvasLayer
+func _renk() -> void:
+	var ac: bool = cfg.get("renk", false)
+	if ac and renk_l == null:
+		renk_l = CanvasLayer.new()
+		renk_l.layer = 4   # arayüzün üstünde
+		var r := ColorRect.new()
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new()
+		m.shader = load("res://scripts/renk.gdshader")
+		r.material = m
+		renk_l.add_child(r)
+		add_child(renk_l)
+	if renk_l != null:
+		renk_l.visible = ac
+
 func _ready() -> void:
-	Engine.max_fps = 60
 	_cfg_load()
+	_kare()
+	_renk()
 	_fit_ui()
 	get_window().size_changed.connect(_fit_ui)
 	ground = Node2D.new()
@@ -1427,6 +1463,7 @@ func confirm_place() -> void:
 	if view.mode == "field":
 		var fb = g.place_field(view.fr, view.fr_fg, fekin)
 		if fb != null:
+			titre(18)
 			if view.fr_fg < 0:
 				fsize = view.fr.size
 			set_mode("")
@@ -1555,9 +1592,12 @@ func photo_mode(on: bool) -> void:
 
 func _photo_save() -> void:
 	photo.visible = false
+	if renk_l != null:   # süzgeç fotoğrafa girmesin
+		renk_l.visible = false
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	photo.visible = true
+	_renk()
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), "ilk-ocak-gun%d.png" % (g.day + 1), "image/png")
 	else:
@@ -1663,6 +1703,7 @@ func _touch_tick(dt: float) -> void:
 			var txt := _peek(down_pos)
 			if txt != "":
 				moved = true   # bırakınca ayrıca dokunma sayılmasın
+				titre(12)
 				ui.show_peek(txt, down_pos)
 	if ui.peek != null and ui.peek.visible:
 		ui.peek_t -= dt
@@ -1983,6 +2024,8 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 		return
 	if view.mode != "":
 		var b = g.place(view.mode, i, j)
+		if b != null:
+			titre(18)
 		if Game.WALLS.has(view.mode) or view.mode == "road":
 			if not g.afford(view.mode):
 				ui.show_toast("Malzeme bitti, çizim durdu.", false)

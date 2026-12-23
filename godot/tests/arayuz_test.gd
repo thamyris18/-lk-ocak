@@ -121,6 +121,62 @@ func senaryo() -> void:
 	ok.append(["geri tuşu hakkında penceresini kapatır", ui.geri() and not H.kutu.visible and not ui.modal_open()])
 	# 9: site ile oyundaki gizlilik metni aynı (değişince tests/gizlilik_yaz.gd koşulur)
 	ok.append(["docs/gizlilik.html güncel", FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/gizlilik.html")) == H.html()])
+	# 10: çağ penceresi: dört çağda da düğme kaydırmadan görünür, resimler dolu
+	for a in [1, 2, 3, 4]:
+		ui.show_age(a)
+		await bekle(6)
+		var dg: Button = ui.age_box.find_children("*", "Button", true, false)[-1]
+		var im: Array = ui.age_f.get_children()
+		ok.append(["çağ %d penceresi sığar (düğme altı %d, %d resim)" % [a, dg.get_global_rect().end.y, im.size()], dg.get_global_rect().end.y <= 385 and im.size() >= 4 and im.size() <= 6])
+		ui.age_box.visible = false
+	# 11: pil, renk yardımı, titreşim
+	m.cfg_set("pil", true)
+	var f30 := Engine.max_fps
+	m.cfg_set("pil", false)
+	ok.append(["pil tasarrufu 30 kare, kapanınca 60", f30 == 30 and Engine.max_fps == 60])
+	var r0: bool = m.renk_l == null
+	m.cfg_set("renk", true)
+	var r1: bool = m.renk_l != null and m.renk_l.visible and m.renk_l.layer > ui.layer
+	m.cfg_set("renk", false)
+	ok.append(["renk yardımı arayüzün üstünde açılır, kapanır", r0 and r1 and not m.renk_l.visible])
+	var t0: int = m.titre_n
+	m.titre(10)
+	m.cfg_set("titre", false)
+	m.titre(10)
+	ok.append(["titreşim ayardan kapanır", m.titre_n == t0 + 1])
+	m.cfg_set("titre", true)
+	# 12: müzik: her mevsim ve çağda parça var, dosyaları yüklü, art arda aynı parça gelmez
+	var A = m.audio
+	var eksik := []
+	var tekrar := 0
+	var duyulan := {}
+	for cag in 5:
+		for s in 4:
+			for gece in [false, true]:
+				for k in A.parcalar(s, gece, cag):
+					if not A.S.has(k):
+						eksik.append(k)
+	g.age = 3
+	for i in 40:
+		g.day = i * 2
+		var o: String = A.mus_k
+		A._cal(A._sec(g), false)
+		duyulan[A.mus_k] = 1
+		tekrar += 1 if A.mus_k == o else 0
+	ok.append(["müzik: eksik dosya %s, art arda tekrar %d, duyulan %d parça" % [eksik, tekrar, duyulan.size()], eksik.is_empty() and tekrar == 0 and duyulan.size() >= 6])
+	g.fest_day = g.day
+	g.raiders = []
+	g.horde_on = false
+	g.t = (g.day + 0.5) * g.DAY
+	A._music(g, 0.1)
+	var sm: String = A.mus_k
+	g.horde_on = true
+	A._music(g, 0.1)
+	var tm: String = A.mus_k
+	g.horde_on = false
+	g.fest_day = -1
+	A._music(g, 0.1)
+	ok.append(["şenlik ve tehlike müziği hemen girer, bitince çıkar (%s, %s, %s)" % [sm, tm, A.mus_k], sm == "m_senlik" and tm == "m_tehlike" and not A.DONGU.has(A.mus_k)])
 	Kayit.sil("user://ilk-ocak.json")
 	var n := 0
 	for o in ok:

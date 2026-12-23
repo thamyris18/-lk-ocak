@@ -1,6 +1,7 @@
 """İlk Ocak sesleri: hepsi kodla üretilir (dışarıdan ses dosyası yok).
 Çıktı: godot/assets/ses/*.ogg (mono, 22050 Hz, Vorbis). Çalıştır: python3 tools/ses_uret.py
-Müzik: flüt + çerçeve davulu + dem (beşli pentatonik, Re). Ortam: kuş, cırcırböceği, rüzgâr, yağmur.
+Yalnız yeni müzikler (m_ilkbahar … m_senlik): python3 tools/ses_uret.py muzik
+Müzik: flüt + çerçeve davulu + dem (beşli pentatonik, Re); yeni parçalarda lir, ahşap davul, mırıltı korosu, çıngırak da var. Ortam: kuş, cırcırböceği, rüzgâr, yağmur.
 Efektler: tık, inşaat, balta, taş, olay, boru, kurt, doğum, ölüm, çağ, buluş, su sıçraması.
 """
 import os, subprocess, tempfile
@@ -191,6 +192,221 @@ def track_danger():
     return loopify(x, 2.0)
 
 
+# ---------------- bestelenmiş parçalar ----------------
+# Yazım: "A4:1 C5:.5 r:1" = nota:vuruş (r = es). Aynı parça ezgi, eşlik ve vurmalı katmanlarından kurulur.
+def hz(n):
+    k = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}[n[0]] + (n.count("b") * -1) + n.count("#")
+    return 440.0 * 2 ** ((k - 9) / 12 + int(n[-1]) - 4)
+
+
+def lyre(f, d=1.8):
+    """koparılan bağırsak tel: üst sesler çabuk söner"""
+    t = t_(d)
+    x = sum(np.sin(2 * np.pi * k * f * t + k) * abs(np.sin(k * np.pi / 4.6)) / k ** 1.15 * np.exp(-t * (1.5 + 1.1 * k)) for k in range(1, 9) if k * f < SR / 2.2)
+    return x * env(len(t), 0.004, 0.08) * 0.8
+
+
+def wood(f, d=0.5):
+    """oyma kütük davul: tok, kısa, notalı"""
+    t = t_(d)
+    return (np.sin(2 * np.pi * f * t) * np.exp(-t * 11) + 0.25 * np.sin(2 * np.pi * f * 3.9 * t) * np.exp(-t * 34) + lp(rng.standard_normal(len(t)), 1800) * np.exp(-t * 90) * 0.25) * env(len(t), 0.002, 0.05)
+
+
+def hum(f, d):
+    """ağzı kapalı mırıldanan üç kişi"""
+    t = t_(d)
+    x = np.zeros(len(t))
+    for det, ph in [(0.996, 0.0), (1.0, 1.7), (1.005, 3.1)]:
+        v = 1 + 0.005 * np.sin(2 * np.pi * (4.6 + ph * 0.2) * t + ph) * np.clip(t / 0.6, 0, 1)
+        q = 2 * np.pi * f * det * np.cumsum(v) / SR + ph
+        x += sum(np.sin(k * q) / k ** 1.7 for k in range(1, 7))
+    x = lp(x, 900) + 0.35 * bp(x, 250, 520)
+    return x * 0.28 * env(len(t), min(0.3, d * 0.3), min(0.5, d * 0.4))
+
+
+def rattle(d=0.09):
+    t = t_(d)
+    return hp(rng.standard_normal(len(t)), 3200) * np.exp(-t * 48) * env(len(t), 0.008, 0.02)
+
+
+def clap():
+    t = t_(0.14)
+    return bp(rng.standard_normal(len(t)), 900, 2600) * (np.exp(-t * 45) + 0.6 * np.exp(-np.abs(t - 0.018) * 160))
+
+
+def cal(buf, inst, yazi, at, beat, g=0.4, uz=1.05, rs=None):
+    """yazıyı çalar, bittiği anı döner; insan eli gibi küçük zaman ve güç oynamaları"""
+    for p in yazi.replace("|", " ").split():
+        n, d = p.split(":")
+        d = float(d) * beat
+        if n != "r":
+            j, k = (rs.uniform(-0.008, 0.008), rs.uniform(0.86, 1.08)) if rs is not None else (0, 1)
+            x = inst(hz(n), d * uz) if inst in (flute, hum) else inst(hz(n))
+            mix_at(buf, x, max(0.0, at + j), g * k)
+        at += d
+    return at
+
+
+def vur(buf, desen, at, beat, n, rs):
+    """vurmalı deseni n ölçü çalar. D dum, t tek, r çıngırak, c el, . boş; her harf yarım vuruş"""
+    for m in range(n):
+        for i, c in enumerate(desen):
+            q = at + (m * len(desen) + i) * beat / 2 + rs.uniform(0, 0.006)
+            g = rs.uniform(0.85, 1.1)
+            if c == "D":
+                mix_at(buf, frame_drum(0.6, 84, 0.8), q, 0.34 * g)
+            elif c == "t":
+                mix_at(buf, frame_drum(0.3, 150, 0.9), q, 0.15 * g)
+            elif c == "r":
+                mix_at(buf, rattle(), q, 0.10 * g)
+            elif c == "c":
+                mix_at(buf, clap(), q, 0.22 * g)
+
+
+def bitir(buf, D, son=3.0, oda=2.4, mix=0.28, damp=3000):
+    return loopify(reverb(buf, oda, mix, damp)[: int((D + son) * SR)], son)
+
+
+def track_ilkbahar():
+    """lir ve flüt: karlar erimiş, hafif"""
+    b = 0.70; o = 4 * b; D = 28 * o; rs = np.random.default_rng(31)
+    buf = drone(D + 3, 87.31) * 0.07
+    A = ["F3:.5 C4:.5 A3:.5 C4:.5 F4:.5 C4:.5 A3:.5 C4:.5", "D3:.5 A3:.5 F3:.5 A3:.5 D4:.5 A3:.5 F3:.5 A3:.5", "Bb3:.5 D4:.5 F4:.5 D4:.5 Bb3:.5 F4:.5 D4:.5 F4:.5", "C4:.5 E4:.5 G4:.5 E4:.5 C4:.5 G4:.5 E4:.5 G4:.5"]
+    for k in range(28):
+        cal(buf, lyre, A[0 if k == 23 else k % 4] if k < 27 else "F3:1 C4:1 F4:2", k * o, b, 0.25, rs=rs)
+    e1 = "r:1 A4:1 C5:1 D5:1 | C5:2 A4:1 G4:1 | F4:1.5 G4:.5 A4:1 D5:1 | C5:3 r:1"
+    e2 = "r:1 A4:1 C5:1 F5:1 | D5:2 C5:1 A4:1 | Bb4:1.5 A4:.5 G4:1 F4:1 | G4:3 r:1"
+    e3 = "D5:1.5 E5:.5 F5:2 | D5:1 C5:1 A4:2 | Bb4:1 D5:1 C5:1 Bb4:1 | G4:3 r:1"
+    e4 = "r:1 A4:1 C5:1 D5:1 | C5:2 A4:1 G4:1 | Bb4:1 A4:1 G4:1.5 E4:.5 | F4:3 r:1"
+    for m, e in [(4, e1), (8, e2), (16, e3), (20, e4)]:
+        cal(buf, flute, e, m * o, b, 0.34, rs=rs)
+    vur(buf, "r...r.r.", 8 * o, b, 18, rs)
+    return bitir(buf, D)
+
+
+def track_yaz():
+    """kütük davul ve flüt: çalışan köy, sıcak gün"""
+    b = 0.60; o = 4 * b; D = 32 * o; rs = np.random.default_rng(32)
+    buf = drone(D + 3, 87.31) * 0.08
+    A = ["F3:1 C4:.5 A3:.5 r:.5 C4:.5 D4:.5 C4:.5", "F3:1 C4:.5 A3:.5 r:.5 A3:.5 G3:.5 A3:.5", "D3:1 A3:.5 F3:.5 r:.5 A3:.5 C4:.5 A3:.5", "C3:1 G3:.5 C4:.5 r:.5 D4:.5 C4:.5 G3:.5"]
+    for k in range(32):
+        cal(buf, wood, A[0 if k in (11, 27) else k % 4], k * o, b, 0.42, rs=rs)
+    e1 = "A4:1 C5:.5 D5:.5 C5:2 | A4:.5 G4:.5 F4:1 A4:2 | D5:1 C5:.5 A4:.5 F4:1 A4:1 | G4:3 r:1"
+    e2 = "A4:1 C5:.5 D5:.5 F5:2 | D5:.5 C5:.5 A4:1 C5:2 | D5:1 C5:.5 A4:.5 G4:1 F4:1 | F4:3 r:1"
+    e3 = "F5:1.5 D5:.5 C5:1 D5:1 | C5:.5 A4:.5 G4:1 A4:2 | F4:.5 G4:.5 A4:1 C5:1 D5:1 | C5:3 r:1"
+    for m, e in [(4, e1), (8, e2), (16, e3), (20, e1), (24, e2)]:
+        cal(buf, flute, e, m * o, b, 0.33, rs=rs)
+    for m in (12, 28):
+        cal(buf, hum, "F3:2 A3:2 | C4:4 | D4:2 A3:2 | G3:4", m * o, b, 0.5, rs=rs)
+    vur(buf, "D..tr.t.", 2 * o, b, 28, rs)
+    return bitir(buf, D, oda=1.9, mix=0.22)
+
+
+def track_guz():
+    """üç vuruşlu lir: hasat bitti, göçen kuşlar"""
+    b = 0.78; o = 3 * b; D = 32 * o; rs = np.random.default_rng(33)
+    buf = drone(D + 3, 73.42) * 0.09
+    A = ["D3:.5 A3:.5 D4:.5 F4:.5 D4:.5 A3:.5", "C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5", "Bb2:.5 F3:.5 Bb3:.5 D4:.5 Bb3:.5 F3:.5", "A2:.5 E3:.5 A3:.5 C4:.5 A3:.5 E3:.5"]
+    for k in range(32):
+        cal(buf, lyre, A[k % 4] if k < 31 else "D3:1 A3:1 D4:1", k * o, b, 0.27, rs=rs)
+    e1 = "A4:2 F4:1 | G4:2 E4:1 | F4:1 G4:1 D4:1 | E4:3"
+    e2 = "A4:1 D5:1 C5:1 | C5:2 G4:1 | Bb4:1 A4:1 F4:1 | E4:2 r:1"
+    e3 = "D5:2 F5:1 | E5:1.5 D5:.5 C5:1 | D5:1 Bb4:1 F4:1 | A4:3"
+    cal(buf, hum, e1.replace("4:", "3:"), 4 * o, b, 0.5, rs=rs)
+    for m, e in [(8, e1), (12, e2), (20, e3), (24, e2)]:
+        cal(buf, flute, e, m * o, b, 0.32, rs=rs)
+    cal(buf, hum, "F3:3 | G3:3 | F3:3 | E3:3", 20 * o, b, 0.42, rs=rs)
+    cal(buf, hum, "D4:2 A3:1 | C4:2 G3:1 | Bb3:2 F3:1 | A3:3", 28 * o, b, 0.42, rs=rs)
+    return bitir(buf, D, oda=2.8, mix=0.32)
+
+
+def track_kis():
+    """çan ve mırıltı: kar sessizliği, uzun esler"""
+    b = 1.0; o = 4 * b; D = 18 * o; rs = np.random.default_rng(34)
+    buf = drone(D + 3, 73.42) * 0.13
+    buf += bp(rng.standard_normal(len(buf)), 500, 900) * (np.maximum(0, np.sin(2 * np.pi * np.arange(len(buf)) / SR / 18.0)) ** 2) * 0.012
+    can = lambda f, d=2.5: bell(f, 3.2) * 0.5
+    for m, e in [(1, "D5:1 A4:1 F5:2 | E5:3 r:1"), (4, "D5:1 A4:1 C5:2 | A4:3 r:1"), (8, "F5:1 E5:1 D5:2 | A4:3 r:1"), (11, "G4:1 A4:1 C5:2 | D5:3 r:1"), (15, "D5:1 A4:1 F5:2 | D5:3 r:1")]:
+        cal(buf, can, e, m * o, b, 0.3, rs=rs)
+    for m, e in [(2, "D3:4 | F3:2 E3:2"), (6, "D3:3 C3:1 | D3:4"), (9, "Bb2:4 | C3:2 D3:2"), (13, "F3:2 E3:2 | D3:4")]:
+        cal(buf, hum, e, m * o, b, 0.62, rs=rs)
+        cal(buf, hum, e.replace("Bb2", "F3").replace("D3", "A3").replace("C3", "G3") if m != 9 else "F3:4 | G3:2 A3:2", m * o, b, 0.3, rs=rs)
+    cal(buf, flute, "A4:2 G4:1 F4:1 | D4:4", 6 * o, b, 0.2, rs=rs)
+    return bitir(buf, D, 4.0, 3.6, 0.42, 2400)
+
+
+def track_gece2():
+    """ateş başında ninni: lir ve bir ses"""
+    b = 0.92; o = 3 * b; D = 26 * o; rs = np.random.default_rng(35)
+    buf = drone(D + 3, 87.31 / 1) * 0.07
+    A = ["F3:1 C4:1 A3:1", "D3:1 A3:1 F3:1", "Bb2:1 F3:1 D4:1", "C3:1 G3:1 E4:1"]
+    for k in range(26):
+        cal(buf, lyre, A[0 if k in (11, 23) else k % 4] if k < 25 else "F3:1 C4:1 F4:1", k * o, b, 0.3, rs=rs)
+    n1 = "C4:2 A3:1 | F3:2 A3:1 | Bb3:1 A3:1 F3:1 | G3:3"
+    n2 = "C4:2 D4:1 | A3:2 F3:1 | Bb3:1 A3:1 G3:1 | F3:3"
+    for m, e in [(3, n1), (7, n2), (15, n1), (19, n2)]:
+        cal(buf, hum, e, (m + 1) * o, b, 0.6, rs=rs)
+    cal(buf, flute, "r:1 C5:1 A4:1 | F4:2 r:1 | r:1 D5:1 C5:1 | G4:2 r:1", 12 * o, b, 0.17, rs=rs)
+    return lp(bitir(buf, D, oda=3.2, mix=0.36, damp=2200), 3200)
+
+
+def track_maden():
+    """Bakır ve Tunç çağı: örs gibi çan, boru, dorik lir"""
+    b = 0.58; o = 4 * b; D = 32 * o; rs = np.random.default_rng(36)
+    buf = drone(D + 3, 73.42) * 0.10
+    A = ["D3:.5 D4:.5 A3:.5 D4:.5 F4:.5 D4:.5 A3:.5 C4:.5", "D3:.5 D4:.5 A3:.5 D4:.5 G4:.5 F4:.5 D4:.5 C4:.5", "G3:.5 D4:.5 B3:.5 D4:.5 G4:.5 D4:.5 B3:.5 D4:.5", "A3:.5 E4:.5 C4:.5 E4:.5 A4:.5 E4:.5 C4:.5 A3:.5"]
+    for k in range(32):
+        cal(buf, lyre, A[k % 4], k * o, b, 0.24, rs=rs)
+    e1 = "D5:1.5 C5:.5 A4:1 C5:1 | D5:1 F5:1 D5:2 | B4:1 D5:1 G4:1 B4:1 | A4:3 r:1"
+    e2 = "F5:1.5 E5:.5 D5:1 C5:1 | D5:1 C5:.5 A4:.5 D5:2 | B4:.5 C5:.5 D5:1 B4:1 G4:1 | A4:1 C5:1 E5:2"
+    boru = lambda f, d=2.0: horn(f, 2.2)
+    for m, e in [(4, e1), (8, e2), (16, e1), (20, e2)]:
+        cal(buf, flute, e, m * o, b, 0.3, rs=rs)
+    for m in (12, 14, 24, 28):
+        cal(buf, boru, "D3:4 | A3:4", m * o, b, 0.12, rs=rs)
+    cal(buf, hum, "D4:4 | F4:4 | G4:2 F4:2 | E4:4", 24 * o, b, 0.36, rs=rs)
+    for k in range(2, 30, 2):
+        mix_at(buf, bell(hz("D6"), 0.7), k * o + 3 * b, 0.05)
+    vur(buf, "D.tDr.t.", 2 * o, b, 28, rs)
+    return bitir(buf, D, oda=2.0, mix=0.24)
+
+
+def track_senlik():
+    """altı sekizlik oyun havası: ateşin çevresinde halka (döngü)"""
+    b = 0.40; o = 3 * b; D = 40 * o; rs = np.random.default_rng(37)   # ölçü: 6 yarım vuruş
+    buf = drone(D + 2, 73.42) * 0.08
+    A = ["D3:1 A3:.5 D4:1 A3:.5", "D3:1 A3:.5 F4:1 D4:.5", "C3:1 G3:.5 C4:1 G3:.5", "D3:1 A3:.5 D4:.5 C4:.5 A3:.5"]
+    for k in range(40):
+        cal(buf, wood, A[k % 4], k * o, b, 0.34, rs=rs)
+    e1 = "D5:.5 C5:.5 A4:.5 C5:1 A4:.5 | F4:.5 G4:.5 A4:.5 D5:1.5 | C5:.5 A4:.5 G4:.5 E4:1 G4:.5 | A4:1.5 D4:1.5"
+    e2 = "F5:1 D5:.5 C5:.5 D5:.5 A4:.5 | F4:.5 A4:.5 C5:.5 D5:1.5 | E5:.5 D5:.5 C5:.5 G4:1 C5:.5 | D5:2.5 r:.5"
+    e3 = "A4:1.5 F4:1 A4:.5 | D5:1.5 A4:1.5 | G4:1 A4:.5 C5:1 G4:.5 | A4:3"
+    for m, e in [(4, e1), (8, e2), (12, e1), (16, e2), (24, e3), (28, e1), (32, e2), (36, e2)]:
+        cal(buf, flute, e, m * o, b, 0.3, uz=0.92, rs=rs)
+    for m in (20, 24):
+        cal(buf, hum, "D4:1.5 D4:1 C4:.5 | D4:1.5 F4:1.5 | E4:1.5 C4:1.5 | D4:3", m * o, b, 0.42, rs=rs)
+    vur(buf, "D.rt.r", 0, b, 40, rs)
+    vur(buf, "...c..", 8 * o, b, 32, rs)
+    return bitir(buf, D, 2.0, 1.5, 0.2)
+
+
+YENI = {"m_ilkbahar": track_ilkbahar, "m_yaz": track_yaz, "m_guz": track_guz, "m_kis": track_kis, "m_gece2": track_gece2, "m_maden": track_maden, "m_senlik": track_senlik}
+
+
+def dengele(x, rms=0.15, tepe=0.85):
+    """parçalar aynı yükseklikte duyulsun: ortalama güç eşitlenir, tepeler yumuşak kırpılır"""
+    x = np.asarray(x, float) - np.mean(x)
+    x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * rms
+    return np.tanh(x / tepe) * tepe
+
+
+def yeni_muzik(ad):
+    global rng
+    rng = np.random.default_rng(len(ad) * 100 + ord(ad[2]))   # sıradan bağımsız: hep aynı dosya çıkar
+    x = dengele(YENI[ad]())
+    save(ad, x, float(np.max(np.abs(x))))
+
+
 # ---------------- ortam ----------------
 def chirp(d, f0, f1):
     t = t_(d)
@@ -294,6 +510,12 @@ def sfx_all():
 
 
 if __name__ == "__main__":
+    import sys
+    from multiprocessing import Pool
+    with Pool(4) as p:
+        p.map(yeni_muzik, YENI)
+    if "muzik" in sys.argv:
+        sys.exit()
     save("m_gun", track_day(), 0.75)
     save("m_gece", track_night(), 0.7)
     save("m_tehlike", track_danger(), 0.8)

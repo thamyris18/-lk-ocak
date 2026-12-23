@@ -25,7 +25,7 @@ static func gizlilik() -> Array:
 		["Kısaca", ["İlk Ocak senden hiçbir kişisel bilgi toplamaz ve hiçbir bilgiyi geliştiriciye göndermez. Oyunda hesap, reklam, izleme ya da istatistik toplayan bir araç yoktur. Oyun internetsiz çalışır."]],
 		["Kim için", ["Bu politika, %s tarafından yapılan İlk Ocak oyununun Android ve tarayıcı sürümleri için geçerlidir." % YAPIMCI]],
 		["Cihazında saklananlar", ["Köyünün kaydı, kayıt yuvaların, ayarların, miras puanın ve başarımların yalnız kendi cihazında, oyunun kendi alanında durur. Geliştirici bunları göremez."]],
-		["İzinler", ["Android sürümü hiçbir izin istemez: internet, konum, kamera, mikrofon, rehber ya da dosyalarına erişim izni yoktur."]],
+		["İzinler", ["Android sürümünün tek izni titreşimdir; hiçbir bilgiye erişmez ve oyunun Ayarlar bölümünden kapatılır. İnternet, konum, kamera, mikrofon, rehber ya da dosyalarına erişim izni yoktur."]],
 		["Yalnız sen isteyince yapılanlar", [
 			"Fotoğraf kipinde Kaydet'e basarsan köyünün resmi Resimler klasörüne yazılır.",
 			"Yedek al'a basarsan kayıtların bir kod olarak panoya kopyalanır ve İndirilenler klasörüne yazılır. Bu kodda yalnız oyun kayıtların ve ayarların bulunur.",
