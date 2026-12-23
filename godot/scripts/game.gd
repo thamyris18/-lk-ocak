@@ -23,6 +23,10 @@ const Oyku := preload("res://scripts/oyku.gd")
 const Kop := preload("res://scripts/kopru.gd")
 const Oyn := preload("res://scripts/oyunyeri.gd")
 const Ezgi := preload("res://scripts/ezgi.gd")
+const Sus := preload("res://scripts/sus.gd")
+const Dug := preload("res://scripts/dugun.gd")
+const Kis := preload("res://scripts/kisoyun.gd")
+const Coc := preload("res://scripts/cocuk.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
@@ -46,6 +50,11 @@ const BD := {
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"kopru": {"name": "Köprü", "cost": {"w": 30, "s": 6}, "work": 16.0, "desc": "Dereyi yürüyerek geçirir, iki kıyıyı kendisi bulur (en çok 8 kare). Kurtlar ve akıncılar da geçebilir.", "tech": "kazik"},
 	"oyun": {"name": "Oyun yeri", "cost": {"w": 14, "s": 3}, "work": 6.0, "desc": "Çocuklar gündüz burada salıncağa ve tahterevalliye biner, kütüklerde sıçrar. Oynayan çocuk daha mutlu olur."},
+	"mesale": {"name": "Meşale", "cost": {"w": 4, "s": 2}, "work": 2.0, "desc": "Gece çevresini aydınlatır. Süslü köy daha keyifli olur: her ayrı çeşit süs biraz katar."},
+	"ciceklik": {"name": "Çiçeklik", "cost": {"w": 0, "s": 5}, "work": 2.0, "desc": "Taş çevrili çiçekler. Kışın kar altında kalır, baharda yeniden açar."},
+	"kutuk": {"name": "Oturma kütüğü", "cost": {"w": 6, "s": 0}, "work": 2.0, "desc": "Yorulan köylüler burada yan yana oturup soluklanır."},
+	"flama": {"name": "Kabile bayrağı", "cost": {"w": 8, "s": 3}, "work": 3.0, "desc": "Üstünde aşı boyasıyla güneş işareti olan deri bayrak."},
+	"kafatasi": {"name": "Boynuzlu direk", "cost": {"w": 6, "s": 3}, "work": 3.0, "desc": "Bizon kafatası, tüyler ve boncuklar: avcıların uğuru."},
 	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
 	"swall": {"name": "Taş duvar", "cost": {"w": 0, "s": 4}, "work": 4.0, "desc": "Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.", "tech": "age2"},
 	"tower": {"name": "Gözetleme kulesi", "cost": {"w": 25, "s": 10}, "work": 8.0, "desc": "Bekçi tehlikeleri uzaktan okla vurur. Oku sayılıdır (30): atölyede yapılır, kuleye taşınır; bitince kulede \"!\" çıkar. Kurtları uzak tutar.", "tech": "yay"},
@@ -74,7 +83,7 @@ const BD := {
 	"market": {"name": "Pazar yeri", "cost": {"w": 40, "s": 30}, "work": 14.0, "desc": "Dost komşularla ticaret yolu açılır: kervanlar düzenli mal getirir. Kabile panelindeki Komşular bölümünden yol ve ittifak kurulur.", "tech": "ticaret"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "odunluk", "well", "road", "kopru", "oyun", "fence", "trap", "lodge", "fish", "pottery", "workshop", "gergi", "tailor", "rack", "ogut", "firin", "tezgah", "dokum", "healer", "otcu", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "market", "anit"]
+const BORDER := ["hut", "field", "store", "odunluk", "well", "road", "kopru", "oyun", "fence", "trap", "lodge", "fish", "pottery", "workshop", "gergi", "tailor", "rack", "ogut", "firin", "tezgah", "dokum", "healer", "otcu", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "market", "anit", "mesale", "ciceklik", "kutuk", "flama", "kafatasi"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar; bulunan yataklardan bakır, obsidyen ve tuz getirir"},
@@ -445,6 +454,8 @@ var lost := false                  # koşu/günlük: süre doldu
 var ad := ""                       # köyün adı (oyuncu değiştirebilir)
 var oyku: Array = []               # köyün öyküsü (oyku.gd)
 var oyku_o := 0                    # son yılbaşındaki ölü sayısı
+var dugun := {}                    # bu akşamki düğün (dugun.gd)
+var kardan := []                   # çocukların kardan adamları (kisoyun.gd)
 var ezgi := {}                     # ocak başında çalanlar (ezgi.gd; kayda girmez)
 var gok := {}                      # görülen gökyüzü olayları (gok.gd)
 var hist: Array = []               # istatistik: her gün [gün, nüfus, yiyecek, odun, taş]
@@ -651,6 +662,8 @@ func try_hearth(v: Dictionary) -> bool:
 					"dir": 1.0 if randf() < 0.6 else -1.0, "pk": 0 if randf() < 0.65 else 1, "pt": 3.0 + randf() * 4.0}
 				return true
 		return false
+	if Dug.dene(self, v):
+		return true
 	var used := []
 	for o in vil:
 		if o != v and o.job != null and o.job.type == "hearth":
@@ -668,7 +681,7 @@ func try_hearth(v: Dictionary) -> bool:
 		var sy := cy + sin(a) * r
 		var ti := floori(sx)
 		var tj := floori(sy)
-		if not inb(ti, tj) or not walk(ti, tj) or bld_at[tj * N + ti] != null:
+		if not inb(ti, tj) or not walk(ti, tj) or bld_at[tj * N + ti] != null or Dug.yakin(self, sx, sy):
 			continue
 		if go_to(v, ti, tj):
 			v.job = {"type": "hearth", "ph": "go", "n": n, "sx": sx, "sy": sy}
@@ -1595,7 +1608,7 @@ func fire_tick() -> void:
 					n.burn = 14.0
 					burning.append(n)
 				var b = bld_at[j * N + i]
-				if b != null and b.k != "fire" and b.k != "road" and b.k != "kopru" and b.k != "grave" and not WALLS.has(b.k) and b.get("burn", 0.0) <= 0.0 and randf() < 0.5:
+				if b != null and b.k != "fire" and b.k != "road" and b.k != "kopru" and b.k != "grave" and not Sus.sus_mu(b.k) and not WALLS.has(b.k) and b.get("burn", 0.0) <= 0.0 and randf() < 0.5:
 					b.burn = 20.0
 					bburn.append(b)
 					say("%s alev aldı! Söndürün!" % bname(b), true, b.i + 0.5, b.j + 0.5)
@@ -2442,6 +2455,8 @@ func _reset_p4() -> void:
 	water_src = {}
 	bodies = []
 	fest_day = -1
+	dugun = {}
+	kardan = []
 	rit_q = ""
 	rit_cd = {}
 	prep = {}
@@ -3951,11 +3966,12 @@ func decide(v: Dictionary) -> void:
 	if fest_day == day and not hostile_active() and not hearth_time() and try_dance(v):
 		return   # şenlik: ateşin çevresinde halka dansı
 	if not v.child and float(v.get("fat", 0.0)) >= 100.0 and not guard and not hostile_active():
-		v.job = {"type": "rest", "ph": "sit"}   # yoruldu: biraz soluklanır
-		v.timer = 6.0 + randf() * 4.0
+		if not Sus.otur(self, v):
+			v.job = {"type": "rest", "ph": "sit"}   # yoruldu: biraz soluklanır
+			v.timer = 6.0 + randf() * 4.0
 		return
 	if v.child:
-		if Oyn.dene(self, v):
+		if (randf() < 0.4 and Coc.dene(self, v)) or (randf() < 0.75 and Kis.dene(self, v)) or Oyn.dene(self, v) or Kis.dene(self, v) or Coc.dene(self, v):
 			return
 		var f := fire()
 		if go_to(v, floori(f.i + 0.5 + (randf() - 0.5) * 5), floori(f.j + 0.5 + (randf() - 0.5) * 5)):
@@ -4432,7 +4448,7 @@ func built(b: Dictionary) -> void:
 	assign_roles()
 	jobs_changed.emit()
 
-const DINGIN := {"wander": 1, "hearth": 1, "sleep": 1, "rest": 1, "visit": 1, "dance": 1, "oyun": 1, "flee": 1, "hide": 1}   # yormayan işler
+const DINGIN := {"wander": 1, "hearth": 1, "sleep": 1, "rest": 1, "visit": 1, "dance": 1, "oyun": 1, "kis": 1, "dugun": 1, "yardim": 1, "flee": 1, "hide": 1}   # yormayan işler
 
 const KAR_EN := 10   # bir adımda en çok bu kadar köylü yeni iş seçer
 var kar_n := 0
@@ -5186,7 +5202,21 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if move(v, dt):
 				v.job = null
 				v.cool = 1.0 + randf() * 2
+		"dugun":
+			Dug.adim(self, v, j, dt)
+		"kis":
+			Kis.adim(self, v, j, dt)
+		"yardim":
+			Coc.adim(self, v, j, dt)
 		"rest":
+			if j.ph == "go":
+				if move(v, dt):
+					j.ph = "sit"
+				return
+			if j.has("b"):
+				var yr := Sus.yer(j.b, int(j.n))
+				v.x += (yr.x - v.x) * minf(1.0, dt * 4.0)
+				v.y += (yr.y - v.y) * minf(1.0, dt * 4.0)
 			v.timer -= dt
 			if v.timer <= 0:
 				v.fat = 0.0
@@ -5373,6 +5403,7 @@ func new_day() -> void:
 		if n_cold and day % SDAYS == 0:
 			toast.emit("%d köylü giysisiz, soğuktan hastalanabilir.%s" % [n_cold, " Dikimevinde giysi dik." if tech.has("deri") else " Gelişim: Deri giysiler."], true)
 	var variety := 0
+	var suslu := Sus.huzur(self)
 	for k in food_today:
 		variety += 1
 	for k in food_yest:
@@ -5382,7 +5413,7 @@ func new_day() -> void:
 	var shelter := pop <= cap()   # ocağın başında iki kişilik yer var; fazlası açıkta
 	var old_bodies := bodies.filter(func(bd): return day - bd.d >= 2).size()
 	# herkese ortak pay bir kez hesaplanır (kalabalık köyde gün başı takılmasın)
-	var ortak: float = 40 - beklenti() - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + variety * 8 - (15 if cold else (5 if cig else 0)) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if yiyecek() > pop * 8 else 0) - (roundi(6.0 * lapa) if tech.has("ekmek") else 0) + (3 if st.p > 0 else 0) + faith_bonus() + mood_bonus() + chief_hap()
+	var ortak: float = 40 - beklenti() - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + variety * 8 + suslu - (15 if cold else (5 if cig else 0)) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if yiyecek() > pop * 8 else 0) - (roundi(6.0 * lapa) if tech.has("ekmek") else 0) + (3 if st.p > 0 else 0) + faith_bonus() + mood_bonus() + chief_hap()
 	for v in vil:
 		if v.hunger == 0 and v.th == 0:
 			v.hp = mini(100, v.hp + 25)
@@ -5929,7 +5960,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
+		"bodies": bodies, "fest_day": fest_day, "dugun": dugun, "kardan": kardan.map(func(o): return [o.i, o.j, o.p]), "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "otlar": otlar.map(func(o): return [o.i, o.j, o.k, o.r]), "gear": gear, "tw": tw, "great": great, "sinav": sinav, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
@@ -5981,6 +6012,8 @@ func load_data(d: Dictionary) -> bool:
 	for bd in d.get("bodies", []):
 		bodies.append({"x": float(bd.x), "y": float(bd.y), "name": bd.name, "d": int(bd.d), "cl": false})
 	fest_day = int(d.get("fest_day", -1))
+	dugun = Dug.oku(d.get("dugun"))
+	kardan = Kis.oku(d.get("kardan"))
 	hearth_d = int(d.get("hearth_d", -1))
 	rit_q = d.get("rit_q", "")
 	rit_kp = int(d.get("rit_kp", 8))
@@ -9918,7 +9951,7 @@ func great_warn() -> String:
 	return "%s yaklaşıyor%s" % [GREAT[plan.k].n.to_lower(), (" (%d gün)" % left) if left > 0 else ""]
 
 func _quake_ok(b: Dictionary) -> bool:
-	return not ["fire", "road", "kopru", "oyun", "field", "pen", "anit", "grave"].has(b.k) and not WALLS.has(b.k)
+	return not ["fire", "road", "kopru", "oyun", "field", "pen", "anit", "grave"].has(b.k) and not WALLS.has(b.k) and not Sus.sus_mu(b.k)
 
 func _g_event(id: String, d: Dictionary) -> Dictionary:
 	var e := {"id": id, "sd": d, "big": true}
@@ -10521,6 +10554,8 @@ func mind_day() -> void:
 				say("%s'e ilham geldi: yeni bir yol buldu (+1 bilgi)." % v.name, false, v.x, v.y)
 			else:
 				say("%s'e ilham geldi: bugün iki kat çalışıyor." % v.name, false, v.x, v.y)
+	Dug.gun(self)
+	Kis.gun(self)
 	_pair_day()
 	_dream_day()
 
@@ -10721,7 +10756,7 @@ func _pair_day() -> void:
 			think(best, "evlilik", 12, 6, "%s ile eş oldu" % v.name)
 			vlog(v, "%s ile eş oldu." % best.name)
 			vlog(best, "%s ile eş oldu." % v.name)
-			say("%s ile %s eş oldu." % [v.name, best.name], false, v.x, v.y)
+			Dug.basla(self, v, best)
 			_dream_hit(v, "es")
 			_dream_hit(best, "es")
 			return   # günde bir evlilik

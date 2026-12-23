@@ -21,6 +21,11 @@ var dur_b: Button        # duraklat / sürdür
 var hiz_b: Button        # 1× 2× 4×: her dokunuşta sıradaki hız
 var son_hiz := 1         # duraklatmadan önceki hız
 var ust_rh: HBoxContainer
+const Yazi := preload("res://scripts/yazi.gd")
+var yazi_boy: RefCounted   # yazı boyu ayarı
+var kok: Control
+func root_theme() -> Theme:
+	return kok.theme
 var ust_bar: HBoxContainer
 const PW := 466.0        # sağdaki panelin genişliği
 const UST := 54.0        # üst şeridin altı: harita, görev, panel buradan başlar
@@ -53,14 +58,15 @@ var bicon_age := -1
 var bsira := ""
 ## inşa kategorileri (Game.BORDER sırası korunur)
 const BCAT := {
-	"koy": {"n": "Köy", "i": "b_hut", "k": ["hut", "store", "odunluk", "forester", "well", "road", "kopru", "oyun", "field", "yik"], "d": "Barınak, depo, orman, yakacak, su, yollar ve oyun yeri."},
+	"koy": {"n": "Köy", "i": "b_hut", "k": ["hut", "store", "odunluk", "forester", "well", "road", "kopru", "field", "yik"], "d": "Barınak, depo, orman, yakacak, su ve yollar."},
 	"yiy": {"n": "Yiyecek", "i": "ic_berry", "k": ["lodge", "fish", "ogut", "firin", "rack", "pen"], "d": "Av, balık, ekmek, ağıl ve yiyecek saklama."},
 	"zan": {"n": "Zanaat", "i": "ic_pot", "k": ["pottery", "workshop", "gergi", "tezgah", "tailor", "dokum", "healer", "otcu", "market"], "d": "Çömlek, alet, deri, kumaş, maden, şifa ve ticaret."},
 	"inan": {"n": "İnanç", "i": "b_totem", "k": ["grave", "totem", "shaman", "menhir", "anit"], "d": "Kültür, mutluluk ve kabilenin mirası."},
 	"sav": {"n": "Savunma", "i": "ik_yay", "k": ["fence", "wall", "swall", "trap", "tower", "yik"], "d": "Kurtlara ve akıncılara karşı."},
+	"sus": {"n": "Süs", "i": "b_flama", "k": ["oyun", "mesale", "ciceklik", "kutuk", "flama", "kafatasi"], "d": "Köyü güzelleştirir, köylülerin keyfine biraz katar."},
 	"bol": {"n": "Bölge", "i": "r_oak0", "k": ["zone_nocut", "zone_gather", "zone_del", "yik"], "d": "Haritada alan çiz: köylüler buna göre çalışır."},
 }
-const BCAT_ORDER := ["koy", "yiy", "zan", "inan", "sav", "bol"]
+const BCAT_ORDER := ["koy", "yiy", "zan", "inan", "sav", "sus", "bol"]
 var side: VBoxContainer
 var hint_ok: Button
 var mid_box: VBoxContainer
@@ -85,6 +91,8 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = _make_theme()
+	kok = root
+	yazi_boy = Yazi.new(self, int(main.cfg.get("yazi", 0)))
 	add_child(root)
 	_boost_wheels.call_deferred()
 	safe = MarginContainer.new()
@@ -4818,6 +4826,7 @@ func _ready_d(root: Control) -> void:
 	_mbtn(mv, "Nasıl yapılır", func(): menu_box.visible = false; show_nasil(), "bilgi")
 	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true, "ayar")
 	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true), "foto")
+	_mbtn(mv, "Köy kartı", func(): menu_box.visible = false; main.koy_karti(), "kart")
 	_mbtn(mv, "Hakkında", func(): menu_box.visible = false; show_hakkinda(), "kisi")
 	root.add_child(menu_box)
 	# kayıt yuvaları
@@ -5090,6 +5099,7 @@ func render_cfg() -> void:
 		c.queue_free()
 	var c: Dictionary = main.cfg
 	_cfg_row("Arayüz", ["Küçük", "Normal", "Büyük"], int(c.ui), func(k): main.cfg_set("ui", k))
+	_cfg_row("Yazı", ["Normal", "Büyük", "Çok büyük"], int(c.get("yazi", 0)), func(k): main.cfg_set("yazi", k))
 	_cfg_row("Yalnız önemli bildirimler", [], 1 if c.quiet else 0, func(k): main.cfg_set("quiet", k))
 	_cfg_row("Müzik", ["Kapalı", "Az", "Normal"], int(c.get("music", 2)), func(k): main.cfg_set("music", k))
 	_cfg_row("Ekran kenarı okları", [], 1 if c.edges else 0, func(k): main.cfg_set("edges", k))

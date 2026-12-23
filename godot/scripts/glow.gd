@@ -68,6 +68,11 @@ func _draw() -> void:
 			_glow(p + Vector2(0, -6), 170 * fl, Color(1.0, 0.5, 0.18, 0.5 * k))
 			_glow(p + Vector2(0, -8), 70 * fl, Color(1.0, 0.65, 0.3, 0.42 * k))
 			_glow(p + Vector2(0, -10), 26 * (2.0 - fl), Color(1.0, 0.85, 0.55, 0.4 * k))
+		elif b.k == "mesale":
+			if dusk > 0.05:
+				var mf := 1.0 + 0.08 * sin(rt * 8.0 + b.i) + 0.05 * sin(rt * 14.7 + b.j)
+				_glow(p + Vector2(0, -2), 86 * mf, Color(1.0, 0.55, 0.22, 0.36 * dark))
+				_glow(p + Vector2(0, -32), 30 * mf, Color(1.0, 0.72, 0.36, 0.5 * dusk))
 		elif on and b.k == "pottery":
 			_glow(p + Vector2(-6, -4), 40, Color(1.0, 0.5, 0.2, 0.35 * dark))
 		elif on and (b.k == "hut" or b.k == "shaman" or b.k == "lodge"):

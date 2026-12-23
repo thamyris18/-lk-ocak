@@ -251,6 +251,7 @@ static func sekme_ic(ui, b: Button, ikon: String, ad: String) -> void:
 	im.offset_bottom = 28
 	b.add_child(im)
 	var l := yazi(ad, 13, Color(INK, 0.85))
+	l.set_meta("yz_sabit", true)   # sekmeler dar: yazı boyu ayarı büyütmez
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	l.offset_top = -20
@@ -558,6 +559,10 @@ class Simge extends Control:
 			"foto":
 				_yol([3, 8, 8, 8, 9.5, 5, 14.5, 5, 16, 8, 21, 8, 21, 19, 3, 19, 3, 8])
 				_halka(12, 13.2, 3.4)
+			"kart":
+				_yol([4, 3.5, 20, 3.5, 20, 20.5, 4, 20.5, 4, 3.5])
+				_yol([6.5, 13, 10, 8, 12.5, 11, 14.5, 9, 17.5, 13])
+				_yol([8, 17, 16, 17])
 			"menu":
 				for y in [6, 12, 18]:
 					_yol([4, y, 20, y], 2.6)

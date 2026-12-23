@@ -5,7 +5,7 @@ const Kayit := preload("res://scripts/kayit.gd")
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false}
+var cfg := {"yazi": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -75,6 +75,9 @@ func _centik() -> void:
 ## geri tuşu: önce açık pencere kapanır; hiçbir şey açık değilse iki basışta kaydedip çıkar
 var geri_t := -9999
 func _geri() -> void:
+	if kart_k != null:
+		_kart_kapat()
+		return
 	if photo != null and photo.visible:
 		photo_mode(false)
 	elif not ui.geri():
@@ -103,6 +106,8 @@ func cfg_set(k: String, v) -> void:
 	Kayit.yaz(CFG, JSON.stringify(cfg))
 	if k == "ui":
 		_fit_ui()
+	if k == "yazi" and ui != null:
+		ui.yazi_boy.sec(v)
 	if k == "edges" and ui != null:
 		ui.edges.visible = v
 	if k == "fx" and post != null:
@@ -567,6 +572,117 @@ func _ready() -> void:
 				var e1 = g.vil_by_id(int(ez.d))
 				cam.position = Game.iso((e0.x * 2 + e1.x) / 3.0, (e0.y * 2 + e1.y) / 3.0)
 			cam.zoom = Vector2(2.4, 2.4)
+		elif hs.begins_with("#demosus") or hs == "#demokoykart":
+			# süsler: #demosus, #demosuskis, #demosusgece
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.t = floorf(g.t / Game.DAY) * Game.DAY + Game.DAY * (0.93 if hs == "#demosusgece" else 0.4)
+			var fs := g.fire()
+			var sb := []
+			for k in Game.Sus.K + ["mesale", "ciceklik"]:
+				for r in range(2, 9):
+					if sb.size() >= Game.Sus.K.size() + 2 or (not sb.is_empty() and sb[-1].get("ds", "") == k + str(sb.size())):
+						break
+					for c in [[r, -1], [r, 1], [-1, r], [2, r], [r, 3]]:
+						if g.can_place(fs.i + c[0], fs.j + c[1], k) and not sb.any(func(q): return absi(q.i - fs.i - c[0]) + absi(q.j - fs.j - c[1]) < 2):
+							var b := g.add_bld(k, fs.i + c[0], fs.j + c[1], true)
+							sb.append(b)
+							b.ds = k + str(sb.size())
+							break
+			for b in sb:
+				b.erase("ds")
+				if b.k == "kutuk":
+					for n in 2:
+						var v = g.vil[n + 1]
+						v.job = {"type": "rest", "ph": "sit", "b": b, "n": n}
+						v.timer = 60.0
+						v.path = []
+						v.face = 1 - 2 * n
+						v.x = Game.Sus.yer(b, n).x
+						v.y = Game.Sus.yer(b, n).y
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			if hs == "#demosuskis":
+				g.day = Game.SDAYS * 3 + 1
+				g.snow = 1.0
+				g.t = g.day * Game.DAY + Game.DAY * 0.4
+			cam.position = Game.iso(fs.i + 3.0, fs.j + 1.5)
+			cam.zoom = Vector2(1.9, 1.9)
+			if hs == "#demokoykart":
+				koy_karti.call_deferred()
+		elif hs == "#demodugun":
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.t = floorf(g.t / Game.DAY) * Game.DAY + Game.DAY * 0.86
+			g.hearth_d = g.day
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			var fd := g.fire()
+			for n in 6:
+				g.add_vil(fd.i + 0.5, fd.j + 2.5, n > 3)
+			var dv := g.vil.filter(func(v): return not v.child)
+			Game.Dug.basla(g, dv[-1], dv[-2])
+			for v in g.vil:
+				v.x = fd.i + 0.5
+				v.y = fd.j + 2.5
+				v.path = []
+				v.job = null
+				g.try_hearth(v)
+				if v.job != null and not v.child:
+					v.x = v.job.sx
+					v.y = v.job.sy
+					v.path = []
+					v.job.ph = "sit"
+			cam.position = Game.iso_v(Game.Dug.orta(g)) + Vector2(0, -20)
+			cam.zoom = Vector2(2.4, 2.4)
+		elif hs in ["#demokisoyun", "#demokartopu", "#demokizak"]:
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.day = Game.SDAYS * 3 + 1
+			g.snow = 1.0
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			g.t = g.day * Game.DAY + Game.DAY * 0.4
+			var fw := g.fire()
+			for n in 5:
+				g.add_vil(fw.i + 0.5, fw.j + 2.5, true)
+			var kc := g.vil.filter(func(v): return v.child)
+			for q in 40:
+				if Game.Kis._kiz(g, kc[0]):
+					break
+			for q in 40:
+				if Game.Kis._top(g, kc[1]):
+					break
+			Game.Kis._top(g, kc[2])
+			Game.Kis._kar(g, kc[3])
+			Game.Kis._kar(g, kc[4])
+			for k in kc:
+				if k.job != null:
+					k.x = k.path[-1].x if not k.path.is_empty() else k.x
+					k.y = k.path[-1].y if not k.path.is_empty() else k.y
+					k.path = []
+					if k.job.has("pt"):
+						k.job.pt = 200.0
+			if not g.kardan.is_empty():
+				g.kardan[0].p = 1.6
+				g.kardan.append({"i": g.kardan[0].i + 1, "j": g.kardan[0].j - 2, "p": 3.0})
+			cam.position = Game.iso_v(Vector2(kc[1].x + kc[3].x + kc[0].x, kc[1].y + kc[3].y + kc[0].y) / 3.0)
+			cam.zoom = Vector2(1.7, 1.7)
+			if hs != "#demokisoyun":
+				cam.position = Game.iso(kc[1].x, kc[1].y) if hs == "#demokartopu" else Game.iso(kc[0].x + kc[0].job.d[0] * 2.0, kc[0].y + kc[0].job.d[1] * 2.0)
+				cam.zoom = Vector2(2.8, 2.8)
 		elif hs.begins_with("#demogok-"):
 			# gökyüzü: #demogok-<kusak|isik>
 			g.tut = -1
@@ -1728,6 +1844,9 @@ func photo_mode(on: bool) -> void:
 		sv.pressed.connect(_photo_save)
 		var cl: Button = ui._button("Kapat")
 		cl.pressed.connect(func(): photo_mode(false))
+		var kb: Button = ui._button("Köy kartı")
+		kb.pressed.connect(koy_karti)
+		hb.add_child(kb)
 		hb.add_child(sv)
 		hb.add_child(cl)
 		photo.add_child(hb)
@@ -1739,6 +1858,78 @@ func photo_mode(on: bool) -> void:
 	if on:
 		view.sel = null
 		set_mode("")
+
+const Kart := preload("res://scripts/kart.gd")
+var kart_im: Image
+var kart_k: CanvasLayer
+## köyün o anki görüntüsünden kart yapar, gösterir; oradan kaydedilir ya da paylaşılır
+func koy_karti() -> void:
+	if photo != null:
+		photo.visible = false
+	ui.visible = false
+	view.sel = null
+	if renk_l != null:
+		renk_l.visible = false
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	_renk()
+	kart_im = await Kart.yap(self, g, ui, img)
+	if kart_k != null:
+		kart_k.queue_free()
+	kart_k = CanvasLayer.new()
+	kart_k.layer = 6
+	var ko := ColorRect.new()
+	ko.color = Color(0.05, 0.03, 0.02, 0.88)
+	ko.set_anchors_preset(Control.PRESET_FULL_RECT)
+	kart_k.add_child(ko)
+	var hb := HBoxContainer.new()
+	hb.theme = ui.root_theme()
+	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb.add_theme_constant_override("separation", 18)
+	kart_k.add_child(hb)
+	var tr := TextureRect.new()
+	tr.texture = ImageTexture.create_from_image(kart_im)
+	tr.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hb.add_child(tr)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 10)
+	hb.add_child(v)
+	var pay := OS.has_feature("web") and str(JavaScriptBridge.eval("(navigator.canShare&&/Mobi|Android|iPhone/i.test(navigator.userAgent))?'1':'0'", true)) == "1"
+	for e in ([["Paylaş", _kart_paylas]] if pay else []) + [["Kaydet", _kart_kaydet], ["Kapat", _kart_kapat]]:
+		var b: Button = ui._button(e[0])
+		b.custom_minimum_size = Vector2(130, 46)
+		b.pressed.connect(e[1])
+		v.add_child(b)
+	add_child(kart_k)
+
+func _kart_kapat() -> void:
+	if kart_k != null:
+		kart_k.queue_free()
+		kart_k = null
+	ui.visible = photo == null or not photo.visible
+
+func foto_acik() -> bool:
+	return kart_k != null or (photo != null and photo.visible)
+
+func _kart_ad() -> String:
+	return "ilk-ocak-koy-%d.png" % (g.day + 1)
+
+func _kart_kaydet() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(kart_im.save_png_to_buffer(), _kart_ad(), "image/png")
+	else:
+		var ad := "%d-%s" % [int(Time.get_unix_time_from_system()) % 100000, _kart_ad()]
+		var y := [_ortak(OS.SYSTEM_DIR_PICTURES, ad), _ortak(OS.SYSTEM_DIR_DCIM, ad)] if OS.has_feature("android") else [OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join(ad), ProjectSettings.globalize_path("user://" + ad)]
+		ui.show_toast(_foto_yaz(kart_im, y), false)
+	_kart_kapat()
+
+## web'de telefonun paylaşma penceresi (resim dosyası olarak)
+func _kart_paylas() -> void:
+	JavaScriptBridge.eval("(function(){var b=atob('%s'),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);var f=new File([a],'%s',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});})()" % [Marshalls.raw_to_base64(kart_im.save_png_to_buffer()), _kart_ad()], true)
 
 func _photo_save() -> void:
 	photo.visible = false
@@ -1849,7 +2040,7 @@ func _touch_tick(dt: float) -> void:
 		_zoom_at(nz, z_at)
 	if pressed and not moved and not lp_fired and touches.size() < 2 and Time.get_ticks_msec() - down_t > 480:
 		lp_fired = true
-		if view.mode == "" and not ui.modal_open() and not (photo != null and photo.visible) and ui.edge_hit(down_pos) == null:
+		if view.mode == "" and not ui.modal_open() and not foto_acik() and ui.edge_hit(down_pos) == null:
 			var txt := _peek(down_pos)
 			if txt != "":
 				moved = true   # bırakınca ayrıca dokunma sayılmasın
@@ -2031,7 +2222,7 @@ func _input(e: InputEvent) -> void:
 
 ## benzetim bu karede ilerliyor mu (sesler de buna bakar: pencere, olay, fotoğraf kipinde iş sesi çıkmasın)
 func sim_running() -> bool:
-	return not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open() and not (photo != null and photo.visible)
+	return not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open() and not foto_acik()
 
 func _pinch_begin() -> void:
 	pinch_d = 0.0
@@ -2120,7 +2311,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				_clamp_cam()
 
 func _tap(p: Vector2) -> void:
-	if ui.modal_open() or (photo != null and photo.visible):
+	if ui.modal_open() or foto_acik():
 		return   # açık pencerenin arkasındaki haritaya dokunulmasın
 	if ui.any_sheet():
 		ui.open_sheet(null)
@@ -2140,7 +2331,7 @@ func _tap(p: Vector2) -> void:
 	_tap_tile(i, j, p)
 
 func _tap_tile(i: int, j: int, p = null) -> void:
-	if ui.modal_open() or (photo != null and photo.visible):
+	if ui.modal_open() or foto_acik():
 		return
 	if view.mode == "goto":
 		if view.sel != null and view.sel.has("hunger") and g.vil.has(view.sel):

@@ -8,6 +8,12 @@ func _init():
 		_oyun_ezgi(okk)
 		_bitir(okk)
 		return
+	if "parti1" in OS.get_cmdline_user_args():   # süs, düğün, kış oyunu, çocuk yardımı
+		seed(1)
+		var okp := []
+		_parti1(okp)
+		_bitir(okp)
+		return
 	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
 		seed(1)
 		var oky := []
@@ -28,6 +34,7 @@ func _init():
 		_kucuk(ok)
 		_kopru(ok)
 		_oyun_ezgi(ok)
+		_parti1(ok)
 		_sinav(ok)
 		_kalabalik(ok)
 		_harita_on(ok)
@@ -3172,3 +3179,156 @@ func _kucuk(ok: Array) -> void:
 	ok.append(["Tunç'tan sonra tunç külçe dökülür", g.Zin.tarif(g, "dokum").ver == "tn" and g.Zin.gerek(g, "dokum")])
 	g.kp = 50
 	ok.append(["tunç uçlar için kalay saklanır", not (g.Zin.tarif(g, "dokum").ver == "tn" and g.Zin.gerek(g, "dokum"))])
+
+func _parti1(ok: Array) -> void:
+	var g := _koy(1, 12)
+	g.seen.fill(1)
+	g.raiders = []
+	g.wolves = []
+	g.bears = []
+	g.weather = null
+	var f := g.fire()
+	# --- süsler
+	var L := []
+	for k in Game.Sus.K:
+		for r in range(3, 12):
+			var bul := false
+			for c in [[r, 0], [0, r], [-r, 0], [0, -r], [r, r]]:
+				if g.can_place(f.i + c[0], f.j + c[1], k):
+					L.append(g.add_bld(k, f.i + c[0], f.j + c[1], true))
+					bul = true
+					break
+			if bul:
+				break
+	ok.append(["beş süs de kurulur", L.size() == 5])
+	ok.append(["süslü köy en çok 3 keyif", Game.Sus.huzur(g) == 3])
+	var kt = L.filter(func(b): return b.k == "kutuk")[0]
+	var gun := floorf(g.t / Game.DAY) * Game.DAY
+	g.t = gun + Game.DAY * 0.4
+	var A := g.vil.filter(func(v): return not v.child)
+	for v in g.vil:
+		v.job = null
+		v.path = []
+		v.carry = null
+	for n in 3:
+		A[n].x = kt.i + 0.5
+		A[n].y = kt.j + 1.5
+	var ot := [Game.Sus.otur(g, A[0]), Game.Sus.otur(g, A[1]), Game.Sus.otur(g, A[2])]
+	ok.append(["kütüğe iki kişi sığar, üçüncü yerinde dinlenir", ot == [true, true, false] and A[0].job.n != A[1].job.n])
+	for q in 200:
+		if A[0].job != null and A[0].job.type == "rest":
+			g.update_v(A[0], 0.1)
+	ok.append(["oturan dinlenince kalkar", A[0].job == null or A[0].job.type != "rest"])
+	# --- düğün
+	for v in g.vil:
+		v.job = null
+		v.path = []
+		v.x = f.i + 0.5
+		v.y = f.j + 3.0
+	Game.Dug.basla(g, A[0], A[1])
+	ok.append(["düğün gündüz başlamaz", not Game.Dug.suruyor(g)])
+	g.t = gun + Game.DAY * 0.86
+	ok.append(["akşam olunca düğün başlar", Game.Dug.suruyor(g)])
+	var kl := Game.Dug.orta(g)
+	ok.append(["gelinle damat yerine gider", Game.Dug.dene(g, A[0]) and Game.Dug.dene(g, A[1]) and not Game.Dug.dene(g, A[2])])
+	for q in 120:
+		for n in 2:
+			if A[n].job != null:
+				g.update_v(A[n], 0.1)
+	ok.append(["karşılıklı durup evlenirler", g.dugun.ok and A[0].face == 1 and A[1].face == -1 and Vector2(A[0].x, A[0].y).distance_to(Vector2(A[1].x, A[1].y)) < 0.8])
+	ok.append(["öyküye yazılır", g.oyku.any(func(o): return o[1] == "dugun")])
+	for v in g.vil:
+		if v != A[0] and v != A[1] and not v.child:
+			g.try_hearth(v)
+	ok.append(["oturanlar düğün yerini boş bırakır", g.vil.all(func(v): return v.job == null or v.job.type != "hearth" or v.child or kl.distance_to(Vector2(v.job.sx, v.job.sy)) >= 0.95)])
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["düğün kayda girer", int(g2.dugun.a) == int(g.dugun.a) and g2.dugun.ok])
+	g.day += 1
+	Game.Dug.gun(g)
+	ok.append(["ertesi gün düğün biter", g.dugun.is_empty()])
+	g.dugun = {"a": A[0].id, "b": A[1].id, "d": g.day - 1, "ok": false, "n": 0}
+	Game.Dug.gun(g)
+	ok.append(["yapılamayan düğün ertelenir", int(g.dugun.get("d", -1)) == g.day and int(g.dugun.n) == 1])
+	g.dugun = {}
+	# --- kış oyunları
+	var C := []
+	for n in 6:
+		C.append(g.add_vil(f.i + 0.5, f.j + 2.5, true))
+	for v in g.vil:
+		v.job = null
+		v.path = []
+	g.day = Game.SDAYS * 5
+	g.t = g.day * Game.DAY + Game.DAY * 0.4
+	g.snow = 0.0
+	ok.append(["yazın kar oyunu yok", not Game.Kis.dene(g, C[0])])
+	g.day = Game.SDAYS * 3 + 1
+	g.t = g.day * Game.DAY + Game.DAY * 0.4
+	g.snow = 1.0
+	var kar := false
+	for q in 40:
+		kar = kar or Game.Kis._kar(g, C[0])
+		if kar:
+			break
+	ok.append(["çocuk kardan adama başlar", kar and g.kardan.size() == 1])
+	for q in 40:
+		if Game.Kis._top(g, C[1]):
+			break
+	ok.append(["iki çocuk kartopu oynar", Game.Kis._top(g, C[2]) and Game.Kis.es(g, C[1]) == C[2]])
+	var kz := false
+	for q in 60:
+		kz = kz or Game.Kis._kiz(g, C[3])
+		if kz:
+			break
+	ok.append(["bir çocuk kızak kayar, ikincisi bekler", kz and not Game.Kis._kiz(g, C[4])])
+	for q in 600:
+		for c in C:
+			if c.job != null and c.job.type == "kis":
+				g.update_v(c, 0.1)
+	for q in 300:
+		if C[0].job == null and not g.kardan.is_empty() and g.kardan[0].p < 3.0:
+			Game.Kis._kar(g, C[0])
+		if C[0].job != null:
+			g.update_v(C[0], 0.1)
+	ok.append(["yarım kalan kardan adam sonra biter", not g.kardan.is_empty() and g.kardan[0].p >= 3.0])
+	ok.append(["oyun biter", C.all(func(c): return c.job == null or c.job.type != "kis")])
+	var yk := Game.Kis.oku(JSON.parse_string(JSON.stringify(g.kardan.map(func(o): return [o.i, o.j, o.p]))))
+	ok.append(["kardan adam kayda girer", yk.size() == g.kardan.size() and yk[0].i == g.kardan[0].i])
+	g.day = Game.SDAYS * 4
+	Game.Kis.gun(g)
+	ok.append(["baharda erir", g.kardan.is_empty()])
+	# --- çocuk yardımı
+	g.day = Game.SDAYS * 5
+	g.t = g.day * Game.DAY + Game.DAY * 0.4
+	g.snow = 0.0
+	for c in C:
+		c.job = null
+		c.path = []
+		c.grow = 0.2
+	ok.append(["küçük çocuk yardım etmez", not Game.Coc.dene(g, C[0])])
+	C[0].grow = 0.8
+	A[3].job = {"type": "farm", "ph": "work"}
+	A[3].x = C[0].x + 1.0
+	A[3].y = C[0].y
+	ok.append(["büyük çocuk ustanın yanına gider", Game.Coc._cirak(g, C[0])])
+	for q in 200:
+		if C[0].job != null and C[0].job.type == "yardim":
+			g.update_v(C[0], 0.1)
+	ok.append(["yanında durup iş öğrenir", int(C[0].xp.get("farm", 0)) == 1])
+	A[3].job = null
+	var ku = null
+	for r in range(3, 14):
+		for c in [[r, 1], [1, r], [-r, 1], [1, -r]]:
+			if ku == null and g.can_place(f.i + c[0], f.j + c[1], "well"):
+				ku = g.add_bld("well", f.i + c[0], f.j + c[1], true)
+	if ku != null:
+		ku.wy = 10
+		g.st.wa = 0
+		C[0].job = null
+		var su: bool = Game.Coc._su(g, C[0])
+		for q in 600:
+			if (C[0].job != null and C[0].job.type in ["yardim", "carry"]) or C[0].carry != null:
+				g.update_v(C[0], 0.1)
+		ok.append(["kuyudan bir kap su getirir (%s %d %d)" % [su, g.st.wa, ku.wy], su and int(g.st.wa) == 1 and ku.wy == 9])
+	else:
+		ok.append(["kuyu kurulamadı", false])

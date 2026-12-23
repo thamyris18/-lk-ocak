@@ -125,6 +125,25 @@ static func pose(kind: String, t: float) -> Dictionary:
 			P.eln = 1.1
 			P.elf = 1.2
 			P.hd = 0.18
+		"eltut":   # düğün: karşılıklı el ele, hafifçe salınır
+			var se := sin(t * 1.9)
+			P.uan = 0.95 + 0.06 * se
+			P.uaf = 0.85 + 0.06 * se
+			P.eln = 0.35
+			P.elf = 0.4
+			P.lean = 0.02 + 0.03 * se
+			P.hd = 0.06 * se
+		"at":   # kartopu: t bir atışın kesri (0–1)
+			var ka := lerpf(-0.9, 2.7, clampf((t - 0.55) / 0.35, 0.0, 1.0)) if t > 0.55 else lerpf(1.9, -0.9, clampf(t / 0.12, 0.0, 1.0))
+			P.uan = ka
+			P.eln = 0.5 if t > 0.55 and t < 0.95 else 0.25
+			P.uaf = 0.35
+			P.elf = 0.6
+			P.lean = -0.12 if t > 0.75 else 0.14
+			P.thn = 0.32
+			P.thf = -0.26
+			P.knn = 0.2
+			P.knf = 0.15
 		"kaval", "davul":   # ocak başında oturup çalma
 			P.thn = 1.5
 			P.thf = 1.4

@@ -580,6 +580,9 @@ func _draw_all() -> void:
 				L.append([m.i + m.j + 1.0 + 1.6, 18, m, mq])
 			else:
 				L.append([m.i + m.j + 1.0, 17, m, mq])
+	for ka in g.kardan:
+		if ka.p > 0.0 and bld_at[ka.j * N + ka.i] == null and vr.has_point(Game.iso(ka.i + 0.5, ka.j + 0.5)):
+			L.append([ka.i + ka.j + 1.0, 35, ka, Game.iso(ka.i + 0.5, ka.j + 0.5)])
 	for cv in g.caravans:
 		var cq := Game.iso(cv.x, cv.y)
 		if vr.has_point(cq) and g.is_seen(cv.x, cv.y):
@@ -598,6 +601,8 @@ func _draw_all() -> void:
 	draw_deco(dq, s)
 	draw_fowl(fq)
 	_fish_fx(i0, i1, j0, j1, s)
+	if Game.Dug.suruyor(g) and g.dugun.ok:
+		_dugun_yer()
 	for e in kpl:
 		draw_kopru(e[0], e[1], e[2], s)
 	for e in flat:
@@ -669,6 +674,8 @@ func _draw_all() -> void:
 						spr("ic_stone", p + Vector2(13 if o.r.has("w") else 0, -3), 0.85)
 				else:
 					spr("yg_av" if o.r.has("et") else "yg_mal", p)
+			35:
+				draw_kardan(o, p)
 			34:
 				spr("kp_%sf%s" % ["xy"[int(o.yon)], "_snow" if s == 3 else ""], p)
 			32:
@@ -745,6 +752,8 @@ func _draw_all() -> void:
 		spr(q[1], q[0], 0.85)
 	states = []
 	# köylü aklı: krizde kara bulut (şimşekli), ilhamda parlayan yıldız
+	if Game.Dug.suruyor(g) and g.dugun.ok:
+		_dugun_hava()
 	for mi in minds:
 		if mi[1] == "cr":
 			spr("im_bulut", mi[0], 0.9)
@@ -1042,6 +1051,15 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		if not b.done:
 			bar(p + Vector2(0, -18), prog)
 		return
+	if Game.Sus.sus_mu(b.k):
+		if b.k != "ciceklik":
+			ellipse(p + Vector2(2, 1), 13 if b.k == "kutuk" else 7, 5 if b.k == "kutuk" else 3, Color(SHADOW, 0.3))
+		spr("b_" + b.k, p, 1.0, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
+		if not b.done:
+			bar(p + Vector2(0, -34), prog)
+		elif b.k == "mesale" and (g.day_frac() > 0.74 or g.day_frac() < 0.24):
+			flame(p + Vector2(0, -26), 0.34, b.i + b.j * 0.3)
+		return
 	if b.k == "oyun":
 		draw_oyun(b, p, prog, s)
 		return
@@ -1225,8 +1243,18 @@ func rig_pose(v: Dictionary) -> Array:
 	# [poz, eşya, hareket ediyor mu]
 	var j = v.job
 	var walking: bool = not v.path.is_empty()
-	if j != null and j.type == "rest" and not walking:
+	if j != null and j.type == "rest" and j.ph == "sit":
 		return ["sit", "", false]
+	if j != null and not walking:
+		if j.type == "dugun" and j.ph == "sit":
+			return ["eltut", "", true]
+		if j.type == "kis" and j.ph == "work":
+			match j.k:
+				"kar": return ["bend", "", true]
+				"top": return ["at", "", true] if Game.Kis.es(g, v) != null else ["idle", "", false]
+				_: return ["sit" if j.u < 1.0 else "walk", "", true]
+		if j.type == "yardim" and j.ph == "work":
+			return ["idle" if j.k == "cirak" else "bend", "", j.k != "cirak"]
 	if j != null and j.type == "oyun" and j.ph == "work":
 		return ["sit" if int(j.n) < 3 else ("dance" if int(j.n) == 3 else "walk"), "", true]
 	if j != null and j.type == "hearth" and j.ph == "sit" and not walking:
@@ -1238,7 +1266,7 @@ func rig_pose(v: Dictionary) -> Array:
 		return ["sit", "", false]
 	if j != null and j.type == "dance" and j.ph == "work":
 		return ["dance", "", true]
-	if v.child:
+	if v.child and v.carry == null:
 		return ["walk" if walking else "idle", "", walking]
 	if v.carry != null:
 		var it: String = RIG_CARRY.get(v.carry.get("k", ""), RIG_CARRY.get(v.carry.r, "c_berry"))
@@ -1398,6 +1426,13 @@ func _cift_okuz(v: Dictionary, p: Vector2, ters: bool) -> void:
 func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	var kind: String = rp[0]
 	var t: float = v.an if (rp[2] or kind != "idle") else rt + float(v.get("id", 0)) * 0.37
+	if kind == "at":
+		t = fmod(rt / Game.Kis.TOP_T + int(v.job.n) * 0.5, 1.0)
+	var kisi: bool = v.job != null and v.job.type == "kis" and v.job.ph == "work"
+	if kisi and v.job.k == "kiz":
+		_kizak(v, p)
+		if v.job.u < 1.0:
+			p.y -= 3.0
 	var P := Rig.pose(kind, t)
 	if not rp[2] and kind in ["carry", "carryb", "spear", "elder"]:
 		# durarken yük taşıyan: bacaklar dik
@@ -1436,6 +1471,10 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	if (kind == "sit" or kind == "kaval" or kind == "davul") and v.job != null and v.job.type == "hearth":
 		draw_stool(p, -1.0 if v.face < 0 else 1.0, k)
 	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool), ek)
+	if kisi and v.job.k == "top":
+		_kartopu(v, p)
+	if kind == "eltut":
+		_tac(top, v)
 	if kind == "kaval" or kind == "davul":
 		_calgi(kind, p, top, -1.0 if v.face < 0 else 1.0)
 	if v.job != null and v.job.get("ph", "") == "work":
@@ -1549,6 +1588,82 @@ func _calgi(kind: String, p: Vector2, top: Vector2, f: float) -> void:
 		draw_circle(n, 1.5, c, true, -1.0, true)
 		draw_line(n + Vector2(1.3, 0), n + Vector2(1.3, -5.5), c, 0.8, true)
 		draw_line(n + Vector2(1.3, -5.5), n + Vector2(3.6, -4.2), c, 1.0, true)
+
+## çocuk kızağı: binince altında, çekerken arkasında (ipiyle)
+func _kizak(v: Dictionary, p: Vector2) -> void:
+	var f := -1.0 if v.face < 0 else 1.0
+	if v.job.u < 1.0:
+		spr("kizak", p + Vector2(2.0 * f, 1.0), 1.0, v.face < 0)
+		for q in 3:   # arkasından savrulan kar
+			var u := fmod(rt * 3.0 + q * 0.33, 1.0)
+			draw_circle(p + Vector2((-9.0 - 9.0 * u) * f, -1.0 - 5.0 * u), 1.4 * (1.0 - u) + 0.4, Color(1, 1, 1, 0.7 * (1.0 - u)))
+	else:
+		var a := p + Vector2(-17.0 * f, 0.5)
+		draw_line(a + Vector2(9.0 * f, -4.0), p + Vector2(-2.0 * f, -7.0), Color("8a6a40"), 0.8, true)
+		spr("kizak", a, 1.0, v.face < 0)
+
+func _kartopu(v: Dictionary, p: Vector2) -> void:
+	var e = Game.Kis.es(g, v)
+	if e == null or e.job.ph != "work":
+		return
+	var u := fmod(rt / Game.Kis.TOP_T + int(v.job.n) * 0.5 + 0.15, 1.0)   # el öne gelince çıkar
+	var q := Game.iso(e.x, e.y) + Vector2(0, -9)
+	var a := p + Vector2(0, -13)
+	if u < 0.32:
+		var w := u / 0.32
+		draw_circle(a.lerp(q, w) + Vector2(0, -11.0 * sin(PI * w)), 1.9, Color(0.97, 0.99, 1.0))
+	elif u < 0.5:   # dağılır
+		var w := (u - 0.32) / 0.18
+		for k in 5:
+			draw_circle(q + Vector2.from_angle(k * 1.3 + 0.4) * 7.0 * w + Vector2(0, 5.0 * w * w), 1.2 * (1.0 - w), Color(1, 1, 1, 1.0 - w))
+
+## kardan adam: önce tek top, sonra iki, sonra başı ve şapkası
+func draw_kardan(o: Dictionary, p: Vector2) -> void:
+	var k := mini(2, floori(o.p))
+	var u: float = 1.0 if o.p >= 3.0 else 0.6 + 0.4 * (o.p - k)
+	ellipse(p + Vector2(2, 1), 9, 4, Color(SHADOW, 0.22))
+	if k > 0 and o.p < 3.0:
+		spr("kardan%d" % (k - 1), p)
+	spr("kardan%d" % k, p, u if k == 0 else 1.0, false, Color(1, 1, 1, clampf(g.snow * 2.0, 0.0, 1.0) * (1.0 if k == 0 else clampf((o.p - k) * 2.0, 0.0, 1.0) if o.p < 3.0 else 1.0)))
+
+const TACR := [Color("f4efe0"), Color("f0b429"), Color("d9483b"), Color("8f5bc4")]
+## küçük çiçek: beş taç yaprağı ve sarı göbek
+func _cicek(c: Vector2, r: float, renk: Color) -> void:
+	for k in 5:
+		draw_circle(c + Vector2.from_angle(k * TAU / 5.0 - 0.6) * r * 0.75, r * 0.62, renk)
+	draw_circle(c, r * 0.45, Color("fbe08a") if renk != TACR[1] else Color("8a5a20"))
+
+## gelin ve damadın başında çiçek tacı
+func _tac(top: Vector2, v: Dictionary) -> void:
+	var L := PackedVector2Array()
+	for q in 7:
+		var x := -3.3 + q * 1.1
+		L.append(top + Vector2(x, 2.8 + 0.09 * x * x))
+	draw_polyline(L, Color("4f7a2c"), 1.1)
+	for q in 5:
+		_cicek(L[q + 1] + Vector2(0, -0.2), 0.85, TACR[(q + int(v.job.n) * 2) % 4])
+
+## düğün yeri: yerde çiçek halkası, havada süzülen yapraklar
+func _dugun_yer() -> void:
+	var c := Game.iso_v(Game.Dug.orta(g))
+	for q in 40:
+		var a := TAU * q / 40.0
+		var r := 1.0 + 0.08 * sin(q * 2.7)
+		var n := c + Vector2(cos(a) * 27.0 * r, sin(a) * 13.0 * r)
+		if q % 2 == 0:
+			_cicek(n, 1.0 + 0.25 * sin(q * 1.9), TACR[(q / 2) % 4])
+		else:
+			draw_line(n - Vector2(1.6, 0.3), n + Vector2(1.6, -0.5), Color("5d8a35"), 1.0)
+
+func _dugun_hava() -> void:
+	var c := Game.iso_v(Game.Dug.orta(g))
+	for q in 16:
+		var u := fmod(rt * 0.16 + q / 16.0, 1.0)
+		var x := sin(q * 12.9) * 34.0 + 5.0 * sin(rt * 1.4 + q)
+		var n := c + Vector2(x, -62.0 + 64.0 * u + 9.0 * sin(q * 3.1))
+		draw_set_transform(n, rt * 1.3 + q, Vector2(1.0, 0.55))
+		draw_circle(Vector2.ZERO, 1.3, Color(TACR[q % 4], 0.9 * sin(PI * u)))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## ateş başında oturana kütük tabure: üstü oturan köylünün kalçası hizasında (sit duruşunda kalça ~9.8 px)
 func draw_stool(p: Vector2, f: float, k: float) -> void:
