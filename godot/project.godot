@@ -7,6 +7,8 @@ config_version=5
 config/icon="res://icon/icon512.png"
 
 config/name="İlk Ocak"
+config/version="1.0"
+config/quit_on_go_back=false
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
@@ -27,4 +29,5 @@ pointing/emulate_mouse_from_touch=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=2
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.106, 0.149, 0.075, 1)

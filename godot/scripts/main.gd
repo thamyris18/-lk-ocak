@@ -45,6 +45,9 @@ func _fit_ui() -> void:
 	var h := float(get_window().size.y) / maxf(1.0, get_window().content_scale_factor)
 	if OS.has_feature("web"):
 		h = float(JavaScriptBridge.eval("window.innerHeight", true))
+	elif OS.has_feature("android"):   # pencere gerçek piksel verir (1080 gibi): ekran sıklığıyla telefon ölçüsüne çevrilir
+		h = float(get_window().size.y) / maxf(1.0, DisplayServer.screen_get_dpi() / 160.0)
+		_centik.call_deferred()
 	var H := 390.0
 	if h >= 560:
 		H = clampf(h / 1.3, 390, 820)
@@ -53,6 +56,36 @@ func _fit_ui() -> void:
 	var want := Vector2i(roundi(H * 844.0 / 390.0), roundi(H))
 	if get_window().content_scale_size != want:
 		get_window().content_scale_size = want
+
+## Android: çentik ve yuvarlak köşe payı kadar kenar boşluğu
+func _centik() -> void:
+	if ui == null or ui.safe == null:
+		return
+	var w := Vector2(get_window().size)
+	if w.x < 1.0 or w.y > w.x:
+		return
+	var sa := Rect2(DisplayServer.get_display_safe_area())
+	var k: float = ui.get_viewport().get_visible_rect().size.x / w.x
+	ui.safe.add_theme_constant_override("margin_left", 10 + roundi(clampf(sa.position.x * k, 0.0, 60.0)))
+	ui.safe.add_theme_constant_override("margin_right", 10 + roundi(clampf((w.x - sa.end.x) * k, 0.0, 60.0)))
+
+## geri tuşu: önce açık pencere kapanır; hiçbir şey açık değilse iki basışta kaydedip çıkar
+var geri_t := -9999
+func _geri() -> void:
+	if photo != null and photo.visible:
+		photo_mode(false)
+	elif not ui.geri():
+		if Time.get_ticks_msec() - geri_t < 2500:
+			save_game()
+			get_tree().quit()
+		else:
+			geri_t = Time.get_ticks_msec()
+			ui.show_toast("Çıkmak için geri tuşuna bir daha bas. Oyun kaydediliyor.", false)
+
+## Android'de telefonun ortak klasörüne (Resimler, İndirilenler) yazılacak yol
+func _ortak(d: OS.SystemDir, ad: String) -> String:
+	var k := OS.get_system_dir(d, true) if OS.has_feature("android") else ""
+	return k.path_join(ad) if k != "" else ""
 
 func _cfg_load() -> void:
 	if FileAccess.file_exists(CFG):
@@ -1442,7 +1475,12 @@ func _photo_save() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), "ilk-ocak-gun%d.png" % (g.day + 1), "image/png")
 	else:
-		img.save_png("user://ilk-ocak-foto.png")
+		var ad := "ilk-ocak-gun%d-%d.png" % [g.day + 1, int(Time.get_unix_time_from_system()) % 100000]
+		var yol := _ortak(OS.SYSTEM_DIR_PICTURES, ad)
+		if yol != "" and img.save_png(yol) == OK:
+			ui.show_toast("Fotoğraf Resimler klasörüne kaydedildi.", false)
+		else:
+			img.save_png("user://ilk-ocak-foto.png")
 
 var fx_ev = null
 var fx_shake := 0.0
@@ -1995,9 +2033,16 @@ func backup_export() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(code.to_utf8_buffer(), name, "text/plain")
 	else:
-		var f := FileAccess.open("user://" + name, FileAccess.WRITE)
+		var yol := _ortak(OS.SYSTEM_DIR_DOWNLOADS, name)
+		var f: FileAccess = FileAccess.open(yol, FileAccess.WRITE) if yol != "" else null
+		var ortak := f != null
+		if f == null:
+			f = FileAccess.open("user://" + name, FileAccess.WRITE)
 		if f:
 			f.store_string(code)
+		if OS.has_feature("android"):
+			ui.show_toast("Yedek panoya kopyalandı%s. Bir mesaja ya da nota yapıştırıp sakla." % (" ve İndirilenler'e yazıldı (%s)" % name if ortak else ""), false)
+			return
 	ui.show_toast("Yedek indirildi ve panoya kopyalandı (%s). Güvenli bir yerde sakla." % name, false)
 
 func backup_restore(code: String) -> String:
@@ -2081,7 +2126,13 @@ func _on_js_text(args: Array) -> void:
 
 func backup_from_file() -> void:
 	if not OS.has_feature("web"):
-		ui.backup_result("Dosyadan yükleme yalnız tarayıcıda çalışır.")
+		if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
+			DisplayServer.file_dialog_show("Yedek dosyası", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.txt"]),
+				func(ok: bool, yol: PackedStringArray, _s: int):
+					if ok and not yol.is_empty():
+						_backup_done(FileAccess.get_file_as_string(yol[0])))
+		else:
+			ui.backup_result("Dosyayı açıp içindeki kodu kopyala, sonra \"Panodaki koddan geri yükle\"ye bas.")
 		return
 	_js_cb = JavaScriptBridge.create_callback(_on_js_text)
 	JavaScriptBridge.get_interface("window").ioCb = _js_cb
@@ -2113,6 +2164,8 @@ func _load(path := SAVE) -> bool:
 	return true
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and ui != null:
+		_geri()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		touches.clear()   # kaçırılan parmak kalkışı listede kalmasın
 		pressed = false   # başka pencerede bırakılan fare: dönüşte kamera kaymasın, bilgi balonu açılmasın

@@ -58,6 +58,7 @@ var mid_box: VBoxContainer
 const MINOR := ["becerisinde", "büyüdü, artık", "Otomatik kural", "dinlenmeye bırakıldı", "silahsız kaldı", "yeniden ekime hazır"]
 var side_gap: Control
 var turn: ColorRect
+var safe: MarginContainer
 var tech_sheet: PanelContainer
 var tree   # tam ekran gelişim ağacı (tech_tree.gd)
 var tech_rows := {}
@@ -78,7 +79,7 @@ func _ready() -> void:
 	root.theme = _make_theme()
 	add_child(root)
 	_boost_wheels.call_deferred()
-	var safe := MarginContainer.new()
+	safe = MarginContainer.new()
 	safe.set_anchors_preset(Control.PRESET_FULL_RECT)
 	safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
@@ -4224,7 +4225,7 @@ func _ready_d(root: Control) -> void:
 	m = _modal(460)
 	bak_box = m[0]
 	m[2].text = "Yedekle / geri yükle"
-	m[3].text = "Telefon tarayıcısı uzun süre girilmeyen sitelerin kayıtlarını silebilir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir dosyaya iner, aynı kod panoya da kopyalanır. Başka telefona geçerken de işe yarar."
+	m[3].text = "Uygulamayı silersen kayıtlar da silinir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir koda sığar; panoya kopyalanır ve İndirilenler klasörüne yazılır. Tarayıcıdaki köyünü buraya taşımak için orada yedek al, kodu kopyala, burada \"Panodaki koddan geri yükle\"ye bas." if OS.has_feature("android") else "Telefon tarayıcısı uzun süre girilmeyen sitelerin kayıtlarını silebilir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir dosyaya iner, aynı kod panoya da kopyalanır. Başka telefona geçerken de işe yarar."
 	_mbtn(m[1], "Yedek al (dosya indir)", func(): main.backup_export())
 	_mbtn(m[1], "Dosyadan geri yükle", func(): main.backup_from_file())
 	_mbtn(m[1], "Panodaki koddan geri yükle", func(): main.backup_from_clip())
@@ -4288,6 +4289,34 @@ func _ready_d(root: Control) -> void:
 	root.move_child(newg, root.get_child_count() - 1)
 	root.move_child(turn, root.get_child_count() - 1)
 	edges.visible = main.cfg.edges
+
+## Android'de telefonun geri tuşu: en üstteki pencereyi ya da paneli kapatır; kapatacak bir şey yoksa false
+func geri() -> bool:
+	if ev_box != null and (ev_box.visible or win_box.visible):
+		return true   # karar bekleyen kart geri tuşuyla geçilmez
+	if newg != null and newg.visible:
+		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
+		return true
+	for p in [depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+		if p != null and p.visible:
+			if p == back_box:
+				g.speed = back_speed
+				_sync_speed()
+			p.visible = false
+			return true
+	if acilis_acik():
+		return false
+	if tree != null and tree.visible:
+		tree.close()
+		return true
+	if any_sheet():
+		open_sheet(null)
+		return true
+	if main.view.mode != "" or main.view.sel != null:
+		main.set_mode("")
+		main.view.sel = null
+		return true
+	return false
 
 func open_menu() -> void:
 	main.set_mode("")
