@@ -604,7 +604,7 @@ class TreeCanvas extends Control:
 			if s != 0 and int(x.get("sn", 0)) > 0:
 				sub += " · %d kalay" % int(x.sn)
 			if gate:
-				sub = ("Çağ atlandı" if s == 0 else "Yeni çağa geçiş · " + sub)
+				sub = ("Çağ atlandı" if s == 0 else "Yeni çağ · " + sub)
 			draw_string(f, Vector2(name_x, r.position.y + (39 if not gate else 46)), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 66, 13, Color(1, 1, 1, 0.68) if s != 1 else Color("f0a63a"))
 
 	func _edge(a: Rect2, b: Rect2, on: bool, hl: bool) -> void:

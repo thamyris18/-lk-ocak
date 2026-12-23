@@ -4798,7 +4798,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					j.rel = true
 					add_mood(6 if tore.has("gom") else 4, 3)
 					cult += 3.0 if tore.has("gom") else 1.0
-					vlog(v, "%s'yı toprağa verdi." % bd.name)
+					vlog(v, "%s toprağa verdi." % ek(bd.name, "i"))
 					say("%s toprağa verildi. Kabile biraz rahatladı." % bd.name, false, j.g.i + 0.5, j.g.j + 0.5)
 					v.job = null
 		"water":
@@ -5504,7 +5504,7 @@ func new_day() -> void:
 		if pr.is_empty():
 			say("Yeni bir bebek doğdu: %s" % v.name, false, v.x, v.y)
 		else:
-			say("%s ile %s'in bebeği doğdu: %s" % [pr[0].name, pr[1].name, v.name], false, v.x, v.y)
+			say("%s ile %s bebeği doğdu: %s" % [pr[0].name, ek(pr[1].name, "in"), v.name], false, v.x, v.y)
 		vlog(v, "Ocağın başında doğdu.")
 		jobs_changed.emit()
 	elif vil.size() >= cap() and day % 3 == 0:
@@ -9477,7 +9477,7 @@ func _x_event(id: String, d: Dictionary) -> Dictionary:
 			e.t = "Kayıp yiyecek"
 			e.a = pr[0].id
 			e.b = pr[1].id
-			e.txt = "Depodan yiyecek eksilmiş. %s, gece %s'yi depo yanında gördüğünü söylüyor." % [pr[0].name, pr[1].name]
+			e.txt = "Depodan yiyecek eksilmiş. %s, gece %s depo yanında gördüğünü söylüyor." % [pr[0].name, ek(pr[1].name, "i")]
 			e.o = ["Yaşlılar sorgulasın", "Üstüne gitme"]
 		"x_masal":
 			e.t = "Kış masalı"
@@ -9579,7 +9579,7 @@ func _x_resolve(e: Dictionary, k: int) -> void:
 				var v = _rand_adult()
 				if v != null and randf() < 0.35:
 					v.hp = maxi(10, v.hp - 15)
-					say("15 bal ve petek alındı. %s'yi arılar soktu!" % v.name, true, v.x, v.y)
+					say("15 bal ve petek alındı. %s arılar soktu!" % ek(v.name, "i"), true, v.x, v.y)
 				else:
 					toast.emit("15 bal ve petek alındı. Çocuklar sevinçten zıplıyor.", false)
 					add_mood(2, 2)
@@ -9646,7 +9646,7 @@ func _x_resolve(e: Dictionary, k: int) -> void:
 				else:
 					rel_add(a, b, -25)
 					add_mood(-2, 2)
-					toast.emit("%s suçsuz çıktı ve %s'ye çok kırıldı." % [b.name, a.name], true)
+					toast.emit("%s suçsuz çıktı ve %s çok kırıldı." % [b.name, ek(a.name, "e")], true)
 			else:
 				st.f = maxi(0, st.f - floori(st.f * 0.1))
 				toast.emit("Yiyecek kaybolmaya devam etti.", false)
@@ -9724,7 +9724,7 @@ func _x_resolve(e: Dictionary, k: int) -> void:
 		"h_cocuk":
 			if k == 0 and randf() < 0.7:
 				add_mood(3, 3)
-				toast.emit("Arama ekibi %s'yi mağara ağzında buldu." % str(e.get("cn", "çocuğu")), false)
+				toast.emit("Arama ekibi %s mağara ağzında buldu." % (ek(str(e.cn), "i") if e.has("cn") else "çocuğu"), false)
 			else:
 				add_mood(-3, 2)
 				_story_add("h_cocuk2", 2, {"cn": e.get("cn", "")})
@@ -9768,7 +9768,7 @@ func _elder_legacy(v: Dictionary) -> void:
 	var b := best_lvl(v)
 	cult += 3.0
 	if b >= 2:
-		gain_kp(mini(3, b - 1), "%s'in bildikleri kabileye kaldı" % v.name)
+		gain_kp(mini(3, b - 1), "%s bildikleri kabileye kaldı" % ek(v.name, "in"))
 	stats.elders = stats.get("elders", 0) + 1
 
 func age_day() -> void:
@@ -9993,7 +9993,7 @@ func _g_event(id: String, d: Dictionary) -> Dictionary:
 				return {}
 			e.t = "Komşu savaşı"
 			e.d = "%s ile %s savaşa tutuştu. İki kabilenin elçileri de ocağımıza gelip yardım istiyor. Kimin yanında olacağımızı unutmayacaklar." % [a.n, b.n]
-			e.o = ["%s'e yardım et (15 yiyecek)" % a.n, "%s'e yardım et (15 yiyecek)" % b.n, "Arabulucu ol (25 yiyecek)", "Uzak dur"]
+			e.o = ["%s yardım et (15 yiyecek)" % ek(a.n, "e"), "%s yardım et (15 yiyecek)" % ek(b.n, "e"), "Arabulucu ol (25 yiyecek)", "Uzak dur"]
 			e.pay = [{"f": 15}, {"f": 15}, {"f": 25}, {}]
 		"g_tutulma":
 			e.t = "Güneş tutulması"
@@ -10247,6 +10247,26 @@ func chief_skill(v) -> String:
 
 ## reisin kabileye etkisi: en iyi becerisi herkese %10, kişiliği küçük bir etki
 ## yalnız ilk harf büyür, i → İ (capitalize() her sözcüğü büyütüyor, "işler"i "Işler" yapıyordu)
+## özel ada ek: ünlü uyumu ve kaynaştırma harfiyle. hal: in (Ayla'nın), i (Toygar'ı), e (Umut'a), den (Bora'dan)
+static func ek(ad: String, hal: String) -> String:
+	var son := "e"
+	var kucuk := ad.replace("I", "ı").replace("İ", "i").to_lower()
+	for h in kucuk:
+		if h in "aıouâeiöüî":
+			son = h
+	var bitis := kucuk.right(1)
+	var unlu: bool = bitis in "aıouâeiöüî"
+	var kalin: bool = son in "aıouâ"
+	var dar: String = {"a": "ı", "ı": "ı", "â": "ı", "o": "u", "u": "u", "e": "i", "i": "i", "î": "i", "ö": "ü", "ü": "ü"}[son]
+	var genis := "a" if kalin else "e"
+	var s := ""
+	match hal:
+		"in": s = ("n" if unlu else "") + dar + "n"
+		"i": s = ("y" if unlu else "") + dar
+		"e": s = ("y" if unlu else "") + genis
+		"den": s = ("t" if bitis in "fstkçşhp" else "d") + genis + "n"
+	return ad + "'" + s
+
 static func buyuk(s: String) -> String:
 	return ("İ" if s.begins_with("i") else s.left(1).to_upper()) + s.substr(1)
 
@@ -10420,7 +10440,7 @@ func _succ_resolve(e: Dictionary, k: int) -> void:
 			if int(v.id) == int(i):
 				v.rel[pk] = int(v.rel.get(pk, 0)) - 15
 				pick.rel[str(v.id)] = int(pick.rel.get(str(v.id), 0)) - 5
-				vlog(v, "Reis seçilmedi; %s'e gücendi." % pick.name)
+				vlog(v, "Reis seçilmedi; %s gücendi." % ek(pick.name, "e"))
 	add_mood(3, 3)
 	cult += 5.0
 	say("%s kabilenin yeni reisi. %s." % [pick.name, buyuk(chief_desc(pick))], false, pick.x, pick.y)
@@ -10513,10 +10533,10 @@ func mind_day() -> void:
 			stats.insp = int(stats.get("insp", 0)) + 1
 			think(v, "ilham", 6, 2, "İçine ilham doğdu")
 			if randf() < 0.25:
-				gain_kp(1, "%s'in ilhamı" % v.name)
-				say("%s'e ilham geldi: yeni bir yol buldu (+1 bilgi)." % v.name, false, v.x, v.y)
+				gain_kp(1, "%s ilhamı" % ek(v.name, "in"))
+				say("%s ilham geldi: yeni bir yol buldu (+1 bilgi)." % ek(v.name, "e"), false, v.x, v.y)
 			else:
-				say("%s'e ilham geldi: bugün iki kat çalışıyor." % v.name, false, v.x, v.y)
+				say("%s ilham geldi: bugün iki kat çalışıyor." % ek(v.name, "e"), false, v.x, v.y)
 	Dug.gun(self)
 	Kis.gun(self)
 	Kapi.say(self)
@@ -10630,7 +10650,7 @@ func _crisis_comfort(v: Dictionary) -> void:
 	v.cru = float(v.cru) - DAY * 0.35
 	rel_add(v, o, 3)
 	think(v, "teselli", 5, 3, "%s onu teselli etti" % o.name)
-	think(o, "teselli_v", 2, 2, "%s'i teselli etti" % v.name)
+	think(o, "teselli_v", 2, 2, "%s teselli etti" % ek(v.name, "i"))
 	vlog(v, "%s yanına gelip teselli etti." % o.name)
 
 ## köylü kabileden ayrılır (ölüm sayılmaz)
@@ -10753,7 +10773,7 @@ func _family_skill(v: Dictionary) -> void:
 		var k := chief_skill(p)
 		if k != "":
 			v.xp[k] = int(v.xp.get(k, 0)) + 3 * mini(3, lvl(p, k))
-			vlog(v, "%s'ten %s öğrendi." % [p.name, SKN[k].to_lower()])
+			vlog(v, "%s %s öğrendi." % [ek(p.name, "den"), SKN[k].to_lower()])
 
 func _family_loss(v: Dictionary, left: bool) -> void:
 	var vid := int(v.id)
@@ -10818,4 +10838,4 @@ func _dream_hit(v: Dictionary, k: String) -> void:
 	think(v, "hayal", 18, 8, "Hayali gerçekleşti: %s" % DREAMS[k].to_lower())
 	v.str = maxf(0.0, float(v.get("str", 0.0)) - 40.0)
 	vlog(v, "Hayali gerçekleşti: %s." % DREAMS[k].to_lower())
-	say("%s'in hayali gerçekleşti: %s." % [v.name, DREAMS[k].to_lower()], false, v.x, v.y)
+	say("%s hayali gerçekleşti: %s." % [ek(v.name, "in"), DREAMS[k].to_lower()], false, v.x, v.y)

@@ -92,8 +92,8 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 				g.think(v, "yardim", 2, 1, "Yemiş toplayıp yardım etti")
 		"cirak":
 			v.xp[j.is] = int(v.xp.get(j.is, 0)) + 1
-			g.think(v, "cirak", 2, 1, "%s'in yanında iş öğrendi" % o.name)
+			g.think(v, "cirak", 2, 1, "%s yanında iş öğrendi" % g.ek(o.name, "in"))
 			g.rel_add(v, o, 1)
 			if not v.get("crk", false):
 				v.crk = true
-				g.vlog(v, "%s'in yanında çıraklığa başladı." % o.name)
+				g.vlog(v, "%s yanında çıraklığa başladı." % g.ek(o.name, "in"))

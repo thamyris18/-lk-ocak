@@ -38,7 +38,7 @@ const L := {
 	"yigin": {"n": "Yerdeki mallar", "h": [["is:hunt", "Av, yıkıntı"], ["=yg_mal", "Yığın"], "bina:store"], "kat": "koy", "hz": true,
 		"d": "Mallar yerde yığın kalır, boştaki köylüler ve avcılar depoya taşır. Depo doluysa yerde bekler, et iki günde kokar: yeni depo kur."},
 }
-const SURE := 45.0     # okunmazsa kendi kapanır (saniye)
+const SURE := 25.0     # okunmazsa kendi kapanır (saniye)
 const ARA := 40.0      # iki ipucu arası (saniye)
 
 static func hazir(g, k: String) -> bool:
@@ -61,7 +61,8 @@ static func sirada(g, okunan: Array, gecilen: Array) -> String:
 	for k in L:
 		if okunan.has(k) or not hazir(g, k):
 			continue
-		if k != "yigin" and k != "agil" and k != "okuz" and k != "pazar" and eksik(g, k).is_empty():
+		var kalaba: bool = g.vil.size() >= 40   # büyük köyün sahibi ağılı, pazarı çoktan öğrenmiştir
+		if k != "yigin" and (kalaba or not k in ["agil", "okuz", "pazar"]) and eksik(g, k).is_empty():
 			gecilen.append(k)
 			continue
 		return k

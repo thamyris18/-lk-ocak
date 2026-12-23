@@ -105,6 +105,20 @@ static func yap(main: Node, g, ui, manzara: Image) -> Image:
 	lg.position = Vector2(44, 44)
 	lg.size = Vector2(250, 110)
 	kok.add_child(lg)
+	if main.view.SP.has("alev1"):   # İ'nin noktası yanan alev (logoda çizilmez)
+		var ls := lg.texture.get_size()
+		var lk := minf(lg.size.x / ls.x, lg.size.y / ls.y)
+		var sp: Array = main.view.SP["alev1"]
+		var at := AtlasTexture.new()
+		at.atlas = main.view.sheet_of("alev1")
+		at.region = Rect2(sp[0], sp[1], sp[2], sp[3])
+		var al := TextureRect.new()
+		al.texture = at
+		al.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		var f: float = 140.0 * lk / sp[3]
+		al.size = Vector2(sp[2], sp[3]) * f
+		al.position = lg.position + (lg.size - ls * lk) * 0.5 + Vector2(85, 66) * lk - Vector2(sp[4], sp[5]) * f
+		kok.add_child(al)
 	var ck := ReferenceRect.new()
 	ck.border_color = Color("b98c55")
 	ck.border_width = 6

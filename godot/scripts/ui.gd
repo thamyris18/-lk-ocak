@@ -220,16 +220,18 @@ func _ready() -> void:
 	mid.offset_right = -120
 	mid_box = mid
 	lay.add_child(mid)
-	hint = _panel(FIRE)
+	hint = _panel(Color(0.2, 0.13, 0.06, 0.95))   # ipucu kutusuyla aynı: koyu deri, ateş rengi kenar
+	hint.get_theme_stylebox("panel").border_color = FIRE
 	hint.visible = false
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var hh := HBoxContainer.new()
 	hint.add_child(hh)
 	hint_lbl = Label.new()
-	hint_lbl.add_theme_color_override("font_color", Color("2a1a0a"))
+	hint_lbl.add_theme_color_override("font_color", INK)
 	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint_lbl.custom_minimum_size = Vector2(380, 0)
-	hint_lbl.add_theme_font_size_override("font_size", 15)
+	hint_lbl.custom_minimum_size = Vector2(350, 0)
+	hint_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hint_lbl.add_theme_font_size_override("font_size", 14)
 	hh.add_child(hint_lbl)
 	ekin_row = HBoxContainer.new()   # tarla çizerken sol altta: ne ekilecek
 	ekin_row.add_theme_constant_override("separation", 4)
@@ -267,12 +269,12 @@ func _ready() -> void:
 	hint_ok = _button("Kur")
 	Stil.giydir(hint_ok, "ana")
 	hint_ok.visible = false
-	hint_ok.custom_minimum_size = Vector2(0, 58)
+	hint_ok.custom_minimum_size = Vector2(62, 50)
 	hint_ok.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint_ok.pressed.connect(func(): main.confirm_place())
 	hh.add_child(hint_ok)
 	var hx := _button("İptal")
-	hx.custom_minimum_size = Vector2(0, 58)
+	hx.custom_minimum_size = Vector2(62, 50)
 	hx.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hx.pressed.connect(func(): main.set_mode(""))
 	hh.add_child(hx)
@@ -1338,7 +1340,7 @@ func _toast_yer() -> void:
 	var ust := UST + 4.0
 	if mini != null and mini.visible:
 		ust = UST + (88.0 if mini.acik else 38.0)
-	for k: Control in [guide, ipu_box]:   # öğretici ve ipucu kutusunun altına binmesinler
+	for k: Control in [guide, ipu_box, hint]:   # öğretici ve ipucu kutusunun altına binmesinler
 		if k != null and k.is_visible_in_tree() and k.position.x + mid_box.position.x < 300.0:
 			ust = maxf(ust, mid_box.position.y + k.position.y + k.size.y + 6.0)
 	toasts.position.y = ust
@@ -1720,7 +1722,7 @@ func task_of(v: Dictionary) -> String:
 			"rest": task = "Yoruldu, soluklanıyor"
 			"visit":
 				var vo = g.vil_by_id(int(j.o))
-				task = ("%s'i görmeye gidiyor" % vo.name) if vo != null else "Birini görmeye gidiyor"
+				task = ("%s görmeye gidiyor" % Game.ek(vo.name, "i")) if vo != null else "Birini görmeye gidiyor"
 	if v.get("cr", "") != "":
 		task = "Kriz: " + Game.CRISIS[v.cr].d
 	elif int(v.get("insp", -1)) == g.day and task != "Bekliyor":
@@ -1731,6 +1733,12 @@ var peek: PanelContainer
 var peek_l: Label
 var peek_t := 0.0
 ## p: dokunulan ekran noktası; balon parmağın üstünde durur (parmak kapatmasın)
+## köylü kartının başlığı: "Alara · Usta Oduncu · 24 yaş". Unvan görevi zaten söylüyorsa görev yinelenmez
+func _kim(v: Dictionary) -> String:
+	var ti: String = Game.TITLES[v.ti] if v.get("ti", "") != "" else ""
+	var is_ := _rn(v.role)
+	return "%s%s%s%s · %d yaş" % [v.name, " · Reis" if int(v.id) == g.chief else "", (" · " + ti) if ti != "" else "", "" if ti.to_lower().ends_with(is_.to_lower()) else " · " + is_, int(v.age)]
+
 func show_peek(txt: String, p: Vector2) -> void:
 	peek_l.text = txt
 	peek.reset_size()
@@ -1769,7 +1777,7 @@ func _card() -> void:
 			main.view.sel = null
 			card.visible = false
 			return
-		t = "%s · çocuk" % v.name if v.child else "%s%s%s · %s · %d yaşında" % [v.name, " · Reis" if int(v.id) == g.chief else "", (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else "", _rn(v.role), int(v.age)] + (" · yaşlı" if v.age >= Game.OLD_AGE else "")
+		t = "%s · çocuk" % v.name if v.child else _kim(v) + (" · yaşlı" if v.age >= Game.OLD_AGE else "")
 		var task := task_of(v)
 		if v.child:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, ceili((1 - v.grow) * Game.SDAYS * 4), Game.mood_word(v.hap), roundi(v.hap)]
@@ -2411,6 +2419,11 @@ func render_kab() -> void:
 	for sp in g.specs:
 		if sp.found:
 			fl.append(Game.SPECS[sp.spk].n + (" (resimli)" if sp.spk == "cave" and sp.done else ""))
+	var tek := []   # aynı yerden birkaç tane: "2 mağara"
+	for q in fl:
+		if not tek.any(func(z): return z[0] == q):
+			tek.append([q, fl.count(q)])
+	fl = tek.map(func(z): return z[0] if z[1] == 1 else "%d %s" % [z[1], z[0].to_lower()])
 	var xt := "Harita: %s · %%%d keşfedildi · bulunan yerler: %s" % [Game.MAPS[g.mtype].n, roundi(100.0 * seen_n / (Game.N * Game.N)), ", ".join(fl) if not fl.is_empty() else "henüz yok"]
 	xt += "\n" + Game.Sef.satir(g)
 	exped_lbl.text = xt
@@ -2436,7 +2449,7 @@ func render_kab() -> void:
 		al[1].add_theme_color_override("font_color", FIRE if var_mi else Color(0.95, 0.9, 0.8))
 	_gosterge("f", str(g.yiyecek()), float(g.yiyecek()) / maxf(1.0, fc.need_food), "%d gün yeter" % fc.food_days)
 	_gosterge("w", str(int(g.st.yk)), float(g.st.yk) / maxf(1.0, fc.winter_wood), "%s %d gerek" % ["bahara" if fc.s == 3 else "kışa", fc.winter_wood])
-	_gosterge("wa", str(int(g.st.get("wa", 0))), float(g.st.get("wa", 0)) / maxf(1.0, g.water_need() * 2.0), "günde %d içilir" % g.water_need())
+	_gosterge("wa", str(int(g.st.get("wa", 0))), float(g.st.get("wa", 0)) / maxf(1.0, g.water_need() * 2.0), "günde %d su" % g.water_need())
 	_gosterge("hap", str(roundi(g.avg_hap())), g.avg_hap() / 100.0, Game.mood_word(g.avg_hap()))
 	_durum_yaz(rows)
 	render_goals()
@@ -2739,9 +2752,10 @@ class Mini extends Control:
 			var br := maxf(1.3, km * 1.15)
 			daire(bp, br + 0.7, Color(0.13, 0.08, 0.04, 0.9))
 			daire(bp, br, Color("e2c48c"))
+		var kucuk: bool = g.vil.size() > 30   # kalabalık köy küçük haritada beyaz bir leke olmasın
 		for v in g.vil:
 			if icinde(v.x, v.y):
-				daire(w2m(v.x, v.y), 0.8, Color.WHITE)
+				daire(w2m(v.x, v.y), 0.45 if kucuk else 0.8, Color(1, 1, 1, 0.75 if kucuk else 1.0))
 		var fb = g.fire()
 		if fb != null and icinde(fb.i, fb.j):
 			nokta(w2m(fb.i + 0.5, fb.j + 0.5), 2.0, Color("ffb23f"))
@@ -3615,10 +3629,10 @@ func hedefler() -> Array:
 		out.append(["%s: %s" % [Game.Sinav.T[sn.k].n, Game.Sinav.kalan(g, sn)], sl.filter(func(q): return Game.Sinav.tamam(q)).size(), sl.size(), ""])
 	var gw: String = g.great_warn()
 	if gw != "":
-		out.append(["İşaret: %s" % gw, 0, 0, ""])
+		out.append([Game.buyuk(gw.replace(" yaklaşıyor", "")), 0, 0, ""])
 	var x = g.next_goal()
 	if g.count("odunluk") == 0 and g.forecast().to_winter <= 10 and (x == null or x.k != "odunluk") and Game.Odun.uyari(g) != "":
-		out.append(["Kıştan önce Odunluğu bitir" if Game.Odun.bekliyor(g) else "Kıştan önce Odunluk kur", 0, 1, ""])
+		out.append(["Odunluğu bitir" if Game.Odun.bekliyor(g) else "Odunluk kur", 0, 1, ""])
 	if x != null:
 		var pr := g.goal_prog(x.k)
 		out.append([x.name, mini(pr[0], pr[1]), pr[1], "+2 bilgi"])
@@ -4398,6 +4412,7 @@ func render_halk() -> void:
 	var say := {"hepsi": n, "cocuk": kids, "yetiskin": n - kids - old, "yasli": old, "hasta": sick}
 	for k in halk_fb:
 		halk_fb[k].text = "%s %d" % [HALK_AD[k], say[k]]
+		halk_fb[k].size_flags_stretch_ratio = halk_fb[k].text.length() + 3.0   # "Yetişkin 109" kesilmesin
 	for k in halk_fb:
 		halk_fb[k].button_pressed = k == halk_f
 	var list := g.vil.filter(func(v):

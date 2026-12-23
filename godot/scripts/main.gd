@@ -1771,7 +1771,7 @@ func _field_sync() -> void:
 	view.fr_info = inf
 	var why := g.field_why(view.fr, inf)
 	var r: Rect2i = view.fr
-	var ver := "~%d kişi doyurur\nHasatta ~%d, yılda ~%d %s" % [inf.feeds, inf.harvest, inf.year, "tahıl" if Game.EKIN[fekin].get("ta", false) else "yiyecek"]
+	var ver := "~%d kişi doyurur · yılda ~%d %s" % [inf.feeds, inf.year, "tahıl" if Game.EKIN[fekin].get("ta", false) else "yiyecek"]
 	if inf.lif > 0:
 		ver = ("yılda ~%d kişiye giysi\nHasatta ~%d, yılda ~%d lif" % [inf.lif_y / 2, inf.lif, inf.lif_y]) + ("" if inf.harvest <= 0 else " · yılda ~%d yiyecek" % inf.year) + (" (sulanırsa)" if Game.EKIN[fekin].get("su", false) else "")
 	var t := "Tarla %d×%d · %s\nBedel: %d odun, %d tohum · %d çiftçi" % [r.size.x, r.size.y, ver, inf.cost, inf.seed, inf.farmers]
@@ -1782,7 +1782,7 @@ func _field_sync() -> void:
 	if why != "":
 		t += "\n" + why
 	elif not fyard:
-		t += "\nKöşeden çek: dışa büyür, içe küçülür." if view.fr_fg >= 0 else "\nKöşelerden çekip boyunu ayarla, içinden sürükleyip taşı."
+		t += "\nKöşeden çek: dışa büyür, içe küçülür." if view.fr_fg >= 0 else "\nKöşesinden çek: boyu. İçinden sürükle: yeri."
 	elif g.seeds(fekin) < inf.seed:
 		t += "\n%s tohumu az (%d): bir kısmı ekilir, hasatta tohum artar." % [Game.EKIN[fekin].n, g.seeds(fekin)]
 	ui.set_hint(t)
@@ -1886,13 +1886,37 @@ func _ghost_start() -> void:
 			if not g.can_place(ti, tj, view.mode):
 				continue
 			var sp: Vector2 = xf * Game.iso(ti + 0.5, tj + 0.5) - Vector2(sh, 0)
-			var on := sp.y > 150.0 and sp.y < vs.y - 70.0 and sp.x > 60.0 and sp.x < vs.x - 60.0
+			var on := _acikta(sp, vs)
 			var near_fire := Vector2(ti - f.i, tj - f.j).length() < 3.5
-			var sc := sp.distance_to(vs * 0.5) + (0.0 if on else 4000.0) + (2000.0 if near_fire else 0.0)
+			var sc := sp.distance_to(vs * 0.5) + (0.0 if on else 4000.0) + (6000.0 if near_fire else 0.0)   # ocağın dibi en son çare: gerekirse kamera kayar
 			if sc < bd:
 				bd = sc
 				best = Vector2i(ti, tj)
 	view.hover = best
+	# kalabalık köyde yakın boş yer kenarda ya da düğmelerin arkasında kalabiliyor: kamera oraya kayar
+	var bp: Vector2 = xf * Game.iso(best.x + 0.5, best.y + 0.5) - Vector2(sh, 0)
+	if not _acikta(bp, vs):
+		var from := cam.position
+		var to: Vector2 = Game.iso(best.x + 0.5, best.y + 0.5) + Vector2(side_to, 0) - Vector2(0.0, 0.12 * vs.y) / cam.zoom.x
+		view.follow = null
+		var tw := create_tween()
+		tw.tween_method(func(k: float):
+			if view.mode != "" and not gdrag:
+				cam.position = from.lerp(to, k)
+				_clamp_cam(), 0.0, 1.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+## açıklamanın yerleştirirken yeten kısmı: ilk cümle, sığıyorsa sonrakiler (hepsi İnşa'da uzun basınca okunur)
+static func _kisa(d: String) -> String:
+	var o := ""
+	for c in d.split(". ", false):
+		if o != "" and o.length() + c.length() > 138:
+			break
+		o += ("" if o == "" else ". ") + c
+	return o if o.ends_with(".") else o + "."
+
+## yazı kutusunun ve alttaki düğmelerin dışında, parmakla rahat tutulacak yer mi
+func _acikta(sp: Vector2, vs: Vector2) -> bool:
+	return sp.y > 165.0 and sp.y < vs.y - (105.0 if sp.x > vs.x - 370.0 else 50.0) and sp.x > 90.0 and sp.x < vs.x - 110.0
 
 func _ghost_screen() -> Vector2:
 	var hv: Vector2i = view.hover
@@ -1990,9 +2014,9 @@ func set_mode(k: String) -> void:
 		h = "%s için bir kareye dokun" % Game.BD[k].name
 	if Game.BD.has(k):
 		# telefonda açıklama başka yerde görünmez: yerleştirirken göster
-		h = Game.BD[k].desc.replace(" Art arda dokunarak çiz.", "") + "\n" + h
+		h = _kisa(Game.BD[k].desc.replace(" Art arda dokunarak çiz.", "")) + "\n" + h
 	if single_mode() and not mouse_hover:
-		h = h.replace("bir kareye dokun", "binayı parmağınla sürükle, sonra Kur").replace("Yeni yere dokun", "binayı sürükleyip yeni yerine götür, sonra Kur").replace("Su kenarında bir kareye dokun", "Su kenarına sürükle, sonra Kur")
+		h = h.replace("%s için bir kareye dokun" % (Game.BD[k].name if Game.BD.has(k) else ""), "Parmağınla sürükle, sonra Kur").replace("Yeni yere dokun", "binayı sürükleyip yeni yerine götür, sonra Kur").replace("Su kenarında bir kareye dokun", "Su kenarına sürükle, sonra Kur")
 		_ghost_start()
 	elif mouse_hover:
 		h = _mouse_word.sub(h, "tıkla", true)   # farede "dokun" değil "tıkla"
@@ -2067,6 +2091,7 @@ func photo_mode(on: bool) -> void:
 	photo.visible = on
 	if on:
 		view.sel = null   # seçim halkası fotoğrafa girmesin
+	view.temiz = on
 	ui.visible = not on
 	if on:
 		view.sel = null
@@ -2081,11 +2106,13 @@ func koy_karti() -> void:
 		photo.visible = false
 	ui.visible = false
 	view.sel = null
+	view.temiz = true   # görev noktaları, hastalık ve can işaretleri resme girmesin
 	if renk_l != null:
 		renk_l.visible = false
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
+	view.temiz = photo != null and photo.visible
 	_renk()
 	kart_im = await Kart.yap(self, g, ui, img)
 	if kart_k != null:
@@ -2912,6 +2939,8 @@ func _load(path := SAVE) -> bool:
 		if d.has("cam"):
 			cam.position = Vector2(d.cam[0], d.cam[1])
 			cam.zoom = Vector2.ONE * d.cam[2]
+		else:   # kamerası yazılmamış kayıt haritanın boş köşesinde açılmasın
+			cam.position = Game.iso(g.fire().i + 0.5, g.fire().j + 0.5) - Vector2(0, 10)
 		return true
 	ground.refresh()
 	return false

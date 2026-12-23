@@ -3510,6 +3510,11 @@ func _parti3(ok: Array) -> void:
 	ek.do_ritual("solen", ek.vil[0])
 	OS.remove_logger(hs)
 	ok.append(["eski kayıt hatasız oynanır (%d hata) %s" % [hs.n, hs.ilk], hs.n == 0 and ek.st.has("bl") and ek.vil.size() > 20])
+	var eks := []
+	for q in [["Ayla", "in", "Ayla'nın"], ["Toygar", "in", "Toygar'ın"], ["Umut", "e", "Umut'a"], ["Gökçe", "i", "Gökçe'yi"], ["Ertuğ", "den", "Ertuğ'dan"], ["Umut", "den", "Umut'tan"], ["Ülkü", "in", "Ülkü'nün"], ["Sisli Vadi", "e", "Sisli Vadi'ye"], ["Ilgın", "i", "Ilgın'ı"], ["Işık", "den", "Işık'tan"]]:
+		if Game.ek(q[0], q[1]) != q[2]:
+			eks.append(Game.ek(q[0], q[1]))
+	ok.append(["adlara ek doğru gelir %s" % [eks], eks.is_empty()])
 	var dg := Game.new()
 	ok.append(["yiyecek çeşidinin payı giderek azalır", dg.cesit_hap(1) == 8 and dg.cesit_hap(5) < 30 and dg.cesit_hap(20) == 32])
 	ok.append(["keyif tavanı yumuşak", dg.hap_hedef(70.0) == 70.0 and dg.hap_hedef(110.0) < 95.0 and dg.hap_hedef(110.0) > 90.0])

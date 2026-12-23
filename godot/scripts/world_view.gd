@@ -385,6 +385,8 @@ var _hap := [StyleBoxFlat.new(), StyleBoxFlat.new()]
 
 ## yuvarlak uçlu gösterge (yapım, can)
 func hap(r: Rect2, v: float, c: Color) -> void:
+	if temiz:
+		return
 	for q in 2:
 		_hap[q].set_corner_radius_all(ceili(r.size.y * 0.5))
 	_hap[0].bg_color = Color(0.08, 0.05, 0.03, 0.8)
@@ -450,13 +452,13 @@ func _draw_all() -> void:
 	var zon: bool = mode.begins_with("zone_")
 	for z in g.zones:
 		var zc := Color(0.9, 0.3, 0.2) if z.k == "nocut" else Color(0.35, 0.8, 0.95)
-		zquad(z.i0, z.j0, z.i1, z.j1, Color(zc, 0.2 if zon else 0.05), Color(zc, 0.9 if zon else 0.28))
-	# ormancı alanları: hep belli belirsiz, kulübe seçiliyken ya da kurulurken belirgin
+		zquad(z.i0, z.j0, z.i1, z.j1, Color(zc, 0.2 if zon else 0.04), Color(zc, 0.9 if zon else 0.14))
+	# ormancı alanı yalnız kulübe seçiliyken ya da kurulurken görünür (hep çizilince köyün üstünde yeşil çizgi ağı oluyordu)
 	if mode == "forester" and g.inb(hover.x, hover.y):
 		_orman_alani(hover.x, hover.y, true)
 	for b in g.bld:
-		if b.k == "forester":
-			_orman_alani(b.i, b.j, is_same(sel, b) or mode == "forester")
+		if b.k == "forester" and (is_same(sel, b) or mode == "forester"):
+			_orman_alani(b.i, b.j, true)
 	_deco_check()
 	var dq := []
 	var fq := []
@@ -750,6 +752,12 @@ func _draw_all() -> void:
 	draw_field_ghost()
 	draw_ghost()
 	# köylülerin başındaki küçük simgeler (tools/gorsel_pro.py: im_*)
+	if temiz:
+		badges = []
+		states = []
+		minds = []
+		warns = []
+		kule_bos = []
 	for bd in badges:
 		spr("im_rozet", bd[0], 0.85, false, bd[1])
 	badges = []
@@ -788,6 +796,7 @@ func _orman_alani(i: int, j: int, belirgin: bool) -> void:
 	zquad(maxi(0, i - R), maxi(0, j - R), mini(Game.N - 1, i + R), mini(Game.N - 1, j + R), Color(c, 0.16 if belirgin else 0.04), Color(c, 0.9 if belirgin else 0.4))
 
 var kule_bos: Array = []
+var temiz := false   # fotoğraf ve köy kartı: işaretsiz, göstergesiz manzara
 var _cift := 0   # bu karede çizilen saban çifti
 var badges: Array = []
 var states: Array = []   # üşüme/hastalık: [yer, resim]
@@ -865,7 +874,11 @@ func draw_ghost() -> void:
 			return
 		k = sel.k
 	var p := Game.iso(hover.x + 0.5, hover.y + 0.5)
-	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
+	var col := Color(0.92, 1, 0.86, 0.85) if ghost_ok else Color(1, 0.5, 0.45, 0.7)
+	if k != "field":   # gece de seçilsin: yerde nefes alan parlak çerçeve
+		var hr := Vector2(32, 16) * (1.12 + 0.06 * sin(rt * 5.0))
+		var ho := p
+		draw_polyline(PackedVector2Array([ho + Vector2(0, -hr.y), ho + Vector2(hr.x, 0), ho + Vector2(0, hr.y), ho + Vector2(-hr.x, 0), ho + Vector2(0, -hr.y)]), Color(0.75, 1.0, 0.55, 0.95) if ghost_ok else Color(1.0, 0.4, 0.3, 0.95), 2.0, true)
 	if k == "field":
 		return
 	if k == "kapi":
@@ -882,8 +895,9 @@ func draw_ghost() -> void:
 		return
 	if k == "set":      # korunacak yer ve taşkında su altında kalacak kareler
 		_set_yeri(p)
-	if (k == "market" and not SP.has("b_market")) or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
-		dia(p, col * Color(1, 1, 1, 0.6))
+	if k in ["well", "trap", "forester", "grave", "shaman", "menhir"]:   # yerinde nasıl çizilecekse öyle, saydam
+		dia(p, col * Color(1, 1, 1, 0.45))
+		spr("b_" + k, p, 1.0, false, col)
 	elif k == "tower" or k == "anit":
 		spr("b_" + k, p, 1.0, false, col)
 		if k == "tower":
@@ -2932,7 +2946,7 @@ const POPI := {"et": "ik_et", "ke": "ik_ke", "hd": "ik_hd", "b": "ik_b", "fl": "
 
 ## geri bildirim: depoya bırakılan malın üstünde "+N", biten binada toz halkası ve parıltı
 func draw_fx() -> void:
-	if g.fx.is_empty():
+	if g.fx.is_empty() or temiz:
 		return
 	var font := ThemeDB.fallback_font
 	for e in g.fx.duplicate():
@@ -2968,13 +2982,17 @@ func draw_fx() -> void:
 				var an := TAU * q / 24.0
 				pts.append(c + Vector2(cos(an) * r, sin(an) * r * 0.5))
 			draw_polyline(pts, Color(0.88, 0.78, 0.6, 0.55 * (1.0 - k)), 3.0 * (1.0 - k) + 1.0)
-			for q in 8:
+			for q in 8:   # sivri uçlu küçük parıltılar
 				var an2 := TAU * q / 8.0 + 0.4
 				var sp := c + Vector2(cos(an2) * r * 0.6, sin(an2) * r * 0.3 - 20.0 - k * 30.0 - (q % 3) * 8.0)
-				var sz := 4.0 * (1.0 - k)
-				var sc := Color(1.0, 0.9, 0.5, 1.0 - k)
-				draw_line(sp - Vector2(sz, 0), sp + Vector2(sz, 0), sc, 1.5)
-				draw_line(sp - Vector2(0, sz), sp + Vector2(0, sz), sc, 1.5)
+				var sz := (4.0 + q % 3) * sin(PI * clampf(k * 1.15 + 0.12, 0.0, 1.0))
+				if sz < 0.6:
+					continue
+				var y4 := PackedVector2Array()
+				for z in 8:
+					y4.append(sp + Vector2.from_angle(z * PI / 4.0) * (sz if z % 2 == 0 else sz * 0.24))
+				draw_circle(sp, sz * 0.8, Color(1.0, 0.75, 0.3, 0.16 * (1.0 - k)), true, -1.0, true)
+				draw_colored_polygon(y4, Color(1.0, 0.93, 0.68, 1.0 - k * 0.8))
 
 func draw_birds(vr: Rect2) -> void:
 	if birds == null:
