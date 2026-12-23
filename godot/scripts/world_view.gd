@@ -568,9 +568,9 @@ func _draw_all() -> void:
 					flag(p + Vector2(8, -20))
 			1:
 				draw_bld(o, p, s)
-				if o.k == "fire" and o.done:
+				if o.k == "fire" and o.done and not g.sonuk():
 					sparks(p, o.i * 1.3 + o.j)
-				if o.done and not lod and (o.k == "hut" or o.k == "fire"):
+				if o.done and not lod and (o.k == "hut" or o.k == "fire") and not g.sonuk():
 					smoke(p + (Vector2(6, -40) if o.k == "hut" else Vector2(0, -16)), o.i * 0.37 + o.j * 0.11, 1.0 if o.k == "hut" else 1.4)
 				if o.get("burn", 0.0) > 0.0:
 					flame(p + Vector2(-6, -26), 1.0, o.i)
@@ -899,6 +899,12 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	var prog: float = 1.0 if b.done else b.prog / maxf(0.01, Game.BD[b.k].work)
 	if b.k == "fire":
 		var fn := age_sp("fire")
+		if g.sonuk():   # yakacak bitti: ateş söndü
+			if fn == "b_fire" and SP.has("fire_ring"):
+				spr("fire_ring", p + Vector2(0, 2), 1.05, false, Color(0.62, 0.64, 0.7))
+			else:
+				spr(fn, p + Vector2(0, 4), 1.0, false, Color(0.5, 0.53, 0.6))
+			return
 		if fn != "b_fire":
 			# çağın ocağı: resim + üstünde titrek küçük alev
 			spr(fn, p + Vector2(0, 4))

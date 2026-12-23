@@ -52,13 +52,15 @@ func pending() -> int:
 func want_list() -> Array:
 	var pop := g.vil.size()
 	var w := []
+	if g.count("odunluk") < 1:
+		w.append("odunluk")
 	if g.cap() - pop <= 1:
 		w.append("hut")
 	if g.count("store") < 1 + pop / 12:
 		w.append("store")
 	if g.count("field") < mini(60, 2 + pop / 3) and g.age >= 1:   # 30'da kalan köy 100 kişiyi geçince kıtlığa giriyordu
 		w.append("field")
-	for k in ["odunluk", "healer", "otcu", "well", "workshop", "tailor", "rack", "lodge", "shaman", "grave", "totem"]:
+	for k in ["healer", "otcu", "well", "workshop", "tailor", "rack", "lodge", "shaman", "grave", "totem"]:
 		if g.count(k) < 1:
 			w.append(k)
 	if g.count("fish") < 1:

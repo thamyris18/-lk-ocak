@@ -57,6 +57,8 @@ func _draw() -> void:
 		if not vr.has_point(p):
 			continue
 		if b.k == "fire":
+			if g.sonuk():
+				continue   # yakacak bitti
 			# titrek alev ışığı: geniş sıcak hale + parlak göbek; gündüz de hafifçe
 			var fl := 1.0 + 0.07 * sin(rt * 7.0) + 0.05 * sin(rt * 13.3) + 0.03 * sin(rt * 23.0)
 			# aydınlık sahneye toplamalı ışık çabuk patlar: gündüz ve akşamüstü az, karanlıkta tam

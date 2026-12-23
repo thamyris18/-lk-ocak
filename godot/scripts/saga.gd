@@ -276,7 +276,7 @@ static func gun(g) -> void:
 			s.eski = {}
 			return
 
-## stok işi: köy her gün artandan pay ayırır (kış odununa ve sofraya dokunmaz); uzun süren iş hafifler, hikâye takılmaz
+## stok işi: köy her gün artandan pay ayırır (kış yakacağına ve sofraya dokunmaz); uzun süren iş hafifler, hikâye takılmaz
 static func _is_gun(g) -> void:
 	var tk: Dictionary = g.saga.tk
 	if tk.t == "st" and not g.hostile_active():

@@ -1369,19 +1369,19 @@ func _refresh() -> void:
 	if alarm_btn != null:
 		alarm_btn.visible = not any_sheet() and not modal_open() and (g.alarm or g.hostiles().any(func(w): return not w.leave and w.kind != "wolf") or g.wolves.size() >= 3)
 		alarm_btn.text = "Silah başı: AÇIK" if g.alarm else "Silah başı!"
-	ust_k.yk.visible = g.count("odunluk") > 0 or int(st.yk) > 0
+	ust_k.yk.visible = true   # düz odun yanmaz: yakacak baştan görünür
 	ust_k.ot.visible = g.count("healer") > 0 or g.count("otcu") > 0 or int(st.ot) > 0
 	lbl.yk.text = str(int(st.yk))
 	lbl.ot.text = str(int(st.ot))
-	var yk_az: bool = g.season() >= 2 and int(st.yk) + int(st.w) < pop * 3
-	lbl.yk.add_theme_color_override("font_color", Color("ff9b7a") if yk_az else (Color("ffd75e") if st.yk >= Game.Odun.yer(g) else INK))
+	var yk_az: bool = Game.Odun.acil(g)
+	lbl.yk.add_theme_color_override("font_color", Color("ff9b7a") if yk_az else (Color("ffd75e") if st.yk > 0 and st.yk >= Game.Odun.yer(g) else INK))
 	lbl.ot.add_theme_color_override("font_color", Color("ff9b7a") if int(st.ot) == 0 else (Color("ffd75e") if st.ot >= Game.Sifa.yer(g) else INK))
 	lbl.wa.text = str(int(st.get("wa", 0)))
 	lbl.wa.add_theme_color_override("font_color", Color("ff9b7a") if st.get("wa", 0) < g.water_need() else (Color("ffd75e") if st.get("wa", 0) >= g.wcap() else INK))
 	var cp := g.scap()
 	var FULL := Color("ffd75e")
 	lbl.f.add_theme_color_override("font_color", Color("ff9b7a") if st.f < pop * 2 else (FULL if st.f >= cp else INK))
-	lbl.w.add_theme_color_override("font_color", Color("ff9b7a") if yk_az else (FULL if st.w >= cp else INK))
+	lbl.w.add_theme_color_override("font_color", Color("ff9b7a") if yk_az and st.w < 10 else (FULL if st.w >= cp else INK))
 	lbl.s.add_theme_color_override("font_color", FULL if st.s >= cp else INK)
 	var danger := ""
 	if g.horde_on:
@@ -1421,7 +1421,7 @@ func _refresh() -> void:
 	mats.visible = var_mi or ust_k.yk.visible or ust_k.ot.visible
 	var IYI := Color("8fc653")
 	var KOTU := Color("e5664a")
-	for e in [["yk", st.yk, maxi(1, Game.Odun.yer(g)), yk_az], ["ot", st.ot, maxi(1, Game.Sifa.yer(g)), int(st.ot) == 0], ["w", st.w, cp, yk_az], ["s", st.s, cp, false], ["f", st.f, cp, st.f < pop * 2], ["wa", st.get("wa", 0), g.wcap(), st.get("wa", 0) < g.water_need()], ["p", pop, maxi(1, g.cap()), false], ["h", ah, 100, ah < 35]]:
+	for e in [["yk", st.yk, maxi(1, Game.Odun.yer(g)), yk_az], ["ot", st.ot, maxi(1, Game.Sifa.yer(g)), int(st.ot) == 0], ["w", st.w, cp, yk_az and st.w < 10], ["s", st.s, cp, false], ["f", st.f, cp, st.f < pop * 2], ["wa", st.get("wa", 0), g.wcap(), st.get("wa", 0) < g.water_need()], ["p", pop, maxi(1, g.cap()), false], ["h", ah, 100, ah < 35]]:
 		ust_c[e[0]].renk_ver(KOTU if e[3] else (Color("ffd75e") if e[1] >= e[2] and e[0] != "h" else (IYI if e[0] != "h" or ah >= 60 else FIRE)))
 		ust_c[e[0]].o = clampf(float(e[1]) / float(e[2]), 0.0, 1.0)
 	gok.ver(g.day_frac(), g.season())
@@ -1762,7 +1762,7 @@ func _ready_p4(lay: Control, cv: VBoxContainer, mainrow: HBoxContainer) -> void:
 	gh2.add_theme_constant_override("separation", 5)
 	gost_row = gh2
 	kb.add_child(gh2)   # göstergeler Durum sekmesinin en başında (_kab_tabs_build taşır)
-	for e in [["f", "ic_berry", "yiyecek"], ["w", "ic_wood", "odun"], ["wa", "ic_drop", "su"], ["hap", "ic_happy", "keyif"]]:
+	for e in [["f", "ic_berry", "yiyecek"], ["w", "ik_yak", "yakacak"], ["wa", "ic_drop", "su"], ["hap", "ic_happy", "keyif"]]:
 		var gk := Stil.kutu([7, 4, 7, 5], null, true)
 		var gv2 := VBoxContainer.new()
 		gv2.add_theme_constant_override("separation", 1)
@@ -2104,7 +2104,7 @@ func render_kab() -> void:
 	var rows := [
 		"Mevsim: %s · %s" % [Game.SEASONS[fc.s], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)],
 		"Yiyecek: %d · günde %d yenir · %d gün yeter" % [int(g.st.f), fc.eat_now, fc.food_days],
-		"Kış hazırlığı: %d yiyecek %s · %s%d odun %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", ("%d yakacak ve " % g.st.yk) if g.st.yk > 0 else "", fc.wood_req, "yeter" if fc.ok_wood else "eksik"],
+		"Kış hazırlığı: %d yiyecek %s · %d yakacak %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "hazır" if g.st.yk >= fc.winter_wood else (("yarılacak: %d odun" % fc.wood_req) if fc.ok_wood else ("eksik (%d var)" % g.st.yk + ("" if g.count("odunluk") > 0 else ", Odunluk kur")))],
 		"Bozulma: günde ~%d yiyecek (çömlek ve çardak korur)" % fc.spoil,
 		("Depo yeri: %d · kışa %d gerekir, SIĞMAZ: depo ya da ambar kur" % [g.scap(), fc.store_need]) if fc.cap_short and fc.s < 3 else "Depo yeri: %d (odun, taş, yiyecek her biri) · sarı sayı = dolu" % g.scap(),
 		"Su: %d / %d · günde %d içilir · %d kuyu%s" % [int(g.st.get("wa", 0)), g.wcap(), g.water_need(), g.count("well"), " · dere kışın donar" if g.count("well") == 0 else ""],
@@ -2165,10 +2165,7 @@ func render_kab() -> void:
 		al[0].queue_redraw()
 		al[1].add_theme_color_override("font_color", FIRE if var_mi else Color(0.95, 0.9, 0.8))
 	_gosterge("f", str(int(g.st.f)), float(g.st.f) / maxf(1.0, fc.need_food), "%d gün yeter" % fc.food_days)
-	if g.count("odunluk") > 0:
-		_gosterge("w", "%d + %d" % [int(g.st.yk), int(g.st.w)], float(g.st.yk) / maxf(1.0, fc.winter_wood), "kışa %d yakacak" % fc.winter_wood)
-	else:
-		_gosterge("w", str(int(g.st.w)), float(g.st.w) / maxf(1.0, fc.winter_wood), "kışa %d gerek" % fc.winter_wood)
+	_gosterge("w", str(int(g.st.yk)), float(g.st.yk) / maxf(1.0, fc.winter_wood), "%s %d gerek" % ["bahara" if fc.s == 3 else "kışa", fc.winter_wood])
 	_gosterge("wa", str(int(g.st.get("wa", 0))), float(g.st.get("wa", 0)) / maxf(1.0, g.water_need() * 2.0), "günde %d içilir" % g.water_need())
 	_gosterge("hap", str(roundi(g.avg_hap())), g.avg_hap() / 100.0, Game.mood_word(g.avg_hap()))
 	_durum_yaz(rows)
@@ -2540,11 +2537,12 @@ const TUT := [
 	"Kabile büyümek için kulübe ister. Sağ alttan İnşa'ya, sonra Kulübe'ye bas; ocağın yakınında bir yer seçip Kur'a dokun.",
 	"Köylüler kulübeyi kendileri yapar. Şimdi İşçiler panelini aç ve + ile bir taşçı ekle.",
 	"Yiyecek için bir tarla aç (İnşa, sonra Tarla), sonra İşçiler'den bir çiftçi ata.",
+	"Ocakta düz odun yanmaz. İnşa'dan Odunluk kur: baltacı odunu yakacağa çevirir (1 odun = 2 yakacak). Kışa yakacaksız giren köy üşür.",
 	"Su da gerekir (üstteki damla), bir sucu yetmez. İşçiler'de toplayıcıdan − ile birini al, sucuya + ile ver. Ya da en üstteki düğmeyle işleri köy kendisi dağıtsın.",
 	"Bir köylüye dokun: ne yaptığını görürsün. Kartındaki düğmelerle onu takip edebilir, bir yere gönderebilir ya da işini değiştirebilirsin.",
-	"Kış zorludur: yiyecek ve odun azalır, soğuk ve kurtlar gelir. Saatin altında kışa kaç gün kaldığı yazar. Kabile panelini açıp neyin eksik olduğuna bak.",
+	"Kış zorludur: yiyecek ve yakacak azalır, soğuk ve kurtlar gelir. Saatin altında kışa kaç gün kaldığı yazar. Kabile panelini açıp neyin eksik olduğuna bak.",
 	"Hedefleri tamamladıkça bilgi puanı kazanırsın. Gelişim panelinden ilk buluşunu öğren: Şifalı otlar hastalığa iyi gelir.",
-	"Son adım: ilk kışı atlat! Yiyecek ve odun biriktir, kulübeleri tamamla.",
+	"Son adım: ilk kışı atlat! Yiyecek ve yakacak biriktir, kulübeleri tamamla.",
 ]
 
 func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
@@ -2837,11 +2835,12 @@ func _tut_done() -> bool:
 		1: return g.bld.filter(func(b): return b.k == "hut").size() >= 2
 		2: return g.want.get("stone", 0) >= 1
 		3: return g.bld.any(func(b): return b.k == "field") and g.want.get("farm", 0) >= 1
-		4: return g.want.get("water", 0) >= 2 or g.mgr.on
-		5: return (vs != null and vs.has("hunger")) or _tut_wait(40)
-		6: return kab_seen or _tut_wait(45)
-		7: return not g.tech.is_empty()
-		8: return g.day >= 20
+		4: return g.bld.any(func(b): return b.k == "odunluk")
+		5: return g.want.get("water", 0) >= 2 or g.mgr.on
+		6: return (vs != null and vs.has("hunger")) or _tut_wait(40)
+		7: return kab_seen or _tut_wait(45)
+		8: return not g.tech.is_empty()
+		9: return g.day >= 20
 	return false
 
 func render_guide() -> void:
@@ -2885,6 +2884,8 @@ func hedefler() -> Array:
 	if gw != "":
 		out.append(["İşaret: %s" % gw, 0, 0, ""])
 	var x = g.next_goal()
+	if g.count("odunluk") == 0 and g.forecast().to_winter <= 10 and (x == null or x.k != "odunluk") and Game.Odun.uyari(g) != "":
+		out.append(["Kıştan önce Odunluk kur", 0, 1, ""])
 	if x != null:
 		var pr := g.goal_prog(x.k)
 		out.append([x.name, mini(pr[0], pr[1]), pr[1], "+2 bilgi"])

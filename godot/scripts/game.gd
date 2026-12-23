@@ -29,7 +29,7 @@ const BD := {
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Boyunu sen çizersin: ne kadar büyükse o kadar çok yiyecek. 4 kare 10 odun. Kışın ekim olmaz."},
 	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 45 su verir (kuraklıkta 22). Yakın tarlaları sular.", "tech": "kuyu"},
 	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Odun, taş ve yiyecek sığacak yeri 120 artırır, 45 su da alır; toplayıcılar buraya da bırakır."},
-	"odunluk": {"name": "Odunluk", "cost": {"w": 10, "s": 3}, "work": 6.0, "desc": "Odun burada yarılıp istiflenir: 1 odundan 2 yakacak çıkar. Yakacak yalnız ocakta yanar, yapıya harcanmaz. Kışın yarı yarıya az ağaç gider."},
+	"odunluk": {"name": "Odunluk", "cost": {"w": 10, "s": 3}, "work": 6.0, "desc": "Odun burada yarılıp istiflenir: 1 odundan 2 yakacak çıkar. Düz odun yanmaz: ocak kışın, çömlek fırını her zaman yakacak ister. İlk kıştan önce kur."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"wall": {"name": "Kazık duvar", "cost": {"w": 4, "s": 0}, "work": 2.5, "desc": "Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.", "tech": "kazik"},
 	"swall": {"name": "Taş duvar", "cost": {"w": 0, "s": 4}, "work": 4.0, "desc": "Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.", "tech": "age2"},
@@ -147,9 +147,10 @@ const TRAD := {
 	"tar": {"n": "Tarım", "d": "ekim ve hasat %d%% hızlı", "r": "s"},
 	"yapi": {"n": "Yapı ustalığı", "d": "inşaat, odun ve taş %d%% hızlı", "r": "s"},
 	"sifa": {"n": "Şifa bilgisi", "d": "hastalanma %d%% az", "r": "w"},
-	"ocak": {"n": "Ocak geleneği", "d": "kış odunu ve bozulma %d%% az", "r": "s"},
+	"ocak": {"n": "Ocak geleneği", "d": "kış yakacağı ve bozulma %d%% az", "r": "s"},
 }
 const TRAD_K := {"gather": "top", "hunt": "av", "fish": "av", "farm": "tar", "build": "yapi", "wood": "yapi", "stone": "yapi"}
+var sonuk_d := -1   # yakacak bittiği için ocağın söndüğü gün
 var otlar := []  # haritadaki şifalı ot öbekleri [{i, j, k tür, r yeniden biteceği gün}] (sifa.gd; kayda girer)
 var trad := {}   # gelenek → kademe (kayda girer)
 ## Töreler: geri alınamaz kabile kuralları, çiftler halinde (biri seçilince öbürü kapanır). Her biri bir şey kazandırır, bir şey kaybettirir.
@@ -160,7 +161,7 @@ const TORE := {
 	"saygi": {"n": "Yaşlıya saygı", "d": "Yaşlılar korunur: yaşlılıktan ölüm %25 az, ustalar her gün öğretir; yaşlılar daha yavaş çalışır.", "x": "herkes"},
 	"herkes": {"n": "Herkes çalışır", "d": "Yaşlılar da gençler kadar hızlı çalışır; yaşlılıktan ölüm %20 çok.", "x": "saygi"},
 	"gom": {"n": "Toprağa ver", "d": "Her gömü daha çok kültür ve huzur getirir; gömülmeyen ölü daha çok üzer.", "x": "yak"},
-	"yak": {"n": "Ölüleri yak", "d": "Ölü yerinde yakılır (8 odun): mezarlık gerekmez (çağ şartında da), hastalık yaymaz; kültür gelmez.", "x": "gom"},
+	"yak": {"n": "Ölüleri yak", "d": "Ölü yerinde yakılır (8 yakacak): mezarlık gerekmez (çağ şartında da), hastalık yaymaz; kültür gelmez.", "x": "gom"},
 	"acik": {"n": "Kapımız açık", "d": "Göçmenler daha sık ve kalabalık gelir; aralarında hasta olma olasılığı iki kat.", "x": "kapali"},
 	"kapali": {"n": "Kapalı ocak", "d": "Göçmen gelmez (göçmen kartı ve büyük göç de); hastalanma %30 az, bebekler daha sık doğar (2 günde bir).", "x": "acik"},
 	"sofra": {"n": "Paylaşılan sofra", "d": "Bol yenir: yiyecek tüketimi %5 çok, stres %40 az birikir.", "x": "kanaat"},
@@ -501,6 +502,7 @@ const DIFFN := ["Huzurlu", "Normal", "Zor"]
 const DIFFD := ["Akın ve ayı yok, kurtlar seyrek, hastalık az. Rahat kurmak için.", "Dengeli: tehlikeler köy büyüdükçe artar.", "Akınlar erken ve kalabalık, kurtlar ve hastalık daha sık, kabile %10 daha çok yer."]
 const GOALS := [
 	{"k": "hut2", "age": 0, "name": "İkinci kulübeyi kur"},
+	{"k": "odunluk", "age": 0, "name": "Odunluk kur (düz odun yanmaz)"},
 	{"k": "field", "age": 0, "name": "Bir tarla aç"},
 	{"k": "store", "age": 0, "name": "Depo kur"},
 	{"k": "well", "age": 0, "name": "Kuyu kaz"},
@@ -2248,6 +2250,7 @@ func _gen_hills(r: Callable, nz: Callable) -> void:
 				tt.hl = true
 
 func fresh_game() -> void:
+	sonuk_d = -1
 	seed = int(Time.get_unix_time_from_system() * 1000.0) % 2147483000 + 1
 	if seed_override > 0:
 		seed = seed_override
@@ -3724,6 +3727,8 @@ func try_fish(v: Dictionary) -> bool:
 	return false
 
 func try_potter(v: Dictionary) -> bool:
+	if st.yk < 1:
+		return false   # fırın yakacak ister
 	var ws := bld.filter(func(b): return b.k == "pottery" and b.done)
 	if ws.is_empty():
 		return false
@@ -3839,7 +3844,7 @@ func decide(v: Dictionary) -> void:
 	if r == "ot" and Sifa.topla(self, v):
 		return
 	# baltacı atanmamışsa oduncu ve boştakiler yarar
-	if (r == "yar" or ((r == "wood" or r == "") and want.get("yar", 0) == 0 and prio.wood > 0)) and Odun.dene(self, v):
+	if (r == "yar" or ((r == "wood" or r == "") and (Odun.acil(self) or (want.get("yar", 0) == 0 and prio.wood > 0)))) and Odun.dene(self, v):
 		return
 	if r == "herd" and try_herd(v):
 		return
@@ -3871,6 +3876,10 @@ func decide(v: Dictionary) -> void:
 		v.job = {"type": "wander", "ph": "go"}
 	v.cool = 2.0
 
+## kışın yakacak kalmadı: ocak sönük
+func sonuk() -> bool:
+	return sonuk_d == day and st.yk <= 0
+
 ## köylü rolündeki işi neden yapamıyor ("" = sorun yok ya da olağan bekleme)
 func blk_reason(v: Dictionary) -> String:
 	var r: String = v.role
@@ -3887,6 +3896,8 @@ func blk_reason(v: Dictionary) -> String:
 		"fish":
 			return "Balıkçı kulübesinin yanında boş kıyı yok"
 		"potter":
+			if st.yk < 1:
+				return "Çömlek fırınına yakacak gerekli" + ("" if count("odunluk") > 0 else " (Odunluk kur)")
 			return "Çömlekçinin yakınında kil (su kıyısı) yok"
 		"tool", "tailor":
 			var cr := craft_ready(r)
@@ -3976,9 +3987,12 @@ func advice() -> Array:
 	var pop := vil.size()
 	if not great.get("plan", {}).is_empty():
 		var gk: String = great.plan.k
-		out.append({"g_buzul": "Büyük soğuk geliyor: odun ve yiyecek biriktir, kışlık dik.", "g_kurak": "Kurak yıl geliyor: su biriktir, kuyu kaz, çömlek yap.", "g_deprem": "Yer sarsılabilir: yapı ustalarını hazır tut.", "g_goc": "Büyük göç geliyor: yer ve yiyecek ayır.", "g_savas": "İki komşu savaşacak: hangisinin yanında olacağını düşün.", "g_tutulma": "Gökte işaret var: biraz yiyecek ayır, şaman ritüel isteyecek.", "g_bolluk": "Bereketli bir bahar geliyor: avcı ve toplayıcıları hazırla."}.get(gk, "Büyük bir olay yaklaşıyor."))
+		out.append({"g_buzul": "Büyük soğuk geliyor: yakacak ve yiyecek biriktir, kışlık dik.", "g_kurak": "Kurak yıl geliyor: su biriktir, kuyu kaz, çömlek yap.", "g_deprem": "Yer sarsılabilir: yapı ustalarını hazır tut.", "g_goc": "Büyük göç geliyor: yer ve yiyecek ayır.", "g_savas": "İki komşu savaşacak: hangisinin yanında olacağını düşün.", "g_tutulma": "Gökte işaret var: biraz yiyecek ayır, şaman ritüel isteyecek.", "g_bolluk": "Bereketli bir bahar geliyor: avcı ve toplayıcıları hazırla."}.get(gk, "Büyük bir olay yaklaşıyor."))
 	if saga.ph == "is" and saga.tk.t == "yer" and Saga.git_neden(self) == "":
 		out.append("Hikâye: %s. Mor işaretli yere dokun ya da Kabile › Durum'dan yola çıkar." % saga.tk.ad)
+	var yku := Odun.uyari(self) if count("odunluk") == 0 or season() >= 1 else ""
+	if yku != "" and season() >= 2 and fc.to_winter <= 5:
+		out.append(yku)   # kış kapıda ya da geldi: en başta
 	if fc.food_days < 4:
 		out.append("Yiyecek %d gün yeter: İşçiler'den toplayıcı, avcı ya da çiftçi ekle." % fc.food_days)
 	if st.wa < water_need() * 2:
@@ -3990,8 +4004,12 @@ func advice() -> Array:
 	var fs := field_short()
 	if fs > 0:
 		out.append("Tarla az: %d kişiye %d kare tarla var, en az %d gerek. Kışa yiyecek yetmeyebilir: yeni tarla aç ya da tarlaya dokunup Büyüt." % [pop, count("field") * 4, (count("field") + fs) * 4])
+	if yku != "" and not out.has(yku):
+		out.append(yku)
+	elif count("odunluk") > 0 and fc.winter_wood > Odun.yer(self) * 1.2:
+		out.append("Bir kışlık yakacak Odunluğa sığmaz (%d gerek, yer %d): bir Odunluk daha kur." % [fc.winter_wood, Odun.yer(self)])
 	if season() < 3 and fc.to_winter <= 10 and not (fc.ok_food and fc.ok_wood):
-		out.append("Kışa %d gün var, %s eksik: Kabile panelinden kış kuralını aç." % [fc.to_winter, "yiyecek" if not fc.ok_food else "odun"])
+		out.append("Kışa %d gün var, %s eksik: Kabile panelinden kış kuralını aç." % [fc.to_winter, "yiyecek" if not fc.ok_food else "yakacak"])
 	if pop >= cap() and not bld.any(func(b): return b.k == "hut" and not b.done):
 		out.append("Kulübelerde yer kalmadı (%d/%d): yeni kulübe kur ya da uzun eve yükselt." % [pop, cap()])
 	var sick := vil.filter(func(x): return x.sick).size()
@@ -3999,8 +4017,6 @@ func advice() -> Array:
 		out.append("%d hasta var: şifacı ata (Gelişim: Şifalı otlar)." % sick)
 	if count("healer") > 0 and season() < 3 and st.ot < maxi(3, pop / 8):
 		out.append("Şifalı ot az (%d): %s Kışın ot yetişmez." % [st.ot, "otçu ata." if count("otcu") > 0 else "Otçu kulübesi kur, hastalar otla kesin iyileşir."])
-	if count("odunluk") == 0 and season() < 3 and day >= 8 and pop >= 7:
-		out.append("Odunluk kur: 1 odundan 2 yakacak çıkar, kışın yarı yarıya az odun yanar.")
 	var cold := vil.filter(func(x): return x.cold).size()
 	if cold > 0 and season() >= 2:
 		out.append("%d köylünün giysisi yok: dikimevi kur, dikişçi ata." % cold)
@@ -4143,8 +4159,8 @@ func kill_vil(v: Dictionary, why: String) -> void:
 		return
 	vil.remove_at(i)
 	Don.birak(self, v)
-	if not vil.is_empty() and tore.has("yak") and st.w >= 8:
-		st.w -= 8   # töre: ölü yerinde yakılır
+	if not vil.is_empty() and tore.has("yak") and st.yk >= 8:
+		st.yk -= 8   # töre: ölü yerinde yakılır
 		vlog(vil[0], "%s ateşe verildi." % v.name)
 	elif not vil.is_empty():
 		bodies.append({"x": v.x, "y": v.y, "name": v.name, "d": day, "cl": false})
@@ -4705,9 +4721,12 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.an += dt
 				if v.timer <= 0:
 					v.carry = null
+					if st.yk < 1:   # bu arada yakacak bitti
+						v.job = null
+						v.cool = 1.0
+						return
 					st.p += 1
-					if st.w >= 1:
-						st.w -= 1
+					st.yk -= 1
 					xp_add(v, "pottery")
 					if not first.has("pot"):
 						first.pot = 1
@@ -4952,17 +4971,19 @@ func winter_warn() -> void:
 	if season() != 2 or vil.is_empty():
 		return
 	var fc := forecast()
+	if fc.to_winter == 5 and count("odunluk") == 0 and not fc.ok_wood:
+		toast.emit("Kışa 5 gün var. " + Odun.uyari(self), true)
 	if not (fc.to_winter in [3, 1]):
 		return
 	var miss := []
 	if not fc.ok_food:
 		miss.append("%d yiyecek" % (fc.need_food - int(st.f)))
 	if not fc.ok_wood:
-		miss.append("%d odun" % (fc.wood_req - int(st.w)))
+		miss.append("%d yakacak" % (fc.winter_wood - int(st.yk)))
 	if miss.is_empty():
 		return
 	var w := "yarın" if fc.to_winter == 1 else "%d gün sonra" % fc.to_winter
-	toast.emit("Kış %s geliyor ve %s eksik! Toplayıcı, avcı ya da oduncu ekleyin." % [w, " ve ".join(miss)], true)
+	toast.emit("Kış %s geliyor ve %s eksik! %s" % [w, " ve ".join(miss), "Toplayıcı, avcı ya da oduncu ekleyin." if fc.ok_wood or count("odunluk") > 0 else "Düz odun yanmaz: hemen Odunluk kurun."], true)
 
 func new_day() -> void:
 	Sifa.gun(self)
@@ -4975,13 +4996,13 @@ func new_day() -> void:
 		weather = null
 	winter_warn()
 	if day % SDAYS == 0:
-		toast.emit("Kış geldi. Kabile her gün odun yakacak." if s == 3 else "%s başladı." % SEASONS[s], false)
+		toast.emit("Kış geldi. Ocak her gün %d yakacak ister." % Odun.gunluk(self) if s == 3 else "%s başladı." % SEASONS[s], false)
 		if s == 0 and day > 0:
 			respawn_wild()
 		if s == 2:
 			var fc := forecast()
 			if not fc.ok_food or not fc.ok_wood:
-				toast.emit("Kışa hazırlık: bahara kadar %d yiyecek ve %d odun gerekiyor." % [fc.need_food, fc.wood_req], true)
+				toast.emit("Kışa hazırlık: bahara kadar %d yiyecek ve %d yakacak gerekiyor." % [fc.need_food, fc.winter_wood], true)
 			if fc.cap_short:
 				toast.emit("Kışın yiyeceği depoya sığmıyor (%d gerekir, yer %d): depo kurun ya da ambara yükseltin." % [fc.store_need, scap()], true)
 		if s == 0:
@@ -5083,12 +5104,13 @@ func new_day() -> void:
 	if s == 3:
 		Giy.eskit(self)
 	if s == 3:
-		if not Odun.yak(self, Odun.gunluk(self)):   # önce yakacak, yetmezse düz odun
+		if not Odun.yak(self, Odun.gunluk(self)):   # yalnız yakacak: düz odun yanmaz
 			cold = true
+			sonuk_d = day
 			short_n = vil.size()
 			for v in vil:
 				v.hunger += 1
-			toast.emit("Yakacak da odun da bitti. Kabile üşüyor!" if count("odunluk") > 0 else "Odun bitti. Kabile üşüyor!", true)
+			toast.emit("Yakacak bitti, ocak söndü. Kabile üşüyor!%s" % (" Baltacı ata, odun yarsın." if count("odunluk") > 0 else " Düz odun yanmaz: hemen Odunluk kur."), true)
 	var rate := (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.7 if spec_found("salt") else 1.0) * (0.7 if tech.has("tutsu") else 1.0) * (1.0 - 0.1 * trad_lv("ocak"))
 	var loss := floori(maxi(0, st.f - st.p * 10 - count("rack") * 15 - count_lv("store", 2) * 25) * rate)
 	if loss > 0:
@@ -5604,6 +5626,8 @@ func place(k: String, i: int, j: int) -> Variant:
 	if k == "anit":
 		st.cu -= 4
 	var b := add_bld(k, i, j, false)
+	if k == "odunluk" and count("odunluk") == 0:
+		b.pri = true   # ilk odunluk öncelikli: kış yakacaksız geçmez
 	if k != "field" and k != "road" and not WALLS.has(k):
 		for v in vil:
 			if v.path.is_empty() or v.job == null or v.job.type == "sleep":
@@ -5627,7 +5651,7 @@ func ser() -> Dictionary:
 	var vv := []
 	for v in vil:
 		vv.append(vser(v))
-	return {"v": 2, "n": N, "gv": gv, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
+	return {"v": 2, "yakv": 1, "sonuk_d": sonuk_d, "n": N, "gv": gv, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx,
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
@@ -5765,6 +5789,8 @@ func load_data(d: Dictionary) -> bool:
 		for k in ["id", "i", "j", "pop", "rel", "cd", "gd", "ad"]:
 			tb[k] = int(tb.get(k, 0))
 	tut = int(d.get("tut", -1))
+	if tut >= 4 and not d.has("yakv"):
+		tut += 1   # öğreticiye Odunluk adımı girdi
 	last_death = int(d.get("last_death", -99))
 	elog = d.get("log", [])
 	for e in elog:
@@ -5947,6 +5973,9 @@ func load_data(d: Dictionary) -> bool:
 		for k in cl:
 			var cq := land_near(camp.x, camp.y, 3.0, func() -> float: return randf())
 			campers.append({"kind": "camper", "x": cq.x, "y": cq.y, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
+	sonuk_d = int(d.get("sonuk_d", -1))
+	if not d.has("yakv"):
+		Odun.eski_kayit(self)
 	assign_roles()
 	return true
 
@@ -7115,8 +7144,8 @@ func forecast() -> Dictionary:
 	var store_need := (ceili(base * 1.5) * SDAYS if s < 3 else eat_w * winter_left) + spring
 	var spoil := floori(maxf(0, st.f - (st.p * 10 + count("rack") * 15)) * (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.7 if spec_found("salt") else 1.0) * (0.7 if tech.has("tutsu") else 1.0) * (1.0 - 0.1 * trad_lv("ocak")))
 	return {"s": s, "to_winter": to_winter, "winter_left": winter_left, "eat_now": eat_now,
-		"food_days": floori(st.f / eat_now) if eat_now > 0 else 99, "need_food": need_food, "winter_wood": winter_wood, "wood_req": Odun.odun_gerek(self, winter_wood),   # wood_req: yakacak düşülünce depoda gereken odun
-		"spoil": spoil, "ok_food": st.f >= need_food, "ok_wood": st.w >= Odun.odun_gerek(self, winter_wood),
+		"food_days": floori(st.f / eat_now) if eat_now > 0 else 99, "need_food": need_food, "winter_wood": winter_wood, "wood_req": Odun.odun_gerek(self, winter_wood),   # winter_wood: gereken yakacak, wood_req: bunun için daha yarılacak odun
+		"spoil": spoil, "ok_food": st.f >= need_food, "ok_wood": Odun.yeter(self, winter_wood),
 		"store_need": store_need, "cap_short": store_need > scap()}
 
 const MGR_F := {"denge": "Dengeli", "yiyecek": "Yiyecek", "yapi": "Yapı", "savunma": "Savunma"}
@@ -7147,6 +7176,8 @@ func mgr_target() -> Dictionary:
 	if st.wa > wcap() - 5:
 		wn = maxi(0, wn - 1)
 	give.call("water", maxi(1, wn))
+	if Odun.acil(self) and Odun.gerek(self):
+		give.call("yar", 2)   # ocak sönmesin
 	# zanaat: malzemesi hazır iş varsa bir usta ve bir dikişçi baştan ayrılır (en sona kalınca atölye günün yarısı boştu,
 	# savaşçılar silahsız, köy giysisiz kalıyordu); yiyecek sıkışıksa ya da kabile küçükse beklerler
 	if A >= 8 and fc.food_days >= 4:
@@ -7188,13 +7219,13 @@ func mgr_target() -> Dictionary:
 	if season() != 3 and st.ot < Sifa.yer(self):
 		give.call("ot", 1 + (1 if n_sick > 2 and st.ot < n_sick else 0))
 	if Odun.gerek(self):
-		give.call("yar", 1 + (1 if season() >= 2 and st.yk * 2 < Odun.hedef(self) else 0))
+		give.call("yar", 1 + (1 if season() >= 2 and st.yk * 2 < Odun.hedef(self) else 0) - int(t.yar))
 	# odun ve taş
 	var wd_n := ceili(A * (0.2 if f == "yapi" else 0.13))
 	if season() == 2 and not fc.ok_wood:
 		wd_n += 1
-	if season() == 3 and st.w + st.yk < 20:
-		wd_n += 1   # kışın odun biterse köy donar
+	if season() == 3 and st.w * Odun.KAT + st.yk < 20:
+		wd_n += 1   # kışın yakacak biterse köy üşür
 	# depoda bol odun/taş varsa (Yapı odağı dışında) bir kişi yeter; ötekiler boşa çıkar, boştakiler
 	# inşaat, su ve gereken kaynağı toplar (117 kişilik köy 6000 odunla açlıktan ölürken 24 kişi odun/taştaydı)
 	if f != "yapi" and wood_ample():
@@ -7216,7 +7247,7 @@ func mgr_target() -> Dictionary:
 		give.call("tailor", 1 - int(t.tailor))
 	if (tool_tier > 0 and st.get("t", 0) < A) or not Don.eksik(self).is_empty():
 		give.call("tool", 1 - int(t.tool))
-	if st.get("p", 0) < pop / 2:
+	if st.get("p", 0) < pop / 2 and st.yk > 0 and not Odun.acil(self):
 		give.call("potter", 1)
 	give.call("herd", 1)
 	give.call("shaman", 1)
@@ -7231,7 +7262,7 @@ func field_short() -> int:
 		return 0
 	return maxi(0, 2 + pop / 3 - count("field"))
 
-# depoda bol odun / taş: kış odununun iki katı (en az 400) / 300 taş (en pahalı yapı 120 taş)
+# depoda bol odun / taş: kış yakacağının iki katı (en az 400) / 300 taş (en pahalı yapı 120 taş)
 func wood_ample() -> bool:
 	return st.w >= maxi(maxi(400, prep_need("w")), ceili(vil.size() * 0.5 * DK * (1.0 - 0.08 * trad_lv("ocak"))) * SDAYS * 2)
 
@@ -7396,6 +7427,7 @@ func goal_prog(k: String) -> Array:
 	var pop := vil.size()
 	match k:
 		"hut2": return [count("hut"), 2]
+		"odunluk": return [count("odunluk"), 1]
 		"field": return [count("field"), 1]
 		"store": return [count("store"), 1]
 		"well": return [count("well"), 1]
@@ -7506,7 +7538,7 @@ func _quest_key(q: Dictionary) -> String:
 	return "%s:%s%s%s" % [q.t, q.get("b", ""), q.get("r", ""), q.get("c", "")]
 
 ## sabit hedefin değişen hedeflerdeki karşılığı: tamamlanmamış sabit hedefle aynı iş seçilmez (tek iş iki ödül vermesin)
-const GOAL_Q := {"hut2": "b:hut", "field": "b:field", "store": "b:store", "well": "b:well", "lodge": "b:lodge",
+const GOAL_Q := {"hut2": "b:hut", "odunluk": "b:odunluk", "field": "b:field", "store": "b:store", "well": "b:well", "lodge": "b:lodge",
 	"pop8": "pop:", "pop15": "pop:", "pop22": "pop:", "pop30": "pop:", "pop40": "pop:", "tech1": "tech:",
 	"workshop": "b:workshop", "tame": "c:tame", "raid": "c:raid", "totem": "b:totem", "food300": "st:f"}
 
@@ -9435,7 +9467,7 @@ func _g_event(id: String, d: Dictionary) -> Dictionary:
 			great.on = {"k": id, "until": until}
 			e.t = "Büyük soğuk"
 			e.d = "İşaretler doğru çıktı: dondurucu bir kış bastırdı. Dere taş gibi dondu, rüzgâr kulübelerin arasından ıslık çalıyor. Bu kış her zamankinden uzun sürecek (%d gün)." % (SDAYS + 4)
-			e.o = ["Ocakları birleştir: herkes birlikte ısınsın (odun az gider, kabile sıkışık)", "Ruhlara kurban sun (20 yiyecek, soğuk erken biter)", "Dayan"]
+			e.o = ["Ocakları birleştir: herkes birlikte ısınsın (yakacak az gider, kabile sıkışık)", "Ruhlara kurban sun (20 yiyecek, soğuk erken biter)", "Dayan"]
 			e.pay = [{}, {"f": 20}, {}]
 		"g_kurak":
 			set_weather("drought", SDAYS + 3)
@@ -9550,7 +9582,7 @@ func _g_resolve(e: Dictionary, k: int) -> void:
 			if k == 0:
 				buffs.ocak = until
 				add_mood(-4, until - day)
-				toast.emit("Kabile ocak başında toplandı: odun daha az gidiyor.", false)
+				toast.emit("Kabile ocak başında toplandı: yakacak daha az gidiyor.", false)
 			elif k == 1:
 				cult += 10.0
 				if weather != null:

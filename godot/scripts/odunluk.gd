@@ -1,11 +1,11 @@
 extends RefCounted
 ## Odunluk: odunun yarılıp istiflendiği yer. Odun (Game.st.w) yapıda ve zanaatta, yakacak (st.yk) yalnız ocakta kullanılır.
-## 1 odundan 2 yakacak çıkar. Odunluk yoksa ya da yakacak bittiyse ocak eskisi gibi düz odun yakar. Bütün işlevler `g` (Game) üstünde çalışır.
+## 1 odundan 2 yakacak çıkar. Düz odun YANMAZ (kullanıcı kararı): ocak, çömlek fırını ve ölü ateşi yakacak ister, bu yüzden ilk kıştan önce Odunluk gerekir. Bütün işlevler `g` (Game) üstünde çalışır.
 
 const KAT := 2      # 1 odun → 2 yakacak
 const PARTI := 3    # bir seferde yarılan odun
 const YER := 200    # odunluk başına istif
-const KISI := 2     # odunluk başına aynı anda çalışan
+const KISI := 3     # odunluk başına aynı anda çalışan (2 baltacı, sıkışınca 1 yardımcı)
 
 static func yer(g) -> int:
 	return YER * g.count("odunluk")
@@ -23,20 +23,26 @@ static func ihtiyac(g) -> int:
 static func hedef(g) -> int:
 	return mini(yer(g), ceili(ihtiyac(g) * 1.5))
 
-## kış için depoda daha ne kadar odun olmalı (yarılacak kısım yarı yarıya az)
+## eksik yakacak için daha ne kadar odun yarılmalı
 static func odun_gerek(g, isi: int) -> int:
-	var d := maxi(0, isi - int(g.st.yk))
-	var yar := mini(d, maxi(0, yer(g) - int(g.st.yk)))
-	return ceili(yar / float(KAT)) + d - yar
+	return ceili(maxi(0, isi - int(g.st.yk)) / float(KAT))
+
+## kış sonuna kadar yetecek mi: istif yeterli ya da odunluk var ve depoda yarılacak odun yeter
+static func yeter(g, isi: int) -> bool:
+	return int(g.st.yk) >= isi or (g.count("odunluk") > 0 and int(g.st.w) >= odun_gerek(g, isi))
+
+## soğuk mevsimde iki günlük yakacak kalmadı: oduncu ve boştakiler de yarmaya koşar
+static func acil(g) -> bool:
+	return g.season() >= 2 and int(g.st.yk) < gunluk(g) * 2
 
 ## yapılara ayrılan odun: bahar ve yazda daha çok, kışın yakacak azsa hiç
 static func ayrilan(g) -> int:
 	if g.season() < 2:
 		return 25
-	return 0 if int(g.st.yk) < gunluk(g) * 2 else 8
+	return 0 if acil(g) else 8
 
 static func gerek(g) -> bool:
-	return int(g.st.yk) < hedef(g) and int(g.st.w) >= PARTI + ayrilan(g)
+	return int(g.st.yk) < hedef(g) and int(g.st.w) - ayrilan(g) >= (1 if acil(g) else PARTI)
 
 static func calisan(g, b) -> int:
 	var n := 0
@@ -92,11 +98,12 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	v.timer -= dt
 	if v.timer > 0:
 		return
-	if int(g.st.w) < PARTI:
+	var od := mini(PARTI, int(g.st.w))
+	if od <= 0:
 		v.job = null
 		return
-	g.st.w -= PARTI
-	var n := mini(PARTI * KAT, maxi(0, yer(g) - int(g.st.yk)))
+	g.st.w -= od
+	var n := mini(od * KAT, maxi(0, yer(g) - int(g.st.yk)))
 	g.st.yk = int(g.st.yk) + n
 	if g.fx.size() < 40:
 		g.fx.append({"k": "pop", "x": v.x, "y": v.y, "r": "yk", "n": n, "t": -1.0})
@@ -109,16 +116,26 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	else:
 		v.job = null
 
-## kış günü: önce yakacak, yetmezse odun yanar. Yettiyse true
+## kış günü ocak yalnız yakacak yakar; yettiyse true
 static func yak(g, n: int) -> bool:
 	var a := mini(n, int(g.st.yk))
 	g.st.yk = int(g.st.yk) - a
-	n -= a
-	if int(g.st.w) >= n:
-		g.st.w -= n
-		return true
-	g.st.w = 0
-	return false
+	return a == n
+
+## kıştan önce söylenecek eksik ("" = sorun yok)
+static func uyari(g) -> String:
+	var isi := ihtiyac(g)
+	if yeter(g, isi):
+		return ""
+	if g.count("odunluk") == 0:
+		return "Odunluk yok: düz odun yanmaz. İnşa › Köy'den Odunluk kur, baltacı odunu yakacağa çevirsin."
+	return "Yakacak az: %d gerek, %d var. %d odun daha topla." % [isi, int(g.st.yk), maxi(1, odun_gerek(g, isi) - int(g.st.w))]
+
+## odunluğu olmayan eski kayıt: depodaki odunun bir kışlığı yarılmış sayılır
+static func eski_kayit(g) -> void:
+	var od := mini(int(g.st.w), odun_gerek(g, ihtiyac(g)))
+	g.st.w -= od
+	g.st.yk = int(g.st.yk) + od * KAT
 
 ## istifin görünüşü: 0 boş … 4 dolu
 static func kat(g) -> int:

@@ -101,7 +101,7 @@ func run_map(mt: String, sd: int, df: int) -> void:
 	g.kp = 80
 	for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar", "kopek", "age1", "evcil", "yay", "cakmak", "kuyu"]:
 		g.research(k)
-	for k in ["store", "hut", "hut", "lodge", "fish", "pen", "well", "field", "field", "pottery"]:
+	for k in ["odunluk", "store", "hut", "hut", "lodge", "fish", "pen", "well", "field", "field", "pottery"]:
 		place_near(k)
 	for i in 8:
 		g.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 1.5)

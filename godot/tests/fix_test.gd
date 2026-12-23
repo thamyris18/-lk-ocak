@@ -1151,6 +1151,7 @@ func _init():
 	ok.append(["kapalı ocakta göçmen kartı ve büyük göç yok", not kp_goc and not kp_card])
 	# dolu köyde de tüccar yer bulur
 	var gtr := Game.new()
+	gtr.seed_override = 77   # sabit harita: kafilenin yolu her koşuda aynı
 	gtr.fresh_game()
 	var ftr := gtr.fire()
 	for jq in range(ftr.j - 16, ftr.j + 17):
@@ -2006,12 +2007,15 @@ func _zincir(ok: Array) -> void:
 	var pop := g.vil.size()
 	var kis := Game.Odun.ihtiyac(g)
 	var f0 := g.forecast()
-	ok.append(["odunluk yokken kışa düz odun gerekir (%d)" % kis, f0.wood_req == kis and f0.winter_wood == kis and Game.Odun.yer(g) == 0])
+	g.st.w = 500
+	var fy := g.forecast()
+	ok.append(["odunluk yokken ne kadar odun olsa kış eksik sayılır (%d)" % kis, f0.winter_wood == kis and not fy.ok_wood and "Odunluk yok" in Game.Odun.uyari(g)])
+	g.st.w = 40
 	var od = null
 	for r in range(3, 14):
 		if od == null and g.can_place(c + r, c + 3, "odunluk"):
 			od = g.add_bld("odunluk", c + r, c + 3, true)
-	ok.append(["odunlukla yarısı kadar odun yeter", g.forecast().wood_req == ceili(kis / 2.0)])
+	ok.append(["odunlukla yarısı kadar odun yeter", g.forecast().wood_req == ceili(kis / 2.0) and g.forecast().ok_wood and Game.Odun.uyari(g) == ""])
 	for v in g.vil:
 		v.role = ""
 		v.child = false
@@ -2045,12 +2049,22 @@ func _zincir(ok: Array) -> void:
 	var y1 := Game.Odun.yak(g, gun)
 	var ilk: bool = y1 and g.st.w == 50 and g.st.yk == 2
 	var y2 := Game.Odun.yak(g, gun)
-	ok.append(["kışın önce yakacak, bitince odun yanar", ilk and y2 and g.st.yk == 0 and g.st.w == 50 - (gun - 2)])
+	ok.append(["kışın yalnız yakacak yanar, düz odun yanmaz", ilk and not y2 and g.st.yk == 0 and g.st.w == 50])
+	ok.append(["yakacak bitince son odun da yarılır", Game.Odun.acil(g) and Game.Odun.gerek(g)])
+	# gerçek kış günü: yakacaksız köyün ocağı söner, odun depoda kalır
+	g.st.f = 500
+	g.st.wa = 60
+	g.day += 1
+	g.t = (g.day + 0.01) * Game.DAY
+	g.new_day()
+	ok.append(["yakacaksız kış gününde ocak söner, odun durur", g.sonuk() and g.st.w == 50])
+	g.st.yk = 0
+	var cy = g.vil[0]
+	ok.append(["çömlek fırını yakacak ister", not g.try_potter(cy) and "yakacak" in _neden(g, cy, "potter")])
 	g.st.w = 1
-	ok.append(["ikisi de biterse köy üşür", not Game.Odun.yak(g, gun) and g.st.w == 0])
 	g.st.yk = 40
 	g.demolish(od)
-	ok.append(["odunluk yıkılınca istif odun olarak döner", g.st.yk == 0 and g.st.w == 20 + Game.BD.odunluk.cost.w / 2])
+	ok.append(["odunluk yıkılınca istif odun olarak döner", g.st.yk == 0 and g.st.w == 1 + 20 + Game.BD.odunluk.cost.w / 2])
 	# otlar
 	g.day = Game.SDAYS
 	g.t = (g.day + 0.3) * Game.DAY
@@ -2116,7 +2130,19 @@ func _zincir(ok: Array) -> void:
 	var eski: Dictionary = JSON.parse_string(JSON.stringify(g.ser()))
 	eski.erase("otlar")
 	eski.st.erase("yk")
+	eski.erase("yakv")
+	eski.st.w = 300
+	eski.tut = 5
 	eski.st.erase("ot")
 	var g3 := Game.new()
 	g3.load_data(eski)
-	ok.append(["eski kayıtta otlar yeniden serpilir", g3.otlar.size() > 100 and g3.st.yk == 0 and g3.st.ot == 0])
+	ok.append(["eski kayıtta otlar yeniden serpilir", g3.otlar.size() > 100 and g3.st.ot == 0])
+	var ih := Game.Odun.ihtiyac(g3)
+	ok.append(["eski kayıtta bir kışlık yakacak hazır gelir (%d)" % g3.st.yk, g3.st.yk >= ih and g3.st.yk <= ih + 1 and g3.st.w == 300 - ceili(ih / 2.0) and g3.tut == 6])
+
+func _neden(g: Game, v: Dictionary, r: String) -> String:
+	var e: String = v.role
+	v.role = r
+	var n := g.blk_reason(v)
+	v.role = e
+	return n

@@ -459,6 +459,12 @@ func _ready() -> void:
 				g.otlar.append({"i": dc.x - 4 + q, "j": dc.y + 5 - absi(q - 4) % 3, "k": q % 3, "r": 0})
 			g.st.w = 140
 			g.st.yk = 14
+			if hs.contains("sonuk"):   # yakacaksız kış: ocak söner
+				g.st.yk = 0
+				g.st.w = 0
+				g.day = Game.SDAYS * 3 + 1
+				g.snow = 1.0
+				g.sonuk_d = g.day
 			g.st.ot = 7
 			g.mgr.on = false
 			g.want = {"yar": 2, "ot": 2, "heal": 1}
@@ -475,7 +481,7 @@ func _ready() -> void:
 			for q in 115 if not hs.ends_with("2") else 132:   # sonda 2: baltanın indiği an
 				g.update(0.05)
 			g.speed = 1 if hs.contains("canli") else 0
-			cam.position = Game.iso(dc.x - 1.6, dc.y + 0.9)
+			cam.position = Game.iso(dc.x - 1.6, dc.y + 0.9) if not hs.contains("sonuk") else Game.iso(g.fire().i + 0.5, g.fire().j + 0.5)
 			cam.zoom = Vector2.ONE * 3.0
 		elif hs.begins_with("#demokislik"):
 			# sert kış: yarısı kışlıklı, biri giysisiz; "kart": dikimevinin kartı
