@@ -177,6 +177,10 @@ func senaryo() -> void:
 	g.fest_day = -1
 	A._music(g, 0.1)
 	ok.append(["şenlik ve tehlike müziği hemen girer, bitince çıkar (%s, %s, %s)" % [sm, tm, A.mus_k], sm == "m_senlik" and tm == "m_tehlike" and not A.DONGU.has(A.mus_k)])
+	await _oyku(m)
+	for k in 6:
+		Kayit.sil("user://ilk-ocak-g%d.json" % k)
+	Kayit.sil("user://ilk-ocak-gecmis.json")
 	Kayit.sil("user://ilk-ocak.json")
 	var n := 0
 	for o in ok:
@@ -184,3 +188,56 @@ func senaryo() -> void:
 		n += 1 if o[1] else 0
 	print("sonuç: %d/%d" % [n, ok.size()])
 	quit(0 if n == ok.size() else 1)
+
+## köyün öyküsü, ad kutusu, gökyüzü
+func _oyku(m) -> void:
+	var g = m.g
+	var ui = m.ui
+	ui.open_sheet(null)
+	for k in 90:
+		g.Oyku.yaz(g, ["cag", "ilk", "savas", "yil"][k % 4], "Uzun bir olay metni, satıra sığmasın diye biraz daha uzun %d." % k)
+	ui.oyku_ac()
+	for q in 4:
+		await process_frame
+	var o = ui.oyk
+	var az: int = o.govde.get_child_count()
+	var ek := Vector2(m.get_viewport().get_visible_rect().size)
+	var r: Rect2 = o.kutu.get_global_rect()
+	ok.append(["öykü penceresi ekrana sığar %s" % r, o.kutu.visible and Rect2(Vector2.ZERO, ek).encloses(r) and ui.modal_open()])
+	o.hepsi = true
+	o.doldur()
+	ok.append(["küçük anlar isteyince görünür (%d → %d)" % [az, o.govde.get_child_count()], o.govde.get_child_count() > az + 20])
+	ok.append(["geri tuşu öyküyü kapatır", ui.geri() and not o.kutu.visible])
+	var yeni := []
+	o.sor("Köyün adı", "Eski", true, func(s): yeni.append(s))
+	for q in 4:
+		await process_frame
+	r = o.ad_kutu.get_global_rect()
+	ok.append(["ad kutusu klavyenin üstünde kalır %s" % r, o.ad_kutu.visible and r.position.y >= 0 and r.end.y < ek.y * 0.5])
+	o.ad_yaz.text = "  Yeni   Köy "
+	o._tamam()
+	o.sor("Köyün adı", "", true, func(s): yeni.append(s))
+	o._tamam()
+	ok.append(["ad alınır, boş ad alınmaz %s" % [yeni], yeni == ["Yeni Köy"] and not o.ad_kutu.visible])
+	# gökyüzü: yağmur bitince gökkuşağı, gece olunca söner; benzetimin rastgeleliğine dokunmaz
+	var gk = m.gok
+	var gor := {}
+	seed(5)
+	var bek := randi()
+	seed(5)
+	for k in 200:
+		gk.yagdi = k % 2 == 0
+		g.weather = null
+		g.day = k * 5 % 20
+		gk._gun(g)
+		if gk.bekle != "":
+			gor[gk.bekle + str(g.season() == 3)] = 1
+	ok.append(["gökyüzü olayları mevsimine uyar %s" % [gor.keys()], randi() == bek and gor.has("kusakfalse") and gor.has("isiktrue") and not gor.has("kusaktrue") and not gor.has("isikfalse")])
+	g.t = floorf(g.t / g.DAY) * g.DAY + g.DAY * 0.4
+	gk.son_gun = g.day
+	gk.basla("kusak")
+	gk._process(3.0)
+	var ac1: bool = gk.r.visible
+	gk._process(30.0)
+	gk._process(0.1)
+	ok.append(["gökkuşağı belirir ve söner", ac1 and gk.k == "" and not gk.r.visible])

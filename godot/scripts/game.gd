@@ -19,6 +19,7 @@ const Agil := preload("res://scripts/agil.gd")
 const Ev := preload("res://scripts/evler.gd")
 const Yik := preload("res://scripts/yikim.gd")
 const Sinav := preload("res://scripts/sinav.gd")
+const Oyku := preload("res://scripts/oyku.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
@@ -436,6 +437,10 @@ var scen := ""                     # senaryo; "" serbest oyun
 var won := false
 var stats := {}
 var lost := false                  # koşu/günlük: süre doldu
+var ad := ""                       # köyün adı (oyuncu değiştirebilir)
+var oyku: Array = []               # köyün öyküsü (oyku.gd)
+var oyku_o := 0                    # son yılbaşındaki ölü sayısı
+var gok := {}                      # görülen gökyüzü olayları (gok.gd)
 var hist: Array = []               # istatistik: her gün [gün, nüfus, yiyecek, odun, taş]
 var seed_override := 0
 var daily_key := ""
@@ -2380,6 +2385,9 @@ func fresh_game() -> void:
 	if gv >= 2:
 		gen_tribes(rng_from(seed + 13))
 	assign_roles()
+	ad = Oyku.ADLAR[seed % Oyku.ADLAR.size()]
+	gok = {}
+	Oyku.basla(self)
 
 func _reset_p6() -> void:
 	story = []
@@ -4337,6 +4345,8 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	if v.get("ti", "") != "":
 		add_mood(-3, 4)
 		toast.emit("Kabile bir ustasını yitirdi: %s, %s." % [v.name, TITLES[v.ti]], true)
+		if chiefs.is_empty() or int(chiefs[-1].id) != int(v.get("id", -1)):   # reisin ölümü ayrıca yazılır (chief_died)
+			Oyku.yaz(self, "olum", "%s %s: %s." % [TITLES[v.ti], v.name, why])
 	say("%s %s. Kabile yasta." % [v.name, why], true, v.x, v.y)
 	assign_roles()
 	jobs_changed.emit()
@@ -5396,6 +5406,7 @@ func new_day() -> void:
 			gain_kp(1, "nüfus %d oldu" % m)
 	if day > 0 and day % (SDAYS * 4) == 0:
 		gain_kp(1, "bir yıl daha atlatıldı")
+		Oyku.yil(self)
 		if seeds_all() < 4 and count("field") > 0:   # tarla tohumsuz kalıp köy kilitlenmesin
 			add_seed("arpa", 4)
 			toast.emit("Tohum bitmişti: yaşlılar kırdan 4 avuç yabani arpa topladı.", false)
@@ -5887,7 +5898,7 @@ func ser() -> Dictionary:
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "otlar": otlar.map(func(o): return [o.i, o.j, o.k, o.r]), "gear": gear, "tw": tw, "great": great, "sinav": sinav, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
-		"vid_next": vid_next, "trad": trad, "tore": tore, "tore_next": tore_next, "chief": chief, "chiefs": chiefs, "succ": succ, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
+		"ad": ad, "oyku": oyku, "oyku_o": oyku_o, "gok": gok, "vid_next": vid_next, "trad": trad, "tore": tore, "tore_next": tore_next, "chief": chief, "chiefs": chiefs, "succ": succ, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
 		# yangın ve kamp savunucuları: kaydet/yükle ile söndürülemesin, dirilmesin
 		"burn": burning.map(func(o): return [res.find(o), o.burn]), "bburn": bburn.map(func(b): return [bld.find(b), b.burn]),
 		"camp_left": campers.size() if camp != null and camp.get("sp", false) else -1,
@@ -6227,6 +6238,10 @@ func load_data(d: Dictionary) -> bool:
 		_eski_zincir()
 	Ev.dagit(self)
 	assign_roles()
+	ad = str(d.get("ad", ""))
+	gok = d.get("gok", {}) if d.get("gok") is Dictionary else {}
+	oyku_o = int(d.get("oyku_o", 0))
+	Oyku.yukle(self, d.get("oyku"))
 	return true
 
 
@@ -6245,8 +6260,34 @@ func _eski_zincir() -> void:
 		st.yk = maxi(int(st.yk), 10)
 
 # ---------------- gelişim ----------------
+## köyün adı; adı konmamış eski köylerde "Kabilemiz"
+func kabile() -> String:
+	return ad if ad != "" else "Kabilemiz"
+
+## köylünün adını değiştirir; aynı adda biri varsa olmaz
+func ad_ver(v: Dictionary, yeni: String) -> bool:
+	if yeni == "" or vil.any(func(o): return o != v and o.name == yeni):
+		return false
+	if v.name != yeni:
+		vlog(v, "Adı artık %s (eskiden %s)." % [yeni, v.name])
+		v.name = yeni
+		for c in chiefs:
+			if int(c.id) == int(v.id):
+				c.n = yeni
+	return true
+
+## gökyüzünde görülen güzellik (gok.gd): ilki öyküye yazılır
+const GOK := {"kusak": "Yağmurdan sonra köyün üstünde gökkuşağı belirdi.", "isik": "Kış gecesi gökte yeşil ışıklar dans etti, kar renk renk parladı."}
+func gok_gor(k: String) -> void:
+	if gok.has(k):
+		return
+	gok[k] = 1
+	Oyku.yaz(self, "gok", GOK[k])
+	toast.emit(GOK[k], false)
+
 func gain_kp(n: int, why: String) -> void:
 	kp += n
+	Oyku.bilgi(self, why)
 	toast.emit("+%d bilgi: %s" % [n, why], false)
 
 func tech_def(k: String) -> Dictionary:
@@ -6439,6 +6480,7 @@ func research(k: String) -> bool:
 	if x.has("up"):
 		age = x.up
 		age_new = age   # arayüz çağ törenini gösterir
+		Oyku.yaz(self, "cag", "%s başladı." % AGES[age])
 		toast.emit("Yeni çağ: %s! Yaşam biçimi: %s. %s" % [AGES[age], ERA[age].n, ERA[age].d], false)
 		if age == 1:
 			warm_fauna(func() -> float: return randf())
@@ -7100,6 +7142,7 @@ func update_raiders(dt: float) -> void:
 				add_mood(8, 6)
 				stats.horde = stats.get("horde", 0) + 1
 				toast.emit("Büyük akın püskürtüldü! Kabilenin adı dört bir yana yayıldı.", false)
+				Oyku.yaz(self, "savas", "Büyük akın püskürtüldü.")
 		if won and not first.has("raid"):
 			first.raid = 1
 			gain_kp(2, "ilk akın püskürtüldü")
@@ -8677,6 +8720,7 @@ func check_win() -> void:
 	if pr[0] >= pr[1]:
 		won = true
 		toast.emit("Kazandın! %s tamamlandı." % SCEN[scen].name, false)
+		Oyku.yaz(self, "zafer", "Kabilenin mirası tamamlandı." if scen == "" else "%s kazanıldı." % SCEN[scen].name)
 		if scen == "":
 			epic_start()
 	elif time_limit() > 0 and day >= time_limit():
@@ -9065,6 +9109,7 @@ func epic_check() -> void:
 			cult += 200.0 * int(e.s)
 			add_mood(6, 5)
 			toast.emit("Destan: %s! +%d şan." % [e.n, e.s], false)
+			Oyku.yaz(self, "zafer", "Destan: %s." % e.n)
 			if epic_title() != t0:
 				toast.emit("Kabile artık \"%s\" diye anılıyor." % epic_title(), false)
 			return   # bir seferde bir iş: bildirimler üst üste binmesin
@@ -9824,6 +9869,7 @@ func great_day() -> void:
 			event = e
 			last_event = day
 			great.n = int(great.get("n", 0)) + 1
+			Oyku.yaz(self, "olay", GREAT[str(plan.k)].n + ".")
 
 func great_warn() -> String:
 	var plan: Dictionary = great.get("plan", {})
@@ -10268,6 +10314,7 @@ func appoint_chief(v, why := "") -> void:
 	chief = int(v.id)
 	chiefs.append({"id": int(v.id), "n": v.name, "sx": v.get("sx", "m"), "d0": day, "d1": -1, "sk": chief_skill(v), "tr": v.get("tr", ""), "why": why})
 	vlog(v, "Kabilenin reisi oldu.")
+	Oyku.yaz(self, "reis", "%s reis oldu." % v.name)
 
 func chief_day() -> void:
 	if vil.is_empty():
@@ -10296,6 +10343,7 @@ func chief_died(v: Dictionary, why: String) -> void:
 	add_mood(-6, 5)
 	cult += 2.0
 	toast.emit("Reisimiz %s %s. Kabile yeni reisini seçecek." % [v.name, why], true)
+	Oyku.yaz(self, "olum", "Reis %s %s." % [v.name, why])
 
 func _succ_event() -> Dictionary:
 	var c := _chief_pick()

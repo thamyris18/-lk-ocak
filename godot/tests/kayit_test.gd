@@ -21,6 +21,9 @@ func temizle() -> void:
 		Kayit.sil("user://ilk-ocak-yuva%d.json" % k)
 	if FileAccess.file_exists(S + ".bozuk"):
 		DirAccess.remove_absolute(S + ".bozuk")
+	for k in 6:
+		Kayit.sil("user://ilk-ocak-g%d.json" % k)
+	Kayit.sil("user://ilk-ocak-gecmis.json")
 
 func ac() -> void:
 	if m != null:
@@ -133,6 +136,8 @@ func senaryo() -> void:
 	m.save_game()
 	ok.append(["dağılan kabile dirilmez", not Kayit.var_mi(S)])
 	temizle()
+	await _gecmis()
+	temizle()
 	# uzun oyundan sonra yeni kabile ya da eski kayıt: önceki dünyanın arama hatırası kalmaz
 	var g = Game.new()
 	g.fresh_game()
@@ -161,3 +166,76 @@ func senaryo() -> void:
 		n += 1 if o[1] else 0
 	print("sonuç: %d/%d" % [n, ok.size()])
 	quit(0 if n == ok.size() else 1)
+
+## geçmişe dönüş: mevsim başı kayıtları, dönüş, dönüşün geri alınması, dağılan ve bırakılan köy
+func _gecmis() -> void:
+	temizle()
+	koy(S, koy_metni(7))
+	await ac()
+	var M = m.Gecmis
+	m.g.speed = 0
+	m._gecmis_tick()
+	ok.append(["yeni açılışta geçmiş boş", M.liste().is_empty()])
+	var gunler := []
+	for gun in range(1, 61):   # 12 mevsim
+		m.g.day = gun
+		m.g.kp = gun
+		m._gecmis_tick()
+		m._gecmis_tick()
+		if gun % 5 == 0:
+			gunler.append(gun)
+	var l: Array = M.liste()
+	ok.append(["son 3 mevsim ve son 2 bahar saklanır: %s" % [l.map(func(e): return int(e.gun))], l.map(func(e): return int(e.gun)) == [60, 55, 50, 45, 40]])
+	ok.append(["her kaydın dosyası ayrı ve içi doğru", l.all(func(e): return int(Kayit.oku(M.yol(int(e.f))).kp) == int(e.gun))])
+	m.g.kp = 999
+	m.g.day = 62
+	var don: bool = m.gecmis_don(int(l[2].f))
+	ok.append(["50. güne dönülür", don and m.g.day == 50 and m.g.kp == 50 and int(Kayit.oku(S).kp) == 50])
+	l = M.liste()
+	ok.append(["dönmeden önceki köy saklandı", l[0].tur == "d" and int(l[0].gun) == 62 and l.size() == 6])
+	ok.append(["dönüş geri alınır", m.gecmis_don(int(l[0].f)) and m.g.day == 62 and m.g.kp == 999])
+	ok.append(["geri alınan dönüş de geri alınır", int(M.liste()[0].gun) == 50])
+	# bozuk kayıt listedeyse oyun bozulmaz
+	var bz := int(M.liste()[1].f)
+	koy(M.yol(bz), "{bozuk")
+	Kayit.sil(M.yol(bz))
+	koy(M.yol(bz), "{bozuk")
+	ok.append(["bozuk geçmiş kaydı oyunu bozmaz", not m.gecmis_don(bz) and m.g.day == 62])
+	# kabile dağıldı → geçmişten dönülür
+	m.g.over = true
+	m.save_game()
+	ok.append(["dağılan köyden önceki mevsime dönülür", m.kayit_kaldi() and m.gecmis_don(int(M.liste()[0].f)) and not m.g.over and m.g.vil.size() > 0 and Kayit.var_mi(S)])
+	# yeni kabile kurulunca eski köy "bırakılan köy" olur
+	m.g.ad = "Deneme Köyü"
+	m.g.day = 64
+	m.new_game(1, false, "")
+	l = M.liste()
+	ok.append(["yeni kabile eski köyü geçmişe koyar", l[0].tur == "d" and str(l[0].ad) == "Deneme Köyü" and int(l[0].gun) == 64 and m.g.day == 0])
+	m.ui.render_slots()
+	ok.append(["liste pencerede", m.ui.slot_rows.get_child_count() == 3 + 2 + l.size()])
+	# öykü ve ad kayıtla gider gelir; eski kayıtta öykü bilinenlerden kurulur
+	var g = Game.new()
+	g.fresh_game()
+	var ilk_ad: String = g.ad
+	g.gain_kp(1, "ilk av")
+	g.ad = "Taş Ocak"
+	g.gok_gor("kusak")
+	g.gok_gor("kusak")
+	var d = JSON.parse_string(JSON.stringify(g.ser()))
+	var g2 = Game.new()
+	g2.load_data(d)
+	ok.append(["öykü ve ad kayıttan döner (%d an, ilk ad %s)" % [g2.oyku.size(), ilk_ad], g2.ad == "Taş Ocak" and str(g2.oyku) == str(g.oyku) and g.oyku.size() == 3 and ilk_ad != "" and g2.gok.has("kusak")])
+	for k in ["ad", "oyku", "oyku_o", "gok"]:
+		d.erase(k)
+	d.day = 30
+	d.chiefs = [{"id": 1, "n": "Bora", "sx": "m", "d0": 8, "d1": 20, "why": "öldü"}, {"id": 2, "n": "Ayla", "sx": "f", "d0": 21, "d1": -1}]
+	g2.load_data(d)
+	ok.append(["eski kayıtta öykü bilinenlerden kurulur: %s" % [g2.oyku.map(func(e): return e[0])], g2.oyku.map(func(e): return e[0]) == [0, 8, 20, 21, 30] and g2.kabile() == "Kabilemiz"])
+	for k in 700:
+		g2.Oyku.yaz(g2, "ilk" if k % 3 else "cag", str(k))
+	ok.append(["öykü %d satırda durur, kuruluş kalır" % g2.oyku.size(), g2.oyku.size() <= g2.Oyku.COK and g2.oyku[0][1] == "kurulus"])
+	var v: Dictionary = g2.vil[0]
+	g2.chiefs.append({"id": int(v.id), "n": v.name})
+	ok.append(["köylünün adı değişir, aynı ad ikinci kez verilmez", g2.ad_ver(v, "Emre") and v.name == "Emre" and g2.chiefs[-1].n == "Emre" and not g2.ad_ver(g2.vil[1], "Emre")])
+	var P := preload("res://scripts/oyku_pen.gd")
+	ok.append(["ad temizlenir", P.temiz("  <b>Çok   uzun bir köy adı yazıldı") == "bÇok uzun bir kö" and P.temiz(" \n\t ") == ""])

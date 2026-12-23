@@ -208,6 +208,10 @@ func _ready() -> void:
 	post.visible = cfg.get("fx", true)
 	pl.add_child(post)
 	add_child(pl)
+	gok = CanvasLayer.new()
+	gok.set_script(load("res://scripts/gok.gd"))
+	gok.main = self
+	add_child(gok)
 	ui = CanvasLayer.new()
 	ui.set_script(load("res://scripts/ui.gd"))
 	ui.layer = 2
@@ -440,6 +444,34 @@ func _ready() -> void:
 			# hakkında penceresi: #demohakkinda-<yapim|gizli|lisans>
 			g.tut = -1
 			ui.show_hakkinda.call_deferred(hs.substr(14) if hs.length() > 14 else "yapim")
+		elif hs == "#demooyku" or hs == "#demoad" or hs == "#demogecmis":
+			g.tut = -1
+			g.ad = "Kızıl Kaya"
+			g.day = 43
+			Game.Oyku.basla(g)
+			g.oyku[0][0] = 0
+			var y := Game.SDAYS * 4
+			for e in [[2, "ilk", "İlk kulübe."], [6, "ilk", "İlk av."], [9, "cag", "Orta Taş Çağı başladı."], [12, "reis", "Bora reis oldu."], [y, "yil", "1. kış geride kaldı: 9 kişi, kayıp yok."], [y + 4, "savas", "Büyük akın püskürtüldü."], [y + 11, "gok", Game.GOK.kusak], [y + 14, "olum", "Reis Bora yaşlılıktan öldü."], [y + 14, "reis", "Ayla reis oldu."], [y * 2 - 2, "zor", "Dondurucu kış: köy hazırdı, kayıpsız atlatıldı."], [y * 2, "yil", "2. kış geride kaldı: 17 kişi, 1 kayıp."], [y * 2 + 3, "cag", "Cilalı Taş Çağı başladı."]]:
+				g.oyku.append(e)
+			if hs == "#demooyku":
+				ui.oyku_ac.call_deferred()
+			elif hs == "#demoad":
+				ui.koy_adi.call_deferred()
+			else:
+				ui.gec_demo = [{"f": 0, "tur": "m", "gun": 35, "kisi": 17, "ad": "Kızıl Kaya", "cag": 1, "scen": ""}, {"f": 1, "tur": "m", "gun": 30, "kisi": 15, "ad": "Kızıl Kaya", "cag": 1, "scen": ""}, {"f": 2, "tur": "y", "gun": 20, "kisi": 9, "ad": "Kızıl Kaya", "cag": 1, "scen": ""}, {"f": 3, "tur": "d", "gun": 7, "kisi": 6, "ad": "Eski Pınar", "cag": 0, "scen": "vadi"}]
+				(func(): ui.render_slots(); ui.slot_box.visible = true).call_deferred()
+		elif hs.begins_with("#demogok-"):
+			# gökyüzü: #demogok-<kusak|isik>
+			g.tut = -1
+			var gk := hs.substr(9)
+			g.t = floorf(g.t / Game.DAY) * Game.DAY + Game.DAY * (0.32 if gk == "kusak" else 0.93)
+			if gk == "isik":
+				g.day = Game.SDAYS * 3 + 1
+				g.snow = 1.0
+			g.raiders = []
+			gok.son_gun = g.day
+			gok.basla.call_deferred(gk)
+			gok.donuk = true
 		elif hs.begins_with("#demosinav-"):
 			# yaklaşan sınav: #demosinav-<kis|kurak|salgin|fare|akin>, sonuna "-kart" gün gelmiş kartı, "-liste" açık liste
 			var sk := hs.substr(11).split("-")
@@ -1173,6 +1205,11 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 	if tut and not demo:   # öğreticiyle başlayan yeni oyuncudur: ipuçları baştan
 		meta.ipucu = []
 	g.setup_scen(scen)
+	if ui.newg_ad != "":
+		g.ad = ui.newg_ad
+		ui.newg_ad = ""
+	Game.Oyku.basla(g)   # kişi sayısı görev kurulduktan sonra bellidir
+	gec_gun = 0
 	if scen == "gunluk":
 		g.daily_key = dk
 	if scen == "kosu" and not demo:
@@ -1192,6 +1229,8 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 
 func new_game(diff := 1, tut := false, scen := "") -> void:
 	if not demo:   # deneme kipinde gerçek kayıt silinmesin
+		if g.day > 0:
+			gecmis_yaz("d")   # yeni kabile kurulunca eski köy kaybolmasın
 		Kayit.sil(SAVE)
 	ui.kab_seen = false
 	ui.adv_on = false
@@ -1203,6 +1242,7 @@ func new_game(diff := 1, tut := false, scen := "") -> void:
 	ui._sync_speed()
 	ui.show_toast("%s · %s. %s" % [Game.SCEN[scen].name, Game.DIFFN[g.diff], Game.SCEN[scen].d if scen != "gunluk" else "Bugünün hedefi: " + g.goal_text()], false)
 
+var gok                  # gökyüzü olayları (gok.gd)
 var mouse_hover := false
 
 ## tek kareye konan bina kipi (duvar/patika gibi art arda çizilenler değil)
@@ -1563,6 +1603,7 @@ func _process(dt: float) -> void:
 	if save_t <= 0:
 		save_t = 10.0
 		save_game()
+	_gecmis_tick()
 
 # ---------------- fotoğraf kipi ----------------
 func photo_mode(on: bool) -> void:
@@ -2124,7 +2165,7 @@ func slot_info(k: int) -> String:
 	if d == null:
 		return "Bozuk kayıt"
 	var sc: String = d.get("scen", "")
-	return "Gün %d · %d kişi · %s · %s" % [int(d.get("day", 0)) + 1, d.get("vil", []).size(), Game.SCEN.get(sc, Game.SCEN[""]).name, d.get("saved_at", "")]
+	return "%sGün %d · %d kişi · %s · %s" % [(str(d.ad) + " · ") if str(d.get("ad", "")) != "" else "", int(d.get("day", 0)) + 1, d.get("vil", []).size(), Game.SCEN.get(sc, Game.SCEN[""]).name, d.get("saved_at", "")]
 
 func slot_save(k: int) -> bool:
 	if demo or g.over or g.vil.is_empty():
@@ -2144,7 +2185,7 @@ func _kurtar() -> void:
 		if not Kayit.var_mi(slot_path(k)):
 			if Kayit.yaz(slot_path(k), JSON.stringify(d)):
 				DirAccess.remove_absolute(b)
-				ui.show_toast("Açılamayan eski köyün kurtarıldı: Kayıt yuvaları, %d. yuva." % k, true)
+				ui.show_toast("Açılamayan eski köyün kurtarıldı: Kayıtlar, %d. yuva." % k, true)
 			return
 
 ## kayıt gerçekten yükleniyor mu: ayrı bir oyunda denenir
@@ -2154,9 +2195,49 @@ func _denenir(d: Dictionary) -> bool:
 	Game.N = n0
 	return ok
 
+## her mevsim başında geçmişe bir kayıt (gecmis.gd); bahar başı ayrı ve daha uzun saklanır
+const Gecmis := preload("res://scripts/gecmis.gd")
+var gec_gun := -1
+func _gecmis_tick() -> void:
+	if g.day == gec_gun:
+		return
+	var yeni: bool = g.day == gec_gun + 1 and gec_gun >= 0 and g.day % Game.SDAYS == 0
+	gec_gun = g.day
+	if yeni:
+		gecmis_yaz("y" if g.season() == 0 else "m")
+
+## asıl kayıt yok ama dönülebilecek bir köy var mı (açılışta "Kayıtlar" düğmesi)
+func kayit_kaldi() -> bool:
+	return range(1, 4).any(func(k): return Kayit.var_mi(slot_path(k))) or not Gecmis.liste().is_empty()
+
+func gecmis_yaz(tur: String) -> bool:
+	if demo or g.over or g.lost or g.vil.is_empty():
+		return false
+	var d := g.ser()
+	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
+	return Gecmis.yaz(g, d, tur)
+
+## geçmişteki bir kayda döner. Şimdiki köy de geçmişte saklanır ("d"): dönüş geri alınabilir
+func gecmis_don(f: int) -> bool:
+	var d = Kayit.oku(Gecmis.yol(f))
+	if d == null or not _denenir(d):
+		return false
+	gecmis_yaz("d")
+	if not Kayit.yaz(SAVE, JSON.stringify(d)) or not _load(SAVE):
+		return false
+	_yuklendi()
+	return true
+
 func slot_load(k: int) -> bool:
+	if Kayit.var_mi(slot_path(k)):
+		gecmis_yaz("d")
 	if not _load(slot_path(k)):
 		return false
+	_yuklendi()
+	return true
+
+func _yuklendi() -> void:
+	gec_gun = g.day
 	ui.win_box.visible = false
 	ui.kab_seen = false
 	ui.adv_on = false
@@ -2167,7 +2248,6 @@ func slot_load(k: int) -> bool:
 	ui.open_sheet(null)
 	ui._sync_speed()
 	ui.render_jobs()
-	return true
 
 # ---------------- yedek (dışa/içe aktarma) ----------------
 # Bütün kayıt (oyun, 3 yuva, miras/başarımlar, ayarlar) tek bir koda dönüşür: "IO1:" + base64(gzip(JSON)).

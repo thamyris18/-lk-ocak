@@ -140,7 +140,7 @@ func ac(ilk: bool, not_ := "") -> void:
 	var iki := HBoxContainer.new()
 	iki.add_theme_constant_override("separation", 7)
 	dugme.add_child(iki)
-	if not ilk or not_ != "":
+	if not ilk or not_ != "" or ui.main.kayit_kaldi():
 		ui._mbtn(iki, "Kayıtlar", func(): ui.render_slots(); ui.ustte(ui.slot_box); ui.slot_box.visible = true, "kayit")
 	if not ilk or not_ == "":   # kayıt açılamadıysa yerini Kayıtlar alır
 		ui._mbtn(iki, "Ayarlar", func(): ui.render_cfg(); ui.ustte(ui.cfg_box); ui.cfg_box.visible = true, "ayar")
@@ -150,7 +150,7 @@ func ac(ilk: bool, not_ := "") -> void:
 
 func _durum(g: Game) -> void:
 	var fc := g.forecast()
-	var ad := Stil.baslik("Gün %d · %s" % [g.day + 1, Game.SEASONS[g.season()]])
+	var ad := Stil.baslik("%sGün %d · %s" % [(g.ad + " · ") if g.ad != "" else "", g.day + 1, Game.SEASONS[g.season()]])
 	bilgi_v.add_child(ad)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)

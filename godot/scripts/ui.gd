@@ -42,6 +42,7 @@ var dim: ColorRect
 var hint: PanelContainer
 var hint_lbl: Label
 var over_box: PanelContainer
+var over_don: Button
 var over_lbl: Label
 var build_btns := {}
 var build_grid: GridContainer
@@ -686,6 +687,12 @@ func _ready() -> void:
 	Stil.giydir(ob, "ana")
 	ob.pressed.connect(func(): open_newg())
 	ov.add_child(ob)
+	over_don = _button("Önceki mevsime dön")
+	over_don.pressed.connect(func(): render_slots(); slot_box.visible = true)
+	ov.add_child(over_don)
+	var oy := _button("Köyün öyküsü")
+	oy.pressed.connect(func(): oyku_ac())
+	ov.add_child(oy)
 	root.add_child(over_box)
 
 	# telefon dik tutulursa: yan çevir uyarısı
@@ -1545,6 +1552,8 @@ func _refresh() -> void:
 		render_jobs()
 	else:
 		free_badge.text = str(g.free_count())
+	if g.over and not over_box.visible and not newg.visible:
+		over_don.visible = not main.Gecmis.liste().is_empty()
 	over_box.visible = g.over and not newg.visible
 	render_guide()
 	render_event()
@@ -1555,7 +1564,7 @@ func _refresh() -> void:
 		else:
 			render_trade()
 	if g.over:
-		over_lbl.text = "Kabile %d gün yaşadı." % g.day
+		over_lbl.text = "%s %d gün yaşadı." % [g.kabile(), g.day]
 	_card()
 
 # ---------------- Depo penceresi: elimizdeki her şey, yeri ve sınırı ----------------
@@ -2022,6 +2031,11 @@ func _ready_p4(lay: Control, cv: VBoxContainer) -> void:
 		kb.add_child(rk2)
 		auto_rows[key] = row
 	kb.add_child(_hdr("Olaylar (dokun: oraya git)"))
+	var kr := HBoxContainer.new()
+	kr.add_theme_constant_override("separation", 6)
+	_mbtn(kr, "Köyün öyküsü", func(): oyku_ac(), "ik_hikaye")
+	ad_dg = _mbtn(kr, "Köye ad ver", func(): koy_adi())
+	kb.add_child(kr)
 	log_box = VBoxContainer.new()
 	log_box.add_theme_constant_override("separation", 3)
 	kb.add_child(log_box)
@@ -2419,6 +2433,7 @@ func render_kab() -> void:
 		else:
 			row.l.text = "%s %d altına düşerse %s ekle" % [row.name, g.auto[key].thr, role_n[key]]
 		row.tg.button_pressed = on
+	ad_dg.text = "Köy adını değiştir" if g.ad != "" else "Köye ad ver"
 	var lk := "%d|%s" % [g.elog.size(), g.elog[-1].m if not g.elog.is_empty() else ""]
 	if lk != log_key:
 		log_key = lk
@@ -3216,7 +3231,16 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	newg_tut = CheckButton.new()
 	newg_tut.text = "Öğretici (İlk kış)"
 	newg_tut.focus_mode = Control.FOCUS_NONE
-	nv.add_child(newg_tut)
+	var tr := HBoxContainer.new()
+	newg_tut.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tr.add_child(newg_tut)
+	newg_adb = _button("")
+	newg_adb.custom_minimum_size = Vector2(0, 40)
+	newg_adb.pressed.connect(func(): _oyk().sor("Köyün adı", newg_ad, true, func(s: String):
+		newg_ad = s
+		newg_adb.text = "Köyün adı: " + s))
+	tr.add_child(newg_adb)
+	nv.add_child(tr)
 	var nb := HBoxContainer.new()
 	nb.add_theme_constant_override("separation", 8)
 	no.add_child(nb)
@@ -3428,6 +3452,8 @@ func open_newg() -> void:
 	newg_scroll.scroll_vertical = 0
 	_harita_zar()
 	_sync_newg()
+	newg_ad = Game.Oyku.ADLAR.filter(func(q): return q != g.ad).pick_random()
+	newg_adb.text = "Köyün adı: " + newg_ad
 	newg.visible = true
 
 func _sync_newg() -> void:
@@ -3444,7 +3470,7 @@ func _sync_newg() -> void:
 		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else "")
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
 	var free_map := newg_scen == ""
-	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + " Şimdiki oyun silinir."
+	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + " Şimdiki köyün Kayıtlar'da kalır."
 	har_bas[0].visible = free_map
 	har_kutu.visible = free_map   # senaryo, koşu ve günlük kendi haritasını kurar
 	if free_map:
@@ -3452,7 +3478,7 @@ func _sync_newg() -> void:
 	if newg_scen == "gunluk":
 		var dk := Time.get_date_string_from_system()
 		var dg: Array = Game.DAILY[Game.daily_seed_for(dk) % Game.DAILY.size()]
-		newg_desc.text = "Bugün (%s): %s, 30 gün içinde.%s\nZorluk Normal. Şimdiki oyun silinir." % [dk, dg[2], (" En iyin: %d gün." % int(main.meta.daily[dk])) if main.meta.daily.has(dk) else ""]
+		newg_desc.text = "Bugün (%s): %s, 30 gün içinde.%s\nZorluk Normal. Şimdiki köyün Kayıtlar'da kalır." % [dk, dg[2], (" En iyin: %d gün." % int(main.meta.daily[dk])) if main.meta.daily.has(dk) else ""]
 	perk_box.visible = newg_scen == "kosu"
 	if perk_box.visible:
 		var spent := 0
@@ -3830,7 +3856,10 @@ func fit_modals() -> void:
 			sc.custom_minimum_size = Vector2(v.custom_minimum_size.x, want)
 			p.reset_size()
 			# yeni boyla ortala (merkez çapası boyut değişince kendiliğinden ortalamaz)
-			p.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+			if p.has_meta("ust"):   # yazı girilen pencere: telefon klavyesinin üstünde kalsın
+				p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 10)
+			else:
+				p.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 
 ## fare tekeri panellerde tık başına ~45 px kaydırıyordu (uzun listelerde çok yavaş): her tıka 48 px eklenir
 func _wheel_boost(sc: ScrollContainer) -> void:
@@ -4187,6 +4216,34 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 const KTABS := [["durum", "Durum", "ic_happy"], ["halk", "Halk", "ic_people"], ["komsu", "Komşu", "camp_tent"], ["kesif", "Keşif", "sp_cave"], ["kural", "Kurallar", "b_menhir"], ["gunluk", "Günlük", "ik_takvim"], ["basari", "Başarı", "b_anit"]]
 const KHDR := {"Hikâye": "durum", "Hikâye defteri": "gunluk", "Hedefler": "durum", "Keşif": "kesif", "Otomatik kurallar": "kural", "Olaylar (dokun: oraya git)": "gunluk", "Başarımlar": "basari"}
 var kab_tab := "durum"
+
+# ---------------- köyün öyküsü ve adlar (oyku.gd, oyku_pen.gd) ----------------
+var oyk                       # ilk açılışta kurulur
+var ad_dg: Button
+var newg_ad := ""             # yeni köyün adı (boşsa haritadan gelir)
+var newg_adb: Button
+func _oyk() -> Object:
+	if oyk == null:
+		oyk = preload("res://scripts/oyku_pen.gd").new(self)
+		over_box.get_parent().add_child(oyk.kutu)
+	return oyk
+
+func oyku_ac() -> void:
+	_oyk().ac()
+
+func koy_adi() -> void:
+	_oyk().sor("Köyün adı", g.ad, true, func(s: String):
+		g.ad = s
+		show_toast("Köyün adı artık %s." % s, false)
+		render_kab())
+
+func kisi_adi(v: Dictionary) -> void:
+	_oyk().sor("%s için yeni ad" % v.name, v.name, false, func(s: String):
+		if not g.ad_ver(v, s):
+			show_toast("Köyde bu adda biri var.", true)
+		elif vlog_box.visible:
+			render_vlog(v))
+
 var kab_boxes := {}
 var kab_tbtns := {}
 
@@ -4421,7 +4478,7 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -4753,7 +4810,7 @@ func _ready_d(root: Control) -> void:
 	mv.add_theme_constant_override("v_separation", 6)
 	m[1].add_child(mv)
 	_mbtn(mv, "Yeni kabile", func(): menu_box.visible = false; open_newg(), "yeni")
-	_mbtn(mv, "Kayıt yuvaları", func(): menu_box.visible = false; render_slots(); slot_box.visible = true, "kayit")
+	_mbtn(mv, "Kayıtlar", func(): menu_box.visible = false; render_slots(); slot_box.visible = true, "kayit")
 	_mbtn(mv, "Yedekleme", func(): menu_box.visible = false; bak_box.visible = true, "yedek")
 	_mbtn(mv, "İstatistik", func(): menu_box.visible = false; render_stats(); stat_box.visible = true, "grafik")
 	_mbtn(mv, "Nasıl yapılır", func(): menu_box.visible = false; show_nasil(), "bilgi")
@@ -4764,8 +4821,9 @@ func _ready_d(root: Control) -> void:
 	# kayıt yuvaları
 	m = _modal(460)
 	slot_box = m[0]
-	m[2].text = "Kayıt yuvaları"
-	m[3].text = "Oyun her 10 saniyede kendiliğinden kaydedilir. Yuvalara ayrı köyler saklayabilirsin."
+	m[3].text = "Köyün kendiliğinden kaydedilir. Yuvalar ayrı köyler içindir."
+	_modal_kapat(m[2], func(): slot_box.visible = false)
+	m[2].text = "Kayıtlar"
 	slot_rows = VBoxContainer.new()
 	slot_rows.add_theme_constant_override("separation", 6)
 	m[1].add_child(slot_rows)
@@ -4818,7 +4876,11 @@ func _ready_d(root: Control) -> void:
 	vlog_lbl.custom_minimum_size = Vector2(460, 0)
 	vsc.add_child(vlog_lbl)
 	m[1].add_child(vsc)
-	_back_row(m[1], vlog_box)
+	var vr := HBoxContainer.new()
+	vr.add_theme_constant_override("separation", 6)
+	m[1].add_child(vr)
+	_mbtn(vr, "Adını değiştir", func(): kisi_adi(vlog_v))
+	_mbtn(vr, "Kapat", func(): vlog_box.visible = false)
 	root.add_child(vlog_box)
 	alarm_btn = _button("Silah başı!")
 	Stil.giydir(alarm_btn, "tehlike")
@@ -4847,7 +4909,7 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [hak_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	for p in [oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed
@@ -4874,7 +4936,9 @@ func open_menu() -> void:
 	back_box.visible = false
 	menu_box.visible = not menu_box.visible
 
+var vlog_v := {}
 func render_vlog(v: Dictionary) -> void:
+	vlog_v = v
 	vlog_t.text = "%s%s%s" % [v.name, " · Reis" if int(v.id) == g.chief else "", (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else ""]
 	var ls: Array = []
 	var head := "%s · %d yaşında%s" % ["çocuk" if v.child else _rn(v.role), int(v.age), " · yaşlı" if v.age >= Game.OLD_AGE else ""]
@@ -4954,6 +5018,39 @@ func render_slots() -> void:
 				show_toast("Yüklenemedi.", false))
 		r.add_child(lb)
 		var sk := Stil.kutu([10, 4, 6, 4], null, true)
+		sk.add_child(r)
+		slot_rows.add_child(sk)
+	_gecmis_satir()
+
+## geçmişe dönüş: her mevsim başı kendiliğinden saklanır (gecmis.gd)
+var gec_demo := []
+func _gecmis_satir() -> void:
+	var l: Array = gec_demo if not gec_demo.is_empty() else main.Gecmis.liste()
+	slot_rows.add_child(Stil.baslik("Geçmişe dön"))
+	var a := Stil.yazi("Her mevsim başı kendiliğinden saklanır. Dönersen şimdiki köyün de burada kalır." if not l.is_empty() else "Her mevsim başı kendiliğinden saklanır. İlk kayıt ilk mevsim dönümünde oluşur.", 13, Color(INK, 0.75), true)
+	slot_rows.add_child(a)
+	for e in l:
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 8)
+		var gun := int(e.gun)
+		var bas: String = "Bırakılan köy" if e.tur == "d" else "%s başı" % Game.SEASONS[(gun / Game.SDAYS) % 4]
+		var q := Stil.yazi("%s · %s%d. yıl, gün %d · %d kişi" % [bas, (str(e.ad) + " · ") if str(e.ad) != "" else "", gun / (Game.SDAYS * 4) + 1, gun + 1, int(e.kisi)], 14, null, true)
+		q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		q.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r.add_child(q)
+		var b := _button("Dön")
+		b.custom_minimum_size = Vector2(70, 40)
+		b.pressed.connect(func():
+			if main.gecmis_don(int(e.f)):
+				slot_box.visible = false
+				if acilis_acik():
+					acilis.kapat(1)
+				show_toast("%s: geri dönüldü." % bas, false)
+			else:
+				show_toast("Bu kayıt açılamadı.", true)
+				render_slots())
+		r.add_child(b)
+		var sk := Stil.kutu([10, 3, 6, 3], null, true)
 		sk.add_child(r)
 		slot_rows.add_child(sk)
 

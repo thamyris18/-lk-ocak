@@ -359,6 +359,7 @@ static func sec(g, e: Dictionary, k: int) -> void:
 	if o.has("mark"):
 		_iz_birak(g, o.mark)
 	g.saga.book.append([g.day, bul(g.saga.k).n, o.log])
+	g.Oyku.yaz(g, "saga", "%s: %s" % [bul(g.saga.k).n, o.log])
 	if o.get("end", false) or b.get("son", false):
 		_bitir(g, b.get("son", false))
 		return

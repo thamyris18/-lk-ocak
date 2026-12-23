@@ -234,6 +234,7 @@ static func coz(g, e: Dictionary, c: int) -> void:
 		var s: Dictionary = g.sinav
 		s.tam = int(s.tam) + 1
 		g.cult += 15.0 * (1 + int(g.age))
+		g.Oyku.yaz(g, "zor", "%s: köy hazırdı, kayıpsız atlatıldı." % T[k].n)
 		if c == 0:
 			g.add_mood(8, 6)
 			g.toast.emit("%s köyü yıkamadı. Ocak başında sabaha kadar şarkı söylendi." % T[k].n, false)
@@ -282,6 +283,7 @@ static func coz(g, e: Dictionary, c: int) -> void:
 	g.sinav.agir_g = g.day + 4 * ek.size()   # köy toparlanana kadar bebek doğmaz
 	g.add_mood(-6 * ek.size(), 6)
 	g.toast.emit("%s: %s." % [T[k].n, ", ".join(o)], true)
+	g.Oyku.yaz(g, "zor", "%s: %s." % [T[k].n, ", ".join(o)])
 	g.jobs_changed.emit()
 
 ## ağır salgın: köy toparlanana kadar hastalık eksik hazırlık başına daha öldürücü
