@@ -7376,18 +7376,20 @@ func mgr_target() -> Dictionary:
 	if season() >= 1 and season() < 3 and not fc.ok_food:
 		fn += 1 + ceili(A * (0.15 if season() == 2 else 0.08))
 	var fn0: int = fn
+	if A >= 12 and fc.food_days >= 4 and diff > 0:
+		give.call("hunt", clampi(A / 15, 1, 4))   # köy hiç savaşçısız kalmasın (av da getirirler)
 	var fw := 0.0   # tarla ağırlığı: toprağı yorgun (verim <0,55) ve ekilmemiş tarla yarım, dinlenen hiç sayılmaz
 	for b in bld:
 		if b.k == "field" and b.done and not b.rest:
 			fw += float(b.u) * (0.5 if (b.stage == "empty" and b.fert < 0.55) else 1.0)
 	if season() < 3 and fw > 0.0:
 		give.call("farm", mini(fn, ceili(fw)))
-	fn = fn0 - int(t.farm)
+	fn = fn0 - int(t.farm) - int(t.hunt)
 	if fn > 0:
 		give.call("fish", fn)
-		fn = fn0 - int(t.farm) - int(t.fish)
+		fn = fn0 - int(t.farm) - int(t.hunt) - int(t.fish)
 	if fn > 0:
-		give.call("hunt", mini(fn, 2 + (2 if f == "savunma" else 0) + (1 if tore.has("avpayi") else 0)))
+		give.call("hunt", mini(fn, maxi(0, 2 + (2 if f == "savunma" else 0) + (1 if tore.has("avpayi") else 0) - int(t.hunt))))
 		fn = fn0 - int(t.farm) - int(t.fish) - int(t.hunt)
 	if fn > 0:
 		give.call("gather", fn)
@@ -7422,7 +7424,9 @@ func mgr_target() -> Dictionary:
 		sn_n = mini(sn_n, 1)
 	if st.w < cp - 10:
 		give.call("wood", maxi(1, wd_n))
-	if st.s < cp - 10:
+	if Mad.var_mi(self):
+		sn_n = maxi(sn_n, 1) + (1 if A >= 12 else 0)   # uzaktaki yatağa giden köyü taşsız bırakmasın
+	if st.s < cp - 10 or Mad.var_mi(self):
 		give.call("stone", sn_n)
 	# savunma
 	if f == "savunma" or hostile_active() or (raid_at >= 0 and raid_at - day <= 2):

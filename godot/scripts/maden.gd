@@ -1,6 +1,6 @@
 extends RefCounted
 ## Maden yatakları: bulunan bakır damarı, obsidyen yatağı ve tuz kaynağından taşçı gidip kazar, sırtında getirir.
-## Yataklar tükenmez; her yatak iki günde bir sefer verir. Çakmaktaşı ayrıca kaya kırarken de çıkar (CAKMAK).
+## Yataklar tükenmez; her yatak iki günde bir sefer verir; az taşçılı köyde bütün yataklara günde tek sefer yapılır. Çakmaktaşı ayrıca kaya kırarken de çıkar (CAKMAK).
 ## Cevherin külçeye dökülmesi zincir.gd'de ("dokum"). Bütün işlevler `g` (Game) üstünde çalışır.
 
 const Y := {
@@ -20,6 +20,9 @@ static func gerek(g, sp: Dictionary) -> bool:
 static func dene(g, v: Dictionary) -> bool:
 	if g.day_frac() > 0.6 or g.hostile_active():
 		return false   # yol uzun: akşama kalmasın
+	var ts: int = g.vil.filter(func(o): return o.role == "stone").size()
+	if int(g.st.s) < (20 if ts < 3 else 8) or (ts < 3 and g.specs.any(func(q): return int(q.get("kd", -9)) == g.day)):
+		return false   # tek taşçı bütün gününü yolda geçirmesin: önce taş, günde bir sefer
 	for sp in g.specs:
 		if not gerek(g, sp) or g.vil.any(func(o): return o.job != null and o.job.type == "kaz" and is_same(o.job.sp, sp)):
 			continue
@@ -28,6 +31,10 @@ static func dene(g, v: Dictionary) -> bool:
 			return true
 		sp.kd = g.day
 	return false
+
+## bugün gidilecek yatak var mı (yönetici bir taşçı fazla verir)
+static func var_mi(g) -> bool:
+	return g.specs.any(func(q): return gerek(g, q))
 
 static func isle(g, v: Dictionary, dt: float) -> void:
 	var j: Dictionary = v.job

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Denge testi: oyunu kendi kendine oynayan basit bir oyuncu (yönetim açık, ev ve çağ yapıları kurar,
 ## gelişim alır, tüccardan bakır/kalay alır, kartlarda ilk seçeneği seçer).
-## godot --headless --path godot --script res://tests/bal_test.gd -- <gün> <oyun> [tohum] [zorluk]
+## godot --headless --path godot --script res://tests/bal_test.gd -- <gün> <oyun> [tohum] [zorluk] [serbest]
 
 var g: Game
 var age_day := {}
@@ -149,6 +149,7 @@ func _init() -> void:
 		g.fresh_game()
 		g.diff = df
 		g.tut = -1
+		g.age_free = "serbest" in args   # çağ şartları kalkar: geç çağların zincirleri kısa sürede sınanır
 		g.mgr = {"on": true, "f": "denge"}
 		age_day = {}
 		rit_n = {}
