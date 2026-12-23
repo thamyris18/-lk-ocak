@@ -2441,7 +2441,10 @@ func _mallar(ok: Array) -> void:
 		v0.x = sp.i + 1.5
 		v0.y = sp.j + 0.5
 		v0.job = null
-		var md: bool = g.Mad.dene(g, v0)
+		g.st.s = 5
+		var once: bool = not g.Mad.dene(g, v0)   # tek taşçı köyü taşsız bırakıp yola çıkmaz
+		g.st.s = 40
+		var md: bool = once and g.Mad.dene(g, v0)
 		kos.call(v0, 300)
 		ok.append(["taşçı damardan cevher kazıp sırtlar", md and v0.carry != null and v0.carry.r == "cu" and v0.carry.n == 2 and g.st.cu == 0 and not g.Mad.gerek(g, sp)])
 		v0.carry = null
