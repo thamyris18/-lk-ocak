@@ -18,6 +18,7 @@ func _init():
 		_ekmek(ok)
 		_mallar(ok)
 		_yikim(ok)
+		_kucuk(ok)
 		_sinav(ok)
 		_kalabalik(ok)
 		_harita_on(ok)
@@ -2910,3 +2911,94 @@ func _sinav(ok: Array) -> void:
 	for q in 3:
 		ak.bld.append({"k": "tower", "done": true, "lv": 1, "i": 0, "j": 0})
 	ok.append(["hazır köye daha küçük akın gelir (%d < %d)" % [S.akin_boyu(ak), az], S.akin_boyu(ak) < az])
+
+## yayın öncesi rapordaki küçük hatalar: döküm ocağı biriken cevheri eritiyordu, odunluk dolarken odun kayboluyordu,
+## depremde yıkılan odunluk "yok" sayılıyordu
+func _kucuk(ok: Array) -> void:
+	var g := _koy(1, 12)
+	var f := g.fire()
+	var kur := func(k: String) -> Dictionary:
+		for r in range(3, 20):
+			for i in range(f.i - r, f.i + r + 1):
+				for j in range(f.j - r, f.j + r + 1):
+					if g.can_place(i, j, k):
+						return g.add_bld(k, i, j, true)
+		return {}
+	var v: Dictionary = g.vil[0]
+	# --- odunluk dolarken
+	var od: Dictionary = kur.call("odunluk")
+	var yar := func() -> void:   # bir parti yarar
+		v.job = {"type": "yar", "b": od, "i": od.i, "j": od.j, "ph": "work"}
+		v.timer = 0.0
+		g.Odun.isle(g, v, 0.1)
+	var kayip := []
+	for bos in 8:
+		g.st.w = 50
+		g.st.yk = g.Odun.yer(g) - bos
+		yar.call()
+		if 50 - int(g.st.w) != (int(g.st.yk) - (g.Odun.yer(g) - bos)) / 2.0:
+			kayip.append(bos)
+	ok.append(["odunluk dolarken odun kaybolmaz %s" % [kayip], kayip.is_empty()])
+	g.st.yk = g.Odun.yer(g) - 1
+	ok.append(["bir yakacaklık yer için odun yarılmaz", not g.Odun.gerek(g)])
+	# --- odunluk yıkık
+	g.day = 10   # sonbahar
+	g.st.w = 50
+	g.st.yk = 0
+	ok.append(["odunluk varken uyarı kurdurmaz", not "Odunluk kur" in g.Odun.uyari(g)])
+	od.done = false
+	od.prog = 0.0
+	yar.call()
+	ok.append(["yıkılan odunlukta süren iş odunu yok etmez", int(g.st.w) == 50 and v.job == null])
+	var u: String = g.Odun.uyari(g)
+	ok.append(["onarılan odunluğa \"yok, kur\" denmez (%s)" % u, u != "" and not "Odunluk yok" in u and not "Odunluk kur" in u and "bitince" in u])
+	ok.append(["danışman da ikincisini kurdurmaz", not g.advice().any(func(q): return "Odunluk kur" in q)])
+	g.remove_bld(od)
+	ok.append(["odunluk hiç yoksa kurdurur", "Odunluk kur" in g.Odun.uyari(g)])
+	kur.call("odunluk")
+	# deprem tek odunluğu yıkarsa onarımı öne alınır
+	for q in 30:
+		if g.count("odunluk") == 0:
+			break
+		g.make_event("g_deprem")
+	var yikik := g.bld.filter(func(b): return b.k == "odunluk")
+	ok.append(["depremde yıkılan tek odunluk önce onarılır", g.count("odunluk") == 0 and yikik[0].get("pri", false)])
+	yikik[0].done = true
+	# --- cevher biriktirme
+	kur.call("dokum")
+	g.age = 3
+	g.tech.merge({"bakir": 1}, true)
+	g.st.merge({"cu": 2, "sn": 0, "bk": 0, "tn": 0, "yk": 150}, true)
+	g.kp = 0
+	ok.append(["bilgi yetmezken döküm sürer", g.Zin.gerek(g, "dokum")])
+	g.kp = 50
+	ok.append(["yalnız cevheri eksik buluş için cevher saklanır", not g.Zin.gerek(g, "dokum") and "saklan" in g.Zin.neden(g, "dokum") and "saklan" in g.Zin.ozet(g, "dokum")])
+	g.st.cu = 4
+	ok.append(["fazla cevher yine erir", g.Zin.gerek(g, "dokum")])
+	for q in 40:
+		v.job = null
+		if not g.Zin.dene(g, v, "dokum"):
+			break
+		v.job.ph = "work"
+		v.timer = 0.0
+		g.Zin.isle(g, v, 0.1)
+	ok.append(["buluşa yetecek kadarı kalır (%d)" % g.st.cu, int(g.st.cu) == 3])
+	ok.append(["buluş öğrenilir", g.research("bakir_silah")])
+	# Tunç Çağı: kış şartına az kalınca 6 bakır, 6 kalay ayrılır
+	g.kp = 0
+	g.st.cu = 5
+	g.st.bk = 0
+	g.st.yk = 150
+	ok.append(["Tunç uzakken döküm sürer", g.Zin.gerek(g, "dokum")])
+	g.age_free = true   # çağ şartları tamam
+	for x in Game.TECH:
+		if x.age == 3 and not x.has("up") and g._age_done(3) < 2 and not g.tech.has(x.k):
+			g.tech[x.k] = 1
+	ok.append(["Tunç için cevher saklanır", not g.Zin.gerek(g, "dokum")])
+	g.tech.tunc = 1
+	g.age = 4
+	g.kp = 0
+	g.st.merge({"cu": 3, "sn": 3, "bk": 0, "tn": 0, "yk": 150}, true)
+	ok.append(["Tunç'tan sonra tunç külçe dökülür", g.Zin.tarif(g, "dokum").ver == "tn" and g.Zin.gerek(g, "dokum")])
+	g.kp = 50
+	ok.append(["tunç uçlar için kalay saklanır", not (g.Zin.tarif(g, "dokum").ver == "tn" and g.Zin.gerek(g, "dokum"))])

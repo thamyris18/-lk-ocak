@@ -120,6 +120,14 @@ func senaryo() -> void:
 	var tam: String = m.backup_code()
 	temizle()
 	ok.append(["yedek gidiş dönüş", m.backup_restore(tam) == "" and Kayit.oku(S).kp == 222 and Kayit.oku("user://ilk-ocak-yuva1.json").kp == 222])
+	# fotoğraf: ortak klasöre yazılır, yazılamazsa söylenir
+	var im := Image.create(4, 4, false, Image.FORMAT_RGB8)
+	var fy := ProjectSettings.globalize_path("user://foto-dene.png")
+	ok.append(["fotoğraf yazılınca söylenir", "kaydedildi" in m._foto_yaz(im, [fy]) and FileAccess.file_exists(fy)])
+	DirAccess.remove_absolute(fy)
+	ok.append(["fotoğraf ikinci klasöre düşer", "kaydedildi" in m._foto_yaz(im, ["/yok/olmaz.png", fy]) and FileAccess.file_exists(fy)])
+	DirAccess.remove_absolute(fy)
+	ok.append(["fotoğraf yazılamazsa oyuncuya söylenir", "kaydedilemedi" in m._foto_yaz(im, ["", "/yok/olmaz.png"])])
 	# kabile dağıldı: kayıt ve yedeği gider, dirilmez
 	m.g.over = true
 	m.save_game()

@@ -49,7 +49,7 @@ static func ayrilan(g) -> int:
 	return 25 if g.season() < 2 else 8
 
 static func gerek(g) -> bool:
-	return int(g.st.yk) < hedef(g) and int(g.st.w) - ayrilan(g) >= (1 if acil(g) else PARTI)
+	return int(g.st.yk) < hedef(g) and yer(g) - int(g.st.yk) >= KAT and int(g.st.w) - ayrilan(g) >= (1 if acil(g) else PARTI)
 
 static func calisan(g, b) -> int:
 	var n := 0
@@ -91,7 +91,7 @@ static func dene(g, v: Dictionary) -> bool:
 
 static func isle(g, v: Dictionary, dt: float) -> void:
 	var j: Dictionary = v.job
-	if not g.bld.has(j.b):
+	if not g.bld.has(j.b) or not j.b.done:   # yıkıldı ya da depremde çöktü
 		v.job = null
 		return
 	if j.ph == "go":
@@ -105,12 +105,12 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	v.timer -= dt
 	if v.timer > 0:
 		return
-	var od := mini(PARTI, int(g.st.w))
+	var od := mini(mini(PARTI, int(g.st.w)), (yer(g) - int(g.st.yk)) / KAT)   # yalnız sığacak kadar: fazlası kayboluyordu
 	if od <= 0:
 		v.job = null
 		return
 	g.st.w -= od
-	var n := mini(od * KAT, maxi(0, yer(g) - int(g.st.yk)))
+	var n := od * KAT
 	g.st.yk = int(g.st.yk) + n
 	if g.fx.size() < 40:
 		g.fx.append({"k": "pop", "x": v.x, "y": v.y, "r": "yk", "n": n, "t": -1.0})
@@ -129,11 +129,23 @@ static func yak(g, n: int) -> bool:
 	g.st.yk = int(g.st.yk) - a
 	return a == n
 
+## tek odunluk henüz kuruluyor ya da depremde yıkıldı, onarılıyor: "yok, kur" denmesin
+static func bekliyor(g) -> bool:
+	return g.count("odunluk") == 0 and g.bld.any(func(b): return b.k == "odunluk")
+
+## yakacak bitince uyarının sonuna eklenen öğüt
+static func ogut(g) -> String:
+	if g.count("odunluk") > 0:
+		return "Baltacı ata, odun yarsın."
+	return "Odunluğun yapımı bitince odun yarılır: inşaatçı bırak." if bekliyor(g) else "Düz odun yanmaz: hemen Odunluk kur."
+
 ## kıştan önce söylenecek eksik ("" = sorun yok)
 static func uyari(g) -> String:
 	var isi := ihtiyac(g)
 	if yeter(g, isi):
 		return ""
+	if bekliyor(g):
+		return "Odunluk hazır değil: yapımı bitince odun yarılır. Boşta inşaatçı bırak."
 	if g.count("odunluk") == 0:
 		return "Odunluk yok: düz odun yanmaz. İnşa › Köy'den Odunluk kur, baltacı odunu yakacağa çevirsin."
 	return "Yakacak az: %d gerek, %d var. %d odun daha topla." % [isi, int(g.st.yk), maxi(1, odun_gerek(g, isi) - int(g.st.w))]

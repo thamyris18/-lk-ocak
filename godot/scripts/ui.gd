@@ -2339,7 +2339,7 @@ func render_kab() -> void:
 	var rows := [
 		"Mevsim: %s · %s" % [Game.SEASONS[fc.s], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)],
 		"Yiyecek: %d%s%s · günde %d yenir · %d gün yeter" % [g.sofra(), (" (%d çiğ et, %d kuru et)" % [g.st.et, g.st.ke]) if g.st.et + g.st.ke > 0 else "", (" + %d tahıl ve un" % (g.st.ta + g.st.un)) if g.st.ta + g.st.un > 0 else "", fc.eat_now, fc.food_days],
-		"Kış hazırlığı: %d yiyecek %s · %d yakacak %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "hazır" if g.st.yk >= fc.winter_wood else (("yarılacak: %d odun" % fc.wood_req) if fc.ok_wood else ("eksik (%d var)" % g.st.yk + ("" if g.count("odunluk") > 0 else ", Odunluk kur")))],
+		"Kış hazırlığı: %d yiyecek %s · %d yakacak %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "hazır" if g.st.yk >= fc.winter_wood else (("yarılacak: %d odun" % fc.wood_req) if fc.ok_wood else ("eksik (%d var)" % g.st.yk + ("" if g.count("odunluk") > 0 else (", Odunluk yapılıyor" if Game.Odun.bekliyor(g) else ", Odunluk kur"))))],
 		"Bozulma: günde ~%d yiyecek · çömlek ve tuz korur, kuru et bozulmaz" % fc.spoil,
 		("Depo yeri: %d · kışa %d gerekir, SIĞMAZ: depo ya da ambar kur" % [g.scap(), fc.store_need]) if fc.cap_short and fc.s < 3 else "Depo yeri: %d (odun, taş, yiyecek, tahıl) · öteki mallar %d%s" % [g.scap(), Game.Yig.mal_yer(g), "" if Game.Yig.dolu(g).is_empty() else " · eksik yer: " + ", ".join(Game.Yig.dolu(g).slice(0, 4))],
 		"Su: %d / %d · günde %d içilir · %d kuyu%s" % [int(g.st.get("wa", 0)), g.wcap(), g.water_need(), g.count("well"), " · dere kışın donar" if g.count("well") == 0 else ""],
@@ -3515,7 +3515,7 @@ func hedefler() -> Array:
 		out.append(["İşaret: %s" % gw, 0, 0, ""])
 	var x = g.next_goal()
 	if g.count("odunluk") == 0 and g.forecast().to_winter <= 10 and (x == null or x.k != "odunluk") and Game.Odun.uyari(g) != "":
-		out.append(["Kıştan önce Odunluk kur", 0, 1, ""])
+		out.append(["Kıştan önce Odunluğu bitir" if Game.Odun.bekliyor(g) else "Kıştan önce Odunluk kur", 0, 1, ""])
 	if x != null:
 		var pr := g.goal_prog(x.k)
 		out.append([x.name, mini(pr[0], pr[1]), pr[1], "+2 bilgi"])

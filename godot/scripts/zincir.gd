@@ -19,11 +19,31 @@ const KISI := 2        # bina başına çalışan
 
 ## o binada şimdi yapılan iş: çoğu halkada Z satırı, döküm ocağında bakır ya da tunç, tütsühanede dumanla kurutma
 static func tarif(g, k: String, b = null) -> Dictionary:
-	if k == "dokum" and g.tech.has("tunc") and int(g.st.sn) >= 1 and int(g.st.tn) < _kulce(g, true):
+	if k == "dokum" and g.tech.has("tunc") and int(g.st.sn) >= 1 + int(sakla(g).sn) and int(g.st.tn) < _kulce(g, true):
 		return TUNC
 	if k == "kurut" and int(g.st.yk) >= 1 and not g.Odun.acil(g) and (b.lv >= 2 if b != null else g.count_lv("rack", 2) > 0):
 		return TUTSU
 	return Z[k]
+
+## Buluş için saklanan cevher {cu, sn, ad}: bilgisi yeten ama cevheri eksik ya da öğrenilmeyi bekleyen buluşun bedeli
+## erimez (ocak birer birer eritince 3–6 cevher hiç birikmiyordu). Çağ buluşunda bilgi değil köy şartı sayılır:
+## yalnız kış kaldıysa ve KIS_KALA kış ya da azı varsa saklanmaya başlar.
+const KIS_KALA := 10
+static func sakla(g) -> Dictionary:
+	var out := {"cu": 0, "sn": 0, "ad": ""}
+	for x in g.TECH:
+		if not x.has("cu") or g.tech.has(x.k) or x.age > g.age or (x.has("req") and not g.tech.has(x.req)) or (x.has("need") and g._age_done(x.age) < x.need):
+			continue
+		if x.has("up"):
+			if not g.age_reqs(x).all(func(r): return r[1] or (r[0] == "Kış atlat" and r[3] - r[2] <= KIS_KALA)):
+				continue
+		elif g.kp < x.cost:
+			continue
+		if out.ad == "" or x.cu > out.cu:
+			out.ad = x.name
+		out.cu = maxi(out.cu, x.cu)
+		out.sn = maxi(out.sn, x.get("sn", 0))
+	return out
 
 static func _kulce(g, tunc: bool) -> int:
 	return mini(g.Yig.mal_yer(g), 6 + g.fighters() + ((g.adults().size() / 3 + (0 if g.count("anit") > 0 else int(g.BD.anit.cost.tn))) if tunc else 0))   # anıt için de biriksin
@@ -44,7 +64,7 @@ static func malzeme(g, k: String, b = null) -> bool:
 	for r in al:
 		if int(g.st.get(r, 0)) < al[r]:
 			return false
-	return true
+	return k != "dokum" or int(g.st.cu) >= al.cu + int(sakla(g).cu)
 
 static func gerek(g, k: String, b = null) -> bool:
 	if int(g.st[tarif(g, k, b).ver]) >= sinir(g, k) or not malzeme(g, k, b):
@@ -61,9 +81,18 @@ static func neden(g, k: String) -> String:
 		return "Fırına yakacak gerekli"
 	if k == "firin" and int(g.st.un) < 4 and g.count("ogut") == 0:
 		return "Un yok: Öğütme taşı kur"
+	if k == "dokum" and _saklaniyor(g) != "":
+		return "Cevher " + _saklaniyor(g)
 	if k == "dokum" and int(g.st.cu) >= 1 and (int(g.st.yk) < 2 or g.Odun.acil(g)):
 		return "Döküm ocağına yakacak gerekli"
 	return ""
+
+## cevher bir buluşa saklandığı için ocak duruyorsa nedeni
+static func _saklaniyor(g) -> String:
+	if int(g.st.cu) < 1:
+		return ""
+	var s := sakla(g)
+	return "%s buluşuna saklanıyor (%d/%d)" % [s.ad, mini(g.st.cu, s.cu), s.cu] if s.cu > 0 and int(g.st.cu) < 1 + s.cu else ""
 
 static func bos_kare(g, v: Dictionary, b: Dictionary) -> Variant:
 	for y in g.Odun.YON:
@@ -198,7 +227,7 @@ static func ozet(g, k: String) -> String:
 	var c := ("%d kişi çalışıyor" % n) if n > 0 else ""
 	if c == "":
 		if not malzeme(g, k):
-			c = {"ogut": "tahıl bekliyor (hasatla gelir)", "firin": "yakacak bekliyor" if int(g.st.un) >= 4 else "un bekliyor", "derici": "ham deri bekliyor (avdan gelir)", "kurut": "et ve balık bekliyor", "dokum": "bakır cevheri bekliyor (damardan ya da tüccardan)" if int(g.st.cu) < 1 else "yakacak bekliyor", "doku": "lif bekliyor (keten ya da pamuk tarlası)"}[k]
+			c = {"ogut": "tahıl bekliyor (hasatla gelir)", "firin": "yakacak bekliyor" if int(g.st.un) >= 4 else "un bekliyor", "derici": "ham deri bekliyor (avdan gelir)", "kurut": "et ve balık bekliyor", "dokum": "bakır cevheri bekliyor (damardan ya da tüccardan)" if int(g.st.cu) < 1 else ("cevher " + _saklaniyor(g) if _saklaniyor(g) != "" else "yakacak bekliyor"), "doku": "lif bekliyor (keten ya da pamuk tarlası)"}[k]
 		elif not gerek(g, k):
 			c = {"ogut": "un yeterli", "firin": "yiyecek yeterli, tahıl saklanıyor" if not g.Odun.acil(g) else "yakacak ocağa ayrıldı", "derici": "deri yeterli", "kurut": "günlük et sofraya ayrıldı" if int(g.st.ke) < sinir(g, k) else "kuru et yeterli", "dokum": "külçe yeterli" if not g.Odun.acil(g) else "yakacak ocağa ayrıldı", "doku": "kumaş yeterli"}[k]
 		else:

@@ -4025,7 +4025,7 @@ func blk_reason(v: Dictionary) -> String:
 			return "Balıkçı kulübesinin yanında boş kıyı yok"
 		"potter":
 			if st.yk < 1:
-				return "Çömlek fırınına yakacak gerekli" + ("" if count("odunluk") > 0 else " (Odunluk kur)")
+				return "Çömlek fırınına yakacak gerekli" + ("" if count("odunluk") > 0 or Odun.bekliyor(self) else " (Odunluk kur)")
 			return "Çömlekçinin yakınında kil (su kıyısı) yok"
 		"tool", "tailor":
 			var cr := craft_ready(r)
@@ -5184,7 +5184,7 @@ func winter_warn() -> void:
 	if miss.is_empty():
 		return
 	var w := "yarın" if fc.to_winter == 1 else "%d gün sonra" % fc.to_winter
-	toast.emit("Kış %s geliyor ve %s eksik! %s" % [w, " ve ".join(miss), "Toplayıcı, avcı ya da oduncu ekleyin." if fc.ok_wood or count("odunluk") > 0 else "Düz odun yanmaz: hemen Odunluk kurun."], true)
+	toast.emit("Kış %s geliyor ve %s eksik! %s" % [w, " ve ".join(miss), "Toplayıcı, avcı ya da oduncu ekleyin." if fc.ok_wood or count("odunluk") > 0 else Odun.ogut(self)], true)
 
 func new_day() -> void:
 	Sifa.gun(self)
@@ -5311,7 +5311,7 @@ func new_day() -> void:
 		sonuk_d = day
 		if warned.get("cig", -1) <= day:
 			warned["cig"] = day + 3
-			toast.emit("Yakacak bitti: yemek pişmedi, çiğ yenince hastalık artar.%s" % (" Baltacı ata, odun yarsın." if count("odunluk") > 0 else " Odunluk kur, orada odun yakacağa yarılır."), true)
+			toast.emit("Yakacak bitti: yemek pişmedi, çiğ yenince hastalık artar.%s" % (" " + Odun.ogut(self)), true)
 	if s == 3:
 		if not Odun.yak(self, Odun.gunluk(self)):   # yalnız yakacak: düz odun yanmaz
 			cold = true
@@ -5320,7 +5320,7 @@ func new_day() -> void:
 			for v in vil:
 				v.hunger += 1
 			cig = true
-			toast.emit("Yakacak bitti, ocak söndü. Kabile üşüyor!%s" % (" Baltacı ata, odun yarsın." if count("odunluk") > 0 else " Düz odun yanmaz: hemen Odunluk kur."), true)
+			toast.emit("Yakacak bitti, ocak söndü. Kabile üşüyor!%s" % (" " + Odun.ogut(self)), true)
 	var rate := (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.5 if Mad.tuzla(self) else 1.0) * (1.0 - 0.1 * trad_lv("ocak"))
 	var etl := ceili(int(st.et) * minf(1.0, rate * 4.0))   # çiğ et çabuk kokar: ya yenir ya kurutulur
 	st.et -= etl
@@ -9863,6 +9863,8 @@ func _g_event(id: String, d: Dictionary) -> Dictionary:
 				var b: Dictionary = cand[q]
 				b.done = false
 				b.prog = BD[b.k].work * 0.4
+				if b.k == "odunluk" and count("odunluk") == 0:
+					b.pri = true   # tek odunluk: önce o onarılır
 				for v in vil:   # yıkılan binadaki işler (bekçi, usta, şaman...) bırakılır
 					var vj = v.job
 					if vj != null and vj.type != "build" and (is_same(vj.get("b"), b) or is_same(vj.get("w"), b)):

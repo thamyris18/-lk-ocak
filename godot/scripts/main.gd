@@ -1558,11 +1558,17 @@ func _photo_save() -> void:
 		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), "ilk-ocak-gun%d.png" % (g.day + 1), "image/png")
 	else:
 		var ad := "ilk-ocak-gun%d-%d.png" % [g.day + 1, int(Time.get_unix_time_from_system()) % 100000]
-		var yol := _ortak(OS.SYSTEM_DIR_PICTURES, ad)
-		if yol != "" and img.save_png(yol) == OK:
-			ui.show_toast("Fotoğraf Resimler klasörüne kaydedildi.", false)
+		if OS.has_feature("android"):
+			ui.show_toast(_foto_yaz(img, [_ortak(OS.SYSTEM_DIR_PICTURES, ad), _ortak(OS.SYSTEM_DIR_DCIM, ad)]), false)
 		else:
-			img.save_png("user://ilk-ocak-foto.png")
+			ui.show_toast(_foto_yaz(img, [OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join(ad), ProjectSettings.globalize_path("user://" + ad)]), false)
+
+## fotoğrafı ilk yazılabilen yere koyar, oyuncuya söylenecek sözü döner
+func _foto_yaz(img: Image, yollar: Array) -> String:
+	for y in yollar:
+		if y != "" and img.save_png(y) == OK:
+			return "Fotoğraf %s klasörüne kaydedildi." % {"Pictures": "Resimler", "DCIM": "Kamera (DCIM)"}.get(y.get_base_dir().get_file(), y.get_base_dir())
+	return "Fotoğraf kaydedilemedi: telefon klasöre yazmaya izin vermedi. Ekran görüntüsü alabilirsin."
 
 var fx_ev = null
 var fx_shake := 0.0
