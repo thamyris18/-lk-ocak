@@ -96,9 +96,9 @@ static func yigin(g, m: Vector2, d: Dictionary) -> void:
 static func suzulur(b: Dictionary, sz: String) -> bool:
 	match sz:
 		"duvar": return b.k in ["fence", "wall", "swall"]
-		"yol": return b.k == "road"
+		"yol": return b.k in ["road", "kopru"]
 		"tarla": return b.k == "field"
-		"bina": return not b.k in ["fence", "wall", "swall", "road", "field"]
+		"bina": return not b.k in ["fence", "wall", "swall", "road", "kopru", "field"]
 	return true
 
 ## çizilen alandaki yapılar (tarla bir kez). geri: işareti kaldırılacaklar

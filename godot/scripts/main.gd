@@ -460,6 +460,113 @@ func _ready() -> void:
 			else:
 				ui.gec_demo = [{"f": 0, "tur": "m", "gun": 35, "kisi": 17, "ad": "Kızıl Kaya", "cag": 1, "scen": ""}, {"f": 1, "tur": "m", "gun": 30, "kisi": 15, "ad": "Kızıl Kaya", "cag": 1, "scen": ""}, {"f": 2, "tur": "y", "gun": 20, "kisi": 9, "ad": "Kızıl Kaya", "cag": 1, "scen": ""}, {"f": 3, "tur": "d", "gun": 7, "kisi": 6, "ad": "Eski Pınar", "cag": 0, "scen": "vadi"}]
 				(func(): ui.render_slots(); ui.slot_box.visible = true).call_deferred()
+		elif hs.begins_with("#demokopru"):
+			# köprü: #demokopru, #demokoprukis, #demokoprukur (yarım), #demokopruyer (yerleştirme)
+			g.raiders = []
+			g.bears = []
+			g.wolves = []
+			g.trader = null
+			g.tut = -1
+			g.seen.fill(1)
+			var fk := g.fire()
+			var kb := {}
+			var iyi := 1e9
+			for q in Game.N * Game.N:
+				var qi := q % Game.N
+				var qj := q / Game.N
+				var uz := g.d2(qi, qj, fk.i, fk.j)
+				if uz < iyi and g.is_water(qi, qj):
+					var a0 := Game.Kop.bul(g, qi, qj)
+					if not a0.is_empty() and maxi(a0.w, a0.h) >= 3:
+						kb = a0
+						iyi = uz
+			if not kb.is_empty():
+				var o := Vector2(kb.i + kb.w * 0.5, kb.j + kb.h * 0.5)
+				if hs == "#demokopruyer":
+					g.tech.kazik = 1
+					g.st.merge({"w": 90, "s": 40}, true)
+					set_mode.call_deferred("kopru")
+					view.set_deferred("hover", Vector2i(kb.i, kb.j))
+				else:
+					var b := Game.Kop.ekle(g, kb.i, kb.j, kb.w, kb.h, kb.yon, hs != "#demokoprukur")
+					if not b.done:
+						b.prog = g.work_of(b) * 0.55
+					for n in mini(5, g.vil.size()):
+						var v = g.vil[n]
+						var e := Vector2(kb.a).lerp(Vector2(kb.b), n / 4.0)
+						if b.done or n == 0:
+							v.x = e.x + 0.5
+							v.y = e.y + 0.5
+							v.path = []
+							v.job = null
+							if b.done:
+								g.send_to(v, kb.b.x if n < 3 else kb.a.x, kb.b.y if n < 3 else kb.a.y)
+							else:
+								v.job = {"type": "build", "b": b, "ph": "work"}
+				if hs == "#demokoprukis":
+					g.day = Game.SDAYS * 3 + 1
+					g.snow = 1.0
+				cam.position = Game.iso(o.x, o.y)
+				cam.zoom = Vector2(2.0, 2.0)
+		elif hs.begins_with("#demooyun"):
+			# çocuk oyun yeri: #demooyun, #demooyunkis, #demooyunkur
+			g.raiders = []
+			g.bears = []
+			g.wolves = []
+			g.trader = null
+			g.tut = -1
+			g.t = floorf(g.t / Game.DAY) * Game.DAY + Game.DAY * 0.4
+			var fo := g.fire()
+			var ob = null
+			for r in range(3, 14):
+				for di in range(-r, r + 1):
+					for dj in range(-r, r + 1):
+						if ob == null and g.can_place(fo.i + di, fo.j + dj, "oyun") and Game.Oyn._halka_bos(g, {"i": fo.i + di, "j": fo.j + dj}):
+							ob = g.add_bld("oyun", fo.i + di, fo.j + dj, hs != "#demooyunkur")
+			if ob != null:
+				if hs == "#demooyunkis":
+					g.day = Game.SDAYS * 3 + 1
+					g.snow = 1.0
+				for n in 6:
+					var c := g.add_vil(ob.i + 0.5, ob.j + 0.5, true)
+					c.lk = n + 5
+					if ob.done:
+						c.job = {"type": "oyun", "b": ob, "n": n, "ph": "work", "pt": 999.0, "a": n * 2.5}
+				for q in g.res.size():   # önünü kapatan ağaçlar görünmesin
+					if absf(g.res[q].i - ob.i) < 4 and absf(g.res[q].j - ob.j) < 4:
+						g.res_at[g.res[q].j * Game.N + g.res[q].i] = null
+				cam.position = Game.iso(ob.i + 0.5, ob.j + 0.5) + Vector2(0, -10)
+				cam.zoom = Vector2(2.4, 2.4)
+		elif hs == "#demoezgi":
+			# ocak başında kaval ve davul
+			g.raiders = []
+			g.bears = []
+			g.wolves = []
+			g.trader = null
+			g.tut = -1
+			g.t = floorf(g.t / Game.DAY) * Game.DAY + Game.DAY * 0.86
+			g.hearth_d = g.day
+			var fe := g.fire()
+			for n in 5:
+				g.add_vil(fe.i + 0.5, fe.j + 2.5, n == 4)
+			for v in g.vil:
+				v.x = fe.i + 0.5
+				v.y = fe.j + 2.5
+				v.path = []
+				v.job = null
+				g.try_hearth(v)
+				if v.job != null and not v.child:
+					v.x = v.job.sx
+					v.y = v.job.sy
+					v.path = []
+					v.job.ph = "sit"
+			cam.position = Game.iso(fe.i + 0.5, fe.j + 0.5)
+			var ez: Dictionary = Game.Ezgi.bak(g)
+			if not ez.is_empty():   # kamera çalanların arasında
+				var e0 = g.vil_by_id(int(ez.k))
+				var e1 = g.vil_by_id(int(ez.d))
+				cam.position = Game.iso((e0.x * 2 + e1.x) / 3.0, (e0.y * 2 + e1.y) / 3.0)
+			cam.zoom = Vector2(2.4, 2.4)
 		elif hs.begins_with("#demogok-"):
 			# gökyüzü: #demogok-<kusak|isik>
 			g.tut = -1
@@ -1542,6 +1649,8 @@ func set_mode(k: String) -> void:
 		h = "Gideceği yere dokun"
 	elif k == "move":
 		h = "Yeni yere dokun"
+	elif k == "kopru":
+		h = "Derenin dar bir yerine dokun"
 	elif k == "road":
 		h = "Patika için karelere art arda dokun"
 	elif k == "fish":
@@ -1876,7 +1985,7 @@ func _peek(p: Vector2) -> String:
 			"rock": return "Kaya\n%d taş" % o.amt
 			_: return ("Yabani %s\n%d tane · toplayınca tohum da gelir" % [Game.EKIN[o.to].n.to_lower(), o.amt]) if o.has("to") else "Meyve çalısı\n%d meyve" % o.amt
 	var tt: Dictionary = g.T(i, j)
-	if tt.t == "w":
+	if tt.t == "w" and g.bld_at[j * Game.N + i] == null:
 		return "Akarsu\nSucular su alır, balıkçılar balık tutar" if tt.get("rv", false) else "Göl\nSucular su alır, balıkçılar balık tutar"
 	if tt.get("fd", false):
 		return "Sığ geçit\nAkarsuyun yürünerek geçilen yeri"

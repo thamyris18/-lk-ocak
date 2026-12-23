@@ -1182,7 +1182,73 @@ def tasima():
     for i in range(150): a = random.random() * 6.3; q = math.sqrt(random.random()) * .045; o = d * math.cos(a) * q + u * math.sin(a) * q; k = 1 + 2.6 * abs(random.uniform(-1, 1)); log(m['sz'], o * 2.6 - up * .19, o * 2.4 + up * .15, .0055, seg=4, rings=2, bk=0)
     rope(m['rp'], -up * .02, up, .098, 5, .011); render('ik_sm', 26, 26, 13)
 
-JOBS = {'maden': lambda: [f(*a) for f in (dokum, tezgah) for a in ((0,), (1,), (0, 's'))] + [tutsuhane(0), tutsuhane(1), tasima()], 'maden1': lambda: [dokum(), dokum(1), dokum(0, 's')], 'maden2': lambda: [tezgah(), tezgah(1), tezgah(0, 's')], 'maden3': lambda: [tutsuhane(), tutsuhane(1)], 'tasima': tasima, 'zincir': lambda: [f(*a) for f in (ogutme, firin, gergi) for a in ((0,), (1,), (0, 's'))] + [zincir_esya()], 'otcu': lambda: [otcu(0), otcu(1), otcu(0, 's')] + [sifali(i) for i in range(3)] + [otesya()], 'odunluk': lambda: [odunluk(k, s, 'odl%d' % k if k < 4 else 'b_odunluk') for k in range(5) for s in (0, 1)] + [odunluk(-1), kutuk(0), kutuk(1), yakacak()], 'odunluk1': lambda: [odunluk(4, 0, 'b_odunluk'), kutuk(0), kutuk(1), yakacak()],
+def kopru(yon, parca, snow=0):
+    """tek karelik köprü parçası. yon: 'x' (oyunda i ekseni) ya da 'y' (j ekseni; Blender'da -y).
+    parca: 0/1 döşeme (iki çeşit), 'f' ön korkuluk (köylünün önünde çizilir), 'a'/'b' kıyıya basan baş ve son"""
+    reset({0: 201, 1: 202, 'f': 203, 'a': 204, 'b': 205}[parca] + (10 if yon == 'y' else 0))
+    wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.22); tb = mat('tb', WOOD, 5, (.7, 3, 3) if yon == 'y' else (3, .7, 3), .6, snow=snow, rand=.3); rp = mat('rp', ROPE, 30, rand=.1)
+    A, B = (Vector((1, 0, 0)), Vector((0, -1, 0))) if yon == 'x' else (Vector((0, -1, 0)), Vector((1, 0, 0)))   # A: boyunca, B: bakana doğru yan
+    up = Vector((0, 0, 1)); W = .34
+    def direk(t, b, h, r=.036): log(wd, A * t + B * b - up * .16, A * t + B * b + up * h, r, r * .85, seg=14); rope(rp, A * t + B * b + up * (h - .05), up, r + .004, 3)
+    def halat(b):                                               # direkten kare kenarına sarkan halat (komşu karede sürer)
+        n = 14
+        for i in range(n):
+            t0, t1 = -.5 + i / n, -.5 + (i + 1) / n; z = lambda t: .20 - .075 * (1 - (1 - 2 * abs(t)) ** 2)
+            log(rp, A * t0 + B * b + up * z(t0), A * t1 + B * b + up * z(t1), .013, seg=8, rings=2, wob=.05, bk=0)
+    if parca == 'f':
+        direk(0, W, .26); halat(W)
+    elif parca in (0, 1):
+        for b in (-.24, .24): log(wd, A * -.52 + B * b - up * .055, A * .52 + B * b - up * .055, .045)
+        n = 9
+        for i in range(n):
+            t = -.5 + (i + .5) / n; k = random.uniform(.33, .38); o = rock(tb, (.052, k, .020) if yon == 'x' else (k, .052, .020), A * t + B * random.uniform(-.015, .015) - up * .018, random.uniform(-.035, .035), .06, boxy=.86); o.rotation_euler.x += random.uniform(-.02, .02)
+        direk(0, -W, .26); halat(-W); log(wd, A * 0 + B * W - up * .16, A * 0 + B * W + up * .02, .036)
+    else:
+        s_ = -1 if parca == 'a' else 1
+        for b in (-.24, .24): log(wd, A * s_ * .46 + B * b - up * .05, A * s_ * .80 + B * b - up * .045, .045)
+        for i in range(3):
+            t = s_ * (.555 + i * .105); k = .37 - i * .015; rock(tb, (.050, k, .020) if yon == 'x' else (k, .050, .020), A * t - up * (.018 + i * .008), random.uniform(-.05, .05), .06, boxy=.86)
+        for b in (-W, W): direk(s_ * .5, b, .34, .043)
+        st = mat('st', STONE, 8, snow=snow, moss=.25)
+        for i in range(6): b = random.uniform(.36, .52) * (1 if i % 2 else -1); z = random.uniform(.03, .06); rock(st, (z * 1.3, z, z * .8), A * s_ * random.uniform(.5, .8) + B * b, random.random() * 6, .13, 3, bury=.25)
+    render(f'kp_{yon}{parca}' + ('_snow' if snow else ''), 104, 76, 34)
+
+def oyunyeri(snow=0, part='b'):
+    """çocuk oyun yeri: salıncak çatkısı (halat ve oturak kodla sallanır), tahterevalli kütüğü, denge kütükleri, oyuncaklar"""
+    reset(221); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.2); rp = mat('rp', ROPE, 30, rand=.1); sz = mat('sz', STRAW, 9, bump=.2, snow=snow, rand=.1); ic = mat('ic', [(.62, .44, .26), (.80, .62, .40)], 12, rand=.1)
+    base(.74, snow, 1100, 11, 27)
+    km = mat('km', SAND, 14, bump=.4, snow=snow, rand=0); rock(km, (.50, .44, .030), (.05, -.05, -.012), .3, .10, 4)
+    up = Vector((0, 0, 1)); C = Vector((-.34, .06, 0)); H = .80; X = .33
+    for s_ in (-1, 1):
+        t = C + Vector((s_ * X, 0, H))
+        for y in (-.20, .20): log(wd, C + Vector((s_ * (X + .03), y, -.03)), t + Vector((0, -y * .14, .05)), .026, .020)
+        rope(rp, t, (1, 0, 0), .040, 5, .010)
+    if part == 'b':
+        log(wd, C + Vector((-X - .10, 0, H + .02)), C + Vector((X + .10, 0, H + .02)), .026)
+        for s_ in (-1, 1): rope(rp, C + Vector((s_ * .11, 0, H + .02)), (1, 0, 0), .030, 4, .008)
+        F = Vector((.36, .19, 0)); log(wd, F + Vector((-.10, .10, .055)), F + Vector((.10, -.10, .055)), .062)                 # tahterevalli kütüğü (ekrana dik)
+        for x, y, h in ((-.06, -.52, .10), (.12, -.50, .16), (.28, -.42, .08)): log(wd, (x, y, -.02), (x, y, h), .058, .054); lathe(ic, [(.050, 0), (0, .002)], (x, y, h), 18)
+        # tahta mamut ve saz bebek
+        M = Vector((.44, -.17, 0)); d, u, _ = _y3(); rock(wd, (.062, .036, .040), M + up * .035, .78, .08, 3); rock(wd, (.032, .030, .034), M + d * .070 + up * .060, .78, .08, 3); [log(wd, M + d * x + u * y, M + d * x + u * y + up * .05, .011, seg=8) for x in (-.036, .036) for y in (-.018, .018)]; log(ic, M + d * .095 + up * .06, M + d * .125 + up * .035, .007, seg=8, bk=.4)
+        B = Vector((-.30, -.36, 0)); log(sz, B, B + up * .11, .022, .016, seg=10); rock(sz, (.022, .022, .024), B + up * .105, 0, .06, 3); log(sz, B - d * .055 + up * .085, B + d * .055 + up * .085, .010, seg=8); rope(rp, B + up * .10, up, .017, 2, .004)
+    else:
+        for i in range(4): log(wd, (.05 + i * .02, -.45 + i * .07, .03), (.55 + i * .02, -.25 + i * .07, .03), .028)
+    render(('b_oyun' if part == 'b' else 's_oyun') + ('_snow' if snow else ''), 96, 76, 26)
+
+def oyun_esya():
+    """tahterevalli tahtası (yatay), davul"""
+    d, u, up = _y3()
+    reset(231); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, rand=.1); rp = mat('rp', ROPE, 30)
+    for y in (-.032, .032): log(wd, d * -.44 + u * y, d * .44 + u * y, .034, wob=.08, bk=.1)
+    for x in (-.30, 0, .30): rope(rp, d * x, d, .062, 3, .008)
+    render('oy_tahta', 52, 12, 6)
+    reset(232); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, rand=.1); rp = mat('rp', ROPE, 30); dr = mat('dr', [(.66, .52, .38), (.86, .74, .58)], 10, bump=.2, rand=0); ky = mat('ky', [(.45, .10, .06), (.62, .18, .10)], 12, rand=0)
+    lathe(wd, [(.085, 0), (.115, .05), (.130, .16), (.135, .20)], (0, 0, 0), 30, 0); lathe(dr, [(.139, .175), (.140, .205), (.12, .212), (0, .214)], (0, 0, 0), 30)
+    for i in range(9): a0, a1 = math.tau * i / 9, math.tau * (i + .5) / 9; P = lambda a, r, z: Vector((math.cos(a) * r, math.sin(a) * r, z)); log(rp, P(a0, .139, .175), P(a1, .108, .045), .006, seg=6, rings=2, bk=0); log(rp, P(a1, .108, .045), P(a0 + math.tau / 9, .139, .175), .006, seg=6, rings=2, bk=0)
+    lathe(ky, [(.142, .168), (.143, .182)], (0, 0, 0), 30); render('davul', 20, 20, 6)
+
+JOBS = {'kopru': lambda: [kopru(y, p, k) for y in 'xy' for p in (0, 1, 'f', 'a', 'b') for k in (0, 1)], 'oyunyeri': lambda: [oyunyeri(), oyunyeri(1), oyunyeri(0, 's'), oyun_esya()],
+        'maden':  lambda: [f(*a) for f in (dokum, tezgah) for a in ((0,), (1,), (0, 's'))] + [tutsuhane(0), tutsuhane(1), tasima()], 'maden1': lambda: [dokum(), dokum(1), dokum(0, 's')], 'maden2': lambda: [tezgah(), tezgah(1), tezgah(0, 's')], 'maden3': lambda: [tutsuhane(), tutsuhane(1)], 'tasima': tasima, 'zincir': lambda: [f(*a) for f in (ogutme, firin, gergi) for a in ((0,), (1,), (0, 's'))] + [zincir_esya()], 'otcu': lambda: [otcu(0), otcu(1), otcu(0, 's')] + [sifali(i) for i in range(3)] + [otesya()], 'odunluk': lambda: [odunluk(k, s, 'odl%d' % k if k < 4 else 'b_odunluk') for k in range(5) for s in (0, 1)] + [odunluk(-1), kutuk(0), kutuk(1), yakacak()], 'odunluk1': lambda: [odunluk(4, 0, 'b_odunluk'), kutuk(0), kutuk(1), yakacak()],
         'bos': lambda: None, 'hikaye': lambda: [hikaye('halka_a'), hikaye('halka_o'), hikaye('halka_a', 1), hikaye('halka_o', 1), hikaye('buz'), hikaye('sal'), hikaye('kazik'), hikaye('ikon')], 'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
         'kule': lambda: [kule(s, p) for s in (0, 1) for p in 'bf'] + [kule(0, 's')],
         'pazar': lambda: [pazar(0), pazar(1), pazar(0, 's')], 'pazar1': lambda: pazar(0),

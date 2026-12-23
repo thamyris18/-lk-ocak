@@ -125,6 +125,24 @@ static func pose(kind: String, t: float) -> Dictionary:
 			P.eln = 1.1
 			P.elf = 1.2
 			P.hd = 0.18
+		"kaval", "davul":   # ocak başında oturup çalma
+			P.thn = 1.5
+			P.thf = 1.4
+			P.knn = 1.55
+			P.knf = 1.45
+			P.lean = 0.06 + 0.05 * sin(t * 2.6)
+			P.hd = 0.10 + 0.07 * sin(t * 2.6)
+			if kind == "kaval":
+				P.uan = 0.62 + 0.03 * sin(t * 9.0)
+				P.eln = 1.75
+				P.uaf = 0.95 - 0.03 * sin(t * 9.0)
+				P.elf = 1.05
+			else:
+				var u6 := sin(t * 8.0)
+				P.uan = 0.75 + 0.38 * u6
+				P.eln = 0.95
+				P.uaf = 0.75 - 0.38 * u6
+				P.elf = 0.95
 		"fish":
 			var pull := 1.0 if fmod(t, 4.8) > 3.9 else 0.0
 			P.uan = 0.85 + 0.5 * pull

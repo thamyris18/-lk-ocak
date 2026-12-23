@@ -53,7 +53,7 @@ var bicon_age := -1
 var bsira := ""
 ## inşa kategorileri (Game.BORDER sırası korunur)
 const BCAT := {
-	"koy": {"n": "Köy", "i": "b_hut", "k": ["hut", "store", "odunluk", "forester", "well", "road", "field", "yik"], "d": "Barınak, depo, orman, yakacak, su ve yollar."},
+	"koy": {"n": "Köy", "i": "b_hut", "k": ["hut", "store", "odunluk", "forester", "well", "road", "kopru", "oyun", "field", "yik"], "d": "Barınak, depo, orman, yakacak, su, yollar ve oyun yeri."},
 	"yiy": {"n": "Yiyecek", "i": "ic_berry", "k": ["lodge", "fish", "ogut", "firin", "rack", "pen"], "d": "Av, balık, ekmek, ağıl ve yiyecek saklama."},
 	"zan": {"n": "Zanaat", "i": "ic_pot", "k": ["pottery", "workshop", "gergi", "tezgah", "tailor", "dokum", "healer", "otcu", "market"], "d": "Çömlek, alet, deri, kumaş, maden, şifa ve ticaret."},
 	"inan": {"n": "İnanç", "i": "b_totem", "k": ["grave", "totem", "shaman", "menhir", "anit"], "d": "Kültür, mutluluk ve kabilenin mirası."},
@@ -993,7 +993,7 @@ class BIcon extends Control:
 			if v != dim:
 				dim = v
 				queue_redraw()
-	const ALT := {"field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
+	const ALT := {"field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "kopru": "kp_x0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
 	func _draw() -> void:
 		var name := ""
 		if kind == "field":   # küçük tarla (tools/ekin.py)
@@ -2276,7 +2276,7 @@ func render_acts(sel) -> void:
 		var rk := _need_role(b.k)
 		if b.done and rk != "":
 			_act("+ İşçi", func(): g.add_worker(rk))
-		if not Game.WALLS.has(b.k) and b.k != "road" and b.k != "field":
+		if not Game.WALLS.has(b.k) and b.k != "road" and b.k != "field" and b.k != "kopru":
 			_act("Taşı", func(): main.set_mode("move"))
 		var armed := Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, b)
 		_act("Emin misin?" if armed else ("Yık" if b.done else "İptal et"), func():
@@ -2709,9 +2709,11 @@ class Mini extends Control:
 				_dort(b.i, b.j, b.w, b.h, fc if b.done else Color(fc, 0.5))
 			elif b.k == "road":
 				_dort(b.i, b.j, 1, 1, Color("a59c8c"))
+			elif b.k == "kopru":
+				_dort(b.i, b.j, b.w, b.h, Color("a8743c", 1.0 if b.done else 0.5))
 		_dort_ciz()
 		for b in g.bld:
-			if b.k == "field" or b.k == "road" or b.k == "fire" or not icinde(b.i, b.j):
+			if b.k == "field" or b.k == "road" or b.k == "kopru" or b.k == "fire" or not icinde(b.i, b.j):
 				continue
 			if Game.WALLS.has(b.k):
 				daire(w2m(b.i + 0.5, b.j + 0.5), maxf(0.5, km * 0.5), Color("4a3622"))

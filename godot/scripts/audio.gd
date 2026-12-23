@@ -24,7 +24,7 @@ func _ready() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, n)
 			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
-	for f in ["m_gun", "m_ilkbahar", "m_yaz", "m_guz", "m_kis", "m_maden", "m_gece", "m_gece2", "m_senlik", "m_tehlike", "a_kus", "a_cekirge", "a_ruzgar", "a_yagmur", "s_tik", "s_insa", "s_balta", "s_tas", "s_olay", "s_boru", "s_kurt", "s_dogum", "s_olum", "s_cag", "s_bulus", "s_sicra"]:
+	for f in ["m_gun", "m_ilkbahar", "m_yaz", "m_guz", "m_kis", "m_maden", "m_gece", "m_gece2", "m_senlik", "m_tehlike", "e_ezgi", "a_kus", "a_cekirge", "a_ruzgar", "a_yagmur", "s_tik", "s_insa", "s_balta", "s_tas", "s_olay", "s_boru", "s_kurt", "s_dogum", "s_olum", "s_cag", "s_bulus", "s_sicra"]:
 		var p := "res://assets/ses/%s.ogg" % f
 		if ResourceLoader.exists(p):
 			S[f] = load(p)
@@ -100,6 +100,7 @@ func _process(dt: float) -> void:
 		return
 	_music(g, dt)
 	_ambience(g, dt)
+	_ezgi(g, dt)
 	_events(g)
 	_work(g, dt)
 
@@ -117,7 +118,7 @@ func _music(g: Game, dt: float) -> void:
 	# yumuşak geçiş
 	for k in 2:
 		var pl: AudioStreamPlayer = mus[k]
-		var target := 0.0 if k == mus_cur else -60.0
+		var target := (-16.0 if ezg != null and ezg.playing and k == mus_cur else 0.0) if k == mus_cur else -60.0   # ocak başında kaval çalarken müzik kısılır
 		pl.volume_db = move_toward(pl.volume_db, target, dt * (20.0 if k == mus_cur else 12.0))
 		if k != mus_cur and pl.playing and pl.volume_db <= -59.0:
 			pl.stop()
@@ -160,6 +161,35 @@ func _cal(k: String, dongu: bool) -> void:
 	mus[mus_cur].stream = st
 	mus[mus_cur].volume_db = -30.0
 	mus[mus_cur].play()
+
+## ocak başında kaval ve davul (ezgi.gd): her akşam dört ezgiden biri; ocaktan uzaklaştıkça kısılır, hızlı oyunda çalmaz
+const EZGI_SN := 9.0
+var ezg: AudioStreamPlayer
+var ezg_g := -1
+func _ezgi(g: Game, dt: float) -> void:
+	if not S.has("e_ezgi"):
+		return
+	if ezg == null:
+		ezg = AudioStreamPlayer.new()
+		ezg.bus = "Music"
+		ezg.stream = S["e_ezgi"]
+		add_child(ezg)
+	var cal: bool = not g.ezgi.is_empty() and g.speed == 1 and main.sim_running()
+	var gun := g.day + (1 if g.day_frac() > 0.5 else 0)
+	if cal and not ezg.playing and ezg_g != gun:
+		ezg_g = gun
+		ezg.volume_db = -30.0
+		ezg.play(EZGI_SN * (gun % 4))
+	if not ezg.playing:
+		return
+	var f := g.fire()
+	var c: Vector2 = main.cam.position - Game.iso(f.i + 0.5, f.j + 0.5)
+	var uzak: float = clampf(1.0 - (c.length() * main.cam.zoom.x - 260.0) / 700.0, 0.0, 1.0) * clampf((main.cam.zoom.x - 0.35) / 0.6, 0.35, 1.0)
+	var hedef: float = linear_to_db(maxf(0.001, uzak)) if cal else -60.0
+	ezg.volume_db = move_toward(ezg.volume_db, hedef, dt * (60.0 if cal else 30.0))
+	var son := EZGI_SN * (ezg_g % 4 + 1)
+	if ezg.volume_db <= -58.0 or ezg.get_playback_position() >= son - 0.05:
+		ezg.stop()
 
 func _ambience(g: Game, dt: float) -> void:
 	var s := g.season()

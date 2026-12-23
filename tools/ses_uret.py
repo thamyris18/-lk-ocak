@@ -390,7 +390,23 @@ def track_senlik():
     return bitir(buf, D, 2.0, 1.5, 0.2)
 
 
-YENI = {"m_ilkbahar": track_ilkbahar, "m_yaz": track_yaz, "m_guz": track_guz, "m_kis": track_kis, "m_gece2": track_gece2, "m_maden": track_maden, "m_senlik": track_senlik}
+def track_ezgi():
+    """ocak başında kaval ve davul: dört ayrı kısa ezgi art arda (her biri 9 sn; oyun her akşam birini çalar)"""
+    b = 0.5; o = 4 * b; D = 36.0; rs = np.random.default_rng(41)
+    buf = np.zeros(int((D + 3) * SR))
+    E = ["D5:1 C5:.5 D5:.5 A4:1 G4:1 | A4:1 C5:.5 D5:.5 F5:2 | E5:.5 D5:.5 C5:1 A4:1 G4:.5 C5:.5 | D5:3 r:1",
+         "A4:.5 C5:.5 D5:1 D5:.5 F5:.5 D5:1 | C5:1 A4:.5 G4:.5 A4:2 | A4:.5 C5:.5 D5:1 G5:1 F5:.5 D5:.5 | D5:3 r:1",
+         "F5:1.5 E5:.5 D5:1 C5:1 | D5:.5 C5:.5 A4:1 C5:2 | G4:1 A4:.5 C5:.5 D5:1 C5:.5 A4:.5 | D5:3 r:1",
+         "D5:.5 D5:.5 A4:1 D5:.5 F5:.5 G5:1 | F5:.5 D5:.5 C5:1 A4:2 | C5:1 D5:.5 C5:.5 A4:1 E4:1 | D4:3 r:1"]
+    P = ["D..tD.t.", "D.t.D.tt", "D..t..Dt", "D.ttD.t."]
+    for k in range(4):
+        cal(buf, flute, E[k], k * 9.0 + 0.15, b, 0.55, uz=0.96, rs=rs)
+        vur(buf, P[k], k * 9.0 + 0.15, b, 4, rs)
+    return reverb(buf, 1.4, 0.18)[: int(D * SR)]
+
+
+
+YENI = {"m_ilkbahar": track_ilkbahar, "m_yaz": track_yaz, "m_guz": track_guz, "m_kis": track_kis, "m_gece2": track_gece2, "m_maden": track_maden, "m_senlik": track_senlik, "e_ezgi": track_ezgi}
 
 
 def dengele(x, rms=0.15, tepe=0.85):

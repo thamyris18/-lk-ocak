@@ -1,6 +1,13 @@
 extends SceneTree
 # Oyun testinde bulunan hataların düzeltmelerini doğrular
 func _init():
+	if "kopru" in OS.get_cmdline_user_args():   # yalnız köprü, oyun yeri, kaval ve davul
+		seed(1)
+		var okk := []
+		_kopru(okk)
+		_oyun_ezgi(okk)
+		_bitir(okk)
+		return
 	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
 		seed(1)
 		var oky := []
@@ -19,6 +26,8 @@ func _init():
 		_mallar(ok)
 		_yikim(ok)
 		_kucuk(ok)
+		_kopru(ok)
+		_oyun_ezgi(ok)
 		_sinav(ok)
 		_kalabalik(ok)
 		_harita_on(ok)
@@ -2914,6 +2923,167 @@ func _sinav(ok: Array) -> void:
 
 ## yayın öncesi rapordaki küçük hatalar: döküm ocağı biriken cevheri eritiyordu, odunluk dolarken odun kayboluyordu,
 ## depremde yıkılan odunluk "yok" sayılıyordu
+func _kopru(ok: Array) -> void:
+	var g := _koy(1, 12)
+	g.seen.fill(1)
+	g.raiders = []
+	g.wolves = []
+	var K := Game.Kop
+	var f := g.fire()
+	var s := {}
+	var iyi := 1e9
+	for j in Game.N:
+		for i in Game.N:
+			var u := g.d2(i, j, f.i, f.j)
+			if u < iyi and g.is_water(i, j):
+				var a := K.bul(g, i, j)
+				if not a.is_empty() and maxi(a.w, a.h) >= 2 and g.astar(f.i, f.j, a.a.x, a.a.y) != null:
+					s = a
+					iyi = u
+	ok.append(["derede köprü yeri bulunur", not s.is_empty()])
+	if s.is_empty():
+		return
+	var n := maxi(s.w, s.h)
+	ok.append(["en çok %d kare, iki ucu kara (%d)" % [K.COK, n], n <= K.COK and not g.is_water(s.a.x, s.a.y) and not g.is_water(s.b.x, s.b.y) and Vector2(s.a).distance_to(Vector2(s.b)) == n + 1.0])
+	var kisa := 0
+	var say := 0
+	for q in range(0, Game.N * Game.N, 7):
+		if g.is_water(q % Game.N, q / Game.N):
+			var a := K.bul(g, q % Game.N, q / Game.N)
+			if not a.is_empty():
+				say += 1
+				var yl = g.astar(a.a.x, a.a.y, a.b.x, a.b.y)
+				var uz := 0.0
+				var on := Vector2(a.a)
+				for e in (yl if yl != null else []):
+					var c := Vector2(e[0], e[1]) if e is Array else Vector2(e)
+					uz += on.distance_to(c)
+					on = c
+				if yl != null and uz <= maxi(a.w, a.h) + 3:
+					kisa += 1
+	ok.append(["kıyı boyunca uzanan köprü önerilmez (%d yer, %d kısa)" % [say, kisa], say > 20 and kisa == 0])
+	ok.append(["karada köprü olmaz, sebebi söylenir", K.bul(g, f.i, f.j).is_empty() and "suyun" in g.place_why(f.i, f.j, "kopru")])
+	ok.append(["kıyıya dokununca da bulunur", not K.bul(g, s.a.x, s.a.y).is_empty()])
+	g.tech.kazik = 1
+	g.st.w = 100
+	g.st.s = 100
+	var b = g.place("kopru", s.i, s.j)
+	ok.append(["köprü kurulur, bedeli ödenir", b != null and b.k == "kopru" and int(g.st.w) == 100 - Game.BD.kopru.cost.w])
+	var kare: Array = g.bld_cells(b)
+	ok.append(["bütün kareleri kaplar", kare.size() == n and kare.all(func(c): return is_same(g.bld_at[c.y * Game.N + c.x], b))])
+	ok.append(["bitmeden geçilmez", kare.all(func(c): return not g.walk(c.x, c.y) and not g.walk_w(c.x, c.y))])
+	ok.append(["aynı yere ikinci köprü olmaz", not g.can_place(s.i, s.j, "kopru")])
+	# köylü kıyıya gelip kurar
+	var v: Dictionary = g.vil[1]
+	v.x = s.a.x + 0.5
+	v.y = s.a.y + 0.5
+	v.job = null
+	b.pri = true
+	ok.append(["işçi kıyıya yollanır", g.try_build(v) and is_same(v.job.b, b)])
+	var kuru := true
+	for q in 4000:
+		if b.done or v.job == null or v.job.type != "build":
+			break
+		v.hunger = 0
+		v.th = 0
+		g.update_v(v, 0.05)
+		kuru = kuru and (b.done or not g.is_water(floori(v.x), floori(v.y)))
+	ok.append(["işçi kıyıdan kurar, suya girmez", b.done and kuru])
+	ok.append(["bitince geçilir", kare.all(func(c): return g.walk(c.x, c.y) and g.walk_w(c.x, c.y) and g.walk_r(c.x, c.y))])
+	ok.append(["sürü köprüye çıkmaz", kare.all(func(c): return not g.walk_a(c.x, c.y))])
+	var yol = g.astar(s.a.x, s.a.y, s.b.x, s.b.y)
+	ok.append(["karşıya köprüden gidilir (%d adım)" % (yol.size() if yol != null else -1), yol != null and yol.size() <= n + 4])
+	v.x = s.a.x + 0.5
+	v.y = s.a.y + 0.5
+	v.job = null
+	g.go_to(v, s.b.x, s.b.y)
+	for q in 3000:
+		if g.move(v, 0.05):
+			break
+	ok.append(["köylü karşıya yürür", floori(v.x) == s.b.x and floori(v.y) == s.b.y])
+	# kayıt
+	var d = JSON.parse_string(JSON.stringify(g.ser()))
+	var g2 := Game.new()
+	g2.load_data(d)
+	var b2 = g2.bld_at[s.j * Game.N + s.i]
+	ok.append(["kayıttan aynı köprü gelir", b2 != null and b2.k == "kopru" and b2.done and b2.w == b.w and b2.h == b.h and int(b2.yon) == int(b.yon) and kare.all(func(c): return is_same(g2.bld_at[c.y * Game.N + c.x], b2)) and g2.astar(s.a.x, s.a.y, s.b.x, s.b.y) != null])
+	# yıkım: üstündeki kıyıya çekilir, malzeme kıyıda kalır
+	var o: Vector2i = kare[n / 2]
+	v.x = o.x + 0.5
+	v.y = o.y + 0.5
+	v.job = null
+	g.yig = []
+	Game.Yik.isaret(g, b, true)
+	ok.append(["sökülmek üzere işaretlenir", b.get("yk", false)])
+	Game.Yik.kaldir(g, b)
+	ok.append(["yıkılınca üstündeki kıyıda", not g.is_water(floori(v.x), floori(v.y))])
+	ok.append(["yıkılınca sular yine kapalı", kare.all(func(c): return not g.walk(c.x, c.y) and g.bld_at[c.y * Game.N + c.x] == null)])
+	ok.append(["malzemesi karada kalır", g.yig.size() > 0 and g.yig.all(func(y): return not g.is_water(floori(y.x), floori(y.y)))])
+
+func _oyun_ezgi(ok: Array) -> void:
+	var g := _koy(1, 12)
+	g.seen.fill(1)
+	g.raiders = []
+	g.wolves = []
+	g.weather = null
+	var O := Game.Oyn
+	var f := g.fire()
+	var b = null
+	for r in range(3, 12):
+		for i in range(f.i - r, f.i + r + 1):
+			for j in range(f.j - r, f.j + r + 1):
+				if b == null and g.can_place(i, j, "oyun") and O._halka_bos(g, {"i": i, "j": j}):
+					b = g.add_bld("oyun", i, j, true)
+	ok.append(["oyun yeri kurulur", b != null])
+	var gun := floorf(g.t / Game.DAY) * Game.DAY
+	g.t = gun + Game.DAY * 0.4
+	var C := []
+	for n in 7:
+		C.append(g.add_vil(b.i + 0.5, b.j + 2.5, true))
+	var gelen := C.filter(func(c): return O.dene(g, c))
+	ok.append(["altı çocuk oynar, yedinciye yer yok (%d)" % gelen.size(), gelen.size() == 6])
+	var yer := {}
+	for c in gelen:
+		yer[int(c.job.n)] = 1
+	ok.append(["herkesin yeri ayrı", yer.size() == 6])
+	for q in 200:
+		for c in gelen:
+			if c.job != null:
+				O.adim(g, c, c.job, 0.05)
+	ok.append(["oynayan çocuk o gün oynamış sayılır", gelen.all(func(c): return int(c.get("oyd", -9)) == g.day)])
+	ok.append(["oynarken yapının yanında kalır", gelen.all(func(c): return Vector2(c.x - b.i - 0.5, c.y - b.j - 0.5).length() < 1.8)])
+	g.t = gun + Game.DAY * 0.86
+	for c in gelen:
+		if c.job != null:
+			O.adim(g, c, c.job, 0.05)
+	ok.append(["akşam oyun biter", gelen.all(func(c): return c.job == null) and not O.dene(g, gelen[0])])
+	# --- kaval ve davul
+	var otur := func(kac: int) -> void:
+		var n := 0
+		for v in g.vil:
+			v.job = null
+			if not v.child and n < kac:
+				v.job = {"type": "hearth", "ph": "sit", "n": n, "sx": v.x, "sy": v.y}
+				n += 1
+	g.last_death = -99
+	otur.call(2)
+	ok.append(["iki kişiyle çalınmaz", Game.Ezgi.bak(g).is_empty()])
+	otur.call(6)
+	var e: Dictionary = Game.Ezgi.bak(g).duplicate()
+	ok.append(["üçten çoksa biri kaval, biri davul", not e.is_empty() and e.k != e.d])
+	var kv = g.vil_by_id(int(e.k))
+	ok.append(["roller doğru", Game.Ezgi.rol(g, kv) == "k" and Game.Ezgi.rol(g, g.vil_by_id(int(e.d))) == "d" and Game.Ezgi.rol(g, C[0]) == ""])
+	ok.append(["ilk kez çalınınca öyküye yazılır", g.oyku.any(func(q): return "kaval" in str(q))])
+	g.ezgi = {}
+	ok.append(["kavalcı hep aynı kişi", int(Game.Ezgi.bak(g).k) == int(e.k)])
+	kv.job = null
+	ok.append(["kavalcı kalkınca başkası alır", int(Game.Ezgi.bak(g).get("k", e.k)) != int(e.k)])
+	g.last_death = g.day
+	ok.append(["yas gününde çalınmaz", Game.Ezgi.bak(g).is_empty()])
+	g.last_death = -99
+	g.t = gun + Game.DAY * 0.4
+	ok.append(["gündüz çalınmaz", Game.Ezgi.bak(g).is_empty()])
+
 func _kucuk(ok: Array) -> void:
 	var g := _koy(1, 12)
 	var f := g.fire()
