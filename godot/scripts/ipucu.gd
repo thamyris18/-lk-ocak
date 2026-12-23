@@ -105,7 +105,7 @@ static func zincir(ui, k: String, boy := 28.0) -> HBoxContainer:
 		var isim: String = a[1] if a is Array else (g.BD[ad.substr(5)].name if bina else Game.buyuk(g.RESN.get(ad, ad)))
 		var yok: bool = bina and g.count(ad.substr(5)) == 0
 		r.soluk = yok
-		var y: Label = Stil.yazi(isim, 10, Color("ff9a80") if yok else (ui.FIRE if bina else ui.INK), true)
+		var y: Label = Stil.yazi(isim, 10 if L[k].h.size() < 6 or boy > 28.0 else 9, Color("ff9a80") if yok else (ui.FIRE if bina else ui.INK), true)
 		y.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		y.custom_minimum_size = Vector2(40, 0)
 		v.add_child(y)
