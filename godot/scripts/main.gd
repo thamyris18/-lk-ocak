@@ -1,6 +1,7 @@
 extends Node2D
 ## Ana sahne: oyunu kurar, kamerayı ve dokunmatik girişi yönetir, gece-gündüz ışığını ve kaydı yapar.
 
+const Kayit := preload("res://scripts/kayit.gd")
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
@@ -88,19 +89,16 @@ func _ortak(d: OS.SystemDir, ad: String) -> String:
 	return k.path_join(ad) if k != "" else ""
 
 func _cfg_load() -> void:
-	if FileAccess.file_exists(CFG):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(CFG))
-		if typeof(d) == TYPE_DICTIONARY:
-			for k in cfg:
-				if d.has(k):
-					cfg[k] = d[k]
+	var d = Kayit.oku(CFG)
+	if d != null:
+		for k in cfg:
+			if d.has(k):
+				cfg[k] = d[k]
 	cfg.ui = int(cfg.ui)
 
 func cfg_set(k: String, v) -> void:
 	cfg[k] = v
-	var f := FileAccess.open(CFG, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(cfg))
+	Kayit.yaz(CFG, JSON.stringify(cfg))
 	if k == "ui":
 		_fit_ui()
 	if k == "edges" and ui != null:
@@ -235,12 +233,17 @@ func _ready() -> void:
 			cam.zoom = Vector2.ONE * 1.6
 	elif not _load():
 		# ilk açılış: köy öğreticiyle hazır ama durur; karşılama penceresi seçtirir
+		var okunamadi: bool = Kayit.var_mi(SAVE) and not hs.begins_with("#demo")
+		if okunamadi:
+			Kayit.ayir(SAVE)   # kayıt var ama açılmıyor: yeni köy üstüne yazmasın, dosya saklansın
 		_start_fresh(1, true)
 		if not hs.begins_with("#demo"):
 			g.speed = 0
-			ui.show_acilis(true)
+			ui.show_acilis(true, "Kayıtlı köyün açılamadı. Dosyası silinmedi, saklandı. Kayıt yuvandan ya da yedeğinden devam edebilirsin." if okunamadi else "")
 	elif not hs.begins_with("#demo"):
-		ui.show_acilis(false)
+		ui.show_acilis(false, "Son kayıt yarım kalmıştı; köyün bir önceki kayıttan açıldı." if yedekten else "")
+	if not hs.begins_with("#"):
+		_kurtar()
 	perf_on = hs.contains("perf")
 	if hs.begins_with("#demo"):
 		_demo()
@@ -1121,7 +1124,7 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 
 func new_game(diff := 1, tut := false, scen := "") -> void:
 	if not demo:   # deneme kipinde gerçek kayıt silinmesin
-		DirAccess.remove_absolute(SAVE)
+		Kayit.sil(SAVE)
 	ui.kab_seen = false
 	ui.adv_on = false
 	ui.win_box.visible = false   # eski zafer penceresi yeni oyunda kalmasın
@@ -2010,18 +2013,22 @@ func _pwa_update() -> void:
 	else:
 		ui.show_toast("Oyunun yeni sürümü indi: sayfayı kapatıp açınca gelir.", false)
 
+var kayit_hata := false   # son kayıt yazılamadı: uyarı bir kez çıkar, düzelince sıfırlanır
+var yedekten := false     # son yükleme asıl dosyadan değil bir önceki kayıttan yapıldı
+
 func save_game() -> void:
 	if demo:
 		return
 	if g.over or g.vil.is_empty():
 		if g.over and not demo:
-			DirAccess.remove_absolute(SAVE)   # kabile dağıldı: yeniden açınca dirilmesin
+			Kayit.sil(SAVE)   # kabile dağıldı: yeniden açınca dirilmesin
 		return
 	var d := g.ser()
 	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(d))
+	var ok: bool = Kayit.yaz(SAVE, JSON.stringify(d))
+	if not ok and not kayit_hata and ui != null:
+		ui.show_toast("Oyun kaydedilemedi! Telefonda boş yer kalmamış olabilir. Son sağlam kayıt duruyor.", true)
+	kayit_hata = not ok
 
 var bg_speed := 1
 
@@ -2030,10 +2037,10 @@ func slot_path(k: int) -> String:
 	return "user://ilk-ocak-yuva%d.json" % k
 
 func slot_info(k: int) -> String:
-	if not FileAccess.file_exists(slot_path(k)):
+	if not Kayit.var_mi(slot_path(k)):
 		return "Boş"
-	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(k)))
-	if typeof(d) != TYPE_DICTIONARY:
+	var d = Kayit.oku(slot_path(k))
+	if d == null:
 		return "Bozuk kayıt"
 	var sc: String = d.get("scen", "")
 	return "Gün %d · %d kişi · %s · %s" % [int(d.get("day", 0)) + 1, d.get("vil", []).size(), Game.SCEN.get(sc, Game.SCEN[""]).name, d.get("saved_at", "")]
@@ -2044,14 +2051,30 @@ func slot_save(k: int) -> bool:
 	var d := g.ser()
 	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
 	d.saved_at = Time.get_datetime_string_from_system().replace("T", " ").substr(0, 16)
-	var f := FileAccess.open(slot_path(k), FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(d))
-	return true
+	return Kayit.yaz(slot_path(k), JSON.stringify(d))
+
+## Önceki bir açılışta okunamayan kayıt sonradan (oyun güncellenince) açılabiliyorsa boş yuvaya konur
+func _kurtar() -> void:
+	var b := SAVE + ".bozuk"
+	var d = Kayit.coz(b)
+	if d == null or not _denenir(d):
+		return
+	for k in range(1, 4):
+		if not Kayit.var_mi(slot_path(k)):
+			if Kayit.yaz(slot_path(k), JSON.stringify(d)):
+				DirAccess.remove_absolute(b)
+				ui.show_toast("Açılamayan eski köyün kurtarıldı: Kayıt yuvaları, %d. yuva." % k, true)
+			return
+
+## kayıt gerçekten yükleniyor mu: ayrı bir oyunda denenir
+func _denenir(d: Dictionary) -> bool:
+	var n0 := Game.N   # Game.N bütün oyunlarca paylaşılır: deneme açık oyunun harita boyunu değiştirmesin
+	var ok: bool = Game.new().load_data(d) == true
+	Game.N = n0
+	return ok
 
 func slot_load(k: int) -> bool:
-	if not FileAccess.file_exists(slot_path(k)) or not _load(slot_path(k)):
+	if not _load(slot_path(k)):
 		return false
 	ui.win_box.visible = false
 	ui.kab_seen = false
@@ -2071,7 +2094,10 @@ const BACKUP_PRE := "IO1:"
 var _js_cb   # JavaScript geri çağrısı silinmesin diye tutulur
 
 func _read_text(p: String):
-	return FileAccess.get_file_as_string(p) if FileAccess.file_exists(p) else null
+	for q in Kayit.adaylar(p):   # asıl dosya bozuksa bir önceki kayıt
+		if Kayit.coz(q) != null:
+			return FileAccess.get_file_as_string(q)
+	return null
 
 func backup_code() -> String:
 	save_game()
@@ -2117,17 +2143,17 @@ func backup_restore(code: String) -> String:
 		return "Yedek kodu bozuk ya da eksik."
 	# önce oyun kaydı gerçekten yükleniyor mu dene
 	if d.get("save") != null:
-		var gd = JSON.parse_string(str(d.save))
-		# Game.N bütün oyunlarca paylaşılır: deneme yüklemesi açık oyunun harita boyunu değiştirmesin
-		var n0 := Game.N
-		var tried: bool = typeof(gd) == TYPE_DICTIONARY and Game.new().load_data(gd)
-		Game.N = n0
-		if not tried:
+		var gd = Kayit.metin_coz(str(d.save))
+		if gd == null or not _denenir(gd):
 			return "Yedekteki oyun kaydı okunamadı."
-	_write_text(SAVE, d.get("save"))
+		if not Kayit.yaz(SAVE, str(d.save)):
+			return "Yedek yazılamadı: telefonda boş yer kalmamış olabilir."
+	# yedekte olmayan ya da okunamayan yuva, eldeki yuvayı silmez
 	var sl: Array = d.get("slots", [])
 	for k in range(1, 4):
-		_write_text(slot_path(k), sl[k - 1] if sl.size() >= k else null)
+		var yd = Kayit.metin_coz(str(sl[k - 1])) if sl.size() >= k and sl[k - 1] != null else null
+		if yd != null and _denenir(yd):
+			Kayit.yaz(slot_path(k), str(sl[k - 1]))
 	if typeof(d.get("meta")) == TYPE_DICTIONARY:
 		for k in meta:
 			meta[k] = d.meta.get(k, meta[k])
@@ -2163,15 +2189,6 @@ func backup_restore(code: String) -> String:
 		ui.render_jobs()
 	return ""
 
-func _write_text(p: String, t) -> void:
-	if t == null:
-		if FileAccess.file_exists(p):
-			DirAccess.remove_absolute(p)
-		return
-	var f := FileAccess.open(p, FileAccess.WRITE)
-	if f:
-		f.store_string(str(t))
-
 func _backup_done(code: String) -> void:
 	var err := backup_restore(code)
 	ui.backup_result(err)
@@ -2202,21 +2219,28 @@ func backup_from_clip() -> void:
 	JavaScriptBridge.eval("(function(){if(!navigator.clipboard||!navigator.clipboard.readText){window.ioCb('');return;}navigator.clipboard.readText().then(function(t){window.ioCb(t);}).catch(function(){window.ioCb('');});})()", true)
 
 func _load(path := SAVE) -> bool:
-	if not FileAccess.file_exists(path):
-		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if typeof(d) != TYPE_DICTIONARY:
-		return false
-	var bak := g.ser()
-	if not g.load_data(d):
-		g.load_data(bak)   # bozuk kayıt: eldeki oyun bozulmasın
+	yedekten = false
+	var eski = null
+	for y in Kayit.adaylar(path):   # asıl dosya, olmazsa bir önceki kayıt
+		var d = Kayit.coz(y)
+		if d == null:
+			continue
+		if eski == null and not g.vil.is_empty():   # uygulama yeni açıldıysa geri dönülecek köy yok
+			eski = g.ser()
+		if not g.load_data(d):
+			if eski != null:
+				g.load_data(eski)   # açılmayan kayıt: eldeki oyun bozulmasın
+			continue
+		if y.ends_with(".bak"):
+			yedekten = true
+			Kayit.ayir(path)
 		ground.refresh()
-		return false
+		if d.has("cam"):
+			cam.position = Vector2(d.cam[0], d.cam[1])
+			cam.zoom = Vector2.ONE * d.cam[2]
+		return true
 	ground.refresh()
-	if d.has("cam"):
-		cam.position = Vector2(d.cam[0], d.cam[1])
-		cam.zoom = Vector2.ONE * d.cam[2]
-	return true
+	return false
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and ui != null:
@@ -2274,17 +2298,14 @@ func _side_tick(dt: float) -> void:
 
 # ---------------- başarımlar ve kilitler (oyunlar arası kayıt) ----------------
 func _meta_load() -> void:
-	if FileAccess.file_exists(META):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(META))
-		if typeof(d) == TYPE_DICTIONARY:
-			for k in meta:
-				meta[k] = d.get(k, meta[k])
-			meta.legacy = int(meta.legacy)
+	var d = Kayit.oku(META)
+	if d != null:
+		for k in meta:
+			meta[k] = d.get(k, meta[k])
+		meta.legacy = int(meta.legacy)
 
 func _meta_save() -> void:
-	var f := FileAccess.open(META, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(meta))
+	Kayit.yaz(META, JSON.stringify(meta))
 
 func _meta_tick() -> void:
 	if demo or (g.vil.is_empty() and not g.lost):

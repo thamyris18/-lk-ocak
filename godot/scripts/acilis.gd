@@ -127,7 +127,7 @@ func ac(ilk: bool, not_ := "") -> void:
 	_bosalt(dugme)
 	_bosalt(bilgi_v)
 	if ilk:
-		alt_l.text = "Buz Çağı'nın sonunda beş kişi ilk ateşini yakıyor. Onları kışlardan ve akınlardan geçir, Tunç Çağı'na taşı."
+		alt_l.text = not_ if not_ != "" else "Buz Çağı'nın sonunda beş kişi ilk ateşini yakıyor. Onları kışlardan ve akınlardan geçir, Tunç Çağı'na taşı."
 		ui._mbtn(dugme, "Öğreticiyle başla", func(): kapat(1), "", "ana")
 		ui._mbtn(dugme, "Kendim seçeyim", func(): ui.ustte(ui.newg); ui.open_newg(), "yeni")
 		bilgi.visible = false
@@ -140,9 +140,10 @@ func ac(ilk: bool, not_ := "") -> void:
 	var iki := HBoxContainer.new()
 	iki.add_theme_constant_override("separation", 7)
 	dugme.add_child(iki)
-	if not ilk:
+	if not ilk or not_ != "":
 		ui._mbtn(iki, "Kayıtlar", func(): ui.render_slots(); ui.ustte(ui.slot_box); ui.slot_box.visible = true, "kayit")
-	ui._mbtn(iki, "Ayarlar", func(): ui.render_cfg(); ui.ustte(ui.cfg_box); ui.cfg_box.visible = true, "ayar")
+	if not ilk or not_ == "":   # kayıt açılamadıysa yerini Kayıtlar alır
+		ui._mbtn(iki, "Ayarlar", func(): ui.render_cfg(); ui.ustte(ui.cfg_box); ui.cfg_box.visible = true, "ayar")
 	if ilk:
 		ui._mbtn(iki, "Yedek", func(): ui.ustte(ui.bak_box); ui.bak_box.visible = true, "yedek")
 	visible = true

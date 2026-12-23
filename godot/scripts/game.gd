@@ -2397,7 +2397,21 @@ func _reset_p4() -> void:
 	horde_on = false
 	auto_add = {}
 
+## aramaların hatırladıkları önceki dünyaya aittir: yeni oyunda ve yüklemede silinir
+## (kalırsa oyun saati geri döndüğü için kaynak araması onlarca gün "az önce baktım, yok" der)
+func _onbellek_sil() -> void:
+	_fn_bos = {}
+	_pri_l = []
+	_pri_t = -99.0
+	_mv_t = -1.0
+	_rb_src = null
+	_rb_snt = -99.0
+	fx = []
+	fres = {}
+	fg_next = 1
+
 func _reset_p3() -> void:
+	_onbellek_sil()
 	kp = 0
 	tech = {}
 	age = 0
