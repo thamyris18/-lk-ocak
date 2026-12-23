@@ -400,6 +400,10 @@ func _ready() -> void:
 			for k in mini(4, g.vil.size()):
 				g.vil[k].age = 56.0 if k < 3 else 71.0
 			g.age_day()
+		elif hs.begins_with("#demohakkinda"):
+			# hakkında penceresi: #demohakkinda-<yapim|gizli|lisans>
+			g.tut = -1
+			ui.show_hakkinda.call_deferred(hs.substr(14) if hs.length() > 14 else "yapim")
 		elif hs.begins_with("#demosinav-"):
 			# yaklaşan sınav: #demosinav-<kis|kurak|salgin|fare|akin>, sonuna "-kart" gün gelmiş kartı, "-liste" açık liste
 			var sk := hs.substr(11).split("-")

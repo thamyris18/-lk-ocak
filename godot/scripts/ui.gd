@@ -12,6 +12,7 @@ const PANEL := Color(0.16, 0.11, 0.07, 0.9)
 const EDGE := Color(1, 0.86, 0.63, 0.25)
 const Stil := preload("res://scripts/stil.gd")
 const Ipu := preload("res://scripts/ipucu.gd")
+const Hakkinda := preload("res://scripts/hakkinda.gd")
 
 var lbl := {}
 var tday: Label
@@ -2948,6 +2949,17 @@ func show_nasil() -> void:
 	nasil_box.visible = true
 	ustte(nasil_box)
 
+# ---------------- hakkında: yapımcılar, gizlilik, lisanslar (hakkinda.gd) ----------------
+var hak
+var hak_box: PanelContainer
+
+func show_hakkinda(k := "yapim") -> void:
+	if hak == null:
+		hak = Hakkinda.new(self)
+		hak_box = hak.kutu
+		root_ref().add_child(hak_box)
+	hak.ac(k)
+
 # ---------------- yaklaşan sınav: hazırlık listesi (sinav.gd) ----------------
 var sinav_box: PanelContainer
 var sinav_v: VBoxContainer
@@ -4377,7 +4389,7 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (depo_box != null and depo_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -4715,6 +4727,7 @@ func _ready_d(root: Control) -> void:
 	_mbtn(mv, "Nasıl yapılır", func(): menu_box.visible = false; show_nasil(), "bilgi")
 	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true, "ayar")
 	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true), "foto")
+	_mbtn(mv, "Hakkında", func(): menu_box.visible = false; show_hakkinda(), "kisi")
 	root.add_child(menu_box)
 	# kayıt yuvaları
 	m = _modal(460)
@@ -4802,7 +4815,7 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	for p in [hak_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed

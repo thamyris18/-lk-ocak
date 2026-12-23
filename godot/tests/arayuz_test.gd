@@ -97,6 +97,30 @@ func senaryo() -> void:
 	var a0: int = say.call()
 	ui.kilit_b.pressed.emit()
 	ok.append(["işçiler: başta %d iş, açınca %d" % [a0, say.call()], a0 == 4 and say.call() == g.ROLES.size()])
+	# 8: hakkında: menüden açılır, üç sekme de ekrana sığar, lisans metinleri dolu, geri tuşu kapatır
+	var mb: Array = ui.menu_box.find_children("*", "Button", true, false).filter(func(b): return b.text == "Hakkında")
+	mb[0].pressed.emit()
+	var H = ui.hak
+	for k in ["yapim", "gizli", "lisans"]:
+		H.sekme[k].pressed.emit()
+		await bekle(6)
+		var r: Rect2 = H.kutu.get_global_rect()
+		ok.append(["hakkında %s ekranda (%d×%d)" % [k, r.size.x, r.size.y], ui.modal_open() and r.position.x >= 0 and r.position.y >= 0 and r.end.x <= 845 and r.end.y <= 391 and H.govde.get_child_count() > 4])
+	var uz := []
+	for b in H.govde.get_children().filter(func(c): return c is Button):
+		var ms := 0
+		b.pressed.emit()
+		var en := 0   # en uzun kare
+		for i in 110:
+			ms = Time.get_ticks_msec()
+			await process_frame
+			en = maxi(en, Time.get_ticks_msec() - ms)
+		var kap: Node = b.get_parent().get_child(b.get_index() + 1)
+		uz.append([kap.get_children().reduce(func(t, l): return t + l.text.length(), 0), en])
+	ok.append(["lisans metinleri dolu [harf, en uzun kare ms] %s" % [uz], uz.size() == 4 and uz[0][0] > 1000 and uz[1][0] > 3000 and uz[2][0] > 5000 and uz[3][0] > 50000])
+	ok.append(["geri tuşu hakkında penceresini kapatır", ui.geri() and not H.kutu.visible and not ui.modal_open()])
+	# 9: site ile oyundaki gizlilik metni aynı (değişince tests/gizlilik_yaz.gd koşulur)
+	ok.append(["docs/gizlilik.html güncel", FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/gizlilik.html")) == H.html()])
 	Kayit.sil("user://ilk-ocak.json")
 	var n := 0
 	for o in ok:
