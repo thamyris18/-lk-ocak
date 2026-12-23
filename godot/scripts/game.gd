@@ -17,6 +17,7 @@ const Orm := preload("res://scripts/orman.gd")
 const Mad := preload("res://scripts/maden.gd")
 const Agil := preload("res://scripts/agil.gd")
 const Ev := preload("res://scripts/evler.gd")
+const Yik := preload("res://scripts/yikim.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
@@ -867,7 +868,7 @@ func bname(b: Dictionary) -> String:
 	return UPG[b.k].name if b.lv >= 2 and UPG.has(b.k) else BD[b.k].name
 
 func can_upgrade(b: Dictionary) -> String:
-	if not UPG.has(b.k) or not b.done or b.lv >= 2 or b.up:
+	if not UPG.has(b.k) or not b.done or b.lv >= 2 or b.up or b.get("yk", false):
 		return "no"
 	var u: Dictionary = UPG[b.k]
 	if not tech.has(u.tech):
@@ -2611,7 +2612,8 @@ func field_info(r: Rect2i, old := Rect2i(), ek := "arpa") -> Dictionary:
 	var lif: float = a / 4.0 * float(EKIN[ek].get("lif", 0.0))
 	var pop := vil.size()
 	var per := DK * tore_food() * diff_food() * (1.0 + mini(40, maxi(0, pop - 20)) * 0.01) * SDAYS * 4.5 * 1.15   # bozulma payıyla
-	return {"n": n, "area": a, "lif": roundi(lif), "lif_y": roundi(lif * field_turns(ek)), "bad": bad, "trees": trees, "rocks": rocks, "cost": field_cost(n), "harvest": roundi(har), "year": roundi(year / 10.0) * 10, "feeds": floori(year / per), "farmers": ceili(a / 4.0), "seed": ceili(n / 4.0)}
+	var gone := old.get_area() - old.intersection(r).get_area()
+	return {"n": n, "gone": gone, "area": a, "lif": roundi(lif), "lif_y": roundi(lif * field_turns(ek)), "bad": bad, "trees": trees, "rocks": rocks, "cost": field_cost(n), "harvest": roundi(har), "year": roundi(year / 10.0) * 10, "feeds": floori(year / per), "farmers": ceili(a / 4.0), "seed": ceili(n / 4.0)}
 
 func field_why(r: Rect2i, inf: Dictionary) -> String:
 	if not inf.bad.is_empty():
@@ -2619,8 +2621,8 @@ func field_why(r: Rect2i, inf: Dictionary) -> String:
 		if inb(c.x, c.y) and res_at[c.y * N + c.x] != null:
 			return "Buraya tarla olmaz."
 		return place_why(c.x, c.y, "field").replace("inşa edilemez", "tarla açılamaz")
-	if inf.n <= 0:
-		return "Büyütmek için köşeden çek."
+	if inf.n <= 0 and inf.gone <= 0:
+		return "Köşeden dışa çek: büyür. İçe çek: küçülür."
 	if st.w < inf.cost:
 		return "%d odun gerek, %d var." % [inf.cost, int(st.w)]
 	return ""
@@ -2683,8 +2685,6 @@ func _unbury_res(q: int) -> void:
 ## tarla kur ya da büyüt (fg >= 0). Başarılıysa ilk parsel, değilse null
 func place_field(r: Rect2i, fg := -1, ek := "arpa") -> Variant:
 	var old := field_rect(fg) if fg >= 0 else Rect2i()
-	if fg >= 0:
-		r = r.merge(old)
 	if r.size.x < 1 or r.size.y < 1 or r.size.x > FIELD_MAX or r.size.y > FIELD_MAX:
 		return null
 	var inf := field_info(r, old)
@@ -2692,6 +2692,10 @@ func place_field(r: Rect2i, fg := -1, ek := "arpa") -> Variant:
 	if why != "":
 		toast.emit(why, false)
 		return null
+	if inf.gone > 0:   # küçülen kenar: kareler kalkar, odunu yerde kalır
+		var gw := Yik.kucult(self, fg, r)
+		toast.emit("Tarla küçüldü%s." % (", %d odun yerde kaldı" % gw if gw > 0 else ""), false)
+		old = field_rect(fg)
 	st.w -= inf.cost
 	if fg < 0:
 		fg = fg_next
@@ -3664,8 +3668,18 @@ func nearest_drop(v: Dictionary) -> Variant:
 			best = b
 	return best
 
+## yapıcı isteyen yapı: kurulan, yükseltilen, sökülecek ya da güçlendirilen
+func acik_is(b: Dictionary) -> bool:
+	if b.get("yk", false):   # olgun ekin varsa önce biçilsin
+		return b.k != "field" or b.stage != "ripe" or want.get("farm", 0) <= 0
+	return not b.done or b.up or b.get("dg", "") != ""
+
 func try_build(v: Dictionary) -> bool:
-	var open := bld.filter(func(b): return (not b.done or b.up) and vil.filter(func(o): return o.job != null and o.job.type == "build" and o.job.b == b).size() < (3 if b.pri else 2))
+	var kim := []   # şantiyelerdeki köylülerin yapıları
+	for o in vil:
+		if o.job != null and o.job.type == "build":
+			kim.append(o.job.b)
+	var open := bld.filter(func(b): return acik_is(b) and kim.reduce(func(t, q): return t + (1 if is_same(q, b) else 0), 0) < (3 if b.pri else (1 if WALLS.has(b.k) and b.done else 2)))
 	open.sort_custom(func(a, b): return (-1e4 if a.pri else 0.0) + d2(a.i, a.j, v.x, v.y) < (-1e4 if b.pri else 0.0) + d2(b.i, b.j, v.x, v.y))
 	for b in open.slice(0, 3):   # ulaşılamayan bir şantiye ötekileri durdurmasın
 		if go_to(v, b.i, b.j):
@@ -3684,7 +3698,7 @@ func try_gather(v: Dictionary, kinds: Array) -> bool:
 
 func try_farm(v: Dictionary) -> bool:
 	var s := season()
-	var c := bld.filter(func(b): return b.k == "field" and b.done and b.cl < 1 and (b.stage == "ripe" or (b.stage == "empty" and not b.rest and ekilecek(b) != "")))
+	var c := bld.filter(func(b): return b.k == "field" and b.done and b.cl < 1 and (b.stage == "ripe" or (b.stage == "empty" and not b.rest and not b.get("yk", false) and ekilecek(b) != "")))
 	c.sort_custom(func(a, b): return (-50.0 if a.stage == "ripe" else 0.0) + d2(a.i, a.j, v.x, v.y) < (-50.0 if b.stage == "ripe" else 0.0) + d2(b.i, b.j, v.x, v.y))
 	for f in c:
 		if go_to(v, f.i + (int(f.w) - 1) / 2, f.j + (int(f.h) - 1) / 2):
@@ -4387,12 +4401,20 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.cool = 0.2
 		"build":
 			var b = j.b
-			if (b.done and not b.up) or not bld.has(b):
+			if not acik_is(b) or not bld.has(b):
 				v.job = null
 				return
 			if j.ph == "go":
 				if move(v, dt):
 					j.ph = "work"
+			elif b.get("yk", false):
+				v.an += dt
+				if Yik.sok(self, v, b, dt):
+					v.job = null
+			elif b.get("dg", "") != "":
+				v.an += dt
+				if Yik.guc_isle(self, v, b, dt):
+					v.job = null
 			elif b.up and b.done:
 				v.an += dt
 				b.uprog += dt * mult(v, "build")
@@ -5751,6 +5773,10 @@ func ser() -> Dictionary:
 		bb.append({"k": b.k, "i": b.i, "j": b.j, "prog": b.prog, "done": b.done, "stage": b.stage, "g": b.g, "pri": b.pri, "lv": b.lv, "up": b.up, "uprog": b.uprog, "fert": b.fert, "rest": b.rest, "moved": b.get("moved", false), "wy": b.get("wy", 0), "gn": b.get("gn", 0)})
 		if b.k == "tower":
 			bb[-1].ok = int(b.ok)
+		if b.get("yk", false):
+			bb[-1].yk = snappedf(float(b.get("ykp", 0.0)), 0.01)
+		if b.get("dg", "") != "":
+			bb[-1].dg = [b.dg, snappedf(float(b.get("dgp", 0.0)), 0.01)]
 		if b.k == "pen":
 			bb[-1].ac = int(b.get("ac", 0))
 			bb[-1].bak = int(b.get("bak", -1))
@@ -6017,6 +6043,12 @@ func load_data(d: Dictionary) -> bool:
 		n.gn = int(b.get("gn", 0))
 		if b.k == "tower":
 			n.ok = int(b.get("ok", KuleOk.YER))
+		if b.has("yk"):
+			n.yk = true
+			n.ykp = float(b.yk)
+		if b.get("dg") is Array and WALLS.has(b.dg[0]) and WALLS.has(b.k):
+			n.dg = str(b.dg[0])
+			n.dgp = float(b.dg[1])
 		if b.k == "pen":
 			n.ac = int(b.get("ac", 0))
 			n.bak = int(b.get("bak", -1))
@@ -7171,32 +7203,31 @@ func _demolish_field(fg: int) -> void:
 	assign_roles()
 	jobs_changed.emit()
 
-func demolish(b: Dictionary) -> void:
+## yapıyı hemen kaldırır. yere: malzeme depoya değil yerine yığın olarak kalır (köylü söktü; tarlada yalnız o parsel)
+func demolish(b: Dictionary, yere := false) -> void:
 	if b.k == "fire" or not bld.has(b):
 		return
-	if b.k == "field":
+	if b.k == "field" and not yere:
 		_demolish_field(b.fg)
 		return
-	var c: Dictionary = BD[b.k].cost
-	var half: bool = b.done or b.get("moved", false) or b.get("sprung", false)   # tetiklenmiş tuzak da kullanılmış sayılır
-	var f := 0.5 if half else 1.0
-	st.w += floori(c.w * f)
-	st.s += floori(c.s * f)
-	if b.k == "anit":
-		st.cu += 2 if half else 4   # anıtın bakırı da geri gelir
-	if UPG.has(b.k) and (b.up or b.lv >= 2):
-		var uc: Dictionary = UPG[b.k].cost
-		var uf := 1.0 if b.up else 0.5
-		st.w += floori(uc.w * uf)
-		st.s += floori(uc.s * uf)
-	remove_bld(b)
+	var dn := Yik.donen(self, b)
+	var half: bool = dn.half
+	if yere:
+		remove_bld(b)
+		Yik.yigin(self, bld_mid(b), dn)
+	else:
+		st.w += dn.w
+		st.s += dn.s
+		st.cu += dn.cu   # anıtın bakırı da geri gelir
+		remove_bld(b)
 	if b.k == "odunluk" and st.yk > Odun.yer(self):   # sığmayan istif depoya odun olarak döner
 		st.w += floori((st.yk - Odun.yer(self)) / float(Odun.KAT))
 		st.yk = Odun.yer(self)
 	for v in vil:
 		if v.carry != null and v.carry.r == "clay" and v.job == null:
 			v.carry = null
-	say("%s yıkıldı.%s" % [BD[b.k].name, " Malzemenin yarısı geri alındı." if half else " Malzeme geri alındı."], false, b.i + 0.5, b.j + 0.5)
+	if not yere:
+		say("%s yıkıldı.%s" % [BD[b.k].name, " Malzemenin yarısı geri alındı." if half else " Malzeme geri alındı."], false, b.i + 0.5, b.j + 0.5)
 	assign_roles()
 	jobs_changed.emit()
 
@@ -7343,7 +7374,7 @@ func mgr_target() -> Dictionary:
 	var fc := forecast()
 	var cp := scap()
 	# biraz boşta kalsın: inşaat yapar. Küçük kabilede (8 yetişkinden az) yalnız bekleyen inşaat varsa
-	var pend := bld.any(func(b): return not b.done or b.up)
+	var pend := bld.any(acik_is)
 	var L := {"n": A - maxi(1 if (pend or A >= 8) else 0, roundi(A * (0.3 if f == "yapi" else 0.15)))}
 	var give := func(k: String, n: int) -> void:
 		var m := mini(mini(n, slots(k) - int(t[k])), int(L.n))

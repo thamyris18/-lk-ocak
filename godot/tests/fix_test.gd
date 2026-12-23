@@ -1,6 +1,12 @@
 extends SceneTree
 # Oyun testinde bulunan hataların düzeltmelerini doğrular
 func _init():
+	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
+		seed(1)
+		var oky := []
+		_yikim(oky)
+		_bitir(oky)
+		return
 	seed(20261218)   # aynı sırayla rastgele: denetimler kararlı olsun
 	var ok := []
 	if "yeni" in OS.get_cmdline_user_args():   # yalnız tarla ve silah denetimleri (kısa)
@@ -10,6 +16,7 @@ func _init():
 		_zincir(ok)
 		_ekmek(ok)
 		_mallar(ok)
+		_yikim(ok)
 		_harita_on(ok)
 		_bitir(ok)
 		return
@@ -1604,6 +1611,7 @@ func _init():
 		_zincir(ok)
 		_ekmek(ok)
 		_mallar(ok)
+		_yikim(ok)
 		_harita_on(ok)
 	_bitir(ok)
 
@@ -2544,6 +2552,164 @@ func _mallar(ok: Array) -> void:
 		b.erase("ok")
 	var g3 := Game.new()
 	ok.append(["eski kayıt açılır: kule oklu, külçe payı var", g3.load_data(dd) and g3.bld.any(func(b): return b.k == "tower" and b.ok == Game.KuleOk.YER) and g3.st.bk == 4 and g3.tq == 3.0])
+
+## Yıkma, duvar güçlendirme, tarla küçültme (yikim.gd)
+func _yikim(ok: Array) -> void:
+	var Y = Game.Yik
+	var g := Game.new()
+	g.seed_override = 77
+	g.fresh_game()
+	g.st.merge({"w": 60, "s": 60, "f": 100, "wa": 60, "yk": 200}, true)
+	for e in g.vil:
+		e.role = ""
+		e.job = null
+	g.want = {}
+	g.mgr.on = false
+	g.wolf_roll = 1 << 20
+	var f := g.fire()
+	var c := Vector2i(f.i, f.j)
+	for y in range(c.y - 9, c.y + 10):   # çevre açık olsun
+		for x in range(c.x - 9, c.x + 10):
+			var o = g.res_at[y * g.N + x]
+			if o != null:
+				g.res_at[y * g.N + x] = null
+				g.res.erase(o)
+				g.res_k[o.k].erase(o)
+			var b0 = g.bld_at[y * g.N + x]
+			if b0 != null and b0.k != "fire":
+				g.remove_bld(b0)
+			if g.T(x, y).t == "w":
+				g.T(x, y).t = "g"
+	g._wdirty = true
+	# --- işaret: kendiliğinden kalkmaz, köylü söker, malzeme yerde kalır, sonra depoya gelir
+	var h := g.add_bld("hut", c.x + 3, c.y, true)
+	var hc: Dictionary = g.BD.hut.cost
+	var w0: int = g.st.w
+	ok.append(["yıkılacak yapı işaretlenir, hemen kalkmaz, malzeme gelmez", Y.isaret(g, h) and g.bld.has(h) and h.yk and g.st.w == w0])
+	ok.append(["sökülmeden vazgeçilir", Y.vazgec(g, h) and not h.yk and not g.acik_is(h)])
+	ok.append(["ocak yıkılmaz", not Y.isaret(g, f)])
+	Y.isaret(g, h)
+	var gk = JSON.parse_string(JSON.stringify(g.ser()))
+	h.ykp = 0.3
+	var say := 0
+	while g.bld_at[c.y * g.N + c.x + 3] != null and say < 4000:
+		g.decide(g.vil[0]) if g.vil[0].job == null else g.update_v(g.vil[0], 0.05)
+		say += 1
+	var yg: Array = g.yig.filter(func(y): return y.get("uz", false))
+	ok.append(["köylü söker (%.0f sn), yarısı yerde yığın olur" % (say * 0.05), say < 4000 and yg.size() == 1 and yg[0].r.w == hc.w / 2 and g.st.w == w0])
+	g.day += 12
+	g.Yig.gun(g)
+	ok.append(["yıkıntı çürümez (12 gün sonra yerinde)", g.yig.size() == 1 and g.yig[0].r.w == hc.w / 2])
+	var gy := Game.new()
+	gy.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["yığın uzun ömrüyle kayda girer", gy.yig.size() == 1 and gy.yig[0].get("uz", false)])
+	say = 0
+	while not g.yig.is_empty() and say < 6000:
+		if g.vil[0].job == null and g.vil[0].carry == null:
+			g.Yig.dene(g, g.vil[0])
+		g.update_v(g.vil[0], 0.05)
+		say += 1
+	while g.vil[0].carry != null and say < 9000:
+		g.update_v(g.vil[0], 0.05)
+		say += 1
+	ok.append(["yığın depoya taşınır (%d odun)" % (g.st.w - w0), g.yig.is_empty() and g.st.w == w0 + hc.w / 2])
+	var g2 := Game.new()
+	g2.load_data(gk)
+	var h2 = g2.bld_at[c.y * g.N + c.x + 3]
+	ok.append(["söküm işareti kayda girer", h2 != null and h2.get("yk", false)])
+	# --- kurulmamış yapı hemen iptal, malzeme tam
+	w0 = g.st.w
+	var hy = g.place("hut", c.x + 3, c.y)
+	Y.isaret(g, hy)
+	ok.append(["kurulmamış yapı hemen iptal, malzeme tam döner", not g.bld.has(hy) and g.st.w == w0 and g.yig.is_empty()])
+	# --- alan
+	for q in 6:
+		g.add_bld("fence", c.x - 3 + q, c.y + 5, true)
+		g.add_bld("road", c.x - 3 + q, c.y + 4, true)
+	var ku := g.add_bld("rack", c.x, c.y + 6, true)
+	var r := Rect2i(c.x - 3, c.y + 4, 4, 3)
+	var oz: Dictionary = Y.ozet(g, Y.alan(g, r, "hepsi"))
+	ok.append(["alandaki yapılar ve dönecek malzeme sayılır (%s)" % oz.ad, oz.n == 9 and oz.w == 4 + g.BD.rack.cost.w / 2])
+	ok.append(["süzgeç yalnız istenen türü seçer", Y.alan(g, r, "duvar").size() == 4 and Y.alan(g, r, "yol").size() == 4 and Y.alan(g, r, "bina") == [ku] and Y.alan(g, r, "geri").is_empty()])
+	ok.append(["alan işaretlenir, alanla vazgeçilir", Y.alan_yap(g, r, "duvar") == 4 and Y.alan(g, r, "geri").size() == 4 and Y.alan(g, r, "duvar").is_empty() and Y.alan_yap(g, r, "geri") == 4 and not g.bld.any(Y.isaretli)])
+	# --- güçlendirme
+	var ci: Dictionary = g.bld_at[(c.y + 5) * g.N + c.x - 3]
+	g.tech.erase("kazik")
+	g.tech.erase("age2")
+	ok.append(["buluş yokken güçlendirme önerilmez", Y.gucler(g, ci).is_empty()])
+	g.tech.kazik = true
+	g.tech.age2 = true
+	var bi: Array = Y.bitisik(g, ci)
+	ok.append(["bitişik parçalar bulunur", bi.size() == 6 and Y.gucler(g, ci) == ["wall", "swall"]])
+	g.st.w = 5
+	ok.append(["malzeme yettiği kadar başlar, yalnız fark ödenir", Y.guclendir(g, bi, "wall") == 2 and g.st.w == 1 and ci.k == "fence" and ci.dg == "wall"])
+	ok.append(["güçlendirmeden vazgeçince fark döner", Y.guc_vazgec(g, ci) and g.st.w == 3 and ci.dg == ""])
+	Y.guc_vazgec(g, bi[1])
+	g.st.w = 100
+	Y.guclendir(g, [ci], "wall")
+	var g3 := Game.new()
+	g3.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["güçlendirme kayda girer", g3.bld_at[ci.j * g.N + ci.i].get("dg", "") == "wall"])
+	var hic := true
+	say = 0
+	while ci.k == "fence" and say < 4000:
+		g.decide(g.vil[0]) if g.vil[0].job == null else g.update_v(g.vil[0], 0.05)
+		hic = hic and g.bld_at[ci.j * g.N + ci.i] != null
+		say += 1
+	ok.append(["çit yerinde durarak kazık duvara döner (%.0f sn)" % (say * 0.05), ci.k == "wall" and ci.done and hic and ci.dg == ""])
+	g.vil[0].job = null
+	var s0: int = g.st.s
+	Y.guclendir(g, [ci], "swall")
+	while ci.k == "wall" and say < 9000:
+		g.decide(g.vil[0]) if g.vil[0].job == null else g.update_v(g.vil[0], 0.05)
+		say += 1
+	ok.append(["kazık duvar taşa döner, kazıkların yarısı yerde kalır", ci.k == "swall" and g.st.s == s0 - 4 and g.yig.any(func(y): return y.r.get("w", 0) == 2)])
+	# --- tarla küçültme
+	g.yig = []
+	g.st.w = 300
+	var tr := Rect2i(c.x - 8, c.y - 8, 6, 5)
+	var t0 = g.place_field(tr)
+	var fg: int = t0.fg
+	for b in g.field_group(fg):
+		b.done = true
+		b.prog = g.work_of(b)
+		b.stage = "growing"
+		b.g = 1.0
+		b.fert = 0.7
+	w0 = g.st.w
+	var yr := Rect2i(tr.position + Vector2i(1, 0), Vector2i(4, 3))
+	var inf := g.field_info(yr, tr)
+	var bek: int = Y.kucul_odun(g, fg, yr)
+	var tb = g.place_field(yr, fg)
+	var alan := 0
+	var tam := tb != null and g.field_rect(fg) == yr
+	for b in g.field_group(fg):
+		alan += b.w * b.h
+		tam = tam and b.done and b.stage == "growing" and is_equal_approx(b.fert, 0.7) and is_equal_approx(b.u, b.w * b.h / 4.0)
+		for k in g.bld_cells(b):
+			tam = tam and is_same(g.bld_at[k.y * g.N + k.x], b)
+	for y in range(tr.position.y, tr.end.y):
+		for x in range(tr.position.x, tr.end.x):
+			tam = tam and (g.bld_at[y * g.N + x] != null) == yr.has_point(Vector2i(x, y))
+	ok.append(["tarla küçülür: ekin ve verim durur, kareler boşalır (%d kare, %d odun yerde)" % [alan, bek], tam and alan == 12 and inf.gone == 18 and inf.cost == 0 and g.st.w == w0 and bek == 22 and g.yig.size() == 1 and g.yig[0].r.w == 22])
+	var yr2 := Rect2i(yr.position, Vector2i(2, 6))
+	g.place_field(yr2, fg)
+	ok.append(["bir yandan küçülüp öbür yandan büyür, yalnız yeni kareler ödenir", g.field_rect(fg) == yr2 and g.st.w == w0 - 15 and g.field_group(fg).reduce(func(t, b): return t + b.w * b.h, 0) == 12])
+	var gt := Game.new()
+	gt.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["küçülen tarla kayda girer", gt.field_rect(fg) == yr2])
+	# tarla sökümü: parsel parsel, olgun ekin önce biçilir
+	for b in g.field_group(fg):
+		b.done = true
+		b.stage = "empty"
+	g.field_group(fg)[0].stage = "ripe"
+	g.want = {"farm": 1}
+	Y.isaret(g, g.field_group(fg)[0])
+	ok.append(["sökülecek tarlada olgun parsel hasadı bekler", not g.acik_is(g.field_group(fg)[0]) and g.acik_is(g.field_group(fg)[1])])
+	g.want = {}
+	for b in g.field_group(fg):
+		Y.kaldir(g, b)
+	ok.append(["tarla parsel parsel sökülür", g.field_group(fg).is_empty()])
 
 ## Yeni kabile penceresindeki harita resmi, oynanacak haritanın aynısı mı (harita_on.gd)
 func _harita_on(ok: Array) -> void:

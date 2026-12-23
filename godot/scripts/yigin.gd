@@ -45,7 +45,8 @@ static func dolu(g) -> Array:
 	return a
 
 # ---------------- yığınlar ----------------
-static func birak(g, x: float, y: float, r: Dictionary) -> void:
+## gun: yerde kaç gün kalır; yakin: birleşeceği yığının en çok uzaklığı (karesi). Uzun ömürlü (yıkıntı) ile çürüyen mal karışmaz
+static func birak(g, x: float, y: float, r: Dictionary, gun := DAYAN, yakin := 1.2) -> void:
 	var m := {}
 	for k in r:
 		if int(r[k]) > 0:
@@ -53,16 +54,18 @@ static func birak(g, x: float, y: float, r: Dictionary) -> void:
 	if m.is_empty():
 		return
 	for y0 in g.yig:
-		if g.d2(y0.x, y0.y, x, y) < 1.2:
+		if g.d2(y0.x, y0.y, x, y) < yakin and y0.get("uz", false) == (gun > DAYAN):
 			for k in m:
 				y0.r[k] = int(y0.r.get(k, 0)) + m[k]
-			y0.d = maxi(y0.d, g.day + DAYAN)
+			y0.d = maxi(y0.d, g.day + gun)
 			return
 	if not g.walk(floori(x), floori(y)):   # suya ya da binanın içine düşmesin
 		var p: Vector2 = g.land_near(x, y, 1.5, func() -> float: return randf())
 		x = p.x
 		y = p.y
-	g.yig.append({"x": x, "y": y, "r": m, "d": g.day + DAYAN})
+	g.yig.append({"x": x, "y": y, "r": m, "d": g.day + gun})
+	if gun > DAYAN:
+		g.yig[-1].uz = true
 
 static func gun(g) -> void:
 	for y in g.yig:
@@ -146,7 +149,7 @@ static func ozet(g, y: Dictionary) -> String:
 	return ", ".join(y.r.keys().map(func(k): return "%d %s" % [y.r[k], g.RESN[k]]))
 
 static func yaz(g) -> Array:
-	return g.yig.map(func(y): return [snappedf(y.x, 0.01), snappedf(y.y, 0.01), y.r, y.d])
+	return g.yig.map(func(y): return [snappedf(y.x, 0.01), snappedf(y.y, 0.01), y.r, y.d] + ([1] if y.get("uz", false) else []))
 
 static func oku(g, d) -> void:
 	g.yig = []
@@ -158,3 +161,5 @@ static func oku(g, d) -> void:
 					if g.st.has(str(k)):
 						r[str(k)] = int(q[2][k])
 				g.yig.append({"x": float(q[0]), "y": float(q[1]), "r": r, "d": int(q[3])})
+				if q.size() > 4:
+					g.yig[-1].uz = true

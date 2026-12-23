@@ -21,6 +21,18 @@ func check(tag: String) -> void:
 			note("%s NaN kaynak %s" % [tag, r])
 		elif x < -0.01:
 			note("%s eksi kaynak %s=%s" % [tag, r, x])
+	var kar := 0   # yapı kareleri ile kare tablosu tutuyor mu
+	for b in g.bld:
+		for c in g.bld_cells(b):
+			kar += 1
+			if not is_same(g.bld_at[c.y * Game.N + c.x], b):
+				note("%s yapı karesi bozuk %s (%d,%d)" % [tag, b.k, c.x, c.y])
+	var dolu := 0
+	for b in g.bld_at:
+		if b != null:
+			dolu += 1
+	if dolu != kar:
+		note("%s boşta kalan yapı karesi: %d kare, %d yapı karesi" % [tag, dolu, kar])
 	for v in g.vil:
 		if is_nan(v.x) or is_nan(v.y) or v.x < 0 or v.y < 0 or v.x > Game.N or v.y > Game.N:
 			note("%s harita dışı köylü %s (%s,%s)" % [tag, v.name, v.x, v.y])
@@ -47,7 +59,7 @@ func place_rand(k: String) -> void:
 			return
 
 func act() -> void:
-	match rng.randi() % 12:
+	match rng.randi() % 14:
 		0, 1:
 			var av := []
 			for x in Game.TECH:
@@ -104,6 +116,24 @@ func act() -> void:
 				g.tore_set(tk[rng.randi() % tk.size()])
 			elif g.chief_v() != null and g.vil.size() > 3:
 				g.kill_vil(g.chief_v(), "kazada öldü")
+		12:
+			# alan çizip yık ya da vazgeç, duvarı güçlendir
+			var yc := Game.N / 2
+			var yr := Rect2i(yc + rng.randi_range(-14, 10), yc + rng.randi_range(-14, 10), rng.randi_range(1, 5), rng.randi_range(1, 5))
+			g.Yik.alan_yap(g, yr, ["hepsi", "duvar", "yol", "bina", "tarla", "geri"][rng.randi() % 6])
+			for b in g.bld:
+				if not g.Yik.gucler(g, b).is_empty():
+					g.Yik.guclendir(g, g.Yik.bitisik(g, b), g.Yik.gucler(g, b)[-1])
+					break
+		13:
+			# tarla aç, boyunu değiştir (küçülür, büyür ya da ikisi birden)
+			var fl := g.bld.filter(func(b): return b.k == "field" and not b.get("yk", false))
+			if fl.is_empty() or rng.randf() < 0.3:
+				var fc := Game.N / 2
+				g.place_field(Rect2i(fc + rng.randi_range(-14, 8), fc + rng.randi_range(-14, 8), rng.randi_range(2, 6), rng.randi_range(2, 6)))
+			else:
+				var fr: Rect2i = g.field_rect(fl[0].fg)
+				g.place_field(Rect2i(fr.position + Vector2i(rng.randi_range(-1, 1), rng.randi_range(-1, 1)), (fr.size + Vector2i(rng.randi_range(-2, 1), rng.randi_range(-2, 1))).max(Vector2i(2, 2))), fl[0].fg)
 
 func reload() -> void:
 	var d := g.ser()

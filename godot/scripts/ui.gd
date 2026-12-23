@@ -44,12 +44,12 @@ var bcat_btns := {}
 var bicon_age := -1
 ## inşa kategorileri (Game.BORDER sırası korunur)
 const BCAT := {
-	"koy": {"n": "Köy", "i": "b_hut", "k": ["hut", "store", "odunluk", "forester", "well", "road", "field"], "d": "Barınak, depo, orman, yakacak, su ve yollar."},
+	"koy": {"n": "Köy", "i": "b_hut", "k": ["hut", "store", "odunluk", "forester", "well", "road", "field", "yik"], "d": "Barınak, depo, orman, yakacak, su ve yollar."},
 	"yiy": {"n": "Yiyecek", "i": "ic_berry", "k": ["lodge", "fish", "ogut", "firin", "rack", "pen"], "d": "Av, balık, ekmek, ağıl ve yiyecek saklama."},
 	"zan": {"n": "Zanaat", "i": "ic_pot", "k": ["pottery", "workshop", "gergi", "tezgah", "tailor", "dokum", "healer", "otcu", "market"], "d": "Çömlek, alet, deri, kumaş, maden, şifa ve ticaret."},
 	"inan": {"n": "İnanç", "i": "b_totem", "k": ["grave", "totem", "shaman", "menhir", "anit"], "d": "Kültür, mutluluk ve kabilenin mirası."},
-	"sav": {"n": "Savunma", "i": "ik_yay", "k": ["fence", "wall", "swall", "trap", "tower"], "d": "Kurtlara ve akıncılara karşı."},
-	"bol": {"n": "Bölge", "i": "r_oak0", "k": ["zone_nocut", "zone_gather", "zone_del"], "d": "Haritada alan çiz: köylüler buna göre çalışır."},
+	"sav": {"n": "Savunma", "i": "ik_yay", "k": ["fence", "wall", "swall", "trap", "tower", "yik"], "d": "Kurtlara ve akıncılara karşı."},
+	"bol": {"n": "Bölge", "i": "r_oak0", "k": ["zone_nocut", "zone_gather", "zone_del", "yik"], "d": "Haritada alan çiz: köylüler buna göre çalışır."},
 }
 const BCAT_ORDER := ["koy", "yiy", "zan", "inan", "sav", "bol"]
 var side: VBoxContainer
@@ -249,6 +249,23 @@ func _ready() -> void:
 			main._field_sync())
 		ekin_row.add_child(eb)
 		ekin_b[ek] = eb
+	yik_row = HBoxContainer.new()   # yıkma alanı çizerken sol altta: hangi yapılar
+	yik_row.add_theme_constant_override("separation", 4)
+	yik_row.visible = false
+	lay.add_child(yik_row)
+	yik_row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	yik_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	yik_row.offset_left = 8
+	yik_row.offset_bottom = -10
+	yik_row.offset_top = -56
+	for sz in Game.Yik.SUZ:
+		var yb := _sec_btn(Vector2(78, 46))
+		yb.text = Game.Yik.SUZ[sz]
+		yb.pressed.connect(func():
+			main.yik_suz = sz
+			main._field_sync())
+		yik_row.add_child(yb)
+		yik_b[sz] = yb
 	hint_ok = _button("Kur")
 	Stil.giydir(hint_ok, "ana")
 	hint_ok.visible = false
@@ -358,7 +375,7 @@ func _ready() -> void:
 		card.tooltip_text = Game.BD[k].desc
 		build_grid.add_child(card)
 		build_btns[k] = card
-	for zk in [["zone_nocut", "Kesme yasağı", "ağaç kesilmez"], ["zone_gather", "Toplama alanı", "önce burası"], ["zone_del", "Bölge sil", "içine dokun"]]:
+	for zk in [["zone_nocut", "Kesme yasağı", "ağaç kesilmez"], ["zone_gather", "Toplama alanı", "önce burası"], ["zone_del", "Bölge sil", "içine dokun"], ["yik", "Yık", "alan çiz"]]:
 		var zm: String = zk[0]
 		var zc := _bcard(zm, zk[1], func():
 			open_sheet(null)
@@ -1027,6 +1044,11 @@ class BIcon extends Control:
 				draw_circle(c + Vector2(0, -20), 15.0, Color(0.32, 0.55, 0.28, col.a))
 				for q in [Vector2(-6, -24), Vector2(5, -18), Vector2(-2, -12), Vector2(7, -28)]:
 					draw_circle(c + q, 3.0, Color(0.82, 0.2, 0.3, col.a))
+			"yik":   # çift çarpı: sökülecek yapı
+				draw_circle(c + Vector2(0, -22), 17.0, Color(0.16, 0.05, 0.03, 0.8 * col.a), true, -1.0, true)
+				draw_circle(c + Vector2(0, -22), 14.5, Color(0.8, 0.25, 0.17, col.a), true, -1.0, true)
+				draw_line(c + Vector2(-6, -28), c + Vector2(6, -16), Color(1, 0.95, 0.86, col.a), 4.0, true)
+				draw_line(c + Vector2(6, -28), c + Vector2(-6, -16), Color(1, 0.95, 0.86, col.a), 4.0, true)
 			"zone_del":
 				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -34), c + Vector2(22, -22), c + Vector2(0, -10), c + Vector2(-22, -22)]), Color(0.5, 0.7, 0.9, 0.35 * col.a))
 				draw_line(c + Vector2(-9, -31), c + Vector2(9, -13), Color(0.95, 0.4, 0.35, col.a), 3.0)
@@ -1262,7 +1284,7 @@ func _toast_yer() -> void:
 		if c.is_queued_for_deletion():
 			continue
 		var h := c.get_combined_minimum_size().y
-		var ok: bool = not mo and main.view.mode != "field" and y + h <= alt
+		var ok: bool = not mo and not main.view.cizim() and y + h <= alt
 		c.visible = ok
 		if ok:
 			y += h + 4.0
@@ -1275,19 +1297,27 @@ func _toast_yer() -> void:
 
 var ekin_row: HBoxContainer
 var ekin_b := {}
+var yik_row: HBoxContainer
+var yik_b := {}
 
-## ekin düğmesi: olgun öbek resmi + ad ve eldeki tohum
-func _ekin_btn(ek: String) -> Button:
+## haritada çizerken sol alttaki seçim düğmesi
+func _sec_btn(olcu: Vector2) -> Button:
 	var b := _button("")
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(94, 46)
-	b.add_theme_font_size_override("font_size", 11)
+	b.custom_minimum_size = olcu
+	b.add_theme_font_size_override("font_size", 12)
 	Stil.dar(b, [5, 4, 5, 6])
 	b.add_theme_stylebox_override("hover", Stil.Kabart.yap([5, 4, 5, 6]))
 	for q in ["pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(q, Stil.Kabart.yap([5, 4, 5, 6], {"bg": Color(0.80, 0.47, 0.13), "kenar": Color(1, 0.88, 0.6, 0.9), "basili": true}))
 	for q in ["font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(q, Color("fff3dc"))
+	return b
+
+## ekin düğmesi: olgun öbek resmi + ad ve eldeki tohum
+func _ekin_btn(ek: String) -> Button:
+	var b := _sec_btn(Vector2(94, 46))
+	b.add_theme_font_size_override("font_size", 11)
 	var tx := AtlasTexture.new()
 	tx.atlas = load("res://assets/ekin.png")
 	tx.region = main.view.ekin_bolge(main.view.EKS[ek][3])
@@ -1334,6 +1364,12 @@ func set_hint(t: String) -> void:
 	hint.visible = t != ""
 	hint_lbl.text = t
 	ekin_row.visible = main.view.mode == "field" and t != ""
+	yik_row.visible = main.view.mode == "yik" and t != ""
+	if yik_row.visible:
+		for sz in yik_b:
+			yik_b[sz].set_pressed_no_signal(sz == main.yik_suz)
+			yik_b[sz].modulate = Color.WHITE if sz == main.yik_suz else Color(0.82, 0.8, 0.76)
+		yik_b.geri.visible = g.bld.any(Game.Yik.isaretli)
 	if ekin_row.visible:
 		var dar := Game.EKIN.keys().filter(func(q): return g.ekin_known(q)).size() >= 6   # altı ekin alttaki ana düğmelere taşmasın
 		ekin_row.add_theme_constant_override("separation", 2 if dar else 4)
@@ -1344,10 +1380,10 @@ func set_hint(t: String) -> void:
 			ekin_b[ek].add_theme_font_size_override("font_size", 10 if dar else 11)
 	hint.get_child(0).get_child(2).text = "Bitti" if "art arda" in t else "İptal"
 
-func set_hint_ok(show: bool, ok: bool) -> void:
+func set_hint_ok(show: bool, ok: bool, ad := "Kur") -> void:
 	hint_ok.visible = show
 	hint_ok.disabled = not ok
-	hint_ok.text = "Kur" if ok else "Olmaz"
+	hint_ok.text = ad if ok or ad != "Kur" else "Olmaz"
 
 var ref_us := 0
 func refresh() -> void:
@@ -1360,7 +1396,7 @@ func _refresh() -> void:
 	if g.age_new >= 0:
 		show_age(g.age_new)
 		g.age_new = -1
-	if main.single_mode() or main.view.mode == "field":
+	if main.single_mode() or main.view.cizim():
 		main._sync_ghost()   # yerleşim geçerliliği değişince "Kur/Olmaz" da güncellensin
 	var st := g.st
 	var pop := g.vil.size()
@@ -1568,7 +1604,7 @@ func task_of(v: Dictionary) -> String:
 			"gather": task = {"tree": "Odun kesiyor", "rock": "Taş kırıyor", "bush": "Meyve topluyor"}[j.node.k]
 			"farm": task = "Hasat ediyor" if j.get("what", "") == "harvest" else ("Tohum ekiyor" if j.ph == "work" else "Tarlaya gidiyor")
 			"carry": task = "Kaynak taşıyor"
-			"build": task = "İnşa ediyor"
+			"build": task = "Söküyor" if j.b.get("yk", false) else ("Duvar güçlendiriyor" if j.b.get("dg", "") != "" else "İnşa ediyor")
 			"zin": task = Game.Zin.Z[j.k].is if j.ph == "work" else Game.Zin.Z[j.k].yol
 			"tasi": task = "Yerdeki malı taşımaya gidiyor" if j.ph == "go" else "Yükleniyor"
 			"okt": task = "Kuleye ok taşıyor" if j.ph == "don" else "Kule için ok almaya gidiyor"
@@ -1731,7 +1767,13 @@ func _card() -> void:
 			card.visible = false
 			return
 		t = g.bname(b)
-		if b.up:
+		if b.get("yk", false):
+			var P := Game.Yik.parcalar(g, b)
+			var dn := Game.Yik.ozet(g, [b])
+			d = "Sökülecek%s%s%s" % [" · %%%d" % int(b.ykp / Game.Yik.emek(g, b) * 100) if b.ykp > 0.0 and P.size() == 1 else ": boştaki köylü bekleniyor", " · yerde kalacak: " + Game.Yik.bedel_s(dn) if dn.w + dn.s > 0 else "", " · öncelikli" if b.pri else ""]
+		elif b.get("dg", "") != "":
+			d = "Güçlendiriliyor: %s · %s%s" % [Game.BD[b.dg].name, "%%%d" % int(b.dgp / Game.BD[b.dg].work * 100) if b.dgp > 0.0 else "boştaki köylü bekleniyor", " · öncelikli" if b.pri else ""]
+		elif b.up:
 			d = "Yükseltiliyor: %s · %%%d" % [Game.UPG[b.k].name, int(b.uprog / Game.UPG[b.k].work * 100)]
 		elif b.k == "field":
 			d = _field_line(b)
@@ -1785,7 +1827,7 @@ func _card() -> void:
 		elif b.k == "totem":
 			d = "Mutluluk +%d · 8 günde bir bilgi verir" % g.faith_bonus()
 		else:
-			d = Game.BD[b.k].desc
+			d = Game.BD[b.k].desc.replace(" Art arda dokunarak çiz.", "")
 	# ağaç, kaya, çalı: küçük tek satırlık kart, 5 sn dokunulmazsa kendiliğinden kapanır
 	var compact: bool = sel.has("amt")
 	if compact and Time.get_ticks_msec() - card_t0 > 5000:
@@ -2042,7 +2084,7 @@ func render_acts(sel) -> void:
 	if sel != null:
 		# kimlik kararlı olmalı: hash(sel) köylü her adım yürüdükçe değişir, düğmeler basılırken yeniden kurulurdu
 		var sid: int = sel.get_instance_id() if sel is Object else (int(sel.id) * 7919 if sel.has("hunger") and sel.has("id") else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)))
-		key = "%d|%s|%s|%s|%s|%d" % [sid, sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)) + str(acts_sil) + str(sel.get("wc", "")) + str(sel.get("wp", "")), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, sel) else 0]
+		key = "%d|%s|%s|%s|%s|%d" % [sid, sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)) + str(sel.get("yk", false)) + str(sel.get("dg", "")) + str(acts_sil) + str(sel.get("wc", "")) + str(sel.get("wp", "")), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, sel) else 0]
 		var sj = sel.get("job")
 		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + str(sj is Dictionary and str(sj.get("type", "")) == "scout") + "|" + (g.saga.ph + str(Game.Saga.yolda(g)) if sel.has("hk") else "")
 	if key == acts_key:
@@ -2107,11 +2149,33 @@ func render_acts(sel) -> void:
 		var b: Dictionary = sel
 		if b.k == "fire":
 			return
-		if not b.done or b.up:
+		if not b.done or b.up or b.get("yk", false) or b.get("dg", "") != "":
 			_act("Öncelikli" if b.pri else "Önce bunu yap", func():
 				var on: bool = not b.pri
 				for q in (g.field_group(b.fg) if b.k == "field" else [b]):
 					q.pri = on, b.pri)
+		if b.get("yk", false):
+			_act("Sökmekten vazgeç", func():
+				Game.Yik.vazgec(g, b)
+				show_toast("%s yerinde kalıyor." % Game.BD[b.k].name, false))
+			return
+		var guc := Game.Yik.gucler(g, b)
+		if acts_role and not guc.is_empty():
+			_act("‹", func(): acts_role = false)
+			var bit := Game.Yik.bitisik(g, b)
+			for gk in guc:
+				var gk2: String = gk
+				var fk := Game.Yik.fark(g, b.k, gk2)
+				for L in ([[b], bit] if bit.size() > 1 else [[b]]):
+					_act("%s · %s (%s)" % [Game.BD[gk2].name, "bu parça" if L.size() == 1 else "bitişik %d parça" % L.size(), Game.Yik.bedel_s(fk, L.size())], func():
+						var gn := Game.Yik.guclendir(g, L, gk2)
+						acts_role = false
+						show_toast("Malzeme yetmiyor: parça başına %s gerek." % Game.Yik.bedel_s(fk) if gn == 0 else (("%d parça %s olacak." % [gn, Game.BD[gk2].name.to_lower()]) if gn == L.size() else "Malzeme %d parçaya yetti (%d parçadan): %s olacak." % [gn, L.size(), Game.BD[gk2].name.to_lower()]), false))
+			return
+		if not guc.is_empty():
+			_act("Güçlendir ›", func(): acts_role = true)
+		if b.get("dg", "") != "":
+			_act("Güçlendirmeyi bırak", func(): Game.Yik.guc_vazgec(g, b))
 		if Game.UPG.has(b.k) and b.done and b.lv < 2 and not b.up and g.tech.has(Game.UPG[b.k].tech):   # buluş yoksa düğme yok (kartta yazıyor)
 			_act("Yükselt: %s" % Game.UPG[b.k].name, func():
 				var why := g.can_upgrade(b)
@@ -2131,7 +2195,7 @@ func render_acts(sel) -> void:
 							show_toast("Bundan sonra %s ekilecek. %s" % [Game.EKIN[key2].n.to_lower(), Game.EKIN[key2].d], false), b.cr == ek)
 				return
 			_act("Ekin: %s ›" % Game.EKIN[b.get("cr", "arpa")].n, func(): acts_role = true)
-			_act("Büyüt", func(): main.grow_field(b))
+			_act("Boyutlandır", func(): main.grow_field(b))
 			_act("Dinleniyor" if b.rest else "Dinlendir", func(): g.toggle_rest(b), b.rest)
 		if b.k == "shaman" and b.done and not acts_role:
 			_act("Törenler ›", func(): acts_role = true)
@@ -2152,12 +2216,13 @@ func render_acts(sel) -> void:
 		if not Game.WALLS.has(b.k) and b.k != "road" and b.k != "field":
 			_act("Taşı", func(): main.set_mode("move"))
 		var armed := Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, b)
-		_act("Emin misin?" if armed else "Yık", func():
+		_act("Emin misin?" if armed else ("Yık" if b.done else "İptal et"), func():
 			if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, b):
 				del_t = 0
 				del_b = null
-				g.demolish(b)
-				main.view.sel = null
+				Game.Yik.isaret(g, b)   # bitmiş yapıyı köylüler söker; kurulmamışı hemen kalkar
+				if not g.bld.any(func(q): return is_same(q, b)):
+					main.view.sel = null
 			else:
 				del_t = Time.get_ticks_msec()
 				del_b = b)
@@ -4210,7 +4275,7 @@ func _trade_sync() -> void:
 		trade_ui[k][1].disabled = not g.can_trade(o)
 
 func edge_hit(p: Vector2):
-	if not edges.is_visible_in_tree() or main.view.mode == "field":
+	if not edges.is_visible_in_tree() or main.view.cizim():
 		return null   # oklar gizliyken eski dokunma alanları çalışmasın
 	return edges.hit(p)
 
@@ -4231,7 +4296,7 @@ class Edges extends Control:
 
 	var us := 0
 	func _draw() -> void:
-		if ui.main.view.mode == "field":
+		if ui.main.view.cizim():
 			return   # tarla çizerken köşe tutamaklarının üstüne binmesin
 		var t0 := Time.get_ticks_usec()
 		_d()

@@ -297,15 +297,67 @@ func draw_field_marks(seen_f: Dictionary) -> void:
 			bar(m + Vector2(0, -10), pr)
 
 ## çizilen tarla: kare kare uygunluk, sınır, dört köşe tutamağı
-func draw_field_ghost() -> void:
-	if mode != "field" or fr.size == Vector2i.ZERO:
+func cizim() -> bool:
+	return mode == "field" or mode == "yik"
+
+var yik_l := []   # alan çizerken yıkılmak üzere seçilenler
+
+## sökülecek (kırmızı çarpı) ve güçlendirilen (çekiç) yapıların işareti; alan çizerken seçilenler de
+func draw_yik() -> void:
+	var z: float = 1.0 / maxf(0.75, get_viewport().get_canvas_transform().get_scale().x)
+	for b in g.bld:
+		if b.get("yk", false):
+			_yik_im(b, z, float(b.ykp) / Game.Yik.emek(g, b), true)
+		elif b.get("dg", "") != "":
+			var p := Game.iso(b.i + 0.5, b.j + 0.5) - Vector2(0, 30)
+			draw_circle(p, 8.5 * z, Color(0.16, 0.09, 0.04, 0.85), true, -1.0, true)
+			draw_circle(p, 7.0 * z, Color("f0a63a"), true, -1.0, true)
+			var o := Vector2(0, 3.8 * z)   # yukarı ok
+			draw_line(p + o, p - o, Color("2a1a0a"), 1.8 * z, true)
+			draw_polyline(PackedVector2Array([p - o + Vector2(-3, 3) * z, p - o, p - o + Vector2(3, 3) * z]), Color("2a1a0a"), 1.8 * z, true)
+			if b.dgp > 0.0:
+				bar(p + Vector2(0, 11), b.dgp / Game.BD[b.dg].work)
+	if mode == "yik" and main_yik_geri():
 		return
-	var bad: Array = fr_info.get("bad", [])
+	for b in yik_l:
+		for q in (g.field_group(b.fg) if b.k == "field" else [b]):
+			_yik_im(q, z, 0.0, false)
+
+func main_yik_geri() -> bool:
+	return not yik_l.is_empty() and yik_l[0].get("yk", false)
+
+func _yik_im(b: Dictionary, z: float, pr: float, kesin: bool) -> void:
+	var p := Game.iso_v(Game.bld_mid(b))
+	if b.k == "field":
+		zquad(b.i, b.j, b.i + b.w - 1, b.j + b.h - 1, Color(0.85, 0.2, 0.14, 0.28), Color(1, 0.45, 0.35, 0.8))
+	elif not kesin or b.k == "road":
+		dia(p, Color(0.9, 0.2, 0.14, 0.4))
+	if b.k != "road" and b.k != "field":
+		p.y -= 20.0 if Game.WALLS.has(b.k) else 34.0
+	draw_circle(p, 8.5 * z, Color(0.16, 0.05, 0.03, 0.85), true, -1.0, true)
+	draw_circle(p, 7.0 * z, Color(0.86, 0.24, 0.17) if kesin else Color(0.95, 0.42, 0.3), true, -1.0, true)
+	var o := Vector2(3.2, 3.2) * z
+	draw_line(p - o, p + o, Color("fff3dc"), 2.0 * z, true)
+	o.x = -o.x
+	draw_line(p - o, p + o, Color("fff3dc"), 2.0 * z, true)
+	if pr > 0.0:
+		bar(p + Vector2(0, 11), pr)
+
+func draw_field_ghost() -> void:
+	if not cizim() or fr.size == Vector2i.ZERO:
+		return
+	var yk := mode == "yik"
+	var bad: Array = [] if yk else fr_info.get("bad", [])
 	var iyi: bool = bad.is_empty()
-	zquad(fr.position.x, fr.position.y, fr.end.x - 1, fr.end.y - 1, Color(0.42, 0.27, 0.13, 0.5), Color("ffe08a") if iyi else Color("ff8a70"))
-	for i in range(fr.position.x + 1, fr.end.x):
+	if fr_fg >= 0:   # küçülen kenar: eskiden tarla olan yer kırmızı
+		for c in [Rect2i(fr_old.position.x, fr_old.position.y, fr_old.size.x, fr.position.y - fr_old.position.y), Rect2i(fr_old.position.x, fr.end.y, fr_old.size.x, fr_old.end.y - fr.end.y),
+				Rect2i(fr_old.position.x, fr_old.position.y, fr.position.x - fr_old.position.x, fr_old.size.y), Rect2i(fr.end.x, fr_old.position.y, fr_old.end.x - fr.end.x, fr_old.size.y)]:
+			if c.size.x > 0 and c.size.y > 0:
+				zquad(c.position.x, c.position.y, c.end.x - 1, c.end.y - 1, Color(0.85, 0.2, 0.14, 0.35), Color(1, 0.45, 0.35, 0.8))
+	zquad(fr.position.x, fr.position.y, fr.end.x - 1, fr.end.y - 1, Color(0.85, 0.2, 0.14, 0.13) if yk else Color(0.42, 0.27, 0.13, 0.5), Color("ff8a70") if yk or not iyi else Color("ffe08a"))
+	for i in range(fr.position.x + 1, 0 if yk else fr.end.x):
 		draw_line(Game.iso(i, fr.position.y), Game.iso(i, fr.end.y), Color(1, 0.9, 0.6, 0.22), 1.0)
-	for j in range(fr.position.y + 1, fr.end.y):
+	for j in range(fr.position.y + 1, 0 if yk else fr.end.y):
 		draw_line(Game.iso(fr.position.x, j), Game.iso(fr.end.x, j), Color(1, 0.9, 0.6, 0.22), 1.0)
 	for c in bad:
 		dia(Game.iso(c.x + 0.5, c.y + 0.5), Color(0.95, 0.25, 0.18, 0.6))
@@ -380,7 +432,7 @@ func _draw_all() -> void:
 	j0 = clampi(j0 - 1, 0, N - 1); j1 = clampi(j1 + 1, 0, N - 1)
 	# su dalgaları artık su gölgelendiricisinde (scripts/water.gdshader)
 	# inşa önizlemesi
-	if mode != "" and mode != "field" and g.inb(hover.x, hover.y):
+	if mode != "" and not cizim() and g.inb(hover.x, hover.y):
 		var c := Vector2((hover.x - hover.y) * 32, (hover.x + hover.y + 1) * 16)
 		var ok := false
 		if mode == "goto":
@@ -602,7 +654,13 @@ func _draw_all() -> void:
 				ekin_kare(p, o.x, o.y, Color(0.86, 0.9, 1.0) if s == 3 else Color.WHITE)
 			33:
 				ellipse(p + Vector2(2, 1), 15, 6, Color(SHADOW, 0.25))
-				spr("yg_av" if o.r.has("et") else "yg_mal", p)
+				if o.get("uz", false):   # yıkıntı: odun istifi ve taş
+					if o.r.has("w"):
+						spr("ic_wood", p + Vector2(-3, -7), 1.15)
+					if o.r.has("s"):
+						spr("ic_stone", p + Vector2(13 if o.r.has("w") else 0, -3), 0.85)
+				else:
+					spr("yg_av" if o.r.has("et") else "yg_mal", p)
 			32:
 				spr(SOT[e[2].k], e[3])
 			31:   # korkuluk
@@ -663,6 +721,7 @@ func _draw_all() -> void:
 	draw_fx()
 	draw_arrows()
 	draw_field_marks(seen_f)
+	draw_yik()
 	draw_field_ghost()
 	draw_ghost()
 	# köylülerin başındaki küçük simgeler (tools/gorsel_pro.py: im_*)

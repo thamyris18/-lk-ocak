@@ -1,5 +1,5 @@
 extends RefCounted
-## Deneme sahneleri: #demozincir<bölüm> (bölümler: maden, orman, kule, et, agil, tarla, depo; sonuna "kart", "kis", "canli" eklenebilir)
+## Deneme sahneleri: #demozincir<bölüm> (bölümler: maden, orman, kule, et, agil, tarla, depo, yikim [yikimalan, yikimguc, yikimkucuk]; sonuna "kart", "kis", "canli" eklenebilir)
 
 static func zincir(main, hs: String) -> void:
 	var g: Game = main.g
@@ -128,6 +128,48 @@ static func zincir(main, hs: String) -> void:
 		g.day = 20
 		adim = 45
 		yak = 2.4
+	elif hs.contains("yikim"):   # sökülen ve güçlendirilen yapılar, alan çizme, tarla küçültme
+		g.tech.kazik = true
+		g.tech.age2 = true
+		for q in 9:
+			g.add_bld("fence", c.x - 4 + q, c.y - 3, true)
+		for q in 5:
+			g.add_bld("fence", c.x + 4, c.y - 2 + q, true)
+			g.add_bld("road", c.x - 1 + q, c.y + 3, true)
+		var h1 = g.add_bld("hut", c.x - 1, c.y - 1, true)
+		g.add_bld("rack", c.x + 2, c.y, true)
+		var f = g.place_field(Rect2i(c.x - 6, c.y - 1, 4, 6))
+		for b in g.bld:
+			if b.k == "field":
+				b.done = true
+				b.stage = "growing"
+				b.g = Game.GROW * 0.7
+		g.want = {}
+		sec = h1
+		if hs.contains("alan"):
+			g.Yik.isaret(g, h1, true)
+			adim = 0
+			main.set_mode.call_deferred("yik")
+		elif hs.contains("guc"):
+			sec = g.bld_at[(c.y - 3) * Game.N + c.x + (2 if hs.contains("liste") else 0)]
+			if hs.contains("liste"):
+				(func(): main.ui.acts_role = true).call_deferred()
+			var L: Array = g.Yik.bitisik(g, g.bld_at[(c.y - 3) * Game.N + c.x - 4])
+			g.Yik.guclendir(g, L.slice(0, 5), "swall")
+			adim = 60
+		elif hs.contains("kucuk"):
+			adim = 0
+			(func():
+				main.grow_field(f)
+				view.fr = Rect2i(view.fr.position + Vector2i(0, 1), view.fr.size - Vector2i(1, 1))
+				main._field_sync()).call_deferred()
+		else:
+			g.Yik.isaret(g, h1, true)
+			for q in 5:
+				g.Yik.isaret(g, g.bld_at[(c.y - 2 + q) * Game.N + c.x + 4], true)
+				g.Yik.isaret(g, g.bld_at[(c.y + 3) * Game.N + c.x - 1 + q], true)
+			adim = 420 if hs.contains("yigin") else 90
+		yak = 1.6
 	elif hs.contains("depo"):
 		g.st.merge({"hd": 40, "fl": 40, "w": g.scap(), "ke": 30, "bk": 7, "tn": 3, "tz": 5, "km": 6}, true)
 	g.assign_roles()
@@ -136,7 +178,7 @@ static func zincir(main, hs: String) -> void:
 		g.update(0.05)
 	g.speed = 1 if hs.contains("canli") else 0
 	main.cam.position = Game.iso(c.x + kay.x, c.y + kay.y) + Vector2(0, -14)
-	if not hs.contains("kart") and not hs.contains("depo") and main.ui != null:
+	if not hs.contains("kart") and not hs.contains("depo") and not hs.contains("yikimalan") and not hs.contains("yikimkucuk") and main.ui != null:
 		(func(): main.ui.visible = false).call_deferred()
 	main.cam.zoom = Vector2.ONE * yak
 	if hs.contains("kart"):
