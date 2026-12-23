@@ -2778,7 +2778,7 @@ func _build_masks() -> void:
 	_wdirty = false
 	if _grids.size() != 3 or _grids[0].region.size.x != N:
 		_grids = []
-		for m in 3:
+		for m in 4:
 			var gr := AStarGrid2D.new()
 			gr.region = Rect2i(0, 0, N, N)
 			gr.cell_size = Vector2(1, 1)
@@ -2786,7 +2786,10 @@ func _build_masks() -> void:
 			gr.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 			gr.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 			gr.update()
-			_grids.append(gr)
+			if m < 3:
+				_grids.append(gr)
+			else:
+				_grid_b = gr
 	var n := N * N
 	_wst.resize(n)
 	_cmaps = [CompMap.new(0), CompMap.new(1), CompMap.new(2)]
@@ -2799,6 +2802,8 @@ func _build_masks() -> void:
 	for gr: AStarGrid2D in _grids:
 		gr.fill_solid_region(all, false)
 	g0.fill_weight_scale_region(all, 1.0)
+	_grid_b.fill_solid_region(all, false)
+	_grid_b.fill_weight_scale_region(all, 1.0)
 	var o0 := PackedByteArray()
 	o0.resize(n)
 	o0.fill(1)
@@ -2823,11 +2828,13 @@ func _build_masks() -> void:
 				g0.set_point_solid(c, true)
 				g1.set_point_solid(c, true)
 				g2.set_point_solid(c, true)
+				_grid_b.set_point_solid(c, true)
 			elif bld_at[q] != null or (absi(i - fi) < 5 and absi(j - fj) < 5):
 				var c := Vector2i(i, j)
 				if not walk(i, j):
 					o0[q] = 0
 					g0.set_point_solid(c, true)
+					_grid_b.set_point_weight_scale(c, 8.0)
 				if not walk_w(i, j):
 					o1[q] = 0
 					g1.set_point_solid(c, true)
@@ -2839,6 +2846,7 @@ func _build_masks() -> void:
 			if on or tl.has("hl") or bld_at[q] != null:
 				g0.set_point_weight_scale(Vector2i(i, j), _w0(q))
 	_cmaps[0].etiketle(o0)
+	_cmaps[0].gecitler(self)
 	_cmaps[1].etiketle(o1)
 	_cmaps[2].etiketle(o2)
 
@@ -2848,6 +2856,8 @@ class CompMap:
 	var next := 0
 	var dirty := false              # iki bölge birleşmiş olabilir: baştan etiketlenmeli
 	var split := false              # bölge bölünmüş olabilir ("yol olabilir" demek zararsız)
+	var ham := PackedInt32Array()   # yalnız köylü: olağan bölgeler (lab binaların bitiştirdiklerini birleştirir)
+	var bk := {}                    # yalnız köylü: bina karesi → bölge
 
 	func _init(mm: int) -> void:
 		m = mm
@@ -2861,6 +2871,61 @@ class CompMap:
 		for q in n:
 			open[q] = 0 if gr.is_point_solid(Vector2i(q % N, q / N)) else 1
 		etiketle(open)
+		if m == 0:
+			gecitler(g)
+
+	## Başka yol yoksa köylü binaların arasından ya da avlusundan geçer. Ocağın çevresine sıkı dizilen binalar halka olup
+	## içini kapatıyordu: kapısı içeride kalan dikimevine ve atölyeye ustalar giremiyor, uyarısız boş geziyordu.
+	## ham olağan bölgeler; lab binaların bitiştirdiği bölgeler tek sayılmış hâli (bk: bina karesi → bölge).
+	func gecitler(g) -> void:
+		var N: int = Game.N
+		ham = lab.duplicate()
+		bk = {}
+		var up := {}   # düğüm → üstü; bölge no ≥ 0, bina karesi -2 - kare
+		var kok := func(x: int) -> int:
+			while up.has(x):
+				x = up[x]
+			return x
+		var binalar := PackedInt32Array()
+		for b in g.bld:
+			var q: int = b.j * N + b.i
+			if ham[q] >= 0 or g.tiles[q].t == "w":
+				continue
+			binalar.append(q)
+			for d in [1, -1, N, -N]:
+				var o: int = q + d
+				if o < 0 or o >= N * N or (ham[o] < 0 and g.bld_at[o] == null):
+					continue
+				var x: int = kok.call(-2 - q)
+				var y: int = kok.call(ham[o] if ham[o] >= 0 else -2 - o)
+				if x != y:
+					if x < 0 or (y >= 0 and y < x):   # kök olabildiğince bir bölge
+						up[x] = y
+					else:
+						up[y] = x
+		for q in binalar:
+			bk[q] = kok.call(-2 - q)
+		var es := {}
+		for k in next:
+			var c: int = kok.call(k)
+			if c != k:
+				es[k] = c
+		if not es.is_empty():
+			for q in N * N:
+				if es.has(lab[q]):
+					lab[q] = es[lab[q]]
+
+	## yalnız binaların arasından mı gidilir (olağan yol yok)
+	func aralik_gerek(si: int, sj: int, ti: int, tj: int) -> bool:
+		var t0 := lab
+		lab = ham
+		var a := comp_set(si, sj, false)
+		var b := comp_set(ti, tj, false)
+		lab = t0
+		for c in a:
+			if b.has(c):
+				return false
+		return true
 
 	## açık kareleri (1) dört komşulukla bölgelere ayırır: her satır parçası üsttekilere bağlanır, sonra kökler yazılır
 	func etiketle(open: PackedByteArray) -> void:
@@ -2908,7 +2973,7 @@ class CompMap:
 		split = false
 
 	## bir karenin bölgeleri: açıksa kendi bölgesi, kapalıysa (bina, A* o an açar) açık komşularınınki
-	func comp_set(i: int, j: int) -> PackedInt32Array:
+	func comp_set(i: int, j: int, bina := true) -> PackedInt32Array:
 		var N: int = Game.N
 		var r := PackedInt32Array()
 		i = clampi(i, 0, N - 1)
@@ -2924,6 +2989,8 @@ class CompMap:
 				var cn := lab[nj * N + ni]
 				if cn >= 0 and not r.has(cn):
 					r.append(cn)
+		if bina and r.is_empty() and bk.has(j * N + i):
+			r.append(bk[j * N + i])   # dört yanı bina
 		return r
 
 	## kare değişti: kapandıysa bölge bölünmüş olabilir, açıldıysa komşu bölgeye katılır
@@ -2934,9 +3001,15 @@ class CompMap:
 		var q := j * N + i
 		if not open_now:
 			if lab[q] >= 0:
+				if m == 0:
+					bk[q] = lab[q]
+					ham[q] = -1
 				lab[q] = -1
 				split = true
 		elif lab[q] < 0:
+			if m == 0:
+				dirty = true   # bina kalktı: aralıklar da değişir, baştan etiketlenir
+				return
 			var ns := comp_set(i, j)
 			if ns.is_empty():
 				lab[q] = next
@@ -2947,6 +3020,7 @@ class CompMap:
 				dirty = true
 
 var _cmaps: Array = []   # m → CompMap
+var _grid_b: AStarGrid2D   # köylü için yedek: yalnız su kapalı, binalar pahalı (ağırlık 8)
 
 func _label_comps(m := 0) -> void:
 	_cmaps[m].label(self)
@@ -2980,6 +3054,7 @@ func _cell_set(i: int, j: int) -> void:
 			_cmaps[m].set_cell(i, j, op)
 	var w := _w0(q)
 	_grids[0].set_point_weight_scale(c, w)
+	_grid_b.set_point_weight_scale(c, 8.0 if _grids[0].is_point_solid(c) else 1.0)
 	_wst[q] = 1 if wear.size() == N * N and wear[q] > 25 else 0
 
 ## bir kare değişti (bina kuruldu, kalktı, taşındı): yalnız onu güncelle
@@ -3205,7 +3280,8 @@ func land_near(x: float, y: float, r: float, rf: Callable) -> Vector2:
 			return Vector2(nx, ny)
 	return Vector2(x, y)
 
-func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Variant:
+## bina: olağan yol yoksa köylü binaların arasından geçebilir (köpek, güdülen hayvan ve kafileler için false)
+func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false, bina := true) -> Variant:
 	if not inb(ti, tj) or T(ti, tj).t == "w":
 		return null
 	if strict and not _ok(m, ti, tj):
@@ -3218,7 +3294,11 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 		_build_masks()
 	if not comp_link(si, sj, ti, tj, m):
 		return null
-	var gr: AStarGrid2D = _grids[m]
+	# olağan yol yoksa (binalar halka olup kapatmış) aralarından geçilen ızgara
+	var sik: bool = m == 0 and absi(si - ti) + absi(sj - tj) > 1 and _cmaps[0].aralik_gerek(si, sj, ti, tj)
+	if sik and not bina:
+		return null
+	var gr: AStarGrid2D = _grid_b if sik else _grids[m]
 	var S := Vector2i(si, sj)
 	var E := Vector2i(ti, tj)
 	# hedef (bina) ya da başlangıç kapalı karede olabilir: o an açılır
@@ -3236,6 +3316,8 @@ func astar(si: int, sj: int, ti: int, tj: int, m := 0, strict := false) -> Varia
 	if ids.is_empty():
 		if _cmaps[m].split:
 			_cmaps[m].label(self)   # yeni binalar bir yeri kapatmış: bir dahaki sefere aranmadan bilinsin
+			if m == 0:
+				return astar(si, sj, ti, tj, m, strict, bina)   # belki binaların arasından gidilir (split kapandı: bir kez)
 		return null
 	var p: Array = []
 	for k in range(1, ids.size()):
@@ -3266,8 +3348,8 @@ func _smooth(p: Array, cx: float, cy: float, m: int) -> Array:
 		k = far + 1
 	return q
 
-func go_to(v: Dictionary, i: int, j: int) -> bool:
-	var p = astar(floori(v.x), floori(v.y), i, j)
+func go_to(v: Dictionary, i: int, j: int, bina := true) -> bool:
+	var p = astar(floori(v.x), floori(v.y), i, j, 0, false, bina)
 	if p == null:
 		return false
 	v.path = p
@@ -4667,7 +4749,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						if j.has("gr") and j.gr.t:
 							v.timer *= 0.5   # tamir kısa sürer
 					else:
-						j.item = "tamir" if Don.zirh_tamir(self) != null else ("c" if st.c < vil.size() + 2 else "ar")
+						j.item = "tamir" if Don.zirh_tamir(self) != null else ("ar" if st.c >= vil.size() + 2 or Don.zirh_sirasi(self) else "c")
 			else:
 				v.timer -= dt
 				v.an += dt
@@ -4764,7 +4846,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				an.wp = []
 				if v.timer <= 0:
 					an.follow = v
-					if go_to(v, j.pen.i, j.pen.j):
+					if go_to(v, j.pen.i, j.pen.j, false):
 						j.ph = "back"
 					else:
 						an.follow = null
@@ -6814,7 +6896,7 @@ func update_dogs(dt: float) -> void:
 				if bd < 2.25 and dry_line(d.x, d.y, foe.x, foe.y):
 					d.path = [Vector2(foe.x, foe.y)]
 				else:
-					var p = astar(floori(d.x), floori(d.y), floori(foe.x), floori(foe.y))
+					var p = astar(floori(d.x), floori(d.y), floori(foe.x), floori(foe.y), 0, false, false)
 					d.path = p if p != null else []
 			step_path(d, dt, 2.4)
 			continue
@@ -6826,7 +6908,7 @@ func update_dogs(dt: float) -> void:
 			var ty: float = own.y + 0.5
 			if d2(tx, ty, d.x, d.y) > 2.5 and d.rt <= 0:
 				d.rt = 1.0
-				var p = astar(floori(d.x), floori(d.y), floori(tx), floori(ty))
+				var p = astar(floori(d.x), floori(d.y), floori(tx), floori(ty), 0, false, false)
 				# sahibi binada ya da binanın dibinde: köpek yolun binada biten kısmını yürümez, kapıda bekler
 				while p != null and not p.is_empty() and not walk_r(floori(p[p.size() - 1].x), floori(p[p.size() - 1].y)):
 					p.pop_back()
@@ -7029,6 +7111,13 @@ func mgr_target() -> Dictionary:
 	if st.wa > wcap() - 5:
 		wn = maxi(0, wn - 1)
 	give.call("water", maxi(1, wn))
+	# zanaat: malzemesi hazır iş varsa bir usta ve bir dikişçi baştan ayrılır (en sona kalınca atölye günün yarısı boştu,
+	# savaşçılar silahsız, köy giysisiz kalıyordu); yiyecek sıkışıksa ya da kabile küçükse beklerler
+	if A >= 8 and fc.food_days >= 4:
+		if (st.t * 2 < A or not Don.eksik(self).is_empty()) and craft_ready("tool") == "ok":
+			give.call("tool", 1)
+		if (st.c < vil.size() or Don.zirh_tamir(self) != null or Don.zirh_n(self) < fighters()) and craft_ready("tailor") == "ok":
+			give.call("tailor", 1)
 	# yiyecek
 	var fn := ceili(A * (0.45 if f == "yiyecek" else 0.35))
 	if fc.food_days < 5:
@@ -7082,9 +7171,9 @@ func mgr_target() -> Dictionary:
 	# zanaat ve diğerleri
 	var pop := vil.size()
 	if (st.get("c", 0) < pop and st.get("h", 0) >= 2) or (st.get("h", 0) >= 1 and Don.zirh_tamir(self) != null):
-		give.call("tailor", 1)
+		give.call("tailor", 1 - int(t.tailor))
 	if (tool_tier > 0 and st.get("t", 0) < A) or not Don.eksik(self).is_empty():
-		give.call("tool", 1)
+		give.call("tool", 1 - int(t.tool))
 	if st.get("p", 0) < pop / 2:
 		give.call("potter", 1)
 	give.call("herd", 1)
@@ -7888,7 +7977,7 @@ func trader_walk(at: Dictionary, out: bool) -> void:
 			var j := tj + roundi(sin(a) * r)
 			if not inb(i, j) or not walk(i, j):
 				continue
-			var p = astar(ti, tj, i, j) if out else astar(i, j, ti, tj)
+			var p = astar(ti, tj, i, j, 0, false, false) if out else astar(i, j, ti, tj, 0, false, false)
 			if p == null or p.is_empty() or p.size() > r * 2 + 8:
 				continue
 			var s := Vector2(at.x, at.y) if out else Vector2(i + 0.5, j + 0.5)
@@ -8612,7 +8701,7 @@ func _caravan(tb: Dictionary) -> void:
 	tb.cv = day + (5 if tech.has("muhur") else 7)
 	toast.emit("%s kervanı geldi: 20 %s karşılığında %s." % [tb.n, {"w": "odun", "s": "taş", "f": "yiyecek"}[pay], ", ".join(got)], false)
 	# görsel: kervan kabileden pazara yürür
-	var p = astar(int(tb.i), int(tb.j), mk.i, mk.j)
+	var p = astar(int(tb.i), int(tb.j), mk.i, mk.j, 0, false, false)
 	if p != null and p.size() < 400 and caravans.size() < 4:
 		caravans.append({"x": float(tb.i) + 0.5, "y": float(tb.j) + 0.5, "path": p, "face": 1, "an": 0.0, "wait": 0.0, "col": tb.col})
 

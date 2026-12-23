@@ -147,6 +147,12 @@ static func zirh_tamir(g) -> Variant:
 			return v
 	return null
 
+## dikişçi şimdi zırh mı diksin: zırhsız savaşçı varsa giysiyle sırayla (soğuk mevsimde giysi ağır basar)
+static func zirh_sirasi(g) -> bool:
+	if not g.tech.has("deri_zirh") or g.st.h < 2 or zirh_n(g) >= g.fighters():
+		return false
+	return g.hostile_active() or randf() < (0.5 if g.season() < 2 else 0.25)
+
 static func zirh_onar(g) -> void:
 	var v = zirh_tamir(g)
 	if v != null:
@@ -177,7 +183,7 @@ static func eksik(g) -> Array:
 				c.append([v, "wp", k, false])
 			elif v.wo < TAMIR:
 				t.append([v, "wp", k, true])
-		if g.tech.has("kalkan") and kalkanli(k) and not yap.has(str(v.id) + "sh"):
+		if g.tech.has("kalkan") and kalkanli(k) and kalkanli(v.wp) and not yap.has(str(v.id) + "sh"):   # yaylıya kalkan yapılmaz: taşıyamaz, yedekte birikirdi
 			if not v.sh:
 				b.append([v, "sh", "kalkan", false])
 			elif v.so < TAMIR:

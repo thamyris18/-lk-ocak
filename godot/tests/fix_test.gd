@@ -1381,11 +1381,11 @@ func _init():
 	var cp_open2 = gcp.astar(fcp.i, fcp.j + 2, ci, cj, 2)
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
 		gcp.add_bld("store", ci + d.x, cj + d.y, true)
-	var cp_before = gcp.astar(fcp.i, fcp.j + 2, ci, cj)
+	var cp_before = gcp.astar(fcp.i, fcp.j + 2, ci, cj, 0, false, false)
 	var cp_t0 := Time.get_ticks_usec()
-	var cp_after = gcp.astar(fcp.i, fcp.j + 2, ci, cj)
+	var cp_after = gcp.astar(fcp.i, fcp.j + 2, ci, cj, 0, false, false)
 	var cp_us := Time.get_ticks_usec() - cp_t0
-	ok.append(["binalarla kapanan kareye yol yok, ikinci arama çabuk (%d µs)" % cp_us, cp_open != null and cp_before == null and cp_after == null and cp_us < 2000 and not gcp.comp_link(fcp.i, fcp.j + 2, ci, cj)])
+	ok.append(["binalarla kapanan kareye köpek gidemez (ikinci arama %d µs), köylü aralarından gider" % cp_us, cp_open != null and cp_before == null and cp_after == null and cp_us < 2000 and gcp.astar(fcp.i, fcp.j + 2, ci, cj) != null])
 	# akıncı ızgarası da aynı (ulaşılamayan hedefe arama akın sırasında ~14 ms sürüyordu)
 	var cp_b2 = gcp.astar(fcp.i, fcp.j + 2, ci, cj, 2)
 	var cp_t2 := Time.get_ticks_usec()
@@ -1834,6 +1834,20 @@ func _silah(ok: Array) -> void:
 	var zt := D.zirh_tamir(g) != null
 	D.zirh_onar(g)
 	ok.append(["dikişçi zırhı 1 deriyle onarır", zt and a.ao == 1.0 and g.st.h == 4])
+	a.wp = "yay"
+	a.sh = false
+	a.wc = "mizrak"
+	g.gear = []
+	ok.append(["elinde yay varken kalkan yapılmaz", not D.eksik(g).any(func(e): return e[1] == "sh")])
+	a.ar = false
+	g.st.ar = 0
+	g.st.c = 0
+	g.st.h = 9
+	var zs := 0
+	for n in 60:
+		zs += 1 if D.zirh_sirasi(g) else 0
+	a.ar = true
+	ok.append(["giysi eksikken de zırh sırası gelir, herkes zırhlıysa gelmez", zs > 5 and zs < 55 and not D.zirh_sirasi(g)])
 	g.tool_tier = 1
 	g.tw = 0.0
 	g.st.t = 5
@@ -1846,6 +1860,37 @@ func _silah(ok: Array) -> void:
 	ok.append(["iş aletleri eskir (5 kişi, 9 gün: 2 alet)", g.st.t == 3])
 	g.tech.tunc_silah = true
 	ok.append(["kılıç yok: hiçbir silah ya da buluş adında geçmez", not JSON.stringify(D.S).to_lower().contains("kılıç") and not JSON.stringify(Game.TECH).to_lower().contains("kılıç")])
+	# çapraz binaların kapattığı yer: köylü aralıktan geçer
+	var gk := Game.new()
+	gk.seed_override = 35
+	gk.fresh_game()
+	var fk := gk.fire()
+	var ci: int = fk.i + 9
+	var cj: int = fk.j + 9
+	for y in range(cj - 4, cj + 5):
+		for x in range(ci - 4, ci + 5):
+			gk.T(x, y).t = "g"
+			gk.T(x, y).erase("hl")
+			gk.res_at[y * Game.N + x] = null
+	gk._wdirty = true
+	gk.astar(fk.i, fk.j + 1, ci, cj)
+	for e in [[0, -1], [1, 0], [-1, 0], [0, 1]]:
+		gk.add_bld("hut", ci + e[0], cj + e[1], true)
+		gk.cell_dirty(ci + e[0], cj + e[1])
+	var yk = gk.astar(ci + 3, cj + 3, ci, cj)
+	var yd = gk.astar(ci, cj, ci + 3, cj - 3)
+	var kurt = gk.astar(ci + 3, cj + 3, ci, cj, 1)
+	ok.append(["binaların çapraz aralığından köylü geçer, kurt geçemez", yk != null and yk.size() > 0 and yd != null and yd.size() > 0 and kurt == null])
+	# aralıksız halka: ortadaki binaya yine de ulaşılır; açık yol varken binanın içinden geçilmez
+	for e in [[-1, -1], [1, -1], [-1, 1], [1, 1]]:
+		gk.add_bld("store", ci + e[0], cj + e[1], true)
+		gk.cell_dirty(ci + e[0], cj + e[1])
+	gk.add_bld("tailor", ci, cj, true)
+	gk.cell_dirty(ci, cj)
+	var yh = gk.astar(ci + 3, cj + 3, ci, cj)
+	var ya = gk.astar(ci - 3, cj, ci + 3, cj)
+	ok.append(["bina halkasının ortasındaki dikimevine ulaşılır", yh != null and yh.size() > 0])
+	ok.append(["açık yol varken binaların içinden geçilmez", ya != null and not ya.any(func(q): return gk.bld_at[floori(q.y) * Game.N + floori(q.x)] != null)])
 	# avcı yayla geyiği vurur
 	var gh := Game.new()
 	gh.seed_override = 33
