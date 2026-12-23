@@ -59,10 +59,10 @@ var bsira := ""
 ## inşa kategorileri (Game.BORDER sırası korunur)
 const BCAT := {
 	"koy": {"n": "Köy", "i": "b_hut", "k": ["hut", "store", "odunluk", "forester", "well", "road", "kopru", "field", "yik"], "d": "Barınak, depo, orman, yakacak, su ve yollar."},
-	"yiy": {"n": "Yiyecek", "i": "ic_berry", "k": ["lodge", "fish", "ogut", "firin", "rack", "pen"], "d": "Av, balık, ekmek, ağıl ve yiyecek saklama."},
+	"yiy": {"n": "Yiyecek", "i": "ic_berry", "k": ["lodge", "fish", "iskele", "ogut", "firin", "rack", "pen", "bahce", "ari"], "d": "Av, balık, ekmek, ağıl, meyve ve bal."},
 	"zan": {"n": "Zanaat", "i": "ic_pot", "k": ["pottery", "workshop", "gergi", "tezgah", "tailor", "dokum", "healer", "otcu", "market"], "d": "Çömlek, alet, deri, kumaş, maden, şifa ve ticaret."},
 	"inan": {"n": "İnanç", "i": "b_totem", "k": ["grave", "totem", "shaman", "menhir", "anit"], "d": "Kültür, mutluluk ve kabilenin mirası."},
-	"sav": {"n": "Savunma", "i": "ik_yay", "k": ["fence", "wall", "swall", "trap", "tower", "yik"], "d": "Kurtlara ve akıncılara karşı."},
+	"sav": {"n": "Savunma", "i": "ik_yay", "k": ["fence", "wall", "swall", "kapi", "trap", "tower", "yik"], "d": "Kurtlara ve akıncılara karşı."},
 	"sus": {"n": "Süs", "i": "b_flama", "k": ["oyun", "mesale", "ciceklik", "kutuk", "flama", "kafatasi"], "d": "Köyü güzelleştirir, köylülerin keyfine biraz katar."},
 	"bol": {"n": "Bölge", "i": "r_oak0", "k": ["zone_nocut", "zone_gather", "zone_del", "yik"], "d": "Haritada alan çiz: köylüler buna göre çalışır."},
 }
@@ -1001,7 +1001,7 @@ class BIcon extends Control:
 			if v != dim:
 				dim = v
 				queue_redraw()
-	const ALT := {"field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "kopru": "kp_x0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
+	const ALT := {"kapi": "kapi_x0", "iskele": "kayik_x", "bahce": "bh_elma", "field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "kopru": "kp_x0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
 	func _draw() -> void:
 		var name := ""
 		if kind == "field":   # küçük tarla (tools/ekin.py)
@@ -1580,7 +1580,7 @@ var depo_box: PanelContainer
 var depo_v: VBoxContainer
 var depo_s := []      # [mal, sayı yazısı, çubuk]
 var depo_l: Label
-const DEPO := [["Yiyecek", ["f", "et", "ke", "ta", "un", "tz"]], ["Yapı ve ocak", ["w", "s", "yk", "ot", "sm", "p"]], ["Malzeme", ["hd", "h", "b", "fl", "li", "km", "yu"]], ["Maden", ["cu", "sn", "bk", "tn"]], ["Köylülerin üstünde", ["t", "c", "kc", "ar", "ab", "ok"]]]
+const DEPO := [["Yiyecek", ["f", "et", "ke", "ta", "un", "tz", "bl"]], ["Yapı ve ocak", ["w", "s", "yk", "ot", "sm", "p"]], ["Malzeme", ["hd", "h", "b", "fl", "li", "km", "yu"]], ["Maden", ["cu", "sn", "bk", "tn"]], ["Köylülerin üstünde", ["t", "c", "kc", "ar", "ab", "ok"]]]
 
 func _depo_ac(c: Control) -> void:
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1869,6 +1869,10 @@ func _card() -> void:
 				d += ", kışlık " + Game.bedel_yazi(Game.Giy.bedel(g, "kc"))
 			if g.tech.has("deri_zirh"):
 				d += " · %d zırh (%d savaşçı)" % [Game.Don.zirh_n(g), g.fighters()]
+		elif b.k == "ari" or b.k == "bahce":
+			d = Game.Bah.ozet(g, b)
+		elif b.k == "iskele":
+			d = ("Kayık bağlı: balıkçı ilkbahardan sonbahara açılır." if g.tech.has("sal") else "Ucunda bir balıkçı çalışır. Sal buluşu kayık getirir.") + (" · balıkçı yok: İşçiler'den ata" if g.vil.all(func(v): return v.role != "fish") else "")
 		elif b.k == "healer":
 			d = "%d hasta, burada %d / %d yatıyor · %d şifacı · %s%s" % [g.vil.filter(func(v): return v.sick).size(), Game.Sifa.yatan(g, b), Game.Sifa.YATAK, g.vil.filter(func(v): return v.role == "heal").size(), Game.Sifa.ozet(g), "" if g.st.ot > 0 else ": otsuz bakım yarı yarıya tutar"]
 		elif b.k == "ogut" or b.k == "firin":
@@ -2284,7 +2288,7 @@ func render_acts(sel) -> void:
 		var rk := _need_role(b.k)
 		if b.done and rk != "":
 			_act("+ İşçi", func(): g.add_worker(rk))
-		if not Game.WALLS.has(b.k) and b.k != "road" and b.k != "field" and b.k != "kopru":
+		if not Game.WALLS.has(b.k) and b.k != "road" and b.k != "field" and b.k != "kopru" and b.k != "iskele":
 			_act("Taşı", func(): main.set_mode("move"))
 		var armed := Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, b)
 		_act("Emin misin?" if armed else ("Yık" if b.done else "İptal et"), func():
@@ -2717,11 +2721,11 @@ class Mini extends Control:
 				_dort(b.i, b.j, b.w, b.h, fc if b.done else Color(fc, 0.5))
 			elif b.k == "road":
 				_dort(b.i, b.j, 1, 1, Color("a59c8c"))
-			elif b.k == "kopru":
+			elif (b.k == "kopru" or b.k == "iskele"):
 				_dort(b.i, b.j, b.w, b.h, Color("a8743c", 1.0 if b.done else 0.5))
 		_dort_ciz()
 		for b in g.bld:
-			if b.k == "field" or b.k == "road" or b.k == "kopru" or b.k == "fire" or not icinde(b.i, b.j):
+			if b.k == "field" or b.k == "road" or (b.k == "kopru" or b.k == "iskele") or b.k == "fire" or not icinde(b.i, b.j):
 				continue
 			if Game.WALLS.has(b.k):
 				daire(w2m(b.i + 0.5, b.j + 0.5), maxf(0.5, km * 0.5), Color("4a3622"))

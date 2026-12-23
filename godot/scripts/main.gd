@@ -614,6 +614,124 @@ func _ready() -> void:
 			cam.zoom = Vector2(1.9, 1.9)
 			if hs == "#demokoykart":
 				koy_karti.call_deferred()
+		elif hs.begins_with("#demobahce"):
+			# elma ağaçları ve kovan: #demobahce[0-3] mevsim
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			var ms := int(hs.trim_prefix("#demobahce")) if hs.length() > 10 else 2
+			g.day = Game.SDAYS * (8 + ms) + 1
+			g.t = g.day * Game.DAY + Game.DAY * 0.4
+			g.snow = 1.0 if ms == 3 else 0.0
+			var fb := g.fire()
+			var nb := 0
+			for r in range(4, 14):
+				for c in [[r, 0], [r, 2], [r, -2], [r - 1, 4], [r - 2, -4]]:
+					if nb < 9 and g.can_place(fb.i + c[0], fb.j + c[1], "bahce") and (nb == 0 or not g.bld.any(func(b): return (b.k == "bahce" or b.k == "ari") and absi(b.i - fb.i - c[0]) + absi(b.j - fb.j - c[1]) < 2)):
+						var b := g.add_bld("ari" if nb == 1 or nb == 5 else "bahce", fb.i + c[0], fb.j + c[1], true)
+						b.dk = g.day - (4 if nb == 3 else (Game.SDAYS * 4 if nb == 4 else 60))
+						if b.k == "ari":
+							b.bal = 6.0
+						elif ms == 2 and Game.Bah.evre(g, b) == 2:
+							b.el = 12
+							b.ey = g.day / (Game.SDAYS * 4)
+						nb += 1
+						cam.position = Game.iso(fb.i + 6.5, fb.j + 0.5)
+			var tp := g.vil.filter(func(v): return not v.child)
+			for n in mini(3, tp.size()):
+				tp[n].role = "gather"
+				tp[n].job = null
+				tp[n].x = fb.i + 5.5
+				tp[n].y = fb.j + 1.5
+				if Game.Bah.dene(g, tp[n]):
+					tp[n].x = tp[n].path[-1].x if not tp[n].path.is_empty() else tp[n].x
+					tp[n].y = tp[n].path[-1].y if not tp[n].path.is_empty() else tp[n].y
+					tp[n].path = []
+			cam.zoom = Vector2(2.0, 2.0)
+		elif hs.begins_with("#demoiskele"):
+			# iskele ve kayık: #demoiskele, #demoiskelekis
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			g.tech["sal"] = true
+			g.seen.fill(1)
+			if hs.ends_with("kis"):
+				g.day = Game.SDAYS * 3 + 1
+				g.snow = 1.0
+			g.t = g.day * Game.DAY + Game.DAY * 0.3
+			var fi := g.fire()
+			var ib := {}
+			for r in range(3, 40):
+				for n in 48:
+					var a := TAU * n / 48.0
+					if ib.is_empty():
+						ib = Game.Isk.bul(g, fi.i + roundi(cos(a) * r), fi.j + roundi(sin(a) * r))
+						if not ib.is_empty() and Game.Isk.yol(g, ib).size() < 5:
+							ib = {}
+			if not ib.is_empty():
+				var b := Game.Isk.ekle(g, ib.i, ib.j, ib.w, ib.h, ib.yon, ib.ky, true)
+				var ky := Game.Isk.kiyi(b)
+				var bl := g.vil.filter(func(v): return not v.child)
+				for n in 2:
+					bl[n].role = "fish"
+					bl[n].x = ky.x + 0.5
+					bl[n].y = ky.y + 0.5
+					bl[n].job = null
+					if n == 0:
+						Game.Isk.dene(g, bl[0])
+				cam.position = Game.iso_v(Vector2(Game.Isk.uc(b)) + Vector2(Game.Isk.yonu(b)) * 1.5)
+				cam.zoom = Vector2(2.4, 2.4)
+		elif hs.begins_with("#demokapi"):
+			# duvar kapısı: #demokapi (kazık), #demokapitas, #demokapikis
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			if hs.ends_with("kis"):
+				g.day = Game.SDAYS * 3 + 1
+				g.snow = 1.0
+			g.t = g.day * Game.DAY + Game.DAY * 0.4
+			var fk := g.fire()
+			var dk: String = "swall" if hs.ends_with("tas") else "wall"
+			var bk := Vector2i(fk.i + 9, fk.j + 3)
+			for n in range(-4, 5):
+				for c in [bk + Vector2i(n, 4), bk + Vector2i(4, n)]:
+					if g.inb(c.x, c.y) and g.T(c.x, c.y).t != "w":
+						if g.res_at[c.y * Game.N + c.x] != null:
+							g.res_at[c.y * Game.N + c.x].amt = 0
+							g.res_at[c.y * Game.N + c.x] = null
+						if g.bld_at[c.y * Game.N + c.x] == null:
+							g.add_bld(dk, c.x, c.y, true)
+			for c in [bk + Vector2i(0, 4), bk + Vector2i(4, 0)]:
+				if Game.Kapi.donusur(g, c.x, c.y):
+					var kb := Game.Kapi.kur(g, c.x, c.y)
+					kb.done = true
+					kb.prog = Game.BD.kapi.work
+			Game.Kapi.say(g)
+			var kv := g.vil.filter(func(v): return not v.child)
+			for b in g.bld:
+				if b.k == "kapi":
+					kv[0].x = b.i + 0.5
+					kv[0].y = b.j + 0.5
+					kv[0].job = {"type": "rest", "ph": "sit"}
+					kv[0].timer = 30.0
+					kv[0].path = []
+			cam.position = Game.iso(bk.x + 2.5, bk.y + 2.5)
+			cam.zoom = Vector2(2.0, 2.0)
 		elif hs == "#demodugun":
 			g.tut = -1
 			g.raiders = []
@@ -1759,6 +1877,10 @@ func set_mode(k: String) -> void:
 		h = "%s: alanın bir köşesine, sonra karşı köşesine dokun" % ("Kesme yasağı (ağaç kesilmez)" if k == "zone_nocut" else "Toplama alanı (toplayıcılar önce buraya gider)")
 	elif k == "zone_del":
 		h = "Silinecek bölgenin içine dokun"
+	elif k == "kapi":
+		h = "Duvarın bir parçasına dokun: orası kapı olur"
+	elif k == "iskele":
+		h = "Suyun kıyısına dokun"
 	elif Game.WALLS.has(k):
 		h = "%s için karelere art arda dokun" % Game.BD[k].name
 	elif k == "goto":
@@ -2367,7 +2489,7 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 		var b = g.place(view.mode, i, j)
 		if b != null:
 			titre(18)
-		if Game.WALLS.has(view.mode) or view.mode == "road":
+		if view.mode != "kapi" and (Game.WALLS.has(view.mode) or view.mode == "road"):
 			if not g.afford(view.mode):
 				ui.show_toast("Malzeme bitti, çizim durdu.", false)
 				set_mode("")

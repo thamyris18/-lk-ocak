@@ -502,7 +502,7 @@ func _draw_all() -> void:
 						L.append([i + j + 1.0, 30, Vector2i(ev, eh), p])
 				elif b.k == "road":
 					flat.append([b, p])
-				elif b.k == "kopru":   # döşeme yassı; öndeki halat üstünden geçenin önünde
+				elif (b.k == "kopru" or b.k == "iskele"):   # döşeme yassı; öndeki halat üstünden geçenin önünde
 					kpl.append([b, p, Vector2i(i, j)])
 					if kopru_var(b, i, j) >= 1.0:
 						L.append([i + j + 1.55, 34, b, p])
@@ -605,6 +605,14 @@ func _draw_all() -> void:
 		_dugun_yer()
 	for e in kpl:
 		draw_kopru(e[0], e[1], e[2], s)
+	if g.tech.has("sal") and s != 3:
+		for e in kpl:   # iskeleye bağlı kayık
+			if e[0].k == "iskele" and e[0].done and Game.Isk.uc(e[0]) == e[2] and not g.vil.any(func(v): return v.has("kyk") and v.job != null and v.job.has("isk") and is_same(v.job.isk, e[0])):
+				var kd: Vector2i = Game.Isk.yonu(e[0])
+				var kp: Vector2 = Game.iso(e[2].x + kd.x + 0.5, e[2].y + kd.y + 0.5) + Vector2(0, 2.0 + 0.7 * sin(rt * 1.6))
+				draw_line(e[1] + Vector2(0, -2), kp + Vector2(0, -4), Color("b59560"), 0.8, true)
+				_kayik(kp, int(e[0].yon), false)
+				_kayik(kp, int(e[0].yon), true)
 	for e in flat:
 		draw_bld(e[0], e[1], s)
 		if is_same(e[0], sel):
@@ -843,8 +851,11 @@ func draw_ghost() -> void:
 	var col := Color(0.75, 1, 0.7, 0.6) if ghost_ok else Color(1, 0.55, 0.5, 0.5)
 	if k == "field":
 		return
-	if k == "kopru":
-		var kb := Game.Kop.bul(g, hover.x, hover.y)
+	if k == "kapi":
+		spr("kapi_%s0" % "xy"[Game.Kapi.yon(g, hover.x, hover.y)], p, 1.0, false, col)
+		return
+	if k == "kopru" or k == "iskele":
+		var kb := Game.Kop.bul(g, hover.x, hover.y) if k == "kopru" else Game.Isk.bul(g, hover.x, hover.y)
 		if not kb.is_empty():
 			kb.done = true
 			for q in maxi(kb.w, kb.h):
@@ -1060,6 +1071,28 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		elif b.k == "mesale" and (g.day_frac() > 0.74 or g.day_frac() < 0.24):
 			flame(p + Vector2(0, -26), 0.34, b.i + b.j * 0.3)
 		return
+	if b.k == "kapi":
+		var ky: String = "xy"[Game.Kapi.yon(g, b.i, b.j)]
+		var ac: bool = b.done and Game.Kapi.acik(g, b)
+		ellipse(p + Vector2(2, 1), 20, 6, Color(SHADOW, 0.25))
+		spr("kapi_%s%d" % [ky, 1 if ac else 0], p, 1.0, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
+		if not b.done:
+			bar(p + Vector2(0, -52), prog)
+		return
+	if b.k == "bahce":
+		var br: String = Game.Bah.resim(g, b, s)
+		ellipse(p + Vector2(3, 1), 10 if br == "bh_fidan" else 21, 4 if br == "bh_fidan" else 9, Color(SHADOW, 0.3))
+		spr("bh_fidan" if not b.done else br, p, 1.0, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
+		if not b.done:
+			bar(p + Vector2(0, -34), prog)
+		return
+	if b.k == "ari":
+		spr("s_ari" if not b.done else "b_ari", p)
+		if not b.done:
+			bar(p + Vector2(0, -34), prog)
+		else:
+			_arilar(b, p, s)
+		return
 	if b.k == "oyun":
 		draw_oyun(b, p, prog, s)
 		return
@@ -1204,7 +1237,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	return ["v_walk0", false]
 
 var rig_demo := false   # #demorig: herkes geçici parçalarla eklemli çizilir
-const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "deri": "c_hide", "kemik": "c_stone", "cevher": "c_stone", "ok": "b_wood", "milk": "c_clay", "li": "c_lif", "lif": "c_lif", "ot": "c_ot"}
+const RIG_CARRY := {"bal": "c_clay", "elma": "c_berry", "w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "deri": "c_hide", "kemik": "c_stone", "cevher": "c_stone", "ok": "b_wood", "milk": "c_clay", "li": "c_lif", "lif": "c_lif", "ot": "c_ot"}
 
 var _look_n := {}   # sınıf -> hazır ön ekler (her karede yazı biçimlememek için)
 var _role_c := {}   # görev -> rozet rengi
@@ -1246,6 +1279,10 @@ func rig_pose(v: Dictionary) -> Array:
 	if j != null and j.type == "rest" and j.ph == "sit":
 		return ["sit", "", false]
 	if j != null and not walking:
+		if j.type == "kayik" and j.ph == "work":
+			return ["kurek" if j.a != "tut" else "sit", "", j.a != "tut"]
+		if j.type == "devsir" and j.ph == "work":
+			return ["bend" if j.b.k == "ari" else "uzan", "", true]
 		if j.type == "dugun" and j.ph == "sit":
 			return ["eltut", "", true]
 		if j.type == "kis" and j.ph == "work":
@@ -1382,7 +1419,7 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	var ek_p := Vector2.ZERO
 	var ek_f := false
 	var ek_n := ""
-	if v.job != null and v.job.type == "fish" and v.job.ph == "work" and g.tech.has("sal") and snowy == false:
+	if v.job != null and v.job.type == "fish" and v.job.ph == "work" and not v.job.has("isk") and g.tech.has("sal") and snowy == false:
 		# sal: balıkçı kıyıdan açılmış, salın üstünde
 		p = Game.iso(v.job.spot.i + 0.5 + v.job.spot.wa, v.job.spot.j + 0.5 + v.job.spot.wb) + Vector2(0, sin(rt * 1.3 + float(v.id)) * 0.8)
 		spr("sl_sal", p + Vector2(0, 6), 0.8, v.face < 0)
@@ -1433,6 +1470,12 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		_kizak(v, p)
 		if v.job.u < 1.0:
 			p.y -= 3.0
+	var kyk: bool = v.has("kyk")
+	if kyk:
+		p.y += 2.0 + 0.7 * sin(rt * 1.8 + float(v.id))
+		_kayik_iz(p, v)
+		_kayik(p, int(v.job.yn), false)
+		p.y += 1.0
 	var P := Rig.pose(kind, t)
 	if not rp[2] and kind in ["carry", "carryb", "spear", "elder"]:
 		# durarken yük taşıyan: bacaklar dik
@@ -1467,10 +1510,14 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		ring(p, 10, 5)
 	if is_same(follow, v):
 		ring(p, 14, 7)
-	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+	if not kyk:
+		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	if (kind == "sit" or kind == "kaval" or kind == "davul") and v.job != null and v.job.type == "hearth":
 		draw_stool(p, -1.0 if v.face < 0 else 1.0, k)
 	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool), ek)
+	if kyk:
+		_kayik(p - Vector2(0, 1), int(v.job.yn), true)
+		_kurek(p, v)
 	if kisi and v.job.k == "top":
 		_kartopu(v, p)
 	if kind == "eltut":
@@ -1506,7 +1553,10 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 func kopru_var(b: Dictionary, i: int, j: int) -> float:
 	if b.done:
 		return 1.0
-	return clampf(float(b.prog) / g.work_of(b) * maxi(b.w, b.h) - (i - b.i + j - b.j), 0.0, 1.0)
+	var kq: int = i - b.i + j - b.j
+	if int(b.get("ky", -1)) == 1:
+		kq = maxi(b.w, b.h) - 1 - kq   # iskele kıyıdan başlar
+	return clampf(float(b.prog) / g.work_of(b) * maxi(b.w, b.h) - kq, 0.0, 1.0)
 
 func draw_kopru(b: Dictionary, p: Vector2, c: Vector2i, s: int, col := Color.WHITE) -> void:
 	var y: String = "xy"[int(b.yon)]
@@ -1519,9 +1569,10 @@ func draw_kopru(b: Dictionary, p: Vector2, c: Vector2i, s: int, col := Color.WHI
 		ellipse(p + Vector2(0, 7), 30, 11, Color(0.02, 0.07, 0.10, 0.34))
 		draw_arc(p + yan + Vector2(0, 6), 4.0 + 0.8 * sin(rt * 2.0 + q), 0.2, PI - 0.2, 8, Color(0.85, 0.95, 1.0, 0.25), 1.0)
 		spr("kp_%s%d%s" % [y, (c.x + c.y) % 2, sn], p, 1.0, false, Color(col, col.a * var_))
-	if q == 0:
+	var ky := int(b.get("ky", -1))   # iskele: yalnız kıyı ucu
+	if q == 0 and ky != 1:
 		spr("kp_%sa%s" % [y, sn], p, 1.0, false, col)
-	if q == son:
+	if q == son and ky != 0:
 		spr("kp_%sb%s" % [y, sn], p, 1.0, false, col)
 	if not b.done:
 		if q == son / 2:
@@ -1588,6 +1639,55 @@ func _calgi(kind: String, p: Vector2, top: Vector2, f: float) -> void:
 		draw_circle(n, 1.5, c, true, -1.0, true)
 		draw_line(n + Vector2(1.3, 0), n + Vector2(1.3, -5.5), c, 0.8, true)
 		draw_line(n + Vector2(1.3, -5.5), n + Vector2(3.6, -4.2), c, 1.0, true)
+
+## kovanın çevresinde uçuşan arılar (kışın ve gece yok)
+func _arilar(b: Dictionary, p: Vector2, s: int) -> void:
+	if lod or s > 1 or g.is_night() or g.wk() == "rain":
+		return
+	for q in 9:
+		var f := rt * (0.9 + 0.13 * q) + q * 2.4
+		var r := 9.0 + 7.0 * sin(f * 0.61 + q)
+		var c := p + Vector2(-10.0 + 24.0 * (q % 3) * 0.5 + r * cos(f), -16.0 + 0.6 * r * sin(f * 1.7))
+		draw_circle(c, 0.95, Color("2a1c0a"))
+		draw_circle(c + Vector2(0.5, -0.2), 0.7, Color("f2b01e"))
+
+## iskeleye bağlı ya da açılmış kayık. f: köylünün önünde kalan yan
+func _kayik(p: Vector2, yn: int, on: bool, k := 1.0) -> void:
+	var y: String = "xy"[yn]
+	if on:
+		spr("kayik_%sf" % y, p, k)
+		return
+	ellipse(p + Vector2(0, 4), 24, 8, Color(0.02, 0.07, 0.10, 0.3))
+	spr("kayik_" + y, p, k)
+
+func _kayik_iz(p: Vector2, v: Dictionary) -> void:
+	var f := 1.0 if v.face >= 0 else -1.0
+	var d := Vector2(f, 0.5 * f if int(v.job.yn) == 0 else -0.5 * f)
+	if v.job.a != "tut":
+		for q in 4:   # arkada açılan iz
+			var u := fmod(rt * 0.8 + q * 0.25, 1.0)
+			var c := p - d * (14.0 + 20.0 * u) + Vector2(0, 5)
+			draw_arc(c, 3.0 + 7.0 * u, 0.1, PI - 0.1, 8, Color(0.88, 0.96, 1.0, 0.35 * (1.0 - u)), 1.0)
+	else:
+		draw_arc(p + Vector2(0, 6), 20.0 + 2.0 * sin(rt * 2.0), 0.3, PI - 0.3, 14, Color(0.88, 0.96, 1.0, 0.22), 1.0)
+
+## kürek: ellerden suya; olta: tutarken
+func _kurek(p: Vector2, v: Dictionary) -> void:
+	var f := 1.0 if v.face >= 0 else -1.0
+	if v.job.a == "tut":
+		var u := p + Vector2(20.0 * f, -20.0)
+		var e := p + Vector2(26.0 * f, 7.0 + 0.8 * sin(rt * 2.2))
+		draw_line(p + Vector2(4.0 * f, -9.0), u, Color("8a6238"), 1.1, true)
+		draw_line(u, e, Color(0.95, 0.95, 0.9, 0.7), 0.5, true)
+		draw_arc(e, 2.2 + 1.2 * sin(rt * 2.2), 0.0, TAU, 10, Color(0.9, 0.97, 1.0, 0.5), 0.7)
+		return
+	var a: float = v.an * 4.0
+	var h := p + Vector2((5.0 + 3.0 * cos(a)) * f, -11.0 + 1.5 * sin(a))
+	var s := p + Vector2((2.0 + 9.0 * cos(a)) * f, 9.0 + 2.5 * minf(0.0, sin(a)))
+	draw_line(h, s, Color("7a5430"), 1.3, true)
+	draw_colored_polygon(PackedVector2Array([s + Vector2(-1.5, -4), s + Vector2(1.5, -4), s + Vector2(1.9, 1), s + Vector2(-1.9, 1)]), Color("93683c"))
+	if sin(a) > 0.3:
+		draw_arc(s + Vector2(0, 1), 3.4, 0.2, PI - 0.2, 7, Color(0.9, 0.97, 1.0, 0.5), 0.8)
 
 ## çocuk kızağı: binince altında, çekerken arkasında (ipiyle)
 func _kizak(v: Dictionary, p: Vector2) -> void:
@@ -1987,6 +2087,32 @@ func draw_wall(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	if not b.done:
 		bar(p + Vector2(0, -h - 12), prog)
 
+## duvar parçasının kapıya kadar olan yarısı
+func _yarim(n: String, p: Vector2, dv: Vector2i, col: Color) -> void:
+	if snowy and SNOWN.has(n):
+		n = SNOWN[n]
+	if not SP.has(n):
+		return
+	var s = SPC.get(n)
+	if s == null:
+		s = _spc(n)
+	var fl: bool = dv.x == 0
+	var o := p
+	if dv == Vector2i(-1, 0):
+		o = p - Vector2(32, 16)
+	elif dv == Vector2i(0, -1):
+		o = p + Vector2(32, -16)
+	var x0: float = o.x + s[2] - s[4] if fl else o.x - s[2]
+	var x1: float = x0 + s[4]
+	var sol: bool = dv.x == 1 or dv.y == -1   # sol yarısı kalır
+	var a0 := x0 if sol else maxf(x0, p.x - 17.0)
+	var a1 := minf(x1, p.x + 17.0) if sol else x1
+	var src: Rect2 = s[1]
+	var k: float = src.size.x / s[4]
+	var u0: float = (x1 - a1) * k if fl else (a0 - x0) * k
+	var en := a1 - a0
+	draw_texture_rect_region(s[0], Rect2(a0, o.y - s[3], -en if fl else en, s[5]), Rect2(src.position.x + u0, src.position.y, en * k, src.size.y), col)
+
 ## duvar resimleri: komşu duvara doğru parça (sağ-aşağı olduğu gibi, sağ-yukarı aynalanmış), ortada direk
 func _wall_spr(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	var col := Color(0.93, 0.95, 1.0) if s == 3 else Color.WHITE
@@ -2001,6 +2127,10 @@ func _wall_spr(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 			spr(n, p, 1.0, false, col)
 		else:
 			spr(n, p + Vector2(32, -16), 1.0, true, col)
+	for dv in Game.DIRS4:   # kapıya bakan yan: duvarın yarım parçası kapının direğine dayanır
+		var kn = g.bld_at[(b.j + dv.y) * Game.N + b.i + dv.x] if g.inb(b.i + dv.x, b.j + dv.y) else null
+		if kn != null and kn.k == "kapi":
+			_yarim("wl_%s_%s" % [b.k, "seg" if b.done else "s"], p, dv, col)
 	spr("wl_%s_post" % b.k, p, 1.0, false, col)
 	if not b.done:
 		bar(p + Vector2(0, -36), prog)

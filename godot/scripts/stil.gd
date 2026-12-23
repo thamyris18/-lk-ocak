@@ -322,7 +322,7 @@ class Cizgi extends Control:
 		draw_polygon(PackedVector2Array([Vector2(10, y - 0.6), Vector2(size.x, y - 0.6), Vector2(size.x, y + 0.6), Vector2(10, y + 0.6)]), PackedColorArray([Color(c, 0.5), Color(c, 0.0), Color(c, 0.0), Color(c, 0.5)]))
 
 ## kaynak ve iş simgeleri: oyun anahtarı -> atlas resmi
-const KAYNAK := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "wa": "ic_drop", "p": "ic_pot", "h": "ik_h", "b": "ik_b", "fl": "ik_fl", "c": "ik_c", "cu": "ik_cu", "sn": "ik_sn", "t": "ik_t", "ar": "ik_ar", "kp": "ik_kp", "pop": "ic_people", "hap": "ic_happy",
+const KAYNAK := {"bl": "ik_bal", "w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "wa": "ic_drop", "p": "ic_pot", "h": "ik_h", "b": "ik_b", "fl": "ik_fl", "c": "ik_c", "cu": "ik_cu", "sn": "ik_sn", "t": "ik_t", "ar": "ik_ar", "kp": "ik_kp", "pop": "ic_people", "hap": "ic_happy",
 	"to_arpa": "@to_arpa", "to_bugday": "@to_bugday", "to_mercimek": "@to_mercimek", "to_cavdar": "@to_cavdar", "to_keten": "@to_keten", "to_pamuk": "@to_pamuk", "li": "ik_lif", "yu": "ik_yun", "kc": "ik_kislik", "yk": "ik_yak", "ot": "ik_ot", "ta": "ik_ta", "un": "ik_un", "hd": "ik_hd",
 	"et": "ik_et", "ke": "ik_ke", "ok": "ik_okd", "sm": "ik_sm", "tz": "ik_tz", "km": "ik_km", "bk": "ik_bk", "tn": "ik_tn", "ab": "ik_zirh"}
 const IS := {"wood": "ik_t", "yar": "ik_yak", "ot": "c_ot", "ogut": "ik_un", "firin": "ik_ekmek", "derici": "gerpost", "orman": "r_pine", "kurut": "ik_ke", "doku": "ik_km", "dokum": "ik_bk", "stone": "ic_cekic", "gather": "ic_berry", "water": "ic_drop", "farm": "ic_wheat", "hunt": "ik_yay", "fish": "ic_fish", "potter": "ic_pot", "tool": "ik_fl", "tailor": "ik_c", "heal": "ik_ot", "herd": "goat_graze", "guard": "b_tower", "shaman": "b_totem", "": "ic_people", "child": "ic_people"}

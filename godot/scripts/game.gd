@@ -27,6 +27,9 @@ const Sus := preload("res://scripts/sus.gd")
 const Dug := preload("res://scripts/dugun.gd")
 const Kis := preload("res://scripts/kisoyun.gd")
 const Coc := preload("res://scripts/cocuk.gd")
+const Bah := preload("res://scripts/bahce.gd")
+const Kapi := preload("res://scripts/kapi.gd")
+const Isk := preload("res://scripts/iskele.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
@@ -50,6 +53,10 @@ const BD := {
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"kopru": {"name": "Köprü", "cost": {"w": 30, "s": 6}, "work": 16.0, "desc": "Dereyi yürüyerek geçirir, iki kıyıyı kendisi bulur (en çok 8 kare). Kurtlar ve akıncılar da geçebilir.", "tech": "kazik"},
 	"oyun": {"name": "Oyun yeri", "cost": {"w": 14, "s": 3}, "work": 6.0, "desc": "Çocuklar gündüz burada salıncağa ve tahterevalliye biner, kütüklerde sıçrar. Oynayan çocuk daha mutlu olur."},
+	"kapi": {"name": "Duvar kapısı", "cost": {"w": 10, "s": 2}, "work": 4.0, "desc": "Köylüler yaklaşınca açılır, kurda ve akıncıya kapalıdır. Kapı varken köylüler duvardan değil buradan geçer.", "tech": "kazik"},
+	"iskele": {"name": "İskele", "cost": {"w": 22, "s": 2}, "work": 10.0, "desc": "Ucunda bir balıkçı daha çok balık tutar. Sal bilinince kayık bağlanır: balıkçı açılıp dolu döner."},
+	"ari": {"name": "Arı kovanı", "cost": {"w": 12, "s": 2}, "work": 5.0, "desc": "İlkbahar ve yazın bal verir; yakınında çiçek, tarla, elma ağacı varsa daha çok. Bal sofraya, şifaya ve şölene gider.", "tech": "evcil"},
+	"bahce": {"name": "Elma ağacı", "cost": {"w": 4, "s": 2}, "work": 3.0, "desc": "Bir buçuk yılda büyür, sonra her sonbahar elma verir. Yakınındaki kovan verimini artırır.", "tech": "age1"},
 	"mesale": {"name": "Meşale", "cost": {"w": 4, "s": 2}, "work": 2.0, "desc": "Gece çevresini aydınlatır. Süslü köy daha keyifli olur: her ayrı çeşit süs biraz katar."},
 	"ciceklik": {"name": "Çiçeklik", "cost": {"w": 0, "s": 5}, "work": 2.0, "desc": "Taş çevrili çiçekler. Kışın kar altında kalır, baharda yeniden açar."},
 	"kutuk": {"name": "Oturma kütüğü", "cost": {"w": 6, "s": 0}, "work": 2.0, "desc": "Yorulan köylüler burada yan yana oturup soluklanır."},
@@ -83,7 +90,7 @@ const BD := {
 	"market": {"name": "Pazar yeri", "cost": {"w": 40, "s": 30}, "work": 14.0, "desc": "Dost komşularla ticaret yolu açılır: kervanlar düzenli mal getirir. Kabile panelindeki Komşular bölümünden yol ve ittifak kurulur.", "tech": "ticaret"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "odunluk", "well", "road", "kopru", "oyun", "fence", "trap", "lodge", "fish", "pottery", "workshop", "gergi", "tailor", "rack", "ogut", "firin", "tezgah", "dokum", "healer", "otcu", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "market", "anit", "mesale", "ciceklik", "kutuk", "flama", "kafatasi"]
+const BORDER := ["hut", "field", "store", "odunluk", "well", "road", "kopru", "oyun", "fence", "trap", "lodge", "fish", "pottery", "workshop", "gergi", "tailor", "rack", "ogut", "firin", "tezgah", "dokum", "healer", "otcu", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "market", "anit", "mesale", "ciceklik", "kutuk", "flama", "kafatasi", "kapi", "iskele", "ari", "bahce"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar; bulunan yataklardan bakır, obsidyen ve tuz getirir"},
@@ -109,7 +116,7 @@ const ROLES := [
 	{"k": "shaman", "name": "Şaman", "need": "shaman", "per": 1, "note": "Ritüel yapar, kültür üretir"},
 	{"k": "guard", "name": "Bekçi", "need": "tower", "per": 1, "note": "Kulede nöbet tutar, okla vurur"},
 ]
-const WALLS := ["fence", "wall", "swall"]
+const WALLS := ["fence", "wall", "swall", "kapi"]
 # köylünün başındaki rol işareti (İşçiler panelinde de aynı renk)
 const ROLE_COL := {"wood": "c98a3a", "yar": "ff8a3c", "ot": "a4d65e", "ogut": "d9cfae", "firin": "f0b060", "derici": "b98258", "orman": "4f9a4a", "kurut": "c4543a", "doku": "e6dcc0", "dokum": "e07a2a", "stone": "a7a9ad", "gather": "d0405a", "water": "6fd0f0", "farm": "e8c547", "hunt": "8a2b1d", "fish": "3f8fd6",
 	"potter": "d77a45", "tool": "6f7f8f", "tailor": "9a62c9", "heal": "5fbf5a", "herd": "f2efe6", "guard": "e2553d", "shaman": "ffb84d"}
@@ -132,13 +139,13 @@ const TECH := [
 	{"k": "kopek", "age": 0, "cost": 3, "req": "kemik", "name": "Köpek evcilleştirme", "d": "Her av kulübesine bir köpek gelir; köpekler avcılarla birlikte savaşır."},
 	{"k": "age1", "age": 0, "cost": 3, "need": 4, "name": "Orta Taş Çağı", "d": "Yeni çağ: çakmaktaşı, hayvan evcilleştirme, yay ve ok. Kabile yerleşmeye başlar: balık 4, tarlalar biraz daha iyi verir.", "up": 1},
 	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30, 30 gün dayanır. Atölyede akıncılara karşı taş topuz yapılır."},
-	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun."},
+	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun. Arı kovanı da kurulur: bal."},
 	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Atölyede yay yapılır (2 odun, 1 deri, 1 kemik): avcı ve bekçiler uzaktan vurur. Gözetleme kulesi açılır."},
 	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; Tunç Çağı'nda 30000 kültüre ulaşan kabile kazanır."},
 	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar ve köprü açılır; akıncılar çitleri de çok daha zor kırar."},
 	{"k": "ekmek", "age": 1, "cost": 5, "name": "Ekmek", "d": "Öğütme taşı ve Fırın açılır: tahıl un, un ekmek olur. Ekmek lapaya göre bir buçuk kat doyurur (4 tahıl 6 yiyecek)."},
 	{"k": "tutsu", "age": 1, "cost": 6, "req": "kurutma", "name": "Tütsüleme", "d": "Kurutma çardağı tütsühaneye yükseltilir: et ve balık dumanda iki kat hızlı, hiç eksilmeden kurur."},
-	{"k": "sal", "age": 1, "cost": 8, "name": "Sal", "d": "Balıkçılar sallarla derin suya açılır: her tutuş +1 balık."},
+	{"k": "sal", "age": 1, "cost": 8, "name": "Sal", "d": "Balıkçılar sallarla derin suya açılır: her tutuş +1 balık. İskelesi olan köyde kayık bağlanır."},
 	{"k": "okucu", "age": 1, "cost": 10, "req": "yay", "name": "Ok ucu ustalığı", "d": "Atölyede mızrak, ok ve topuzlara çakmaktaşı uç takılır (kayalardan çıkar): vuruş +1, ömrü 1,5 kat. Avcılar %15 hızlı."},
 	{"k": "bitki", "age": 1, "cost": 8, "req": "otlar", "name": "Bitki bilgisi", "d": "Hangi otun neye iyi geldiği bilinir: hastalıktan ölüm %35 azalır, her ot öbeğinden 2 yerine 3 ot toplanır."},
 	{"k": "takvim", "age": 1, "cost": 12, "name": "Mevsim takvimi", "d": "Ay ve yıldızlarla ekim zamanı bilinir: ekin %10 hızlı büyür, hasat %10 fazla."},
@@ -454,6 +461,7 @@ var lost := false                  # koşu/günlük: süre doldu
 var ad := ""                       # köyün adı (oyuncu değiştirebilir)
 var oyku: Array = []               # köyün öyküsü (oyku.gd)
 var oyku_o := 0                    # son yılbaşındaki ölü sayısı
+var kapi_n := 0                    # bitmiş duvar kapısı sayısı (kapi.gd)
 var dugun := {}                    # bu akşamki düğün (dugun.gd)
 var kardan := []                   # çocukların kardan adamları (kisoyun.gd)
 var ezgi := {}                     # ocak başında çalanlar (ezgi.gd; kayda girmez)
@@ -518,7 +526,7 @@ const SCEN := {
 	"gunluk": {"name": "Günlük meydan okuma", "d": "Bugün herkese aynı harita ve aynı hedef; her gün değişir. Hedef: günün hedefini 30 günde tamamla.", "need": 3, "mode": true},
 	"kosu": {"name": "Çağ koşusu", "d": "40 gün içinde Cilalı Taş Çağı'na ulaş. Kazandıkça miras puanı birikir, sonraki koşularda avantaj alırsın. Hedef: 40 günde Cilalı Taş Çağı.", "need": 8, "mode": true},
 }
-const RESN := {"w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "sn": "kalay", "p": "çömlek", "kp": "bilgi", "wa": "su",
+const RESN := {"bl": "bal", "w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "sn": "kalay", "p": "çömlek", "kp": "bilgi", "wa": "su",
 	"to_arpa": "arpa tohumu", "to_bugday": "buğday tohumu", "to_mercimek": "mercimek tohumu", "to_cavdar": "çavdar tohumu", "to_keten": "keten tohumu", "to_pamuk": "pamuk tohumu", "li": "lif", "yu": "yün", "kc": "kışlık", "yk": "yakacak", "ot": "şifalı ot", "ta": "tahıl", "un": "un", "hd": "ham deri", "et": "çiğ et", "ke": "kuru et", "ok": "ok", "sm": "saman", "tz": "tuz", "km": "kumaş", "bk": "bakır külçe", "tn": "tunç külçe", "ab": "bakır pullu zırh"}
 const OFFERS := [["f", 30, "kp", 2], ["w", 25, "s", 12], ["h", 8, "f", 20], ["f", 20, "h", 6], ["s", 15, "fl", 5], ["c", 3, "cu", 2], ["f", 25, "cu", 2], ["b", 15, "kp", 2], ["h", 10, "cu", 3], ["w", 30, "p", 4], ["s", 20, "cu", 2], ["f", 15, "b", 8], ["f", 25, "sn", 2], ["h", 10, "sn", 3], ["s", 25, "sn", 2],
 	["li", 12, "cu", 2], ["yu", 8, "f", 25], ["w", 25, "yu", 6], ["kc", 2, "cu", 3], ["s", 15, "ot", 8]]
@@ -616,7 +624,7 @@ func kuru(i: int, j: int) -> bool:
 	if T(i, j).t != "w":
 		return true
 	var b = bld_at[j * N + i]
-	return b != null and b.k == "kopru" and b.done
+	return b != null and (b.k == "kopru" or b.k == "iskele") and b.done
 
 static func d2(ax: float, ay: float, bx: float, by: float) -> float:
 	return (ax - bx) * (ax - bx) + (ay - by) * (ay - by)
@@ -1342,7 +1350,7 @@ func exped_return() -> void:
 	toast.emit("Keşif seferi döndü. " + msg, out == "tehlike")
 
 func vser(v: Dictionary) -> Dictionary:
-	return {"name": v.name, "x": v.x, "y": v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
+	return {"name": v.name, "x": v.kyk[0] if v.has("kyk") else v.x, "y": v.kyk[1] if v.has("kyk") else v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
 		"age": v.age, "child": v.child, "grow": v.grow, "hp": v.hp, "hap": v.hap, "xp": v.xp, "sick": v.sick, "sick_d": v.sick_d, "tr": v.tr, "th": v.th,
 		"id": v.id, "rel": v.rel, "log": v.log, "gr": v.gr, "ti": v.ti, "sx": v.sx, "lk": v.lk, "ol": v.get("ol", false),
 		"mem": v.get("mem", []), "str": v.get("str", 0.0), "cr": v.get("cr", ""), "cru": v.get("cru", -1.0), "crx": v.get("crx", 0.0), "cry": v.get("cry", 0.0), "insp": v.get("insp", -1),
@@ -1608,7 +1616,7 @@ func fire_tick() -> void:
 					n.burn = 14.0
 					burning.append(n)
 				var b = bld_at[j * N + i]
-				if b != null and b.k != "fire" and b.k != "road" and b.k != "kopru" and b.k != "grave" and not Sus.sus_mu(b.k) and not WALLS.has(b.k) and b.get("burn", 0.0) <= 0.0 and randf() < 0.5:
+				if b != null and b.k != "fire" and b.k != "road" and b.k != "kopru" and b.k != "iskele" and b.k != "grave" and b.k != "bahce" and not Sus.sus_mu(b.k) and not WALLS.has(b.k) and b.get("burn", 0.0) <= 0.0 and randf() < 0.5:
 					b.burn = 20.0
 					bburn.append(b)
 					say("%s alev aldı! Söndürün!" % bname(b), true, b.i + 0.5, b.j + 0.5)
@@ -1812,11 +1820,14 @@ func do_ritual(k: String, v: Dictionary) -> void:
 			say("%s atalara saygı töreni yaptı." % v.name, false, v.x, v.y)
 		"solen":
 			cult += 18.0
-			add_mood(8, 5)
+			var balli := int(st.bl) >= 5
+			if balli:
+				st.bl = int(st.bl) - 5
+			add_mood(12 if balli else 8, 5)
 			for t in tribes:
 				if t.met:
 					tribe_rel(t, 5)
-			say("Büyük şölen: bütün kabile ocağın başında. Komşular da davet edildi.", false, v.x, v.y)
+			say("Büyük şölen: bütün kabile ocağın başında. %s" % ("Ballı ekmek dağıtıldı, komşular da geldi." if balli else "Komşular da davet edildi."), false, v.x, v.y)
 		"masal":
 			cult += 5.0 * rit_kp - 2.0
 			say("%s kış masallarını anlattı; çocuklar ezberledi (+%d kültür)." % [v.name, 5 * rit_kp], false, v.x, v.y)
@@ -2358,7 +2369,7 @@ func fresh_game() -> void:
 	gv = 3
 	t = DAY * 0.25
 	day = 0
-	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "sn": 0, "ar": 0, "wa": 25, "li": 0, "yu": 0, "kc": 0, "yk": 15, "ot": 0, "ta": 0, "un": 0, "hd": 0, "et": 0, "ke": 0, "ok": 0, "sm": 0, "tz": 0, "km": 0, "bk": 0, "tn": 0, "ab": 0, "to_arpa": 6}
+	st = {"w": 40, "s": 8, "f": 30, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0, "cu": 0, "sn": 0, "ar": 0, "wa": 25, "bl": 0, "li": 0, "yu": 0, "kc": 0, "yk": 15, "ot": 0, "ta": 0, "un": 0, "hd": 0, "et": 0, "ke": 0, "ok": 0, "sm": 0, "tz": 0, "km": 0, "bk": 0, "tn": 0, "ab": 0, "to_arpa": 6}
 	want = {"wood": 1, "stone": 0, "gather": 1, "water": 1, "farm": 0, "hunt": 0, "fish": 0, "potter": 0, "tool": 0, "tailor": 0, "heal": 0, "herd": 0}
 	_reset_p3()
 	_reset_p4()
@@ -2860,14 +2871,14 @@ func walk(i: int, j: int) -> bool:
 	if not inb(i, j) or not kuru(i, j):
 		return false
 	var b = bld_at[j * N + i]
-	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or b.k == "kopru" or WALLS.has(b.k)
+	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or (b.k == "kopru" or b.k == "iskele") or WALLS.has(b.k)
 
 ## kurtlar: çitten ve binalardan geçemez, ateşin yakınına girmez
 func walk_w(i: int, j: int) -> bool:
 	if not inb(i, j) or not kuru(i, j):
 		return false
 	var b = bld_at[j * N + i]
-	if b != null and b.k != "field" and b.k != "road" and b.k != "trap" and b.k != "kopru":
+	if b != null and b.k != "field" and b.k != "road" and b.k != "trap" and b.k != "kopru" and b.k != "iskele":
 		return false
 	return not fire_safe(i + 0.5, j + 0.5)
 
@@ -2896,7 +2907,7 @@ func walk_r(i: int, j: int) -> bool:
 	if not inb(i, j) or not kuru(i, j):
 		return false
 	var b = bld_at[j * N + i]
-	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or b.k == "kopru"
+	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or (b.k == "kopru" or b.k == "iskele")
 
 func tile_speed(x: float, y: float) -> float:
 	var q := clampi(floori(y), 0, N - 1) * N + clampi(floori(x), 0, N - 1)
@@ -2924,6 +2935,8 @@ func _w0(q: int) -> float:
 	var b = bld_at[q]
 	if b != null and b.k == "road" and b.done:
 		return 0.6
+	if kapi_n > 0 and Kapi.duvar(b):
+		return Kapi.DUVAR_AG
 	if tiles[q].get("hl", false):
 		return 1.4
 	return 0.88 if wear[q] > 25 else 1.0
@@ -3245,6 +3258,12 @@ func dry_line(x0: float, y0: float, x1: float, y1: float) -> bool:
 
 ## hayvanlar için: iki nokta arasındaki düz çizgi kara üstünde ve binasız mı.
 ## Başlangıç karesi sayılmaz: suya ya da binaya düşmüş bir hayvan oradan çıkabilir.
+## yol düzleştirme: köyde kapı varken çizgi duvarın içinden geçmez
+func _gor(m: int, i: int, j: int) -> bool:
+	if m == 0 and kapi_n > 0 and inb(i, j) and Kapi.duvar(bld_at[j * N + i]):
+		return false
+	return _ok(m, i, j)
+
 func seg_ok(x0: float, y0: float, x1: float, y1: float, m := 2) -> bool:
 	# çizginin geçtiği her kare sırayla denetlenir (köşe sıyırmaları dahil)
 	var i := floori(x0)
@@ -3264,7 +3283,7 @@ func seg_ok(x0: float, y0: float, x1: float, y1: float, m := 2) -> bool:
 			return true
 		if absf(tx - ty) < 1e-6:
 			# tam köşeden geçiyor: iki yan kare de açık olmalı
-			if not _ok(m, i + si, j) or not _ok(m, i, j + sj):
+			if not _gor(m, i + si, j) or not _gor(m, i, j + sj):
 				return false
 			i += si
 			j += sj
@@ -3276,7 +3295,7 @@ func seg_ok(x0: float, y0: float, x1: float, y1: float, m := 2) -> bool:
 		else:
 			j += sj
 			ty += tdy
-		if not _ok(m, i, j):
+		if not _gor(m, i, j):
 			return false
 	return false
 
@@ -3786,7 +3805,7 @@ func try_build(v: Dictionary) -> bool:
 	var open := acik.filter(func(b): return kim.reduce(func(t, q): return t + (1 if is_same(q, b) else 0), 0) < (3 if b.pri else (1 if WALLS.has(b.k) and b.done else 2)))
 	open.sort_custom(func(a, b): return (-1e4 if a.pri else 0.0) + d2(a.i, a.j, v.x, v.y) < (-1e4 if b.pri else 0.0) + d2(b.i, b.j, v.x, v.y))
 	for b in open.slice(0, 3):   # ulaşılamayan bir şantiye ötekileri durdurmasın
-		if Kop.git(self, v, b) if b.k == "kopru" else go_to(v, b.i, b.j):
+		if Kop.git(self, v, b) if (b.k == "kopru" or b.k == "iskele") else go_to(v, b.i, b.j):
 			v.job = {"type": "build", "b": b, "ph": "go"}
 			return true
 	return false
@@ -3991,7 +4010,7 @@ func decide(v: Dictionary) -> void:
 		return
 	if r == "hunt" and try_hunt(v):
 		return
-	if r == "fish" and try_fish(v):
+	if r == "fish" and (Isk.dene(self, v) or try_fish(v)):
 		return
 	if r == "potter" and try_potter(v):
 		return
@@ -4001,6 +4020,8 @@ func decide(v: Dictionary) -> void:
 		return
 	if r == "heal" and (try_heal(v) or (want.get("ot", 0) == 0 and st.ot < Sifa.YER_SIFA * count("healer") and Sifa.topla(self, v))):
 		return   # otçu yoksa şifacı boş kaldıkça kendi otunu toplar
+	if (r == "gather" or r == "ot" or r == "") and Bah.dene(self, v):
+		return
 	if r == "ot" and Sifa.topla(self, v):
 		return
 	# baltacı atanmamışsa oduncu ve boştakiler yarar
@@ -4404,7 +4425,7 @@ func forget(vk: String) -> void:
 				x.rel.erase(vk)
 
 func built(b: Dictionary) -> void:
-	if b.k == "kopru":
+	if (b.k == "kopru" or b.k == "iskele"):
 		Kop.acildi(self, b)
 	reveal(b.i + 0.5, b.j + 0.5, 13 if b.k == "tower" else 5)
 	if b.k == "field" and field_group(b.fg).any(func(q): return not q.done):
@@ -4454,6 +4475,8 @@ const KAR_EN := 10   # bir adımda en çok bu kadar köylü yeni iş seçer
 var kar_n := 0
 
 func update_v(v: Dictionary, dt: float) -> void:
+	if v.has("kyk") and (v.job == null or v.job.type != "kayik"):
+		Isk.karaya(v)   # kayıktaki işi yarıda kaldı: iskeleye döner
 	if v.child:
 		v.grow += dt / YEAR
 		if v.grow >= 1:
@@ -4726,7 +4749,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.an += dt
 				if v.timer <= 0:
 					xp_add(v, "fish")
-					v.carry = {"r": "et", "n": (4 if age >= 1 else 3) + (1 if tech.has("sal") else 0), "k": "fish"}
+					v.carry = {"r": "et", "n": (4 if age >= 1 else 3) + (1 if tech.has("sal") else 0) + (1 if j.has("isk") else 0), "k": "fish"}
 					qc_add("fish")
 					if not first.has("fish"):
 						first.fish = 1
@@ -5202,6 +5225,10 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if move(v, dt):
 				v.job = null
 				v.cool = 1.0 + randf() * 2
+		"devsir":
+			Bah.adim(self, v, j, dt)
+		"kayik":
+			Isk.adim(self, v, j, dt)
 		"dugun":
 			Dug.adim(self, v, j, dt)
 		"kis":
@@ -5402,6 +5429,7 @@ func new_day() -> void:
 	if s == 3:
 		if n_cold and day % SDAYS == 0:
 			toast.emit("%d köylü giysisiz, soğuktan hastalanabilir.%s" % [n_cold, " Dikimevinde giysi dik." if tech.has("deri") else " Gelişim: Deri giysiler."], true)
+	Bah.gun(self)
 	var variety := 0
 	var suslu := Sus.huzur(self)
 	for k in food_today:
@@ -5863,12 +5891,18 @@ func update_wolves(dt: float) -> void:
 func can_place(i: int, j: int, k := "") -> bool:
 	if k == "kopru":
 		return not Kop.bul(self, i, j).is_empty()
+	if k == "iskele":
+		return not Isk.bul(self, i, j).is_empty()
+	if k == "kapi" and Kapi.donusur(self, i, j):
+		return true
 	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and not Saga.iz_yakin(self, i, j) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
 
 ## yer neden uygun değil: oyuncuya tek cümle
 func place_why(i: int, j: int, k := "") -> String:
 	if k == "kopru":
 		return Kop.neden(self, i, j)
+	if k == "iskele":
+		return Isk.neden(self, i, j)
 	if not inb(i, j):
 		return "Harita dışı."
 	var q := j * N + i
@@ -5912,6 +5946,11 @@ func place(k: String, i: int, j: int) -> Variant:
 	if k == "kopru":
 		var s := Kop.bul(self, i, j)
 		return Kop.ekle(self, s.i, s.j, s.w, s.h, s.yon, false)
+	if k == "iskele":
+		var ib := Isk.bul(self, i, j)
+		return Isk.ekle(self, ib.i, ib.j, ib.w, ib.h, ib.yon, ib.ky, false)
+	if k == "kapi":
+		return Kapi.kur(self, i, j)
 	var b := add_bld(k, i, j, false)
 	if k == "odunluk" and count("odunluk") == 0:
 		b.pri = true   # ilk odunluk öncelikli: kış yakacaksız geçmez
@@ -5942,8 +5981,11 @@ func ser() -> Dictionary:
 			bb[-1].yk = snappedf(float(b.get("ykp", 0.0)), 0.01)
 		if b.get("dg", "") != "":
 			bb[-1].dg = [b.dg, snappedf(float(b.get("dgp", 0.0)), 0.01)]
-		if b.k == "kopru":
+		if (b.k == "kopru" or b.k == "iskele"):
 			for q in ["w", "h", "yon"]:
+				bb[-1][q] = b[q]
+		for q in ["ky", "bal", "dk", "el", "ey"]:
+			if b.has(q):
 				bb[-1][q] = b[q]
 		if b.k == "pen":
 			bb[-1].ac = int(b.get("ac", 0))
@@ -6199,12 +6241,20 @@ func load_data(d: Dictionary) -> bool:
 			n.wk = float(b.wk)
 			n.cr = b.get("cr", "arpa") if EKIN.has(b.get("cr", "arpa")) else "arpa"
 			n.ck = b.get("ck", "")
-		elif b.k == "kopru":
-			n = Kop.ekle(self, int(b.i), int(b.j), int(b.w), int(b.h), int(b.yon), b.done)
+		elif (b.k == "kopru" or b.k == "iskele"):
+			if b.k == "iskele":
+				n = Isk.ekle(self, int(b.i), int(b.j), int(b.w), int(b.h), int(b.yon), int(b.ky), b.done)
+			else:
+				n = Kop.ekle(self, int(b.i), int(b.j), int(b.w), int(b.h), int(b.yon), b.done)
 		else:
 			n = add_bld(b.k, int(b.i), int(b.j), b.done)
 		n.prog = b.prog
 		n.stage = b.stage
+		for q in ["dk", "el", "ey"]:
+			if b.has(q):
+				n[q] = int(b[q])
+		if b.has("bal"):
+			n.bal = float(b.bal)
 		n.g = b.g
 		n.pri = b.get("pri", false)
 		n.lv = int(b.get("lv", 1))
@@ -6226,6 +6276,7 @@ func load_data(d: Dictionary) -> bool:
 		if b.k == "pen":
 			n.ac = int(b.get("ac", 0))
 			n.bak = int(b.get("bak", -1))
+	Kapi.say(self)
 	Orm.kur(self)
 	if not d.st.has("to_arpa"):   # tohumdan önceki kayıt: tarlaları ekecek kadar arpa
 		st["to_arpa"] = 10 + field_u() * 2
@@ -7172,8 +7223,12 @@ func remove_bld(b: Dictionary) -> void:
 			a.pen = null
 			a.hx = a.x
 			a.hy = a.y
-	if b.k == "kopru":
+	if b.k == "iskele":
+		Isk.kalkti(self, b)
+	if (b.k == "kopru" or b.k == "iskele"):
 		Kop.bosalt(self, b)
+	if b.k == "kapi":
+		Kapi.say(self)
 	# yıkılan binanın etkileri hemen kalksın
 	if b.k == "well" or b.k == "field":
 		upd_wet()
@@ -7429,7 +7484,7 @@ func demolish(b: Dictionary, yere := false) -> void:
 	var half: bool = dn.half
 	if yere:
 		remove_bld(b)
-		Yik.yigin(self, Kop.kiyi(b) if b.k == "kopru" else bld_mid(b), dn)
+		Yik.yigin(self, Kop.kiyi(b) if (b.k == "kopru" or b.k == "iskele") else bld_mid(b), dn)
 	else:
 		st.w += dn.w
 		st.s += dn.s
@@ -9951,7 +10006,7 @@ func great_warn() -> String:
 	return "%s yaklaşıyor%s" % [GREAT[plan.k].n.to_lower(), (" (%d gün)" % left) if left > 0 else ""]
 
 func _quake_ok(b: Dictionary) -> bool:
-	return not ["fire", "road", "kopru", "oyun", "field", "pen", "anit", "grave"].has(b.k) and not WALLS.has(b.k) and not Sus.sus_mu(b.k)
+	return not ["fire", "road", "kopru", "oyun", "field", "pen", "anit", "grave", "iskele", "bahce"].has(b.k) and not WALLS.has(b.k) and not Sus.sus_mu(b.k)
 
 func _g_event(id: String, d: Dictionary) -> Dictionary:
 	var e := {"id": id, "sd": d, "big": true}
@@ -10556,6 +10611,7 @@ func mind_day() -> void:
 				say("%s'e ilham geldi: bugün iki kat çalışıyor." % v.name, false, v.x, v.y)
 	Dug.gun(self)
 	Kis.gun(self)
+	Kapi.say(self)
 	_pair_day()
 	_dream_day()
 

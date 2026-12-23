@@ -129,22 +129,25 @@ static func yat(g, v: Dictionary) -> bool:
 	return true
 
 static func yarali(g, o: Dictionary) -> bool:
-	return o.hp < YARALI and int(g.st.ot) > 0 and not g.hostile_active()
+	return o.hp < YARALI and int(g.st.ot) + int(g.st.bl) > 0 and not g.hostile_active()
 
 ## şifacının bakacağı kişiler: hastalar (otsuz bakılan o gün bir daha denenmez), ot varsa yaralılar
 static func bakilacak(g, v: Dictionary) -> Array:
-	return g.vil.filter(func(o): return not is_same(o, v) and ((o.sick and (int(g.st.ot) > 0 or int(o.get("mz", -1)) != g.day)) or yarali(g, o)))
+	return g.vil.filter(func(o): return not is_same(o, v) and ((o.sick and (int(g.st.ot) + int(g.st.bl) > 0 or int(o.get("mz", -1)) != g.day)) or yarali(g, o)))
 
 ## tedavi biter: ot varsa kesin iyileşir ve bir süre hastalanmaz; ot yoksa yarı yarıya
 static func tedavi(g, v: Dictionary, pt: Dictionary) -> void:
-	var otlu := int(g.st.ot) > 0
-	if otlu:
+	var balla := int(g.st.ot) <= 0 and int(g.st.bl) > 0   # ot kalmadıysa balla
+	var otlu := int(g.st.ot) > 0 or balla
+	if balla:
+		g.st.bl = int(g.st.bl) - 1
+	elif otlu:
 		g.st.ot = int(g.st.ot) - 1
 	if not pt.sick:
 		if otlu:
 			pt.hp = mini(100, pt.hp + 45)
 			g.xp_add(v, "heal")
-			g.vlog(pt, "%s yarasını otla sardı." % v.name)
+			g.vlog(pt, "%s yarasını %s sardı." % [v.name, "balla" if balla else "otla"])
 			g.rel_add(pt, v, 6)
 		return
 	if not otlu:
@@ -159,7 +162,7 @@ static func tedavi(g, v: Dictionary, pt: Dictionary) -> void:
 	pt.sick = 0
 	pt.sick_d = 0
 	g.xp_add(v, "heal")
-	g.toast.emit("%s, %s adlı köylüyü %s iyileştirdi." % [v.name, pt.name, "otlarla" if otlu else "otsuz"], false)
+	g.toast.emit("%s, %s adlı köylüyü %s iyileştirdi." % [v.name, pt.name, "balla" if balla else "otlarla" if otlu else "otsuz"], false)
 	g.vlog(pt, "%s onu iyileştirdi." % v.name)
 	g.rel_add(pt, v, 12)
 

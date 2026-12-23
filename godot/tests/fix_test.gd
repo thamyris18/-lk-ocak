@@ -14,6 +14,12 @@ func _init():
 		_parti1(okp)
 		_bitir(okp)
 		return
+	if "parti2" in OS.get_cmdline_user_args():   # kapı, iskele, kovan, elma ağacı
+		seed(1)
+		var okr := []
+		_parti2(okr)
+		_bitir(okr)
+		return
 	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
 		seed(1)
 		var oky := []
@@ -35,6 +41,7 @@ func _init():
 		_kopru(ok)
 		_oyun_ezgi(ok)
 		_parti1(ok)
+		_parti2(ok)
 		_sinav(ok)
 		_kalabalik(ok)
 		_harita_on(ok)
@@ -3332,3 +3339,168 @@ func _parti1(ok: Array) -> void:
 		ok.append(["kuyudan bir kap su getirir (%s %d %d)" % [su, g.st.wa, ku.wy], su and int(g.st.wa) == 1 and ku.wy == 9])
 	else:
 		ok.append(["kuyu kurulamadı", false])
+
+func _parti2(ok: Array) -> void:
+	var g := _koy(1, 12)
+	g.seen.fill(1)
+	g.raiders = []
+	g.wolves = []
+	g.bears = []
+	g.weather = null
+	for k in ["w", "s"]:
+		g.st[k] = 300
+	var f := g.fire()
+	var A := g.vil.filter(func(v): return not v.child)
+	for v in g.vil:
+		v.job = null
+		v.path = []
+		v.carry = null
+	# --- duvar kapısı: boş bir 9×9 alanı duvarla çevir
+	var o := Vector2i(-1, -1)
+	for r in range(6, 40):
+		for n in 40:
+			var a := TAU * n / 40.0
+			var c := Vector2i(f.i + roundi(cos(a) * r), f.j + roundi(sin(a) * r))
+			if o.x < 0 and range(-4, 5).all(func(q): return range(-4, 5).all(func(w): return g.inb(c.x + q, c.y + w) and g.T(c.x + q, c.y + w).t != "w" and g.bld_at[(c.y + w) * Game.N + c.x + q] == null)):
+				o = c
+	for q in range(-4, 5):
+		for w in range(-4, 5):
+			var s := (o.y + w) * Game.N + o.x + q
+			if g.res_at[s] != null:
+				g.res_at[s].amt = 0
+				g.res_at[s] = null
+			g.tiles[s].erase("hl")
+	for q in range(-3, 4):
+		for c in [Vector2i(q, -3), Vector2i(q, 3), Vector2i(-3, q), Vector2i(3, q)]:
+			if g.bld_at[(o.y + c.y) * Game.N + o.x + c.x] == null:
+				g.add_bld("wall", o.x + c.x, o.y + c.y, true)
+	var y0 = g.astar(o.x, o.y, o.x, o.y + 6)
+	ok.append(["kapı yokken köylü duvardan geçer", y0 != null and y0.size() <= 7])
+	ok.append(["duvarın üstüne kapı kurulabilir", g.can_place(o.x + 3, o.y, "kapi") and not g.can_place(o.x + 3, o.y, "wall")])
+	var kp = g.place("kapi", o.x + 3, o.y)
+	ok.append(["duvar parçası kapıya döner, bedeli ödenir", kp != null and kp.k == "kapi" and not kp.done and int(g.st.w) == 300 - int(Game.BD.kapi.cost.w)])
+	kp.done = true
+	kp.prog = Game.BD.kapi.work
+	Game.Kapi.say(g)
+	var y1 = g.astar(o.x, o.y, o.x, o.y + 6)
+	ok.append(["kapı varken yol kapıdan geçer", y1 != null and y1.any(func(p): return floori(p.x) >= o.x + 3) and g.kapi_n == 1])
+	ok.append(["akıncı ve kurt kapıdan geçemez", not g.walk_r(o.x + 3, o.y) and not g.walk_w(o.x + 3, o.y) and g.astar(o.x + 6, o.y, o.x, o.y, 2) == null])
+	ok.append(["kapının yönü duvara uyar", Game.Kapi.yon(g, o.x + 3, o.y) == 1])
+	A[0].x = o.x + 0.5
+	A[0].y = o.y + 0.5
+	ok.append(["uzakta kapalı", not Game.Kapi.acik(g, kp)])
+	A[0].x = o.x + 2.6
+	ok.append(["yaklaşınca açılır", Game.Kapi.acik(g, kp)])
+	ok.append(["kapı güçlendirme listesinde yok", Game.Yik.gucler(g, kp).is_empty() and not "kapi" in Game.Yik.gucler(g, g.bld_at[(o.y + 3) * Game.N + o.x])])
+	# --- iskele ve kayık
+	var s := {}
+	for r in range(3, 50):
+		for n in 48:
+			var a := TAU * n / 48.0
+			if s.is_empty():
+				var c := Vector2i(f.i + roundi(cos(a) * r), f.j + roundi(sin(a) * r))
+				var q := Game.Isk.bul(g, c.x, c.y)
+				if not q.is_empty() and g.Isk.yol(g, q).size() >= 4 and g.astar(f.i, f.j + 1, Game.Isk.kiyi(q).x, Game.Isk.kiyi(q).y) != null:
+					s = q
+	ok.append(["iskele yeri bulunur", not s.is_empty()])
+	ok.append(["karada iskele olmaz, sebebi söylenir", not g.can_place(o.x, o.y, "iskele") and "kıyı" in g.place_why(o.x, o.y, "iskele")])
+	var b := Game.Isk.ekle(g, s.i, s.j, s.w, s.h, s.yon, s.ky, false)
+	var ky := Game.Isk.kiyi(b)
+	var uc := Game.Isk.uc(b)
+	ok.append(["kıyı karada, uç suda", not g.is_water(ky.x, ky.y) and g.is_water(uc.x, uc.y)])
+	ok.append(["bitmeden üstüne çıkılmaz", not g.walk(uc.x, uc.y)])
+	A[1].x = f.i + 0.5
+	A[1].y = f.j + 2.5
+	ok.append(["yapıcı kıyıya gider", Game.Kop.git(g, A[1], b)])
+	b.done = true
+	Game.Kop.acildi(g, b)
+	ok.append(["bitince ucuna yürünür", g.walk(uc.x, uc.y) and g.astar(f.i, f.j + 1, uc.x, uc.y) != null])
+	g.day = Game.SDAYS
+	g.t = g.day * Game.DAY + Game.DAY * 0.3
+	g.snow = 0.0
+	g.tech.erase("sal")
+	A[1].role = "fish"
+	A[1].job = null
+	ok.append(["salsız: ucundan olta atar", Game.Isk.dene(g, A[1]) and A[1].job.type == "fish"])
+	ok.append(["iskele tek kişilik", not Game.Isk.dene(g, A[2])])
+	g.tech["sal"] = true
+	A[1].job = null
+	A[1].x = ky.x + 0.5
+	A[1].y = ky.y + 0.5
+	ok.append(["sal varsa kayıkla açılır", Game.Isk.dene(g, A[1]) and A[1].job.type == "kayik"])
+	var suda := false
+	var kayit := false
+	for q in 1500:
+		if A[1].job == null or A[1].job.type != "kayik":
+			break
+		g.update_v(A[1], 0.05)
+		if A[1].has("kyk") and not suda:
+			suda = true
+			var vs := g.vser(A[1])
+			kayit = g.walk(floori(vs.x), floori(vs.y))
+	ok.append(["kayık suda, kayıtta iskelede", suda and kayit])
+	ok.append(["dolu döner", A[1].carry != null and int(A[1].carry.n) >= 8 and not A[1].has("kyk") and g.walk(floori(A[1].x), floori(A[1].y))])
+	A[1].carry = null
+	A[1].job = null
+	A[1].x = ky.x + 0.5
+	A[1].y = ky.y + 0.5
+	Game.Isk.dene(g, A[1])
+	for q in 200:
+		g.update_v(A[1], 0.05)
+		if A[1].has("kyk"):
+			break
+	A[1].job = null
+	A[1].cool = 5.0
+	g.update_v(A[1], 0.05)
+	ok.append(["işi kesilen kayıkçı iskeleye döner", not A[1].has("kyk") and g.walk(floori(A[1].x), floori(A[1].y))])
+	Game.Isk.dene(g, A[1])
+	for q in 200:
+		g.update_v(A[1], 0.05)
+		if A[1].has("kyk"):
+			break
+	g.remove_bld(b)
+	ok.append(["iskele kalkınca kayıkçı kıyıda", not g.is_water(floori(A[1].x), floori(A[1].y)) and A[1].job == null])
+	var b3 := Game.Isk.ekle(g, s.i, s.j, s.w, s.h, s.yon, s.ky, true)
+	# --- kovan ve elma ağacı
+	var kv: Dictionary = g.add_bld("ari", o.x, o.y, true)
+	g.add_bld("ciceklik", o.x + 1, o.y, true)
+	var ag: Dictionary = g.add_bld("bahce", o.x, o.y + 2, true)
+	g.day = Game.SDAYS * 4
+	ag.dk = g.day
+	ok.append(["çiçek kovanı hızlandırır", Game.Bah.bal_hizi(g, kv) > 0.6])
+	ok.append(["fidan, genç, büyük", Game.Bah.evre(g, ag) == 0 and Game.Bah.resim(g, ag, 0) == "bh_fidan"])
+	for q in 5:
+		Game.Bah.gun(g)
+		g.day += 1
+	ok.append(["bal birikir", float(kv.bal) >= Game.Bah.BAL_AL])
+	g.t = g.day * Game.DAY + Game.DAY * 0.3
+	A[2].x = o.x + 0.5
+	A[2].y = o.y + 1.5
+	A[2].job = null
+	A[2].role = "gather"
+	g.st.bl = 0
+	ok.append(["toplayıcı kovana gider", Game.Bah.dene(g, A[2]) and A[2].job.type == "devsir"])
+	for q in 4000:
+		if A[2].job == null or not A[2].job.type in ["devsir", "carry"]:
+			break
+		g.update_v(A[2], 0.05)
+	ok.append(["bal depoya girer (%d)" % int(g.st.bl), int(g.st.bl) >= 3 and float(kv.bal) < 1.0])
+	g.st.ot = 0
+	g.st.bl = 1
+	A[3].sick = 1
+	Game.Sifa.tedavi(g, A[2], A[3])
+	ok.append(["ot yoksa bal iyileştirir", not A[3].sick and int(g.st.bl) == 0])
+	g.st.bl = 10
+	g.food_today = {}
+	Game.Bah.gun(g)
+	ok.append(["bal sofraya konur", g.food_today.has("bal") and int(g.st.bl) < 10])
+	g.day = Game.SDAYS * 4 + Game.SDAYS * 4 + Game.SDAYS * 2   # iki yıl sonraki sonbahar
+	Game.Bah.gun(g)
+	ok.append(["büyük ağaç sonbaharda elma verir, kovan artırır", int(ag.el) == Game.Bah.ELMA + 3 and Game.Bah.resim(g, ag, 2) == "bh_elma"])
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	var at := func(x: int, y: int): return g2.bld_at[y * Game.N + x]
+	ok.append(["kayıttan kapı, iskele, kovan ve ağaç gelir", g2.kapi_n == 1 and at.call(o.x + 3, o.y).k == "kapi" and int(at.call(o.x, o.y + 2).el) == int(ag.el) and at.call(uc.x, uc.y).k == "iskele" and int(at.call(uc.x, uc.y).ky) == int(b3.ky) and Game.Isk.kiyi(at.call(uc.x, uc.y)) == ky])
+	g.day = Game.SDAYS * 11
+	Game.Bah.gun(g)
+	ok.append(["kışın toplanmayan elma düşer", int(ag.el) == 0])

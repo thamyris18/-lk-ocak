@@ -98,6 +98,10 @@ static func acildi(g, b: Dictionary) -> void:
 
 ## iki kıyı karesi
 static func uclar(b: Dictionary) -> Array:
+	if b.k == "iskele":   # tek ucu karada
+		var kk := (Vector2i(0, 1) if int(b.yon) == 1 else Vector2i(1, 0)) * (1 if int(b.ky) == 0 else -1)
+		var kr := Vector2i(b.i, b.j) - kk if int(b.ky) == 0 else Vector2i(b.i + b.w - 1, b.j + b.h - 1) - kk
+		return [kr, kr]
 	var d := Vector2i(0, 1) if int(b.yon) == 1 else Vector2i(1, 0)
 	return [Vector2i(b.i, b.j) - d, Vector2i(b.i + b.w - 1, b.j + b.h - 1) + d]
 

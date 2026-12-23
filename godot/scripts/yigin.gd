@@ -5,7 +5,7 @@ extends RefCounted
 const EL := {"et": 10, "f": 10, "w": 6, "hd": 3, "b": 5}   # bir köylünün bir seferde taşıdığı
 const DAYAN := 4       # yerde kaç gün kalır (et 2 gün)
 ## depoda duran mallar: ocağın çevresinde 40, her depo +40, her ambar +100. Giysi, alet ve zırh köylünün üstündedir, sayılmaz.
-const MAL := {"h": 1, "hd": 1, "b": 1, "fl": 1, "li": 1, "yu": 1, "km": 1, "cu": 1, "sn": 1, "bk": 1, "tn": 1, "tz": 1}
+const MAL := {"bl": 1, "h": 1, "hd": 1, "b": 1, "fl": 1, "li": 1, "yu": 1, "km": 1, "cu": 1, "sn": 1, "bk": 1, "tn": 1, "tz": 1}
 const SOFRA := {"f": 1, "et": 1, "ke": 1}   # yiyecek yeri ortaktır
 
 static func mal_yer(g) -> int:

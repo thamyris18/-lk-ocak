@@ -95,10 +95,10 @@ static func yigin(g, m: Vector2, d: Dictionary) -> void:
 # ---------------- alan ----------------
 static func suzulur(b: Dictionary, sz: String) -> bool:
 	match sz:
-		"duvar": return b.k in ["fence", "wall", "swall"]
-		"yol": return b.k in ["road", "kopru"]
+		"duvar": return b.k in ["fence", "wall", "swall", "kapi"]
+		"yol": return b.k in ["road", "kopru", "iskele"]
 		"tarla": return b.k == "field"
-		"bina": return not b.k in ["fence", "wall", "swall", "road", "kopru", "field"]
+		"bina": return not b.k in ["fence", "wall", "swall", "kapi", "road", "kopru", "iskele", "field"]
 	return true
 
 ## çizilen alandaki yapılar (tarla bir kez). geri: işareti kaldırılacaklar
@@ -150,9 +150,9 @@ static func alan_yap(g, r: Rect2i, sz: String) -> int:
 ## bu duvarın çevrilebileceği türler
 static func gucler(g, b: Dictionary) -> Array:
 	var i: int = g.WALLS.find(b.k)
-	if i < 0 or not b.done or isaretli(b) or b.get("dg", "") != "":
+	if i < 0 or b.k == "kapi" or not b.done or isaretli(b) or b.get("dg", "") != "":
 		return []
-	return g.WALLS.slice(i + 1).filter(func(k): return g.tech.has(g.BD[k].tech))
+	return g.WALLS.slice(i + 1).filter(func(k): return k != "kapi" and g.tech.has(g.BD[k].tech))
 
 ## yalnız aradaki fark ödenir
 static func fark(g, a: String, k: String) -> Dictionary:
