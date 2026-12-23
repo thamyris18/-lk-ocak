@@ -5,7 +5,7 @@ from PIL import Image
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'godot', 'assets'); R = []
 for f in sorted(glob.glob(sys.argv[1] + '/*~*.png')):
     ad, ax, ay, K = os.path.basename(f)[:-4].split('~'); K = int(K); ax = float(ax) * K; ay = float(ay) * K; im = Image.open(f).convert('RGBA')
-    if ad.startswith('sl_') and not ad.startswith(('sl_kalkan', 'sl_zirh')): im = im.rotate(180); ax = im.width - ax; ay = im.height - ay
+    if ad.startswith('sl_') and not ad.startswith(('sl_kalkan', 'sl_zirh', 'sl_kurk', 'sl_lif', 'sl_kol', 'sl_paca')): im = im.rotate(180); ax = im.width - ax; ay = im.height - ay
     if ad.startswith('ik_'): ax, ay, K = im.width / 2, im.height / 2, 4
     b = im.getchannel('A').point(lambda a: 255 if a > 4 else 0).getbbox(); b = (max(0, b[0] - 2), max(0, b[1] - 2), min(im.width, b[2] + 2), min(im.height, b[3] + 2))
     R.append((ad, im.crop(b), ax - b[0], ay - b[1], K))

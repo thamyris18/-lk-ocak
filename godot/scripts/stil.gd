@@ -322,10 +322,10 @@ class Cizgi extends Control:
 
 ## kaynak ve iş simgeleri: oyun anahtarı -> atlas resmi
 const KAYNAK := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "wa": "ic_drop", "p": "ic_pot", "h": "ik_h", "b": "ik_b", "fl": "ik_fl", "c": "ik_c", "cu": "ik_cu", "sn": "ik_sn", "t": "ik_t", "ar": "ik_ar", "kp": "ik_kp", "pop": "ic_people", "hap": "ic_happy",
-	"to_arpa": "@to_arpa", "to_bugday": "@to_bugday", "to_mercimek": "@to_mercimek", "to_cavdar": "@to_cavdar", "to_keten": "@to_keten"}
+	"to_arpa": "@to_arpa", "to_bugday": "@to_bugday", "to_mercimek": "@to_mercimek", "to_cavdar": "@to_cavdar", "to_keten": "@to_keten", "to_pamuk": "@to_pamuk", "li": "ik_lif", "yu": "ik_yun", "kc": "ik_kislik"}
 const IS := {"wood": "ik_t", "stone": "ic_cekic", "gather": "ic_berry", "water": "ic_drop", "farm": "ic_wheat", "hunt": "ik_yay", "fish": "ic_fish", "potter": "ic_pot", "tool": "ik_fl", "tailor": "ik_c", "heal": "ik_ot", "herd": "goat_graze", "guard": "b_tower", "shaman": "b_totem", "": "ic_people", "child": "ic_people"}
 const BULUS := {"kemik": "ik_b", "deri": "ik_c", "kurutma": "b_rack", "otlar": "ik_ot", "kuyu": "b_well", "ruhlar": "b_totem", "kopek": "dog_sit", "age1": "ik_fl", "cakmak": "ik_t", "evcil": "goat_graze", "yay": "ik_yay",
-	"sanat": "b_menhir", "kazik": "wl_wall_seg", "tutsu": "ic_fish", "sal": "ik_sal", "okucu": "ik_miz1", "kalkan": "ik_kalkan", "bitki": "ik_ot", "takvim": "ik_takvim", "age2": "ic_wheat", "saban": "ik_saban", "dokuma": "ik_dokuma", "deri_zirh": "ik_ar",
+	"sanat": "b_menhir", "kazik": "wl_wall_seg", "tutsu": "ic_fish", "sal": "ik_sal", "okucu": "ik_miz1", "kalkan": "ik_kalkan", "kislik": "ik_kislik", "bitki": "ik_ot", "takvim": "ik_takvim", "age2": "ic_wheat", "saban": "ik_saban", "dokuma": "ik_dokuma", "deri_zirh": "ik_ar",
 	"yerlesik": "b_longhouse_a2", "ambar": "b_granary_a2", "gubre": "sheep_graze", "bakir": "ik_cu", "yuk": "horse_graze", "bakir_silah": "ik_miz2", "bakir_zirh": "ik_zirh", "ticaret": "b_market", "tunc": "ik_topuz3",
 	"tunc_alet": "ik_talet", "tunc_silah": "ik_miz3", "tekerlek": "ik_tekerlek", "muhur": "ik_muhur"}
 const GELENEK := {"top": "ic_berry", "av": "ik_yay", "tar": "ic_wheat", "yapi": "ic_cekic", "sifa": "ik_ot", "ocak": "b_fire_a1"}

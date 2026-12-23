@@ -232,7 +232,7 @@ var fr_info := {}
 const FR_C := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]   # köşeler: üst, sağ, alt, sol
 
 ## ekin -> evre başına resim satırı (filiz, genç, boylu, olgun)
-const EKS := {"bugday": [0, 1, 2, 3], "arpa": [0, 1, 5, 6], "cavdar": [0, 1, 7, 8], "keten": [0, 1, 9, 10], "mercimek": [0, 11, 12, 13]}
+const EKS := {"bugday": [0, 1, 2, 3], "arpa": [0, 1, 5, 6], "cavdar": [0, 1, 7, 8], "keten": [0, 1, 9, 10], "mercimek": [0, 11, 12, 13], "pamuk": [0, 11, 14, 15]}
 
 static func ekin_bolge(st: int, v := 0) -> Rect2:
 	return Rect2(v * 288, st * 216 + (348 if st > 4 else 0), 288, 216)
@@ -1033,7 +1033,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	return ["v_walk0", false]
 
 var rig_demo := false   # #demorig: herkes geçici parçalarla eklemli çizilir
-const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide"}
+const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "li": "c_lif", "lif": "c_lif"}
 
 var _look_n := {}   # sınıf -> hazır ön ekler (her karede yazı biçimlememek için)
 var _role_c := {}   # görev -> rozet rengi
@@ -1195,6 +1195,10 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	if v.ar and not v.child:
 		ek.zir = "sl_zirh1" if g.tech.has("bakir_zirh") else "sl_zirh0"
 		ek.en = 1.0 if v.sx == "m" else 0.88
+	elif v.kg:   # kışlık (giysi.gd): yalnız kışın giyilir
+		ek.zir = "sl_kurk"
+		ek.kurk = true
+		ek.en = 1.0 if v.sx == "m" or v.child else 0.9
 	if v.sh:
 		ek.kal = 2 if kind == "mizrakla" or kind == "vur" else 1
 	if v.wp == "yay":
@@ -2294,7 +2298,7 @@ func draw_ambient(vr: Rect2) -> void:
 			draw_texture_rect_region(atlas3, Rect2(-3.2, -1.8, 6.4, 3.6), Rect2(lz[0], lz[1], lz[2], lz[3]), c2)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 
-const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat"}
+const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat", "li": "ik_lif"}
 
 ## geri bildirim: depoya bırakılan malın üstünde "+N", biten binada toz halkası ve parıltı
 func draw_fx() -> void:

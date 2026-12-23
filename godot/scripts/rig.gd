@@ -264,16 +264,26 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	# arka kol, arka bacak, gövde, ön bacak, baş, ön kol
 	_part(ci, tex, K[0], shf_, -uaf, UARM, p, f, k, dark)
 	_part(ci, tex, K[1], el_f, -faf, FARM, p, f, k, dark)
+	var kurk: bool = ek.get("kurk", false)   # kışlık: kürk kollar ve paçalar
+	if kurk:
+		Props.draw(ci, tex, sp, "sl_kol2", el_f, -faf, p, f, k, dark)
+		Props.draw(ci, tex, sp, "sl_kol", shf_, -uaf, p, f, k, dark)
 	_part(ci, tex, K[2], hip, -thf, THIGH, p, f, k, dark)
+	if kurk:
+		Props.draw(ci, tex, sp, "sl_paca", hip, -thf, p, f, k, dark)
 	_part(ci, tex, K[3], kn_f, -shf, SHIN, p, f, k, dark)
 	var kal: int = ek.get("kal", 0)   # kalkan: 1 sırtta, 2 kolda
 	if kal == 1:
 		Props.draw(ci, tex, sp, "sl_kalkan", hip + up * 6.4 + Vector2(-5.4, 0), lean, p, f * 0.6, k)
 	_part(ci, tex, K[4], hip, lean, TORSO, p, f, k, col)
-	if ek.has("zir"):
+	if ek.has("zir") and not kurk:
 		Props.draw(ci, tex, sp, ek.zir, hip, lean, p, f * float(ek.get("en", 1.0)), k)
 	_part(ci, tex, K[2], hip, -thn, THIGH, p, f, k, col)
 	_part(ci, tex, K[3], kn_n, -shn, SHIN, p, f, k, col)
+	if kurk:
+		Props.draw(ci, tex, sp, "sl_paca", hip, -thn, p, f, k)
+		if ek.has("zir"):
+			Props.draw(ci, tex, sp, ek.zir, hip, lean, p, f * float(ek.get("en", 1.0)), k)
 	var ha := lean + float(P.hd)
 	_part(ci, tex, K[5], neck, ha, HEAD, p, f, k, col)
 	if kal == 2:
@@ -284,6 +294,9 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 		Props.draw(ci, tex, sp, prop, hip + up * (TORSO - 1.3) + Vector2(-3.0, 1.0), lean, p, f, k)   # sırtta
 	_part(ci, tex, K[0], sh, -uan, UARM, p, f, k, col)
 	_part(ci, tex, K[1], el_n, -fan, FARM, p, f, k, col)
+	if kurk:
+		Props.draw(ci, tex, sp, "sl_kol2", el_n, -fan, p, f, k)
+		Props.draw(ci, tex, sp, "sl_kol", sh, -uan, p, f, k)
 	if prop != "" and not prop.begins_with("b_"):
 		Props.draw(ci, tex, sp, prop, hand, -(fan + tp), p, f, k)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)

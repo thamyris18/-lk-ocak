@@ -5,7 +5,7 @@ Hücre 96×72 dünya birimi, 3 piksel/birim. Satır = evre (0 filiz, 1 genç, 2 
 sütun = 4 çeşit. Hücrede bir karenin (64×32 eşkenar dörtgen) ekini var: i yönünde uzanan 3 sıra; sıra yerleri
 tarla.gdshader'daki saban izlerinin sırtıyla aynı ((k+0.5)/3). Karenin ortası hücrede (48, 52).
 Sonraki satırda inşa kartı simgesi (3×2 karelik küçük tarla) ve korkuluk. Onun altında (y = 1428'den) öteki ekinler:
-5-6 arpa (boylu, olgun), 7-8 çavdar, 9-10 keten, 11-13 mercimek (genç, boylu, olgun). 2-3 buğdaydır.
+5-6 arpa (boylu, olgun), 7-8 çavdar, 9-10 keten, 11-13 mercimek (genç, boylu, olgun), 14-15 pamuk. 2-3 buğdaydır.
 """
 import math, random, os
 from PIL import Image, ImageDraw
@@ -121,12 +121,32 @@ def plant(d, x, y, st, rnd):
             if st != 11 and rnd.random() < .7:
                 px, py = bx + l * .6, y - hh * .6
                 d.ellipse([(px - 1.5) * R, (py - .8) * R, (px + 1.5) * R, (py + 1.0) * R], fill=((214, 164, 84) if o else (176, 204, 120)) + (255,))
+    elif st in (14, 15):   # pamuk: dallı çalı, geniş yaprak, sarı çiçek -> patlamış beyaz kozalar
+        o = st == 15
+        if rnd.random() < .45: return
+        c0, c1 = ((92, 62, 36), (150, 112, 66)) if o else ((58, 80, 32), (104, 150, 56))
+        uc = []
+        for q in range(5):
+            l = rnd.uniform(-6, 6); hh = rnd.uniform(9, 15)
+            blade(d, x, y, hh, l, .7, c0, c1, 5)
+            uc += [(x + l * t * t, y - hh * t) for t in (.55, .8, 1)]
+        for px, py in uc:
+            if rnd.random() < (.35 if o else .85):
+                r = rnd.uniform(1.6, 2.5); cy = mix((150, 104, 52), (120, 128, 58), rnd.random()) if o else mix((52, 98, 36), (124, 172, 66), rnd.random())
+                for k in (-1, 0, 1): d.ellipse([(px + k * r * .6 - r * .62) * R, (py - r * .5 - (k == 0) * r * .3) * R, (px + k * r * .6 + r * .62) * R, (py + r * .45) * R], fill=mix(cy, (0, 0, 0), .12 * (k + 1)) + (255,))
+        for px, py in uc[1:]:
+            if o and rnd.random() < .62:
+                r = rnd.uniform(1.25, 1.8)
+                d.ellipse([(px - r * 1.2) * R, (py + .1) * R, (px + r * 1.2) * R, (py + r * 1.1) * R], fill=(118, 82, 48, 255))
+                for ax, ay, t in ((-.7, .1, .16), (.75, .1, .22), (0, -.65, 0), (0, .25, .06)): d.ellipse([(px + ax * r - r * .8) * R, (py + ay * r - r * .75) * R, (px + ax * r + r * .8) * R, (py + ay * r + r * .75) * R], fill=mix((252, 250, 242), (168, 160, 150), t) + (255,))
+            elif not o and rnd.random() < .16:
+                d.ellipse([(px - 1.2) * R, (py - 1) * R, (px + 1.2) * R, (py + 1) * R], fill=(246, 226, 142, 255)); d.ellipse([(px - .4) * R, (py - .3) * R, (px + .4) * R, (py + .5) * R], fill=(196, 96, 70, 255))
     else:
         for q in range(4):
             blade(d, x + rnd.uniform(-1.1, 1.1), y, rnd.uniform(2, 3.6), rnd.uniform(-.7, .7), .75, (120, 92, 46), (212, 182, 110), 2)
 
 def kare(d, cx, cy, st, rnd):
-    n = [9, 11, 12, 13, 12, 12, 13, 12, 13, 12, 12, 9, 10, 10][st]
+    n = [9, 11, 12, 13, 12, 12, 13, 12, 13, 12, 12, 9, 10, 10, 11, 11][st]
     ps = []
     for r in range(3):
         v = (r + .5) / 3
@@ -160,9 +180,9 @@ def korkuluk():
     return im.resize((40 * K, 60 * K), Image.LANCZOS)
 
 def main():
-    W, H = CW * 4 * K, (CH * 14 + 116) * K
+    W, H = CW * 4 * K, (CH * 16 + 116) * K
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for st in range(14):
+    for st in range(16):
         for v in range(4):
             im = Image.new("RGBA", (CW * R, CH * R), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
             kare(d, AX, AY, st, random.Random(st * 31 + v * 7 + 1))

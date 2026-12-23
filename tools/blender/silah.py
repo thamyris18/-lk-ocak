@@ -92,6 +92,44 @@ def zirh(t):
             me.from_pydata(pv, [], [(0, 1, 2, 3, 4)[::-1], (5, 6, 7, 8, 9)] + [(i, (i + 1) % 5, (i + 1) % 5 + 5, i + 5) for i in range(5)]); me.update(); o = link(me, m, 'pul', False); b = o.modifiers.new('b', 'BEVEL'); b.width = .1 * U; b.segments = 2
     tube(M['rp'], [V(cx + math.cos(a) * 4.25, .9, math.sin(a) * 3.1) for a in [math.tau * i / 40 for i in range(41)]], .34); tube(M['fur'], [V(cx + math.cos(a) * 3.3, 9.2 - .5 * math.sin(-a) * (a > math.pi), math.sin(a) * 2.4) for a in [math.tau * i / 40 for i in range(41)]], .5)
 
+def tuylu(m, vs, fs, kal=.5, boy=.9, n=5200, seed=4):
+    """yüzeye dik kısa tüyler: kürk ve yün"""
+    me = bpy.data.meshes.new('t'); me.from_pydata(vs, [], fs); me.update(); o = link(me, m, 'tuylu'); random.seed(seed); T = []; F = []; A = [p.area for p in me.polygons]
+    for p in random.choices(list(me.polygons), A, k=n):
+        a, b = random.random(), random.random(); q = [me.vertices[i].co for i in p.vertices]; c = (q[0] * (1 - a) + q[1] * a) * (1 - b) + (q[3 % len(q)] * (1 - a) + q[2] * a) * b
+        d = (p.normal + Vector((random.uniform(-.5, .5), random.uniform(-.3, .3), random.uniform(-1.1, -.2)))).normalized() * boy * U * random.uniform(.6, 1.2); s = Vector((random.uniform(-1, 1), 0, random.uniform(-.3, .3))).normalized() * .16 * U
+        i = len(T); T += [c - s, c + s, c + d]; F.append((i, i + 1, i + 2))
+    me = bpy.data.meshes.new('tt'); me.from_pydata(T, [], F); me.update(); link(me, m, 'tuy', False); return o
+def tup(E, Z, cx, n=40):
+    vs = []; fs = []
+    for z in Z: rx, ry = E(z); vs += [V(cx + math.cos(math.tau * i / n) * rx, z, math.sin(math.tau * i / n) * ry) for i in range(n)]
+    for j in range(len(Z) - 1): fs += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
+    return vs, fs
+def kurk():
+    # gövdeye oturan kalın kürk: kalçanın altına iner, yakası kabarık
+    m = mat('kk', [(.13, .07, .035), (.3, .18, .09), (.5, .33, .18)], 16, bump=.6, rand=.05); y = mat('yk', [(.42, .34, .24), (.66, .57, .43), (.85, .78, .65)], 16, bump=.6, rand=.05)
+    tuylu(m, *tup(lambda z: (4.35 + .5 * math.sin(max(0, z) / 9.3 * math.pi) + (.5 if z < 0 else 0), 3.1), [-2.6, -1, .8, 2.5, 4.5, 6.5, 8.2, 9.4], -.4))
+    tuylu(y, *tup(lambda z: (3.7 - .25 * (z - 8.6), 2.9), [8.5, 9.1, 9.8, 10.3], -.3), n=2600, boy=1.15); tuylu(y, *tup(lambda z: (5.0, 3.4), [-3.1, -2.7, -2.2], -.4), n=1500, boy=.8)
+    tube(M['rp'], [V(-.4 + math.cos(a) * 4.75, 1.3, math.sin(a) * 3.55) for a in [math.tau * i / 40 for i in range(41)]], .36)
+def kislik():
+    kurk(); m = mat('kk', [(.13, .07, .035), (.3, .18, .09), (.5, .33, .18)], 16, bump=.6, rand=.05); y = mat('yk', [(.42, .34, .24), (.66, .57, .43), (.85, .78, .65)], 16, bump=.6, rand=.05)
+    for s in (-1, 1):
+        a, b = V(-.4 + s * 3.6, 8.3), V(-.4 + s * 7.6, 1.2); d = b - a; k = Vector((d.z, 0, -d.x)).normalized(); vs = []; fs = []; n = 24
+        for t, r in ((0, 1.9), (.35, 1.9), (.7, 1.75), (1, 1.65)): vs += [a + d * t + (k * math.cos(math.tau * i / n) + Vector((0, 1, 0)) * math.sin(math.tau * i / n)) * r * U for i in range(n)]
+        for j in range(3): fs += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
+        tuylu(m, vs, fs, n=1700, seed=6 + s); ball(y, -.4 + s * 7.6, 1.1, 1.75)
+def kol(r0, r1, alt, manset):
+    # eklemden aşağı sarkan kürk kol / paça
+    m = mat('kk', [(.13, .07, .035), (.3, .18, .09), (.5, .33, .18)], 16, bump=.6, rand=.05); y = mat('yk', [(.42, .34, .24), (.66, .57, .43), (.85, .78, .65)], 16, bump=.6, rand=.05)
+    R = lambda z: ((r0 + (r1 - r0) * min(1, max(0, (.9 - z) / (.9 - alt))),) * 2); tuylu(m, *tup(R, [alt, alt * .6, alt * .25, .5, .95], 0, 24), n=1100, boy=.65)
+    if manset: tuylu(y, *tup(lambda z: (r1 + .25, r1 + .25), [alt - .3, alt + .2, alt + .8], 0, 24), n=600, boy=.55)
+def lif():
+    p = mat('pm', [(.62, .6, .55), (.86, .84, .79), (.97, .96, .93)], 9, bump=.7, rand=.05); random.seed(9)
+    basket(M['rp'], p, tuple(V(0, -3)), 3.6 * U, 46, .95 * U)
+def yun():
+    y = mat('yn', [(.5, .44, .35), (.74, .68, .57), (.9, .86, .77)], 12, bump=.5, rand=.05); ball(y, 0, 0, 4.4)
+    for q in range(26): a = q * .73; e = math.sin(q * 1.9) * .9; X = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))); r = X.orthogonal().normalized(); s = X.cross(r); tube(y, [(r * math.cos(t) + s * math.sin(t)) * 4.55 * U for t in [math.tau * i / 40 for i in range(41)]], .85)
+    tube(y, [V(3.2, -3, -1), V(5, -4.6, -1), V(6.6, -4.2, -1)], .6)
 def cek(ad, x0, z0, x1, z1, K, don=0.0):
     """x0..x1, z0..z1 (birim) alanını çizer; don: kamera dönüşü (simgelerde çapraz)"""
     s = bpy.context.scene; c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; w, h = x1 - x0, z1 - z0
@@ -103,6 +141,8 @@ for t in range(4):
     IS[f'sl_miz{t}'] = (lambda t=t: mizrak(t), -3, -10, 3, 23, 8); IS[f'sl_topuz{t}'] = (lambda t=t: topuz(t), -4, -4, 4, 13, 8); IS[f'sl_ok{t}'] = (lambda t=t: ok(t), -1.5, -7, 1.5, 9, 8)
     IS[f'ik_miz{t}'] = (lambda t=t: mizrak(t), -5.5, 10.3, 5.5, 21.3, 11, .62); IS[f'ik_topuz{t}'] = (lambda t=t: topuz(t), -7.4, -2.6, 7.4, 12.2, 8, .62)
 IS.update({'sl_yay': (yay, -5, -11, 2, 11, 8), 'sl_sapan': (sapan, -2.5, -1, 2.5, 11, 8), 'sl_kalkan': (kalkan, -6, -8, 6, 8, 8), 'sl_zirh0': (lambda: zirh(0), -7, -2, 6, 11, 8), 'sl_zirh1': (lambda: zirh(1), -7, -2, 6, 11, 8),
+    'sl_kol': (lambda: kol(1.75, 1.6, -5.3, 0), -3, -7, 3, 2, 8), 'sl_kol2': (lambda: kol(1.6, 1.45, -3.9, 1), -3, -6, 3, 2, 8), 'sl_paca': (lambda: kol(2.2, 1.85, -7.6, 0), -3.5, -9.5, 3.5, 2, 8),
+    'sl_kurk': (kurk, -7, -5, 6, 12, 8), 'sl_lif': (lif, -4.5, -4, 4.5, 4.5, 8), 'ik_kislik': (kislik, -10, -5, 9.2, 12.5, 6), 'ik_lif': (lif, -4.8, -4, 4.8, 4.5, 12), 'ik_yun': (yun, -5.4, -5.6, 7.4, 5.4, 9),
     'ik_sopa': (sopa, -5.5, 9.3, 5.5, 20.3, 11, .62), 'ik_sapan': (sapan, -6, -1, 6, 11, 9, .5), 'ik_kalkan': (kalkan, -7, -7, 7, 7, 8, .15)})
 for ad, q in IS.items():
     if ONLY and not any(ad.startswith(o) for o in ONLY): continue

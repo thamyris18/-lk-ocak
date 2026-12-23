@@ -6,6 +6,7 @@ func _init():
 	if "yeni" in OS.get_cmdline_user_args():   # yalnız tarla ve silah denetimleri (kısa)
 		_tarla(ok)
 		_silah(ok)
+		_giysi(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -1594,6 +1595,7 @@ func _init():
 	if not "eski" in OS.get_cmdline_user_args():
 		_tarla(ok)
 		_silah(ok)
+		_giysi(ok)
 	_bitir(ok)
 
 func _bitir(ok: Array) -> void:
@@ -1910,3 +1912,84 @@ func _silah(ok: Array) -> void:
 		if h.carry != null:
 			break
 	ok.append(["yaylı avcı nişan alıp geyiği vurur", ok_at and h.carry != null and gh.deer.is_empty()])
+
+
+func _giysi(ok: Array) -> void:
+	# lif, yün, kışlık ve pamuk (giysi.gd)
+	var Y := Game.Giy
+	var g := Game.new()
+	g.seed_override = 41
+	g.fresh_game()
+	g.tut = -1
+	g.tech.deri = true
+	g.st.h = 5
+	ok.append(["dokumadan önce giysi 2 deri", Y.sirada(g) == "c" and Y.bedel(g, "c") == {"h": 2}])
+	g.tech.dokuma = true
+	g.st.li = 4
+	ok.append(["dokumayla giysi liften, deri kalır", Y.bedel(g, "c") == {"li": 2} and Y.harca(g, "c") and g.st.h == 5 and g.st.li == 2])
+	g.st.li = 0
+	ok.append(["lif yoksa 1 deri yeter", Y.bedel(g, "c") == {"h": 1}])
+	g.st.yu = 4
+	ok.append(["kışlık buluşu yoksa yün giysiye girmez", Y.sirada(g) == "c"])
+	g.tech.kislik = true
+	ok.append(["yün varsa kışlık dikilir", Y.sirada(g) == "kc" and Y.bedel(g, "kc") == {"yu": 2}])
+	g.st.yu = 0
+	g.st.c = g.vil.size() + 2
+	ok.append(["herkes giyinikse deriden kışlık", Y.sirada(g) == "kc" and Y.bedel(g, "kc") == {"h": 3}])
+	g.st.h = 0
+	ok.append(["malzeme yoksa dikişçi bekler", Y.sirada(g) == "?" and g.craft_ready("tailor") == "deri"])
+	for v in g.vil:
+		v.child = false
+		v.role = ""
+	g.vil[2].role = "hunt"
+	g.vil[3].child = true
+	g.st.kc = 1
+	g.st.c = 1
+	g.day = Game.SDAYS * 3 + 1
+	g.t = (g.day + 0.4) * Game.DAY
+	var us := Y.dagit(g)
+	ok.append(["kışlık önce avcıya, giysi önce çocuğa; kalanı üşür", g.vil[2].kg and not g.vil[3].cold and not g.vil[3].kg and us == g.vil.size() - 2])
+	var g2 := Game.new()
+	g.st.yu = 3
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["kışlık ve yün kayda girer", g2.st.kc == 1 and g2.st.yu == 3 and g2.vil[2].kg])
+	var sp := []
+	for q in 2:
+		var gm := Game.new()
+		gm.seed_override = 43
+		gm.fresh_game()
+		gm.day = Game.SDAYS * 3 + 1
+		gm.t = (gm.day + 0.4) * Game.DAY
+		var v: Dictionary = gm.vil[0]
+		v.kg = q == 1
+		v.x = 90.5
+		v.y = 90.5
+		v.path = [Vector2(99.5, 90.5)]
+		gm.move(v, 0.5)
+		sp.append(v.x - 90.5)
+	ok.append(["kışlıklı karda yavaşlamaz (%.2f, %.2f)" % sp, sp[1] > sp[0] * 1.1])
+	g.day = Game.SDAYS
+	g.t = (g.day + 0.4) * Game.DAY
+	Y.dagit(g)
+	ok.append(["yazın kışlık giyilmez, kimse üşümez", not g.vil.any(func(v): return v.kg or v.cold)])
+	# pamuk
+	g.add_seed("pamuk", 10)
+	var bp := {"cr": "pamuk", "u": 1.0, "w": 2, "h": 2, "k": "field"}
+	var yaz := g.ekilecek(bp)
+	g.day = Game.SDAYS * 2 + 1
+	g.t = (g.day + 0.4) * Game.DAY
+	var guz := g.ekilecek(bp)
+	ok.append(["pamuk yazın ekilir, sonbaharda ekilmez", yaz == "pamuk" and guz != "pamuk"])
+	var inf := g.field_info(Rect2i(100, 100, 4, 4), Rect2i(), "pamuk")
+	ok.append(["pamuk tarlası lif verir, yiyecek vermez", inf.lif == 24 and inf.harvest == 0 and inf.lif_y > 24])
+	g.st.to_pamuk = 0
+	var gp := false
+	var bk := false
+	for n in 30:
+		g.age = 2 if n < 15 else 3
+		g.trader = null
+		g.spawn_trader()
+		if g.trader != null and g.trader.offers.any(func(o): return o.get == "to_pamuk"):
+			if n < 15: gp = true
+			else: bk = true
+	ok.append(["pamuk tohumu ancak Bakır Çağı'nda tüccarda", bk and not gp])

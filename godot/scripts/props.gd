@@ -15,9 +15,12 @@ static func silah_yukle() -> void:
 		sil = load("res://assets/silah.png")
 		SJ = JSON.parse_string(FileAccess.open("res://assets/silah.json", FileAccess.READ).get_as_text())
 
-static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: Vector2, r: float, p: Vector2, f: float, k: float) -> void:
+static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: Vector2, r: float, p: Vector2, f: float, k: float, col := Color.WHITE) -> void:
+	if n == "c_lif":   # hasat edilen pamuk: sepet, hep dik durur
+		_spr(ci, sil, SJ.sl_lif, at, 0.0, p, f, k)
+		return
 	if n.begins_with("sl_"):
-		_spr(ci, sil, SJ[n], at, r, p, f, k)
+		_spr(ci, sil, SJ[n], at, r, p, f, k, col)
 		return
 	var key := "pp_" + n
 	if sp.has(key):
@@ -84,7 +87,7 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: 
 		"c_hide":
 			poly.call([Vector2(-4, -1.5), Vector2(4, -2), Vector2(3.6, 2), Vector2(-3.6, 2.2)], Color(0.62, 0.48, 0.3))
 
-static func _spr(ci: CanvasItem, tex: Texture2D, s: Array, at: Vector2, r: float, p: Vector2, f: float, k: float) -> void:
+static func _spr(ci: CanvasItem, tex: Texture2D, s: Array, at: Vector2, r: float, p: Vector2, f: float, k: float, col := Color.WHITE) -> void:
 	# resim: tutma noktası (ax, ay) elde
 	var w: float = s[2]
 	var h: float = s[3]
@@ -95,4 +98,4 @@ static func _spr(ci: CanvasItem, tex: Texture2D, s: Array, at: Vector2, r: float
 	var cr := cos(r) * sc
 	var sr := sin(r) * sc
 	ci.draw_set_transform_matrix(Transform2D(Vector2(cr * f, sr), Vector2(-sr * f, cr), Vector2(p.x + at.x * k * f, p.y + at.y * k)))
-	ci.draw_texture_rect_region(tex, Rect2(-float(s[4]), -float(s[5]), w, h), Rect2(s[0], s[1], w, h))
+	ci.draw_texture_rect_region(tex, Rect2(-float(s[4]), -float(s[5]), w, h), Rect2(s[0], s[1], w, h), col)

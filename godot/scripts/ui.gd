@@ -106,7 +106,7 @@ func _ready() -> void:
 	mats.add_theme_constant_override("h_separation", 7)
 	mats.add_theme_constant_override("v_separation", 0)
 	mats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for mk in ["p", "h", "b", "fl", "t", "c", "ar", "cu", "sn"]:
+	for mk in ["p", "h", "li", "yu", "b", "fl", "t", "c", "kc", "ar", "cu", "sn"]:
 		var mbx := HBoxContainer.new()
 		mbx.add_theme_constant_override("separation", 2)
 		mbx.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1290,11 +1290,17 @@ func _field_line(b: Dictionary) -> String:
 	var har: float = g.grain_k() * u.u * maxf(0.4, u.fert if u.done > 0 else 1.0) * Game.EKIN[ek].y
 	a.append("Ekin: %s (%d tohum)" % [Game.EKIN[ek].n, g.seeds(ek)])
 	a.append("%d×%d, %d kare" % [r.size.x, r.size.y, u.area])
-	a.append("hasatta ~%d, yılda ~%d yiyecek" % [roundi(har), roundi(har * g.field_turns(ek) / 10.0) * 10])
+	if har > 0.0:
+		a.append("hasatta ~%d, yılda ~%d yiyecek" % [roundi(har), roundi(har * g.field_turns(ek) / 10.0) * 10])
+	if Game.EKIN[ek].has("lif"):
+		var lf: float = float(Game.EKIN[ek].lif) * u.u * maxf(0.4, u.fert if u.done > 0 else 1.0)
+		a.append("hasatta ~%d, yılda ~%d lif" % [roundi(lf), roundi(lf * g.field_turns(ek))])
+	if Game.EKIN[ek].get("su", false) and u.wet * 2 <= u.area:
+		a.append("SUSUZ: yavaş büyür, kuyu ya da su kenarı ister")
 	if u.prog < 0.999:
 		a.append("açılıyor %%%d" % int(u.prog * 100))
 	if u.rest > 0 and u.rest == u.done: a.append("dinleniyor")
-	elif u.ripe > 0: a.append("%d yiyecek biçilmeyi bekliyor" % roundi(u.food))
+	elif u.ripe > 0: a.append("%d yiyecek biçilmeyi bekliyor" % roundi(u.food) if u.food >= 1.0 else "hasat bekliyor")
 	elif u.growing > 0: a.append("ekin %%%d büyüdü" % int(u.g * 100))
 	elif g.season() == 3 and not Game.EKIN[ek].get("ks", false): a.append("kış: ekim baharda")
 	elif u.done > 0 and g.ekilecek(b) == "": a.append("TOHUM YOK: yabani ekin topla ya da tüccardan al")
@@ -1308,8 +1314,13 @@ func set_hint(t: String) -> void:
 	hint_lbl.text = t
 	ekin_row.visible = main.view.mode == "field" and t != ""
 	if ekin_row.visible:
+		var dar := Game.EKIN.keys().filter(func(q): return g.ekin_known(q)).size() >= 6   # altı ekin alttaki ana düğmelere taşmasın
+		ekin_row.add_theme_constant_override("separation", 2 if dar else 4)
 		for ek in ekin_b:
 			_ekin_btn_sync(ekin_b[ek], ek, ek == main.fekin)
+			ekin_b[ek].custom_minimum_size.x = 78 if dar else 94
+			ekin_b[ek].add_theme_constant_override("icon_max_width", 20 if dar else 30)
+			ekin_b[ek].add_theme_font_size_override("font_size", 10 if dar else 11)
 	hint.get_child(0).get_child(2).text = "Bitti" if "art arda" in t else "İptal"
 
 func set_hint_ok(show: bool, ok: bool) -> void:
@@ -1431,7 +1442,7 @@ func task_of(v: Dictionary) -> String:
 			"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor", "camper": "Akıncı kampında savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
 			"assault": task = "Akıncı kampına yürüyor"
 			"flee": task = "Tehlikeden kaçıyor"
-			"craft": task = ("%s %s" % ["Kalkan" if j.gr.k == "kalkan" else Game.Don.S[j.gr.k].k, "tamir ediyor" if j.gr.t else "yapıyor"]) if j.has("gr") else ("Alet yapıyor" if j.kind == "tool" else ("Zırh onarıyor" if j.get("item", "") == "tamir" else "Zırh dikiyor" if j.get("item", "") == "ar" else "Giysi dikiyor"))
+			"craft": task = ("%s %s" % ["Kalkan" if j.gr.k == "kalkan" else Game.Don.S[j.gr.k].k, "tamir ediyor" if j.gr.t else "yapıyor"]) if j.has("gr") else ("Alet yapıyor" if j.kind == "tool" else ("Zırh onarıyor" if j.get("item", "") == "tamir" else "Kışlık dikiyor" if j.get("item", "") == "kc" else "Zırh dikiyor" if j.get("item", "") == "ar" else "Giysi dikiyor"))
 			"heal": task = "Hasta iyileştiriyor"
 			"tame": task = "Hayvan evcilleştiriyor"
 			"hide": task = "Saklanıyor"
@@ -1526,6 +1537,8 @@ func _card() -> void:
 			d += " · hasta"
 		if v.cold:
 			d += " · giysisi yok, üşüyor"
+		elif v.kg:
+			d += " · kışlık giymiş"
 		var nf := g.friends_of(v).size()
 		var nr := g.rivals_of(v).size()
 		if nf + nr > 0:
@@ -1600,7 +1613,9 @@ func _card() -> void:
 			if not g.gear.is_empty():
 				d += " · yedekte %d parça" % g.gear.size()
 		elif b.k == "tailor":
-			d = "%d giysi · %d köylü · her giysi %d deri" % [g.st.c, g.vil.size(), 1 if g.tech.has("dokuma") else 2]
+			d = Game.Giy.ozet(g) + " · giysi " + Game.bedel_yazi(Game.Giy.bedel(g, "c"))
+			if g.tech.has("kislik"):
+				d += ", kışlık " + Game.bedel_yazi(Game.Giy.bedel(g, "kc"))
 			if g.tech.has("deri_zirh"):
 				d += " · %d zırh (%d savaşçı)" % [Game.Don.zirh_n(g), g.fighters()]
 		elif b.k == "healer":
@@ -2062,10 +2077,10 @@ func render_kab() -> void:
 		"Bozulma: günde ~%d yiyecek (çömlek ve çardak korur)" % fc.spoil,
 		("Depo yeri: %d · kışa %d gerekir, SIĞMAZ: depo ya da ambar kur" % [g.scap(), fc.store_need]) if fc.cap_short and fc.s < 3 else "Depo yeri: %d (odun, taş, yiyecek her biri) · sarı sayı = dolu" % g.scap(),
 		"Su: %d / %d · günde %d içilir · %d kuyu%s" % [int(g.st.get("wa", 0)), g.wcap(), g.water_need(), g.count("well"), " · dere kışın donar" if g.count("well") == 0 else ""],
-		"Giysi: %d / %d köylü · Alet: %d (%s)" % [g.st.c, pop, g.st.t, Game.TOOLN[g.tool_tier]],
+		"Giysi: %s · Alet: %d (%s)" % [Game.Giy.ozet(g), g.st.t, Game.TOOLN[g.tool_tier]],
 		"Sağlık: %d hasta · %d üşüyor" % [sick, cold],
 		_ages_row(),
-		"Malzeme: deri %d · kemik %d · çakmaktaşı %d · bakır %d%s" % [g.st.h, g.st.b, g.st.fl, g.st.get("cu", 0), (" · kalay %d" % g.st.sn) if g.age >= 3 or g.st.get("sn", 0) > 0 else ""],
+		"Malzeme: deri %d · lif %d · yün %d · kemik %d · çakmaktaşı %d · bakır %d%s" % [g.st.h, g.st.li, g.st.yu, g.st.b, g.st.fl, g.st.get("cu", 0), (" · kalay %d" % g.st.sn) if g.age >= 3 or g.st.get("sn", 0) > 0 else ""],
 		"Savaş: %s%s" % [Game.Don.kabile(g), " · yük hayvanları çalışıyor" if g.pack else ""],
 		"Hayvanlar: %d ağılda · %d köpek" % [pens, g.dogs.size()],
 		"Tehlike: %s" % (", ".join(hz) if not hz.is_empty() else "yok"),

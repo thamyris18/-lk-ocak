@@ -403,6 +403,40 @@ func _ready() -> void:
 					ib.prog = float(Game.BD[e[2]].work) * e[3]
 					ib.done = e[3] >= 1.0
 			cam.position = Game.iso(cc + 1, cc + 3)
+		elif hs.begins_with("#demokislik"):
+			# sert kış: yarısı kışlıklı, biri giysisiz; "kart": dikimevinin kartı
+			g.age = 3
+			for k in ["deri", "kislik", "dokuma", "deri_zirh"]:
+				g.tech[k] = true
+			g.day = Game.SDAYS * 3 + 1
+			g.t = (g.day + 0.4) * Game.DAY
+			g.snow = 1.0
+			g.st.kc = 3
+			g.st.c = 1
+			g.st.li = 7
+			g.st.yu = 5
+			g.Giy.dagit(g)
+			for v in g.vil:
+				v.cold = v.cold and not v.child
+			var fk := g.fire()
+			for k in g.vil.size():   # ateşin önünde yan yana
+				g.vil[k].x = fk.i + 2.2 + k * 0.55
+				g.vil[k].y = fk.j + 4.4 - k * 0.55
+				g.vil[k].path = []
+			cam.position = Game.iso(fk.i + 3.4, fk.j + 3.2)
+			for y in range(fk.j, fk.j + 9):
+				for x in range(fk.i, fk.i + 9):
+					var o = g.res_at[y * Game.N + x]
+					if o != null:
+						o.amt = 0
+						g.res_at[y * Game.N + x] = null
+						g.res.erase(o)
+			(func(): ui.visible = hs.contains("kart")).call_deferred()
+			cam.zoom = Vector2.ONE * 3.4
+			if hs.contains("kart"):
+				for b in g.bld:
+					if b.k == "tailor":
+						view.sel = b
 		elif hs.begins_with("#demosilah"):
 			# silah duruşları büyük; "kart": bir avcının kartı açık; "sec": silah seçimi açık
 			g.age = 4
@@ -544,11 +578,11 @@ func _ready() -> void:
 					if b.stage == "empty":
 						b.ns = nn % 2 == 0
 					b.fert = [1.0, 0.95, 0.7, 1.1][nn % 4]
-					b.cr = Game.EKIN.keys()[fg % 5]
+					b.cr = Game.EKIN.keys()[(fg + (4 if hs.contains("pamuk") else 0)) % 6]
 					b.ck = b.cr
 					if hs.contains("kart"):
 						view.sel = b
-			g.stats.tohum = {"arpa": 1, "bugday": 1, "mercimek": 1, "cavdar": 1, "keten": 1}
+			g.stats.tohum = {"arpa": 1, "bugday": 1, "mercimek": 1, "cavdar": 1, "keten": 1, "pamuk": 1}
 			for ek in Game.EKIN:
 				g.add_seed(ek, 7)
 			g.want.farm = 6
@@ -1066,7 +1100,10 @@ func _field_sync() -> void:
 	view.fr_info = inf
 	var why := g.field_why(view.fr, inf)
 	var r: Rect2i = view.fr
-	var t := "Tarla %d×%d · ~%d kişi doyurur\nHasatta ~%d, yılda ~%d yiyecek\nBedel: %d odun, %d tohum · %d çiftçi" % [r.size.x, r.size.y, inf.feeds, inf.harvest, inf.year, inf.cost, inf.seed, inf.farmers]
+	var ver := "~%d kişi doyurur\nHasatta ~%d, yılda ~%d yiyecek" % [inf.feeds, inf.harvest, inf.year]
+	if inf.lif > 0:
+		ver = ("yılda ~%d kişiye giysi\nHasatta ~%d, yılda ~%d lif" % [inf.lif_y / 2, inf.lif, inf.lif_y]) + ("" if inf.harvest <= 0 else " · yılda ~%d yiyecek" % inf.year) + (" (sulanırsa)" if Game.EKIN[fekin].get("su", false) else "")
+	var t := "Tarla %d×%d · %s\nBedel: %d odun, %d tohum · %d çiftçi" % [r.size.x, r.size.y, ver, inf.cost, inf.seed, inf.farmers]
 	if inf.trees + inf.rocks > 0:
 		t += " · " + ", ".join(([("%d ağaç/çalı" % inf.trees)] if inf.trees > 0 else []) + ([("%d kaya" % inf.rocks)] if inf.rocks > 0 else [])) + " temizlenir"
 	if why != "":
