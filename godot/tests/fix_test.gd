@@ -8,6 +8,7 @@ func _init():
 		_silah(ok)
 		_giysi(ok)
 		_zincir(ok)
+		_ekmek(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -1599,6 +1600,7 @@ func _init():
 		_silah(ok)
 		_giysi(ok)
 		_zincir(ok)
+		_ekmek(ok)
 	_bitir(ok)
 
 func _bitir(ok: Array) -> void:
@@ -2146,3 +2148,114 @@ func _neden(g: Game, v: Dictionary, r: String) -> String:
 	var n := g.blk_reason(v)
 	v.role = e
 	return n
+
+func _ekmek(ok: Array) -> void:
+	# tahıl → un → ekmek, ham deri → deri (zincir.gd)
+	var Z := Game.Zin
+	var c: int = Game.NEW_N / 2
+	var g := Game.new()
+	g.seed_override = 57
+	g.fresh_game()
+	g.tut = -1
+	g.st.wa = 60
+	for v in g.vil:
+		v.role = ""
+		v.child = false
+		v.age = 25.0
+	var kur := func(k: String):
+		for r in range(3, 16):
+			for q in [3, -3, 5, -5]:
+				if g.can_place(c + r, c + q, k) or g.can_place(c + r, c + q, "store"):
+					return g.add_bld(k, c + r, c + q, true)
+		return null
+	# sofra
+	g.st.f = 40
+	g.st.ta = 40
+	Z.ye(g, 20)
+	ok.append(["fırın yokken günün yarısı lapa", g.st.f == 30 and g.st.ta == 30 and g.yiyecek() == 60])
+	g.st.f = 3
+	g.st.ta = 10
+	g.st.un = 10
+	Z.ye(g, 20)
+	ok.append(["yiyecek yetmezse tahıl ve un yenir", g.st.f == 0 and g.yiyecek() == 3])
+	g.st.f = 0
+	g.st.ta = 300
+	ok.append(["tahıl yiyecek sayılır: köy aç görünmez", g.forecast().food_days > 5 and not g.struggling()])
+	# hasat
+	var fl := {"cr": "arpa"}
+	ok.append(["arpa, buğday, çavdar tahıl; mercimek yiyecek", ["arpa", "bugday", "cavdar"].all(func(e): return Game.EKIN[e].get("ta", false)) and not Game.EKIN.mercimek.get("ta", false)])
+	# binalar ve işçiler
+	ok.append(["bina yoksa öğütülmez", not Z.dene(g, g.vil[0], "ogut")])
+	var og = kur.call("ogut")
+	var fi = kur.call("firin")
+	var ge = kur.call("gergi")
+	g.day = 6
+	g.t = 6.3 * Game.DAY
+	g.st.ta = 40
+	g.st.un = 0
+	g.st.f = 0
+	g.st.yk = 5
+	g.st.hd = 6
+	g.st.h = 0
+	g.want = {"ogut": 1, "firin": 1, "derici": 1}
+	var ro := ["ogut", "firin", "derici"]
+	for q in 3:
+		g.vil[q].role = ro[q]
+		g.vil[q].job = null
+		g.vil[q].fat = 0.0
+	for q in 500:
+		for w in 3:
+			if g.vil[w].job == null or g.vil[w].job.type != "zin":
+				g.vil[w].job = null
+				Z.dene(g, g.vil[w], ro[w])
+			if g.vil[w].job != null:
+				g.update_v(g.vil[w], 0.05)
+	ok.append(["öğütücü tahılı una, fırıncı unu ekmeğe çevirir (tahıl %d, un %d, yiyecek %d, yakacak %d)" % [g.st.ta, g.st.un, g.st.f, g.st.yk], og != null and fi != null and g.st.ta < 40 and g.st.f > 0 and g.st.f % 6 == 0 and 40 - g.st.ta == g.st.un + g.st.f / 6 * 4 and 5 - g.st.yk == g.st.f / 6])
+	ok.append(["derici ham deriyi deriye çevirir (%d, %d)" % [g.st.hd, g.st.h], ge != null and g.st.h > 0 and g.st.hd + g.st.h == 6])
+	g.st.yk = 0
+	g.st.un = 20
+	ok.append(["yakacaksız ekmek pişmez", not Z.gerek(g, "firin") and Z.neden(g, "firin") != ""])
+	g.st.yk = 50
+	g.st.f = g.scap()
+	ok.append(["yiyecek bolken tahıl saklanır, ekmek pişmez", not Z.gerek(g, "firin")])
+	g.st.f = 20
+	g.st.ta = 20
+	g.st.un = 0
+	Z.ye(g, 10)
+	ok.append(["fırın varken tahıl lapaya gitmez", g.st.f == 10 and g.st.ta == 20])
+	# deri: ham deriden giysi olmaz
+	g.tech.deri = true
+	g.st.hd = 8
+	g.st.h = 0
+	ok.append(["ham deriden giysi dikilmez", Game.Giy.sirada(g) == "?" and "derici" in g._deri_notu("deri")])
+	g.st.h = 2
+	ok.append(["gerilmiş deriden dikilir", Game.Giy.sirada(g) == "c"])
+	# boştaki yardım
+	g.want = {}
+	g.st.hd = 6
+	g.st.ta = 0
+	g.st.un = 0
+	g.vil[4].role = ""
+	g.vil[4].job = null
+	for q in 4:
+		g.vil[q].job = null
+	ok.append(["işçisi yoksa boştaki köylü çalışır", Z.yardim(g, g.vil[4]) and g.vil[4].job.k == "derici"])
+	# akın
+	g.st.f = 0
+	g.st.ta = 100
+	g.raid_base = {}
+	var w := {"loot": null, "x": 50.0, "y": 50.0}
+	g.steal(w)
+	ok.append(["akıncı yiyecek bulamazsa tahıl götürür", w.loot.f > 0 and g.st.ta == 100 - w.loot.f])
+	# kayıt
+	g.st.un = 7
+	g.st.hd = 5
+	var g2 := Game.new()
+	var d: Dictionary = JSON.parse_string(JSON.stringify(g.ser()))
+	g2.load_data(d)
+	d.st.erase("ta")
+	d.st.erase("un")
+	d.st.erase("hd")
+	var g3 := Game.new()
+	g3.load_data(d)
+	ok.append(["tahıl, un, ham deri kayda girer; eski kayıt açılır", g2.st.ta == g.st.ta and g2.st.un == 7 and g2.st.hd == 5 and g3.st.ta == 0 and g3.st.hd == 0])

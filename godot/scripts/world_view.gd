@@ -572,6 +572,8 @@ func _draw_all() -> void:
 					sparks(p, o.i * 1.3 + o.j)
 				if o.done and not lod and (o.k == "hut" or o.k == "fire") and not g.sonuk():
 					smoke(p + (Vector2(6, -40) if o.k == "hut" else Vector2(0, -16)), o.i * 0.37 + o.j * 0.11, 1.0 if o.k == "hut" else 1.4)
+				if o.k == "firin" and o.done and not lod and g.t - float(o.get("sicak", -99.0)) < 4.0:
+					smoke(p + Vector2(1, -36), o.i * 0.37, 1.1)   # çalışan fırın tüter
 				if o.get("burn", 0.0) > 0.0:
 					flame(p + Vector2(-6, -26), 1.0, o.i)
 					flame(p + Vector2(10, -16), 0.85, o.j + 1)
@@ -1014,6 +1016,7 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 
 const ODL := ["odl0", "odl1", "odl2", "odl3", "b_odunluk"]
 const SOT := ["sot0", "sot1", "sot2"]
+const ZIN_ES := {"ogut": "degirmen", "firin": "hamur", "derici": "gerpost"}   # zincir işçisinin önündeki eşya
 
 func vil_sprite(v: Dictionary) -> Array:
 	var j = v.job
@@ -1046,7 +1049,7 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_grind", false, true]
 		if j.type == "yar" and j.ph == "work":
 			return ["v_chop", false, true]
-		if j.type == "ot" and j.ph == "work":
+		if (j.type == "ot" or j.type == "zin") and j.ph == "work":
 			return ["v_grind", false, true]
 		if j.type == "clay":
 			return ["v_craft" if j.ph == "shape" else "v_grind", false, true]
@@ -1127,6 +1130,9 @@ func rig_pose(v: Dictionary) -> Array:
 			"yar":
 				if j.ph == "work":
 					return ["chop", "axe", false]
+			"zin":
+				if j.ph == "work":
+					return ["kneel", "", false]
 			"ot":
 				if j.ph == "work":
 					return ["bend", "", false]
@@ -1259,6 +1265,8 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 		if v.job.type == "yar":   # önünde kütük: balta inince tomruk ikiye ayrılır
 			var u := fmod(t / 0.95, 1.0)
 			spr("kutuk1" if u >= 0.62 and u < 0.95 else "kutuk0", p + Vector2(13.5 * fd, 1.5), 1.0, v.face < 0)
+		elif v.job.type == "zin":
+			spr(ZIN_ES[v.job.k], p + Vector2(14.0 * fd, 2.0), 1.0, v.face < 0)
 		elif v.job.type == "heal" and v.job.get("ot", false):
 			spr("havan", p + Vector2(13.0 * fd, 1.5))
 	if int(v.id) == g.chief:
@@ -2345,7 +2353,7 @@ func draw_ambient(vr: Rect2) -> void:
 			draw_texture_rect_region(atlas3, Rect2(-3.2, -1.8, 6.4, 3.6), Rect2(lz[0], lz[1], lz[2], lz[3]), c2)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 
-const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot"}
+const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot", "ta": "ik_ta", "un": "ik_un", "ek": "ik_ekmek"}
 
 ## geri bildirim: depoya bırakılan malın üstünde "+N", biten binada toz halkası ve parıltı
 func draw_fx() -> void:

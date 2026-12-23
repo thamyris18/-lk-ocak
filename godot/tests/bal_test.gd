@@ -60,7 +60,7 @@ func want_list() -> Array:
 		w.append("store")
 	if g.count("field") < mini(60, 2 + pop / 3) and g.age >= 1:   # 30'da kalan köy 100 kişiyi geçince kıtlığa giriyordu
 		w.append("field")
-	for k in ["healer", "otcu", "well", "workshop", "tailor", "rack", "lodge", "shaman", "grave", "totem"]:
+	for k in ["healer", "otcu", "well", "workshop", "gergi", "tailor", "ogut", "firin", "rack", "lodge", "shaman", "grave", "totem"]:
 		if g.count(k) < 1:
 			w.append(k)
 	if g.count("fish") < 1:
@@ -79,6 +79,9 @@ func want_list() -> Array:
 		w.append("healer")
 	if g.count("odunluk") < 1 + pop / 50:
 		w.append("odunluk")
+	for k in ["ogut", "firin", "gergi"]:
+		if g.count(k) < 1 + pop / 45:
+			w.append(k)
 	if g.count("pottery") < 1:
 		w.append("pottery")
 	return w
@@ -181,6 +184,7 @@ func _init() -> void:
 		print("  gelenekler ", g.trad)
 		print("  hikâye: ", g.saga.book.map(func(q): return "g%d %s" % [q[0], q[1]]), " bitti ", g.saga.done, " şimdi ", g.saga.k, " ", g.saga.tk, " armağan ", g.saga.perk)
 		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
+		print("  zincir: un %d, ekmek %d, deri %d · depoda tahıl %d, un %d, ham deri %d, yakacak %d, ot %d" % [g.stats.get("z_ogut", 0), g.stats.get("z_firin", 0), g.stats.get("z_derici", 0), g.st.ta, g.st.un, g.st.hd, g.st.yk, g.st.ot])
 		print("  silah: %s · kırılan %d, tamir %d · alet %d · deri %d kemik %d · " % [Game.Don.kabile(g), int(g.stats.get("kirik", 0)), int(g.stats.get("tamir", 0)), g.st.t, g.st.h, g.st.b] + Game.Giy.ozet(g) + " · lif %d yün %d" % [g.st.li, g.st.yu])
 		print("  akıl: kriz ", g.stats.get("crises", 0), " ilham ", g.stats.get("insp", 0), " hayal ", g.stats.get("dreams", 0), " ayrılan ", g.stats.get("left", 0), " eş ", g.vil.filter(func(v): return int(v.get("mate", -1)) >= 0).size() / 2, " ortalama keyif ", int(g.avg_hap()))
 		var reqs := []

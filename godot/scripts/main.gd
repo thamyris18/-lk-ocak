@@ -442,7 +442,7 @@ func _ready() -> void:
 						o.amt = 0
 						g.res_at[y * Game.N + x] = null
 						g.res.erase(o)
-			for e in [[-3, 0, "odunluk", "odunkart"], [0, 3, "otcu", "otkart"], [3, 0, "healer", "sifakart"]]:
+			for e in ([[-3, 0, "ogut", "ogutkart"], [0, 3, "firin", "firinkart"], [3, 0, "gergi", "gergikart"]] if hs.contains("ekmek") else [[-3, 0, "odunluk", "odunkart"], [0, 3, "otcu", "otkart"], [3, 0, "healer", "sifakart"]]):
 				var bo = g.add_bld(e[2], dc.x + e[0], dc.y + e[1], true)
 				if hs.contains(e[3]):
 					view.sel = bo
@@ -468,6 +468,15 @@ func _ready() -> void:
 			g.st.ot = 7
 			g.mgr.on = false
 			g.want = {"yar": 2, "ot": 2, "heal": 1}
+			if hs.contains("ekmek"):   # ekmek ve deri zinciri
+				g.tech["ekmek"] = true
+				g.tech["deri"] = true
+				g.st.ta = 90
+				g.st.un = 24
+				g.st.hd = 9
+				g.st.f = 12
+				g.st.yk = 60
+				g.want = {"ogut": 2, "firin": 2, "derici": 2}
 			g.assign_roles()
 			if hs.contains("kis"):
 				g.day = Game.SDAYS * 3 + 1
@@ -481,8 +490,8 @@ func _ready() -> void:
 			for q in 115 if not hs.ends_with("2") else 132:   # sonda 2: baltanın indiği an
 				g.update(0.05)
 			g.speed = 1 if hs.contains("canli") else 0
-			cam.position = Game.iso(dc.x - 1.6, dc.y + 0.9) if not hs.contains("sonuk") else Game.iso(g.fire().i + 0.5, g.fire().j + 0.5)
-			cam.zoom = Vector2.ONE * 3.0
+			cam.position = Game.iso(dc.x - 1.6, dc.y + 0.9) if not hs.contains("sonuk") and not hs.contains("ekmek") else Game.iso(dc.x + 0.5, dc.y + 1.2) if hs.contains("ekmek") else Game.iso(g.fire().i + 0.5, g.fire().j + 0.5)
+			cam.zoom = Vector2.ONE * (2.2 if hs.contains("ekmek") else 3.0)
 		elif hs.begins_with("#demokislik"):
 			# sert kış: yarısı kışlıklı, biri giysisiz; "kart": dikimevinin kartı
 			g.age = 3
@@ -1180,7 +1189,7 @@ func _field_sync() -> void:
 	view.fr_info = inf
 	var why := g.field_why(view.fr, inf)
 	var r: Rect2i = view.fr
-	var ver := "~%d kişi doyurur\nHasatta ~%d, yılda ~%d yiyecek" % [inf.feeds, inf.harvest, inf.year]
+	var ver := "~%d kişi doyurur\nHasatta ~%d, yılda ~%d %s" % [inf.feeds, inf.harvest, inf.year, "tahıl" if Game.EKIN[fekin].get("ta", false) else "yiyecek"]
 	if inf.lif > 0:
 		ver = ("yılda ~%d kişiye giysi\nHasatta ~%d, yılda ~%d lif" % [inf.lif_y / 2, inf.lif, inf.lif_y]) + ("" if inf.harvest <= 0 else " · yılda ~%d yiyecek" % inf.year) + (" (sulanırsa)" if Game.EKIN[fekin].get("su", false) else "")
 	var t := "Tarla %d×%d · %s\nBedel: %d odun, %d tohum · %d çiftçi" % [r.size.x, r.size.y, ver, inf.cost, inf.seed, inf.farmers]
@@ -1624,6 +1633,8 @@ func _peek(p: Vector2) -> String:
 			stl = "\nBugün kalan su: %d / %d" % [int(b.get("wy", 0)), g.well_yield()]
 		elif b.k == "odunluk":
 			stl = "\nYakacak: %d / %d" % [int(g.st.yk), Game.Odun.yer(g)]
+		elif b.k == "ogut" or b.k == "firin" or b.k == "gergi":
+			return bs + "\n" + Game.Zin.ozet(g, "derici" if b.k == "gergi" else b.k)
 		elif b.k == "otcu" or b.k == "healer":
 			stl = "\nŞifalı ot: " + Game.Sifa.ozet(g)
 		elif b.k == "field":

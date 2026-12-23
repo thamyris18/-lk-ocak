@@ -912,7 +912,134 @@ def otesya():
     for q in range(3): demet(og, oc[q], ((q - 1) * .035, (q - 1) * .02, .04), .15, .06, 46, False)
     render('c_ot', 20, 22, 6)
 
-JOBS = {'otcu': lambda: [otcu(0), otcu(1), otcu(0, 's')] + [sifali(i) for i in range(3)] + [otesya()], 'odunluk': lambda: [odunluk(k, s, 'odl%d' % k if k < 4 else 'b_odunluk') for k in range(5) for s in (0, 1)] + [odunluk(-1), kutuk(0), kutuk(1), yakacak()], 'odunluk1': lambda: [odunluk(4, 0, 'b_odunluk'), kutuk(0), kutuk(1), yakacak()],
+UN = [(.72, .66, .55), (.88, .84, .75), (.97, .95, .9)]; EKMEK = [(.30, .14, .045), (.55, .31, .11), (.74, .50, .23)]; TANE = [(.5, .32, .08), (.72, .52, .18), (.85, .66, .3)]
+def tas_degirmen(st, st2, tn, un, p, k, d, u):
+    """eyer biçimli öğütme taşı: çukur alt taş, üstünde el taşı, bir yanda tane bir yanda un"""
+    p = Vector(p); n = 22; vs, fs = [], []; W, L, H = .11 * k, .20 * k, .085 * k
+    for i in range(n + 1):
+        for j in range(n + 1):
+            a = i / n * 2 - 1; b = j / n * 2 - 1; r = (abs(a) ** 3.2 + abs(b) ** 3.2) ** (1 / 3.2); q = min(1, 1 / max(r, 1e-6)) if r > 1 else 1
+            z = H * (1 - .42 * (1 - a * a) * (1 - .35 * b * b)) * (1 - .55 * max(0, r - .86) / .5); vs.append(p + u * (a * W * q) + d * (b * L * q) + Vector((0, 0, z + .006 * k * noise.noise(Vector((a * 3, b * 3, 1))))))
+    m = n + 1
+    for i in range(n):
+        for j in range(n): fs.append((i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j))
+    kn = [i * m for i in range(m)] + [n * m + j for j in range(1, m)] + [i * m + n for i in range(n - 1, -1, -1)] + [j for j in range(n - 1, 0, -1)]; t0 = len(vs)
+    for q in kn: v = vs[q]; vs.append(Vector((p.x + (v.x - p.x) * .9, p.y + (v.y - p.y) * .9, 0)))
+    for i in range(len(kn)): j = (i + 1) % len(kn); fs.append((kn[i], t0 + i, t0 + j, kn[j]))
+    me = bpy.data.meshes.new('q'); me.from_pydata(vs, [], fs); me.update(); link(me, st, 'q')
+    rock(st2, (.045 * k, .085 * k, .026 * k), p + d * -.02 * k + Vector((0, 0, H * .62)), math.atan2(u.y, u.x), .07, 3, boxy=.25)
+    for i in range(46): t = random.uniform(.05, .17) * k; w = random.uniform(-.055, .055) * k; bpy.ops.mesh.primitive_uv_sphere_add(segments=6, ring_count=4, radius=.0065 * k, location=p + d * t + u * w + Vector((0, 0, H * .66 + .006 * k))); bpy.context.object.data.materials.append(tn)
+    rock(un, (.05 * k, .035 * k, .012 * k), p - d * .15 * k + Vector((0, 0, H * .62)), math.atan2(d.y, d.x), .12, 3)
+
+def kase(cl, dolu, p, r, tep=.35):
+    lathe(cl, [(0, 0), (r * .5, 0), (r * .85, r * .3), (r, r * .62), (r * .93, r * .64), (r * .8, r * .45), (0, r * .42)], p, 26, .05); lathe(dolu, [(r * .9, r * .56), (r * .6, r * (.56 + tep * .55)), (r * .25, r * (.56 + tep * .95)), (0, r * (.56 + tep))], p, 26, .12)
+
+def somun(m, p, r, rot=0.0):
+    p = Vector(p); o = rock(m, (r * 1.3, r, r * .55), p, rot, .06, 3); a = Vector((math.cos(rot), math.sin(rot), 0)); b = Vector((-a.y, a.x, 0)); um = bpy.data.materials.get('unm') or mat('unm', UN, 6, bump=0)
+    for t in (-.45, 0, .45): log(um, p + a * r * t - b * r * .45 + Vector((0, 0, r * .92)), p + a * r * (t + .15) + b * r * .45 + Vector((0, 0, r * .92)), r * .07, seg=5, rings=3, bk=0)
+    return o
+
+def ogutme(snow=0, part='b'):
+    """öğütme taşı: post gölgelik altında büyük eyer taşı, tahıl sepetleri ve un kasesi"""
+    reset(91); d = Vector((1, 1, 0)).normalized(); u = Vector((1, -1, 0)).normalized(); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.2); rp = mat('rp', ROPE, 30, rand=.1); st = mat('st', [(.18, .17, .15), (.33, .315, .28), (.47, .45, .4)], 7, bump=.6, rand=.05, pit=.5); st2 = mat('st2', [(.1, .095, .09), (.2, .19, .18), (.3, .29, .27)], 7, bump=.5, rand=.1)
+    tn = mat('tn', TANE, 12, bump=.2, rand=.2); un = mat('un', UN, 9, bump=.2, rand=.05); cl = mat('cl', [(.2, .08, .035), (.38, .17, .08), (.5, .26, .13)], 7, rand=.2); wk = mat('wk', [(.2, .12, .045), (.42, .28, .12), (.58, .42, .2)], 34, bump=.8, rand=.15); hd = mat('hd', [(.30, .19, .10), (.46, .32, .19), (.60, .45, .29)], 5, bump=.5, snow=snow, rand=.1); h2 = mat('h2', [(.24, .15, .08), (.38, .26, .15), (.50, .37, .23)], 5, bump=.5, snow=snow, rand=.1)
+    base(.68, snow, 1000, 9, 9); X = .42; q = lambda x, y, z: Vector((x, y, z))
+    for x in (-X, X):
+        log(wd, q(x, .40, -.03), q(x, .40, .56), .021, .016, bk=.4); log(wd, q(x, -.10, -.03), q(x, -.10, .78), .021, .016, bk=.4)
+        if part == 'b': rope(rp, q(x, .40, .53), (0, 0, 1), .025, 4); rope(rp, q(x, -.10, .74), (0, 0, 1), .025, 4)
+    if part == 'b':
+        log(wd, q(-X - .06, .40, .53), q(X + .06, .40, .53), .016, bk=.3); log(wd, q(-X - .06, -.10, .745), q(X + .06, -.10, .745), .016, bk=.3)
+        cloth((hd, h2), q(-X - .07, .46, .52), q(X + .07, .46, .52), q(X + .07, -.17, .785), q(-X - .07, -.17, .785), .055, 28, 5)
+        rock(st2, (.27, .20, .022), (.02, .03, 0), .1, .05, 4, boxy=.55); tas_degirmen(st, st2, tn, un, (.02, .02, .036), 1.45, Vector((1, 0, 0)), Vector((0, -1, 0)))
+        basket(wk, tn, (-.36, .20, 0), .115, 90, .014); basket(wk, tn, (-.40, -.24, 0), .095, 80, .013); kase(cl, un, (.36, -.20, 0), .10); kase(cl, un, (.38, .16, 0), .085, .5)
+        for i in range(5): a = -.2 + i * .1; log(tn, q(.02 + a * .5, .33, .02 + (i % 2) * .03), q(.24 + a * .5, .36, .03 + (i % 2) * .03), .018, .03, seg=8, rings=5)
+        for i in range(50): a = random.random() * 6.3; r = random.uniform(.2, .4); bpy.ops.mesh.primitive_uv_sphere_add(segments=6, ring_count=4, radius=.007, location=(math.cos(a) * r, -.08 + math.sin(a) * r * .8, .012)); bpy.context.object.data.materials.append(tn)
+    else: rock(st2, (.15, .10, .05), (0, -.05, 0), .3, .1, 4, boxy=.5); [log(wd, q(-.1 + i * .06, -.45, .025), q(.15 + i * .06, -.25, .025), .02) for i in range(3)]
+    render({'b': 'b_ogut', 's': 's_ogut'}[part] + ('_snow' if snow else ''), 84, 84, 25)
+
+def firin(snow=0, part='b'):
+    """kerpiç kubbeli ekmek fırını: ağzında köz, yanında odun, önünde ekmek tahtası"""
+    reset(92); d = Vector((1, 1, 0)).normalized(); u = Vector((1, -1, 0)).normalized(); kp = mat('kp', [(.20, .11, .055), (.36, .215, .115), (.50, .33, .19), (.60, .42, .26)], 6, bump=.7, snow=snow, rand=.04); st = mat('st', STONE, 6, bump=.8, snow=snow, rand=.25); dk = mat('dk', [(.010, .006, .004), (.03, .018, .01)], 9, rand=0); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, rand=.2); ek = mat('ek', EKMEK, 7, bump=.4, rand=.18); un = mat('un', UN, 9, bump=.2); cl = mat('cl', [(.2, .08, .035), (.38, .17, .08), (.5, .26, .13)], 7, rand=.2); bk = mat('bk', [(.05, .03, .018), (.13, .085, .05), (.23, .16, .1)], 14, bump=.9, rand=.3); ic = mat('ic', [(.42, .27, .13), (.62, .44, .24), (.76, .58, .35)], 12, bump=.35, rand=.2); kz = bpy.data.materials.new('kz'); kz.use_nodes = True; b = kz.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.6, .1, .01, 1); b.inputs['Emission Color'].default_value = (1, .30, .04, 1); b.inputs['Emission Strength'].default_value = 3.2
+    base(.68, snow, 1000, 9, 12); O = Vector((.02, .12, 0)); k = Vector((.62, -.785, 0)).normalized(); y = Vector((-k.y, k.x, 0)); R = .37; T = .15
+    n = 17
+    for h in range(2):
+        for i in range(n): a = math.tau * (i + h * .5) / n; v = O + Vector((math.cos(a), math.sin(a), 0)) * (R + .01); rock(st, (.055, .07, .045), (v.x, v.y, h * .072 - .01), a, .12, 3, boxy=.35)
+    lathe(kp, [(R - .01, T - .02), (R - .02, T + .008), (0, T + .01)], O, 40, .05)
+    if part == 'b':
+        prof = [(math.cos(t) * (R - .035) , T + math.sin(t) * .36) for t in (math.pi / 2 * i / 12 for i in range(12))] + [(.06, T + .362), (.055, T + .40), (.035, T + .40), (.03, T + .34)]; lathe(kp, prof, O, 60, .06)
+        def kemer(r, w, z0, m, em=0.0):
+            P = [O + k * r + y * w + Vector((0, 0, z0))] + [O + k * (r - .35 * w * math.sin(math.pi * i / 14)) + y * (w * math.cos(math.pi * i / 14)) + Vector((0, 0, z0 + .055 + w * 1.05 * math.sin(math.pi * i / 14))) for i in range(15)] + [O + k * r - y * w + Vector((0, 0, z0))]; me = bpy.data.meshes.new('k'); me.from_pydata(P, [], [tuple(range(len(P)))]); link(me, m, 'agiz', False); return P
+        P = kemer(R + .012, .115, T + .015, dk)
+        for i in range(len(P) - 1): v = (P[i] + P[i + 1]) / 2 + k * .004; rock(st, (.030, .030, .026), v - Vector((0, 0, .02)), i, .12, 3, boxy=.3)
+        for i in range(16): v = O + k * (R + .014) + y * random.uniform(-.085, .085) + Vector((0, 0, T + .014)); rock(kz if i % 3 else dk, (.018, .016, .012), v, i, .2, 2)
+        rock(st, (.10, .14, .025), O + k * (R + .06) + Vector((0, 0, T - .05)), math.atan2(k.y, k.x), .07, 4, boxy=.6)
+        C = Vector((-.30, -.36, 0)); ax = Vector((.80, -.6, 0)).normalized(); sy = Vector((-ax.y, ax.x, 0))                       # ekmek tahtası
+        for s in (-1, 1): log(wd, C + ax * .13 * s - sy * .09 + Vector((0, 0, -.01)), C + ax * .13 * s - sy * .09 + Vector((0, 0, .10)), .018, bk=0); log(wd, C + ax * .13 * s + sy * .09 + Vector((0, 0, -.01)), C + ax * .13 * s + sy * .09 + Vector((0, 0, .10)), .018, bk=0)
+        for i in range(5): v = sy * (-.10 + i * .05); log(wd, C - ax * .21 + v + Vector((0, 0, .115)), C + ax * .21 + v + Vector((0, 0, .115)), .026, wob=.06, bk=.1)
+        for x, w, r in ((-.13, -.045, .058), (-.02, .05, .055), (.10, -.04, .060), (.13, .065, .045)): somun(ek, C + ax * x + sy * w + Vector((0, 0, .137)), r, random.random() * 3)
+        for i in range(7): z = .035 + (i // 4) * .06; yarma(bk, ic, Vector((.40 + (i % 4) * .062 - (i // 4) * -.03, -.16 - (i % 4) * .01, z)), Vector((.47 + (i % 4) * .062 - (i // 4) * -.03, .08 - (i % 4) * .01, z)), .042, random.random() * 6)
+        kase(cl, un, (.20, -.47, 0), .085); a, b = Vector((-.44, .06, 0)), Vector((-.20, .02, .60)); log(wd, a, b, .012, .013, bk=.1)
+    else: [log(wd, (-.45 + i * .06, -.45, .025), (-.2 + i * .06, -.25, .025), .02) for i in range(3)]
+    render({'b': 'b_firin', 's': 's_firin'}[part] + ('_snow' if snow else ''), 84, 84, 25)
+
+def post(m, o, ex, ez, w, h, sar=.02, ic=None):
+    """gerilmiş hayvan postu: dört bacaklı, kenarı girintili düz yüzey (ex: en ekseni, ez: boy ekseni)"""
+    n = 64; nr = ex.cross(ez).normalized(); P = []; K = []
+    for i in range(n):
+        a = math.tau * i / n; c, s = math.cos(a), math.sin(a); r = .72 + .34 * abs(math.sin(2 * a)) ** 3.2 + .05 * (s < -.96) + .035 * noise.noise(Vector((c * 3, s * 3, w * 9))); P.append(Vector((c * w * r * 1.12, s * h * r * 1.12, 0)))
+    vs = [o + nr * -sar]; fs = []
+    for g in (.5, .8, 1):
+        for p in P: vs.append(o + ex * p.x * g + ez * p.y * g + nr * (-sar * (1 - g * g)))
+    for i in range(n):
+        j = (i + 1) % n; fs.append((0, 1 + i, 1 + j))
+        for g in range(2): fs.append((1 + g * n + i, 1 + (g + 1) * n + i, 1 + (g + 1) * n + j, 1 + g * n + j))
+    me = bpy.data.meshes.new('po'); me.from_pydata(vs, [], fs); me.update(); link(me, m, 'post')
+    return [o + ex * P[i].x * .97 + ez * P[i].y * .97 for i in (8, 16, 24, 32, 40, 48, 56, 0)]
+
+def gergef(wd, rp, m, o, ex, ez, w, h, e=.04):
+    c = [o - ex * (w + e) - ez * (h + e), o + ex * (w + e) - ez * (h + e), o + ex * (w + e) + ez * (h + e), o - ex * (w + e) + ez * (h + e)]
+    for i in range(4): a, b = c[i], c[(i + 1) % 4]; k = (b - a).normalized() * .05; log(wd, a - k, b + k, .017, .015, bk=.25); rope(rp, a, (b - a), .021, 3, .008)
+    for p in post(m, o, ex, ez, w, h):
+        v = p - o; x, z = v.dot(ex), v.dot(ez); t = min((w + e) / max(abs(x), 1e-4), (h + e) / max(abs(z), 1e-4)); log(rp, p, o + v * t, .0065, seg=6, rings=3, bk=0)
+
+def gergi(snow=0, part='b'):
+    """deri germe yeri: iki gergef, üstünde kazınan kütük, ham postlar"""
+    reset(93); d = Vector((1, 1, 0)).normalized(); u = Vector((1, -1, 0)).normalized(); up = Vector((0, 0, 1)); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.2); rp = mat('rp', ROPE, 30, rand=.1); h1 = mat('h1', [(.42, .27, .15), (.60, .42, .26), (.72, .55, .37)], 5, bump=.4, rand=.03); h2 = mat('h2', [(.26, .13, .06), (.42, .24, .12), (.55, .35, .19)], 5, bump=.4, rand=.03); fr = mat('fr', [(.10, .055, .028), (.22, .13, .07), (.36, .23, .13)], 24, bump=1, rand=.25); st = mat('st', STONE, 6, bump=.7, rand=.2); cl = mat('cl', [(.2, .08, .035), (.38, .17, .08), (.5, .26, .13)], 7, rand=.2); su = mat('su', [(.10, .055, .03), (.18, .10, .05)], 5, bump=.05, rough=.15)
+    base(.70, snow, 1000, 9, 14)
+    for o, ex, w, h, m in ((Vector((.20, .30, .37)), Vector((1, .22, 0)).normalized(), .235, .25, h1), (Vector((-.36, .10, .335)), Vector((.72, .70, 0)).normalized(), .185, .215, h2)):
+        ez = (up + Vector((-ex.y, ex.x, 0)) * .22).normalized()
+        if part == 'b': gergef(wd, rp, m, o, ex, ez, w, h)
+        for s in (-1, 1):
+            a = o + ex * (w + .04) * s; log(wd, a - ez * (h + .04) - up * .05, a + ez * (h + .10), .021, .017, bk=.2)
+            if part == 'b': log(wd, a + ez * h * .6, a + Vector((-ex.y, ex.x, 0)) * .22 - up * (a.z), .014, bk=.2)
+    if part == 'b':
+        a, b = Vector((.02, -.42, .05)), Vector((.40, -.20, .235)); log(wd, a, b, .062, .068, bk=.1); log(wd, b - up * .02, Vector((.50, -.28, -.01)), .018, bk=.1); log(wd, b - up * .02, Vector((.36, -.05, -.01)), .018, bk=.1)   # kazıma kütüğü
+        ax = (b - a).normalized(); y = ax.cross(up).normalized(); nz = y.cross(ax) * -1 if y.cross(ax).z < 0 else y.cross(ax); vs, fs = [], []
+        for i in range(13):
+            for j in range(15): t = math.pi * (j / 14 * 1.5 - .25); r = .074; k = i / 12; w = 1 + .12 * math.sin(k * 7); vs.append(a + ax * (.10 + k * .27) + y * math.cos(t) * r * w + nz * (math.sin(t) * r + .002))
+        for i in range(12):
+            for j in range(14): q = i * 15 + j; fs.append((q, q + 1, q + 16, q + 15))
+        me = bpy.data.meshes.new('kd'); me.from_pydata(vs, [], fs); me.update(); link(me, h1, 'kd'); rock(st, (.05, .022, .012), a + ax * .30 + nz * .085, .6, .1, 3, boxy=.3)
+        for i in range(3): log(fr, Vector((-.46 + i * .03, -.30 + i * .07, .045)), Vector((-.24 + i * .03, -.36 + i * .07, .045)), .045, wob=.35, bk=.2)
+        log(fr, Vector((-.42, -.24, .115)), Vector((-.21, -.30, .115)), .042, wob=.35, bk=.2); kase(cl, su, (-.10, -.24, 0), .085, .02)
+    render({'b': 'b_gergi', 's': 's_gergi'}[part] + ('_snow' if snow else ''), 84, 84, 25)
+
+def zincir_esya():
+    """işçilerin önündeki eşyalar ve simgeler"""
+    d = Vector((1, 1, 0)).normalized(); u = Vector((1, -1, 0)).normalized(); up = Vector((0, 0, 1))
+    def M(sd):
+        reset(sd); return dict(st=mat('st', [(.18, .17, .15), (.33, .315, .28), (.47, .45, .4)], 7, bump=.6, pit=.5), s2=mat('s2', [(.1, .095, .09), (.2, .19, .18), (.3, .29, .27)], 7, bump=.5), tn=mat('tn', TANE, 12, bump=.2, rand=.2), un=mat('un', UN, 9, bump=.2), ek=mat('ek', EKMEK, 7, bump=.4, rand=.15), wd=mat('wd', WOOD, 5, (3, 3, .7), .6), rp=mat('rp', ROPE, 30), cl=mat('cl', [(.26, .10, .045), (.45, .21, .10), (.58, .32, .17)], 7), h1=mat('h1', [(.42, .27, .15), (.60, .42, .26), (.72, .55, .37)], 5, bump=.4), fr=mat('fr', [(.12, .065, .03), (.26, .15, .08), (.42, .27, .15)], 24, bump=1), wk=mat('wk', [(.2, .12, .045), (.42, .28, .12), (.58, .42, .2)], 34, bump=.8))
+    m = M(94); tas_degirmen(m['st'], m['s2'], m['tn'], m['un'], (0, 0, 0), 1.0, d, u); render('degirmen', 28, 18, 6)
+    m = M(95)
+    for i in range(4): log(m['wd'], d * -.17 + u * (-.075 + i * .05) + up * .028, d * .17 + u * (-.075 + i * .05) + up * .028, .026, wob=.05, bk=.05)
+    somun(m['ek'], d * -.10 - u * .02 + up * .052, .048, .5); rock(m['un'], (.062, .05, .034), d * .06 + up * .052, 0, .12, 3); rock(m['un'], (.045, .03, .005), d * .02 + u * .05 + up * .052, 0, .2, 3); render('hamur', 28, 18, 6)
+    m = M(96); ex = d; ez = (up * .75 + (-u) * .66).normalized(); gergef(m['wd'], m['rp'], m['h1'], ez * .15 + up * .02, ex, ez, .125, .125, .028); render('gerpost', 30, 26, 6)
+    m = M(97); kase(m['cl'], m['un'], (0, 0, -.13), .17, .62); render('ik_un', 26, 26, 13)
+    m = M(98); somun(m['ek'], (0, 0, -.12), .155, .9); render('ik_ekmek', 26, 26, 13)
+    m = M(99); post(m['fr'], Vector((0, 0, 0)), d, (up * .8 - u * .6).normalized(), .185, .20, .01); render('ik_hd', 26, 26, 13)
+    m = M(100); basket(m['wk'], m['tn'], (0, 0, -.15), .185, 150, .022); render('ik_ta', 26, 26, 13)
+
+JOBS = {'zincir': lambda: [f(*a) for f in (ogutme, firin, gergi) for a in ((0,), (1,), (0, 's'))] + [zincir_esya()], 'otcu': lambda: [otcu(0), otcu(1), otcu(0, 's')] + [sifali(i) for i in range(3)] + [otesya()], 'odunluk': lambda: [odunluk(k, s, 'odl%d' % k if k < 4 else 'b_odunluk') for k in range(5) for s in (0, 1)] + [odunluk(-1), kutuk(0), kutuk(1), yakacak()], 'odunluk1': lambda: [odunluk(4, 0, 'b_odunluk'), kutuk(0), kutuk(1), yakacak()],
         'bos': lambda: None, 'hikaye': lambda: [hikaye('halka_a'), hikaye('halka_o'), hikaye('halka_a', 1), hikaye('halka_o', 1), hikaye('buz'), hikaye('sal'), hikaye('kazik'), hikaye('ikon')], 'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
         'kule': lambda: [kule(s, p) for s in (0, 1) for p in 'bf'] + [kule(0, 's')],
         'pazar': lambda: [pazar(0), pazar(1), pazar(0, 's')], 'pazar1': lambda: pazar(0),

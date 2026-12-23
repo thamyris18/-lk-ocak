@@ -21,7 +21,7 @@ static func ihtiyac(g) -> int:
 
 ## istifte olması istenen: kışlık ve yarısı kadar pay (sert kış), en çok odunluğun aldığı
 static func hedef(g) -> int:
-	return mini(yer(g), ceili(ihtiyac(g) * 1.5))
+	return mini(yer(g), ceili(ihtiyac(g) * 1.5) + 15 * g.count("firin"))
 
 ## eksik yakacak için daha ne kadar odun yarılmalı
 static func odun_gerek(g, isi: int) -> int:
