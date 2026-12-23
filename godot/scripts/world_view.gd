@@ -838,6 +838,23 @@ func draw_rig_gallery() -> void:
 		draw_string(ThemeDB.fallback_font, p + Vector2(-14, 10), gq[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color.WHITE)
 var ghost_ok := false
 
+var _risk := {}
+var _risk_k := -1
+
+func _set_yeri(p: Vector2) -> void:
+	var key: int = g.bld.size() * 100000 + g.day * 10 + Game.Sel.setler(g).size()
+	if key != _risk_k:
+		_risk_k = key
+		_risk = Game.Sel.bolge(g)
+	for q in _risk:
+		var i: int = q % Game.N
+		var j: int = q / Game.N
+		if absi(i - hover.x) < 16 and absi(j - hover.y) < 16:
+			var kr: bool = Vector2(i - hover.x, j - hover.y).length() <= Game.Sel.YARICAP
+			dia(Game.iso(i + 0.5, j + 0.5), Color(0.55, 0.95, 0.5, 0.42) if kr else Color(0.3, 0.62, 0.95, 0.34))
+	var r: float = Game.Sel.YARICAP * 45.0
+	ring(p, r, r * 0.5)
+
 ## inşa kipinde seçilen karede binanın yarı saydam hayaleti
 func draw_ghost() -> void:
 	if mode == "" or mode == "goto" or Game.WALLS.has(mode) or mode == "road" or not g.inb(hover.x, hover.y):
@@ -863,6 +880,8 @@ func draw_ghost() -> void:
 				draw_kopru(kb, Game.iso(c.x + 0.5, c.y + 0.5), c, 0, col)
 				spr("kp_%sf" % "xy"[int(kb.yon)], Game.iso(c.x + 0.5, c.y + 0.5), 1.0, false, col)
 		return
+	if k == "set":      # korunacak yer ve taşkında su altında kalacak kareler
+		_set_yeri(p)
 	if (k == "market" and not SP.has("b_market")) or k == "well" or k == "trap" or k == "forester" or k == "grave" or k == "shaman" or k == "menhir":
 		dia(p, col * Color(1, 1, 1, 0.6))
 	elif k == "tower" or k == "anit":
@@ -2301,6 +2320,45 @@ func draw_mark(m: Dictionary, p: Vector2) -> void:
 				for x in [-3.2, 3.2]:
 					draw_circle(p + Vector2(x, -9), 1.5, Color(0.55, 1.0, 0.45))
 					draw_circle(p + Vector2(x, -9), 3.2, Color(0.4, 1.0, 0.4, 0.22))
+		"elmagara":
+			spr("sp_cave", p, 1.0, false, Color(1.0, 0.95, 0.9))
+			for q in 9:      # oyuğun çevresinde kırmızı el izleri
+				var u := Vector2.from_angle(PI * 1.06 + q * PI * 0.88 / 8.0)
+				var ep := p + Vector2(0, -7) + Vector2(u.x * (19.0 + (q % 2) * 5.0), u.y * (15.0 + (q % 2) * 6.0))
+				draw_circle(ep, 1.5, Color(0.74, 0.2, 0.1), true, -1.0, true)
+				for z in 4:
+					draw_line(ep, ep + Vector2.from_angle(-PI * 0.5 + (z - 1.5) * 0.5) * 3.4, Color(0.74, 0.2, 0.1), 0.9, true)
+		"filiz":
+			spr("r_rock", p, 1.15)
+			draw_line(p + Vector2(-2, -8), p + Vector2(-1, -17), Color(0.86, 0.35, 0.18), 1.3, true)
+			for z in [-1.0, 1.0]:
+				draw_line(p + Vector2(-1.4, -13), p + Vector2(-1.4 + z * 4.0, -16.5), Color(0.86, 0.35, 0.18), 1.3, true)
+			spr("bh_fidan", p + Vector2(24, 7), 0.8)
+		"agilyeri":
+			for e in [[-36, 4, 0.9], [-4, -15, 1.0], [30, -4, 0.8]]:
+				spr("wl_fence_seg", p + Vector2(e[0], e[1]), e[2], e[0] > 0, Color(0.72, 0.68, 0.66))
+			spr("camp_ruin", p + Vector2(4, 8), 0.7)
+			spr("dc_stone0", p + Vector2(-20, 14), 1.0)
+		"araba":
+			ellipse(p + Vector2(2, 2), 26, 9, SHADOW)
+			spr("ar_cuval", p, 1.15)
+			if g.marks.has(m):      # hikâyenin sonunda dikilen direk
+				spr("b_flama", p + Vector2(-34, 4), 0.95)
+				draw_circle(p + Vector2(-34, -42), 7.0, Color(1.0, 0.7, 0.2, 0.18 + 0.06 * sin(rt * 2.0)))
+				draw_circle(p + Vector2(-34, -42), 3.2, Color("f0a030"), true, -1.0, true)
+		"haydut":
+			spr("camp_tent2", p + Vector2(-24, -8), 0.95)
+			spr("camp_tent", p + Vector2(24, -6), 0.95, true)
+			spr("fire_ring", p + Vector2(0, 8), 0.9)
+			flame(p + Vector2(0, 6), 0.4, 1.7)
+		"dag":
+			spr("hl_rock0", p + Vector2(-14, -8), 1.0, false, Color(0.62, 0.55, 0.55))
+			spr("hl_rock2", p + Vector2(20, -3), 0.85, false, Color(0.62, 0.55, 0.55))
+			for q in 3:
+				var o3 := fposmod(rt * 0.22 + q / 3.0, 1.0)
+				draw_circle(p + Vector2(4 + sin(rt + q * 2.0) * 3.0, -30 - o3 * 38), 5.0 + o3 * 9.0, Color(0.5, 0.47, 0.46, 0.34 * (1.0 - o3)), true, -1.0, true)
+			if not g.marks.has(m):
+				draw_line(p + Vector2(-4, -10), p + Vector2(4, -22), Color(1.0, 0.45, 0.15, 0.8), 1.8, true)
 		"tasocak", "damar":
 			var c2 := HK_MAVI if m.hk == "tasocak" else HK_YESIL
 			spr("hl_rock0", p + Vector2(-14, -8), 0.95, false, c2)

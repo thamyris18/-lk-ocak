@@ -732,6 +732,93 @@ func _ready() -> void:
 					kv[0].path = []
 			cam.position = Game.iso(bk.x + 2.5, bk.y + 2.5)
 			cam.zoom = Vector2(2.0, 2.0)
+		elif hs.begins_with("#demosel"):
+			# bahar taşkını: "once" set kurma kipi, "set" setli kıyı, "sonra" kara çamur, yalın hâli setsiz
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.age = 2
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			g.seen.fill(1)
+			g.fog_full = true
+			g.day = Game.SDAYS * 4 + 1
+			g.t = (g.day + 0.3) * Game.DAY
+			var fs := g.fire()
+			var kb2 := {}
+			var en2 := 9999.0
+			var bl2 := Game.Sel.bolge(g)
+			for q in bl2:      # köye en yakın, çevresi açık alçak kıyı
+				var qi: int = q % Game.N
+				var qj: int = q / Game.N
+				var qd := Vector2(qi - fs.i, qj - fs.j).length()
+				if qd < en2 and g.can_place(qi, qj, "hut"):
+					en2 = qd
+					kb2 = {"i": qi, "j": qj}
+			for o in g.res.duplicate():
+				if o.amt > 0 and absi(o.i - kb2.i) <= 6 and absi(o.j - kb2.j) <= 6:
+					o.amt = 0
+					g.res_at[o.j * Game.N + o.i] = null
+					g.res.erase(o)
+			var nk := 0
+			for w in [["hut", 0, 0], ["store", 2, 1], ["hut", -2, 2], ["field", 1, 3], ["field", 2, 3], ["field", 1, 4], ["field", 2, 4], ["workshop", -2, -2], ["hut", 3, -1]]:
+				if g.can_place(kb2.i + w[1], kb2.j + w[2], w[0]):
+					var wb := g.add_bld(w[0], kb2.i + w[1], kb2.j + w[2], true)
+					if w[0] == "field":
+						wb.stage = "growing"
+						wb.g = 0.6
+			if hs.contains("set"):
+				for q in bl2:
+					if g.can_place(q % Game.N, q / Game.N, "set") and g.near_water(q % Game.N, q / Game.N) and Vector2(q % Game.N - kb2.i, q / Game.N - kb2.j).length() < 6 and not g.bld.any(func(b): return b.k == "set" and Vector2(b.i - q % Game.N, b.j - q / Game.N).length() < 3.0):
+						g.add_bld("set", q % Game.N, q / Game.N, true)
+						nk += 1
+			for v in g.vil:
+				v.job = null
+				v.path = []
+				if int(v.id) % 2 == 0:
+					v.x = kb2.i + 1.5
+					v.y = kb2.j + 1.5
+			if hs.contains("once"):
+				(func(): set_mode("set")).call_deferred()
+			else:
+				g.sel = {"at": g.day - (4 if hs.contains("sonra") else 0), "z": false, "k": []}
+				Game.Sel._tas(g)
+				if hs.contains("sonra"):
+					g.sel.z = true
+					g.sel.erase("kr")
+			g.upd_wet()
+			cam.position = Game.iso(kb2.i + 0.5, kb2.j + 0.5)
+			cam.zoom = Vector2(1.5, 1.5)
+		elif hs.begins_with("#demosefer"):
+			# "#demosefer" pencere · "#demosefer=yarik" yol kartı · "#demosefer=don" dönüş
+			g.tut = -1
+			g.age = 2
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			g.st.f = 200
+			var ft := g.fire()
+			for n in 6:
+				g.add_vil(ft.i + 1.5, ft.j + 2.5)
+			g.vil[-1].role = "hunt"
+			g.vil[-1].xp.hunt = 30
+			g.assign_roles()
+			if "=" in hs:
+				g.start_exped(3, "dag")
+				if hs.ends_with("don"):
+					g.exped.ks = 1
+					g.exped_return()
+				elif Game.Sef.KART.has(hs.get_slice("=", 1)):
+					g.event = Game.Sef.kart_yap(g, hs.get_slice("=", 1))
+			else:
+				(func(): ui.show_sefer()).call_deferred()
 		elif hs == "#demodugun":
 			g.tut = -1
 			g.raiders = []
@@ -1074,7 +1161,7 @@ func _ready() -> void:
 				if hp[2] == "iz":
 					# dördüncü değer: kamera o ize bakar
 					var hc := Game.N / 2
-					var hx := [["halka", -9, -9], ["kamp", 9, -9], ["buz", -12, 4], ["sal", 4, 12], ["in", 12, 2], ["damar", 0, -14], ["ocakizi", -4, 12], ["iz", 13, 9], ["kazik", -14, -3], ["tasocak", 8, -15]]
+					var hx := [["halka", -9, -9], ["kamp", 9, -9], ["buz", -12, 4], ["sal", 4, 12], ["in", 12, 2], ["damar", 0, -14], ["ocakizi", -4, 12], ["iz", 13, 9], ["kazik", -14, -3], ["tasocak", 8, -15], ["elmagara", -16, 10], ["filiz", 0, 17], ["agilyeri", 17, -4], ["araba", 16, 3], ["haydut", -8, -17], ["dag", -18, 3]]
 					g.event = null
 					for h in hx:
 						for o in g.res.duplicate():
@@ -1089,14 +1176,16 @@ func _ready() -> void:
 					g.resolve_event(0)
 					if g.saga.site != null:
 						cam.position = Game.iso(g.saga.site.i + 0.5, g.saga.site.j + 0.5)
-		elif hs == "#demosahne":
+		elif hs.begins_with("#demosahne"):
 			# hikâye sahnelerinin hepsi yan yana
 			var galeri := GridContainer.new()
 			galeri.columns = 4
 			galeri.z_index = 50
 			ui.add_child(galeri)
-			for sk in ui.ev_art.S:
-				if str(sk).begins_with("s_"):
+			var sy := int(hs.get_slice("=", 1)) if "=" in hs else 0      # "=1": ikinci sayfa
+			var sl: Array = ui.ev_art.S.keys().filter(func(q): return str(q).begins_with("s_") or str(q).begins_with("sefer_"))
+			for sk in sl.slice(sy * 20, sy * 20 + 20):
+				if true:
 					var sh: Control = ui._sahne(62)
 					sh.custom_minimum_size = Vector2(207, 62)
 					sh.ad = sk
@@ -1881,6 +1970,8 @@ func set_mode(k: String) -> void:
 		h = "Duvarın bir parçasına dokun: orası kapı olur"
 	elif k == "iskele":
 		h = "Suyun kıyısına dokun"
+	elif k == "set":
+		h = "Mavi yer su altında kalır, yeşil yer kuru kalır"
 	elif Game.WALLS.has(k):
 		h = "%s için karelere art arda dokun" % Game.BD[k].name
 	elif k == "goto":

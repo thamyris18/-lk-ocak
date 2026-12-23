@@ -11,7 +11,7 @@ func kur(tohum: int) -> Game:
 	g.seed_override = tohum
 	g.fresh_game()
 	g.tut = -1
-	g.age = 3
+	g.age = 4
 	g.day = 100
 	g.t = (100 + 0.1) * Game.DAY
 	g.trader_next = 9999

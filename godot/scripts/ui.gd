@@ -62,7 +62,7 @@ const BCAT := {
 	"yiy": {"n": "Yiyecek", "i": "ic_berry", "k": ["lodge", "fish", "iskele", "ogut", "firin", "rack", "pen", "bahce", "ari"], "d": "Av, balık, ekmek, ağıl, meyve ve bal."},
 	"zan": {"n": "Zanaat", "i": "ic_pot", "k": ["pottery", "workshop", "gergi", "tezgah", "tailor", "dokum", "healer", "otcu", "market"], "d": "Çömlek, alet, deri, kumaş, maden, şifa ve ticaret."},
 	"inan": {"n": "İnanç", "i": "b_totem", "k": ["grave", "totem", "shaman", "menhir", "anit"], "d": "Kültür, mutluluk ve kabilenin mirası."},
-	"sav": {"n": "Savunma", "i": "ik_yay", "k": ["fence", "wall", "swall", "kapi", "trap", "tower", "yik"], "d": "Kurtlara ve akıncılara karşı."},
+	"sav": {"n": "Savunma", "i": "ik_yay", "k": ["fence", "wall", "swall", "kapi", "trap", "tower", "set", "yik"], "d": "Kurtlara, akıncılara ve taşkına karşı."},
 	"sus": {"n": "Süs", "i": "b_flama", "k": ["oyun", "mesale", "ciceklik", "kutuk", "flama", "kafatasi"], "d": "Köyü güzelleştirir, köylülerin keyfine biraz katar."},
 	"bol": {"n": "Bölge", "i": "r_oak0", "k": ["zone_nocut", "zone_gather", "zone_del", "yik"], "d": "Haritada alan çiz: köylüler buna göre çalışır."},
 }
@@ -1526,6 +1526,10 @@ func _refresh() -> void:
 		danger = "%s yakın" % Game.GREAT[g.great.plan.k].n
 	elif g.sinav.k != "" and int(g.sinav.at) - g.day <= 3:
 		danger = "%s: %s" % [Game.Sinav.T[g.sinav.k].n, Game.Sinav.kalan(g, g.sinav)]
+	elif Game.Sel.seviye(g) > 0.05:
+		danger = "Akarsu taştı"
+	elif Game.Sel.kalan(g) >= 0:
+		danger = "Taşkına %d gün" % Game.Sel.kalan(g)
 	# ilk satır gün ve mevsim, ikinci satır tek önemli şey: tehlike, yoksa kışa kalan gün
 	var fc := g.forecast()
 	tday.text = "Gün %d · %s" % [g.day + 1, "gece" if g.is_night() else Game.SEASONS[g.season()]]
@@ -1871,6 +1875,8 @@ func _card() -> void:
 				d += " · %d zırh (%d savaşçı)" % [Game.Don.zirh_n(g), g.fighters()]
 		elif b.k == "ari" or b.k == "bahce":
 			d = Game.Bah.ozet(g, b)
+		elif b.k == "set":
+			d = Game.Sel.ozet(g, b)
 		elif b.k == "iskele":
 			d = ("Kayık bağlı: balıkçı ilkbahardan sonbahara açılır." if g.tech.has("sal") else "Ucunda bir balıkçı çalışır. Sal buluşu kayık getirir.") + (" · balıkçı yok: İşçiler'den ata" if g.vil.all(func(v): return v.role != "fish") else "")
 		elif b.k == "healer":
@@ -2406,16 +2412,15 @@ func render_kab() -> void:
 		if sp.found:
 			fl.append(Game.SPECS[sp.spk].n + (" (resimli)" if sp.spk == "cave" and sp.done else ""))
 	var xt := "Harita: %s · %%%d keşfedildi · bulunan yerler: %s" % [Game.MAPS[g.mtype].n, roundi(100.0 * seen_n / (Game.N * Game.N)), ", ".join(fl) if not fl.is_empty() else "henüz yok"]
-	if g.exped != null:
-		xt += "\nSefer yolda: %d kişi, %d gün sonra dönecek." % [g.exped.m.size(), maxi(0, g.exped.ret - g.day)]
-	else:
-		xt += "\nBir köylüye dokunup \"Keşfet\" de ya da uzak diyarlara sefer yolla (4 gün; bilgi, ganimet, göçmen ya da tehlike getirir)."
+	xt += "\n" + Game.Sef.satir(g)
 	exped_lbl.text = xt
 	adv_lbl.visible = adv_on
 	if adv_on:
 		adv_lbl.text = "\n".join(g.advice().map(func(a): return "• " + a))
 	for k in exped_btns.size():
-		exped_btns[k].disabled = g.exped_why(k + 2) != "ok"
+		var sw: String = g.exped_why(2)
+		exped_btns[k].disabled = sw != "ok"
+		exped_btns[k].text = "Uzak sefer hazırla" if sw == "ok" else ("Sefer yolda" if g.exped != null else "Uzak sefer: " + sw)
 	render_tribes()
 	if kab_tab == "halk":
 		render_halk()
@@ -2988,6 +2993,20 @@ func show_hakkinda(k := "yapim") -> void:
 		hak_box = hak.kutu
 		root_ref().add_child(hak_box)
 	hak.ac(k)
+
+# ---------------- uzak sefer (sefer_pen.gd) ----------------
+const SeferPen := preload("res://scripts/sefer_pen.gd")
+var sef
+var sef_box: PanelContainer
+
+func show_sefer() -> void:
+	if g.exped != null:
+		return
+	if sef == null:
+		sef = SeferPen.new(self)
+		sef_box = sef.kutu
+		root_ref().add_child(sef_box)
+	sef.ac()
 
 # ---------------- yaklaşan sınav: hazırlık listesi (sinav.gd) ----------------
 var sinav_box: PanelContainer
@@ -3858,12 +3877,18 @@ func fit_modals() -> void:
 		var sc: ScrollContainer = m[1]
 		var v: VBoxContainer = m[2]
 		var room: float = (p.get_parent() as Control).size.y - 34.0
-		# uzun metinli kartta seçenekler ekran dışında kalmasın: önce resim kalkar, yer varsa geri gelir
+		# uzun metinli kartta seçenekler ekran dışında kalmasın: önce resim incelir, 46 pikselden aza düşerse kalkar
 		# (kart ilk ölçülürken yazı daha sarılmamış, boyu yanlış olabiliyor)
 		for art in [ev_art, win_art]:
 			if art != null and art.get_parent() == v:
-				var need: float = v.get_combined_minimum_size().y + (0.0 if art.visible else art.custom_minimum_size.y + 8.0)
-				art.visible = need <= room
+				if not art.has_meta("tam"):
+					art.set_meta("tam", art.custom_minimum_size.y)
+				var bos: float = room - (v.get_combined_minimum_size().y - (art.custom_minimum_size.y + 8.0 if art.visible else 0.0)) - 8.0
+				var tam: float = art.get_meta("tam")
+				var ay: float = tam if bos >= tam else floorf(bos)
+				if ay >= 46.0 and absf(art.custom_minimum_size.y - ay) > 0.5:
+					art.custom_minimum_size.y = ay
+				art.visible = ay >= 46.0
 		var want: float = minf(v.get_combined_minimum_size().y, maxf(120.0, room))
 		if absf(sc.custom_minimum_size.y - want) > 0.5 or not p.has_meta("fit"):
 			p.set_meta("fit", true)
@@ -4116,18 +4141,13 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	xr.add_theme_constant_override("separation", 6)
 	kb.add_child(xr)
 	kb.move_child(xr, 5)
-	for n in [2, 3]:
-		var eb := _button("Sefer: %d kişi, %d yiyecek" % [n, n * 6])
+	for n in [2]:
+		var eb := _button("Uzak sefer hazırla")
 		eb.add_theme_font_size_override("font_size", 14)
 		eb.clip_text = true
 		eb.custom_minimum_size = Vector2(60, 40)
 		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var nn: int = n
-		eb.pressed.connect(func():
-			var r := g.start_exped(nn)
-			if r != "ok":
-				show_toast("Sefer çıkamaz: " + r, false)
-			render_kab())
+		eb.pressed.connect(show_sefer)
 		xr.add_child(eb)
 		exped_btns.append(eb)
 	tribe_box = VBoxContainer.new()
@@ -4492,7 +4512,7 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -4924,7 +4944,7 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	for p in [oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed

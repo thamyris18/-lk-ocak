@@ -74,6 +74,8 @@ func _ready() -> void:
 				chunks.append(c)
 
 var mixq := 0
+var _selq := -1      # taşkının çizilen boyu (0..10)
+var _selv := -1
 var gmat: Array[ShaderMaterial] = []
 
 func _mixq() -> int:
@@ -99,11 +101,28 @@ func _process(_dt: float) -> void:
 		gmat[1].set_shader_parameter("kazanc", Vector3(1.3, 1.32, 1.38) if sk else Vector3(1.12, 1.08, 1.04))
 		for c in chunks:
 			c.queue_redraw()
-	elif g and not g.tiles.is_empty() and g.day != wday:
+	if g and not g.tiles.is_empty():
+		var sq := roundi(Game.Sel.seviye(g) * 10.0)
+		if sq != _selq or g.sel_ver != _selv:
+			_selq = sq
+			_selv = g.sel_ver
+			_sel_ciz()
+	if g and not g.tiles.is_empty() and season >= 0 and g.day != wday:
 		wday = g.day
 		for c in chunks:
 			if c.pass_i == 1 or c.pass_i == 2:
 				c.queue_redraw()
+
+## yalnız taşkının değdiği parçalar yeniden çizilir
+var _selp := {}
+func _sel_ciz() -> void:
+	var y := {}
+	for q in g.sel_k:
+		y[Vector2i((q % Game.N) / C, (q / Game.N) / C)] = true
+	for c in chunks:
+		if c.pass_i in [1, 3] and (y.has(Vector2i(c.ci, c.cj)) or _selp.has(Vector2i(c.ci, c.cj))):
+			c.queue_redraw()
+	_selp = y
 
 ## mevsime göre su renkleri ve akarsu yönü
 func _water_look() -> void:
@@ -210,6 +229,12 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 							# kar örtüsü yavaş yavaş birikir / erir
 							_put(ci, tex["g3"], c, 1.5, fl, Color(1, 1, 1, mixq / 4.0 * (0.6 + 0.4 * float((i * 7 + j * 3) % 5) / 4.0)))
 				1:
+					if not g.sel_k.is_empty() and g.sel_k.has(j * N + i) and g.day >= int(g.sel.at):
+						# taşkının bıraktığı kara çamur günden güne kurur
+						var kal := 1.0 - clampf((g.day - int(g.sel.at) - 1) / 9.0, 0.0, 1.0)
+						if kal > 0.0:
+							_put(ci, tex["d%d" % (0 if s == 3 else s)], c, 1.5, fl, Color(0.62, 0.54, 0.48, 0.85 * kal))
+							continue
 					if t.t == "d": _put(ci, tex["d%d" % s], c, 1.6, fl)
 					elif t.get("hl", false):
 						# kayalık tepe: taşlı, çorak zemin
@@ -231,3 +256,5 @@ func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 						# kırmızı: alan, yeşil: derinlik, mavi: akarsu (toplamalı karışım, 0.25 ağırlık)
 						var dn := clampf((float(g.wd[j * N + i]) - 1.0) / 3.0, 0.0, 1.0)
 						_put(ci, field, c, 1.9, false, Color(0.25, 0.25 * dn, 0.25 if t.get("rv", false) else 0.0, 1.0))
+					elif _selq > 0 and g.sel_k.has(j * N + i):
+						_put(ci, field, c, 1.9, false, Color(0.25 * _selq / 10.0, 0.0, 0.12, 1.0))

@@ -1,4 +1,4 @@
-## Hikâye zincirleri (orta oyun): Orta Taş'tan Bakır'a her çağda ikişer, her biri 5 bölüm.
+## Hikâye zincirleri (orta oyun): Orta Taş'tan Tunç'a on hikâye, her biri 5 bölüm.
 ## Bölüm = seçimli kart + köyün yapacağı bir iş. Seçimler bayrak (`fl`) bırakır, sonraki bölümün metnini ("v") ve sonu değiştirir.
 ## Durum Game.saga içinde (kayda girer); haritadaki kalıcı izler Game.marks. Bütün işlevler `g` (Game) üstünde çalışır.
 extends RefCounted
@@ -73,6 +73,33 @@ const SAGA := [
 			"o": [{"o": "Karanlığa bir pay et bırakın", "cult": 25, "kp": 3, "mood": [6, 6], "perk": "bekci", "mark": "in", "log": "Kara Pençe sınırımızın sessiz bekçisi oldu. Kurtlar daha seyrek geliyor."}],
 			"ov": {"post": [{"o": "Avcıların şarkısını söyleyin", "cult": 20, "kp": 3, "mood": [6, 6], "st": {"h": 8, "b": 6}, "perk": "avci", "log": "Kara Pençe'nin postu avcılara güç veriyor."}]}}]},
 
+	{"k": "el", "age": 1, "n": "El izleri", "ch": [
+		{"t": "Duvardaki eller", "sc": "s_el",
+			"d": "{c} oynarken kayaların arasında bir oyuk bulmuş. Duvarı yüzlerce kırmızı el iziyle dolu. En alttaki küçük elin serçe parmağı yok. {y} duyunca elini arkasına sakladı: onun da yok.",
+			"o": [
+				{"o": "Meşale yakıp içeri girelim", "log": "El izleriyle dolu oyuğu aramaya çıktık.", "tk": {"t": "yer", "l": "elmagara", "n": "El izli mağaraya kafile gönder"}},
+				{"o": "Eskilerin yerine dokunmayalım", "end": true, "cult": 8, "log": "Mağaranın ağzına taş dizip eskileri rahat bıraktık."}]},
+		{"t": "Boyanın anlattığı", "sc": "x_ruya",
+			"d": "Meşale ışığında resimler sıraya girdi: önce bir köy, sonra kabaran bir ırmak, kaçan insanlar, en sonda üstünde filiz çizili bir taş. {y} titreyen elini küçük izin üstüne koydu. Tam oturdu.",
+			"o": [
+				{"o": "Filizli taşı arayalım", "fl": "tas", "log": "Mağaradaki filizli taşın peşine düştük.", "tk": {"t": "yer", "l": "filiz", "n": "Filizli taşa kafile gönder"}},
+				{"o": "Önce biz de elimizi basalım", "fl": "iz", "log": "Eskilerin yanına kendi el izlerimizi bastık.", "tk": {"t": "cult", "n": 40, "n2": "El izleri için 40 kültür kazan"}}]},
+		{"t": "Taşın altı", "sc": "h_tohum",
+			"d": "Filizli taşın altından ağzı kille sıvanmış bir çömlek çıktı, içi tohum dolu. Kilin üstünde küçük bir el izi daha var. Bunu saklayan, bir gün bulunmasını istemiş.",
+			"v": {"iz": {"d": "Boyamız kuruyunca {c} bağırdı: eski ellerin hepsi aynı yöne bakıyor! O yönde filiz çizili bir taş, altında da ağzı kille sıvanmış bir çömlek vardı. İçi tohum dolu."}},
+			"o": [
+				{"o": "Tohumu kendi tarlamıza ekelim", "fl": "ek", "log": "Eskilerin tohumunu tarlamıza ektik.", "tk": {"t": "c", "c": "harvest", "n": 3, "n2": "Eskilerin tohumuyla 3 hasat kaldır"}},
+				{"o": "Yarısını komşulara verelim", "fl": "pay", "rel": 8, "log": "Eskilerin tohumunu komşu ocaklarla paylaştık.", "tk": {"t": "st", "r": "f", "n": 100, "n2": "Tohum şöleni için 100 yiyecek ayır"}}]},
+		{"t": "Eksik parmak", "sc": "anlatici",
+			"d": "{y} sonunda anlattı: \"Irmak taştığı gece anam beni bu mağaradan sırtında çıkardı. Parmağımı o gece kaybettim. Bana hep 'iz bırak ki geri dönebilesin' derdi.\" Ateşin başında kimse konuşmadı.",
+			"o": [
+				{"o": "Mağarayı yeniden boyayalım", "fl": "boya", "log": "Solmuş el izlerini aşı boyasıyla tazeledik.", "tk": {"t": "cult", "n": 60, "n2": "Aşı boyası şarkıları: 60 kültür kazan"}},
+				{"o": "Anasının adına taş dizelim", "fl": "ana", "log": "Mağaranın ağzına anaların taşını diktik.", "tk": {"t": "st", "r": "s", "n": 90, "n2": "Anaların taşı için 90 taş ayır"}}]},
+		{"t": "Yeni eller", "sc": "s_el2", "son": true,
+			"d": "Bütün köy mağarada toplandı. En yaşlısından en küçüğüne herkes elini boyaya batırıp duvara bastı. {y} sona kaldı; kendi izini anasının izinin yanına koydu.",
+			"v": {"pay": {"d": "Bütün köy mağarada toplandı, tohum verdiğimiz komşular da geldi. Herkes elini duvara bastı; artık orada üç ocağın eli var. {y} kendi izini anasının izinin yanına koydu."}},
+			"o": [{"o": "Doğan her çocuğun elini de basalım", "cult": 30, "kp": 4, "mood": [8, 6], "perk": "el", "mark": "elmagara", "log": "Her doğan çocuğun eli mağaranın duvarına basılıyor. Kimse unutulmuyor."}]}]},
+
 	{"k": "halka", "age": 2, "n": "Taş halka", "ch": [
 		{"t": "Gölgenin yolu", "sc": "s_golge",
 			"d": "{c} dikili taşın gölgesine her sabah bir çakıl koymuş. Çakıllar yıl boyunca aynı yayı çizip geri dönmüş. Şaman heyecanlandı: \"Güneşin bir yolu varsa bir evi de olmalı.\"",
@@ -128,6 +155,34 @@ const SAGA := [
 			"o": [{"o": "Toprağa teşekkür edin", "cult": 50, "kp": 5, "mood": [8, 6], "perk": "bereket", "mark": "buz", "log": "Kara toprak tarlalarımızı bereketlendirdi."}],
 			"ov": {"gol": [{"o": "Suya teşekkür edin", "cult": 50, "kp": 5, "mood": [8, 6], "perk": "gol", "mark": "buz", "log": "Buzun bıraktığı göl balıkla doldu."}]}}]},
 
+	{"k": "coban", "age": 2, "n": "Sessiz çoban", "ch": [
+		{"t": "Sırttaki kaval", "sc": "s_coban",
+			"d": "Alacakaranlıkta sırtın üstünden bir kaval sesi geldi. Yanında yirmi keçiyle bir genç köyün dışında durdu. Kim olduğunu sorduk, nereden geldiğini sorduk. Yanıt vermedi, yalnız çaldı.",
+			"o": [
+				{"o": "Ateşe çağıralım", "log": "Konuşmayan çobanı ateşimize çağırdık.", "tk": {"t": "st", "r": "f", "n": 90, "n2": "Çoban ve sürüsü için 90 yiyecek ayır"}},
+				{"o": "Yoluna gitsin", "end": true, "cult": 6, "log": "Sessiz çoban sabah olmadan gitti, ezgisi köyde kaldı."}]},
+		{"t": "Konuşan ezgiler", "sc": "anlatici",
+			"d": "Günlerdir tek söz etmedi ama {c} fark etti: her ezgi bir şey söylüyor. Biri su, biri kurt, biri ana demek. Dün gece sabaha kadar aynısını çaldı: kurt, kurt, ana.",
+			"o": [
+				{"o": "Geldiği yere gidelim", "fl": "git", "log": "Sessiz çobanın geldiği yere kafile yolladık.", "tk": {"t": "yer", "l": "agilyeri", "n": "Sırtın ardına kafile gönder"}},
+				{"o": "Ezgilerin dilini öğrenelim", "fl": "dil", "log": "Çocuklar çobanın ezgilerini tek tek öğrendi.", "tk": {"t": "cult", "n": 70, "n2": "Ezgileri öğrenirken 70 kültür kazan"}}]},
+		{"t": "Adı Alaz", "sc": "s_coban2",
+			"d": "Öğrendiğimiz ezgilerle sorduk, o da çalarak anlattı. Adı Alaz. Kurtlar ağılı basmış; anası \"sürüyü kurtar\" deyip onu yollamış. Üç gün arkasına bakmadan yürümüş.",
+			"v": {"git": {"t": "Yıkık ağıl", "sc": "s_ocakizi", "d": "Kafile sırtın ardında yıkılmış bir ağıl buldu, kapısında kırık bir kaval asılıydı: anasının kavalı. Genç onu görünce ilk kez ağladı. Kavalın üstüne bir ad kazınmıştı: Alaz."}},
+			"o": [
+				{"o": "Sürüsüne bizde ağıl yapalım", "fl": "agil", "log": "Alaz'ın keçilerine köyde yer açtık.", "tk": {"t": "b", "b": "pen", "n": 1, "n2": "Alaz'ın sürüsü için ağıl kur", "alt": {"t": "st", "r": "w", "n": 150, "n2": "Ağıl için 150 odun ayır"}}},
+				{"o": "Kurtların peşine düşelim", "fl": "kurt", "log": "Alaz'ın kurtlarına karşı ava çıktık.", "tk": {"t": "c", "c": "hunt", "n": 5, "n2": "Kurtların yolunu kesmek için 5 av yap"}}]},
+		{"t": "Kurt gecesi", "sc": "s_bekci",
+			"d": "Kurtlar kokuyu alıp geldi. Alaz çitin önüne çıktı ve o ezgiyi çaldı. Keçiler tek ses çıkarmadan dizildi. Kurtlar uzun uzun dinledi, sonra dönüp gitti. Kimse nefes almıyordu.",
+			"o": [
+				{"o": "Bu ezgiyi çocuklara öğretsin", "fl": "ders", "log": "Alaz kurt ezgisini çocuklara öğretti.", "tk": {"t": "cult", "n": 90, "n2": "Kurt ezgisi: 90 kültür kazan"}},
+				{"o": "Her gece bir ateş yakıp dinleyelim", "fl": "ates", "mood": [3, 4], "log": "Geceleri ağılın yanında ateş yakıp Alaz'ı dinledik.", "tk": {"t": "st", "r": "w", "n": 170, "n2": "Ağıl ateşi için 170 odun ayır"}}]},
+		{"t": "İlk söz", "sc": "s_coban3", "son": true,
+			"d": "Bir sabah {c} kavalı ters tutup üfledi. Çıkan sese bütün köy güldü. Alaz da güldü ve herkesin duyduğu ilk sözünü söyledi: \"Öyle değil. Bak.\"",
+			"o": [
+				{"o": "Kal, çobanımız ol", "cult": 40, "kp": 4, "mood": [9, 7], "pop": 1, "ad": "Alaz", "popy": "Sürüsüyle geldi, köyün çobanı oldu.", "perk": "coban", "log": "Alaz köyde kaldı. Sürülerimiz artık onun kavalıyla yürüyor."},
+				{"o": "Yol senin, kapımız açık", "cult": 70, "kp": 6, "mood": [6, 6], "perk": "gezgin", "log": "Alaz sürüsüyle yola çıktı. Her mevsim uğrayıp yün ve peynir bırakıyor."}]}]},
+
 	{"k": "yesil", "age": 3, "n": "Yeşil alev", "ch": [
 		{"t": "Yeşil alev", "sc": "s_yesil",
 			"d": "{c} ateşe bir taş attı ve alev yeşile döndü. Sabah külün içinde parmak kadar, güneş renginde bir damla vardı: bakır! Hem de tüccarın getirdiğinden parlak.",
@@ -182,6 +237,62 @@ const SAGA := [
 			"o": [
 				{"o": "Her kış anlatsınlar", "cult": 100, "kp": 10, "mood": [8, 6], "perk": "deniz", "mark": "sal", "log": "Denizi görenler her gün yeni bir şey anlatıyor. Kültürümüz büyüyor."},
 				{"o": "Kabukları herkese dağıtın", "cult": 60, "kp": 4, "mood": [12, 10], "perk": "kabuk", "mark": "sal", "log": "Herkesin boynunda bir deniz kabuğu var. Köy daha neşeli."}]}]},
+
+	{"k": "kehribar", "age": 3, "n": "Güneş taşı", "ch": [
+		{"t": "Boş araba", "sc": "s_araba",
+			"d": "Çayırda bir tüccar arabası duruyor. Yükü yerinde ama öküzü yok, insanı yok. Tekerleğin altından bal renginde bir taş çıktı; içinde kanatları açık bir sinek uyuyor.",
+			"o": [
+				{"o": "Sahibini arayalım", "log": "Boş arabanın sahibini aramaya çıktık.", "tk": {"t": "yer", "l": "araba", "n": "Boş arabaya kafile gönder"}},
+				{"o": "Yükü alıp köye dönelim", "end": true, "st": {"h": 10, "fl": 4}, "rel": -6, "mood": [-3, 4], "log": "Sahipsiz arabanın yükünü aldık. Kimse bununla övünmedi."}]},
+		{"t": "İki iz", "sc": "av",
+			"d": "Arabadan iki iz çıkıyor. Biri koşan ayaklar, ormana giriyor. Öteki on kişinin ağır adımları, tepeye çıkıyor. {u} toprağı yokladı: ikisi de üç günlük.",
+			"o": [
+				{"o": "Koşanın izini sürelim", "fl": "orman", "log": "Ormana kaçan ayak izlerinin peşine düştük.", "tk": {"t": "c", "c": "hunt", "n": 4, "n2": "Ormanı tararken 4 av getir"}},
+				{"o": "Tepeyi uzaktan gözleyelim", "fl": "tepe", "log": "Tepedekileri günlerce uzaktan gözledik.", "tk": {"t": "st", "r": "w", "n": 220, "n2": "Gözcü ateşleri için 220 odun ayır"}}]},
+		{"t": "Ağaçtaki tüccar", "sc": "s_haydut",
+			"d": "Tüccar Miro'yu bir meşenin tepesinde bulduk, aç ve öfkeliydi. \"Güneş taşı taşıyanı soyuyorlar\" dedi, sonra sesi kısıldı: \"Kızım onların elinde.\"",
+			"v": {"tepe": {"t": "Tepedeki kamp", "d": "Tepede bir haydut kampı var: on adam, köşede eli bağlı bir kız. Dönüşte yolda babası Miro'ya rastladık. \"Güneş taşımızı istiyorlar\" dedi. \"Kızım onların elinde.\""}},
+			"o": [
+				{"o": "Kızı yiyecekle geri alalım", "fl": "takas", "log": "Miro'nun kızı için haydutlarla pazarlık ettik.", "tk": {"t": "st", "r": "f", "n": 260, "n2": "Kurtulmalık olarak 260 yiyecek ayır"}},
+				{"o": "Gece kampı basalım", "fl": "baskin", "mood": [-2, 3], "log": "Haydut kampını gece bastık.", "tk": {"t": "yer", "l": "haydut", "n": "Haydut kampına kafile gönder"}}]},
+		{"t": "Avuçtaki ışık", "sc": "s_kehribar",
+			"d": "Kız sağ salim köyde. Avucunu açtı: içinde yumruk kadar bir güneş taşı var. \"Bunun için peşimizdeydiler\" dedi. \"Fırtınadan sonra kuzey kıyısına vuruyor. Arabamız olsa yine gideriz.\"",
+			"v": {"baskin": {"d": "Kampı ses çıkarmadan bastık, haydutlar silahlarını bırakıp kaçtı. Kız avucunu açtı: içinde yumruk kadar bir güneş taşı. \"Bunu hiç bulamadılar\" dedi gülerek. \"Arabamız olsa kıyıya yine gideriz.\""}},
+			"o": [
+				{"o": "Arabanızı onaralım, borcunuz yok", "fl": "borcsuz", "rel": 6, "log": "Miro'nun arabasını karşılıksız onardık.", "tk": {"t": "st", "r": "w", "n": 260, "n2": "Miro'nun arabası için 260 odun ayır"}},
+				{"o": "Onarırız ama payımızı isteriz", "fl": "pay", "log": "Arabayı onardık, güneş taşlarından pay istedik.", "tk": {"t": "st", "r": "w", "n": 260, "n2": "Miro'nun arabası için 260 odun ayır"}}]},
+		{"t": "Güneş taşı yolu", "sc": "s_araba2", "son": true,
+			"d": "Araba yeniden yola çıktı. Miro giderken köyün girişine bir direk dikti, tepesine bir güneş taşı bağladı. \"Bunu gören tüccar bilsin\" dedi. \"Burada insan var.\"",
+			"v": {"pay": {"d": "Araba yeniden yola çıktı. Miro payımızı sayıp bıraktı, elini uzatmadan gitti. Kızı ise dönüp baktı ve avucundaki son taşı çocuklara attı."}},
+			"o": [{"o": "Yolunuz açık olsun", "cult": 70, "kp": 9, "mood": [9, 7], "perk": "kehribar", "mark": "araba", "log": "Tüccarlar güneş taşı asılı direği biliyor. Köye daha sık uğruyorlar."}],
+			"ov": {"pay": [{"o": "Taşları kapıların üstüne asalım", "cult": 110, "kp": 6, "mood": [6, 6], "perk": "gunes", "mark": "araba", "log": "Kapıların üstünde güneş taşları parlıyor. Her gün kültür veriyor."}]}}]},
+
+	{"k": "dag", "age": 4, "n": "Uyanan dağ", "ch": [
+		{"t": "Ilık dere", "sc": "s_dag",
+			"d": "Dere günlerdir ılık akıyor, balıklar yüzeye vuruyor. Geceleri uzaktaki dağın tepesi kızarıyor. {y} dedesinden duymuş: \"Dağ uyanınca gök kararır, tarla susar.\"",
+			"o": [
+				{"o": "Dağa gözcü yollayalım", "log": "Uyanan dağa gözcü yolladık.", "tk": {"t": "yer", "l": "dag", "n": "Dağın eteğine kafile gönder"}},
+				{"o": "Dağlar insanla uğraşmaz", "end": true, "mood": [-4, 5], "log": "Dağı kendi hâline bıraktık. Haftalarca kül kokusuyla uyuduk."}]},
+		{"t": "Dağın nefesi", "sc": "s_dag2",
+			"d": "Yamaçta toprak ayak yakıyor, çatlaklardan çürük yumurta kokan duman çıkıyor. {u} kulağını dağa dayadı. \"İçinde bir şey yürüyor\" dedi. \"Az vaktimiz var.\"",
+			"o": [
+				{"o": "Çatıları destekleyip kalalım", "fl": "kal", "log": "Kül yağmuruna karşı çatıları destekledik.", "tk": {"t": "st", "r": "w", "n": 420, "n2": "Çatı desteği için 420 odun ayır"}},
+				{"o": "Çocuklarla yaşlıları uzağa alalım", "fl": "goc", "mood": [-4, 5], "log": "Çocuklarla yaşlıları kül yağmayan bir vadiye götürdük.", "tk": {"t": "st", "r": "f", "n": 380, "n2": "Vadidekiler için 380 yiyecek ayır"}}]},
+		{"t": "Kara kar", "sc": "s_kul",
+			"d": "Öğle vakti gök karardı. Kar gibi kül yağdı, çatılar inledi ama dayandı. {c} avucuna alıp üfledi: \"Kar bu, ama kuru.\" Kimse gülmedi. Tarlalar gri bir örtünün altında.",
+			"v": {"goc": {"d": "Öğle vakti gök karardı, kar gibi kül yağdı. Köyde yalnız sağlam olanlar kaldı; çatıları gece gündüz kürüdüler. Çocuklar uzaktan bakıp soruyor: \"Ev hâlâ orada mı?\" Tarlalar gri."}},
+			"o": [
+				{"o": "Külü tarlalardan kürüyelim", "fl": "tarla", "log": "Günlerce tarlalardan kül kürüdük.", "tk": {"t": "c", "c": "harvest", "n": 5, "n2": "Külün altından 5 hasat kurtar"}},
+				{"o": "Dağ için taş dikip susmasını dileyelim", "fl": "adak", "log": "Dağa dönük taşlar dikip susmasını diledik.", "tk": {"t": "st", "r": "s", "n": 380, "n2": "Dağa dönük taşlar için 380 taş ayır"}}]},
+		{"t": "Kül içindekiler", "sc": "s_kul2",
+			"d": "Dağın eteğindeki ocaklardan insanlar geliyor, saçları kül beyazı. Aralarında dostlarımız da var, eskiden kavga ettiklerimiz de. İçeri girmiyorlar, köyün kıyısında bekliyorlar.",
+			"o": [
+				{"o": "Herkese yer var", "pay": {"f": 150}, "fl": "ac", "rel": 12, "mood": [4, 5], "log": "Külden kaçan herkesi köye aldık.", "tk": {"t": "b", "b": "hut", "n": 2, "n2": "Külden gelenler için 2 kulübe kur"}},
+				{"o": "Azık verip yola koyalım", "pay": {"f": 80}, "fl": "azik", "log": "Külden kaçanlara azık verip yola koyduk.", "tk": {"t": "cult", "n": 150, "n2": "Gidenlerin ardından: 150 kültür kazan"}}]},
+		{"t": "Siyah toprak", "sc": "s_dag3", "son": true,
+			"d": "Yağmurlar külü toprağa karıştırdı. İlk ekin diz boyu değil, bel boyu çıktı. Dağ sustu, tepesi yeniden kar tuttu. {y} toprağı avuçlayıp güldü: \"Yaktığı kadar da doyurdu.\"",
+			"o": [{"o": "Dağa teşekkür edelim", "cult": 140, "kp": 12, "mood": [9, 8], "perk": "kul", "mark": "dag", "log": "Dağ sustu. Külüyle beslenen tarlalar bire iki veriyor."}],
+			"ov": {"ac": [{"o": "Sofrayı bütün ocaklara açalım", "cult": 110, "kp": 10, "mood": [11, 9], "pop": 5, "popy": "Dağın külünden kaçıp geldi, köyde kaldı.", "perk": "kul", "mark": "dag", "log": "Külden gelenler artık bizden. Kara toprak hepimizi doyuruyor."}]}}]},
 ]
 
 ## kalıcı armağanlar: [ad, ne işe yarar]
@@ -197,10 +308,17 @@ const PERK := {
 	"yol": ["Daru'nun çırakları", "15 günde bir bakır ve deri yollar"],
 	"deniz": ["Denizi görenler", "günde +3 kültür"],
 	"kabuk": ["Deniz kabukları", "herkesin keyfi +2"],
+	"el": ["El izleri mağarası", "10 günde bir +1 bilgi"],
+	"coban": ["Alaz'ın kavalı", "çobanlar %15 hızlı, kurtlar %15 seyrek"],
+	"gezgin": ["Alaz'ın yolu", "10 günde bir yün ve yiyecek bırakır"],
+	"kehribar": ["Güneş taşı direği", "tüccar kafilesi daha sık uğrar"],
+	"gunes": ["Güneş taşları", "günde +2 kültür"],
+	"kul": ["Dağın külü", "tarla işi %10 hızlı"],
 }
 ## haritadaki yerler: [ad, çevresinde boş kalacak yarıçap]
 const YER := {"ocakizi": ["Sönmüş ocak", 1], "kamp": ["Kardeş ocak", 2], "iz": ["Pençe izleri", 1], "in": ["Kara Pençe'nin ini", 1], "kazik": ["Kazıklı meydan", 2], "halka": ["Taş halka", 2],
-	"tasocak": ["Mavi taş yamacı", 1], "buz": ["Buz duvarı", 2], "damar": ["Yeşil taş damarı", 1], "sal": ["Büyük sal", 1]}
+	"tasocak": ["Mavi taş yamacı", 1], "buz": ["Buz duvarı", 2], "damar": ["Yeşil taş damarı", 1], "sal": ["Büyük sal", 1],
+	"elmagara": ["El izli mağara", 1], "filiz": ["Filizli taş", 1], "agilyeri": ["Yıkık ağıl", 1], "araba": ["Miro'nun arabası", 1], "haydut": ["Haydut kampı", 1], "dag": ["Dumanlı yamaç", 1]}
 
 static func bos() -> Dictionary:
 	return {"k": "", "c": 0, "ph": "", "at": 0, "fl": [], "tk": {}, "site": null, "next": 0, "done": [], "book": [], "perk": [], "eski": {}}
@@ -252,6 +370,14 @@ static func gun(g) -> void:
 		var n := 12 if r == "f" else 4
 		g.st[r] += n
 		g.toast.emit("Kardeş ocaktan armağan geldi: +%d %s." % [n, "yiyecek" if r == "f" else "deri"], false)
+	if s.perk.has("gunes"):
+		g.cult += 2.0
+	if s.perk.has("el") and g.day % 10 == 5:
+		g.gain_kp(1, "mağaradaki el izleri")
+	if s.perk.has("gezgin") and g.day % 10 == 2:
+		g.st.yu = int(g.st.get("yu", 0)) + 3
+		g.st.f += 12
+		g.toast.emit("Alaz sürüsüyle uğradı: +3 yün, +12 yiyecek.", false)
 	if s.perk.has("yol") and g.day % 15 == 0:
 		g.st.cu += 1
 		g.st.h += 4
@@ -317,7 +443,17 @@ static func kart(g) -> Dictionary:
 			ps.append("%d %s" % [p[r], {"w": "odun", "s": "taş", "f": "yiyecek"}[r]])
 		os.append(o.o + (" (%s)" % ", ".join(ps) if not ps.is_empty() else ""))
 		pay.append(p)
-	return {"id": "s_kart", "sk": g.saga.k, "sc": b.sc, "alt": "%s · bölüm %d/%d" % [s.n, int(g.saga.c) + 1, s.ch.size()], "t": b.t, "d": b.d.format(ad), "o": os, "pay": pay}
+	return {"id": "s_kart", "sk": g.saga.k, "sc": b.sc, "alt": "%s · bölüm %d/%d" % [s.n, int(g.saga.c) + 1, s.ch.size()], "t": b.t, "d": _kucult(b.d.format(ad)), "o": os, "pay": pay}
+
+## adı olmayan kişi ("Küçük bir çocuk") cümle ortasında küçük harfle yazılır
+static func _kucult(d: String) -> String:
+	for f in ["En yaşlımız", "Küçük bir çocuk", "Ustamız"]:
+		var i := d.find(f)
+		while i >= 0:
+			if i > 1 and not d[i - 2] in ".!?:\"":
+				d = d.substr(0, i) + d[i].to_lower() + d.substr(i + 1)
+			i = d.find(f, i + 1)
+	return d
 
 static func sec(g, e: Dictionary, k: int) -> void:
 	if g.saga.k != str(e.get("sk", "")) or g.saga.ph != "kart":
@@ -351,7 +487,9 @@ static func sec(g, e: Dictionary, k: int) -> void:
 		var f = g.fire()
 		for q in int(o.pop):
 			var v: Dictionary = g.add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.5 + randf(), q == 3)
-			g.vlog(v, "Kardeş ocaktan geldi.")
+			g.vlog(v, str(o.get("popy", "Kardeş ocaktan geldi.")))
+			if o.has("ad"):
+				v.name = o.ad
 		g.jobs_changed.emit()
 	if o.has("perk"):
 		g.saga.perk.append(o.perk)
@@ -488,7 +626,7 @@ static func yerler(g) -> Array:
 
 static func _iz_birak(g, l: String) -> void:
 	var s = g.saga.site
-	if s == null or not (s.hk in {"kamp": ["kamp"], "in": ["in"], "halka": ["kazik"], "buz": ["buz"], "damar": ["damar"], "sal": ["sal"]}[l]):
+	if s == null or not (s.hk in {"kamp": ["kamp"], "in": ["in"], "halka": ["kazik"], "buz": ["buz"], "damar": ["damar"], "sal": ["sal"]}.get(l, [l])):
 		s = g.saga.get("eski", {}).get(l)
 	if s == null:
 		s = _yer_sec(g, l)
@@ -599,4 +737,5 @@ static func kart_yazi(g, m: Dictionary) -> String:
 	if is_same(m, g.saga.site) and g.saga.ph == "is":
 		return "%s. %s" % [g.saga.tk.ad, "Kafile yolda." if yolda(g) > 0 else "En çok %d yetişkin gider, varınca döner." % KISI]
 	return {"kamp": "Umay'ın halkının ocağı. Dumanı dumanımızı görüyor.", "in": "Karanlıkta iki yeşil göz parlıyor. Yaklaşmadan geçmek en iyisi.", "halka": "Güneşin evi. Yılın en uzun günü tam iki taşın arasından doğar.",
-		"buz": "Koca kıştan kalan son buz. Önünde küçük bir göl var.", "damar": "Yeşil alevin taşı buradan çıkıyor.", "sal": "Denizi gören sal. Çocuklar üstünde oynuyor."}.get(m.hk, "Hikâyemizin geçtiği bir yer.")
+		"buz": "Koca kıştan kalan son buz. Önünde küçük bir göl var.", "damar": "Yeşil alevin taşı buradan çıkıyor.", "sal": "Denizi gören sal. Çocuklar üstünde oynuyor.",
+		"elmagara": "Duvarında bütün köyün elleri var. Her doğan çocuk buraya getiriliyor.", "araba": "Tepesinde güneş taşı asılı direk. Uzak tüccarlar yolu buradan buluyor.", "dag": "Toprağı hâlâ ılık. Dağ uyuyor."}.get(m.hk, "Hikâyemizin geçtiği bir yer.")

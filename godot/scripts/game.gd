@@ -30,6 +30,8 @@ const Coc := preload("res://scripts/cocuk.gd")
 const Bah := preload("res://scripts/bahce.gd")
 const Kapi := preload("res://scripts/kapi.gd")
 const Isk := preload("res://scripts/iskele.gd")
+const Sel := preload("res://scripts/sel.gd")
+const Sef := preload("res://scripts/sefer.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
@@ -54,6 +56,7 @@ const BD := {
 	"kopru": {"name": "Köprü", "cost": {"w": 30, "s": 6}, "work": 16.0, "desc": "Dereyi yürüyerek geçirir, iki kıyıyı kendisi bulur (en çok 8 kare). Kurtlar ve akıncılar da geçebilir.", "tech": "kazik"},
 	"oyun": {"name": "Oyun yeri", "cost": {"w": 14, "s": 3}, "work": 6.0, "desc": "Çocuklar gündüz burada salıncağa ve tahterevalliye biner, kütüklerde sıçrar. Oynayan çocuk daha mutlu olur."},
 	"kapi": {"name": "Duvar kapısı", "cost": {"w": 10, "s": 2}, "work": 4.0, "desc": "Köylüler yaklaşınca açılır, kurda ve akıncıya kapalıdır. Kapı varken köylüler duvardan değil buradan geçer.", "tech": "kazik"},
+	"set": {"name": "Toprak set", "cost": {"w": 5, "s": 8}, "work": 5.0, "desc": "Çevresindeki üç kareyi bahar taşkınından korur. Akarsuyun kıyısına kurulur, üstünden geçilir."},
 	"iskele": {"name": "İskele", "cost": {"w": 22, "s": 2}, "work": 10.0, "desc": "Ucunda bir balıkçı daha çok balık tutar. Sal bilinince kayık bağlanır: balıkçı açılıp dolu döner."},
 	"ari": {"name": "Arı kovanı", "cost": {"w": 12, "s": 2}, "work": 5.0, "desc": "İlkbahar ve yazın bal verir; yakınında çiçek, tarla, elma ağacı varsa daha çok. Bal sofraya, şifaya ve şölene gider.", "tech": "evcil"},
 	"bahce": {"name": "Elma ağacı", "cost": {"w": 4, "s": 2}, "work": 3.0, "desc": "Bir buçuk yılda büyür, sonra her sonbahar elma verir. Yakınındaki kovan verimini artırır.", "tech": "age1"},
@@ -462,6 +465,9 @@ var ad := ""                       # köyün adı (oyuncu değiştirebilir)
 var oyku: Array = []               # köyün öyküsü (oyku.gd)
 var oyku_o := 0                    # son yılbaşındaki ölü sayısı
 var kapi_n := 0                    # bitmiş duvar kapısı sayısı (kapi.gd)
+var sel := {}                      # bahar taşkını (sel.gd)
+var sel_k := {}                    # su altındaki kareler (hızlı arama; kayda girmez)
+var sel_ver := 0
 var dugun := {}                    # bu akşamki düğün (dugun.gd)
 var kardan := []                   # çocukların kardan adamları (kisoyun.gd)
 var ezgi := {}                     # ocak başında çalanlar (ezgi.gd; kayda girmez)
@@ -1220,134 +1226,17 @@ func order_paint(sp: Dictionary) -> String:
 			return "%s mağaraya yola çıktı" % v.name
 	return "mağaraya yol bulunamadı"
 
-func exped_why(n: int) -> String:
-	if exped != null:
-		return "bir sefer zaten yolda"
-	if sofra() < n * 6:
-		return "%d yiyecek gerek" % (n * 6)
-	if adults().filter(func(v): return not v.sick).size() < n + 2:
-		return "köyde en az 2 kişi kalmalı"
-	return "ok"
+func exped_why(n: int, y := "yaban") -> String:
+	return Sef.neden(self, n, y)
 
-func start_exped(n: int) -> String:
-	var why := exped_why(n)
-	if why != "ok":
-		return why
-	var basic := ["", "gather", "wood", "stone", "water", "hunt"]
-	var c := adults().filter(func(v): return not v.sick)
-	c.sort_custom(func(a, b): return basic.find(a.role) * (1 if basic.has(a.role) else 99) + (0 if a.role != "" else -1) < basic.find(b.role) * (1 if basic.has(b.role) else 99) + (0 if b.role != "" else -1))
-	var mem: Array = []
-	var hunter := false
-	for k in n:
-		var v: Dictionary = c[k]
-		release(v)
-		if v.role == "hunt":
-			hunter = true
-		if v.role != "":
-			want[v.role] = maxi(0, want.get(v.role, 0) - 1)
-		v.role = ""
-		v.job = null
-		v.carry = null
-		vlog(v, "Keşif seferine çıktı.")
-		mem.append(vser(v))
-		vil.erase(v)
-	sofra_al(n * 6)
-	exped = {"m": mem, "ret": day + 4, "hunt": hunter}
-	assign_roles()
-	jobs_changed.emit()
-	toast.emit("%d kişilik keşif seferi yola çıktı. 4 gün sonra dönecekler." % n, false)
-	return "ok"
+## kim: köylü kimlikleri; boşsa boştakiler ve temel işlerden n kişi seçilir
+func start_exped(n: int, y := "yaban", kim := []) -> String:
+	if kim.is_empty():
+		kim = Sef.adaylar(self).slice(0, n).map(func(v): return int(v.id))
+	return Sef.basla(self, y, kim)
 
 func exped_return() -> void:
-	var e: Dictionary = exped
-	exped = null
-	var f := fire()
-	var back: Array = []
-	for x in e.m:
-		var v := vload(x)
-		v.x = f.i + 0.5 + (randf() - 0.5) * 3
-		v.y = f.j + 1.5 + randf()
-		v.path = []
-		v.job = null
-		back.append(v)
-	var pool := [["bilgi", 25], ["ganimet", 25], ["bakir", 20 if age >= 2 else 8], ["gocmen", 15], ["yer", 15], ["tehlike", 8 if e.hunt else 16]]
-	var tot := 0
-	for p in pool:
-		tot += p[1]
-	var r := randi() % tot
-	var out := "bilgi"
-	for p in pool:
-		r -= p[1]
-		if r < 0:
-			out = p[0]
-			break
-	var msg := ""
-	match out:
-		"bilgi":
-			var n := 2 + randi() % 3
-			gain_kp(n, "keşif seferi")
-			msg = "Uzak bir kabilenin ateşinde yeni şeyler öğrendiler (+%d bilgi)." % n
-		"ganimet":
-			var fn := 20 + randi() % 21
-			var hn := 3 + randi() % 4
-			var ln := 1 + randi() % 3
-			st.f += fn
-			st.h += hn
-			st.fl += ln
-			msg = "Sırtları dolu döndüler: %d yiyecek, %d deri, %d çakmaktaşı." % [fn, hn, ln]
-		"bakir":
-			var cn := 2 + randi() % 2
-			st.cu += cn
-			msg = "Dağların ardında yeşil taşlar buldular: %d bakır cevheri!" % cn
-			if age >= 3:
-				var sn := 1 + randi() % 2
-				st.sn = st.get("sn", 0) + sn
-				msg += " Bir dere yatağında %d kalay da topladılar." % sn
-		"gocmen":
-			var gn := 1 + randi() % 2
-			for k in gn:
-				var nv := add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.8)
-				vlog(nv, "Keşif seferiyle gelip kabileye katıldı.")
-			stats.imm = stats.get("imm", 0) + gn
-			msg = "Yolda karşılaştıkları %d kişi onlarla birlikte geldi." % gn
-		"yer":
-			var hid := specs.filter(func(sp): return not sp.found)
-			var hkom := tribes.filter(func(tb): return not tb.found)
-			if not hkom.is_empty() and (hid.is_empty() or randf() < 0.5):
-				var tb: Dictionary = hkom[randi() % hkom.size()]
-				reveal(tb.i + 0.5, tb.j + 0.5, 6)
-				msg = "Uzakta duman gördüler: %s kabilesinin köyünü buldular, yerini haritaya işlediler." % tb.n
-			elif hid.is_empty():
-				gain_kp(2, "keşif seferi")
-				msg = "Uzak diyarları gezip anlattılar (+2 bilgi)."
-			else:
-				var sp: Dictionary = hid[randi() % hid.size()]
-				reveal(sp.i + 0.5, sp.j + 0.5, 6)
-				msg = "Uzakta bir %s buldular; yerini haritaya işlediler." % SPECS[sp.spk].n.to_lower()
-		"tehlike":
-			if randf() < 0.5 and back.size() > 1:
-				var lost: Dictionary = back[randi() % back.size()]
-				back.erase(lost)
-				vil.erase(lost)
-				forget(str(lost.get("id", 0)))
-				stats.deaths = stats.get("deaths", 0) + 1
-				if not stats.has("dc"):
-					stats.dc = {}
-				stats.dc.sefer = int(stats.dc.get("sefer", 0)) + 1
-				add_mood(-5, 3)
-				msg = "Yolda bir ayıyla karşılaştılar. %s geri dönemedi." % lost.name
-			else:
-				for v in back:
-					v.hp = mini(v.hp, 45)
-				msg = "Kurtlar yolu kesti; hepsi yaralı ama sağ döndü."
-	for v in back:
-		xp_add(v, "hunt", 2)
-		xp_add(v, "gather", 2)
-		vlog(v, "Keşif seferinden döndü: " + msg)
-	stats.exped = stats.get("exped", 0) + 1
-	assign_roles()
-	jobs_changed.emit()
-	toast.emit("Keşif seferi döndü. " + msg, out == "tehlike")
+	Sef.don(self)
 
 func vser(v: Dictionary) -> Dictionary:
 	return {"name": v.name, "x": v.kyk[0] if v.has("kyk") else v.x, "y": v.kyk[1] if v.has("kyk") else v.y, "hunger": v.hunger, "role": v.role, "color": v.color, "carry": v.carry,
@@ -1579,9 +1468,7 @@ func nature_day() -> void:
 	# yaz kuraklığında yıldırım ormanı tutuşturabilir
 	if s == 1 and day > SDAYS * 4 and burning.is_empty() and randf() < (0.12 if wk() == "drought" else 0.025):
 		start_wildfire()
-	# bahar yağmurunda dere taşabilir
-	if s == 0 and wk() == "rain" and randf() < 0.3:
-		flood()
+	Sel.gun(self)   # bahar taşkını
 	# sonbaharda mamut sürüsü köyün yakınından göç eder
 	if s == 2 and day % SDAYS == 0 and age < 2 and randf() < 0.7:
 		mammoth_migration()
@@ -1604,6 +1491,7 @@ func start_wildfire() -> void:
 	toast.emit("Yıldırım düştü, orman yanıyor! Köye yaklaşırsa köylüler söndürmeye koşar.", true)
 
 func fire_tick() -> void:
+	Sel.tik(self)
 	for o in burning.duplicate():
 		o.burn -= 0.5
 		if burning.size() < 40 and randf() < 0.14:
@@ -1659,24 +1547,6 @@ func try_douse(v: Dictionary) -> bool:
 				v.job = {"type": "douse", "o": o, "ph": "go"}
 				return true
 	return false
-
-func flood() -> void:
-	var lost := 0
-	for b in bld:
-		if b.k != "field" or not near_water(b.i, b.j):
-			continue
-		b.fl = day
-		b.fert = minf(1.2, b.fert + 0.15)
-		if b.stage != "empty":
-			b.stage = "empty"
-			b.g = 0.0
-			lost += 1
-			for v in vil:
-				if v.job != null and v.job.type == "farm" and v.job.b == b:
-					release(v)
-					v.job = null
-	if lost > 0:
-		toast.emit("Dere taştı! %d parselin ekini sular altında kaldı; çamur toprağı verimlendirdi." % lost, true)
 
 func mammoth_migration() -> void:
 	var f := fire()
@@ -2038,6 +1908,10 @@ func mult(v: Dictionary, k: String) -> float:
 		tm *= 1.15 if tore.has("avpayi") else (0.92 if tore.has("ortak") else 1.0)
 	tm *= chief_mult(k)
 	if not saga.perk.is_empty():
+		if k == "farm" and saga.perk.has("kul"):
+			tm *= 1.1
+		elif k == "herd" and saga.perk.has("coban"):
+			tm *= 1.15
 		tm *= (1.06 if (k == "hunt" and saga.perk.has("avci")) or (k == "farm" and saga.perk.has("bereket")) else (1.1 if k == "fish" and saga.perk.has("gol") else 1.0)) * (1.03 if saga.perk.has("dokum") else 1.0)
 	if int(v.get("insp", -1)) == day:
 		tm *= 2.0   # ilham
@@ -2467,6 +2341,9 @@ func _reset_p4() -> void:
 	bodies = []
 	fest_day = -1
 	dugun = {}
+	sel = {}
+	sel_k = {}
+	sel_ver += 1
 	kardan = []
 	rit_q = ""
 	rit_cd = {}
@@ -2550,7 +2427,7 @@ func _deer(x: float, y: float, h: int) -> Dictionary:
 	return {"x": x, "y": y, "h": h, "tx": null, "ty": null, "wait": randf() * 3, "face": 1, "an": 0.0}
 
 func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
-	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false, "lv": 1, "up": false, "uprog": 0.0, "fert": 1.0, "rest": false, "wy": 45, "wet": false}
+	var b := {"k": k, "i": i, "j": j, "prog": BD[k].work if done else 0.0, "done": done, "stage": "empty", "g": 0.0, "cl": 0, "pri": false, "lv": 1, "up": false, "uprog": 0.0, "fert": Sel.VERIM if k == "field" and Sel.verimli(self, i, j) else 1.0, "rest": false, "wy": 45, "wet": false}
 	if k == "tower":
 		b.ok = KuleOk.ILK
 	if k == "field":
@@ -2871,14 +2748,14 @@ func walk(i: int, j: int) -> bool:
 	if not inb(i, j) or not kuru(i, j):
 		return false
 	var b = bld_at[j * N + i]
-	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or (b.k == "kopru" or b.k == "iskele") or WALLS.has(b.k)
+	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or b.k == "set" or (b.k == "kopru" or b.k == "iskele") or WALLS.has(b.k)
 
 ## kurtlar: çitten ve binalardan geçemez, ateşin yakınına girmez
 func walk_w(i: int, j: int) -> bool:
 	if not inb(i, j) or not kuru(i, j):
 		return false
 	var b = bld_at[j * N + i]
-	if b != null and b.k != "field" and b.k != "road" and b.k != "trap" and b.k != "kopru" and b.k != "iskele":
+	if b != null and b.k != "field" and b.k != "road" and b.k != "trap" and b.k != "set" and b.k != "kopru" and b.k != "iskele":
 		return false
 	return not fire_safe(i + 0.5, j + 0.5)
 
@@ -2907,7 +2784,7 @@ func walk_r(i: int, j: int) -> bool:
 	if not inb(i, j) or not kuru(i, j):
 		return false
 	var b = bld_at[j * N + i]
-	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or (b.k == "kopru" or b.k == "iskele")
+	return b == null or b.k == "field" or b.k == "road" or b.k == "trap" or b.k == "set" or (b.k == "kopru" or b.k == "iskele")
 
 func tile_speed(x: float, y: float) -> float:
 	var q := clampi(floori(y), 0, N - 1) * N + clampi(floori(x), 0, N - 1)
@@ -2937,6 +2814,8 @@ func _w0(q: int) -> float:
 		return 0.6
 	if kapi_n > 0 and Kapi.duvar(b):
 		return Kapi.DUVAR_AG
+	if not sel_k.is_empty() and Sel.suda(self, q % N, q / N):   # su altındaki kıyıdan geçmek yavaş
+		return 2.5
 	if tiles[q].get("hl", false):
 		return 1.4
 	return 0.88 if wear[q] > 25 else 1.0
@@ -5357,6 +5236,8 @@ func new_day() -> void:
 				add += 0.04
 				fmax = 1.2
 				break
+		if Sel.verimli(self, b.i, b.j):   # taşkının bıraktığı kara çamur
+			fmax = Sel.VERIM
 		b.fert = minf(fmax, b.fert + add)
 		if b.rest and b.fert >= fmax:
 			b.rest = false
@@ -5521,7 +5402,7 @@ func new_day() -> void:
 		say("Tüccar kafilesi yola çıktı.", false, trader.x, trader.y)
 		trader_walk(trader, true)
 		trader = null
-		trader_next = day + (5 + randi() % 3 if age >= 3 else 10 + randi() % 6)
+		trader_next = day + (5 + randi() % 3 if age >= 3 else 10 + randi() % 6) - (2 if saga.perk.has("kehribar") else 0)
 	elif trader == null and day >= trader_next:
 		spawn_trader()
 	great_day()
@@ -5530,6 +5411,8 @@ func new_day() -> void:
 	Saga.gun(self)
 	if event == null and succ and not adults().is_empty():
 		event = make_event("reis")
+	elif event == null and Sef.sira(self):
+		event = Sef.kart(self)
 	elif event == null and faith_ask:
 		faith_ask = false
 		event = make_event("inanc")
@@ -5638,7 +5521,7 @@ func update(dt: float) -> void:
 	if day >= 3 and f >= 0.72 and f < 0.8 and wolf_roll != day:
 		wolf_roll = day
 		# kurtlar kışın sık gelir; gözetleme kuleleri onları uzak tutar
-		var ch: float = ([0.08, 0.1, 0.22, 0.3][season()] + (0.2 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0) * (1.0 - 0.2 * mini(3, count("tower")) - 0.05 * mini(4, count("trap"))) * (0.75 if saga.perk.has("bekci") else 1.0)
+		var ch: float = ([0.08, 0.1, 0.22, 0.3][season()] + (0.2 if wk() == "harsh" else 0.0)) * [0.3, 1.0, 1.3][diff] * (0.3 if struggling() else 1.0) * (1.0 - 0.2 * mini(3, count("tower")) - 0.05 * mini(4, count("trap"))) * (0.75 if saga.perk.has("bekci") else 1.0) * (0.85 if saga.perk.has("coban") else 1.0)
 		if diff == 0 and day < SDAYS * 4:
 			ch = 0.0   # huzurlu: ilk yıl kurt yok
 		if randf() < ch:
@@ -6002,7 +5885,7 @@ func ser() -> Dictionary:
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
 		"scen": scen, "won": won, "stats": stats, "moods": moods, "last_event": last_event, "trader_next": trader_next,
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
-		"bodies": bodies, "fest_day": fest_day, "dugun": dugun, "kardan": kardan.map(func(o): return [o.i, o.j, o.p]), "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
+		"bodies": bodies, "fest_day": fest_day, "dugun": dugun, "sel": sel, "kardan": kardan.map(func(o): return [o.i, o.j, o.p]), "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
 		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "otlar": otlar.map(func(o): return [o.i, o.j, o.k, o.r]), "gear": gear, "tw": tw, "great": great, "sinav": sinav, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
@@ -6055,6 +5938,8 @@ func load_data(d: Dictionary) -> bool:
 		bodies.append({"x": float(bd.x), "y": float(bd.y), "name": bd.name, "d": int(bd.d), "cl": false})
 	fest_day = int(d.get("fest_day", -1))
 	dugun = Dug.oku(d.get("dugun"))
+	sel = Sel.yukle(d.get("sel"))
+	Sel.kur(self)
 	kardan = Kis.oku(d.get("kardan"))
 	hearth_d = int(d.get("hearth_d", -1))
 	rit_q = d.get("rit_q", "")
@@ -6195,7 +6080,7 @@ func load_data(d: Dictionary) -> bool:
 	fog_new = []
 	fog_ver += 1
 	fog_full = true
-	exped = d.get("exped", null)
+	exped = Sef.yukle(d.get("exped", null))
 	snow = 1.0 if season() == 3 else 0.0
 	wet = 0.0
 	prio = {"build": 1, "water": 1, "food": 1, "wood": 1, "stone": 1}
@@ -6205,8 +6090,6 @@ func load_data(d: Dictionary) -> bool:
 	for z in d.get("zones", []):
 		zones.append({"k": z.k, "i0": int(z.i0), "j0": int(z.j0), "i1": int(z.i1), "j1": int(z.j1)})
 	zone_rebuild()
-	if exped != null:
-		exped.ret = int(exped.ret)
 	# komşu köy alanları yeni oyundaki gibi temizlenir; yoksa kayıttaki miktarlar başka kaynaklara kayar.
 	# Bu hata düzeltilmeden önce yazılmış kayıtlar temizlenmemiş (uzun) listeyle yazıldı: onlarda önce miktar, sonra temizlik.
 	var old_list: bool = d.res.size() == res.size()
@@ -8370,6 +8253,11 @@ func _resolve_event(k: int) -> void:
 		return
 	if e.id == "reis":
 		_succ_resolve(e, k)
+		return
+	if e.id == "sefer_k":
+		Sef.sec(self, e, k)
+		return
+	if e.id == "sefer_d":
 		return
 	if e.id == "s_kart":
 		Saga.sec(self, e, k)

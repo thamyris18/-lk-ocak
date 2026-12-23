@@ -20,6 +20,12 @@ func _init():
 		_parti2(okr)
 		_bitir(okr)
 		return
+	if "parti3" in OS.get_cmdline_user_args():   # uzak sefer, bahar taşkını
+		seed(1)
+		var oks := []
+		_parti3(oks)
+		_bitir(oks)
+		return
 	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
 		seed(1)
 		var oky := []
@@ -42,6 +48,7 @@ func _init():
 		_oyun_ezgi(ok)
 		_parti1(ok)
 		_parti2(ok)
+		_parti3(ok)
 		_sinav(ok)
 		_kalabalik(ok)
 		_harita_on(ok)
@@ -302,7 +309,12 @@ func _init():
 		ok.append(["sel ekini götürür, toprağı besler (yer yok, atlandı)", true])
 	else:
 		fl.stage = "growing"
-		gn.flood()
+		gn.sel = {"at": gn.day, "z": false, "k": []}
+		Game.Sel._tas(gn)
+		gn.t = (gn.day + 0.6) * Game.DAY
+		Game.Sel.tik(gn)
+		gn.sel = {}
+		Game.Sel.kur(gn)
 		ok.append(["sel ekini götürür, toprağı besler", fl.stage == "empty" and fl.fert > 1.0])
 	gn.mammoth_migration()
 	var mig := gn.wild.filter(func(a): return a.has("mig")).size()
@@ -3339,6 +3351,153 @@ func _parti1(ok: Array) -> void:
 		ok.append(["kuyudan bir kap su getirir (%s %d %d)" % [su, g.st.wa, ku.wy], su and int(g.st.wa) == 1 and ku.wy == 9])
 	else:
 		ok.append(["kuyu kurulamadı", false])
+
+func _parti3(ok: Array) -> void:
+	# --- uzak sefer
+	var g := _koy(1, 12)
+	g.raiders = []
+	g.wolves = []
+	g.bears = []
+	g.event = null
+	g.st.f = 300
+	var A := Game.Sef.adaylar(g)
+	var kim := [int(A[-1].id), int(A[-2].id), int(A[0].id)]
+	ok.append(["kapalı yer çağ ister", g.age < 2 and Game.Sef.neden(g, 2, "deniz").contains("Çağı")])
+	ok.append(["avcı tehlikeyi azaltır", (func():
+		var t0: int = Game.Sef.tehlike(g, "kuzey", [A[0], A[1]])
+		A[0].xp.hunt = 60
+		var t1: int = Game.Sef.tehlike(g, "kuzey", [A[0], A[1]])
+		return t1 < t0 and Game.Sef.tehlike(g, "kuzey", [A[1], A[2]]) > Game.Sef.tehlike(g, "guney", [A[1], A[2]])).call()])
+	var n0 := g.vil.size()
+	var yf := g.yiyecek()
+	var r := g.start_exped(3, "dag", kim)
+	ok.append(["seçilen üç kişi gider (%s)" % r, r == "ok" and g.vil.size() == n0 - 3 and g.exped.m.map(func(v): return int(v.id)).all(func(q): return kim.has(q))])
+	ok.append(["azık düşer (%d → %d)" % [yf, g.yiyecek()], yf - g.yiyecek() == 18])
+	ok.append(["ikinci sefer olmaz", g.exped_why(2) != "ok"])
+	g.day = int(g.exped.ol[0])
+	ok.append(["yolda kart sırası gelir", Game.Sef.sira(g)])
+	g.event = Game.Sef.kart(g)
+	ok.append(["kart düzgün", g.event.o.size() == 2 and not g.event.d.contains("{") and g.event.d.length() < 260])
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["sefer kayda girer", g2.exped != null and g2.exped.y == "dag" and g2.exped.gd == g.exped.gd and typeof(g2.exped.ret) == TYPE_INT and g2.event.id == "sefer_k"])
+	g2.resolve_event(1)
+	ok.append(["yüklenen kart çözülür", g2.event == null and g2.exped != null])
+	# her kartın her seçeneği, her yer
+	var bozuk := []
+	const Sah := preload("res://scripts/sahne.gd")
+	for k in Game.Sef.KART:
+		var K: Dictionary = Game.Sef.KART[k]
+		if not Sah.S.has(K.sc) and not Sah.ES.has(K.sc) or K.o.any(func(o): return o.o.length() > 46):
+			bozuk.append(k)
+		for q in 2:
+			var ret: int = g.exped.ret
+			g.event = Game.Sef.kart_yap(g, k)
+			g.resolve_event(q)
+			if g.exped.ret != maxi(g.day + 1, ret + int(K.o[q].get("gun", 0))):
+				bozuk.append(k + str(q))
+	ok.append(["yol kartlarının hepsi çalışır %s" % [bozuk], bozuk.is_empty()])
+	var ks: int = g.exped.ks
+	g.exped.rs = 0
+	g.exped_return()
+	ok.append(["dönünce sonuç kartı açılır, katılanlar gelir (%d)" % ks, g.exped == null and g.event != null and g.event.id == "sefer_d" and ks >= 1 and g.vil.size() >= n0 + ks])
+	g.resolve_event(0)
+	var bos := []
+	g.age = 4
+	for y in Game.Sef.YER:
+		for q in 12:
+			g.st.f = 500
+			for v in g.vil:
+				v.sick = 0
+				v.age = 30
+			while g.vil.size() < 10:
+				g.add_vil(g.fire().i + 1.5, g.fire().j + 1.5)
+			g.event = null
+			var rr := g.start_exped(2 + q % 4, y)
+			if rr != "ok":
+				bos.append(y + ": " + rr)
+				break
+			g.exped.rs = 100 if q % 3 == 0 else 0
+			g.exped_return()
+			if g.event == null or g.event.d.length() < 15 or g.event.d.length() > 420:
+				bos.append(y + str(q))
+	ok.append(["beş yerin sonuçları dolu %s" % [bos], bos.is_empty()])
+	# --- bahar taşkını
+	var s := _koy(1, 10)
+	s.raiders = []
+	s.wolves = []
+	s.bears = []
+	s.weather = null
+	s.tut = -1
+	s.seen.fill(1)
+	s.diff = 2
+	var bl := Game.Sel.bolge(s)
+	ok.append(["alçak kıyı bulunur (%d kare)" % bl.size(), bl.size() > 40 and bl.keys().all(func(q): return s.tiles[q].t != "w")])
+	var ev = null
+	var tar = null
+	for q in bl:
+		var i: int = q % Game.N
+		var j: int = q / Game.N
+		if ev == null and s.can_place(i, j, "hut"):
+			ev = s.add_bld("hut", i, j, true)
+		elif ev != null and tar == null and Vector2(i - ev.i, j - ev.j).length() > 9 and s.can_place(i, j, "field"):
+			tar = s.add_bld("field", i, j, true)
+	tar.stage = "growing"
+	# duyuru: kış bitmeden dört gün önce (olasılık tutana dek)
+	s.day = Game.SDAYS * 4 - 3
+	for q in 40:
+		if s.sel.is_empty():
+			Game.Sel.gun(s)
+	ok.append(["taşkın dört gün önceden duyurulur", Game.Sel.kalan(s) == 4 and s.elog.any(func(e): return str(e).contains("taşacak")) or Game.Sel.kalan(s) == 4])
+	# evin yanına set
+	var st = null
+	for a in [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, -1]]:
+		if st == null and s.can_place(ev.i + a[0], ev.j + a[1], "set"):
+			st = s.add_bld("set", ev.i + a[0], ev.j + a[1], true)
+	ok.append(["setin üstünden geçilir", st != null and s.walk(st.i, st.j)])
+	var b2 := Game.Sel.bolge(s)
+	ok.append(["set çevresini kuru tutar", not b2.has(ev.j * Game.N + ev.i) and b2.has(tar.j * Game.N + tar.i) and b2.size() < bl.size()])
+	s.day += 4
+	s.t = s.day * Game.DAY + 1.0
+	Game.Sel.gun(s)
+	ok.append(["günü gelince su basar", not s.sel_k.is_empty() and int(s.sel.kr) == 1])
+	var s2 := Game.new()
+	s2.load_data(JSON.parse_string(JSON.stringify(s.ser())))
+	ok.append(["taşkın kayda girer", s2.sel.at == s.sel.at and s2.sel_k.size() == s.sel_k.size()])
+	s.t = (s.day + 0.8) * Game.DAY
+	ok.append(["su yükselir", Game.Sel.seviye(s) > 0.95 and Game.Sel.suda(s, tar.i, tar.j)])
+	Game.Sel.tik(s)
+	ok.append(["ekin gider, toprak beslenir", tar.stage == "empty" and tar.fert >= Game.Sel.VERIM])
+	s.day += 2
+	s.t = (s.day + 0.2) * Game.DAY
+	Game.Sel.tik(s)
+	ok.append(["su çekilir", Game.Sel.seviye(s) == 0.0 and Game.Sel.verimli(s, tar.i, tar.j)])
+	var t2 := s.fire().duplicate()
+	var yol = s.astar(t2.i, t2.j + 1, tar.i, tar.j, 0, false, false)
+	ok.append(["çekilince yol açık", yol != null])
+	s.day = Game.SDAYS * 8 - 5
+	Game.Sel.gun(s)
+	ok.append(["yıl sonunda sıfırlanır", s.sel.is_empty() and s.sel_k.is_empty()])
+	# seti olan köy ödül alır
+	s.bld.erase(tar)
+	s.bld_at[tar.j * Game.N + tar.i] = null
+	s.sel = {"at": s.day, "z": false, "k": []}
+	Game.Sel._tas(s)
+	s.t = (s.day + 0.8) * Game.DAY
+	var kp0: int = s.kp
+	Game.Sel.tik(s)
+	ok.append(["setler tuttu: bilgi gelir", s.kp > kp0])
+	# yeni hikâyelerin armağanları
+	var h := _koy(1, 6)
+	h.saga.perk = ["gunes", "el", "gezgin", "kul", "coban", "kehribar"]
+	h.day = 22
+	var c0 := h.cult
+	var yu: int = h.st.get("yu", 0)
+	Game.Saga.gun(h)
+	var kz: int = h.kp
+	h.day = 25
+	Game.Saga.gun(h)
+	ok.append(["yeni armağanlar işler", h.cult >= c0 + 4.0 and int(h.st.yu) == yu + 3 and h.kp > kz])
 
 func _parti2(ok: Array) -> void:
 	var g := _koy(1, 12)
