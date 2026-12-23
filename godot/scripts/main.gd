@@ -53,7 +53,8 @@ func _fit_ui() -> void:
 	var H := 390.0
 	if h >= 560:
 		H = clampf(h / 1.3, 390, 820)
-	H = maxf(390.0, H * UIK[clampi(int(cfg.ui), 0, 2)])   # telefonda taban 390 altına inmez: üst çubuk ve menü sığmalı
+	# telefonda taban 390; "Büyük" seçilirse 354 (her şey %10 iri). Daha aşağıda üst çubuk ve menü sığmaz
+	H = maxf(354.0 if int(cfg.ui) == 2 else 390.0, H * UIK[clampi(int(cfg.ui), 0, 2)])
 	base_h = H
 	var want := Vector2i(roundi(H * 844.0 / 390.0), roundi(H))
 	if get_window().content_scale_size != want:

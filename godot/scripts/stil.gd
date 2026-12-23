@@ -242,7 +242,7 @@ static func sekme_ic(ui, b: Button, ikon: String, ad: String) -> void:
 	b.text = ""
 	b.tooltip_text = ad
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(0, 45)
+	b.custom_minimum_size = Vector2(0, 50)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	giydir(b, "sekme", [2, 3, 2, 3])
 	var im := resim(ui, ikon, 25)
@@ -250,10 +250,10 @@ static func sekme_ic(ui, b: Button, ikon: String, ad: String) -> void:
 	im.offset_top = 3
 	im.offset_bottom = 28
 	b.add_child(im)
-	var l := yazi(ad, 11, Color(INK, 0.8))
+	var l := yazi(ad, 13, Color(INK, 0.85))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	l.offset_top = -17
+	l.offset_top = -20
 	l.offset_bottom = -1
 	b.add_child(l)
 	im.modulate.a = 0.75

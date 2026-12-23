@@ -116,7 +116,7 @@ func setup(game: Game, u) -> void:
 	d_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dh.add_child(d_title)
 	d_state = Label.new()
-	d_state.add_theme_font_size_override("font_size", 13)
+	d_state.add_theme_font_size_override("font_size", 14)
 	dv.add_child(d_state)
 	var dsc := ScrollContainer.new()
 	dsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -145,7 +145,7 @@ func setup(game: Game, u) -> void:
 	trad_wrap.add_child(tv)
 	var tn := Label.new()
 	tn.name = "note"
-	tn.add_theme_font_size_override("font_size", 13)
+	tn.add_theme_font_size_override("font_size", 14)
 	tn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tn.modulate = Color(1, 1, 1, 0.8)
 	tv.add_child(tn)
@@ -174,7 +174,7 @@ func setup(game: Game, u) -> void:
 		pips.custom_minimum_size = Vector2(0, 12)
 		cv.add_child(pips)
 		var d := Label.new()
-		d.add_theme_font_size_override("font_size", 12)
+		d.add_theme_font_size_override("font_size", 14)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cv.add_child(d)
@@ -228,7 +228,7 @@ func _strip(dsb: StyleBox, title: String, btn: String, on_press: Callable) -> Di
 	mt.add_theme_color_override("font_color", FIRE)
 	mv.add_child(mt)
 	var ml := Label.new()
-	ml.add_theme_font_size_override("font_size", 12)
+	ml.add_theme_font_size_override("font_size", 14)
 	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mv.add_child(ml)
 	var b: Button = ui._button(btn)
@@ -539,8 +539,8 @@ class TreeCanvas extends Control:
 			hb.set_border_width_all(2 if cur else 1)
 			draw_style_box(hb, r)
 			draw_string(f, Vector2(x0 + 4, 24), Game.AGES[a], HORIZONTAL_ALIGNMENT_LEFT, CW, 16, Color("f0a63a") if cur else INK)
-			var sub: String = Game.ERA[a].n + ("  ·  şimdi" if cur else ("  ·  geçildi" if a < g.age else ""))
-			draw_string(f, Vector2(x0 + 4, 42), sub, HORIZONTAL_ALIGNMENT_LEFT, CW, 12, Color(1, 1, 1, 0.65))
+			var sub: String = Game.ERA[a].n   # şimdiki çağ turuncu, geçilen yeşil
+			draw_string(f, Vector2(x0 + 4, 42), sub, HORIZONTAL_ALIGNMENT_LEFT, CW, 14, Color(1, 1, 1, 0.7))
 			# sütun ayıracı
 			if a > 0:
 				draw_line(Vector2(x0 - 24, TOP), Vector2(x0 - 24, size.y - 6), Color(1, 1, 1, 0.05), 1.0)
@@ -596,8 +596,8 @@ class TreeCanvas extends Control:
 				_:
 					draw_rect(Rect2(ic + Vector2(-5, -1), Vector2(10, 7)), Color(1, 1, 1, 0.35))
 					draw_arc(ic + Vector2(0, -2), 3.5, PI, TAU, 10, Color(1, 1, 1, 0.35), 1.5)
-			var fs := 15 if gate else 14
-			draw_string(f, Vector2(name_x, r.position.y + (22 if not gate else 26)), x.name, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 52, fs, Color("f0a63a") if gate and s != 4 else ink)
+			var fs := 16 if gate else 15
+			draw_string(f, Vector2(name_x, r.position.y + (21 if not gate else 26)), x.name, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 52, fs, Color("f0a63a") if gate and s != 4 else ink)
 			var sub := "Öğrenildi" if s == 0 else "%d bilgi" % int(x.cost)
 			if s != 0 and int(x.get("cu", 0)) > 0:
 				sub += " · %d bakır" % int(x.cu)
@@ -605,7 +605,7 @@ class TreeCanvas extends Control:
 				sub += " · %d kalay" % int(x.sn)
 			if gate:
 				sub = ("Çağ atlandı" if s == 0 else "Yeni çağa geçiş · " + sub)
-			draw_string(f, Vector2(name_x, r.position.y + (37 if not gate else 46)), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 74, 11, Color(1, 1, 1, 0.6) if s != 1 else Color("f0a63a"))
+			draw_string(f, Vector2(name_x, r.position.y + (39 if not gate else 46)), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 66, 13, Color(1, 1, 1, 0.68) if s != 1 else Color("f0a63a"))
 
 	func _edge(a: Rect2, b: Rect2, on: bool, hl: bool) -> void:
 		# seçili buluşa bağlı çizgiler parlak, ötekiler soluk (sütunları kesen çizgiler kalabalık etmesin)
