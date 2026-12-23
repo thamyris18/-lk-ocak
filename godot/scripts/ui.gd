@@ -1057,7 +1057,7 @@ func open_sheet(s) -> void:
 	var kab_open: bool = show and s == kab_sheet and g.tut < 0
 	mid_box.offset_left = 8 if (show and not kab_open) else 120
 	if guide_lbl != null:
-		guide_lbl.custom_minimum_size = Vector2((170 if kab_open else 280) if show else 300, 0)
+		guide_lbl.custom_minimum_size = Vector2((170 if kab_open else 225) if show else 300, 0)
 	render_jobs()
 
 func _sync_speed() -> void:
