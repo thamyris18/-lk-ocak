@@ -2355,6 +2355,7 @@ class Mini extends Control:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		tum = ui.main.cfg.get("mini_tum", false)
+		acik = ui.main.cfg.get("mini_acik", true)
 		yer = Control.new()
 		yer.show_behind_parent = true
 		yer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2364,6 +2365,24 @@ class Mini extends Control:
 			var h := W / 2
 			yer.draw_colored_polygon(PackedVector2Array([Vector2(W / 2, -3), Vector2(W + 6, h / 2), Vector2(W / 2, h + 3), Vector2(-6, h / 2)]), Color.WHITE))
 		add_child(yer)
+		_yerlestir()
+
+	## oyuncu haritayı sol alttaki tikle gizler; kapalıyken aynı yerde yalnız "Harita" kutusu kalır, bildirimler yukarı çıkar
+	var acik := true
+	const KAPALI := Vector2(88, 28)
+
+	func _yerlestir() -> void:
+		yer.visible = acik
+		size = Vector2(W, W / 2) if acik else KAPALI
+		custom_minimum_size = size
+		ui.toasts.position.y = 148.0 if acik else 100.0
+		queue_redraw()
+
+	func _tik_yer() -> Vector2:
+		return Vector2(9, W / 2 - 4) if acik else Vector2(14, KAPALI.y / 2)
+
+	func _tik(p: Vector2) -> void:
+		Tik.kutu(self, p, acik)
 
 	## zemin bilgisi: kare başına bir piksel (r su, g tepe, b ağaç, a toprak). Renkleri gölgelendirici verir:
 	## gerçek haritayla aynı mevsim (vis_season, kar birikimi) ve aynı tonlar.
@@ -2500,7 +2519,7 @@ class Mini extends Control:
 	var son := Vector2.ZERO
 
 	func _process(dt: float) -> void:
-		if ui.g == null or ui.g.tiles.is_empty() or not visible:
+		if ui.g == null or ui.g.tiles.is_empty() or not visible or not acik:
 			return
 		var key: int = ui.g.seed * 100000 + ui.g.day
 		if key != built:   # sis değişince değil, günde bir (sis fog.gd'nin dokusundan çizilir)
@@ -2520,6 +2539,16 @@ class Mini extends Control:
 			queue_redraw()
 
 	func _draw() -> void:
+		if not acik:
+			var z := StyleBoxFlat.new()
+			z.bg_color = Color(0.155, 0.105, 0.068, 0.92)
+			z.border_color = Color(0.62, 0.45, 0.27, 0.7)
+			z.set_border_width_all(1)
+			z.set_corner_radius_all(6)
+			draw_style_box(z, Rect2(Vector2.ZERO, KAPALI))
+			_tik(_tik_yer())
+			draw_string(get_theme_default_font(), Vector2(28, 19), "Harita", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
+			return
 		if tex == null or en <= 0:
 			return
 		var g: Game = ui.g
@@ -2600,6 +2629,7 @@ class Mini extends Control:
 		draw_line(dp - Vector2(4.5, 0), dp + Vector2(4.5, 0), Color("ffe3b0"), 2.2, true)
 		if tum:
 			draw_line(dp - Vector2(0, 4.5), dp + Vector2(0, 4.5), Color("ffe3b0"), 2.2, true)
+		_tik(_tik_yer())
 
 	## panellerle aynı dal çerçeve: dört dal, köşelerde ip
 	var cer: Texture2D
@@ -2620,9 +2650,18 @@ class Mini extends Control:
 			draw_texture_rect_region(cer, Rect2(p - Vector2(8, 8), Vector2(16, 16)), Rect2(27, 27, 66, 66))
 
 	func _has_point(p: Vector2) -> bool:
-		return Rect2(-6, -6, W + 18, W / 2 + 20).has_point(p)
+		return Rect2(-6, -6, W + 18, W / 2 + 20).has_point(p) if acik else Rect2(-6, -6, KAPALI.x + 12, KAPALI.y + 14).has_point(p)
 
 	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and (not acik or e.position.distance_to(_tik_yer()) < 20.0):
+			acik = not acik
+			basili = false
+			ui.main.cfg_set("mini_acik", acik)
+			_yerlestir()
+			accept_event()
+			return
+		if not acik:
+			return
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			if e.pressed and e.position.distance_to(Vector2(W - 9, W / 2 - 4)) < 20.0:
 				tum = not tum
@@ -2669,6 +2708,67 @@ const TUT := [
 	"Son adım: ilk kışı atlat! Yiyecek ve yakacak biriktir, kulübeleri tamamla.",
 ]
 
+# ---------------- görevler: sağ üstte küçük kutu; başlığındaki tikle açılıp kapanır ----------------
+var gorev: PanelContainer
+var gorev_v: VBoxContainer
+var gorev_l: Label            # senaryo hedefi
+var gorev_t: Tik
+const GOREV_W := 214.0
+
+## tikli başlık: dokununca açık/kapalı değişir (küçük haritanın tikiyle aynı görünüş)
+class Tik extends Control:
+	var acik := true
+	var ad := ""
+	signal degisti(a: bool)
+	func _init(t: String) -> void:
+		ad = t
+		custom_minimum_size = Vector2(88, 22)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+			acik = not acik
+			queue_redraw()
+			degisti.emit(acik)
+			accept_event()
+	func _has_point(p: Vector2) -> bool:   # parmak için geniş alan
+		return Rect2(Vector2(-10, -8), size + Vector2(20, 14)).has_point(p)
+	func _draw() -> void:
+		Tik.kutu(self, Vector2(9, size.y * 0.5), acik)
+		draw_string(get_theme_default_font(), Vector2(23, size.y * 0.5 + 5), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, FIRE if acik else INK)
+	static func kutu(ci: Control, p: Vector2, dolu: bool) -> void:
+		var k := StyleBoxFlat.new()
+		k.bg_color = Color("6b4527") if dolu else Color("20140b")
+		k.border_color = Color("ffe3b0") if dolu else Color("b08a5c")
+		k.set_border_width_all(1)
+		k.set_corner_radius_all(4)
+		k.shadow_color = Color("2a1a0e")
+		k.shadow_size = 2
+		ci.draw_style_box(k, Rect2(p - Vector2(8.5, 8.5), Vector2(17, 17)))
+		if dolu:
+			ci.draw_polyline(PackedVector2Array([p + Vector2(-4.5, 0), p + Vector2(-1.3, 3.8), p + Vector2(5, -4.2)]), Color("ffe3b0"), 2.4, true)
+
+func _gorev_kur(lay: Control) -> void:
+	gorev = _panel(Color(0.2, 0.13, 0.06, 0.9))
+	gorev.visible = false
+	gorev.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	gorev.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	gorev.offset_left = 0
+	gorev.offset_right = 0
+	gorev.offset_top = 58
+	lay.add_child(gorev)
+	gorev_v = VBoxContainer.new()
+	gorev_v.add_theme_constant_override("separation", 1)
+	gorev.add_child(gorev_v)
+	gorev_t = Tik.new("Görevler")
+	gorev_t.acik = main.cfg.get("gorev_acik", true)
+	gorev_t.degisti.connect(func(a: bool):
+		main.cfg_set("gorev_acik", a)
+		render_guide())
+	gorev_v.add_child(gorev_t)
+	gorev_l = Stil.yazi("", 12, INK, true)
+	gorev_l.custom_minimum_size = Vector2(GOREV_W, 0)
+	gorev_v.add_child(gorev_l)
+
 func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	guide = _panel(Color(0.2, 0.13, 0.06, 0.94))
 	guide.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -2689,15 +2789,14 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 			open_sheet(kab_sheet)
 			render_kab())
 	gh.add_child(guide_lbl)
+	_gorev_kur(mid.get_parent())
 	guide_h = VBoxContainer.new()
-	guide_h.add_theme_constant_override("separation", 1)
-	guide_h.custom_minimum_size = Vector2(300, 0)
-	guide_h.visible = false
+	guide_h.add_theme_constant_override("separation", 0)
 	guide_h.mouse_filter = Control.MOUSE_FILTER_STOP
 	guide_h.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and g.tut < 0:
 			open_kabile("durum"))
-	gh.add_child(guide_h)
+	gorev_v.add_child(guide_h)
 	guide_ok = _button("Tamam")
 	Stil.giydir(guide_ok, "ana")
 	guide_ok.add_theme_font_size_override("font_size", 13)
@@ -2752,6 +2851,7 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	no.add_child(nh)
 	no.add_child(newg_scroll)
 	newg_scroll.add_child(nv)
+	_harita_kur(nv)
 	nv.add_child(Stil.baslik("Zorluk"))
 	var nr := HBoxContainer.new()
 	nr.add_theme_constant_override("separation", 6)
@@ -2774,20 +2874,6 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	newg_tut.text = "Öğretici (İlk kış)"
 	newg_tut.focus_mode = Control.FOCUS_NONE
 	nv.add_child(newg_tut)
-	nv.add_child(Stil.baslik("Harita"))
-	var mr := HBoxContainer.new()
-	mr.add_theme_constant_override("separation", 4)
-	nv.add_child(mr)
-	for mk in Game.MAPS:
-		var mb := _button(MAPSHORT[mk])
-		mb.toggle_mode = true
-		mb.custom_minimum_size = Vector2(0, 38)
-		mb.add_theme_font_size_override("font_size", 13)
-		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var mk2: String = mk
-		mb.pressed.connect(func(): newg_map = mk2; _sync_newg())
-		mr.add_child(mb)
-		map_btns[mk] = mb
 	var nb := HBoxContainer.new()
 	nb.add_theme_constant_override("separation", 8)
 	no.add_child(nb)
@@ -2884,10 +2970,88 @@ func ustte(c: Control) -> void:
 	c.get_parent().move_child(c, -1)
 	turn.get_parent().move_child(turn, -1)
 
+# ---------------- harita: oynanacak haritanın resmi ve dökümü; "Başka harita" ile değişir (kullanıcı kararı: tür listesi yok) ----------------
+var newg_seed := 0            # önizlenen haritanın tohumu: Başla'ya basınca oyun bununla kurulur
+var har                       # harita_on.gd
+var har_sira := []            # sıradaki harita türleri: "Başka harita" her basışta başka türden bir yer getirir
+var har_b                     # büyük resim
+var har_kutu: HBoxContainer
+var har_bas := []             # başlık ve resim: pencerenin en üstünde durur
+var har_ad: Label
+var har_cub := []             # [satır, çubuk]
+var har_yeni: Button
+
+func _harita_kur(nv: VBoxContainer) -> void:
+	var HO := preload("res://scripts/harita_on.gd")
+	nv.add_child(Stil.baslik("Harita"))
+	har_bas = [nv.get_child(nv.get_child_count() - 1)]
+	har_kutu = HBoxContainer.new()
+	har_bas.append(har_kutu)
+	har_kutu.add_theme_constant_override("separation", 12)
+	nv.add_child(har_kutu)
+	har_b = HO.Resim.new(290.0)
+	har_kutu.add_child(har_b)
+	var sg := VBoxContainer.new()
+	sg.add_theme_constant_override("separation", 4)
+	sg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	har_kutu.add_child(sg)
+	for e in [["ic_wood", "Odun"], ["ic_stone", "Taş"], ["ic_drop", "Su"], ["ic_berry", "Meyve"]]:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		h.add_child(Stil.resim(self, e[0], 17))
+		var l := Stil.yazi(e[1], 12, Color(INK, 0.85))
+		l.custom_minimum_size = Vector2(44, 0)
+		h.add_child(l)
+		var c := Stil.cubuk(0.0, Color("8fc653"), 80, 6)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(c)
+		sg.add_child(h)
+		har_cub.append(c)
+	har_yeni = _button("Başka harita")
+	har_yeni.custom_minimum_size = Vector2(0, 32)
+	har_yeni.add_theme_font_size_override("font_size", 13)
+	har_yeni.pressed.connect(_harita_zar)
+	sg.add_child(har_yeni)
+	har_ad = Stil.yazi("", 12, Color(INK, 0.85), true)   # boyu değişir: en altta ki düğme yerinden oynamasın
+	har_ad.custom_minimum_size = Vector2(0, 52)
+	sg.add_child(har_ad)
+
+## yeni tohum ve sıradaki tür (resim karelere bölünerek çizilir, ekran donmaz)
+func _harita_zar() -> void:
+	newg_seed = randi() % 2147483000 + 1
+	if har_sira.is_empty():
+		har_sira = Game.MAPS.keys()
+		har_sira.shuffle()
+		if har_sira[-1] == newg_map:
+			har_sira.reverse()
+	newg_map = har_sira.pop_back()
+	if har != null:
+		har.iptal = true
+	har = preload("res://scripts/harita_on.gd").new()
+	var bu = har
+	har.hazir.connect(func(_mt: String):
+		if bu == har:
+			_harita_goster())
+	_harita_goster()
+	har.uret(newg_seed, newg_map, get_tree(), true)
+
+func _harita_goster() -> void:
+	if har == null:
+		return
+	har_b.ver(har.im.get(newg_map))
+	har_ad.text = "%s. %s" % [Game.MAPS[newg_map].n, Game.MAPS[newg_map].d]
+	var dk: Array = har.dokum(newg_map)
+	for k in har_cub.size():
+		har_cub[k].o = clampf(dk[k][2], 0.04, 1.0) if k < dk.size() else 0.0
+
 func open_newg() -> void:
 	newg_diff = g.diff
 	newg_scen = g.scen if main.goals_ever() >= Game.SCEN[g.scen].need else ""
 	newg_tut.button_pressed = g.day < 25 and g.tut >= 0
+	for k in har_bas.size():
+		har_bas[k].get_parent().move_child(har_bas[k], k)
+	newg_scroll.scroll_vertical = 0
+	_harita_zar()
 	_sync_newg()
 	newg.visible = true
 
@@ -2905,12 +3069,11 @@ func _sync_newg() -> void:
 		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else "")
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
 	var free_map := newg_scen == ""
-	for mk in map_btns:
-		map_btns[mk].button_pressed = mk == (newg_map if free_map else "vadi")
-		map_btns[mk].disabled = not free_map
 	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + " Şimdiki oyun silinir."
+	har_bas[0].visible = free_map
+	har_kutu.visible = free_map   # senaryo, koşu ve günlük kendi haritasını kurar
 	if free_map:
-		newg_desc.text += "\nHarita: %s. %s" % [Game.MAPS[newg_map].n, Game.MAPS[newg_map].d]
+		_harita_goster()
 	if newg_scen == "gunluk":
 		var dk := Time.get_date_string_from_system()
 		var dg: Array = Game.DAILY[Game.daily_seed_for(dk) % Game.DAILY.size()]
@@ -2971,35 +3134,40 @@ func render_guide() -> void:
 	if g.tut >= 0 and g.tut < TUT.size() and _tut_done():
 		_tut_next()
 	var busy: bool = main.view.mode != "" or newg.visible
-	guide_lbl.visible = true
-	guide_h.visible = false
+	guide.visible = g.tut >= 0 and not busy
+	gorev.visible = g.tut < 0 and not (any_sheet() or busy or modal_open())
 	if g.tut >= 0:
 		guide_lbl.text = "Öğretici %d/%d · %s" % [g.tut + 1, TUT.size(), TUT[g.tut]]
 		guide_ok.visible = g.tut == 0
 		guide_skip.visible = true
-		guide.visible = not busy
 		return
-	guide_ok.visible = false
-	guide_skip.visible = false
-	if any_sheet() or busy or modal_open():
-		guide.visible = false
+	if not gorev.visible:
 		return
-	if g.scen != "" and not g.won:
+	var ac: bool = gorev_t.acik
+	var sen: bool = g.scen != "" and not g.won
+	gorev_l.visible = ac and sen
+	guide_h.visible = ac and not sen
+	if ac and sen:
 		var sp := g.scen_goal()
-		guide_lbl.text = "%s · %s (%d/%d)%s" % [Game.SCEN[g.scen].name, g.goal_text(), sp[0], sp[1], (" · %d gün kaldı" % maxi(0, g.time_limit() - g.day)) if g.time_limit() > 0 else ""]
-		guide.visible = true
-		return
-	var gl := hedefler()
-	guide_lbl.visible = false
-	guide_h.visible = true
-	guide.visible = not gl.is_empty()
-	while guide_h.get_child_count() < gl.size():
-		guide_h.add_child(hedef_satiri(["", 0, 1, ""]))
-	for i in guide_h.get_child_count():
-		var gr: Control = guide_h.get_child(i)
-		gr.visible = i < gl.size()
-		if gr.visible:
-			hedef_yaz(gr, gl[i])
+		gorev_l.text = "%s · %s (%d/%d)%s" % [Game.SCEN[g.scen].name, g.goal_text(), sp[0], sp[1], (" · %d gün kaldı" % maxi(0, g.time_limit() - g.day)) if g.time_limit() > 0 else ""]
+	elif ac:
+		var gl := hedefler()
+		while guide_h.get_child_count() < gl.size():
+			var yh := hedef_satiri(["", 0, 1, ""])   # dar satır: ad ve sayı; çubuk ve ödül Kabile › Durum'da
+			yh.custom_minimum_size = Vector2(GOREV_W, 0)
+			yh.get_child(0).custom_minimum_size = Vector2(17, 17)
+			for q in [1, 3]:
+				yh.get_child(q).add_theme_font_size_override("font_size", 12)
+			guide_h.add_child(yh)
+		for i in guide_h.get_child_count():
+			var gr: Control = guide_h.get_child(i)
+			gr.visible = i < gl.size()
+			if gr.visible:
+				hedef_yaz(gr, gl[i])
+				gr.get_child(2).visible = false
+				gr.get_child(4).visible = false
+	gorev.reset_size()
+	gorev.position.x = (gorev.get_parent() as Control).size.x - gorev.size.x   # boy değişince sağ kenarda kalsın
 
 ## şeritteki hedefler: [ad, şimdi, gereken (0: sayısız), ödül]
 func hedefler() -> Array:
@@ -3242,8 +3410,6 @@ var trade_rows: VBoxContainer
 var scen_btns := {}
 var newg_scen := ""
 var newg_map := "vadi"
-var map_btns := {}
-const MAPSHORT := {"vadi": "Vadi", "kiyi": "Göl", "dag": "Dağlık", "orman": "Orman", "tundra": "Bozkır"}
 var newg_perks: Array = []
 var perk_box: VBoxContainer
 var perk_lbl: Label
@@ -4103,7 +4269,7 @@ class Edges extends Control:
 				block.append(Rect2(pn.global_position - global_position, pn.size).grow(18))
 		# küçük harita ve bildirimler: işaret onların sağına kayar
 		var yana := []
-		for pn in [ui.mini, ui.hint, ui.guide] + ui.toasts.get_children():
+		for pn in [ui.mini, ui.hint, ui.guide, ui.gorev] + ui.toasts.get_children():
 			if pn != null and pn.is_visible_in_tree():
 				yana.append(Rect2(pn.global_position - global_position, pn.size).grow(29))   # okun ucu da sığsın
 		for it in items:

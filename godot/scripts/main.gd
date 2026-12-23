@@ -4,7 +4,7 @@ extends Node2D
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"mini_tum": false, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "music": 2, "sfx": 2}
+var cfg := {"mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "music": 2, "sfx": 2}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -1095,6 +1095,9 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 	if scen == "gunluk":
 		g.seed_override = Game.daily_seed_for(dk)
 	g.mtype = ui.newg_map if scen == "" and ui.newg_map != "" else "vadi"
+	if scen == "" and ui.newg_seed > 0:
+		g.seed_override = ui.newg_seed   # pencerede görünen harita
+	ui.newg_seed = 0
 	g.fresh_game()
 	g.diff = diff
 	g.tut = 0 if tut else -1

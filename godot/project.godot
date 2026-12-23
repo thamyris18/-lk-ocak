@@ -5,9 +5,13 @@ config_version=5
 [application]
 
 config/icon="res://icon/icon512.png"
+boot_splash/bg_color=Color(0.106, 0.0745, 0.047, 1)
+boot_splash/image="res://icon/acilis.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=true
 
 config/name="İlk Ocak"
-config/version="1.0"
+config/version="1.1"
 config/quit_on_go_back=false
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")

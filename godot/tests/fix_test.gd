@@ -10,6 +10,7 @@ func _init():
 		_zincir(ok)
 		_ekmek(ok)
 		_mallar(ok)
+		_harita_on(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -1603,6 +1604,7 @@ func _init():
 		_zincir(ok)
 		_ekmek(ok)
 		_mallar(ok)
+		_harita_on(ok)
 	_bitir(ok)
 
 func _bitir(ok: Array) -> void:
@@ -2542,3 +2544,32 @@ func _mallar(ok: Array) -> void:
 		b.erase("ok")
 	var g3 := Game.new()
 	ok.append(["eski kayıt açılır: kule oklu, külçe payı var", g3.load_data(dd) and g3.bld.any(func(b): return b.k == "tower" and b.ok == Game.KuleOk.YER) and g3.st.bk == 4 and g3.tq == 3.0])
+
+## Yeni kabile penceresindeki harita resmi, oynanacak haritanın aynısı mı (harita_on.gd)
+func _harita_on(ok: Array) -> void:
+	for sd in [4242, 987654321]:
+		var H = load("res://scripts/harita_on.gd").new()
+		H.uret(sd, "dag")
+		var kotu := []
+		for mt in Game.MAPS:
+			var g := Game.new()
+			Game.N = Game.NEW_N
+			g.gv = 3
+			g.mtype = mt
+			g.gen_world(sd)
+			var im: Image = H.im[mt]
+			var c := Game.N / 2.0
+			var f := 0
+			for j in Game.N:
+				for i in Game.N:
+					var p := im.get_pixel(i, j)
+					var tt: Dictionary = g.T(i, j)
+					if (p.r > 0.5) != (tt.t == "w") or (p.g > 0.5) != bool(tt.get("hl", false)):
+						f += 1
+					elif Vector2(i - c, j - c).length() > 10.0:   # köyün dibine sonradan birkaç kaynak eklenir
+						var o = g.res_at[j * Game.N + i]
+						if (p.b > 0.5) != (o != null and o.k == "tree") or (p.a > 0.5) != (o != null and o.k == "rock"):
+							f += 1
+			if f > 0:
+				kotu.append([mt, f])
+		ok.append(["harita önizlemesi oynanan haritayla kare kare aynı (tohum %d) %s" % [sd, kotu], kotu.is_empty() and H.im.size() == 5])
