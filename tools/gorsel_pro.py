@@ -43,7 +43,7 @@ def tone(im, k=1.0, sat=1.0):
     a[..., :3] = np.clip((l + (a[..., :3] - l) * sat) * k, 0, 255); return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 # ---- Blender resimleri: (ayak noktasının alttan payı) ----
-UP = {'ik_': 13, 'hk_halka': 62, 'hk_buz': 30, 'hk_sal': 22, 'hk_kazik': 26, 'tc_tente': 16, 'tc_sergi': 15, 'tc_semer': 20, 'olu': 9, 'tabure': 5, 'yuk': 10, 'b_market': 24, 's_market': 24, 'b_anit': 24, 'b_tower': 24, 's_tower': 24, 'ot': 4, 'cicek': 7, 'ic_cekic': 21}
+UP = {'b_odunluk': 25, 's_odunluk': 25, 'odl': 25, 'kutuk': 6, 'b_otcu': 25, 's_otcu': 25, 'sot': 8, 'havan': 5, 'c_ot': 6, 'ik_': 13, 'hk_halka': 62, 'hk_buz': 30, 'hk_sal': 22, 'hk_kazik': 26, 'tc_tente': 16, 'tc_sergi': 15, 'tc_semer': 20, 'olu': 9, 'tabure': 5, 'yuk': 10, 'b_market': 24, 's_market': 24, 'b_anit': 24, 'b_tower': 24, 's_tower': 24, 'ot': 4, 'cicek': 7, 'ic_cekic': 21}
 for f in sorted(os.listdir(R)):
     if not f.endswith('.png'): continue
     n = f[:-4]; im = Image.open(f'{R}/{f}').convert('RGBA')
@@ -81,6 +81,10 @@ for i in range(4):
     t = np.clip((a[..., 0] - 150) / 70, 0, 1) * np.clip((a[..., 0] - a[..., 2] - 40) / 50, 0, 1)
     a[..., 3] *= nd.gaussian_filter(t, .8); im = Image.fromarray(a.astype(np.uint8), 'RGBA')
     im, ax, ay = trim(im, v[4], v[5] + 1); out[f'alev{i}'] = (im, ax, ay, 4)
+# ---- yakacak simgesi: kütük yığınının üstünde alev ----
+if 'ik_yak' in out:
+    im, ax, ay, K = out['ik_yak']; q = Image.new('RGBA', (max(im.width, im.height) + 8,) * 2); al = out['alev1'][0]; h = round(q.height * .66); al = al.resize((round(al.width * h / al.height), h), Image.LANCZOS)
+    q.alpha_composite(im, ((q.width - im.width) // 2, q.height - im.height)); q.alpha_composite(al, ((q.width - al.width) // 2, 0)); out['ik_yak'] = (q, q.width / 2, q.height / 2, K)
 # ---- duman topağı (beyaz, oyunda boyanır) ----
 for i in range(3):
     s = 96; yy, xx = np.mgrid[0:s, 0:s].astype(np.float32); d = np.hypot(xx - s / 2, yy - s / 2) / (s / 2)
@@ -137,6 +141,13 @@ def usume(d, S):
 def hasta(d, S):
     for x, y, r in ((4.4, 7.4, 2.6), (8.6, 4.6, 2.0), (9.2, 9.2, 1.4)): d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=(126, 190, 62, 255)); d.ellipse([(x - r * .55) * S, (y - r * .6) * S, (x - r * .05) * S, (y - r * .1) * S], fill=(214, 246, 160, 255))
 for q in (('im_rozet', 12, 12, rozet), ('im_tac', 14, 12, tac), ('im_unlem', 14, 14, unlem), ('im_bulut', 17, 18, bulut), ('im_ilham', 14, 14, ilham), ('im_usume', 12, 12, usume), ('im_hasta', 12, 12, hasta)): simge(*q)
+
+# ---- klasörde olmayan eski Blender resimleri mevcut sayfadan aynen alınır (hepsini yeniden üretmek gerekmesin) ----
+if os.path.exists(f'{A}/atlas3.json'):
+    im3, j3 = load('atlas3'); n = 0
+    for k, v in j3.items():
+        if k not in out: x, y, w, h = map(int, v[:4]); out[k] = (im3.crop((x, y, x + w, y + h)), v[4], v[5], v[6]); n += 1
+    print('eski sayfadan alınan:', n)
 
 # ---- paketle ----
 W = 4096; P = 4; x = y = P; rh = 0; pos = {}

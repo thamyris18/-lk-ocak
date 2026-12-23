@@ -127,13 +127,13 @@ def rock(m, size, loc, rot=0.0, rough=0.12, sub=4, boxy=0.0, taper=0.0, tilt=(0,
     o.rotation_euler = (tilt[0], tilt[1], rot); o.location = Vector(loc) + Vector((0, 0, size[2] * (1 - bury)))
     return o
 
-def log(m, a, b, r, r2=None, wob=0.12, seg=18, rings=14):
+def log(m, a, b, r, r2=None, wob=0.12, seg=18, rings=14, bk=0.9):
     a, b = Vector(a), Vector(b); r2 = r if r2 is None else r2
     d = b - a; q = d.to_track_quat('Z', 'Y').to_matrix(); sd = Vector((random.random() * 50,) * 3)
     vs, fs = [], []
     for i in range(rings + 1):
         t = i / rings; rr = r + (r2 - r) * t
-        bend = Vector((noise.noise(Vector((t * 2, 0, 0)) + sd), noise.noise(Vector((0, t * 2, 5)) + sd), 0)) * r * 0.9 * math.sin(t * math.pi)
+        bend = Vector((noise.noise(Vector((t * 2, 0, 0)) + sd), noise.noise(Vector((0, t * 2, 5)) + sd), 0)) * r * bk * math.sin(t * math.pi)
         for s in range(seg):
             an = math.tau * s / seg
             c = Vector((math.cos(an), math.sin(an), 0))
@@ -777,7 +777,143 @@ def hikaye(part, snow=0):
         log(cr, u * .02 + Vector((0, 0, -.12)), d * .05 + u * .02 + Vector((0, 0, -.29)), .046, .006, wob=.02); rope(rd, u * .02 + Vector((0, 0, -.125)), (0, 0, 1), .046, 2, .012)
         render('ik_hikaye', 26, 26, 13)
 
-JOBS = {'bos': lambda: None, 'hikaye': lambda: [hikaye('halka_a'), hikaye('halka_o'), hikaye('halka_a', 1), hikaye('halka_o', 1), hikaye('buz'), hikaye('sal'), hikaye('kazik'), hikaye('ikon')], 'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
+def yarma(bk, wd, a, b, r, rot=0.0, ac=1.7):
+    """yarılmış odun: dışı kabuk, içi ve uçları açık renk dilim"""
+    a, b = Vector(a), Vector(b); q = (b - a).to_track_quat('Z', 'Y').to_matrix(); n = 6
+    sec = [Vector((-r * .45, 0, 0))] + [Vector((math.cos(-ac / 2 + ac * i / n) * r - r * .45, math.sin(-ac / 2 + ac * i / n) * r, 0)) for i in range(n + 1)]
+    M = Matrix.Rotation(rot, 3, 'Z'); vs = []; m = len(sec)
+    for t in (0, .35, .7, 1): vs += [a + (b - a) * t + q @ (M @ (c * random.uniform(.94, 1.06))) for c in sec]
+    fs = [tuple(range(m))[::-1], tuple(range(3 * m, 4 * m))]; mi = [1, 1]
+    for k in range(3):
+        for i in range(m): j = (i + 1) % m; fs.append((k * m + i, k * m + j, (k + 1) * m + j, (k + 1) * m + i)); mi.append(1 if i in (0, m - 1) else 0)
+    me = bpy.data.meshes.new('y'); me.from_pydata(vs, [], fs); me.update(); o = link(me, bk, 'yarma', False); me.materials.append(wd)
+    for f, k in zip(me.polygons, mi): f.material_index = k
+    return o
+
+def odunluk(kat, snow=0, ad=None):
+    """odunluk: sundurma altında yarılmış odun istifi (kat 0..4), önünde kesme kütüğü ve taş balta; kat -1: inşaat"""
+    reset(61); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.2); rp = mat('rp', ROPE, 30, rand=.1); bk = mat('bk', [(.05, .03, .018), (.13, .085, .05), (.23, .16, .1)], 14, (1, 1, 1), .9, rand=.3)
+    ic = mat('ic', [(.42, .27, .13), (.62, .44, .24), (.76, .58, .35)], 12, (1, 1, 1), .35, rand=.22); sz = mat('sz', STRAW, 9, bump=.2, snow=snow, rand=.1); st = mat('st', STONE, 6, bump=.7, rand=.2); kes = mat('kes', [(.38, .25, .12), (.55, .39, .21), (.66, .5, .29)], 15, bump=.4, snow=0)
+    base(.70, snow, 1000, 9, 6)
+    X = .46; Y0, Y1 = .02, .38; H0, H1 = .80, .74
+    for x in (-X, X):
+        for y, h in ((Y0, H0), (Y1, H1)): log(wd, (x, y, -.03), (x, y, h), .026, .021); kat >= 0 and rope(rp, (x, y, h - .03), (0, 0, 1), .028, 4)
+    for y in (Y0 + .06, Y1 - .06): log(wd, (-X - .04, y, .045), (X + .04, y, .045), .024)
+    if kat >= 0:
+        for y, h in ((Y0, H0), (Y1, H1)): log(wd, (-X - .08, y, h), (X + .08, y, h), .020)
+        dn = Vector((0, Y1 - Y0, H1 - H0)).normalized(); nr = Vector((0, -dn.z, dn.y)); T0 = Vector((0, Y0 - .10, H0 + .035)); L = .60
+        for i in range(9): x = -X - .06 + i * (2 * X + .12) / 8; log(wd, T0 + Vector((x, 0, 0)), T0 + Vector((x, 0, 0)) + dn * L, .012, wob=.1, seg=8, rings=5)
+        thatch(sz, lambda u, t: (T0 + Vector(((u - .5) * 2 * (X + .10), 0, .012)) + dn * (t * L), dn, nr), 9, 300, .15, .0065, .022)
+        for t in (.12, .55): p = T0 + dn * (L * t) + nr * .045; log(wd, p + Vector((-X - .10, 0, 0)), p + Vector((X + .10, 0, 0)), .011, seg=8, rings=8)
+        random.seed(7); n = 11; dz = .0655                    # istif
+        for r in range(kat * 9 // 4 if kat < 4 else 9):
+            for i in range(n):
+                x = -X + .065 + (i + (.5 if r % 2 else 0) * .8) * (2 * X - .13) / (n - .6); z = .095 + r * dz
+                if x > X - .045: continue
+                yarma(bk, ic, (x + random.uniform(-.008, .008), Y0 + .005 + random.uniform(-.025, .02), z), (x + random.uniform(-.008, .008), Y1 + .02, z), random.uniform(.040, .047), random.random() * 6.3)
+    random.seed(11)                                           # ön avlu: yarılmamış kütükler, kesme kütüğü, balta, yongalar
+    def tomruk(a, b, r): log(bk, a, b, r, r * .94, wob=.14, bk=.25); a, b = Vector(a), Vector(b); k = (b - a).normalized(); log(kes, a - k * .004, a, r * .88, seg=18, rings=2); log(kes, b, b + k * .004, r * .84, seg=18, rings=2)
+    for y, z in ((-.42, .05), (-.31, .052), (-.365, .135)): tomruk((.12, y, z), (.50, y + .02, z), .052)
+    if kat >= 0:
+        tomruk((-.24, -.26, -.01), (-.24, -.26, .15), .098)
+        log(wd, (-.235, -.255, .185), (-.05, -.30, .335), .0125, .015, seg=10); rock(st, (.052, .022, .034), (-.245, -.252, .145), -.25, .10, 3, boxy=.25, tilt=(0, .55))
+        for i in range(26): a = random.random() * 6.3; r = random.uniform(.12, .27); o = rock(ic, (random.uniform(.012, .026), .009, .004), (-.24 + math.cos(a) * r, -.27 + math.sin(a) * r * .8, .012), random.random() * 6, .1, 2, boxy=.5)
+        for i, (x, y, w) in enumerate(((-.42, -.20, .3), (-.38, -.40, 1.2), (-.10, -.44, 2.6), (-.45, -.31, 2.0))): v = Vector((math.cos(w), math.sin(w), 0)) * .10; yarma(bk, ic, Vector((x, y, .035)) - v, Vector((x, y, .035)) + v, .042, random.random() * 6)
+    render((ad or 's_odunluk') + ('_snow' if snow else ''), 84, 84, 25)
+
+def kutuk(yar):
+    """odun yaran köylünün önündeki kütük: üstünde dik tomruk (0) ya da iki yana düşen yarımlar (1)"""
+    reset(62); u = Vector((1, -1, 0)).normalized(); d = Vector((1, 1, 0)).normalized(); up = Vector((0, 0, 1)); bk = mat('bk', [(.05, .03, .018), (.13, .085, .05), (.23, .16, .1)], 14, bump=.9, rand=.2); kes = mat('kes', [(.38, .25, .12), (.55, .39, .21), (.66, .5, .29)], 15, bump=.4); ic = mat('ic', [(.42, .27, .13), (.62, .44, .24), (.76, .58, .35)], 12, bump=.35, rand=.15)
+    log(bk, (0, 0, -.01), (0, 0, .125), .108, .098, wob=.12, seg=26, bk=0); log(kes, (0, 0, .125), (0, 0, .129), .09, seg=26, rings=2)
+    for i in range(9): a = i * .7; r = .13 + .04 * (i % 3); rock(ic, (.018, .008, .004), (math.cos(a) * r, math.sin(a) * r, .004), a * 3, .1, 2, boxy=.5)
+    if not yar: log(bk, (0, 0, .13), (0, 0, .30), .050, .047, wob=.1, bk=.1); log(kes, (0, 0, .30), (0, 0, .303), .043, rings=2)
+    else:
+        for s in (-1, 1): yarma(bk, ic, d * .045 * s + up * .135, d * .115 * s + up * .285, .055, math.pi / 4 * (1 if s > 0 else 5), 3.0)
+    render('kutuk%d' % yar, 24, 28, 6)
+
+def yakacak():
+    """yakacak simgesi: kütük yığını (alevi gorsel_pro.py ekler)"""
+    reset(63); d = Vector((1, 1, 0)).normalized(); u = Vector((1, -1, 0)).normalized(); bk = mat('bk', [(.07, .04, .022), (.18, .11, .06), (.3, .2, .12)], 14, bump=.9, rand=.25); ic = mat('ic', [(.55, .36, .16), (.8, .57, .3), (.95, .76, .46)], 12, bump=.35, rand=.15); rp = mat('rp', ROPE, 30)
+    ax = (u + d * -.75).normalized(); yn = Vector((ax.y, -ax.x, 0)) * -1; k = 0
+    for r, n in enumerate((3, 2)):
+        for i in range(n):
+            c = yn * ((i - (n - 1) / 2) * .142) + Vector((0, 0, -.19 + r * .118)); o = log(bk, c - ax * .20, c + ax * .20, .068, .066, wob=.1, bk=.1); log(ic, c + ax * .20, c + ax * .206, .060, rings=2); log(ic, c - ax * .206, c - ax * .20, .060, rings=2); k += 1
+    render('ik_yak', 26, 26, 13)
+
+def demet(m, cm, p, le=.16, r=.05, n=46, asagi=True):
+    """bağlanmış ot demeti: p bağ yeri; saplar aşağı (ya da yukarı) açılır, uçlarında çiçek"""
+    vs, fs = [], []; p = Vector(p); s = -1 if asagi else 1
+    for _ in range(n):
+        a = random.random() * math.tau; q = r * math.sqrt(random.random()); l = le * random.uniform(.7, 1.05); o = Vector((math.cos(a), math.sin(a), 0)); t = Vector((-o.y, o.x, 0)) * .0055; e = p + o * q + Vector((0, 0, s * l)); c = p + o * q * .35 + Vector((0, 0, s * l * .5)); b = len(vs)
+        vs += [p - t * .5, p + t * .5, c - t * 1.3, c + t * 1.3, e]; fs += [(b, b + 1, b + 3, b + 2), (b + 2, b + 3, b + 4)]
+        if cm and random.random() < .45:
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=7, ring_count=5, radius=random.uniform(.009, .014), location=e); bpy.context.object.data.materials.append(cm)
+    me = bpy.data.meshes.new('d'); me.from_pydata(vs, [], fs); me.update(); return link(me, m, 'demet', False)
+
+OTR = [((.92, .9, .82), 'ak'), ((.45, .16, .72), 'mor'), ((.95, .66, .05), 'sari')]     # papatya, adaçayı, kantaron
+def otmat():
+    g = mat('og', [(.04, .09, .012), (.13, .24, .03), (.28, .4, .09)], 14, bump=0, rand=.2)
+    return g, [mat('oc' + n, [tuple(q * .75 for q in c), c], 5, bump=0, rand=.12) for c, n in OTR]
+
+def otcu(snow=0, part='b'):
+    """otçu kulübesi: yuvarlak saz kulübe, önünde ot demetlerinin asıldığı kurutma sırığı, sepetler ve taş havan"""
+    reset(81); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.2); rp = mat('rp', ROPE, 30, rand=.1); sz = mat('sz', STRAW, 9, bump=.2, snow=snow, rand=.1); kl = mat('kl', [(.2, .12, .06), (.36, .24, .13), (.48, .34, .2)], 9, bump=.7, rand=.08); dk = mat('dk', [(.012, .008, .005), (.03, .02, .012)], 9)
+    wk = mat('wk', [(.2, .12, .045), (.42, .28, .12), (.58, .42, .2)], 34, bump=.8, rand=.15); st = mat('st', STONE, 6, bump=.7, rand=.15); og, oc = otmat(); base(.70, snow, 1100, 10, 8)
+    O = Vector((.13, .17, 0)); R = .29; H = .36
+    n = 15
+    for i in range(n): a = math.tau * i / n; v = O + Vector((math.cos(a), math.sin(a), 0)) * R; log(wd, v - Vector((0, 0, .03)), v + Vector((0, 0, H if part == 'b' else H * (.7 + .3 * random.random()))), .020, .016, bk=.3)
+    if part == 'b':
+        lathe(kl, [(R - .005, 0), (R + .008, H * .5), (R - .005, H + .02)], O, 60, .12)
+        k = Vector((.42, -.91, 0)); y = Vector((.91, .42, 0))                                    # kapı bakana dönük
+        me = bpy.data.meshes.new('k'); me.from_pydata([O + k * (R + .016) + y * (.085 * math.cos(t)) * (1 if z_ < .5 else 1) + Vector((0, 0, .0 if z_ < .5 else .185 + .075 * math.sin(t))) for t, z_ in [(0, 0), *((math.pi * q / 10, 1) for q in range(11)), (math.pi, 0)]], [], [tuple(range(13))]); link(me, dk, 'kapi', False)
+        for s in (-1, 1): log(wd, O + k * (R + .03) + y * .10 * s, O + k * (R + .02) + y * .085 * s + Vector((0, 0, .28)), .016, bk=.2)
+        log(wd, O + k * (R + .035) - y * .13 + Vector((0, 0, .275)), O + k * (R + .035) + y * .13 + Vector((0, 0, .275)), .015, bk=.2)
+        A = O + Vector((0, 0, .86)); RB = .385; ZB = .315
+        def cat(u, t):
+            a = u * math.tau; o = Vector((math.cos(a), math.sin(a), 0)); e = O + o * RB + Vector((0, 0, ZB)); dn = (e - A).normalized(); nr = (o - dn * o.dot(dn)).normalized(); return A.lerp(e, t) + nr * (.03 * math.sin(t * math.pi)), dn, nr
+        lathe(sz, [(0, .86), (.19, .59), (RB - .01, ZB)], O, 40)
+        thatch(sz, cat, 13, 330, .15, .0065, .02)
+        rope(rp, A - Vector((0, 0, .06)), (0, 0, 1), .045, 4, .012); demet(sz, None, A - Vector((0, 0, .06)), .11, .05, 40, False)
+        for q in range(2): demet(og, oc[q], O + k * (R + .05) + y * (.16 if q else -.16) + Vector((0, 0, .29)), .13, .035, 34)
+    P0, P1, h = Vector((-.50, -.44, 0)), Vector((-.12, -.10, 0)), .43                             # kurutma sırığı
+    for v in (P0, P1): log(wd, v - Vector((0, 0, .03)), v + Vector((0, 0, h + .04)), .019, .015); rope(rp, v + Vector((0, 0, h)), (0, 0, 1), .021, 4)
+    ek = (P1 - P0).normalized(); log(wd, P0 - ek * .06 + Vector((0, 0, h)), P1 + ek * .06 + Vector((0, 0, h)), .014, bk=.2)
+    if part == 'b':
+        for i in range(5): v = P0.lerp(P1, .12 + i * .19) + Vector((0, 0, h - .012)); rope(rp, v - Vector((0, 0, .02)), (0, 0, 1), .012, 3, .006); demet(og, oc[(0, 1, 2, 1, 0)[i]], v - Vector((0, 0, .02)), .185, .055, 60)
+        for (x, y_, r), c in zip(((.40, -.30, .085), (.55, -.12, .07)), (oc[1], oc[2])): basket(wk, og, (x, y_, 0), r, 6, .02); demet(og, c, (x, y_, r * .5), r * 1.6, r * .9, 90, False)
+        havan_m(st, wd, og, (.17, -.45, 0), 1.0)
+    else:
+        for i in range(3): log(wd, (.25 + i * .05, -.42, .025), (.45 + i * .05, -.2, .025), .022)
+    render({'b': 'b_otcu', 's': 's_otcu'}[part] + ('_snow' if snow else ''), 84, 84, 25)
+
+def havan_m(st, wd, og, p, k):
+    lathe(st, [(0, 0), (.06 * k, 0), (.05 * k, .03 * k), (.075 * k, .075 * k), (.08 * k, .10 * k), (.064 * k, .10 * k), (.045 * k, .06 * k), (0, .06 * k)], p, 26, .12); p = Vector(p)
+    lathe(og, [(.058 * k, .078 * k), (.03 * k, .088 * k), (0, .09 * k)], p, 14, .5); log(wd, p + Vector((.0, .0, .07 * k)), p + Vector((.05 * k, .05 * k, .20 * k)), .012 * k, .017 * k, seg=10, bk=.2)
+
+def sifali(i):
+    """haritadaki şifalı ot öbeği: 0 papatya, 1 adaçayı, 2 sarı kantaron"""
+    reset(320 + i); og, oc = otmat(); pts = [(random.gauss(0, .075), random.gauss(0, .075), random.uniform(.6, 1)) for _ in range(130)]; blades(og, pts, (.08, .16), .0075); ym = mat('ym', [(.7, .42, .02), (.95, .65, .06)], 3, bump=0)
+    for k in range((15, 17, 18)[i]):
+        a = random.random() * math.tau; r = .16 * math.sqrt(random.random()); x, y = math.cos(a) * r, math.sin(a) * r; z = random.uniform(.13, .21)
+        log(og, (x * .7, y * .7, 0), (x, y, z), .004, seg=5, rings=4)
+        if i == 1:
+            for q in range(6): bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=.0155 - q * .0016, location=(x + random.uniform(-.004, .004), y, z - .015 + q * .017)); bpy.context.object.data.materials.append(oc[1])
+        else:
+            f = random.uniform(.017, .022)
+            for q in range(7 if i == 0 else 5):
+                b = math.tau * q / (7 if i == 0 else 5); bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=1, location=(x + math.cos(b) * f, y + math.sin(b) * f, z)); o = bpy.context.object; o.scale = (f * .95, f * .55, f * .3); o.rotation_euler = (0, -.3, b); o.data.materials.append(oc[i])
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=f * .55, location=(x, y, z + f * .2)); bpy.context.object.data.materials.append(ym)
+    render(f'sot{i}', 30, 28, 8)
+
+def otesya():
+    """şifacının havanı ve ot sepeti (elde taşınan)"""
+    reset(330); st = mat('st', STONE, 6, bump=.7, rand=0); wd = mat('wd', WOOD, 6); og, oc = otmat(); havan_m(st, wd, og, (0, 0, 0), 1.0); render('havan', 16, 18, 5)
+    reset(331); og, oc = otmat(); wk = mat('wk', [(.2, .12, .045), (.42, .28, .12), (.58, .42, .2)], 34, bump=.8, rand=.15); basket(wk, og, (0, 0, 0), .082, 6, .02)
+    for q in range(3): demet(og, oc[q], ((q - 1) * .035, (q - 1) * .02, .04), .15, .06, 46, False)
+    render('c_ot', 20, 22, 6)
+
+JOBS = {'otcu': lambda: [otcu(0), otcu(1), otcu(0, 's')] + [sifali(i) for i in range(3)] + [otesya()], 'odunluk': lambda: [odunluk(k, s, 'odl%d' % k if k < 4 else 'b_odunluk') for k in range(5) for s in (0, 1)] + [odunluk(-1), kutuk(0), kutuk(1), yakacak()], 'odunluk1': lambda: [odunluk(4, 0, 'b_odunluk'), kutuk(0), kutuk(1), yakacak()],
+        'bos': lambda: None, 'hikaye': lambda: [hikaye('halka_a'), hikaye('halka_o'), hikaye('halka_a', 1), hikaye('halka_o', 1), hikaye('buz'), hikaye('sal'), hikaye('kazik'), hikaye('ikon')], 'cerceve': cerceve, 'logo': logo, 'manzara_acilis': lambda: manzara('aksam', 'acilis', (1800, 780), .045), 'simge': simge, 'tuccar': lambda: [tuccar(q) for q in ('tente', 'sergi', 'semer')], 'esya': esya, 'cayir': cayir, 'anit': lambda: [anit(s, p) for s in (0, 1) for p in (3,)] + [anit(0, 1), anit(0, 2)],
         'kule': lambda: [kule(s, p) for s in (0, 1) for p in 'bf'] + [kule(0, 's')],
         'pazar': lambda: [pazar(0), pazar(1), pazar(0, 's')], 'pazar1': lambda: pazar(0),
         **{'manzara_' + q: (lambda q=q: manzara(q)) for q in ('gun', 'aksam', 'gece', 'kis')},

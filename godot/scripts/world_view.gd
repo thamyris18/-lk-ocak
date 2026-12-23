@@ -67,6 +67,7 @@ func _ready() -> void:
 		SP2.erase(k)
 		SP[k] = sp3[k]
 	Props.silah_yukle()
+	Props.ot_tex = atlas3
 	for k in Props.SJ:
 		SP[k] = Props.SJ[k]
 	for k in SP:
@@ -444,6 +445,13 @@ func _draw_all() -> void:
 					flat.append([b, p])
 				else:
 					L.append([i + j + 1.0, 1, b, p])
+	if s != 3 and not lod:   # şifalı ot öbekleri (sifa.gd)
+		for o in g.otlar:
+			if o.i < i0 or o.i > i1 or o.j < j0 or o.j > j1 or o.r > g.day or bld_at[o.j * N + o.i] != null:
+				continue
+			var p := Vector2((o.i - o.j) * 32.0, (o.i + o.j + 1) * 16.0)
+			if vr.has_point(p) and g.is_seen(o.i, o.j):
+				L.append([o.i + o.j + 0.99, 32, o, p])
 	for v in g.vil:
 		if v.hidden:
 			continue
@@ -575,6 +583,8 @@ func _draw_all() -> void:
 				draw_vil(o, p)
 			30:   # ekin (17 ve 18 hikâye işaretlerinin)
 				ekin_kare(p, o.x, o.y, Color(0.86, 0.9, 1.0) if s == 3 else Color.WHITE)
+			32:
+				spr(SOT[e[2].k], e[3])
 			31:   # korkuluk
 				ellipse(p + Vector2(2, 0), 8, 3, SHADOW)
 				draw_texture_rect_region(ekin, Rect2(p - Vector2(20, 56), Vector2(40, 60)), Rect2(600, 1080, 120, 180))
@@ -941,6 +951,17 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if b.k == "market":
 		draw_market(b, p, prog, s)
 		return
+	if b.k == "odunluk":
+		# istif stokla birlikte büyür ve erir (tools/blender/yapilar.py: odunluk)
+		ellipse(p + Vector2(5, 4), 30, 12, SHADOW)
+		if b.done:
+			spr(ODL[Game.Odun.kat(g)], p + Vector2(0, 2))
+		else:
+			spr("s_odunluk", p + Vector2(0, 2))
+			if prog > 0.55:
+				spr("odl0", p + Vector2(0, 2), 1.0, false, Color(1, 1, 1, (prog - 0.55) / 0.45))
+			bar(p + Vector2(0, -60), prog)
+		return
 	if b.k == "fence":
 		var a := 0.35 + 0.65 * prog
 		var any := false
@@ -985,6 +1006,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 			spr(bname(b), p + Vector2(0, 4), 1.0, false, Color(1, 1, 1, (prog - 0.55) / 0.45))
 		bar(p + Vector2(0, -60), prog)
 
+const ODL := ["odl0", "odl1", "odl2", "odl3", "b_odunluk"]
+const SOT := ["sot0", "sot1", "sot2"]
+
 func vil_sprite(v: Dictionary) -> Array:
 	var j = v.job
 	var walking: bool = not v.path.is_empty()
@@ -1014,6 +1038,10 @@ func vil_sprite(v: Dictionary) -> Array:
 			if SP.has("v_pull"):
 				return ["v_pull" if j.b != null else "v_fill", false, true]
 			return ["v_grind", false, true]
+		if j.type == "yar" and j.ph == "work":
+			return ["v_chop", false, true]
+		if j.type == "ot" and j.ph == "work":
+			return ["v_grind", false, true]
 		if j.type == "clay":
 			return ["v_craft" if j.ph == "shape" else "v_grind", false, true]
 		if j.type == "fight":
@@ -1033,7 +1061,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	return ["v_walk0", false]
 
 var rig_demo := false   # #demorig: herkes geçici parçalarla eklemli çizilir
-const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "li": "c_lif", "lif": "c_lif"}
+const RIG_CARRY := {"w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "li": "c_lif", "lif": "c_lif", "ot": "c_ot"}
 
 var _look_n := {}   # sınıf -> hazır ön ekler (her karede yazı biçimlememek için)
 var _role_c := {}   # görev -> rozet rengi
@@ -1090,6 +1118,12 @@ func rig_pose(v: Dictionary) -> Array:
 			"gather":
 				if j.ph == "work":
 					return ["chop", "axe", false] if j.node.k == "tree" else (["mine", "hammer", false] if j.node.k == "rock" else ["bend", "", false])
+			"yar":
+				if j.ph == "work":
+					return ["chop", "axe", false]
+			"ot":
+				if j.ph == "work":
+					return ["bend", "", false]
 			"build":
 				if j.ph == "work":
 					return ["chop", "hammer", false]
@@ -1214,6 +1248,13 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	if kind == "sit" and v.job != null and v.job.type == "hearth":
 		draw_stool(p, -1.0 if v.face < 0 else 1.0, k)
 	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool), ek)
+	if v.job != null and v.job.get("ph", "") == "work":
+		var fd := -1.0 if v.face < 0 else 1.0
+		if v.job.type == "yar":   # önünde kütük: balta inince tomruk ikiye ayrılır
+			var u := fmod(t / 0.95, 1.0)
+			spr("kutuk1" if u >= 0.62 and u < 0.95 else "kutuk0", p + Vector2(13.5 * fd, 1.5), 1.0, v.face < 0)
+		elif v.job.type == "heal" and v.job.get("ot", false):
+			spr("havan", p + Vector2(13.0 * fd, 1.5))
 	if int(v.id) == g.chief:
 		crowns.append(top + Vector2(0, -4))
 	var mic2 := _mind_icon(v)
@@ -2298,7 +2339,7 @@ func draw_ambient(vr: Rect2) -> void:
 			draw_texture_rect_region(atlas3, Rect2(-3.2, -1.8, 6.4, 3.6), Rect2(lz[0], lz[1], lz[2], lz[3]), c2)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 
-const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat", "li": "ik_lif"}
+const POPI := {"w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ic_meat", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot"}
 
 ## geri bildirim: depoya bırakılan malın üstünde "+N", biten binada toz halkası ve parıltı
 func draw_fx() -> void:

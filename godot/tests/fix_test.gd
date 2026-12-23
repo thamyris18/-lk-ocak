@@ -7,6 +7,7 @@ func _init():
 		_tarla(ok)
 		_silah(ok)
 		_giysi(ok)
+		_zincir(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -1596,6 +1597,7 @@ func _init():
 		_tarla(ok)
 		_silah(ok)
 		_giysi(ok)
+		_zincir(ok)
 	_bitir(ok)
 
 func _bitir(ok: Array) -> void:
@@ -1993,3 +1995,128 @@ func _giysi(ok: Array) -> void:
 			if n < 15: gp = true
 			else: bk = true
 	ok.append(["pamuk tohumu ancak Bakır Çağı'nda tüccarda", bk and not gp])
+
+func _zincir(ok: Array) -> void:
+	# odun → yakacak (odunluk.gd) ve ot → şifa (sifa.gd)
+	var c: int = Game.NEW_N / 2
+	var g := Game.new()
+	g.seed_override = 57
+	g.fresh_game()
+	g.tut = -1
+	var pop := g.vil.size()
+	var kis := Game.Odun.ihtiyac(g)
+	var f0 := g.forecast()
+	ok.append(["odunluk yokken kışa düz odun gerekir (%d)" % kis, f0.wood_req == kis and f0.winter_wood == kis and Game.Odun.yer(g) == 0])
+	var od = null
+	for r in range(3, 14):
+		if od == null and g.can_place(c + r, c + 3, "odunluk"):
+			od = g.add_bld("odunluk", c + r, c + 3, true)
+	ok.append(["odunlukla yarısı kadar odun yeter", g.forecast().wood_req == ceili(kis / 2.0)])
+	for v in g.vil:
+		v.role = ""
+		v.child = false
+		v.age = 25.0
+	g.vil[0].role = "yar"
+	g.want = {"yar": 1}
+	g.st.w = 100
+	g.st.f = 500
+	g.st.wa = 60
+	g.day = 6
+	g.t = 6.3 * Game.DAY
+	g.vil[0].job = null
+	g.decide(g.vil[0])
+	var gitti: bool = g.vil[0].job != null and g.vil[0].job.type == "yar"
+	for q in 900:
+		if g.vil[0].job != null and g.vil[0].job.type == "yar":
+			g.update_v(g.vil[0], 0.05)
+	ok.append(["baltacı 1 odundan 2 yakacak çıkarır (%d odun, %d yakacak)" % [g.st.w, g.st.yk], gitti and g.st.yk > 0 and g.st.yk == (100 - g.st.w) * 2])
+	g.st.w = Game.Odun.ayrilan(g) + 2
+	g.st.yk = 0
+	ok.append(["yapılara ayrılan odun yarılmaz", not Game.Odun.gerek(g)])
+	g.st.yk = Game.Odun.hedef(g)
+	g.st.w = 100
+	ok.append(["istif yeterliyse ağaç boşa yarılmaz", not Game.Odun.gerek(g) and g.st.yk <= Game.Odun.yer(g)])
+	g.day = Game.SDAYS * 3 + 1
+	g.t = (g.day + 0.4) * Game.DAY
+	g.weather = null
+	var gun := Game.Odun.gunluk(g)
+	g.st.w = 50
+	g.st.yk = gun + 2
+	var y1 := Game.Odun.yak(g, gun)
+	var ilk: bool = y1 and g.st.w == 50 and g.st.yk == 2
+	var y2 := Game.Odun.yak(g, gun)
+	ok.append(["kışın önce yakacak, bitince odun yanar", ilk and y2 and g.st.yk == 0 and g.st.w == 50 - (gun - 2)])
+	g.st.w = 1
+	ok.append(["ikisi de biterse köy üşür", not Game.Odun.yak(g, gun) and g.st.w == 0])
+	g.st.yk = 40
+	g.demolish(od)
+	ok.append(["odunluk yıkılınca istif odun olarak döner", g.st.yk == 0 and g.st.w == 20 + Game.BD.odunluk.cost.w / 2])
+	# otlar
+	g.day = Game.SDAYS
+	g.t = (g.day + 0.3) * Game.DAY
+	g.tech["otlar"] = true
+	ok.append(["haritada şifalı ot biter, suyun ve ağacın üstünde bitmez (%d)" % g.otlar.size(), g.otlar.size() > 100 and not g.otlar.any(func(o): return not g.walk(o.i, o.j) or g.res_at[o.j * Game.N + o.i] != null)])
+	var oc = null
+	for r in range(3, 14):
+		if oc == null and g.can_place(c + r, c + 5, "otcu"):
+			oc = g.add_bld("otcu", c + r, c + 5, true)
+	var v: Dictionary = g.vil[1]
+	v.role = "ot"
+	g.want = {"ot": 1}
+	v.job = null
+	g.decide(v)
+	var ot_is: bool = v.job != null and v.job.type == "ot"
+	for q in 4000:
+		if g.st.ot == 0 and v.job != null:
+			g.update_v(v, 0.05)
+	ok.append(["otçu otu kulübeye getirir (%d)" % g.st.ot, ot_is and g.st.ot == 2])
+	g.day = Game.SDAYS * 3 + 1
+	g.t = (g.day + 0.3) * Game.DAY
+	ok.append(["kışın ot toplanmaz", not Game.Sifa.topla(g, v)])
+	g.day = Game.SDAYS
+	g.t = (g.day + 0.3) * Game.DAY
+	var he = null
+	for r in range(3, 16):
+		if he == null and g.can_place(c - r, c + 4, "healer"):
+			he = g.add_bld("healer", c - r, c + 4, true)
+	var h: Dictionary = g.vil[2]
+	h.sick = 1
+	h.job = null
+	g.decide(h)
+	ok.append(["hasta şifacı kulübesine yatar", h.job != null and h.job.type == "sleep" and is_same(h.job.b, he)])
+	var s: Dictionary = g.vil[3]
+	s.role = "heal"
+	Game.Sifa.tedavi(g, s, h)
+	ok.append(["otla kesin iyileşir, bir süre hastalanmaz, 1 ot gider", h.sick == 0 and h.bag > g.day and g.st.ot == 1])
+	h.hp = 40
+	Game.Sifa.tedavi(g, s, h)
+	ok.append(["yaralı otla sarılır", h.hp == 85 and g.st.ot == 0])
+	var iyi := 0
+	for q in 200:
+		h.sick = 1
+		h.mz = -1
+		Game.Sifa.tedavi(g, s, h)
+		iyi += 1 - h.sick
+	ok.append(["otsuz bakım yarı yarıya tutar (%d/200)" % iyi, iyi > 70 and iyi < 130])
+	h.sick = 1
+	h.mz = g.day
+	h.hp = 100
+	ok.append(["otsuz bakılan hasta o gün yeniden denenmez", Game.Sifa.bakilacak(g, s).is_empty()])
+	h.sick = 0
+	s.job = null
+	g.want = {"heal": 1}
+	g.decide(s)
+	ok.append(["otçu yoksa boştaki şifacı ot toplar", s.job != null and s.job.type == "ot"])
+	g.st.yk = 33
+	g.st.ot = 4
+	h.bag = 99
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["yakacak, ot ve öbekler kayda girer", g2.st.yk == 33 and g2.st.ot == 4 and g2.otlar.size() == g.otlar.size() and g2.otlar[5].i == g.otlar[5].i and g2.vil[2].bag == 99])
+	var eski: Dictionary = JSON.parse_string(JSON.stringify(g.ser()))
+	eski.erase("otlar")
+	eski.st.erase("yk")
+	eski.st.erase("ot")
+	var g3 := Game.new()
+	g3.load_data(eski)
+	ok.append(["eski kayıtta otlar yeniden serpilir", g3.otlar.size() > 100 and g3.st.yk == 0 and g3.st.ot == 0])

@@ -403,6 +403,80 @@ func _ready() -> void:
 					ib.prog = float(Game.BD[e[2]].work) * e[3]
 					ib.done = e[3] >= 1.0
 			cam.position = Game.iso(cc + 1, cc + 3)
+		elif hs.begins_with("#demoodun"):
+			# odunluk, otçu ve şifacı kulübesi yan yana, işçileri başında; "kis": kar altında; "odunkart", "otkart", "sifakart": kartları
+			g.tech["otlar"] = true
+			for lst in [g.wolves, g.bears, g.raiders, g.deer, g.wild, g.campers]:
+				lst.clear()
+			g.camp = null
+			g.raid_on = 0
+			g.trader = null
+			for lst in [g.burning, g.bburn]:
+				for o in lst:
+					o.burn = 0.0
+				lst.clear()
+			g.bodies.clear()
+			for b in g.bld.filter(func(q): return q.k == "anit"):
+				g.remove_bld(b)   # zafer penceresi açılmasın
+			(func(): ui.visible = hs.contains("kart")).call_deferred()
+			var dc := Vector2i(Game.N / 2, Game.N / 2)
+			for r in range(8, 40):   # suya ve yapılara uzak açık yer
+				var bul := false
+				for q in 24:
+					var w := dc + Vector2i(roundi(cos(q * TAU / 24) * r), roundi(sin(q * TAU / 24) * r))
+					var ok := true
+					for y in range(-6, 8):
+						for x in range(-7, 8):
+							ok = ok and g.inb(w.x + x, w.y + y) and g.T(w.x + x, w.y + y).t == "g" and g.bld_at[(w.y + y) * Game.N + w.x + x] == null
+					if ok:
+						dc = w
+						bul = true
+						break
+				if bul:
+					break
+			g.reveal(dc.x, dc.y, 16)
+			for y in range(dc.y - 4, dc.y + 6):
+				for x in range(dc.x - 5, dc.x + 6):
+					var o = g.res_at[y * Game.N + x]
+					if o != null:
+						o.amt = 0
+						g.res_at[y * Game.N + x] = null
+						g.res.erase(o)
+			for e in [[-3, 0, "odunluk", "odunkart"], [0, 3, "otcu", "otkart"], [3, 0, "healer", "sifakart"]]:
+				var bo = g.add_bld(e[2], dc.x + e[0], dc.y + e[1], true)
+				if hs.contains(e[3]):
+					view.sel = bo
+			g.vil = g.vil.slice(0, 4)
+			for q in 4:
+				g.add_vil(dc.x, dc.y)
+			for q in g.vil.size():
+				g.vil[q].x = dc.x - 2.0 + q * 0.6
+				g.vil[q].y = dc.y + 1.5
+				g.vil[q].path = []
+				g.vil[q].job = null
+			g.Sifa.gun(g)
+			for q in 9:
+				g.otlar.append({"i": dc.x - 4 + q, "j": dc.y + 5 - absi(q - 4) % 3, "k": q % 3, "r": 0})
+			g.st.w = 140
+			g.st.yk = 14
+			g.st.ot = 7
+			g.mgr.on = false
+			g.want = {"yar": 2, "ot": 2, "heal": 1}
+			g.assign_roles()
+			if hs.contains("kis"):
+				g.day = Game.SDAYS * 3 + 1
+				g.snow = 1.0
+			g.t = (g.day + 0.35) * Game.DAY
+			if hs.contains("hasta"):
+				for q in 2:
+					var hv: Dictionary = g.vil.filter(func(o): return o.role == "")[q]
+					hv.hp = 40
+			g.speed = 1
+			for q in 115 if not hs.ends_with("2") else 132:   # sonda 2: baltanın indiği an
+				g.update(0.05)
+			g.speed = 1 if hs.contains("canli") else 0
+			cam.position = Game.iso(dc.x - 1.6, dc.y + 0.9)
+			cam.zoom = Vector2.ONE * 3.0
 		elif hs.begins_with("#demokislik"):
 			# sert kış: yarısı kışlıklı, biri giysisiz; "kart": dikimevinin kartı
 			g.age = 3
@@ -1542,11 +1616,18 @@ func _peek(p: Vector2) -> String:
 		var stl := ""
 		if b.k == "well":
 			stl = "\nBugün kalan su: %d / %d" % [int(b.get("wy", 0)), g.well_yield()]
+		elif b.k == "odunluk":
+			stl = "\nYakacak: %d / %d" % [int(g.st.yk), Game.Odun.yer(g)]
+		elif b.k == "otcu" or b.k == "healer":
+			stl = "\nŞifalı ot: " + Game.Sifa.ozet(g)
 		elif b.k == "field":
 			return bs + "\n" + ui._field_line(b)
 		elif b.k == "pen":
 			stl = "\nİçinde %d / 4 hayvan" % g.pen_count(b)
 		return bs + stl + ("\n" + Game.BD[b.k].desc if Game.BD.has(b.k) else "")
+	for q in g.otlar:
+		if q.i == i and q.j == j and Game.Sifa.hazir(g, q):
+			return "Şifalı ot: %s\nOtçular toplar, şifacı hastalara verir" % Game.Sifa.AD[q.k].to_lower()
 	var o = g.res_at[j * Game.N + i]
 	if o != null:
 		match o.k:

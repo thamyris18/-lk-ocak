@@ -58,7 +58,7 @@ func want_list() -> Array:
 		w.append("store")
 	if g.count("field") < mini(30, 2 + pop / 3) and g.age >= 1:
 		w.append("field")
-	for k in ["healer", "well", "workshop", "tailor", "rack", "lodge", "shaman", "grave", "totem"]:
+	for k in ["odunluk", "healer", "otcu", "well", "workshop", "tailor", "rack", "lodge", "shaman", "grave", "totem"]:
 		if g.count(k) < 1:
 			w.append(k)
 	if g.count("fish") < 1:
@@ -75,6 +75,8 @@ func want_list() -> Array:
 		w.append("well")
 	if g.count("healer") < 1 + pop / 25:
 		w.append("healer")
+	if g.count("odunluk") < 1 + pop / 50:
+		w.append("odunluk")
 	if g.count("pottery") < 1:
 		w.append("pottery")
 	return w

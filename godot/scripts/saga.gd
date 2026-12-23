@@ -281,7 +281,7 @@ static func _is_gun(g) -> void:
 	var tk: Dictionary = g.saga.tk
 	if tk.t == "st" and not g.hostile_active():
 		var fc: Dictionary = g.forecast()
-		var alt: int = {"w": maxi(20, int(fc.winter_wood) if g.season() >= 2 else 20), "s": 15, "f": g.vil.size() * 6}[tk.r]
+		var alt: int = {"w": maxi(20, int(fc.wood_req) if g.season() >= 2 else 20), "s": 15, "f": g.vil.size() * 6}[tk.r]
 		var p: int = clampi(int(g.st[tk.r]) - alt, 0, mini(ceili(tk.n / 8.0), int(tk.n) - int(tk.v)))
 		g.st[tk.r] -= p
 		tk.v = int(tk.v) + p

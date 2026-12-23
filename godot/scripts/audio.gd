@@ -207,9 +207,7 @@ func _work(g: Game, dt: float) -> void:
 	var bd := INF
 	for v in g.vil:
 		var j = v.get("job")
-		if j == null or j.type != "gather" or j.get("ph", "") != "work" or j.get("node") == null:
-			continue
-		if not (j.node.k in ["tree", "rock"]):
+		if j == null or j.get("ph", "") != "work" or not (j.type == "yar" or (j.type == "gather" and j.get("node") != null and j.node.k != "bush")):
 			continue
 		var p := Game.iso(v.x, v.y)
 		var d := (p - c) / half
@@ -218,7 +216,7 @@ func _work(g: Game, dt: float) -> void:
 		var l := d.length()
 		if l < bd:
 			bd = l
-			best = j.node.k
+			best = "tree" if j.type == "yar" else j.node.k
 	if best != null and randf() < 0.6:
 		var zoomdb := clampf(linear_to_db(clampf(cam.zoom.x / 1.6, 0.15, 1.0)), -18.0, 0.0)
 		play("s_balta" if best == "tree" else "s_tas", -10.0 + zoomdb - bd * 6.0, 0.3)
