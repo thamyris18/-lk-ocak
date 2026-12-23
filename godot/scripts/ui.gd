@@ -54,7 +54,7 @@ const BCAT_ORDER := ["koy", "yiy", "zan", "inan", "sav", "bol"]
 var side: VBoxContainer
 var hint_ok: Button
 var mid_box: VBoxContainer
-const MINOR := ["becerisinde", "büyüdü, artık", "Otomatik kural", "dinlenmeye bırakıldı", "yeniden ekime hazır"]
+const MINOR := ["becerisinde", "büyüdü, artık", "Otomatik kural", "dinlenmeye bırakıldı", "silahsız kaldı", "yeniden ekime hazır"]
 var side_gap: Control
 var turn: ColorRect
 var tech_sheet: PanelContainer
@@ -1431,7 +1431,7 @@ func task_of(v: Dictionary) -> String:
 			"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor", "camper": "Akıncı kampında savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
 			"assault": task = "Akıncı kampına yürüyor"
 			"flee": task = "Tehlikeden kaçıyor"
-			"craft": task = ("%s yapıyor" % ("Kalkan" if j.gr.k == "kalkan" else Game.Don.S[j.gr.k].k)) if j.has("gr") else ("Alet yapıyor" if j.kind == "tool" else ("Zırh dikiyor" if j.get("item", "") == "ar" else "Giysi dikiyor"))
+			"craft": task = ("%s %s" % ["Kalkan" if j.gr.k == "kalkan" else Game.Don.S[j.gr.k].k, "tamir ediyor" if j.gr.t else "yapıyor"]) if j.has("gr") else ("Alet yapıyor" if j.kind == "tool" else ("Zırh onarıyor" if j.get("item", "") == "tamir" else "Zırh dikiyor" if j.get("item", "") == "ar" else "Giysi dikiyor"))
 			"heal": task = "Hasta iyileştiriyor"
 			"tame": task = "Hayvan evcilleştiriyor"
 			"hide": task = "Saklanıyor"
@@ -1592,13 +1592,13 @@ func _card() -> void:
 		elif b.k == "pottery":
 			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, g.st.p * 10]
 		elif b.k == "workshop":
-			d = "%d alet · %s aletler · iş hızı +%%%d" % [g.st.t, Game.TOOLN[g.tool_tier], roundi((g.tool_mult() - 1) * 100)]
+			d = "%d alet (%d yetişkin) · %s: ömrü %d gün · iş hızı +%%%d" % [g.st.t, g.adults().size(), Game.TOOLN[g.tool_tier].to_lower(), int(Game.TOOL_OM[g.tool_tier]), roundi((g.tool_mult() - 1) * 100)]
 			var ek := Game.Don.eksik(g)
 			if not ek.is_empty():
 				var ne: String = ek[0][2]
-				d += " · sırada %s (%s): %s%s" % ["kalkan" if ne == "kalkan" else Game.Don.S[ne].k.to_lower(), ek[0][0].name, Game.Don.bedel_yazi(g, ne), (", toplam %d parça" % ek.size()) if ek.size() > 1 else ""]
+				d += " · sırada %s%s (%s): %s%s" % ["kalkan" if ne == "kalkan" else Game.Don.S[ne].k.to_lower(), " tamiri" if ek[0][3] else "", ek[0][0].name, Game.Don.bedel_yazi(g, ne, ek[0][3]), (", toplam %d parça" % ek.size()) if ek.size() > 1 else ""]
 			if not g.gear.is_empty():
-				d += " · yedekte %d silah" % g.gear.size()
+				d += " · yedekte %d parça" % g.gear.size()
 		elif b.k == "tailor":
 			d = "%d giysi · %d köylü · her giysi %d deri" % [g.st.c, g.vil.size(), 1 if g.tech.has("dokuma") else 2]
 			if g.tech.has("deri_zirh"):

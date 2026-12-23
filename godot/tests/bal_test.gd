@@ -177,6 +177,7 @@ func _init() -> void:
 		print("  gelenekler ", g.trad)
 		print("  hikâye: ", g.saga.book.map(func(q): return "g%d %s" % [q[0], q[1]]), " bitti ", g.saga.done, " şimdi ", g.saga.k, " ", g.saga.tk, " armağan ", g.saga.perk)
 		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
+		print("  silah: %s · kırılan %d, tamir %d · alet %d · deri %d kemik %d" % [Game.Don.kabile(g), int(g.stats.get("kirik", 0)), int(g.stats.get("tamir", 0)), g.st.t, g.st.h, g.st.b])
 		print("  akıl: kriz ", g.stats.get("crises", 0), " ilham ", g.stats.get("insp", 0), " hayal ", g.stats.get("dreams", 0), " ayrılan ", g.stats.get("left", 0), " eş ", g.vil.filter(func(v): return int(v.get("mate", -1)) >= 0).size() / 2, " ortalama keyif ", int(g.avg_hap()))
 		var reqs := []
 		for x in Game.TECH:

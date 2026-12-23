@@ -1751,7 +1751,7 @@ func _silah(ok: Array) -> void:
 	var j2 := {"type": "craft", "kind": "tool", "ph": "work"}
 	D.sec(g, j2, false)
 	var y2: bool = j2.has("gr") and j2.gr.k == "topuz" and D.bitir(g, j2)
-	ok.append(["oyuncunun seçtiği silah yapılır, eskisi yedeğe konur", y2 and a.wp == "topuz" and a.wl == 1 and g.gear == [["mizrak", 0]]])
+	ok.append(["oyuncunun seçtiği silah yapılır, eskisi yedeğe konur", y2 and a.wp == "topuz" and a.wl == 1 and g.gear == [["mizrak", 0, 1.0]]])
 	ok.append(["topuz akıncıya +1", D.vurus(g, a, "insan") == D.vurus(g, a) + 1])
 	var j3 := {"type": "craft", "kind": "tool", "ph": "work"}
 	D.sec(g, j3, false)
@@ -1770,13 +1770,13 @@ func _silah(ok: Array) -> void:
 	a.ar = true
 	a.sh = true
 	a.wc = "yay"
-	g.gear.append(["yay", 1])
+	g.gear.append(["yay", 1, 0.8])
 	D.dagit(g)
-	ok.append(["yay kalkanla taşınmaz", a.wp == "yay" and not a.sh and g.gear.has(["kalkan", 0])])
+	ok.append(["yay kalkanla taşınmaz", a.wp == "yay" and not a.sh and g.gear.any(func(q): return q[0] == "kalkan") and is_equal_approx(a.wo, 0.8)])
 	var g2 := Game.new()
 	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
 	var a2: Dictionary = g2.vil[0]
-	ok.append(["donanım kayda girer", a2.wp == "yay" and a2.wl == 1 and a2.ar and a2.wc == "yay" and g2.gear == g.gear])
+	ok.append(["donanım kayda girer", a2.wp == "yay" and a2.wl == 1 and a2.ar and a2.wc == "yay" and absf(a2.wo - a.wo) < 0.001 and absf(a2.ao - a.ao) < 0.001 and g2.gear.size() == g.gear.size()])
 	var es: Dictionary = JSON.parse_string(JSON.stringify(g.ser()))
 	es.erase("gear")
 	for x in es.vil:
@@ -1786,7 +1786,64 @@ func _silah(ok: Array) -> void:
 	ok.append(["eski kayıtta avcı silahsız kalmaz", g3.vil[0].wp != "" and g3.vil[0].wl == 1])
 	a.role = ""
 	D.dagit(g)
-	ok.append(["işi bırakan donanımını yedeğe koyar", a.wp == "" and not a.ar and g.st.ar == 1 and g.gear.has(["yay", 1])])
+	ok.append(["işi bırakan donanımını yedeğe koyar", a.wp == "" and not a.ar and g.gear.has(["yay", 1, 0.8]) and D.zirh_n(g) == 1])
+	# ömür
+	a.role = "hunt"
+	a.wc = "mizrak"
+	g.gear = []
+	a.wp = "mizrak"
+	a.wl = 1
+	a.wo = 1.0
+	a.sh = true
+	a.so = 1.0
+	var kac := 0
+	while a.wp == "mizrak" and kac < 500:
+		D.yipran(g, a)
+		kac += 1
+	ok.append(["çakmaktaşı mızrak 18 vuruşta kırılır, sahibi sopaya döner", kac == 18 and a.wp == "" and D.eksik(g)[0][1] == "wp" and not D.eksik(g)[0][3]])
+	a.wp = "mizrak"
+	a.wl = 0
+	a.wo = 1.0
+	var kac0 := 0
+	while a.wp == "mizrak" and kac0 < 500:
+		D.yipran(g, a)
+		kac0 += 1
+	ok.append(["kemik uç daha çabuk kırılır", kac0 < kac])
+	a.wp = "mizrak"
+	a.wl = 1
+	a.wo = 0.25
+	var em: Array = D.eksik(g)[0]
+	g.st.fl = 3
+	var w9: int = g.st.w
+	var jt := {"type": "craft", "kind": "tool", "ph": "work"}
+	D.sec(g, jt, false)
+	ok.append(["eskiyen silah tamir edilir, yalnız ucu harcanır", em[3] and jt.has("gr") and jt.gr.t and D.bitir(g, jt) and a.wo == 1.0 and g.st.fl == 2 and g.st.w == w9])
+	a.wo = 0.2
+	g.gear.append(["mizrak", 1, 0.9])
+	D.dagit(g)
+	ok.append(["eskiyen silah sağlam yedekle değişir", is_equal_approx(a.wo, 0.9) and g.gear.size() == 1 and is_equal_approx(g.gear[0][2], 0.2)])
+	a.so = 1.0
+	var kk := 0
+	while a.sh and kk < 60:
+		D.korun(g, a)
+		kk += 1
+	ok.append(["kalkan 10 darbede kırılır", kk == 10])
+	a.ar = true
+	a.ao = 0.1
+	g.st.h = 5
+	var zt := D.zirh_tamir(g) != null
+	D.zirh_onar(g)
+	ok.append(["dikişçi zırhı 1 deriyle onarır", zt and a.ao == 1.0 and g.st.h == 4])
+	g.tool_tier = 1
+	g.tw = 0.0
+	g.st.t = 5
+	g.st.f = 500
+	g.st.wa = 100
+	for v in g.vil:
+		v.role = ""
+	for n in 9:
+		g.new_day()
+	ok.append(["iş aletleri eskir (5 kişi, 9 gün: 2 alet)", g.st.t == 3])
 	g.tech.tunc_silah = true
 	ok.append(["kılıç yok: hiçbir silah ya da buluş adında geçmez", not JSON.stringify(D.S).to_lower().contains("kılıç") and not JSON.stringify(Game.TECH).to_lower().contains("kılıç")])
 	# avcı yayla geyiği vurur

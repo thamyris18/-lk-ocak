@@ -418,6 +418,8 @@ func _ready() -> void:
 					v.wl = Game.Don.kademe(g)
 					v.ar = int(v.id) % 3 != 0
 					v.sh = Game.Don.kalkanli(v.wp)
+					v.wo = [0.62, 0.95, 0.18, 0.4][int(v.id) % 4]
+					v.ao = 0.45
 			if hs.contains("savas"):   # üç yanda dayanıklı akıncılar, oyun akar
 				g.won = true
 				g.stats.ack = 1
@@ -439,6 +441,10 @@ func _ready() -> void:
 				g.vil[0].wp = ""
 				g.vil[1].wp = ""
 				view.sel = g.camp
+			elif hs.contains("atolye"):   # atölyenin kartı: sıradaki tamir
+				for b in g.bld:
+					if b.k == "workshop":
+						view.sel = b
 			elif hs.contains("kart") or hs.contains("sec"):
 				view.sel = g.vil[0]
 				ui.card_sel = view.sel
