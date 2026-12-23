@@ -190,12 +190,12 @@ const TITLES := {"wood": "Usta Oduncu", "stone": "Taş Ustası", "gather": "Bilg
 ## Gelenekler: orta oyunda biriken bilgi ve odun/taşı harcatan, kademeli (en çok 5) kalıcı gelişimler.
 ## Kademe bedeli: bilgi 4 + 3×kademe, kaynak 40×(kademe+1). Çağ sınırı: en çok çağ+2 (Orta Taş'ta 3). Orta Taş'tan açılır.
 const TRAD := {
-	"top": {"n": "Toplayıcılık", "d": "toplama %d%% hızlı", "r": "w"},
-	"av": {"n": "Avcılık", "d": "av ve balık %d%% hızlı", "r": "w"},
-	"tar": {"n": "Tarım", "d": "ekim ve hasat %d%% hızlı", "r": "s"},
-	"yapi": {"n": "Yapı ustalığı", "d": "inşaat, odun ve taş %d%% hızlı", "r": "s"},
-	"sifa": {"n": "Şifa bilgisi", "d": "hastalanma %d%% az", "r": "w"},
-	"ocak": {"n": "Ocak geleneği", "d": "kış yakacağı ve bozulma %d%% az", "r": "s"},
+	"top": {"n": "Toplayıcılık", "d": "toplama %%%d hızlı", "r": "w"},
+	"av": {"n": "Avcılık", "d": "av ve balık %%%d hızlı", "r": "w"},
+	"tar": {"n": "Tarım", "d": "ekim ve hasat %%%d hızlı", "r": "s"},
+	"yapi": {"n": "Yapı ustalığı", "d": "inşaat, odun ve taş %%%d hızlı", "r": "s"},
+	"sifa": {"n": "Şifa bilgisi", "d": "hastalanma %%%d az", "r": "w"},
+	"ocak": {"n": "Ocak geleneği", "d": "kış yakacağı ve bozulma %%%d az", "r": "s"},
 }
 const TRAD_K := {"gather": "top", "hunt": "av", "fish": "av", "farm": "tar", "build": "yapi", "wood": "yapi", "stone": "yapi"}
 var sonuk_d := -1   # yakacak bittiği için ocağın söndüğü gün
@@ -4293,10 +4293,9 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	_family_loss(v, false)
 	if v.get("ti", "") != "":
 		add_mood(-3, 4)
-		toast.emit("Kabile bir ustasını yitirdi: %s, %s." % [v.name, TITLES[v.ti]], true)
 		if chiefs.is_empty() or int(chiefs[-1].id) != int(v.get("id", -1)):   # reisin ölümü ayrıca yazılır (chief_died)
 			Oyku.yaz(self, "olum", "%s %s: %s." % [TITLES[v.ti], v.name, why])
-	say("%s %s. Kabile yasta." % [v.name, why], true, v.x, v.y)
+	say("%s%s %s. Kabile yasta." % [(TITLES[v.ti] + " ") if v.get("ti", "") != "" else "", v.name, why], true, v.x, v.y)
 	assign_roles()
 	jobs_changed.emit()
 	if vil.is_empty() and exped != null:
@@ -6381,7 +6380,7 @@ func prep_why() -> String:
 		return "%d gün sonra yeniden" % (prep_cd - day)
 	var c := prep_cost(a)
 	if st.w < c.w or st.s < c.s or sofra() < c.f or kp < c.kp:
-		return prep_cost_txt(a) + " gerek"
+		return "yeterli malzeme ve bilgi gerek"
 	return ""
 
 func prep_do() -> bool:
@@ -7985,7 +7984,8 @@ func _quest_add(q: Dictionary) -> void:
 func quest_prog(q: Dictionary) -> Array:
 	if q.t == "nodeath":
 		return [0 if deaths() > int(q.b0) else 1, 1] if day >= int(q.until) else [0, 1]
-	return [mini(quest_val(q), q.n), q.n]
+	var c := 4 if q.get("b", "") == "field" and str(q.name).begins_with("Tarlaları") else 1   # yazı kare sayar, liste 2×2 parça
+	return [mini(quest_val(q), q.n) * c, q.n * c]
 
 func check_quests() -> void:
 	for q in quests.duplicate():

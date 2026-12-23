@@ -316,13 +316,18 @@ func _ready() -> void:
 	card_d.add_theme_font_size_override("font_size", 14)
 	card_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_d.modulate = Color(1, 1, 1, 0.85)
-	cv.add_child(card_t)
+	cv.add_theme_constant_override("separation", 0)
+	var bas := HBoxContainer.new()   # kapatma düğmesi yalnız başlık satırında: açıklama kartın bütün enini kullansın
+	card_t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bas.add_child(card_t)
+	cv.add_child(bas)
 	cv.add_child(card_d)
 	var cx := _button("")
 	Stil.kapat(cx)
 	cx.pressed.connect(func(): main.view.sel = null)
 	cx.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	ch.add_child(cx)
+	bas.add_child(cx)
 	lay.add_child(card)
 
 	# sağ sütun: açılır paneller ve ana düğmeler
@@ -412,6 +417,8 @@ func _ready() -> void:
 	jh.get_child(1).get_child(1).visible = false   # süs çizgisi: yer anahtara kalsın
 	var ml := Stil.yazi("Kendisi dağıtsın", 14, INK)
 	ml.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ml.set_meta("yz_sabit", true)   # başlık satırı dar: büyük yazıda panel taşmasın
+	free_lbl.set_meta("yz_sabit", true)
 	jh.add_child(ml)
 	jh.move_child(ml, jh.get_child_count() - 2)
 	mgr_btn = Stil.Anahtar.new()
@@ -1400,13 +1407,12 @@ func _ekin_btn_sync(b: Button, ek: String, on: bool) -> void:
 
 ## tarla kartı: bütün tarlanın boyu, getirisi ve şimdiki hâli
 func _field_line(b: Dictionary) -> String:
-	var r := g.field_rect(b.fg)
 	var u := g.field_sum(b.fg)
 	var a := []
 	var ek: String = b.get("cr", "arpa")
 	var har: float = g.grain_k() * u.u * maxf(0.4, u.fert if u.done > 0 else 1.0) * Game.EKIN[ek].y
-	a.append("Ekin: %s (%d tohum)" % [Game.EKIN[ek].n, g.seeds(ek)])
-	a.append("%d×%d, %d kare" % [r.size.x, r.size.y, u.area])
+	a.append("%s (%d tohum)" % [Game.EKIN[ek].n, g.seeds(ek)])
+	a.append("%d kare" % u.area)
 	if har > 0.0:
 		a.append("hasatta ~%d, yılda ~%d %s" % [roundi(har), roundi(har * g.field_turns(ek) / 10.0) * 10, "tahıl" if Game.EKIN[ek].get("ta", false) else "yiyecek"])
 	if Game.EKIN[ek].has("lif"):
@@ -1622,7 +1628,7 @@ func show_depo() -> void:
 			for r in gr[1]:
 				var k := Stil.kutu([7, 3, 7, 3])
 				k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				k.custom_minimum_size = Vector2(180, 0)
+				k.custom_minimum_size = Vector2(186, 0)
 				var h := HBoxContainer.new()
 				h.add_theme_constant_override("separation", 6)
 				k.add_child(h)
@@ -1665,7 +1671,9 @@ func _depo_yer(r: String) -> int:
 
 func render_depo() -> void:
 	var dl := Game.Yig.dolu(g)
-	depo_l.text = "%d depo, %d ambar · odun, taş, yiyecek ve tahıl için %d'er, öteki mallar için %d'er yer.\n%s" % [g.count("store") - g.count_lv("store", 2), g.count_lv("store", 2), g.scap(), Game.Yig.mal_yer(g), ("DOLU: %s. Yeni gelen yerde kalır: bir depo daha kur%s." % [", ".join(dl), " ya da ambara yükselt" if g.tech.has("ambar") else ""]) if not dl.is_empty() else "Bir mal dolunca yenisi yerde kalır; yer açmak için bir depo daha kur."]
+	var sade: int = g.count("store") - g.count_lv("store", 2)
+	var amb: int = g.count_lv("store", 2)
+	depo_l.text = "%s · odun, taş, yiyecek ve tahılın her birine %d, öteki malların her birine %d yer.\n%s" % ["%d depo, %d ambar" % [sade, amb] if sade > 0 and amb > 0 else ("%d ambar" % amb if amb > 0 else "%d depo" % sade), g.scap(), Game.Yig.mal_yer(g), ("DOLU: %s. Yeni gelen yerde kalır: bir depo daha kur%s." % [", ".join(dl), " ya da ambara yükselt" if g.tech.has("ambar") else ""]) if not dl.is_empty() else "Bir mal dolunca yenisi yerde kalır; yer açmak için bir depo daha kur."]
 	depo_l.add_theme_color_override("font_color", Color("ffab8c") if not dl.is_empty() else Color(INK, 0.85))
 	for e in depo_s:
 		var n := int(g.st.get(e[0], 0))
@@ -1906,6 +1914,10 @@ func _card() -> void:
 			d = "%s · bekçi: %d · menzil 6 kare" % [Game.KuleOk.ozet(g, b) if int(b.ok) > 0 else "Oku bitti! " + Game.buyuk(Game.KuleOk.uyari(g).get_slice(": ", 1)),  g.vil.filter(func(v): return v.job != null and v.job.type == "watch" and v.job.b == b).size()]
 		elif b.k == "anit":
 			d = "Kabilenin mirası tamamlandı. Mutluluk +6."
+		elif b.k == "well" and b.done:
+			d = "Kuyuda %d su kaldı · her gün %d dolar\nHastalık getirmez, yakın tarlaları sular" % [int(b.get("wy", 0)), g.well_yield()]
+		elif b.k == "fire":
+			d = "İstifte %d yakacak · bugün %d yanar\nKış sonuna kadar %d gerek%s" % [int(g.st.yk), Game.Odun.bugun(g), Game.Odun.ihtiyac(g), "" if g.count("odunluk") > 0 else ": Odunluk kur"]
 		elif b.k == "totem":
 			d = "Mutluluk +%d · 8 günde bir bilgi verir" % g.faith_bonus()
 		else:
@@ -1917,7 +1929,7 @@ func _card() -> void:
 		card.visible = false
 		return
 	card.custom_minimum_size = Vector2(320, 0) if compact else Vector2(440, 0)
-	card_t.add_theme_font_size_override("font_size", 14 if compact else 16)
+	yazi_boy.ver(card_t, 14 if compact else 16)
 	card_t.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
 	card_t.text = (t + " · " + d) if compact else t
 	card_d.text = d
@@ -1930,7 +1942,7 @@ func _card() -> void:
 		for c in acts.get_children():
 			if c is Button:
 				c.custom_minimum_size = Vector2(0, 30)
-				c.add_theme_font_size_override("font_size", 14)
+				yazi_boy.ver(c, 14)
 	if card.size.x > card.get_combined_minimum_size().x + 1:
 		card.size = Vector2(0, 0)   # büyük karttan küçüğe geçince eski genişlikte kalmasın
 
@@ -2283,8 +2295,8 @@ func render_acts(sel) -> void:
 							acts_role = false
 							show_toast("Bundan sonra %s ekilecek. %s" % [Game.EKIN[key2].n.to_lower(), Game.EKIN[key2].d], false), b.cr == ek)
 				return
-			_act("Ekin: %s ›" % Game.EKIN[b.get("cr", "arpa")].n, func(): acts_role = true)
-			_act("Boyutlandır", func(): main.grow_field(b))
+			_act("Ekin ›", func(): acts_role = true)
+			_act("Boyut", func(): main.grow_field(b))
 			_act("Dinleniyor" if b.rest else "Dinlendir", func(): g.toggle_rest(b), b.rest)
 		if b.k == "shaman" and b.done and not acts_role:
 			_act("Törenler ›", func(): acts_role = true)
@@ -2448,7 +2460,7 @@ func render_kab() -> void:
 		al[0].queue_redraw()
 		al[1].add_theme_color_override("font_color", FIRE if var_mi else Color(0.95, 0.9, 0.8))
 	_gosterge("f", str(g.yiyecek()), float(g.yiyecek()) / maxf(1.0, fc.need_food), "%d gün yeter" % fc.food_days)
-	_gosterge("w", str(int(g.st.yk)), float(g.st.yk) / maxf(1.0, fc.winter_wood), "%s %d gerek" % ["bahara" if fc.s == 3 else "kışa", fc.winter_wood])
+	_gosterge("w", str(int(g.st.yk)), float(g.st.yk) / maxf(1.0, fc.winter_wood), "%d gerek" % fc.winter_wood)
 	_gosterge("wa", str(int(g.st.get("wa", 0))), float(g.st.get("wa", 0)) / maxf(1.0, g.water_need() * 2.0), "günde %d su" % g.water_need())
 	_gosterge("hap", str(roundi(g.avg_hap())), g.avg_hap() / 100.0, Game.mood_word(g.avg_hap()))
 	_durum_yaz(rows)
@@ -3768,15 +3780,22 @@ func hedef_yaz(h: Control, r: Array) -> void:
 func render_goals() -> void:
 	# [ad, şimdi, gereken, ödül]; gereken 0 = yalnız yazı, -1 = ara başlık
 	var rows := []
+	var biten := 0   # tamamlananlar tek satırda toplanır: büyük köyde yapılacaklar altta kalmasın
 	if g.epic_on():
 		rows.append(["Destan: %s · şan %d/%d" % [g.epic_title(), int(g.epic.san), g.epic_max()], 0, -1, ""])
 		for e in Game.EPIC:
-			var ep: Array = [1, 1] if g.epic.done.has(e.k) else g.epic_prog(e.k)
+			if g.epic.done.has(e.k):
+				biten += 1
+				continue
+			var ep: Array = g.epic_prog(e.k)
 			rows.append([e.n, ep[0], ep[1], "+%d şan" % e.s])
 		rows.append(["Köyün hedefleri", 0, -1, ""])
 	for x in g.goal_list():
-		var pr: Array = [1, 1] if g.goals_done.has(x.k) else g.goal_prog(x.k)
-		if not g.goals_done.has(x.k) and pr[0] >= pr[1]:
+		if g.goals_done.has(x.k):
+			biten += 1
+			continue
+		var pr: Array = g.goal_prog(x.k)
+		if pr[0] >= pr[1]:
 			pr = [pr[1], pr[1] + 1] if pr[1] <= 0 else [pr[1], pr[1]]
 		rows.append([x.name, pr[0], pr[1], ""])
 	if not g.quests.is_empty():
@@ -3787,6 +3806,8 @@ func render_goals() -> void:
 				rows.append([q.name, 0, 0, "kış bitince"])
 			else:
 				rows.append([q.name, qp[0], qp[1], ""])
+	if biten > 0:
+		rows.append(["%d hedef tamamlandı" % biten, 1, 1, ""])
 	var left := Game.GOALS.filter(func(x): return x.age > g.age).size()
 	if left > 0:
 		rows.append(["Yeni çağda %d hedef daha açılır." % left, 0, -1, ""])
@@ -4866,7 +4887,7 @@ func _ready_d(root: Control) -> void:
 	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true, "ayar")
 	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true), "foto")
 	_mbtn(mv, "Köy kartı", func(): menu_box.visible = false; main.koy_karti(), "kart")
-	_mbtn(mv, "Hakkında", func(): menu_box.visible = false; show_hakkinda(), "kisi")
+	_mbtn(m[1], "Hakkında", func(): menu_box.visible = false; show_hakkinda(), "kisi")
 	root.add_child(menu_box)
 	# kayıt yuvaları
 	m = _modal(460)
@@ -4883,6 +4904,7 @@ func _ready_d(root: Control) -> void:
 	m = _modal(460)
 	bak_box = m[0]
 	m[2].text = "Yedekle / geri yükle"
+	_modal_kapat(m[2], func(): bak_box.visible = false)
 	m[3].text = "Uygulamayı silersen kayıtlar da silinir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir koda sığar; panoya kopyalanır ve İndirilenler klasörüne yazılır. Tarayıcıdaki köyünü buraya taşımak için orada yedek al, kodu kopyala, burada \"Panodaki koddan geri yükle\"ye bas." if OS.has_feature("android") else "Telefon tarayıcısı uzun süre girilmeyen sitelerin kayıtlarını silebilir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir dosyaya iner, aynı kod panoya da kopyalanır. Başka telefona geçerken de işe yarar."
 	_mbtn(m[1], "Yedek al (dosya indir)", func(): main.backup_export())
 	_mbtn(m[1], "Dosyadan geri yükle", func(): main.backup_from_file())
@@ -4893,6 +4915,7 @@ func _ready_d(root: Control) -> void:
 	m = _modal(560)
 	cfg_box = m[0]
 	m[2].text = "Ayarlar"
+	_modal_kapat(m[2], func(): cfg_box.visible = false)
 	m[3].visible = false
 	cfg_rows = GridContainer.new()
 	cfg_rows.columns = 2
@@ -4905,6 +4928,7 @@ func _ready_d(root: Control) -> void:
 	m = _modal(520)
 	stat_box = m[0]
 	m[2].text = "İstatistik"
+	_modal_kapat(m[2], func(): stat_box.visible = false)
 	stat_lbl2 = m[3]
 	stat_lbl2.add_theme_font_size_override("font_size", 14)
 	stat_graph = Graph.new()

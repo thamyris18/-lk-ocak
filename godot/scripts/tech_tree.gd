@@ -337,14 +337,20 @@ func _detail() -> void:
 	var txt: String = x.d
 	if x.has("req"):
 		txt += "\n\nÖn koşul: %s%s" % [g.tech_def(x.req).name, " (öğrenildi)" if g.tech.has(x.req) else ""]
-	if x.has("need") and s != 0:
+	if x.has("need") and s != 0 and (not x.has("up") or g.age_reqs(x).is_empty()):   # köy şartları listesinde zaten yazar
 		txt += "\nBu çağdan en az %d buluş (%d/%d)" % [int(x.need), g._age_done(int(x.age)), int(x.need)]
 	if s != 0 and x.has("up"):
 		var rq: Array = g.age_reqs(x)
 		if not rq.is_empty():
+			var olan := []
 			txt += "\n\nKöyün hazır olması gerekenler:"
 			for q in rq:
-				txt += "\n%s %s: %s" % ["•", q[0], "tamam" if q[1] else "%d/%d" % [q[2], q[3]]]
+				if q[1]:
+					olan.append(q[0])
+				else:
+					txt += "\n• %s: %d/%d" % [q[0], q[2], q[3]]
+			if not olan.is_empty():
+				txt += "\nTamam: " + ", ".join(olan)
 	if s == 3:
 		var why: String = g.tech_why(x)
 		if why != "" and not why.begins_with("Köy henüz"):
@@ -604,7 +610,7 @@ class TreeCanvas extends Control:
 			if s != 0 and int(x.get("sn", 0)) > 0:
 				sub += " · %d kalay" % int(x.sn)
 			if gate:
-				sub = ("Çağ atlandı" if s == 0 else "Yeni çağ · " + sub)
+				sub = ("Çağ atlandı" if s == 0 else sub)
 			draw_string(f, Vector2(name_x, r.position.y + (39 if not gate else 46)), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 66, 13, Color(1, 1, 1, 0.68) if s != 1 else Color("f0a63a"))
 
 	func _edge(a: Rect2, b: Rect2, on: bool, hl: bool) -> void:

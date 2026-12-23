@@ -29,7 +29,15 @@ func _ayarla(n) -> void:
 	if n is Label and (n.clip_text or n.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING):
 		n.add_theme_font_size_override(a, b + (1 if kat > 0 and b <= 15 else 0))   # dar kutuda kesilmesin
 		return
-	n.add_theme_font_size_override(a, b + (EK[kat] if b <= 15 else (ceili(EK[kat] * 0.5) if b <= 17 else 0)))
+	n.add_theme_font_size_override(a, boy(b))
+
+func boy(b: int) -> int:
+	return b + (EK[kat] if b <= 15 else (ceili(EK[kat] * 0.5) if b <= 17 else 0))
+
+## boyu oyun sırasında değişen yazı (bilgi kartının başlığı): asıl boy her seferinde söylenir
+func ver(n: Control, b: int) -> void:
+	n.set_meta("yb", b)
+	n.add_theme_font_size_override(_tur(n), boy(b))
 
 func sec(k: int) -> void:
 	kat = clampi(k, 0, 2)

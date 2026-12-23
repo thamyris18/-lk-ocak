@@ -241,3 +241,25 @@ func _oyku(m) -> void:
 	gk._process(30.0)
 	gk._process(0.1)
 	ok.append(["gökkuşağı belirir ve söner", ac1 and gk.k == "" and not gk.r.visible])
+	# büyük yazı: başlık açıklamadan küçük kalmaz, işçi paneli sağdan taşmaz
+	ui.open_sheet(ui.jobs_sheet)
+	await bekle()
+	var dar: float = ui.jobs_sheet.get_combined_minimum_size().x
+	ui.yazi_boy.sec(2)
+	await bekle()
+	var gen: float = ui.jobs_sheet.get_combined_minimum_size().x
+	ok.append(["çok büyük yazıda işçi paneli ekrana sığar (%d → %d)" % [dar, gen], ui.jobs_sheet.get_global_rect().end.x <= ek.x + 1])
+	ui.open_sheet(null)
+	m.view.sel = g.bld.filter(func(b): return b.k == "fire")[0]
+	await bekle()
+	ui._card()
+	ok.append(["ocak kartı istifi söyler, başlığı açıklamadan küçük değil", "yakacak" in ui.card_d.text and ui.card_t.get_theme_font_size("font_size") >= ui.card_d.get_theme_font_size("font_size")])
+	ui.yazi_boy.sec(0)
+	m.view.sel = null
+	# hedefler: bitenler tek satır, yapılacaklar üstte
+	g.goals_done = []
+	for x in g.goal_list().slice(0, 5):
+		g.goals_done.append(x.k)
+	ui.render_goals()
+	var hs: Array = ui.goal_rows.filter(func(w): return w[0].visible).map(func(w): return w[2].text)
+	ok.append(["biten hedefler tek satırda toplanır", hs.count("5 hedef tamamlandı") == 1 and not hs.has(g.goal_list()[0].name)])
