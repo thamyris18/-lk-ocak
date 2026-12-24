@@ -509,7 +509,7 @@ class Anahtar extends Button:
 	func _init() -> void:
 		toggle_mode = true
 		focus_mode = Control.FOCUS_NONE
-		custom_minimum_size = Vector2(54, 38)
+		custom_minimum_size = Vector2(54, 44)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		for s in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 			add_theme_stylebox_override(s, StyleBoxEmpty.new())
@@ -632,7 +632,7 @@ static func simgeli(b: Button, ad: String, boy := 19.0) -> void:
 
 static func kapat(b: Button) -> void:
 	b.text = ""
-	b.custom_minimum_size = Vector2(40, 38)
+	b.custom_minimum_size = Vector2(48, 46)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var s := simge("kapat", 18)
 	s.set_anchors_preset(Control.PRESET_CENTER)

@@ -64,7 +64,7 @@ func setup(game: Game, u) -> void:
 	for e in [["tech", "Buluşlar"], ["trad", "Gelenekler"]]:
 		var b: Button = ui._button(e[1])
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(104, 38)
+		b.custom_minimum_size = Vector2(104, 44)
 		b.add_theme_font_size_override("font_size", 14)
 		Stil.giydir(b, "sekme")
 		var k: String = e[0]
@@ -180,7 +180,7 @@ func setup(game: Game, u) -> void:
 		cv.add_child(d)
 		var b: Button = ui._button("Geliştir")
 		Stil.giydir(b, "ana")
-		b.custom_minimum_size = Vector2(0, 40)
+		b.custom_minimum_size = Vector2(0, 44)
 		b.add_theme_font_size_override("font_size", 14)
 		var k2: String = tk
 		b.pressed.connect(func():
@@ -233,7 +233,7 @@ func _strip(dsb: StyleBox, title: String, btn: String, on_press: Callable) -> Di
 	mv.add_child(ml)
 	var b: Button = ui._button(btn)
 	Stil.giydir(b, "ana")
-	b.custom_minimum_size = Vector2(110, 40)
+	b.custom_minimum_size = Vector2(110, 44)
 	b.add_theme_font_size_override("font_size", 14)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(func():

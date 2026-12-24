@@ -438,7 +438,7 @@ func _ready() -> void:
 	mf.add_theme_constant_override("separation", 4)
 	for fk in Game.MGR_F:
 		var fb := _button(Game.MGR_F[fk])
-		fb.custom_minimum_size = Vector2(0, 36)
+		fb.custom_minimum_size = Vector2(0, 44)
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fb.add_theme_font_size_override("font_size", 14)
 		Stil.giydir(fb, "sekme", [4, 5, 4, 7])
@@ -517,7 +517,7 @@ func _ready() -> void:
 		job_rows[rk] = {"note": note, "cnt": cnt, "minus": minus, "plus": plus, "row": r}
 	var jb2: VBoxContainer = jobs_sheet.get_meta("body")
 	kilit_b = _button("")
-	kilit_b.custom_minimum_size = Vector2(0, 40)
+	kilit_b.custom_minimum_size = Vector2(0, 44)
 	kilit_b.add_theme_font_size_override("font_size", 14)
 	kilit_b.pressed.connect(func():
 		kilit_ac = not kilit_ac
@@ -538,7 +538,7 @@ func _ready() -> void:
 		for lv in 3:
 			var pb := _button(Game.PRIOW[lv])
 			pb.toggle_mode = true
-			pb.custom_minimum_size = Vector2(66, 36)
+			pb.custom_minimum_size = Vector2(66, 44)
 			pb.add_theme_font_size_override("font_size", 14)
 			Stil.giydir(pb, "sekme", [4, 4, 4, 6])
 			var pk2: String = pk
@@ -586,7 +586,7 @@ func _ready() -> void:
 		v.add_child(d)
 		r.add_child(v)
 		var bt := _button("")
-		bt.custom_minimum_size = Vector2(84, 40)
+		bt.custom_minimum_size = Vector2(84, 44)
 		bt.add_theme_font_size_override("font_size", 14)
 		var tk2: String = tk
 		bt.pressed.connect(func():
@@ -622,7 +622,7 @@ func _ready() -> void:
 			v.add_child(d)
 			r.add_child(v)
 			var bt := _button("")
-			bt.custom_minimum_size = Vector2(84, 40)
+			bt.custom_minimum_size = Vector2(84, 44)
 			bt.add_theme_font_size_override("font_size", 14)
 			var xk: String = x.k
 			bt.pressed.connect(func():
@@ -1769,6 +1769,7 @@ func show_depo() -> void:
 				iz.add_child(k)
 				depo_s.append([r, n, c, k])
 		var kap := _button("Kapat")
+		kap.custom_minimum_size.y = 44.0
 		Stil.giydir(kap, "ana")
 		kap.pressed.connect(func(): depo_box.visible = false)
 		depo_v.add_child(kap)
@@ -2172,10 +2173,10 @@ func _ready_p4(lay: Control, cv: VBoxContainer) -> void:
 		var row := {"l": l, "name": e[1]}
 		if key != "winter":
 			var mi := _button("−")
-			mi.custom_minimum_size = Vector2(36, 36)
+			mi.custom_minimum_size = Vector2(44, 44)
 			mi.pressed.connect(func(): g.auto[key].thr = maxi(10, g.auto[key].thr - 10); render_kab())
 			var pl := _button("+")
-			pl.custom_minimum_size = Vector2(36, 36)
+			pl.custom_minimum_size = Vector2(44, 44)
 			pl.pressed.connect(func(): g.auto[key].thr = mini(300, g.auto[key].thr + 10); render_kab())
 			r.add_child(mi)
 			r.add_child(pl)
@@ -2268,11 +2269,11 @@ class MIcon extends Control:
 		draw_texture_rect_region(view.sheet_of(n), Rect2(o, z), src)
 
 func _geri_act(f: Callable) -> void:
-	_act("‹", f).custom_minimum_size.x = 40.0
+	_act("‹", f).custom_minimum_size.x = 44.0
 
 func _act(t: String, f: Callable, on := false) -> Button:
 	var b := _button(t)
-	b.custom_minimum_size = Vector2(0, 38)
+	b.custom_minimum_size = Vector2(0, 44)
 	b.add_theme_font_size_override("font_size", 15)
 	if on:
 		b.toggle_mode = true
@@ -2340,7 +2341,7 @@ func render_acts(sel) -> void:
 					_act(R.name, func(): g.set_role(v, rk); acts_role = false, v.role == rk)
 			for q in acts.get_children():   # yirmi iş sığsın: büyük yazıda da olağan boy
 				q.set_meta("yz_sabit", true)
-				q.custom_minimum_size.y = 34.0
+				q.custom_minimum_size.y = 40.0
 			return
 		_act("Takibi bırak" if main.view.follow == v else "Takip et", func(): main.view.follow = null if main.view.follow == v else v)
 		_act("Günlük", func(): render_vlog(v); vlog_box.visible = true)
@@ -3082,7 +3083,7 @@ func ipu_goster(k: String) -> void:
 		var ks: String = I.kat
 		var gb := _button("İnşa'yı aç")
 		gb.add_theme_font_size_override("font_size", 14)
-		gb.custom_minimum_size = Vector2(0, 42)
+		gb.custom_minimum_size = Vector2(0, 44)
 		gb.pressed.connect(func():
 			ipu_kapat()
 			main.view.sel = null
@@ -3093,7 +3094,7 @@ func ipu_goster(k: String) -> void:
 	var tb := _button("Tamam")
 	Stil.giydir(tb, "ana")
 	tb.add_theme_font_size_override("font_size", 14)
-	tb.custom_minimum_size = Vector2(0, 42)
+	tb.custom_minimum_size = Vector2(0, 44)
 	tb.pressed.connect(ipu_kapat)
 	h.add_child(tb)
 	ipu_v.add_child(h)
@@ -3433,7 +3434,7 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	tk.add_child(th)
 	tr.add_child(tk)
 	newg_adb = _button("")
-	newg_adb.custom_minimum_size = Vector2(0, 40)
+	newg_adb.custom_minimum_size = Vector2(0, 44)
 	newg_adb.pressed.connect(func(): _oyk().sor("Köyün adı", newg_ad, true, func(s: String):
 		newg_ad = s
 		newg_adb.text = "Köyün adı: " + s))
@@ -3501,7 +3502,7 @@ func show_ilkkis() -> void:
 		var y := Stil.Yuz.new()
 		y.ui = self
 		y.v = v
-		y.custom_minimum_size = Vector2(42, 42)
+		y.custom_minimum_size = Vector2(44, 44)
 		y.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		q.add_child(y)
 		var a := Stil.sigdir(Stil.yazi(v.name, 13), 13)
@@ -3666,7 +3667,7 @@ func _harita_kur(nv: VBoxContainer) -> void:
 		sg.add_child(h)
 		har_cub.append(c)
 	har_yeni = _button("Başka harita")
-	har_yeni.custom_minimum_size = Vector2(0, 32)
+	har_yeni.custom_minimum_size = Vector2(0, 44)
 	har_yeni.add_theme_font_size_override("font_size", 14)
 	har_yeni.pressed.connect(_harita_zar)
 	sg.add_child(har_yeni)
@@ -3924,11 +3925,11 @@ func _saga_kur(kb: VBoxContainer) -> void:
 	v.add_child(saga_btns)
 	saga_git = _button("Kafileyi yolla")
 	Stil.giydir(saga_git, "ana")
-	saga_git.custom_minimum_size = Vector2(150, 40)
+	saga_git.custom_minimum_size = Vector2(150, 44)
 	saga_git.pressed.connect(saga_yolla)
 	saga_btns.add_child(saga_git)
 	var gor := _button("Haritada göster")
-	gor.custom_minimum_size = Vector2(140, 40)
+	gor.custom_minimum_size = Vector2(140, 44)
 	gor.pressed.connect(func():
 		var s = g.saga.site
 		if s != null:
@@ -4171,7 +4172,7 @@ func fit_modals() -> void:
 			for c in v.find_children("*", "Control", true, false):
 				if c is GridContainer:
 					c.add_theme_constant_override("v_separation", 3)
-				elif c is Button and c.custom_minimum_size.y >= 44.0:
+				elif c is Button and c.custom_minimum_size.y >= 44.0 and c.custom_minimum_size.y < 60.0:   # resimli büyük düğme basılmaz
 					c.custom_minimum_size.y = 40.0
 				elif c is Label and (c.autowrap_mode != TextServer.AUTOWRAP_OFF or "\n" in c.text):
 					c.add_theme_constant_override("line_spacing", 0)
@@ -4399,14 +4400,14 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	# kabile paneli: tüccar düğmesi ve başarımlar
 	kab_trade = _button("Tüccar burada: takas et")
 	kab_trade.add_theme_font_size_override("font_size", 15)
-	kab_trade.custom_minimum_size = Vector2(0, 42)
+	kab_trade.custom_minimum_size = Vector2(0, 44)
 	Stil.giydir(kab_trade, "ana")
 	kab_trade.pressed.connect(func(): open_trade())
 	kb.add_child(kab_trade)
 	kb.move_child(kab_trade, 0)
 	var adv := _button("Şimdi ne yapmalıyım?")
 	adv.add_theme_font_size_override("font_size", 15)
-	adv.custom_minimum_size = Vector2(0, 38)
+	adv.custom_minimum_size = Vector2(0, 44)
 	adv.add_theme_color_override("font_color", FIRE)
 	adv.pressed.connect(func():
 		adv_on = true
@@ -4437,7 +4438,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		var eb := _button("Uzak sefer hazırla")
 		eb.add_theme_font_size_override("font_size", 14)
 		eb.clip_text = true
-		eb.custom_minimum_size = Vector2(60, 40)
+		eb.custom_minimum_size = Vector2(60, 44)
 		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		eb.pressed.connect(show_sefer)
 		xr.add_child(eb)
@@ -4498,7 +4499,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		var b := _button(Game.SCEN[k].name)
 		b.toggle_mode = true
 		b.add_theme_font_size_override("font_size", 14)
-		b.custom_minimum_size = Vector2(0, 38)
+		b.custom_minimum_size = Vector2(0, 44)
 		var kk: String = k
 		b.pressed.connect(func():
 			if main.goals_ever() < Game.SCEN[kk].need:
@@ -4528,7 +4529,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		b.toggle_mode = true
 		b.tooltip_text = p.d
 		b.add_theme_font_size_override("font_size", 14)
-		b.custom_minimum_size = Vector2(0, 34)
+		b.custom_minimum_size = Vector2(0, 44)
 		var pk: String = p.k
 		b.pressed.connect(func():
 			if newg_perks.has(pk):
@@ -4653,7 +4654,7 @@ func _halk_build() -> void:
 	for e in HALK_AD.keys().map(func(q): return [q, HALK_AD[q]]):
 		var b := _button(e[1])
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(0, 34)
+		b.custom_minimum_size = Vector2(0, 44)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 14)
 		Stil.giydir(b, "sekme", [3, 5, 3, 7])
@@ -5398,12 +5399,12 @@ func render_slots() -> void:
 		r.add_child(l)
 		var kk := k
 		var sb := _button("Kaydet")
-		sb.custom_minimum_size = Vector2(76, 40)
+		sb.custom_minimum_size = Vector2(76, 44)
 		sb.pressed.connect(func(): _yuvaya(kk))
 		sb.visible = not main.demo   # açık harita kaydedilmez
 		r.add_child(sb)
 		var lb := _button("Yükle")
-		lb.custom_minimum_size = Vector2(70, 40)
+		lb.custom_minimum_size = Vector2(70, 44)
 		lb.disabled = main.slot_info(k) == "Boş"
 		lb.pressed.connect(func(): _yukle_dene(func(o): return main.slot_load(kk, o), "%d. yuva yüklendi." % kk))
 		r.add_child(lb)
@@ -5442,7 +5443,7 @@ func _gecmis_satir() -> void:
 		q.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		r.add_child(q)
 		var b := _button("Dön")
-		b.custom_minimum_size = Vector2(70, 40)
+		b.custom_minimum_size = Vector2(70, 44)
 		b.pressed.connect(func():
 			_yukle_dene(func(o): return main.gecmis_don(int(e.f), o), "%s: geri dönüldü." % bas))
 		r.add_child(b)
@@ -5467,14 +5468,14 @@ func _cfg_row(t: String, opts: Array, cur: int, f: Callable) -> void:
 		var b := _button(opts[k])
 		b.toggle_mode = true
 		b.button_pressed = k == cur
-		b.custom_minimum_size = Vector2(0, 36)
+		b.custom_minimum_size = Vector2(44, 44)
 		b.add_theme_font_size_override("font_size", 14)
 		Stil.giydir(b, "sekme", [7, 4, 7, 6])
 		var kk: int = k
 		b.pressed.connect(func(): f.call(kk); render_cfg.call_deferred())   # basılan düğme kendi sinyali içinde silinmesin
 		r.add_child(b)
 	var kt := Stil.kutu([10, 2, 5, 2], null, true)
-	kt.custom_minimum_size = Vector2(0, 42)
+	kt.custom_minimum_size = Vector2(0, 44)
 	kt.add_child(r)
 	cfg_rows.add_child(kt)
 
@@ -5628,7 +5629,7 @@ func render_tribes() -> void:
 			var b := _button(e[0])
 			b.add_theme_font_size_override("font_size", 13 if bt.size() < 4 else 11)
 			b.clip_text = true
-			b.custom_minimum_size = Vector2(60, 38)
+			b.custom_minimum_size = Vector2(60, 44)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.size_flags_stretch_ratio = 4.0 + str(e[0]).length()
 			Stil.dar(b, [5, 5, 5, 7])
@@ -5777,7 +5778,7 @@ func _tore_build() -> void:
 			var b := _button(Game.TORE[kk].n)
 			b.toggle_mode = true
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.custom_minimum_size = Vector2(0, 36)
+			b.custom_minimum_size = Vector2(0, 44)
 			b.add_theme_font_size_override("font_size", 14)
 			b.clip_text = true
 			var key: String = kk
@@ -5798,7 +5799,7 @@ func _tore_build() -> void:
 	box.move_child(tk, at)
 	at += 1
 	tore_go = _button("Töreyi koy (geri alınmaz)")
-	tore_go.custom_minimum_size = Vector2(0, 42)
+	tore_go.custom_minimum_size = Vector2(0, 44)
 	Stil.giydir(tore_go, "ana")
 	tore_go.pressed.connect(func():
 		if tore_sel == "":

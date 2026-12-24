@@ -7582,6 +7582,10 @@ func mgr_target() -> Dictionary:
 	if st.wa > wcap() - 5:
 		wn = maxi(0, wn - 1)
 	give.call("water", maxi(1, wn))
+	# küçük köyde oduncu baştan ayrılır: su ve yiyecek herkesi alınca köy ilk 70 günün çoğunu odunsuz geçiriyordu
+	# (12 oyunda bakışların %71'inde depoda 10'dan az odun; bu kuralla %5)
+	if A >= 4 and A < 16 and st.w < 25:
+		give.call("wood", 2 if A >= 7 else 1)
 	if Odun.acil(self) and Odun.gerek(self):
 		give.call("yar", 2)   # ocak sönmesin
 	# zanaat: malzemesi hazır iş varsa bir usta ve bir dikişçi baştan ayrılır (en sona kalınca atölye günün yarısı boştu,
@@ -7651,7 +7655,7 @@ func mgr_target() -> Dictionary:
 	if f != "yapi" and stone_ample():
 		sn_n = mini(sn_n, 1)
 	if st.w < cp - 10:
-		give.call("wood", maxi(1, wd_n))
+		give.call("wood", maxi(1, wd_n) - int(t.wood))
 	if Mad.var_mi(self):
 		sn_n = maxi(sn_n, 1) + (1 if A >= 12 else 0)   # uzaktaki yatağa giden köyü taşsız bırakmasın
 	if st.s < cp - 10 or Mad.var_mi(self):

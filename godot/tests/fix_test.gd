@@ -1328,6 +1328,24 @@ func _init():
 	gmc.st.wa = 0
 	var wt_lo: int = int(gmc.mgr_target().water)
 	ok.append(["su yetmezse yönetici sucu ekler (%d → %d)" % [wt_ok, wt_lo], wt_lo >= wt_ok + 3])
+	# küçük köyde oduncu baştan ayrılır (su ve yiyecek herkesi alınca köy odunsuz kalıyordu)
+	var gku := Game.new()
+	gku.fresh_game()
+	gku.st.merge({"w": 0, "f": 6, "wa": 5}, true)
+	var ku0: int = int(gku.mgr_target().wood)
+	gku.st.w = 60
+	ok.append(["küçük köyde odun azalınca yönetici oduncu ayırır (%d yetişkin, %d oduncu)" % [gku.adults().size(), ku0], ku0 >= 1])
+	# köylü önden ve arkadan: her görünüşün resmi var, yön doğru seçilir
+	var asp: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/atlas2.json"))
+	var eksik_yon := []
+	for n in asp:
+		if n.length() > 5 and n[0] == "p" and n[1] in "mfc" and n[2].is_valid_int() and n.get_slice("_", 1) in ["head", "body", "thigh", "shin"]:
+			for y in ["f", "b"]:
+				if not asp.has(n + y):
+					eksik_yon.append(n + y)
+	ok.append(["her köylü parçasının önden ve arkadan resmi var %s" % [eksik_yon.slice(0, 3)], eksik_yon.is_empty() and asp.has("pm00_headf")])
+	var wvs = load("res://scripts/world_view.gd")
+	ok.append(["aşağı yürüyen önden, yukarı yürüyen arkadan, yana yürüyen yandan", wvs.yon_bul(Vector2(20, 10)) == 1 and wvs.yon_bul(Vector2(-20, -10)) == -1 and wvs.yon_bul(Vector2(20, 1)) == 0])
 	# odun/taş bolken boştakiler çoğunlukla yiyecek toplar
 	gmc.st.f = 10
 	var bush_n := 0

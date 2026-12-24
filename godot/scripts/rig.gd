@@ -280,6 +280,13 @@ static func _dir(a: float) -> Vector2:
 ## Köylüyü çizer. pre: parça ön eki (ör. "pm03"). f: 1 sağa, -1 sola bakar. k: boy katı.
 ## Dönüş: başın tepesi (rol işareti için).
 static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P: Dictionary, p: Vector2, f: float, k: float, col: Color, prop: String, tp: float, ek := {}) -> Vector2:
+	var yon: int = ek.get("yon", 0)   # 1 önden, -1 arkadan (tools/yon.py resimleri)
+	if yon != 0:
+		var Y = _kayit_y.get(pre)
+		if Y == null:
+			Y = _yon_parcalar(sp, pre)
+		if not Y.is_empty():
+			return _draw_yon(ci, tex, sp, pre, Y[0 if yon > 0 else 1], P, p, f, k, col, prop, tp, ek, yon)
 	var thn: float = P.thn
 	var thf: float = P.thf
 	var shn := thn - float(P.knn)
@@ -432,3 +439,167 @@ static func _part(ci: CanvasItem, tex: Texture2D, q, at: Vector2, r: float, ln: 
 	var sr := sin(r) * sc
 	ci.draw_set_transform_matrix(Transform2D(Vector2(cr * f, sr), Vector2(-sr * f, cr), Vector2(p.x + at.x * k * f, p.y + at.y * k)))
 	ci.draw_texture_rect_region(tex, q[1], q[0], col)
+
+
+# ---- önden ve arkadan görünüş ----
+# Köylü 52 derece dönmüştür: ileri yön (baktığı yer) hem yana hem izleyiciye doğrudur. Eklemler yan duruşun
+# açılarından hesaplanıp bu görünüşe izdüşürülür; kısalan kol ve bacak kendiliğinden kısalır.
+const DC := 0.616    # cos 52
+const DS := 0.788    # sin 52
+const EG := 0.34     # izleyiciye yaklaşan nokta ekranda bu kadar aşağı iner
+const KALCA := 1.45  # kalça eklemlerinin ortadan uzaklığı
+
+static var _kayit_y := {}   # ön ek -> [önden, arkadan]; her biri [üst bacak, alt bacak, gövde, baş, yakın omuz, uzak omuz]
+
+static func _yon_parcalar(sp: Dictionary, pre: String) -> Array:
+	var S := []
+	for y in ["f", "b"]:
+		var K := []
+		for n in ["_thigh", "_shin", "_body", "_head"]:
+			if not sp.has(pre + n + y):
+				_kayit_y[pre] = []
+				return []
+			var s: Array = sp[pre + n + y]
+			K.append([Rect2(s[0], s[1], s[2], s[3]), Rect2(-float(s[4]), -float(s[5]), s[2], s[3]), 1.0 / float(s[7])])
+		var b: Array = sp[pre + "_body" + y]
+		var o := TORSO / float(b[7])
+		for q in [8, 10]:
+			K.append(Vector2(float(b[q]) - float(b[4]), float(b[9]) - float(b[5])) * o)
+		S.append(K)
+	_kayit_y[pre] = S
+	return S
+
+## yan duruştaki nokta (ileri, aşağı) ve yana kayma -> ekran
+static func _iz(ileri: float, asagi: float, yan: float, yon: float) -> Vector2:
+	return Vector2(ileri * DC - yan * DS * yon, asagi + EG * (ileri * DS * yon + yan * DC))
+
+## parçayı iki eklem arasına koyar: eni değişmez, boyu eklem aralığına uyar
+static func _ara(ci: CanvasItem, tex: Texture2D, q, a: Vector2, b: Vector2, ln: float, p: Vector2, f: float, k: float, col: Color) -> void:
+	if q == null or absf(f * k) < 0.0001:
+		return
+	var d := b - a
+	var u := d.length()
+	if u < 0.01:
+		return
+	var e: float = q[2] * ln * k
+	var boy: float = q[2] * maxf(u, ln * 0.55) * k
+	d /= u
+	ci.draw_set_transform_matrix(Transform2D(Vector2(d.y * e * f, -d.x * e), Vector2(d.x * boy * f, d.y * boy), Vector2(p.x + a.x * k * f, p.y + a.y * k)))
+	ci.draw_texture_rect_region(tex, q[1], q[0], col)
+
+static func _aci(a: Vector2, b: Vector2) -> float:
+	return -atan2(b.x - a.x, b.y - a.y)
+
+static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, Y: Array, P: Dictionary, p: Vector2, f: float, k: float, col: Color, prop: String, tp: float, ek: Dictionary, yon: int) -> Vector2:
+	var K = _kayit.get(pre)
+	if K == null:
+		K = _parcalar(sp, pre)
+	var yn := float(yon)
+	var thn: float = P.thn
+	var thf: float = P.thf
+	var shn := thn - float(P.knn)
+	var shf := thf - float(P.knf)
+	var boy := maxf(THIGH * cos(thn) + SHIN * cos(shn), THIGH * cos(thf) + SHIN * cos(shf)) + float(P.hop)
+	var lean: float = P.lean
+	var hip := Vector2(0, -boy)
+	# bacaklar
+	var hn := _iz(0, -boy, KALCA, yn)
+	var hf := _iz(0, -boy, -KALCA, yn)
+	var kn := _iz(THIGH * sin(thn), -boy + THIGH * cos(thn), KALCA, yn)
+	var kf := _iz(THIGH * sin(thf), -boy + THIGH * cos(thf), -KALCA, yn)
+	var an := _iz(THIGH * sin(thn) + SHIN * sin(shn), -boy + THIGH * cos(thn) + SHIN * cos(shn), KALCA, yn)
+	var af := _iz(THIGH * sin(thf) + SHIN * sin(shf), -boy + THIGH * cos(thf) + SHIN * cos(shf), -KALCA, yn)
+	# gövde
+	var neck := _iz(TORSO * sin(lean), -boy - TORSO * cos(lean), 0, yn)
+	var gr := atan2(neck.x - hip.x, hip.y - neck.y)
+	var sn: Vector2 = hip + (Y[4] as Vector2).rotated(gr)
+	var sf: Vector2 = hip + (Y[5] as Vector2).rotated(gr)
+	# kollar: omuzdan sarkar, açıları yan duruştaki gibi
+	var uan: float = P.uan
+	var uaf: float = P.uaf
+	var fan := uan + float(P.eln)
+	var faf := uaf + float(P.elf)
+	var en := sn + _iz(UARM * sin(uan), UARM * cos(uan), 0, yn)
+	var ef := sf + _iz(UARM * sin(uaf), UARM * cos(uaf), 0, yn)
+	var yuk := prop.begins_with("c_")
+	var icn := -1.9 if yuk else 0.0     # yükü iki elle ortada tutar
+	var dis := 3.6 if yon > 0 and prop != "" and not yuk and not prop.begins_with("b_") else 0.0   # mızrak, değnek yüzü kapatmasın
+	var wn := en + _iz((FARM - 1.2) * sin(fan), (FARM - 1.2) * cos(fan), icn + dis, yn)
+	var wf := ef + _iz((FARM - 1.2) * sin(faf), (FARM - 1.2) * cos(faf), -icn, yn)
+	var elf := UARM * sin(uaf) + FARM * sin(faf)     # el ne kadar ileride
+	var eln := UARM * sin(uan) + FARM * sin(fan)
+	var dark := Color(col.r * 0.88, col.g * 0.87, col.b * 0.86, col.a)
+	var kurk: bool = ek.get("kurk", false)
+	var ze := "_f" if yon > 0 else "_b"
+	var uzak_once := not (yon > 0 and elf > 3.0)     # önden: öne uzanan uzak kol göğsün önünde
+	var yakin_once := yon < 0 and eln > 3.0 and yuk    # arkadan: kucağındaki yük gövdenin ardında
+	var el := (wn + wf) * 0.5 + Vector2(0, 0.6) if yuk else wn
+	var kal: int = ek.get("kal", 0)
+	if kal == 1 and yon > 0:
+		Props.draw(ci, tex, sp, "sl_kalkan", hip + Vector2(-1.4, -7.4), gr, p, f, k, dark)
+	if prop.begins_with("b_") and yon > 0:
+		Props.draw(ci, tex, sp, prop, _iz(-3.4, -boy - TORSO + 1.6, 0, yn), gr, p, f, k)
+	if uzak_once:
+		_kol_yon(ci, tex, sp, K, sf, ef, wf, kurk, p, f, k, dark)
+	if yakin_once:
+		if yuk:
+			Props.draw(ci, tex, sp, prop, el, 0.0, p, f, k)
+		_kol_yon(ci, tex, sp, K, sn, en, wn, kurk, p, f, k, col)
+	# öne uzanan uyluk (oturma): önden gövdenin önünde, arkadan ardında
+	var otur := thn > 0.8 or thf > 0.8
+	var B := [hf, kf, af, hn, kn, an]
+	if not (otur and yon > 0):
+		_bacak_yon(ci, tex, sp, Y, B, yon, kurk, p, f, k, col, dark)
+	if ek.has("tabure"):
+		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+		(ek.tabure as Callable).call()
+	_part(ci, tex, Y[2], hip, gr, TORSO, p, f, k, col)
+	if otur and yon > 0:
+		_bacak_yon(ci, tex, sp, Y, B, yon, kurk, p, f, k, col, dark)
+	if ek.has("zir"):
+		Props.draw(ci, tex, sp, str(ek.zir) + ze, hip, gr, p, f * float(ek.get("en", 1.0)), k)
+	if not uzak_once:
+		_kol_yon(ci, tex, sp, K, sf, ef, wf, kurk, p, f, k, col)
+	var ha := gr + float(P.hd) * DC
+	_part(ci, tex, Y[3], neck, ha, HEAD, p, f, k, col)
+	if kal == 1 and yon < 0:
+		Props.draw(ci, tex, sp, "sl_kalkan", hip + Vector2(-0.6, -6.6), gr, p, f * 0.9, k)
+	if prop.begins_with("b_") and yon < 0:
+		Props.draw(ci, tex, sp, prop, _iz(-2.6, -boy - TORSO + 1.8, 0, yn), gr, p, f, k)
+	var r := 0.0
+	if prop != "" and not prop.begins_with("b_") and not yuk:
+		var ta := fan + tp
+		r = _aci(Vector2.ZERO, _iz(sin(ta), cos(ta), 0, yn))
+	if yuk and not yakin_once:
+		Props.draw(ci, tex, sp, prop, el, 0.0, p, f, k)
+	if prop == "sl_yay":
+		_kiris(ci, el, r, float(P.get("cek", -1.0)), p, f, k, str(ek.get("ok", "sl_ok0")))
+	if not yakin_once:
+		_kol_yon(ci, tex, sp, K, sn, en, wn, kurk, p, f, k, col)
+	if prop != "" and not prop.begins_with("b_") and not yuk:
+		Props.draw(ci, tex, sp, prop, el, r, p, f, k)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	var top := neck + Vector2(sin(ha), -cos(ha)) * HEAD
+	return p + Vector2(top.x * f, top.y) * k
+
+static func _kol_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, K: Array, s: Vector2, e: Vector2, w: Vector2, kurk: bool, p: Vector2, f: float, k: float, col: Color) -> void:
+	_ara(ci, tex, K[0], s, e, UARM, p, f, k, col)
+	var u := w - e
+	_ara(ci, tex, K[1], e, e + u * (FARM / (FARM - 1.2)), FARM, p, f, k, col)
+	if kurk:
+		Props.draw(ci, tex, sp, "sl_kol2", e, _aci(e, w), p, f, k, col)
+		Props.draw(ci, tex, sp, "sl_kol", s, _aci(s, e), p, f, k, col)
+
+## iki bacak: önden ayak bileği üstte, arkadan uyluk (etek) üstte kalır
+static func _bacak_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, Y: Array, B: Array, yon: int, kurk: bool, p: Vector2, f: float, k: float, col: Color, dark: Color) -> void:
+	for q in [0, 3]:
+		var c := dark if q == 0 else col
+		if yon < 0:
+			_ara(ci, tex, Y[1], B[q + 1], B[q + 2], SHIN, p, f, k, c)
+			_ara(ci, tex, Y[0], B[q], B[q + 1], THIGH, p, f, k, c)
+		else:
+			_ara(ci, tex, Y[0], B[q], B[q + 1], THIGH, p, f, k, c)
+			_ara(ci, tex, Y[1], B[q + 1], B[q + 2], SHIN, p, f, k, c)
+	if kurk:
+		Props.draw(ci, tex, sp, "sl_paca", B[0], _aci(B[0], B[1]), p, f, k, dark)
+		Props.draw(ci, tex, sp, "sl_paca", B[3], _aci(B[3], B[4]), p, f, k)

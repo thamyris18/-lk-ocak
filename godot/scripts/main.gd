@@ -1139,6 +1139,10 @@ func _ready() -> void:
 			else:
 				view.silah_demo = true
 				cam.zoom = Vector2.ONE * 3.2
+		elif hs == "#demoyon":   # köylüler önden, yandan, arkadan
+			view.yon_demo = true
+			cam.zoom = Vector2.ONE * 2.2
+			ui.visible = false
 		elif hs == "#demorig":
 			view.rig_demo = true
 			for k in g.vil.size():
@@ -2783,6 +2787,7 @@ func _demo_bitir() -> void:
 	demo = false
 	g.age_free = false
 	view.rig_demo = false
+	view.yon_demo = false
 	if OS.has_feature("web"):   # sayfa yenilenince yine açık harita gelmesin
 		JavaScriptBridge.eval("history.replaceState(null,'',location.pathname+location.search)")
 

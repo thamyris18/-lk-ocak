@@ -786,6 +786,8 @@ func _draw_all() -> void:
 	for q0 in kule_bos:
 		spr("im_unlem", q0 - Vector2(0, wb * 2.0), 1.5)
 	kule_bos = []
+	if yon_demo:
+		draw_yon_gallery()
 	if silah_demo:
 		draw_silah_gallery()
 	if rig_demo and not lod:
@@ -830,6 +832,27 @@ func draw_silah_gallery() -> void:
 		var p := base + Vector2((q % 6) * 35, (q / 6) * 46)
 		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 		Rig.draw(self, atlas2, SP, _look("m" if q % 2 == 0 else "f", q), P, p, 1.0, 1.0, Color.WHITE, e[1], float(P.tool), e[2])
+
+var yon_demo := false   # #demoyon
+const YON_G := [["walk", ""], ["carry", "c_berry"], ["carryb", "b_wood"], ["spear", "sl_miz1", {"zir": "sl_zirh0", "kal": 1}], ["walk", "", {"zir": "sl_kurk", "kurk": true}], ["elder", "staff"], ["idle", ""], ["sit", ""], ["dance", ""], ["durus", "sl_yay", {"kal": 1}], ["carry", "c_water", {"zir": "sl_kurk", "kurk": true}], ["walk", ""]]
+
+func draw_yon_gallery() -> void:
+	var o := _view_rect()
+	draw_rect(o, Color("6d7d52"))
+	for q in YON_G.size() * 3:
+		var e: Array = YON_G[q / 3]
+		var y := q % 3
+		var P := Rig.pose(e[0], rt + (q / 3) * 0.41)
+		if e[0] == "spear":
+			P.tool = PI - 0.1 - P.uan - P.eln
+		elif e[0] == "elder":
+			P.tool = 3.14
+		var ek: Dictionary = (e[2] as Dictionary).duplicate() if e.size() > 2 else {}
+		ek.yon = [1, 0, -1][y]
+		var p := o.get_center() + Vector2(-172 + (q / 3 % 4) * 92 + y * 27, -34 + (q / 12) * 50)
+		ellipse(p + Vector2(0, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+		var cl: String = ["m", "f", "m", "f", "c"][(q / 3) % 5]
+		Rig.draw(self, atlas2, SP, _look(cl, q / 3 * 3 + 1), P, p, 1.0 if (q / 3) % 2 == 0 else -1.0, 0.68 if cl == "c" else 1.0, Color.WHITE, e[1], float(P.tool), ek)
 
 func draw_rig_gallery() -> void:
 	var vr := _view_rect()
@@ -1494,6 +1517,36 @@ func _cift_okuz(v: Dictionary, p: Vector2, ters: bool) -> void:
 	ellipse(p + Vector2(0, 0.5), 20, 6, Color(0.05, 0.08, 0.03, 0.38))
 	spr("bison_walk%d" % (int(v.an * 4.0) % 4), p, 0.8, ters, OKUZ)
 
+var _yonler := {}   # köylü id -> son görünüş (yürürken yol köşesinde titremesin)
+
+## köylü önden mi (1), arkadan mı (-1), yandan mı (0) görünür: yürürken yoluna, ateş başında ateşe göre;
+## boş dururken arada bir çevresine bakınır. İş yaparken yandan kalır (alet duruşları öyle çizildi).
+func yon_of(v: Dictionary, p: Vector2, kind: String) -> int:
+	var id: int = v.get("id", 0)
+	if not YONLU.has(kind):
+		return 0
+	var d := Vector2.ZERO
+	if not v.path.is_empty():
+		d = Game.iso_v(v.path[0]) - p
+		if d.length_squared() < 9.0:
+			return _yonler.get(id, 0)
+	elif v.job != null and (v.job.type == "hearth" or v.job.type == "dance"):
+		var f: Dictionary = g.fire()
+		d = Game.iso(f.i + 0.5, f.j + 0.5) - p
+	elif kind == "idle" or kind == "durus":
+		return [1, 0, 1, -1][(id * 7 + int(rt / 11.0 + id * 0.37)) % 4]
+	else:
+		return _yonler.get(id, 0)
+	var y := yon_bul(d)
+	_yonler[id] = y
+	return y
+
+## ekrandaki gidiş yönü -> 1 önden, -1 arkadan, 0 yandan
+static func yon_bul(d: Vector2) -> int:
+	return 0 if absf(d.y) <= absf(d.x) * 0.25 else (1 if d.y > 0.0 else -1)
+
+const YONLU := {"walk": true, "elder": true, "carry": true, "carryb": true, "spear": true, "idle": true, "durus": true, "sit": true, "dance": true}
+
 func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	var kind: String = rp[0]
 	var t: float = v.an if (rp[2] or kind != "idle") else rt + float(v.get("id", 0)) * 0.37
@@ -1546,8 +1599,13 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		ring(p, 14, 7)
 	if not kyk:
 		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+	if not kyk:
+		ek.yon = yon_of(v, p, kind)
 	if (kind == "sit" or kind == "kaval" or kind == "davul") and v.job != null and v.job.type == "hearth":
-		draw_stool(p, -1.0 if v.face < 0 else 1.0, k)
+		if ek.get("yon", 0) < 0:
+			ek.tabure = draw_stool.bind(p, 0.0, k)   # arkadan: tabure bacakların önünde kalır, Rig sırasında çizer
+		else:
+			draw_stool(p, -1.0 if v.face < 0 else 1.0, k)
 	var top := Rig.draw(self, atlas2, SP, pre, P, p, -1.0 if v.face < 0 else 1.0, k, Color(1, 1, 1, _al), rp[1], float(P.tool), ek)
 	if kyk:
 		_kayik(p - Vector2(0, 1), int(v.job.yn), true)
@@ -2603,9 +2661,10 @@ func draw_caravan(c: Dictionary, p: Vector2) -> void:
 	ellipse(p + Vector2(2, 1), 24, 5, SHADOW)
 	spr("yuk", p + Vector2(-11 * dx, 2), 0.9, fl)
 	var go: bool = not c.path.is_empty()
+	var ek := {"yon": yon_bul(Game.iso_v(c.path[0]) - p) if go else 0}
 	for q in 2:
 		var P := Rig.pose("walk" if go else "idle", float(c.an) + q * 0.37 if go else rt + q)
-		Rig.draw(self, atlas2, SP, _look("m", 4 + q * 3), P, p + Vector2((6 + q * 9) * dx, q * 2 - 1), dx, 1.0, Color(1, 1, 1, _al), "staff" if q == 1 else "", 3.14)
+		Rig.draw(self, atlas2, SP, _look("m", 4 + q * 3), P, p + Vector2((6 + q * 9) * dx, q * 2 - 1), dx, 1.0, Color(1, 1, 1, _al), "staff" if q == 1 else "", 3.14, ek)
 	banner(p + Vector2(-20 * dx, 0), 32.0, 13.0, 8.0, Color(String(c.col)))
 
 func _look(cl: String, n: int) -> String:
@@ -2654,10 +2713,9 @@ func draw_trw(n: int, p: Vector2) -> void:
 	if a <= 0.01:
 		return
 	var dx := -1 if w.face < 0 else 1
-	if n > 0:
-		var v: Vector2 = Game.iso_v(g.trw_at(TRW_BACK[n] - 0.5)) - Game.iso_v(g.trw_at(TRW_BACK[n] + 0.1))
-		if absf(v.x) > 0.5:
-			dx = -1 if v.x < 0 else 1
+	var v: Vector2 = Game.iso_v(g.trw_at(TRW_BACK[n] - 0.5)) - Game.iso_v(g.trw_at(TRW_BACK[n] + 0.1))
+	if n > 0 and absf(v.x) > 0.5:
+		dx = -1 if v.x < 0 else 1
 	if n == 1:
 		draw_pack(p, dx, go, w.an, a)
 		var h: Vector2 = Game.iso_v(g.trw_at(0.0)) + Vector2(-2 * dx, -13)
@@ -2670,7 +2728,7 @@ func draw_trw(n: int, p: Vector2) -> void:
 		return
 	ellipse(p + Vector2(1, 1), 8, 3, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
 	var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", float(w.an) + n * 0.4)
-	Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 7 if n == 0 else 5), P, p, float(dx), 1.0, Color(1, 1, 1, a), "staff" if n == 0 else "b_wood", float(P.tool))
+	Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 7 if n == 0 else 5), P, p, float(dx), 1.0, Color(1, 1, 1, a), "staff" if n == 0 else "b_wood", float(P.tool), {"yon": yon_bul(v) if go else 0})
 
 
 # ---------------- kıyı süsleri, sıçrayan balık, kuşlar, kıvılcım ----------------
