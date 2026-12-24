@@ -231,6 +231,24 @@ static func yazi(t: String, boy: int, renk = null, sar := false) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
+## dar kutudaki tek satır: sığmayan yazı üç noktayla kesilmesin, önce küçülür (en az 11)
+static func sigdir(l: Label, boy: int) -> Label:
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.set_meta("sig", boy)
+	l.resized.connect(sig_ayar.bind(l))
+	return l
+
+static func sig_ayar(l: Label) -> void:
+	if l.size.x < 8.0:
+		return
+	var f := l.get_theme_font("font")
+	var b: int = l.get_meta("sig")
+	while b > 11 and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > l.size.x - 2.0:
+		b -= 1
+	if l.get_theme_font_size("font_size") != b:
+		l.add_theme_font_size_override("font_size", b)
+
 const YAZI := preload("res://assets/yazi/baslik.ttf")
 ## başlık yazı tipi (yontma taş havasında)
 static func tac(l: Control) -> Control:

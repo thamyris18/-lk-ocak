@@ -20,6 +20,12 @@ func _geldi(n: Node) -> void:
 func _ayarla(n) -> void:
 	if not is_instance_valid(n) or not n.is_inside_tree() or not ui.is_ancestor_of(n) or ui.ust_bar.is_ancestor_of(n) or (n.has_meta("yz_sabit") or n.get_parent().has_meta("yz_sabit")):
 		return
+	if n.has_meta("sig"):   # dar satır: istenen boy büyür, sığmazsa kendisi küçülür
+		if not n.has_meta("sig0"):
+			n.set_meta("sig0", n.get_meta("sig"))
+		n.set_meta("sig", int(n.get_meta("sig0")) + EK[kat])
+		ui.Stil.sig_ayar(n)
+		return
 	var a := _tur(n)
 	if not n.has_meta("yb"):
 		if kat == 0:

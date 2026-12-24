@@ -93,7 +93,7 @@ const BD := {
 	"market": {"name": "Pazar yeri", "cost": {"w": 40, "s": 30}, "work": 14.0, "desc": "Dost komşularla ticaret yolu açılır: kervanlar düzenli mal getirir. Kabile panelindeki Komşular bölümünden yol ve ittifak kurulur.", "tech": "ticaret"},
 	"fire": {"name": "Ocak", "cost": {"w": 0, "s": 0}, "work": 0.0, "desc": "Kabilenin kalbi."},
 }
-const BORDER := ["hut", "field", "store", "odunluk", "well", "road", "kopru", "oyun", "fence", "trap", "lodge", "fish", "pottery", "workshop", "gergi", "tailor", "rack", "ogut", "firin", "tezgah", "dokum", "healer", "otcu", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "market", "anit", "mesale", "ciceklik", "kutuk", "flama", "kafatasi", "kapi", "iskele", "ari", "bahce"]
+const BORDER := ["hut", "field", "store", "odunluk", "well", "road", "kopru", "oyun", "fence", "trap", "lodge", "fish", "pottery", "workshop", "gergi", "tailor", "rack", "ogut", "firin", "tezgah", "dokum", "healer", "otcu", "forester", "grave", "totem", "shaman", "menhir", "pen", "wall", "swall", "tower", "market", "anit", "mesale", "ciceklik", "kutuk", "flama", "kafatasi", "kapi", "iskele", "ari", "bahce", "set"]
 const ROLES := [
 	{"k": "wood", "name": "Oduncu", "note": "Ağaç keser"},
 	{"k": "stone", "name": "Taşçı", "note": "Kaya kırar; bulunan yataklardan bakır, obsidyen ve tuz getirir"},
@@ -1405,8 +1405,15 @@ func war_tick() -> void:
 				if v.job != null and v.job.type == "assault":
 					v.job = null
 		elif camp.sp and near.is_empty() and not vil.any(func(v): return v.job != null and v.job.type in ["assault", "fight"]):
-			# saldırı dağıldı: savunucular kampa çekilir
-			pass
+			# saldırı dağıldı: yarım gün kimse dönmezse emir düşer (kalan savunucular kampta durur, yeniden saldırılabilir)
+			if not camp.has("bos"):
+				camp.bos = t
+			elif t - float(camp.bos) > DAY * 0.5:
+				camp.erase("bos")
+				camp.atk = false
+				say("Kamp saldırısı dağıldı, savaşçılar köye döndü. Kampta %d akıncı kaldı; iyileşince yeniden saldır." % campers.size(), true, camp.x, camp.y)
+		elif camp.has("bos"):
+			camp.erase("bos")
 
 func update_campers(dt: float) -> void:
 	for w in campers.duplicate():
@@ -7936,7 +7943,7 @@ func _quest_pool() -> Array:
 	if count("shaman") > 0:
 		out.append({"t": "c", "c": "rit", "n": int(qc.get("rit", 0)) + 2, "name": "%d ritüel yap"})
 	if tech.has("sanat") or count("totem") > 0:
-		out.append({"t": "cult", "n": int(cult) + 30 * big, "name": "Kültürü %d'e çıkar"})
+		out.append({"t": "cult", "n": int(cult) + 30 * big, "name": "Kültürü %s çıkar" % sayi_e(int(cult) + 30 * big)})
 	if TECH.any(func(x): return tech_avail(x)):
 		out.append({"t": "tech", "n": tech.size() + 1, "name": "Yeni bir buluş öğren"})
 	if specs.any(func(sp): return not sp.found):
@@ -8370,7 +8377,7 @@ func _resolve_event(k: int) -> void:
 				for v in vil:
 					release(v)
 					v.job = null
-					vlog(v, "%s'nde dans etti." % e.t)
+					vlog(v, "%snde dans etti." % e.t)
 				stats.fest = stats.get("fest", 0) + 1
 				toast.emit("%s başladı! Bugün herkes ocağın başında." % e.t, false)
 			else:
@@ -10266,6 +10273,17 @@ static func ek(ad: String, hal: String) -> String:
 		"e": s = ("y" if unlu else "") + genis
 		"den": s = ("t" if bitis in "fstkçşhp" else "d") + genis + "n"
 	return ad + "'" + s
+
+## sayıya yönelme eki: 40'a, 42'ye, 100'e
+static func sayi_e(n: int) -> String:
+	var ek_s := "e"
+	if n % 10 > 0:
+		ek_s = ["", "e", "ye", "e", "e", "e", "ya", "ye", "e", "a"][n % 10]
+	elif n % 100 > 0:
+		ek_s = ["", "a", "ye", "a", "a", "ye", "a", "e", "e", "a"][n % 100 / 10]
+	elif n == 0:
+		ek_s = "a"
+	return "%d'%s" % [n, ek_s]
 
 static func buyuk(s: String) -> String:
 	return ("İ" if s.begins_with("i") else s.left(1).to_upper()) + s.substr(1)

@@ -488,11 +488,8 @@ func _ready() -> void:
 		v.add_theme_constant_override("separation", -3)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ih.add_child(v)
-		var n := Stil.yazi(R.name, 15 if R.name.length() <= 7 else 13)
-		n.clip_text = true
-		var note := Stil.yazi("", 13, Color(INK, 0.66))
-		note.clip_text = true
-		note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var n := Stil.sigdir(Stil.yazi(R.name, 15), 15)
+		var note := Stil.sigdir(Stil.yazi("", 13, Color(INK, 0.66)), 13)
 		v.add_child(n)
 		v.add_child(note)
 		var minus := _button("−")
@@ -1000,6 +997,9 @@ func _render_build() -> void:
 		b.modulate = Color(1, 1, 1, 0.62 if lock else 1.0)
 		b.get_meta("icon").dim = lock or not ok
 	build_note.text = BCAT[bcat].d + " Soluk yapının altında gereken buluş yazar."
+	# sığmıyorsa hiç görünmez: panelin dibinde yarım satır kalıyordu (kartlar kendini anlatıyor)
+	var bs: ScrollContainer = build_grid.get_parent().get_parent()
+	build_note.visible = bs.size.y < 50.0 or build_grid.get_combined_minimum_size().y + 48.0 <= bs.size.y
 
 ## inşa kartının resmi: oyundaki çizim, yoksa sade kodla çizim
 class BIcon extends Control:
@@ -1213,6 +1213,9 @@ func render_jobs() -> void:
 			row.note.text = Game.BD[R.need].name if lock else "%d/%d yer" % [cnt[R.k], sl]
 		else:
 			row.note.text = JOBN.get(R.k, "")
+		Stil.sig_ayar(row.note)
+		for q: Control in [row.minus, row.cnt, row.plus]:   # kilitli işte düğme yok: yapının adı sığsın
+			q.visible = not gizli
 		row.minus.disabled = cnt[R.k] == 0
 		row.plus.disabled = fc == 0 or cnt[R.k] >= sl
 	kilit_b.visible = kilitli > 0
@@ -1283,7 +1286,7 @@ func show_toast(msg: String, warn: bool) -> void:
 			var kac: int = int(c.get_meta("kac", 1)) + 1
 			c.set_meta("kac", kac)
 			var cl: Label = c.get_child(0)
-			cl.text = "%s  ×%d" % [msg, kac]
+			cl.text = "%s ×%d" % [msg, kac]
 			cl.custom_minimum_size.x = minf(290, 8 * cl.text.length())
 			_toast_sure(c)
 			return
@@ -1361,7 +1364,7 @@ func _toast_yer() -> void:
 		if c.is_queued_for_deletion():
 			continue
 		var h := c.get_combined_minimum_size().y
-		var ok: bool = not mo and not main.view.cizim() and y + h <= alt
+		var ok: bool = not mo and not main.view.cizim() and y + h <= minf(alt, get_viewport().get_visible_rect().size.y - 4.0)
 		c.visible = ok
 		if ok:
 			y += h + 4.0
@@ -1441,6 +1444,11 @@ func set_hint(t: String) -> void:
 	hint_lbl.text = t
 	ekin_row.visible = main.view.mode == "field" and t != ""
 	yik_row.visible = main.view.mode == "yik" and t != ""
+	for sr: Control in [ekin_row, yik_row]:   # dar ekranda İnşa düğmesinin üstüne çıkar
+		var yk: float = -10.0 - (mainrow.size.y + 6.0 if sr.global_position.x + sr.get_combined_minimum_size().x > mainrow.global_position.x - 4.0 else 0.0)
+		if absf(sr.offset_bottom - yk) > 0.5:
+			sr.offset_bottom = yk
+			sr.offset_top = yk - 46.0
 	if yik_row.visible:
 		for sz in yik_b:
 			yik_b[sz].set_pressed_no_signal(sz == main.yik_suz)
@@ -1932,12 +1940,12 @@ func _card() -> void:
 		main.view.sel = null
 		card.visible = false
 		return
-	card.custom_minimum_size = Vector2(320, 0) if compact else Vector2(440, 0)
+	card.custom_minimum_size = Vector2(320, 0) if compact else Vector2(clampf(mainrow.global_position.x - card.global_position.x - 8.0, 320.0, 440.0) if mainrow.is_visible_in_tree() else 440.0, 0)   # "Büyük" arayüzde İnşa düğmesine binmesin
 	yazi_boy.ver(card_t, 14 if compact else 16)
 	card_t.autowrap_mode = TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
 	card_t.text = (t + " · " + d) if compact else t
 	card_d.text = d
-	card_d.visible = not compact
+	card_d.visible = not compact and not (acts_role and sel.has("hunger"))   # iş listesi uzun: kart ekrandan taşmasın
 	card_t.add_theme_color_override("font_color", INK if compact else FIRE)
 	_card_resim(sel, compact)
 	card.visible = true
@@ -2151,6 +2159,9 @@ class MIcon extends Control:
 		draw_texture_rect_region(view.sheet_of(n), Rect2(o + Vector2(0, 1.2), z), src, Color(0, 0, 0, 0.45))
 		draw_texture_rect_region(view.sheet_of(n), Rect2(o, z), src)
 
+func _geri_act(f: Callable) -> void:
+	_act("‹", f).custom_minimum_size.x = 40.0
+
 func _act(t: String, f: Callable, on := false) -> Button:
 	var b := _button(t)
 	b.custom_minimum_size = Vector2(0, 38)
@@ -2203,7 +2214,7 @@ func render_acts(sel) -> void:
 	if sel.has("hunger"):
 		var v: Dictionary = sel
 		if acts_sil and Game.Don.savasci(v):
-			_act("‹", func(): acts_sil = false)
+			_geri_act(func(): acts_sil = false)
 			_act("Kendisi seçsin", func(): silah_sec(v, ""), v.wc == "")
 			for sk in Game.Don.S:
 				if g.tech.has(Game.Don.S[sk].tech):
@@ -2213,12 +2224,15 @@ func render_acts(sel) -> void:
 					sb.add_theme_constant_override("icon_max_width", 24)
 			return
 		if acts_role:
-			_act("‹", func(): acts_role = false)
+			_geri_act(func(): acts_role = false)
 			_act("Serbest", func(): g.set_role(v, ""); acts_role = false, v.role == "")
 			for R in Game.ROLES:
 				var rk: String = R.k
 				if v.role == rk or g.want.get(rk, 0) < g.slots(rk):
 					_act(R.name, func(): g.set_role(v, rk); acts_role = false, v.role == rk)
+			for q in acts.get_children():   # yirmi iş sığsın: büyük yazıda da olağan boy
+				q.set_meta("yz_sabit", true)
+				q.custom_minimum_size.y = 34.0
 			return
 		_act("Takibi bırak" if main.view.follow == v else "Takip et", func(): main.view.follow = null if main.view.follow == v else v)
 		_act("Günlük", func(): render_vlog(v); vlog_box.visible = true)
@@ -2266,7 +2280,7 @@ func render_acts(sel) -> void:
 			return
 		var guc := Game.Yik.gucler(g, b)
 		if acts_role and not guc.is_empty():
-			_act("‹", func(): acts_role = false)
+			_geri_act(func(): acts_role = false)
 			var bit := Game.Yik.bitisik(g, b)
 			for gk in guc:
 				var gk2: String = gk
@@ -2290,7 +2304,7 @@ func render_acts(sel) -> void:
 					show_toast("%s (%d odun, %d taş): %s" % [Game.UPG[b.k].name, Game.UPG[b.k].cost.w, Game.UPG[b.k].cost.s, why], false))
 		if b.k == "field" and b.done:
 			if acts_role:
-				_act("‹", func(): acts_role = false)
+				_geri_act(func(): acts_role = false)
 				for ek in Game.EKIN:
 					if g.ekin_known(ek):
 						var key2: String = ek
@@ -2306,7 +2320,7 @@ func render_acts(sel) -> void:
 			_act("Törenler ›", func(): acts_role = true)
 		if b.k == "shaman" and b.done and acts_role:
 			# tören listesi ayrı sayfada: kart ekrana sığsın
-			_act("‹", func(): acts_role = false)
+			_geri_act(func(): acts_role = false)
 			for rk2 in Game.RITUALS:
 				var rkey: String = rk2
 				if g.age < int(Game.RITUALS[rkey].get("age", 0)):
@@ -2395,7 +2409,7 @@ func render_kab() -> void:
 	if g.wolves_active(): hz.append("kurtlar")
 	var rows := [
 		"Mevsim: %s · %s" % [Game.SEASONS[fc.s], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)],
-		"Yiyecek: %d%s%s · günde %d yenir · %d gün yeter" % [g.sofra(), (" (%d çiğ et, %d kuru et)" % [g.st.et, g.st.ke]) if g.st.et + g.st.ke > 0 else "", (" + %d tahıl ve un" % (g.st.ta + g.st.un)) if g.st.ta + g.st.un > 0 else "", fc.eat_now, fc.food_days],
+		"Yiyecek: %d%s%s · günde %d yenir · %d gün yeter" % [g.sofra(), " (%s)" % ", ".join(([] if g.st.et <= 0 else ["%d çiğ et" % g.st.et]) + ([] if g.st.ke <= 0 else ["%d kuru et" % g.st.ke])) if g.st.et + g.st.ke > 0 else "", (" + %d tahıl ve un" % (g.st.ta + g.st.un)) if g.st.ta + g.st.un > 0 else "", fc.eat_now, fc.food_days],
 		"Kış hazırlığı: %d yiyecek %s · %d yakacak %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "hazır" if g.st.yk >= fc.winter_wood else (("yarılacak: %d odun" % fc.wood_req) if fc.ok_wood else ("eksik (%d var)" % g.st.yk + ("" if g.count("odunluk") > 0 else (", Odunluk yapılıyor" if Game.Odun.bekliyor(g) else ", Odunluk kur"))))],
 		"Bozulma: günde ~%d yiyecek · çömlek ve tuz korur, kuru et bozulmaz" % fc.spoil,
 		("Depo yeri: %d · kışa %d gerekir, SIĞMAZ: depo ya da ambar kur" % [g.scap(), fc.store_need]) if fc.cap_short and fc.s < 3 else "Depo yeri: %d (odun, taş, yiyecek, tahıl) · öteki mallar %d%s" % [g.scap(), Game.Yig.mal_yer(g), "" if Game.Yig.dolu(g).is_empty() else " · eksik yer: " + ", ".join(Game.Yig.dolu(g).slice(0, 4))],
@@ -3931,7 +3945,7 @@ func fit_modals() -> void:
 		var room: float = (p.get_parent() as Control).size.y - 34.0
 		# uzun metinli kartta seçenekler ekran dışında kalmasın: önce resim incelir, 46 pikselden aza düşerse kalkar
 		# (kart ilk ölçülürken yazı daha sarılmamış, boyu yanlış olabiliyor)
-		for art in [ev_art, win_art]:
+		for art in [ev_art, win_art, age_art]:
 			if art != null and art.get_parent() == v:
 				if not art.has_meta("tam"):
 					art.set_meta("tam", art.custom_minimum_size.y)
@@ -3941,6 +3955,32 @@ func fit_modals() -> void:
 				if ay >= 46.0 and absf(art.custom_minimum_size.y - ay) > 0.5:
 					art.custom_minimum_size.y = ay
 				art.visible = ay >= 46.0
+		# birkaç piksel için kaydırma çubuğu çıkmasın: önce satır araları daralır
+		var say := 0
+		for c in v.get_children():
+			if c is Control and c.visible:
+				say += 1
+		var ara0: int = v.get_meta("ara0", v.get_theme_constant("separation"))
+		v.set_meta("ara0", ara0)
+		var ara: int = v.get_theme_constant("separation")
+		var fazla: float = v.get_combined_minimum_size().y + (ara0 - ara) * maxi(0, say - 1) - room
+		var yeni: int = ara0
+		if say > 1 and fazla > 0.0 and fazla <= (ara0 - 2) * (say - 1):
+			yeni = ara0 - ceili(fazla / (say - 1))
+		elif say > 1 and fazla > 0.0 and fazla < 42.0 and not p.has_meta("sik"):   # yetmezse iç aralıklar ve düğmeler biraz basılır (bir kez)
+			p.set_meta("sik", true)
+			yeni = 3
+			for c in v.find_children("*", "Control", true, false):
+				if c is GridContainer:
+					c.add_theme_constant_override("v_separation", 3)
+				elif c is Button and c.custom_minimum_size.y >= 44.0:
+					c.custom_minimum_size.y = 40.0
+				elif c is Label and (c.autowrap_mode != TextServer.AUTOWRAP_OFF or "\n" in c.text):
+					c.add_theme_constant_override("line_spacing", 0)
+		elif p.has_meta("sik") and fazla > 0.0:
+			yeni = 3
+		if yeni != ara:
+			v.add_theme_constant_override("separation", yeni)
 		var want: float = minf(v.get_combined_minimum_size().y, maxf(120.0, room))
 		if absf(sc.custom_minimum_size.y - want) > 0.5 or not p.has_meta("fit"):
 			p.set_meta("fit", true)
@@ -4484,12 +4524,14 @@ func render_halk() -> void:
 		r.yuz.v = v
 		r.yuz.queue_redraw()
 		r.ad.text = v.name
+		Stil.sig_ayar(r.ad)
 		r.ad.add_theme_color_override("font_color", FIRE if int(v.id) == g.chief else INK)
 		var alt: String = "Reis · " if int(v.id) == g.chief else ""
 		alt += "%d yaş · %s" % [int(v.age), "çocuk" if v.child else _rn(v.role)]
 		if v.sick:
 			alt += " · hasta"
 		r.alt.text = alt
+		Stil.sig_ayar(r.alt)
 		r.alt.add_theme_color_override("font_color", Color("ffab8c") if v.sick else Color(INK, 0.72))
 		r.hap.o = v.hap / 100.0
 		r.hap.renk = Color("e5664a") if v.hap < 35 else (FIRE if v.hap < 65 else Color("8fc653"))
@@ -4535,9 +4577,7 @@ func _halk_satir() -> Dictionary:
 	r.ad = Stil.yazi("", 15)
 	r.alt = Stil.yazi("", 13)
 	for l in [r.ad, r.alt]:
-		l.clip_text = true
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		w.add_child(l)
+		w.add_child(Stil.sigdir(l, 15 if l == r.ad else 13))
 	var ara := Control.new()
 	ara.custom_minimum_size = Vector2(0, 4)
 	ara.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -4579,7 +4619,7 @@ func show_back(head: String) -> void:
 	g.speed = 0
 	_sync_speed()
 	var fc := g.forecast()
-	var rows := [head, ""]
+	var rows := [head]
 	rows.append("Gün %d · %s · %s" % [g.day + 1, Game.SEASONS[g.season()], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)])
 	rows.append("%d köylü · yiyecek %d gün yeter · tehlike: %s" % [g.vil.size(), fc.food_days, g.threat_word()])
 	if g.scen != "" and not g.won:
@@ -4593,9 +4633,8 @@ func show_back(head: String) -> void:
 	# son olaylar: beceri artışı gibi önemsizler atlanır (yalnız onlar varsa bölüm hiç yazılmaz)
 	var imp := g.elog.filter(func(e): return e.get("w", false) or not MINOR.any(func(m): return m in str(e.m)))
 	if not imp.is_empty():
-		rows.append("")
 		rows.append("Son olaylar:")
-		for e in imp.slice(-3):
+		for e in imp.slice(-3 if get_viewport().get_visible_rect().size.y > 380.0 and yazi_boy.kat == 0 else -2):
 			rows.append("· Gün %d: %s" % [e.d + 1, e.m])
 	back_lbl.text = "\n".join(rows)
 	back_box.visible = true
@@ -4720,10 +4759,8 @@ func _mal(res: String, n: int) -> HBoxContainer:
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(v)
 	var a := Stil.yazi("%d %s" % [n, "bakır" if res == "cu" else Game.RESN[res].trim_suffix(" tohumu")], 15)
-	a.clip_text = true
-	a.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	v.add_child(a)
-	var b := Stil.yazi("", 13, Color(INK, 0.7))
+	v.add_child(Stil.sigdir(a, 15))
+	var b := Stil.sigdir(Stil.yazi("", 13, Color(INK, 0.7)), 13)
 	v.add_child(b)
 	h.set_meta("alt", b)
 	return h
@@ -4735,6 +4772,8 @@ func _trade_sync() -> void:
 		trade_ui[k][0].text = "sende %d" % sende
 		trade_ui[k][0].add_theme_color_override("font_color", Color("ffab8c") if sende < int(o.gn) else Color(INK, 0.7))
 		trade_ui[k][2].text = ("tohum · " if o.get.begins_with("to_") else "") + ("%d kez kaldı" % o.left if o.left > 0 else "bitti")
+		for q in [0, 2]:
+			Stil.sig_ayar(trade_ui[k][q])
 		trade_ui[k][1].disabled = not g.can_trade(o)
 
 func edge_hit(p: Vector2):

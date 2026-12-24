@@ -155,7 +155,7 @@ static func ozet(g, b: Dictionary) -> String:
 	var ag := _agaclar(g, b)
 	var b1 := ag.filter(func(o): return o.amt > 0).size()
 	var f1 := ag.filter(func(o): return o.amt <= 0 and o.has("fd")).size()
-	return "%d büyük ağaç · %d fidan · %d kütük. İşaretli alanda ormancı diker ve keser; fidan 5 günde ağaç olur." % [b1, f1, ag.size() - b1 - f1]
+	return "%d büyük ağaç · %d fidan · %d kütük. İşaretli alanda ormancı diker ve keser; fidan 5 günde ağaç olur" % [b1, f1, ag.size() - b1 - f1]
 
 static func yaz(g) -> Array:
 	return g.res.filter(func(o): return o.has("yeni")).map(func(o): return [o.i, o.j, o.amt, o.rg, o.v, 1 if o.has("fd") else 0])

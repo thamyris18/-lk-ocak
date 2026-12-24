@@ -296,15 +296,10 @@ func _init():
 			break
 	ok.append(["köy yakınındaki yangın söndürülür", doused])
 	var fl = null
-	for sp in gn.shore:
-		if gn.can_place(sp.i, sp.j, "field"):
-			fl = gn.add_bld("field", sp.i, sp.j, true)
+	for q in Game.Sel.bolge(gn):   # göl kıyısı taşmaz: tarla akarsuyun taşacağı kareye
+		if gn.can_place(q % Game.N, q / Game.N, "field"):
+			fl = gn.add_bld("field", q % Game.N, q / Game.N, true)
 			break
-	if fl == null:
-		for sp in gn.shore:
-			for dd in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if fl == null and gn.can_place(sp.i + dd.x, sp.j + dd.y, "field") and gn.near_water(sp.i + dd.x, sp.j + dd.y):
-					fl = gn.add_bld("field", sp.i + dd.x, sp.j + dd.y, true)
 	if fl == null:
 		ok.append(["sel ekini götürür, toprağı besler (yer yok, atlandı)", true])
 	else:
@@ -350,8 +345,7 @@ func _init():
 	var cleared := false
 	for n in 8000:
 		gw.update(0.05)
-		gw.t = minf(gw.t, gw.day * Game.DAY + Game.DAY * 0.6)
-		if gw.camp == null:
+		if gw.camp == null or not gw.camp.atk:   # kazanıldı ya da dağıldı: emir sonsuza dek açık kalmasın
 			cleared = true
 			break
 		if gw.over:

@@ -309,7 +309,7 @@ func refresh() -> void:
 	if k == key:
 		return
 	key = k
-	kp_lbl.text = "Bilgi: %d  ·  %s" % [g.kp, Game.AGES[g.age]]
+	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
 	tabs.trad.disabled = g.age < 1
 	if tab == "tech":
 		canvas.relayout()
@@ -333,7 +333,7 @@ func _detail() -> void:
 	var s := state(x)
 	var col: Color = [GOOD, FIRE, INK, Color(1, 0.6, 0.5), Color(1, 1, 1, 0.55)][s]
 	d_state.add_theme_color_override("font_color", col)
-	d_state.text = ["Öğrenildi", "Şimdi alınabilir", "Bilgi yetmiyor (%d/%d)" % [g.kp, int(x.cost)], "Koşul eksik", "Sonraki çağlarda"][s] + "  ·  " + Game.AGES[int(x.age)]
+	d_state.text = ["Öğrenildi", "Şimdi alınabilir", "Bilgi yetmiyor (%d/%d)" % [g.kp, int(x.cost)], "Koşul eksik", "Sonraki çağlarda"][s] + " · " + Game.AGES[int(x.age)]
 	var txt: String = x.d
 	if x.has("req"):
 		txt += "\n\nÖn koşul: %s%s" % [g.tech_def(x.req).name, " (öğrenildi)" if g.tech.has(x.req) else ""]

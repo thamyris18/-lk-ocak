@@ -43,6 +43,8 @@ func _init(u) -> void:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ic.add_child(l)
 		b.add_child(ic)
+		ic.minimum_size_changed.connect(func():   # büyük yazıda yerin adı düğmeden taşmasın
+			b.custom_minimum_size.y = maxf(62.0, ic.get_combined_minimum_size().y + 12.0))
 		b.pressed.connect(func():
 			yer = k
 			yaz())
