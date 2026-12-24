@@ -585,10 +585,10 @@ class TreeCanvas extends Control:
 				o.border_color = Color(1, 0.92, 0.7)
 				o.set_border_width_all(2)
 				draw_style_box(o, r.grow(3))
-			var ink := INK if s <= 2 else Color(1, 1, 1, 0.5 if s == 3 else 0.35)
+			var ink := INK if s <= 2 else Color(1, 1, 1, 0.78 if s == 3 else 0.62)   # kilitli kart da okunmalı
 			var name_x := r.position.x + 46
 			var im_r := Rect2(r.position + Vector2(7, 5), Vector2(33, r.size.y - 10))
-			Stil.ciz(self, tt.ui.main.view, Stil.BULUS.get(x.k, "ik_kp"), im_r, Color(1, 1, 1, [1.0, 1.0, 0.95, 0.5, 0.35][s]), s < 3)
+			Stil.ciz(self, tt.ui.main.view, Stil.BULUS.get(x.k, "ik_kp"), im_r, Color(1, 1, 1, [1.0, 1.0, 0.95, 0.7, 0.5][s]), s < 3)
 			# durum simgesi
 			var ic := Vector2(r.end.x - 14, r.end.y - 14)
 			match s:

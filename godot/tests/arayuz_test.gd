@@ -296,6 +296,9 @@ func _oyku(m) -> void:
 	g.stats.cgun = cg
 	g.cult = ck
 	g.scen = sc
+	# Durum'daki yiyecek üst şeritle aynı sayı
+	ui.render_kab()
+	ok.append(["yiyecek iki yerde aynı: %s" % ui.lbl.f.text, ui.gost.f[0].text == str(g.sofra())])
 	# üst şeritte bir değere dokununca kısa açıklaması çıkar; yeniden ya da başka yere dokununca kapanır
 	ui.open_sheet(null)
 	ui._refresh()
@@ -332,6 +335,11 @@ func _oyku(m) -> void:
 	ui.guide_skip.pressed.emit()
 	ok.append(["Atla önce sorar", g.tut == 1 and ui.onay_box.visible])
 	ui.onay_box.visible = false
+	ui.open_sheet(ui.build_sheet)
+	ui.render_guide()
+	ui.open_sheet(ui.jobs_sheet)
+	ui.render_guide()
+	ok.append(["yanlış panelde kısa öğretici: %s" % ui.guide_lbl.text, ui.guide_lbl.text.begins_with("Paneli kapat, İnşa")])
 	ui.open_sheet(ui.build_sheet)
 	ui.render_guide()
 	ok.append(["inşa açıkken kısa öğretici: %s" % ui.guide_lbl.text, ui.guide_lbl.text.begins_with("Kulübe'yi seç: 18 odun") and ui.guide_lbl.text.length() < 45])

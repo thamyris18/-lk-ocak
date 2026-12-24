@@ -162,3 +162,5 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - `kultur_kalan()`: son 10 günün hızıyla kalan gün; `stats.cgun`. Hız belli değilse yazılmaz.
 - Düğme olayında listeyi yeniden kuracaksan `call_deferred` (yoksa motor "is_inside_tree" hatası verir).
 - Üst şerit: değere dokununca `ui.acikla(k, ...)` balonu (metinler `acik_yazi`), içinde Depo/Halk düğmesi. Başka yere dokununca ya da 8 sn sonra kapanır.
+- `im_rozet` haritada renklenir (iş noktası); `Stil.ciz` ile panelde yıldızlı rozet olur. Kenar okları ekranın gerçek kenarında, alttaki düğmelerin üstüne çıkar.
+- Öğretici: yanlış panel açıkken `TUT_K` ("Paneli kapat, …"). `TUT` metinleri en çok üç satır.

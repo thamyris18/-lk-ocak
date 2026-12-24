@@ -355,6 +355,16 @@ const GELENEK := {"top": "ic_berry", "av": "ik_yay", "tar": "ic_wheat", "yapi": 
 static func ciz(ci: CanvasItem, view, n: String, rc: Rect2, col := Color.WHITE, golge := true) -> void:
 	if view == null:
 		return
+	if n == "im_rozet":   # haritada renklenen boş rozet: panelde yıldızlı rozet
+		var m := rc.get_center()
+		var y := minf(rc.size.x, rc.size.y) * 0.5
+		ci.draw_circle(m, y * 0.92, Color(Color("2a1a0e"), col.a), true, -1.0, true)
+		ci.draw_circle(m, y * 0.80, Color(Color("d9912c"), col.a), true, -1.0, true)
+		var ps := PackedVector2Array()
+		for i in 10:
+			ps.append(m + Vector2.UP.rotated(TAU * i / 10.0) * y * (0.58 if i % 2 == 0 else 0.25))
+		ci.draw_colored_polygon(ps, Color(Color("fff0cf"), col.a))
+		return
 	var src: Rect2
 	var tx: Texture2D
 	if n == "ic_drop":   # damla: yağmur simgesinin kırpılmışı

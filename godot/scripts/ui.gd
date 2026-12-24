@@ -482,6 +482,7 @@ func _ready() -> void:
 		rh2.add_child(info)
 		var ih := HBoxContainer.new()
 		ih.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		ih.offset_right = -6   # ad eksi düğmesine yapışmasın
 		ih.add_theme_constant_override("separation", 6)
 		ih.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		info.add_child(ih)
@@ -2584,7 +2585,7 @@ func render_kab() -> void:
 		al[0].dolu = var_mi
 		al[0].queue_redraw()
 		al[1].add_theme_color_override("font_color", FIRE if var_mi else Color(0.95, 0.9, 0.8))
-	_gosterge("f", str(g.yiyecek()), float(g.yiyecek()) / maxf(1.0, fc.need_food), "%d gün yeter" % fc.food_days)
+	_gosterge("f", str(g.sofra()), float(g.yiyecek()) / maxf(1.0, fc.need_food), ("tahılla %d gün" if g.yiyecek() > g.sofra() else "%d gün yeter") % fc.food_days)   # sayı üst şeritle aynı
 	_gosterge("w", str(int(g.st.yk)), float(g.st.yk) / maxf(1.0, fc.winter_wood), "%d gerek" % fc.winter_wood)
 	_gosterge("wa", str(int(g.st.get("wa", 0))), float(g.st.get("wa", 0)) / maxf(1.0, g.water_need() * 2.0), "günde %d su" % g.water_need())
 	_gosterge("hap", str(roundi(g.avg_hap())), g.avg_hap() / 100.0, Game.mood_word(g.avg_hap()))
@@ -2998,16 +2999,18 @@ var newg_scroll: ScrollContainer
 var kab_seen := false
 const TUT := [
 	"Ateşin çevresinde beş kişisiniz. Haritayı parmağınla sürükle, iki parmakla yakınlaş.",
-	"Kabile büyümek için kulübe ister. Sağ alttan İnşa'ya, sonra Kulübe'ye bas; ocağın yakınında bir yer seçip Kur'a dokun.",
-	"Köylüler kulübeyi kendileri yapar. Şimdi İşçiler panelini aç ve + ile bir taşçı ekle.",
+	"Büyümek için kulübe gerek. Sağ alttan İnşa'ya bas, Kulübe'yi seç, ocağa yakın bir yere kur.",
+	"Kulübeyi köylüler kendisi yapar. İşçiler'i aç, + ile bir taşçı ekle.",
 	"Yiyecek için bir tarla aç (İnşa, sonra Tarla), sonra İşçiler'den bir çiftçi ata.",
-	"Ocakta düz odun yanmaz. İnşa'dan Odunluk kur: baltacı odunu yakacağa çevirir (1 odun = 2 yakacak). Kışa yakacaksız giren köy üşür.",
-	"Su da gerekir (üstteki damla), bir sucu yetmez. İşçiler'de toplayıcıdan − ile birini al, sucuya + ile ver. Ya da en üstteki düğmeyle işleri köy kendisi dağıtsın.",
-	"Bir köylüye dokun: ne yaptığını görürsün. Kartındaki düğmelerle onu takip edebilir, bir yere gönderebilir ya da işini değiştirebilirsin.",
-	"Kış zorludur: yiyecek ve yakacak azalır, soğuk ve kurtlar gelir. Saatin altında kışa kaç gün kaldığı yazar. Kabile panelini açıp neyin eksik olduğuna bak.",
-	"Hedefleri tamamladıkça bilgi puanı kazanırsın. Gelişim panelinden ilk buluşunu öğren: Şifalı otlar hastalığa iyi gelir.",
+	"Ocak düz odunla yanmaz. İnşa'dan Odunluk kur: baltacı odunu yakacağa çevirir.",
+	"Bir sucu yetmez. İşçiler'de toplayıcıdan − ile birini al, sucuya + ile ver.",
+	"Bir köylüye dokun: ne yaptığını görür, işini değiştirebilirsin.",
+	"Kışın yiyecek ve yakacak azalır, kurtlar gelir. Kabile'yi aç, neyin eksik olduğuna bak.",
+	"Hedefler bilgi puanı kazandırır. Gelişim'den ilk buluşunu öğren: Şifalı otlar hastalığa iyi gelir.",
 	"Son adım: ilk kışı atlat! Yiyecek ve yakacak biriktir, kulübeleri tamamla.",
 ]
+## yanlış panel açıkken: önce onu kapat, sonra şunu yap
+const TUT_K := ["", "İnşa'dan kulübe kur.", "İşçiler'den taşçı ekle.", "İnşa'dan tarla kur.", "İnşa'dan Odunluk kur.", "İşçiler'den sucu ekle.", "bir köylüye dokun.", "Kabile'yi aç.", "Gelişim'i aç.", ""]
 
 # ---------------- ipuçları (ipucu.gd): zincir simgeleriyle, her biri bir kez ----------------
 var ipu_box: PanelContainer
@@ -3789,6 +3792,8 @@ func _tut_kisa() -> String:
 			2: return "Taşçı satırında + düğmesine bas."
 			3: return "Çiftçi satırında + düğmesine bas."
 			5: return "Sucu satırında + düğmesine bas ya da “Kendisi dağıtsın”ı aç."
+	if any_sheet() and TUT_K[g.tut] != "":
+		return "Paneli kapat, " + TUT_K[g.tut]
 	return ""
 
 func _tut_done() -> bool:
@@ -4882,7 +4887,7 @@ func render_win() -> void:
 	var st := g.stats
 	win_lbl.text = "\n".join([
 		"%d gün yaşadınız (%d. yıl) · %s" % [g.day + 1, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],   # üst çubuktaki "Gün" ile aynı sayı
-		"Nüfus %d (en çok %d) · %s" % [g.vil.size(), st.get("maxpop", 0), Game.AGES[g.age]],
+		"Nüfus %d (en çok %d) · %s" % [g.vil.size(), maxi(int(st.get("maxpop", 0)), g.vil.size()), Game.AGES[g.age]],
 		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), (" (kültür zaferi)" if st.get("cwin", 0) == 1 else "") + (" (birlik zaferi)" if int(st.get("uwin", 0)) == 1 else "")],
 		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
 		("Destan başladı: %d büyük iş seni bekliyor. Her biri şan getirir ve kabilenin unvanını yükseltir. Hepsi Kabile › Durum'da." % Game.EPIC.size()) if g.epic_on() else "İstersen bu köyle oynamaya devam edebilirsin.",
@@ -5023,7 +5028,8 @@ class Edges extends Control:
 			items.append([Vector2(sick[0].x, sick[0].y), Color("6fcf4a"), "+"])
 		var xf := get_viewport().get_canvas_transform()
 		var sz := size
-		var inner := Rect2(Vector2(40, 118), sz - Vector2(80, 200))
+		var ust := UST + 34.0
+		var inner := Rect2(Vector2(32, ust), sz - Vector2(64, ust + 32.0))   # ekranın kenarı: ortada duran ok yön göstermiyordu
 		var font := get_theme_default_font()
 		# açık kart ve paneller: ok onların üstüne çizilmez (çarpı düğmesini ve yazıyı örtüyordu)
 		var block := []
@@ -5035,6 +5041,10 @@ class Edges extends Control:
 		for pn in [ui.mini, ui.hint, ui.guide, ui.ipu_box, ui.gorev] + ui.toasts.get_children():
 			if pn != null and pn.is_visible_in_tree():
 				yana.append(Rect2(pn.global_position - global_position, pn.size).grow(29))   # okun ucu da sığsın
+		var alta := []   # alttaki düğmeler: işaret üstlerine çıkar
+		for pn in [ui.mainrow, ui.alarm_btn]:
+			if pn != null and pn.is_visible_in_tree():
+				alta.append(Rect2(pn.global_position - global_position, pn.size).grow_individual(26, 34, 26, 40))
 		for it in items:
 			var sp: Vector2 = xf * Game.iso(it[0].x, it[0].y)
 			if Rect2(Vector2.ZERO, sz).grow(-10).has_point(sp):
@@ -5053,6 +5063,9 @@ class Edges extends Control:
 			for r in yana:
 				if r.has_point(pos):
 					pos = Vector2(r.end.x + 1.0, pos.y) if r.position.x < 60.0 else Vector2(pos.x, r.end.y + 1.0)
+			for r in alta:
+				if r.has_point(pos):
+					pos.y = r.position.y - 1.0
 			# kaydırma iki işareti üst üste getirdiyse yana diz
 			for q in hits.size():
 				for h in hits:
@@ -5494,7 +5507,7 @@ func render_cfg() -> void:
 func render_stats() -> void:
 	var st: Dictionary = g.stats
 	var rows := [
-		"Gün %d · %s · en kalabalık %d kişi" % [g.day + 1, Game.AGES[g.age], st.get("maxpop", 0)],
+		"Gün %d · %s · en kalabalık %d kişi" % [g.day + 1, Game.AGES[g.age], maxi(int(st.get("maxpop", 0)), g.vil.size())],
 		"%d buluş · %d hedef · %d büyük av · %d akın püskürtüldü · %d takas · %d göçmen" % [g.tech.size(), g.goals_done.size(), st.get("big", 0), st.get("raids", 0), st.get("trades", 0), st.get("imm", 0)],
 	]
 	var dc: Dictionary = st.get("dc", {})
@@ -5514,7 +5527,7 @@ func render_stats() -> void:
 ## nüfus, yiyecek ve odunun günlere göre çizgisi
 class Graph extends Control:
 	var hist: Array = []
-	const COLS := [Color("f2efe6"), Color("e8c547"), Color("c98a3a")]
+	const COLS := [Color("f2efe6"), Color("e8c547"), Color("6fb7e8")]   # odun mavi: yiyeceğin sarısıyla karışmasın
 	const NAMES := ["Nüfus", "Yiyecek", "Odun"]
 
 	func _draw() -> void:
@@ -5619,7 +5632,7 @@ func render_tribes() -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.size_flags_stretch_ratio = 4.0 + str(e[0]).length()
 			Stil.dar(b, [5, 5, 5, 7])
-			if e[1] == "atk":
+			if e[1] == "atk" and (tribe_arm == int(tb.id) or tb.rel < 0):   # barıştaki komşuda kırmızı düğme "saldır" diye çağırmasın
 				Stil.giydir(b, "tehlike", [5, 5, 5, 7])
 			var act: String = e[1]
 			var t: Dictionary = tb

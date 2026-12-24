@@ -758,8 +758,9 @@ func _draw_all() -> void:
 		minds = []
 		warns = []
 		kule_bos = []
+	var rk := 0.85 * clampf(1.05 / maxf(last_zoom, 0.1), 0.5, 1.0)   # yakınlaşınca iş noktası yüzü örtecek kadar büyümesin
 	for bd in badges:
-		spr("im_rozet", bd[0], 0.85, false, bd[1])
+		spr("im_rozet", bd[0], rk, false, bd[1])
 	badges = []
 	for q in crowns:
 		spr("im_tac", q + Vector2(0, -1))
