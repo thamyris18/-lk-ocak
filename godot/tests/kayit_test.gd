@@ -294,13 +294,14 @@ func _gecmis() -> void:
 	ig.event = {"t": "Gezgin geldi", "o": ["Ağırla (10)", "Gönder"]}
 	ig.Ilk.secti(ig, ig.event, 0)
 	ig.event = null
+	var kn: int = ig.vil.size() - 1   # kuruculardan biri kışı çıkaramıyor
 	var ol: String = ig.vil[2].name
 	ig.kill_vil(ig.vil[2], "soğuktan öldü")
 	ig.day = 20
 	ig.Ilk.bahar(ig)
 	ig.load_data(JSON.parse_string(JSON.stringify(ig.ser())))
 	var ks: String = " ".join(ig.Ilk.satirlar(ig).map(func(r): return r[1]))
-	ok.append(["ilk kış kartı: %s" % ks, a0.name in ks and "40 yakacak" in ks and ol in ks and "“Ağırla”" in ks and not "yiyecek" in ks and ig.Ilk.yuzler(ig).size() == 4 and "bahara 4 kişi" in ig.Ilk.ozet(ig)])
+	ok.append(["ilk kış kartı: %s" % ks, a0.name in ks and "40 yakacak" in ks and ol in ks and "“Ağırla”" in ks and not "yiyecek" in ks and ig.Ilk.yuzler(ig).size() == kn and "bahara %d kişi" % kn in ig.Ilk.ozet(ig)])
 	m.ui.show_ilkkis()
 	ok.append(["kart bir kez kendiliğinden açılır", m.ui.ilk_box.visible and ig.stats.ilk.son.gor])
 	m.ui.ilk_box.visible = false

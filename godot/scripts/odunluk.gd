@@ -12,7 +12,7 @@ static func yer(g) -> int:
 
 ## ocağın kış sonuna kadar yakacağı (1 yakacak = 1 odunun ısısı)
 static func gunluk(g, kis := true) -> int:
-	return ceili(g.vil.size() * 0.5 * g.DK * (2.0 if kis and g.wk() == "harsh" else 1.0) * (1.25 if g.faith == "kartal" else 1.0) * (0.6 if kis and g.buffs.get("ocak", -1) >= g.day else 1.0) * (1.0 - 0.08 * g.trad_lv("ocak")))
+	return ceili(g.vil.size() * 0.5 * g.DK * (2.0 if kis and g.wk() == "harsh" else 1.0) * (1.25 if g.faith == "kartal" else 1.0) * (0.6 if kis and g.buffs.get("ocak", -1) >= g.day else 1.0) * (1.0 - 0.08 * g.trad_lv("ocak")) * g.Ara.eksi(g, "kul") * g.Zor.yakacak(g))
 
 ## yemek pişirmek: ocak her mevsim biraz yakacak ister (kışın ısınma ateşinde pişer)
 static func pisir(g) -> int:

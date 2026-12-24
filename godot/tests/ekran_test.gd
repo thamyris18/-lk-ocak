@@ -205,7 +205,7 @@ func tara() -> void:
 	g = m.g
 	m.cfg_set("ui", int(arg[1]) if arg.size() > 1 else 1)
 	m._fit_ui()
-	m.cfg_set("yazi", int(arg[2]) if arg.size() > 2 else 0)
+	m.cfg_set("yazi", int(arg[2]) if arg.size() > 2 else 0)   # -1 küçük (ilk açılıştaki boy) … 2 çok büyük
 	m.cfg_set("serit", int(OS.get_environment("SERIT")))   # SERIT=1: büyük bilgi şeridi
 	await bekle(4)
 	var vr: Rect2 = m.get_viewport().get_visible_rect()
@@ -296,6 +296,70 @@ func tara() -> void:
 	ui.tree.refresh()
 	await bak("gelenekler")
 	await kaydir(ui.tree, "gelenekler")
+	# arayışlar: seçim (bütün yollar üçer üçer; alınabilir, bilgi yetmiyor, mal yetmiyor), süren iş, bütün yollar öğrenilmiş
+	var ar0: Dictionary = g.arayis.duplicate(true)
+	g.age = 0
+	ui.tree.refresh()
+	if not ui.tree.tabs.ara.disabled:
+		not_et("SEKME AÇIK KALMIŞ", "Arayışlar", "Eski Taş")
+	g.age = maxi(2, cag)
+	ui.tree.set_tab("ara")
+	var ar_kp: int = g.kp
+	var ar_st: Dictionary = g.st.duplicate()
+	var ayl := Game.Ara.T.keys()
+	for q in range(0, ayl.size(), 3):
+		g.arayis = Game.Ara.bos()
+		g.arayis.sec = ayl.slice(q, q + 3)
+		for hal in ["", "bilgi yok", "mal yok"]:
+			g.kp = 0 if hal == "bilgi yok" else 999
+			for mk in g.st:
+				g.st[mk] = 0 if hal == "mal yok" else 9999
+			ui.tree.key = ""
+			ui.tree.refresh()
+			ui.refresh()   # alttaki düğmenin sayısı da yeni bilgiyle ölçülsün
+			await bekle(2)
+			await bak("arayış seçimi %s %s" % [", ".join(g.arayis.sec), hal])
+	g.kp = ar_kp
+	g.st = ar_st
+	for q in ayl.size():
+		g.arayis.kad[ayl[q]] = 1 + q % Game.Ara.EN
+	g.arayis.sec = []
+	g.arayis.k = "kama"
+	g.arayis.v = int(g.vil[0].id)
+	g.arayis.bas = g.day - 2
+	g.arayis.bit = g.day + 5
+	ui.tree.refresh()
+	await bak("arayış sürüyor")
+	await kaydir(ui.tree, "arayış sürüyor")
+	g.arayis = ar0
+	g.age = cag
+	ui.tree.set_tab("tech")
+	await kapat()
+	# köyün istekleri: Kabile › Durum kutusu ve isteyen köylünün kartı
+	var is0: Dictionary = g.istek.duplicate(true)
+	for ik in Game.Ist.MAL.keys() + Game.Ist.YAPI.keys():
+		g.istek = Game.Ist.bos()
+		if not Game.Ist.yeni(g, ik):
+			not_et("İSTEK GELMİYOR", ik, "istekler")
+			continue
+		ui.open_kabile("durum")
+		await bak("istek " + ik)
+		await kapat()
+		m.view.sel = g.vil_by_id(int(g.istek.l[0].v))
+		ui._card()
+		await bak("istek kartı " + ik)
+		await kapat()
+	g.istek = is0
+	# töreler: her birinin ayrıntısı düğmenin altında açılır
+	for tk in Game.TORE:
+		ui.open_kabile("kural")
+		ui.tore_sel = tk
+		ui.render_tore()
+		await bekle(3)
+		await bak("töre " + tk)
+	await kaydir(ui.kab_sheet, "töre ayrıntısı")
+	ui.tore_sel = ""
+	ui.render_tore()
 	await kapat()
 	# üst şerit açıklamaları: olağan, boş ve dolu hâl
 	var es: Dictionary = g.st.duplicate()

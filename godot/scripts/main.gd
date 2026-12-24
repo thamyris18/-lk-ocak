@@ -5,7 +5,8 @@ const Kayit := preload("res://scripts/kayit.gd")
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"yazi": 0, "serit": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false}
+## bütün boylar en küçükten başlar (yazi -1, serit 0, ui 0): isteyen Ayarlar'dan büyütür. boy: bu kuraldan önceki ayar dosyası tanınsın
+var cfg := {"boy": 1, "yazi": -1, "serit": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 0, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -96,10 +97,19 @@ func _ortak(d: OS.SystemDir, ad: String) -> String:
 func _cfg_load() -> void:
 	var d = Kayit.oku(CFG)
 	if d != null:
-		for k in cfg:
-			if d.has(k):
-				cfg[k] = d[k]
+		_cfg_al(d)
+
+## ayar dosyasını ya da yedeği alır. Eski dosyada (boy yok) hiç değiştirilmemiş boylar yeni başlangıca, en küçüğe iner
+func _cfg_al(d: Dictionary) -> void:
+	for k in cfg:
+		if d.has(k):
+			cfg[k] = d[k]
 	cfg.ui = int(cfg.ui)
+	cfg.yazi = int(cfg.yazi)
+	if not d.has("boy"):
+		cfg.ui = 0 if cfg.ui == 1 else cfg.ui
+		cfg.yazi = -1 if cfg.yazi == 0 else cfg.yazi
+	cfg.boy = 1
 
 func cfg_set(k: String, v) -> void:
 	cfg[k] = v
@@ -952,7 +962,8 @@ func _ready() -> void:
 			if oid.begins_with("hepsi"):
 				ui.sahne_galeri(int(oid.substr(5)))
 				return
-			g.event = {"id": oid, "t": oid, "d": "Kartın resmini görmek için deneme.", "o": ["Tamam"]}
+			var oe: Dictionary = g.make_event(oid)
+			g.event = oe if oe.has("t") else {"id": oid, "t": oid, "d": "Kartın resmini görmek için deneme.", "o": ["Tamam"]}
 		elif hs == "#demoinsaat":
 			# yapım aşamaları: ocağın çevresinde kule, taş anıt ve taş yol farklı ilerlemelerle
 			var cc := Game.N / 2
@@ -2475,7 +2486,7 @@ func _input(e: InputEvent) -> void:
 
 ## benzetim bu karede ilerliyor mu (sesler de buna bakar: pencere, olay, fotoğraf kipinde iş sesi çıkmasın)
 func sim_running() -> bool:
-	return not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open() and not foto_acik()
+	return not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open() and not foto_acik() and not ui.tut_bekle()
 
 func _pinch_begin() -> void:
 	pinch_d = 0.0
@@ -2631,6 +2642,11 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	if p == null:
 		return
 	var w := _to_world(p)
+	for q in g.istek.l:   # başındaki istek balonu: köylünün kartı, cevap düğmeleriyle açılır
+		var iv = g.vil_by_id(int(q.v))
+		if iv != null and view.istek_yeri(iv).distance_to(w) < 25.0 * view.istek_olcek():
+			view.sel = iv
+			return
 	if view.mode == "" and g.trader_hit(w):
 		ui.open_trade()
 		return
@@ -2960,10 +2976,7 @@ func backup_restore(code: String) -> String:
 		meta.legacy = int(meta.legacy)
 		_meta_save()
 	if typeof(d.get("cfg")) == TYPE_DICTIONARY:
-		for k in cfg:
-			if d.cfg.has(k):
-				cfg[k] = d.cfg[k]
-		cfg.ui = int(cfg.ui)
+		_cfg_al(d.cfg)
 		cfg_set("ui", cfg.ui)
 		_fit_ui()
 		if audio != null:

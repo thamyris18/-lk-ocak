@@ -63,6 +63,12 @@ static func kalan(g, s: Dictionary) -> String:
 # ---------------- hazırlıklar ----------------
 ## [ad, elimizdeki, gereken, tutmazsa ne olur, nereden yapılır ("insa:<sekme>" ya da "isci"), kısa öğüt]
 static func isler(g, k: String) -> Array:
+	var a := _isler(g, k)
+	for r in a:
+		r[2] = g.Zor.ister(g, int(r[2]))
+	return a
+
+static func _isler(g, k: String) -> Array:
 	var p: int = g.vil.size()
 	match k:
 		"kis":
@@ -203,7 +209,7 @@ static func kart(g) -> Dictionary:
 		g.set_weather("drought", g.SDAYS)
 	s.k = ""
 	s.son = k
-	s.next = g.day + 13 + randi() % 7
+	s.next = g.day + g.Zor.sinav_ara(g)
 	s.n = int(s.n) + 1
 	var e := {"id": "sinav", "sk": k, "ek": ek, "big": true, "sc": T[k].sc, "t": T[k].n}
 	var y := []
@@ -225,7 +231,7 @@ static func _bilgi(g) -> int:
 
 ## kaybın katı: ilk sınavlar yumuşak, sonrakiler sertleşir; zor durumdaki köyde yarım
 static func sert(g) -> float:
-	return clampf(0.5 + 0.1 * int(g.sinav.n), 0.6, 1.2) * (1.2 if g.diff == 2 else 1.0) * (0.5 if g.struggling() else 1.0)
+	return clampf(0.5 + 0.1 * int(g.sinav.n), 0.6, 1.2) * g.Zor.sert(g)
 
 static func coz(g, e: Dictionary, c: int) -> void:
 	var k: String = e.sk

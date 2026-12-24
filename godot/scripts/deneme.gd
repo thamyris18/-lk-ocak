@@ -225,6 +225,37 @@ static func zincir(main, hs: String) -> void:
 		kay = Vector2(0.8, 0.8)
 		yak = 1.75
 		adim = 20
+	elif hs.contains("istek"):   # köylülerin istek balonları: #demozinciristek[kart|depo]
+		for v in g.vil:
+			v.job = null
+			v.path = []
+			v.sick = 0
+		g.st.merge({"w": 90, "s": 6, "f": 200}, true)
+		g.istek = Game.Ist.bos()
+		var yr := [[-2.5, 1.5, "zemin"], [1.5, 2.5, "temel"], [3.0, -0.5, "mesale"]]
+		for q in 3:
+			Game.Ist.yeni(g, yr[q][2])
+			var iv: Dictionary = g.vil_by_id(int(g.istek.l[q].v))
+			iv.x = c.x + yr[q][0]
+			iv.y = c.y + yr[q][1]
+			iv.job = {"type": "bos", "k": "otur", "i": floori(iv.x), "j": floori(iv.y), "n": 0, "ph": "work", "pt": 300.0, "bk": 1e9, "tek": 0.0, "say": 1, "sira": q}
+		g.t = g.day * Game.DAY + Game.DAY * 0.4
+		sec = g.vil_by_id(int(g.istek.l[0].v))
+		adim = 2
+		yak = 1.3
+	elif hs.contains("arayis"):   # Gelişim › Arayışlar: #demozincirarayiskart, süren arayış …arayiskart2
+		g.age = maxi(g.age, 1)
+		g.kp = 60
+		g.arayis = Game.Ara.bos()
+		g.arayis.kad = {"sap": 2, "sepet": 1, "patika": 1, "ezgi": 3, "kum": 1}
+		g.arayis.n = 8
+		Game.Ara.oner(g)
+		if hs.contains("2"):
+			Game.Ara.basla(g, g.arayis.sec[0])
+			g.arayis.bas = g.day - 3
+		(func():
+			main.ui.tree.open()
+			main.ui.tree.set_tab("ara")).call_deferred()
 	elif hs.contains("depo"):
 		g.st.merge({"hd": 40, "fl": 40, "w": g.scap(), "ke": 30, "bk": 7, "tn": 3, "tz": 5, "km": 6}, true)
 	if not hs.contains("bos"):

@@ -1,15 +1,18 @@
 ## Büyük çocuklar oyun aralarında yardım eder: kuyudan bir kap su, çalıdan bir avuç yemiş ya da bir ustanın yanında çıraklık.
-## Katkı bilerek küçük; asıl kazanç, büyüyünce o işte biraz bilgili olmaları. Günde en çok COK yardım.
-const YAS := 0.55      # büyümenin bu kadarını geçen çocuk
+## Katkı küçük başlar, on yaşından sonra kendi yediği kadar getirir; büyüyünce o işte biraz bilgilidirler.
+const YAS := 0.45      # büyümenin bu kadarını geçen çocuk (6 yaş)
+const GENC := 0.72     # on yaş ve üstü
 const COK := 2
+const COK_GENC := 5
 const IS := {"build": "build", "farm": "farm", "craft": "craft", "clay": "pottery", "zin": "craft", "yar": "wood", "heal": "heal", "fish": "fish"}
 
 static func dene(g, v: Dictionary) -> bool:
 	if v.grow < YAS or g.is_night() or g.hearth_time() or g.hostile_active() or g.wk() == "rain" or g.wk() == "harsh":
 		return false
-	if int(v.get("cyd", -1)) == g.day and int(v.get("cyn", 0)) >= COK:
+	var genc: bool = v.grow >= GENC
+	if int(v.get("cyd", -1)) == g.day and int(v.get("cyn", 0)) >= (COK_GENC if genc else COK):
 		return false
-	var s := ["su", "yemis", "cirak", "cirak"]
+	var s := ["su", "yemis", "yemis", "cirak"] if genc else ["su", "yemis", "cirak", "cirak"]
 	s.shuffle()
 	for k in s:
 		if _su(g, v) if k == "su" else (_yemis(g, v) if k == "yemis" else _cirak(g, v)):
@@ -83,7 +86,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 			v.carry = {"r": "wa", "n": 1, "k": "well"}   # taşıması ve teslimi büyüklerinkiyle aynı
 			g.think(v, "yardim", 2, 1, "Su taşıyıp yardım etti")
 		"yemis":
-			var n := mini(2, int(j.nd.amt))
+			var n := mini(2 + g.Bas.cali(g), int(j.nd.amt))
 			if n > 0:
 				j.nd.amt -= n
 				if j.nd.amt <= 0:

@@ -102,7 +102,7 @@ const S := {
 	"s_donus": ["aksam", [["*su", 0.5, 0.86, 0.27], ["hk_sal", 0.6, 0.87, 0.9], ["@m2", 0.55, 0.875, 0.4, true, "idle", ""], ["@f5", 0.65, 0.875, 0.39, true, "dance", ""], ["@f3", 0.26, 0.95, 0.62, false, "dance", ""], ["@c1", 0.34, 0.96, 0.46, false, "dance", ""], ["@m9", 0.16, 0.95, 0.64, false, "idle", "staff"]]],
 	"reis": ["aksam", [["b_totem", 0.5, 0.86, 1.0], ["@m5", 0.4, 0.95, 0.66, false, "idle", "staff"], ["@f6", 0.6, 0.95, 0.64, true, "idle", "staff"], ["@m2", 0.26, 0.95, 0.62, false, "dance", ""], ["@f3", 0.74, 0.95, 0.6, true, "dance", ""]]],
 }
-const ES := {"komsu_takas": "elci", "komsu_evlilik": "senlik", "komsu_yardim": "gocmen", "komsu_hediye": "elci", "komsu_ilk": "komsu", "h_yarali2": "elci", "h_geyik_iyi": "h_geyik", "h_geyik_kotu": "salgin", "h_tohum2": "g_bolluk", "h_cocuk2": "x_ikiz"}
+const ES := {"aile": "gocmen", "komsu_takas": "elci", "komsu_evlilik": "senlik", "komsu_yardim": "gocmen", "komsu_hediye": "elci", "komsu_ilk": "komsu", "h_yarali2": "elci", "h_geyik_iyi": "h_geyik", "h_geyik_kotu": "salgin", "h_tohum2": "g_bolluk", "h_cocuk2": "x_ikiz"}
 
 var _isik: GradientTexture2D
 

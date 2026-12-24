@@ -229,7 +229,7 @@ static func don(g) -> void:
 			l.append("%d %s" % [kazan[r], g.RESN[r]])
 		msg.append("Sırtlarında %s var." % ", ".join(l))
 	for q in int(x.get("ks", 0)):
-		var nv: Dictionary = g.add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.8)
+		var nv: Dictionary = g.Kisi.gelen(g, f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.8)
 		g.vlog(nv, "Uzak seferden gelenlerle kabileye katıldı.")
 	if int(x.get("ks", 0)) > 0:
 		g.stats.imm = int(g.stats.get("imm", 0)) + int(x.ks)

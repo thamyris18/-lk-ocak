@@ -407,6 +407,8 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 				Props.draw(ci, tex, sp, KUSAK[ek.zir][0], hip, lean, p, f * float(ek.get("en", 1.0)), k, kum)
 	var ha := lean + float(P.hd)
 	_part(ci, tex, K[5], neck, ha, HEAD, p, f, k, col)
+	if ek.has("ak"):   # ağaran saç (tools/ak_sac.py)
+		_part(ci, tex, K[9], neck, ha, HEAD, p, f, k, Color(col, col.a * float(ek.ak)))
 	if kal == 2:
 		Props.draw(ci, tex, sp, "sl_kalkan", el_f + _dir(faf) * 4.0 + Vector2(1.2, 0), 0.06, p, f, k)
 	if prop == "sl_yay":
@@ -480,6 +482,7 @@ static func _parcalar(sp: Dictionary, pre: String) -> Array:
 	K.append(Vector2(float(bs[8]) - float(bs[4]), float(bs[9]) - float(bs[5])) * (TORSO / float(bs[7])) if bs.size() > 9 else null)
 	K.append(_kum(sp, pre + "_kum"))
 	K.append(_kum(sp, pre + "_yen"))
+	K.append(_kum(sp, pre + "_ak"))
 	_kayit[pre] = K
 	return K
 
@@ -534,6 +537,7 @@ static func _yon_parcalar(sp: Dictionary, pre: String) -> Array:
 		for q in [8, 10]:
 			K.append(Vector2(float(b[q]) + kay - float(b[4]), float(b[9]) - float(b[5])) * o)
 		K.append(_kum(sp, pre + "_kum" + y))
+		K.append(_kum(sp, pre + "_ak" + y))
 		S.append(K)
 	_kayit_y[pre] = S
 	return S
@@ -636,6 +640,8 @@ static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: Strin
 		_kol_yon(ci, tex, sp, K, sf, ef, wf, kurk, p, f, k, col, kum)
 	var ha := gr + float(P.hd) * DC
 	_part(ci, tex, Y[3], neck, ha, HEAD, p, f, k, col)
+	if ek.has("ak"):
+		_part(ci, tex, Y[7], neck, ha, HEAD, p, f, k, Color(col, col.a * float(ek.ak)))
 	if kal == 1 and yon < 0:
 		Props.draw(ci, tex, sp, "sl_kalkan", hip + Vector2(-0.6, -6.6), gr, p, f * 0.9, k)
 	if prop.begins_with("b_") and yon < 0:

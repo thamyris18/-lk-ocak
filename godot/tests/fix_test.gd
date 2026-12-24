@@ -32,6 +32,14 @@ func _init():
 		_parti3(oks)
 		_bitir(oks)
 		return
+	if "parti5" in OS.get_cmdline_user_args():   # adlar ve yaşlar, ilk günler, arayış, istek, keyif, Zor
+		seed(1)
+		var ok5 := []
+		_kisiler(ok5)
+		_arayis_istek(ok5)
+		_keyif_zor(ok5)
+		_bitir(ok5)
+		return
 	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
 		seed(1)
 		var oky := []
@@ -55,6 +63,9 @@ func _init():
 		_parti1(ok)
 		_parti2(ok)
 		_parti3(ok)
+		_kisiler(ok)
+		_arayis_istek(ok)
+		_keyif_zor(ok)
 		_sinav(ok)
 		_kalabalik(ok)
 		_harita_on(ok)
@@ -611,7 +622,8 @@ func _init():
 	ok.append(["yaşlı hafif işte kalabilir", old.role == "gather"])
 	var ya2 := Game.new()
 	ya2.load_data(JSON.parse_string(JSON.stringify(ya.ser())))
-	ok.append(["yaşlılık kayda girer", ya2.vil.filter(func(v): return v.get("ol", false)).size() == 1])
+	var yas_n: int = ya.vil.filter(func(v): return v.get("ol", false)).size()   # 55'e basan + yaşlı kurucu
+	ok.append(["yaşlılık kayda girer (%d yaşlı)" % yas_n, yas_n >= 1 and ya2.vil.filter(func(v): return v.get("ol", false)).size() == yas_n])
 	ok.append(["60'tan önce yaşlılıktan ölüm yok", ya.old_death_p({"age": 59.0, "hap": 50.0}) == 0.0 and ya.old_death_p({"age": 70.0, "hap": 50.0}) > 0.05])
 	old.xp = {"wood": 30}
 	var young: Dictionary = ya.vil[1]
@@ -3828,3 +3840,271 @@ class HataSay extends Logger:
 		n += 1
 		if ilk == "":
 			ilk = "%s:%d %s %s" % [dosya, satir, kod, neden]
+
+## ---------------- adlar, yaşlar, çocukluk, ilk günler (kisi.gd, baslangic.gd) ----------------
+func _kisiler(ok: Array) -> void:
+	var K := Game.Kisi
+	var g := Game.new()
+	g.seed_override = 11
+	g.fresh_game()
+	var yl := g.vil.filter(func(v): return v.get("ol", false))
+	ok.append(["köy altı kişiyle başlar, biri yaşlı", g.vil.size() == 6 and yl.size() == 1 and yl[0].age >= 55 and yl[0].age < 60])
+	ok.append(["ak saç yalnız yaşlıda", int(yl[0].lk) in K.AK[yl[0].sx] and g.vil.all(func(v): return v == yl[0] or not (int(v.lk) in K.AK[v.sx]))])
+	ok.append(["yaşlı bir işin ustası", g.SKN.keys().any(func(k): return g.lvl(yl[0], k) >= 3)])
+	ok.append(["saç yavaşça ağarır", K.ak({"age": 40.0}) == 0.0 and K.ak({"age": 52.0}) > 0.3 and K.ak({"age": 52.0}) < 0.7 and K.ak({"age": 60.0}) == 1.0])
+	var f := g.fire()
+	for q in 110:
+		g.add_vil(f.i + 0.5, f.j + 1.5, q % 3 == 0)
+	var ad := {}
+	for v in g.vil:
+		ad[v.name] = 1
+	ok.append(["%d kişilik köyde aynı ad yok" % g.vil.size(), ad.size() == g.vil.size()])
+	var olen: String = g.vil[20].name
+	g.vil.remove_at(20)
+	var yeni := []
+	for q in 6:
+		yeni.append(g.add_vil(f.i + 0.5, f.j + 1.5).name)
+	ok.append(["ölenin adı hemen yeniden verilmez", not yeni.has(olen)])
+	for q in 130:
+		g.add_vil(f.i + 0.5, f.j + 1.5)
+	ad = {}
+	for v in g.vil:
+		ad[v.name] = 1
+	ok.append(["adlar bitince de yaşayanlar karışmaz (%d kişi)" % g.vil.size(), ad.size() == g.vil.size()])
+	# çocukluk iki oyun yılı; kayıtla sürer
+	var h := Game.new()
+	h.seed_override = 11
+	h.fresh_game()
+	h.tut = -1
+	var c := h.add_vil(h.fire().i + 0.5, h.fire().j + 1.5, true)
+	ok.append(["bebek 40 günde büyür", c.child and K.buyume(h, c) == 40 and K.yas(c) == 0])
+	c.grow = 0.5
+	ok.append(["yarı yolda 7 yaşında, 20 gün kalır", K.yas(c) == 7 and K.buyume(h, c) == 20])
+	c.grow = 0.9999
+	h.update(1.0)
+	ok.append(["büyüyünce yetişkin, saçı ak değil", not c.child and not (int(c.lk) in K.AK[c.sx])])
+	var h2 := Game.new()
+	h2.load_data(JSON.parse_string(JSON.stringify(h.ser())))
+	ok.append(["verilmiş adlar kayda girer", h2.ad_k.size() == h.ad_k.size() and h.ad_k.keys().all(func(n): return h2.ad_k.has(n))])
+	var ed: Dictionary = JSON.parse_string(JSON.stringify(h.ser()))
+	ed.erase("ad_k")
+	for q in ed.vil:
+		if q.age < 40:
+			q.lk = K.AK[q.sx][0]
+	var h3 := Game.new()
+	h3.load_data(ed)
+	ok.append(["eski kayıtta gençlerin ak saçı düzelir", h3.vil.filter(func(v): return not v.child and v.age < 40).all(func(v): return not (int(v.lk) in K.AK[v.sx]))])
+	ok.append(["eski kayıtta yaşayanların adı bir daha verilmez", h3.vil.all(func(v): return h3.ad_k.has(v.name))])
+	# eski kayıtta adaşlar: ilk gelen adını korur, ötekiler yeni ad alır
+	var ea: Dictionary = JSON.parse_string(JSON.stringify(h.ser()))
+	ea.erase("ad_k")
+	var ilk_id: int = ea.vil.map(func(v): return int(v.id)).min()
+	for v in ea.vil:
+		v.name = "Tuna" if v.sx == "m" else "Ayla"
+	var h4 := Game.new()
+	h4.load_data(ea)
+	var a4 := {}
+	for v in h4.vil:
+		a4[v.name] = 1
+	ok.append(["eski kayıtta adaş kalmaz (%d kişi)" % h4.vil.size(), a4.size() == h4.vil.size() and h4.vil_by_id(ilk_id).name in ["Tuna", "Ayla"]])
+	# dışarıdan gelenler karışık yaşta
+	var ya := []
+	for q in 200:
+		var y := K.gelen(h, h.fire().i + 0.5, h.fire().j + 1.5)
+		ya.append(y.age)
+		h.vil.erase(y)
+	var genc := ya.filter(func(x): return x < 34).size()
+	var orta := ya.filter(func(x): return x >= 34 and x < 55).size()
+	ok.append(["gelenler karışık yaşta: genç %d, orta %d, yaşlı %d" % [genc, orta, 200 - genc - orta], genc > 80 and orta > 25 and 200 - genc - orta > 5])
+	# ilk günler: aile kartı, bahar gelişi, dolu çalılar
+	var B := Game.Bas
+	var b := Game.new()
+	b.seed_override = 11
+	b.fresh_game()
+	b.tut = -1
+	b.day = B.ERKEN
+	ok.append(["yer yokken aile gelmez", b.cap() < b.vil.size() + 2 and not B.sira(b)])
+	for q in 2:
+		var ev = null
+		for i in range(-6, 7):
+			for j in range(-6, 7):
+				if ev == null and maxi(absi(i), absi(j)) >= 3:
+					ev = b.place("hut", int(b.fire().i) + i, int(b.fire().j) + j)
+		if ev != null:
+			ev.done = true
+	ok.append(["yer açılınca aile kartı gelir", B.yer(b) >= 2 and B.sira(b)])
+	var kt := B.kart(b)
+	ok.append(["kart bir kez gelir, seçenekleri tam", not B.sira(b) and kt.o.size() == 3 and kt.n >= 2])
+	var n0 := b.vil.size()
+	var f0 := int(b.st.f)
+	b.event = kt
+	b.resolve_event(0)
+	var gl := b.vil.slice(n0)
+	ok.append(["aile katılır: %d kişi, %d yiyecek" % [gl.size(), int(b.st.f) - f0], gl.size() == int(kt.n) and int(b.st.f) == f0 + B.AZIK])
+	ok.append(["çift eş, çocuk onların", int(gl[0].mate) == int(gl[1].id) and int(gl[1].mate) == int(gl[0].id) and gl[0].sx != gl[1].sx and (gl.size() < 3 or (gl[2].child and int(gl[2].pa[0]) in [int(gl[0].id), int(gl[1].id)]))])
+	ok.append(["cinsiyeti değişenin adı da uyar", gl.slice(0, 2).all(func(v): return (K.F if v.sx == "f" else K.M).has(v.name))])
+	b.day = B.YIL + 1
+	b.st.f = 200
+	n0 = b.vil.size()
+	var yr := B.yer(b)
+	B.gun(b)
+	ok.append(["ilk kıştan sonra yer kadar kişi gelir", b.vil.size() - n0 == mini(2, yr) and int(b.stats.aile) == (2 if yr > 0 else 1)])
+	n0 = b.vil.size()
+	B.gun(b)
+	ok.append(["bahar gelişi bir kez", b.vil.size() == n0 or yr == 0])
+	b.day = 5
+	ok.append(["ilk yıl çalı dolu", B.cali(b) == 1])
+	b.day = 70
+	ok.append(["60. günden sonra çalı olağan", range(30).all(func(_q): return B.cali(b) == 0)])
+
+## ---------------- arayışlar ve köyün istekleri (arayis.gd, istek.gd) ----------------
+func _arayis_istek(ok: Array) -> void:
+	var A := Game.Ara
+	var g := _koy(1, 20)
+	g.age = 0
+	A.gun(g)
+	ok.append(["arayış Orta Taş'ta açılır", not A.acik(g) and g.arayis.sec.is_empty()])
+	g.age = 1
+	A.gun(g)
+	ok.append(["üç ayrı yol önerilir: %s" % str(g.arayis.sec), g.arayis.sec.size() == 3 and g.arayis.sec[0] != g.arayis.sec[1] and g.arayis.sec[1] != g.arayis.sec[2]])
+	ok.append(["yapısı olmayan işin yolu önerilmez", g.arayis.sec.all(func(k): return A.T[k].yapi == "" or g.count(A.T[k].yapi) > 0)])
+	g.arayis.sec = ["sap", "kama", "sepet"]
+	g.kp = 0
+	g.st.w = 500
+	g.st.s = 500
+	g.st.f = 500
+	ok.append(["bilgi yetmezse neden yazar", A.neden(g, "sap").ends_with("bilgi gerek") and not A.basla(g, "sap") and not A.hazir(g)])
+	g.kp = 100
+	var bd := A.bedel(g, "sap")
+	var w0 := int(g.st.w)
+	ok.append(["bilgi yetince hazır", A.hazir(g) and A.basla(g, "sap")])
+	ok.append(["bedel ödenir (%d bilgi, %d %s)" % [bd[0], bd[2], g.RESN[bd[1]]], g.kp == 100 - bd[0] and int(g.st.w) == w0 - bd[2]])
+	ok.append(["ikinci arayış beklemede", A.neden(g, "kama") != "" and not A.basla(g, "kama")])
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["arayış kayda girer", g2.arayis.k == "sap" and int(g2.arayis.bit) == int(g.arayis.bit) and g2.arayis.sec.size() == g.arayis.sec.size()])
+	var us: int = int(g.arayis.v)
+	g.vil = g.vil.filter(func(v): return int(v.id) != us)
+	A.gun(g)
+	ok.append(["usta giderse iş başkasına geçer", g.arayis.k == "sap" and int(g.arayis.v) != us and g.vil_by_id(int(g.arayis.v)) != null])
+	var v0: Dictionary = g.vil.filter(func(v): return not v.child and v.age < 50)[0]
+	var m0 := g.mult(v0, "wood")
+	g.day = int(g.arayis.bit)
+	A.gun(g)
+	var kd := A.kademe(g, "sap")
+	ok.append(["süre dolunca kazanç kalıcı (kademe %d)" % kd, g.arayis.k == "" and int(g.arayis.n) == 1 and kd >= 1 and g.arayis.sec.size() == 3])
+	ok.append(["oduncular hızlanır", is_equal_approx(g.mult(v0, "wood") / m0, 1.0 + 0.05 * kd) or v0.id == us])
+	var sc := g.scap()
+	g.arayis.kad.raf = 2
+	ok.append(["raf depoyu büyütür", g.scap() == roundi(sc * 1.08) or absi(g.scap() - roundi(sc * 1.08)) <= 1])
+	var yk := Game.Odun.gunluk(g)
+	g.arayis.kad.kul = 5
+	ok.append(["kül yakacağı azaltır", Game.Odun.gunluk(g) < yk])
+	g.arayis.kad.sap = A.EN
+	ok.append(["en üst kademedeki yol önerilmez", not A.uygun(g, "sap")])
+	g.arayis.n = 500
+	ok.append(["bedel sınırsız artmaz", A.bedel(g, "kama")[0] == A.EN_KP])
+	var ed: Dictionary = JSON.parse_string(JSON.stringify(g.ser()))
+	ed.erase("arayis")
+	ed.erase("istek")
+	var g3 := Game.new()
+	g3.load_data(ed)
+	ok.append(["eski kayıtta arayış ve istek boş başlar", g3.arayis.k == "" and int(g3.arayis.n) == 0 and g3.istek.l.is_empty() and int(g3.istek.next) > g3.day])
+	ed.arayis = {"k": "yokboyle", "kad": {"yokboyle": 3, "sap": 99}, "sec": ["yokboyle", "iz"]}
+	g3 = Game.new()
+	g3.load_data(ed)
+	ok.append(["bozuk arayış kaydı ayıklanır", g3.arayis.k == "" and g3.arayis.kad == {"sap": A.EN} and g3.arayis.sec == ["iz"]])
+	var ks := _koy(1, 20)
+	ks.scen = "kosu"
+	ok.append(["koşuda arayış ve istek yok", not A.acik(ks) and not Game.Ist.acik(ks)])
+	# istekler
+	var I := Game.Ist
+	var h := _koy(1, 20)
+	for q in ["w", "s", "f", "yk", "h", "p", "ot", "ke", "b"]:
+		h.st[q] = 300
+	ok.append(["istek gelir", I.yeni(h, "zemin") and h.istek.l.size() == 1])
+	var q0: Dictionary = h.istek.l[0]
+	ok.append(["istek köyün boyuyla ölçülü: %s" % I.ne(h, q0), int(q0.n) >= 15 and int(q0.n) <= 30 and I.onun(h, h.vil_by_id(int(q0.v))) == q0])
+	var h2 := Game.new()
+	h2.load_data(JSON.parse_string(JSON.stringify(h.ser())))
+	ok.append(["istek kayda girer", h2.istek.l.size() == 1 and h2.istek.l[0].k == "zemin" and int(h2.istek.l[0].n) == int(q0.n)])
+	var mo := h.moods.size()
+	var kp0 := h.kp
+	w0 = int(h.st.w)
+	ok.append(["istek verilince mal gider, köy sevinir", I.karsila(h, q0) and int(h.st.w) == w0 - int(q0.n) and h.moods.size() == mo + 1 and h.moods[-1].n > 0 and h.kp == kp0 + 1 and h.istek.l.is_empty()])
+	I.yeni(h, "temel")
+	q0 = h.istek.l[0]
+	h.st.s = 0
+	ok.append(["mal yoksa verilmez, neden yazar", not I.karsila(h, q0) and I.neden(h, q0).ends_with("gerek")])
+	I.geri(h, q0)
+	ok.append(["geri çevrilen istek üzer", h.istek.l.is_empty() and int(h.istek.red) == 1 and h.moods[-1].n < 0])
+	I.yeni(h, "zemin")
+	h.day = int(h.istek.l[0].bit)
+	h.st.f = 900
+	I.gun(h)
+	ok.append(["süresi dolan istek küstürür", int(h.istek.red) == 2])
+	h.istek.l.clear()
+	h.st.s = 300
+	I.yeni(h, "mesale")
+	q0 = h.istek.l[0]
+	ok.append(["yapı isteği kurulunca kendiliğinden biter", int(q0.h) == h.count("mesale") + 1 and not I.yeter(h, q0)])
+	var yp = null
+	for i in range(-7, 8):
+		for j in range(-7, 8):
+			if yp == null and maxi(absi(i), absi(j)) >= 3:
+				yp = h.place("mesale", int(h.fire().i) + i, int(h.fire().j) + j)
+	if yp != null:
+		yp.done = true
+	I.gun(h)
+	ok.append(["meşale kurulunca istek yerine gelir", yp != null and not h.istek.l.has(q0) and int(h.istek.n) >= 2])
+	ok.append(["bekleyen istek sayısı köyle artar", I.en_cok(_koy(1, 10)) == 1 and I.en_cok(_koy(1, 30)) == 2 and I.en_cok(_koy(1, 70)) == 3])
+	var iy: Dictionary = {}
+	h.istek.l.clear()
+	h.istek.son = []
+	I.yeni(h, "cati")
+	iy = h.istek.l[0]
+	h.vil = h.vil.filter(func(v): return int(v.id) != int(iy.v))
+	h.st.f = 900
+	I.gun(h)
+	ok.append(["isteyen giderse isteği başkası sürdürür", h.istek.l.is_empty() or h.vil_by_id(int(h.istek.l[0].v)) != null])
+
+## ---------------- keyif ve zorluk (keyif.gd, zorluk.gd), töre düğmeleri ----------------
+func _keyif_zor(ok: Array) -> void:
+	var K := Game.Key
+	var g := _koy(1, 20)
+	g.alis = -1.0
+	K.gun(g, 110.0)
+	ok.append(["eski kayıtta keyif birden düşmez", g.alis < 80.0 and K.pay(g) < 5.0])
+	for q in 80:
+		K.gun(g, 110.0)
+	var uzun := K.hedef(g, 110.0, K.pay(g))
+	ok.append(["köy iyi güne alışır: %d" % uzun, uzun > 72.0 and uzun < 84.0])
+	var sevinc := K.hedef(g, 122.0, K.pay(g))
+	var kayip := K.hedef(g, 92.0, K.pay(g))
+	ok.append(["yeni sevinç ve kayıp görünür: +%d, −%d" % [sevinc - uzun, uzun - kayip], sevinc - uzun >= 4.0 and uzun - kayip >= 14.0])
+	ok.append(["alışma tek başına mutsuz etmez", K.hedef(g, 60.0, K.pay(g)) >= 55.0 and K.hedef(g, 40.0, K.pay(g)) == 40.0])
+	g.day = 80
+	var ilk := K.mevsim(g)
+	g.day = 95
+	ok.append(["kış keyfi düşürür, bahar yükseltir", ilk > 0.0 and K.mevsim(g) < -4.0])
+	ok.append(["neden satırı yazar: %s" % K.ozet(g), K.ozet(g).contains("Üzen") and K.neden(g).any(func(q): return q[0] == "kış" and q[1] < 0.0)])
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["alışma kayda girer", absf(g2.alis - g.alis) < 0.2])
+	# Zor: ilk yıl Normal'e yakın, sonra sert
+	var Z := Game.Zor
+	var z := _koy(2, 40)
+	z.day = 10
+	var e0 := Z.yemek(z)
+	z.day = 80
+	ok.append(["Zor ilk yıl yumuşak, sonra sert (yiyecek ×%.2f → ×%.2f)" % [e0, Z.yemek(z)], e0 < 1.1 and Z.yemek(z) >= 1.18])
+	var n := _koy(1, 40)
+	n.day = 80
+	ok.append(["Zor'da doğum arası uzun", z.dogum_ara() > n.dogum_ara()])
+	ok.append(["Zor'da yakacak çok gider", Game.Odun.gunluk(z) > Game.Odun.gunluk(n)])
+	ok.append(["Zor'da sınav daha çok hazırlık ister", Game.Sinav.isler(z, "salgin")[1][2] > Game.Sinav.isler(n, "salgin")[1][2]])
+	ok.append(["Zor'da hastalık daha sık", Z.hasta(z) > Z.hasta(n) and Z.olum(z) > Z.olum(n)])
+	var hz := _koy(0, 40)
+	hz.day = 80
+	ok.append(["Huzurlu ve Normal'de ek yük yok", Z.yemek(n) == 1.0 and Z.yemek(hz) == 1.0 and Z.dogum(n) == 0 and Z.dogum(hz) == 0 and Z.ister(n, 7) == 7])
+	ok.append(["her törenin kısa etkisi yazılı", Game.TORE.keys().all(func(k): return str(Game.TORE[k].get("k", "")).length() in range(20, 52))])

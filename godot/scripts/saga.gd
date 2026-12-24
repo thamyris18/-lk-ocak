@@ -486,7 +486,7 @@ static func sec(g, e: Dictionary, k: int) -> void:
 	if o.has("pop"):
 		var f = g.fire()
 		for q in int(o.pop):
-			var v: Dictionary = g.add_vil(f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.5 + randf(), q == 3)
+			var v: Dictionary = g.Kisi.gelen(g, f.i + 0.5 + (randf() - 0.5) * 3, f.j + 1.5 + randf(), q == 3)
 			g.vlog(v, str(o.get("popy", "Kardeş ocaktan geldi.")))
 			if o.has("ad"):
 				v.name = o.ad

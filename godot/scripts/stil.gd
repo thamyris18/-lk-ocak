@@ -456,7 +456,11 @@ class Yuz extends Control:
 				var pay := size.y * 0.24
 				var sh: float = minf(float(b[3]), pay / k)
 				draw_texture_rect_region(tx, Rect2(c.x - b[2] * k * 0.5 - r * 0.1, size.y - pay - 1.0, b[2] * k, sh * k), Rect2(b[0], b[1], b[2], sh))
-			draw_texture_rect_region(tx, Rect2(c.x - h[2] * k * 0.5, 0.0, h[2] * k, h[3] * k), Rect2(h[0], h[1], h[2], h[3]))
+			var yer := Rect2(c.x - h[2] * k * 0.5, 0.0, h[2] * k, h[3] * k)
+			draw_texture_rect_region(tx, yer, Rect2(h[0], h[1], h[2], h[3]))
+			if not v.child and v.age > Game.Kisi.AGARMA and view.SP.has(pre + "_ak"):   # ağaran saç
+				var a: Array = view.SP[pre + "_ak"]
+				draw_texture_rect_region(tx, yer, Rect2(a[0], a[1], a[2], a[3]), Color(1, 1, 1, Game.Kisi.ak(v)))
 		draw_arc(c, r - 0.4, 0, TAU, 40, rc, 1.8, true)
 
 static func yuz(ui, v: Dictionary, b := 34.0) -> Yuz:

@@ -8,6 +8,7 @@ var SP2 := {}   # ikinci sayfadaki (3. aşama) sprite adları
 var atlas3: Texture2D   # Blender yapıları, karlı hâller, duman/alev (tools/gorsel_pro.py)
 var SP3 := {}
 const Avlu := preload("res://scripts/avlu.gd")
+const Stil := preload("res://scripts/stil.gd")
 var atlas4: Texture2D   # ev çeşitleri, korkuluk, avlu (tools/koy_paketle.py)
 var SP4 := {}
 const KORK := ["korkuluk0", "korkuluk1"]
@@ -808,6 +809,8 @@ func _draw_all() -> void:
 	for q0 in warns:
 		spr("im_unlem", q0 - Vector2(0, wb))
 	warns = []
+	if not temiz:
+		_istekler()
 	# oku biten kule: büyük, sıçrayan "!" (kuleok.gd)
 	for q0 in kule_bos:
 		spr("im_unlem", q0 - Vector2(0, wb * 2.0), 1.5)
@@ -1654,13 +1657,15 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		var kr = _kumas_rengi(v.role, pre)
 		if kr != null:
 			ek.kum = kr
+		if v.age > Game.Kisi.AGARMA:   # saçı yavaş yavaş ağarır
+			ek.ak = Game.Kisi.ak(v)
 	if v.sh:
 		ek.kal = 2 if kind == "mizrakla" or kind == "vur" else 1
 	if v.wp == "yay":
 		ek.ok = "sl_ok%d" % v.wl
 	if kind == "elder" or (kind == "idle" and rp[1] == "staff"):
 		P.tool = 3.14
-	var k := 0.68 if v.child else 1.0
+	var k := 0.54 + 0.32 * float(v.grow) if v.child else 1.0   # çocuk büyüdükçe boyu uzar
 	if is_same(sel, v):
 		ring(p, 10, 5)
 	if is_same(follow, v):
@@ -1801,6 +1806,50 @@ func _bos_ek(v: Dictionary, p: Vector2, top: Vector2) -> void:
 		for q in 3:
 			var u := fmod(float(v.an) * 0.9 + q * 0.33, 1.0)
 			draw_circle(h + Vector2((2.0 + 3.0 * u + q) * f, 7.0 * u * u), 0.55, Color(0.86, 0.70, 0.46, (1.0 - u) * _al))
+
+# ---------------- köylünün isteği: başında, istediği şeyin resmiyle balon (istek.gd) ----------------
+var _ist_p := PackedVector2Array()    # balonun dış çizgisi (birim ölçek)
+var _ist_i := PackedVector2Array()
+
+## balon ekranda hep aynı boydadır: uzaktan da görünür, yakında köylüyü örtmez
+func istek_olcek() -> float:
+	return clampf(1.0 / maxf(last_zoom, 0.1), 0.42, 1.9)
+
+func istek_yeri(v: Dictionary) -> Vector2:
+	return Game.iso(v.x, v.y) - Vector2(0, 40.0 + 21.0 * istek_olcek())
+
+static func _balon(w: float, h: float, r: float, kuy: float) -> PackedVector2Array:
+	var o := PackedVector2Array()
+	for e in [[Vector2(-w + r, -h + r), PI], [Vector2(w - r, -h + r), 1.5 * PI], [Vector2(w - r, h - r), 0.0], [Vector2(-w + r, h - r), 0.5 * PI]]:
+		for q in 6:
+			o.append(e[0] + Vector2.from_angle(e[1] + q * PI / 10.0) * r)
+		if e[1] == 0.0:   # kuyruk
+			o.append(Vector2(kuy, h))
+			o.append(Vector2(0, h + kuy * 1.25))
+			o.append(Vector2(-kuy, h))
+	return o
+
+func _istekler() -> void:
+	if g.istek.l.is_empty():
+		return
+	if _ist_p.is_empty():
+		_ist_p = _balon(17.0, 15.0, 7.0, 6.0)
+		_ist_i = _balon(15.0, 13.0, 5.5, 4.6)
+	var k := istek_olcek()
+	for q in g.istek.l:
+		var v = g.vil_by_id(int(q.v))
+		if v == null:
+			continue
+		var var_: bool = Game.Ist.yeter(g, q)
+		var c := istek_yeri(v)
+		if var_:   # elde var: balon hafifçe zıplar
+			c.y -= absf(sin(rt * 3.0)) * 3.5 * k
+		draw_set_transform(c, 0.0, Vector2(k, k))
+		draw_colored_polygon(_ist_p, Color("5f9a35") if var_ else Color("6b4a2c"))
+		draw_colored_polygon(_ist_i, Color("fff6df") if var_ else Color("eadfc8"))
+		var ad: String = Stil.KAYNAK.get(q.r, "ik_kp") if q.b == "" else age_sp(q.b)
+		Stil.ciz(self, self, ad, Rect2(-11, -11, 22, 22), Color(1, 1, 1, 1.0 if var_ else 0.85), false)
+	draw_set_transform(Vector2.ZERO)
 
 var sozler: Array = []   # bu karede konuşanların balonu
 const SOZ_K := Color(0.29, 0.18, 0.10)
@@ -3150,6 +3199,13 @@ func draw_fx() -> void:
 				x0 = p.x - 2.0
 			draw_string_outline(font, Vector2(x0, p.y + 4.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.1, 0.06, 0.02, 0.7 * a))
 			draw_string(font, Vector2(x0, p.y + 4.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
+		elif e.k == "sevinc":
+			if age > 1.6:
+				g.fx.erase(e)
+				continue
+			var su := age / 1.6
+			var sm := Game.iso(e.x, e.y) - Vector2(0, 44.0 + 22.0 * su)
+			spr("ic_happy", sm + Vector2(0, 8), 0.95 + 0.25 * sin(PI * minf(1.0, su * 2.0)), false, Color(1, 1, 1, clampf((1.0 - su) * 2.0, 0.0, 1.0)))
 		elif e.k == "built":
 			if age > 1.2:
 				g.fx.erase(e)

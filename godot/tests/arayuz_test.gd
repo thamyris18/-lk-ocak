@@ -26,6 +26,39 @@ func senaryo() -> void:
 	if ui.acilis != null:
 		ui.acilis.visible = false
 	g.tut = -1
+	# 0: ilk açılışta bütün boylar en küçük; eski ayar dosyasında dokunulmamış boylar da oraya iner, seçilmişler kalır
+	ok.append(["ilk açılışta boylar en küçük (arayüz %d, yazı %d, şerit %d)" % [m.cfg.ui, m.cfg.yazi, m.cfg.serit], m.cfg.ui == 0 and m.cfg.yazi == -1 and m.cfg.serit == 0 and ui.yazi_boy.kat == -1])
+	var cf0: Dictionary = m.cfg.duplicate()
+	m._cfg_al({"ui": 1.0, "yazi": 0.0, "music": 1})
+	ok.append(["eski ayar dosyası: dokunulmamış boylar küçülür", m.cfg.ui == 0 and m.cfg.yazi == -1 and int(m.cfg.music) == 1])
+	m._cfg_al({"ui": 2.0, "yazi": 1.0})
+	ok.append(["eski ayar dosyası: büyütülmüş boylar kalır", m.cfg.ui == 2 and m.cfg.yazi == 1])
+	m._cfg_al({"boy": 1, "ui": 1.0, "yazi": 0.0})
+	ok.append(["yeni ayar dosyası: Normal seçilmişse Normal kalır", m.cfg.ui == 1 and m.cfg.yazi == 0])
+	m.cfg = cf0
+	var yl := Label.new()
+	yl.add_theme_font_size_override("font_size", 14)
+	ui.guide.add_child(yl)
+	await bekle()
+	var y1: int = yl.get_theme_font_size("font_size")
+	ui.yazi_boy.sec(0)
+	var y2: int = yl.get_theme_font_size("font_size")
+	ui.yazi_boy.sec(2)
+	var y3: int = yl.get_theme_font_size("font_size")
+	ui.yazi_boy.sec(-1)
+	ok.append(["yazı boyları: küçük %d, normal %d, çok büyük %d, yine %d" % [y1, y2, y3, yl.get_theme_font_size("font_size")], y1 == 13 and y2 == 14 and y3 == 18 and yl.get_theme_font_size("font_size") == 13])
+	yl.free()
+	# köşedeki sayı: gizlenip daha uzun bir sayıyla gelince kutusu yazıya uyar, iş yokken görünmez
+	var kp0: int = g.kp
+	var rz := []
+	for kp in [999, 0, 999, 7]:
+		g.kp = kp
+		ui.refresh()
+		await bekle()
+		rz.append([ui.kp_badge.visible, ui.kp_badge.size.x >= ui.kp_badge.get_combined_minimum_size().x - 0.5])
+	g.kp = kp0
+	ui.refresh()
+	ok.append(["köşedeki sayının kutusu yazıya uyar %s" % [rz], rz[0] == [true, true] and not rz[1][0] and rz[2] == [true, true]])
 	# 1: üst şerit her genişlikte ekranda kalır (çentik 60+60, dört haneli sayılar, büyük arayüz)
 	for e in [["olağan", 0, 0, 40, 1], ["bin üstü", 0, 0, 2480, 1], ["çentikli, bin üstü", 60, 60, 2480, 1], ["büyük arayüz", 0, 0, 240, 2], ["büyük, çentik, bin üstü", 60, 0, 2480, 2]]:
 		m.cfg.ui = e[4]
@@ -282,7 +315,7 @@ func _oyku(m) -> void:
 	await bekle()
 	ui._card()
 	ok.append(["ocak kartı istifi söyler, başlığı açıklamadan küçük değil", "yakacak" in ui.card_d.text and ui.card_t.get_theme_font_size("font_size") >= ui.card_d.get_theme_font_size("font_size")])
-	ui.yazi_boy.sec(0)
+	ui.yazi_boy.sec(-1)
 	m.view.sel = null
 	# bildirim açık panelin altında kalmaz ("Büyük" arayüzde kesiliyordu)
 	var eski_ui: int = int(m.cfg.ui)
@@ -359,7 +392,7 @@ func _oyku(m) -> void:
 	await bekle()
 	var ga: Rect2 = ui.guide_ok.get_global_rect()
 	var gb: Rect2 = ui.guide_skip.get_global_rect()
-	ok.append(["öğretici düğmeleri %s %s" % [ga.size, gb.size], gb.size.y >= 48 and gb.size.x >= 60])
+	ok.append(["öğretici düğmeleri %s %s" % [ga.size, gb.size], gb.size.y >= 44 and gb.size.x >= 54])
 	ui.guide_skip.pressed.emit()
 	ok.append(["Atla önce sorar", g.tut == 1 and ui.onay_box.visible])
 	ui.onay_box.visible = false

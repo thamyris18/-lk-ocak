@@ -129,7 +129,7 @@ func _init() -> void:
 	print("huzurlu: gün ", g5.day, " akın zamanı ", g5.raid_at, " ayı ", g5.bears.size(), " köylü ", g5.vil.size(), " hedef ", g5.goals_done)
 	# 2. kademe: olaylar, tüccar, kule, duvar, anıt, senaryo
 	var evs := []
-	for id in ["gocmen", "yabanci", "adak", "bitki", "av", "anlatici", "elci"]:
+	for id in ["gocmen", "yabanci", "adak", "bitki", "av", "anlatici", "elci", "aile"]:
 		g.event = g.make_event(id)
 		var p0 := g.vil.size()
 		g.resolve_event(0)

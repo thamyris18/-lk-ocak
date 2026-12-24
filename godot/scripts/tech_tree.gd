@@ -20,6 +20,8 @@ var key := ""            # değişince yeniden çizilir
 
 var kp_lbl: Label
 var tabs := {}
+var nokta := {}           # sekmede yapılacak bir şey varsa turuncu nokta
+var ara                   # Arayışlar sekmesi (arayis_pen.gd)
 var tree_wrap: HBoxContainer
 var sc: ScrollContainer
 var canvas: TreeCanvas
@@ -61,16 +63,19 @@ func setup(game: Game, u) -> void:
 	var sp0 := Control.new()
 	sp0.custom_minimum_size = Vector2(8, 0)
 	h.add_child(sp0)
-	for e in [["tech", "Buluşlar"], ["trad", "Gelenekler"]]:
+	for e in [["tech", "Buluşlar"], ["ara", "Arayışlar"], ["trad", "Gelenekler"]]:
 		var b: Button = ui._button(e[1])
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(104, 44)
+		b.custom_minimum_size = Vector2(100, 44)
 		b.add_theme_font_size_override("font_size", 14)
 		Stil.giydir(b, "sekme")
 		var k: String = e[0]
 		b.pressed.connect(func(): set_tab(k))
 		h.add_child(b)
 		tabs[k] = b
+		var nk := Nokta.new()
+		b.add_child(nk)
+		nokta[k] = nk
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(gap)
@@ -133,6 +138,9 @@ func setup(game: Game, u) -> void:
 	d_btn.custom_minimum_size = Vector2(0, 46)
 	d_btn.pressed.connect(_learn)
 	dv.add_child(d_btn)
+	ara = preload("res://scripts/arayis_pen.gd").new()
+	ara.setup(ui, self)
+	v.add_child(ara)
 	# gelenekler
 	trad_wrap = ScrollContainer.new()
 	trad_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -249,6 +257,15 @@ func open() -> void:
 	visible = true
 	if sel == "" or g.tech.has(sel):
 		sel = _suggest()
+	# son bakılan sekme; orada iş yoksa ve başka sekmede varsa o açılır
+	var yap: Dictionary = ui.gelisim_is()
+	if not yap[tab]:
+		for t in ["tech", "ara", "trad"]:
+			if yap[t]:
+				tab = t
+				break
+	if tab == "ara" and not Game.Ara.acik(g):
+		tab = "tech"
 	set_tab(tab if g.age >= 1 else "tech")
 	key = ""
 	refresh()
@@ -270,6 +287,7 @@ func set_tab(k: String) -> void:
 		tabs[t].button_pressed = t == k
 	tree_wrap.visible = k == "tech"
 	trad_wrap.visible = k == "trad"
+	ara.visible = k == "ara"
 	key = ""
 	refresh()
 
@@ -305,15 +323,21 @@ func refresh() -> void:
 	g = ui.g
 	if not visible or g == null:
 		return
-	var k := "%s|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [tab, g.kp, g.tech.size(), g.age, int(g.st.get("cu", 0)), int(g.st.get("sn", 0)), g.day, sel, str(g.trad), (g.ritual_why("masal") + g.prep_why()) if tab == "trad" else ""]
+	var k := "%s|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [tab, g.kp, g.tech.size(), g.age, int(g.st.get("cu", 0)), int(g.st.get("sn", 0)), g.day, sel, str(g.trad), (g.ritual_why("masal") + g.prep_why()) if tab == "trad" else (ara.anahtar(g) if tab == "ara" else "")]
 	if k == key:
 		return
 	key = k
 	kp_lbl.text = "Bilgi: %d · %s" % [g.kp, Game.AGES[g.age]]
 	tabs.trad.disabled = g.age < 1
+	tabs.ara.disabled = not Game.Ara.acik(g)
+	var yap: Dictionary = ui.gelisim_is()
+	for t in nokta:
+		nokta[t].visible = yap[t] and t != tab
 	if tab == "tech":
 		canvas.relayout()
 		_detail()
+	elif tab == "ara":
+		ara.yaz()
 	else:
 		_trads()
 
@@ -424,6 +448,20 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if visible and e.is_action_pressed("ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
+
+## sekmenin köşesinde "burada yapılacak bir şey var" noktası
+class Nokta extends Control:
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visible = false
+		set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		offset_left = -13
+		offset_right = -3
+		offset_top = 3
+		offset_bottom = 13
+	func _draw() -> void:
+		draw_circle(Vector2(5, 5), 5.0, Color("2a1a0a"), true, -1.0, true)
+		draw_circle(Vector2(5, 5), 3.8, Color("8fd14f"), true, -1.0, true)
 
 ## kademe noktaları
 class Pips extends Control:

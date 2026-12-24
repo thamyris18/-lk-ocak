@@ -111,6 +111,19 @@ func player_day() -> void:
 		if not sakla and g.trad_why(tk) == "" and int(g.st.get(tc[1], 0)) - tc[2] > g.scap() * 0.4:
 			g.trad_up(tk)
 			break
+	# arayış: buluş ve gelenekten artan bilgi
+	if not sakla and Game.Ara.hazir(g):
+		for k in g.arayis.sec:
+			if Game.Ara.neden(g, k) == "":
+				Game.Ara.basla(g, k)
+				break
+	# köyün istekleri: malı köyü darda bırakmayacaksa verir, yapıysa kurar
+	for q in g.istek.l.duplicate():
+		if q.b != "":
+			if not Game.Ist.yeter(g, q) and pending() < 2 and not g.bld.any(func(b): return b.k == q.b and not b.done):
+				try_build(q.b)
+		elif Game.Ist.yeter(g, q) and Game.Ist.elde(g, q) >= int(q.n) * (1.5 if q.r in ["w", "s", "yk"] else 1.0) and (q.r != "f" or g.forecast().ok_food):
+			Game.Ist.karsila(g, q)
 	# yükseltme
 	for b in g.bld:
 		if b.done and not b.up and (b.k == "hut" or b.k == "store" or b.k == "rack") and b.lv < 2 and g.can_upgrade(b) == "ok":
