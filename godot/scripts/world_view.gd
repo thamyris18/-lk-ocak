@@ -778,6 +778,7 @@ func _draw_all() -> void:
 		badges = []
 		states = []
 		minds = []
+		sozler = []
 		warns = []
 		kule_bos = []
 	var rk := 0.85 * clampf(1.05 / maxf(last_zoom, 0.1), 0.5, 1.0)   # yakınlaşınca iş noktası yüzü örtecek kadar büyümesin
@@ -799,6 +800,9 @@ func _draw_all() -> void:
 		else:
 			spr("im_ilham", mi[0], 0.9 + 0.1 * sin(rt * 6.0))
 	minds = []
+	for q0 in sozler:
+		_soz_balonu(q0, rk)
+	sozler = []
 	# işini yapamayan köylünün başında turuncu "!" (nedeni kartta ve uzun basınca)
 	var wb := absf(sin(rt * 4.0)) * 1.5
 	for q0 in warns:
@@ -858,9 +862,18 @@ func draw_silah_gallery() -> void:
 var yon_demo := false   # #demoyon
 const YON_G := [["walk", ""], ["carry", "c_berry"], ["carryb", "b_wood"], ["spear", "sl_miz1", {"zir": "sl_zirh0", "kal": 1}], ["walk", "", {"zir": "sl_kurk", "kurk": true}], ["elder", "staff"], ["idle", ""], ["sit", ""], ["dance", ""], ["durus", "sl_yay", {"kal": 1}], ["carry", "c_water", {"zir": "sl_kurk", "kurk": true}], ["walk", ""]]
 
+var giysi_demo := ""   # #demoyonm / #demoyonf: bütün yetişkin görünüşleri iş renginde, önden, yandan, arkadan
 func draw_yon_gallery() -> void:
 	var o := _view_rect()
 	draw_rect(o, Color("6d7d52"))
+	if giysi_demo != "":
+		var R: Array = Game.ROLE_COL.keys()
+		for q in 60:
+			var P := Rig.pose(["idle", "anlat", "walk"][(q / 3) % 3], rt + q * 0.7)
+			var p := o.get_center() + Vector2(-160 + (q / 3 % 7) * 53.0 + (q % 3 - 1) * 16.5, -26 + (q / 21) * 46)
+			ellipse(p + Vector2(0, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
+			Rig.draw(self, atlas2, SP, _look(giysi_demo, q / 3), P, p, 1.0, 1.0, Color.WHITE, "", 1.4, {"yon": [1, 0, -1][q % 3], "kum": _kumas_rengi(R[(q / 3 * 5) % R.size()], "")})
+		return
 	for q in YON_G.size() * 3:
 		var e: Array = YON_G[q / 3]
 		var y := q % 3
@@ -1290,7 +1303,7 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_fish1" if int(v.an / 1.6) % 3 == 2 else "v_fish0", false]
 		if j.type == "dance" and j.ph == "work":
 			return ["v_walk%d" % (int(v.an * 6) % 4), true]
-		if (j.type == "hearth" and j.ph == "sit") or j.type == "rest":
+		if (j.type == "hearth" and j.ph == "sit") or j.type == "rest" or (j.type == "bos" and j.k != "sohbet"):
 			return ["v_craft", false]
 		if (j.type == "shaman" or j.type == "bury") and j.ph != "go" and j.ph != "back":
 			return ["v_craft" if j.type == "shaman" else "v_build", false, true]
@@ -1333,6 +1346,24 @@ func _rozet_rengi(r: String) -> Color:
 		_role_c[r] = c
 	return c
 
+## görevin giysi rengi (rozetle aynı ton, bitki boyası gibi biraz sönük). İşsizin süslü renkli giysisi boyasız kumaşa döner:
+## köyde renk hep bir iş demektir; sade giysiler olduğu gibi kalır (null).
+const BOYASIZ := Color(0.80, 0.70, 0.55)
+const RENKLI := {"pm05": 1, "pf03": 1, "pf05": 1, "pf07": 1}
+var _kumas_c := {}
+
+func _kumas_rengi(r: String, pre: String):
+	if r == "":
+		if not _kumas_c.has(pre):
+			_kumas_c[pre] = BOYASIZ if RENKLI.has(pre) or pre.substr(2).to_int() >= 12 else null
+		return _kumas_c[pre]
+	var c = _kumas_c.get(r)
+	if c == null:
+		c = Color(Game.ROLE_COL.get(r, "ffffff"))
+		c = Color.from_hsv(c.h, c.s * 0.78, clampf(c.v, 0.50, 0.86))
+		_kumas_c[r] = c
+	return c
+
 func rig_prefix(v: Dictionary) -> String:
 	var cls: String = "c" if v.child else str(v.get("sx", "m"))
 	if rig_demo and rig_looks.get(cls, 0) == 0:
@@ -1361,7 +1392,9 @@ func rig_pose(v: Dictionary) -> Array:
 	var j = v.job
 	var walking: bool = not v.path.is_empty()
 	if j != null and j.type == "rest" and j.ph == "sit":
-		return ["sit", "", false]
+		return ["otur", "", false]
+	if j != null and j.type == "bos" and j.ph == "work":
+		return [Game.Bos.poz(j, rt), "sl_dal" if j.k == "yont" else "", true]
 	if j != null and not walking:
 		if j.type == "kayik" and j.ph == "work":
 			return ["kurek" if j.a != "tut" else "sit", "", j.a != "tut"]
@@ -1550,6 +1583,8 @@ var _yonler := {}   # köylü id -> son görünüş (yürürken yol köşesinde 
 ## boş dururken arada bir çevresine bakınır. İş yaparken yandan kalır (alet duruşları öyle çizildi).
 func yon_of(v: Dictionary, p: Vector2, kind: String) -> int:
 	var id: int = v.get("id", 0)
+	if v.job != null and v.job.type == "bos" and v.job.ph == "work":
+		return Game.Bos.yon(v.job)
 	if not YONLU.has(kind):
 		return 0
 	var d := Vector2.ZERO
@@ -1572,7 +1607,7 @@ func yon_of(v: Dictionary, p: Vector2, kind: String) -> int:
 static func yon_bul(d: Vector2) -> int:
 	return 0 if absf(d.y) <= absf(d.x) * 0.25 else (1 if d.y > 0.0 else -1)
 
-const YONLU := {"walk": true, "elder": true, "carry": true, "carryb": true, "spear": true, "idle": true, "durus": true, "sit": true, "dance": true}
+const YONLU := {"walk": true, "elder": true, "carry": true, "carryb": true, "spear": true, "idle": true, "durus": true, "sit": true, "otur": true, "dance": true}
 
 func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	var kind: String = rp[0]
@@ -1603,6 +1638,8 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		P.tool = 3.0   # mızrak dik
 	if rp[1] == "sl_sapan" and kind != "savur":
 		P.tool = 0.12 * sin(t * 5.0) - P.uan - P.eln   # elinden sarkar
+	elif kind == "yont":
+		P.tool = 1.95 - P.uan - P.eln   # dal elinde, ucu öne ve biraz yukarı
 	elif kind == "spear" and rp[1].begins_with("sl_"):
 		P.tool = PI - 0.1 - P.uan - P.eln
 	var ek := {}
@@ -1613,6 +1650,10 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		ek.zir = "sl_kurk"
 		ek.kurk = true
 		ek.en = 1.0 if v.sx == "m" or v.child else 0.9
+	if not v.child:
+		var kr = _kumas_rengi(v.role, pre)
+		if kr != null:
+			ek.kum = kr
 	if v.sh:
 		ek.kal = 2 if kind == "mizrakla" or kind == "vur" else 1
 	if v.wp == "yay":
@@ -1628,7 +1669,8 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28))
 	if not kyk:
 		ek.yon = yon_of(v, p, kind)
-	if (kind == "sit" or kind == "kaval" or kind == "davul") and v.job != null and v.job.type == "hearth":
+	var bos: bool = v.job != null and v.job.type == "bos" and v.job.ph == "work"
+	if ((kind == "sit" or kind == "kaval" or kind == "davul") and v.job != null and v.job.type == "hearth") or (bos and v.job.k != "sohbet") or (kind == "otur" and not bos and not v.job.has("b")):
 		if ek.get("yon", 0) < 0:
 			ek.tabure = draw_stool.bind(p, 0.0, k)   # arkadan: tabure bacakların önünde kalır, Rig sırasında çizer
 		else:
@@ -1639,6 +1681,8 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		_kurek(p, v)
 	if kisi and v.job.k == "top":
 		_kartopu(v, p)
+	if bos and not lod:
+		_bos_ek(v, p, top)
 	if kind == "eltut":
 		_tac(top, v)
 	if kind == "kaval" or kind == "davul":
@@ -1741,6 +1785,37 @@ func draw_oyun(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	draw_line(p + OY_SAL + Vector2(3.5, 1.8), ot + Vector2(3.5, 1.8), hl, 0.7, true)
 
 ## ocak başı çalgıları: kaval ağızda, davul dizlerin önünde; üstünde küçük notalar yükselir
+## boştakilerin eşyası: aşık kemikleri, yontulan dal, konuşma balonu
+func _bos_ek(v: Dictionary, p: Vector2, top: Vector2) -> void:
+	var j: Dictionary = v.job
+	var f := -1.0 if v.face < 0 else 1.0
+	if Game.Bos.konusan(j, rt):
+		sozler.append(top + Vector2(-1.5 * f, -10.0))
+	if j.k == "asik" and int(j.n) == 0:
+		var c := Game.iso(int(j.i) + 0.5, int(j.j) + 0.5) + Vector2(0, 2.0)
+		_oval(c, 6.5, 3.0, Color(0.30, 0.21, 0.13, 0.30 * _al))
+		Props.draw(self, null, {}, "sl_kemik", Vector2.ZERO, 0.0, c, -1.0 if int(float(v.an) / 3.2) % 2 == 0 else 1.0, 1.0, Color(1, 1, 1, _al))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+	elif j.k == "yont":
+		var h := top + Vector2(6.0 * f, 15.0)
+		for q in 3:
+			var u := fmod(float(v.an) * 0.9 + q * 0.33, 1.0)
+			draw_circle(h + Vector2((2.0 + 3.0 * u + q) * f, 7.0 * u * u), 0.55, Color(0.86, 0.70, 0.46, (1.0 - u) * _al))
+
+var sozler: Array = []   # bu karede konuşanların balonu
+const SOZ_K := Color(0.29, 0.18, 0.10)
+const SOZ_Z := Color(0.98, 0.94, 0.84)
+
+func _soz_balonu(c: Vector2, k: float) -> void:
+	for e in [[1.0, SOZ_K], [0.0, SOZ_Z]]:
+		var b: float = e[0]
+		draw_circle(c + Vector2(-2.6, 0) * k, (3.4 + b) * k, e[1], true, -1.0, true)
+		draw_circle(c + Vector2(2.6, 0) * k, (3.4 + b) * k, e[1], true, -1.0, true)
+		draw_circle(c + Vector2(-3.6, 4.4) * k, (0.9 + b * 0.8) * k, e[1], true, -1.0, true)
+		draw_rect(Rect2(c + Vector2(-2.6, -3.4 - b) * k, Vector2(5.2, 6.8 + 2.0 * b) * k), e[1])
+	for q in 3:
+		draw_circle(c + Vector2(-2.7 + 2.7 * q, -0.9 * maxf(0.0, sin(rt * 5.0 - q * 0.9))) * k, 0.8 * k, SOZ_K, true, -1.0, true)
+
 func _calgi(kind: String, p: Vector2, top: Vector2, f: float) -> void:
 	if kind == "davul":
 		spr("davul", p + Vector2(8.5 * f, 0.5), 0.95)

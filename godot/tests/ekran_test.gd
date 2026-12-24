@@ -166,9 +166,7 @@ func kapat() -> void:
 	g.event = null
 	if ui.tree.visible:
 		ui.tree.close()
-	for c in ui.toasts.get_children():
-		ui.toasts.remove_child(c)
-		c.queue_free()
+	ui.haber_temizle()
 	await bekle()
 
 func kaydir(p: Control, ad: String) -> void:
@@ -208,6 +206,7 @@ func tara() -> void:
 	m.cfg_set("ui", int(arg[1]) if arg.size() > 1 else 1)
 	m._fit_ui()
 	m.cfg_set("yazi", int(arg[2]) if arg.size() > 2 else 0)
+	m.cfg_set("serit", int(OS.get_environment("SERIT")))   # SERIT=1: büyük bilgi şeridi
 	await bekle(4)
 	var vr: Rect2 = m.get_viewport().get_visible_rect()
 	W = vr.size.x

@@ -77,11 +77,39 @@ func senaryo() -> void:
 	var d0: int = g.speed
 	ui.dur_b.pressed.emit()
 	ok.append(["duraklat ve kaldığı hızla sürdür", d0 == 0 and g.speed == 2])
-	# 5: bildirim en çok iki; uyarı sıradan haberin altında kaybolmaz
-	for i in 5:
-		ui.show_toast("Uyarı" if i == 0 else "Haber %d" % i, i == 0)
-	var ts: Array = ui.toasts.get_children().filter(func(c): return not c.is_queued_for_deletion()).map(func(c): return c.get_meta("msg"))
-	ok.append(["en çok iki bildirim, uyarı kalır %s" % [ts], ts == ["Uyarı", "Haber 4"]])
+	# 5: bildirimler tek kutuda; uyarı önce, ötekiler sayılır, aynısı ×N olur
+	ui.haber_temizle()
+	for i in 7:
+		ui.show_toast("Uyarı" if i == 3 else "Haber %d" % mini(i, 5), i == 3)
+	ok.append(["tek bildirim kutusu, bekleyenler sayılır (%s, %s)" % [ui.haber_l.text, ui.haber_n.text], ui.toasts.get_child_count() == 1 and ui.haber_l.text == "Haber 0" and ui.haber_n.text == "+5" and ui.haber_q.size() == 4])
+	ui._haber_sonraki()
+	ok.append(["sırada uyarı öne geçer", ui.haber.msg == "Uyarı" and ui.haber.warn])
+	ui.show_toast("Uyarı", true)
+	ok.append(["aynı bildirim ×2 yazılır", ui.haber_l.text == "Uyarı ×2"])
+	ui._toast_yer()
+	var hb: Rect2 = ui.haber_p.get_global_rect()
+	ok.append(["bildirim kutusu dar ve haritanın altında (%d×%d)" % [hb.size.x, hb.size.y], ui.haber_p.visible and hb.size.x <= 280 and hb.size.y <= 60 and hb.position.y >= ui.mini.get_global_rect().end.y - 30])
+	ui.haber_p.pressed.emit()
+	await bekle()
+	ok.append(["bildirime dokununca günlük açılır", ui.kab_sheet.visible and ui.haber.is_empty()])
+	ui.open_sheet(null)
+	await bekle()
+	# uzun basınca çıkan bilgi görev kutusunu örtmez
+	if ui.gorev.is_visible_in_tree():
+		var gr: Rect2 = ui.gorev.get_global_rect()
+		ui.show_peek("Kulübe\nOruç, Tamay, Ece", Vector2(gr.position.x + 40.0, gr.end.y + 20.0))
+		await bekle()
+		ok.append(["bilgi balonu görev kutusunu örtmez", not ui.peek.get_global_rect().intersects(gr)])
+		ui.hide_peek()
+	# 5b: bilgi şeridi: küçükte az yer tutar, Büyük seçilince eski boyuna döner; seçim oyun sırasında işler
+	var olc := {}
+	for k in [1, 0]:
+		ui.main.cfg.serit = k
+		ui.serit_uygula()
+		await bekle(6)
+		olc[k] = [ui.ust_rp.size.x * ui.ust_rp.size.y + ui.ust_tp.size.x * ui.ust_tp.size.y, ui.mini.position.y, ui.lbl["w"].get_theme_font_size("font_size"), ui.gorev.size.x, ui.haber_l.get_theme_font_size("font_size")]
+	ok.append(["bilgi şeridi küçükte yarıya yakın yer tutar %s" % [olc], olc[0][0] < olc[1][0] * 0.62 and olc[0][1] < olc[1][1] and olc[0][2] == 13 and olc[1][2] == 18 and olc[0][3] < olc[1][3] and olc[0][4] < olc[1][4]])
+	ok.append(["küçük şeritte de değerlere ve güne dokunulur", ui.ust_rp._has_point(Vector2(20, 41)) and ui.ust_tp._has_point(Vector2(20, 41)) and not ui.ust_rp._has_point(Vector2(20, 60))])
 	# 6: panel açıkken alt düğmeler çekilir, kapanınca döner; panel ekranda
 	for s in [ui.build_sheet, ui.jobs_sheet, ui.kab_sheet]:
 		ui.open_sheet(s)

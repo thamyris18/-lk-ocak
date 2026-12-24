@@ -163,6 +163,14 @@ def gorunus(im, tur, aci, ax):
     al = R[..., 3].mean((1, 3))
     rgb = R[..., :3].sum((1, 3)) / np.maximum(R[..., 3].sum((1, 3)), 1e-3)[..., None]
     out = np.dstack([rgb, al])
+    # eklem ucunun yarı saydam satırları açık renk kalıyordu (dizde ince çizgi): renk en yakın dolu satırdan
+    if tur in ("thigh", "shin"):
+        dolu = np.where(A[..., 3].max(1) > 0.93)[0]
+        for y in range(y0, y1 + 1):
+            kay = dolu[np.argmin(np.abs(dolu - y))]
+            if kay != y:
+                var2 = (al[y] > 0) & (al[kay] > 0)
+                out[y, var2, :3] = out[kay, var2, :3]
     # hafif keskinlik (döndürme yumuşattı)
     b = gaussian_filter(out[..., :3] * al[..., None], (0.8, 0.8, 0)) / np.maximum(gaussian_filter(al, 0.8), 1e-3)[..., None]
     out[..., :3] = np.clip(out[..., :3] + 0.35 * (out[..., :3] - b), 0, 1)
@@ -207,14 +215,55 @@ def _yerlestir(sayfa, j, L, y0, bos):
 ACI = {"f": 52, "b": -52}
 
 
+def diz(j, at):
+    """uyluğun alt ucu baldırdan genişse dizde basamak oluyordu: son üçte biri baldırın enine doğru incelir (bir kez; kayda 1 yazar)"""
+    n = 0
+    for k in sorted(j):
+        if not re.match(r"p[mfc]\d\d_thigh$", k):
+            continue
+        r, b = j[k], j[k.replace("thigh", "shin")]
+        if len(r) > 8:       # kaydın sonundaki 1: daha önce inceltildi
+            continue
+        r.append(1)
+        U = np.asarray(at.crop((r[0], r[1], r[0] + r[2], r[1] + r[3]))).astype(np.float32) / 255
+        B = np.asarray(at.crop((b[0], b[1], b[0] + b[2], b[1] + b[3])))[..., 3] / 255.0
+        en = lambda a: float((a > 0.5).sum())
+        olc = (r[7] / b[7]) * (8.6 / 7.4)                 # baldır pikseli -> uyluk pikseli
+        hedef = max(en(B[int(b[5]) + q]) for q in (3, 6, 9, 12, 15)) * olc * 1.10
+        ek = r[5] + r[7]                                   # diz ekleminin satırı
+        su = np.median([en(U[int(min(r[3] - 1, ek - q)), :, 3]) for q in (4, 7, 10)])
+        if su <= hedef * 1.06 or hedef < 4:
+            continue
+        P = U.copy()
+        P[..., :3] *= P[..., 3:4]
+        O = P.copy()
+        x = np.arange(r[2])
+        for y in range(int(ek - r[7] * 0.40), r[3]):
+            t = min(1.0, (y - (ek - r[7] * 0.40)) / (r[7] * 0.34))
+            t = t * t * (3 - 2 * t)
+            f = 1 + (hedef / su - 1) * t
+            q = np.where(P[y, :, 3] > 0.3)[0]
+            if len(q) < 3:
+                continue
+            m = (q[0] + q[-1]) / 2
+            for c in range(4):
+                O[y, :, c] = np.interp((x - m) / f + m, x, P[y, :, c], left=0, right=0)
+        O[..., :3] /= np.maximum(O[..., 3:4], 1e-3)
+        at.paste(Image.fromarray((np.clip(O, 0, 1) * 255 + 0.5).astype(np.uint8)), (r[0], r[1]))
+        n += 1
+    print(n, "uyluk inceldi")
+
+
 def koyluler(A):
     """atlas2: pm00_head -> pm00_headf, pm00_headb …; gövde kaydının sonunda yakın ve uzak omuz x'i"""
     from multiprocessing import Pool
     j = json.load(open(f"{A}/atlas2.json"))
     at = Image.open(f"{A}/atlas2.png").convert("RGBA")
     ek = [k for k in j if re.match(r"p[mfc]\d\d_(head|body|thigh|shin)[fb]$", k)]
+    ek += [k for k in j if re.match(r"p[mf]\d\d_(kum[fb]?|yen)$", k)]     # boyalı kumaş (tools/boya.py) yeniden üretilir
     for k in ek:
         del j[k]
+    diz(j, at)
     is_ = []
     for k in sorted(j):
         m = re.match(r"p[mfc]\d\d_(head|body|thigh|shin)$", k)
@@ -244,6 +293,10 @@ def zirhlar(A):
     for k in ana:
         for y in "fb":
             j.pop(f"{k}_{y}", None)
+            j.pop(f"{k}_{y}_k", None)
+        j.pop(f"{k}_k", None)
+    for k in ("sl_dal", "sl_kemik"):     # tools/boya.py yeniden üretir
+        j.pop(k, None)
     L = []
     for k in ana:
         r = j[k]
@@ -259,7 +312,7 @@ def zirhlar(A):
 
 
 if __name__ == "__main__":
-    # python3 tools/yon.py            -> atlas2 ve silah sayfalarını yeniler (godot_yeni_sprite.py ve silah_paketle.py'den sonra)
+    # python3 tools/yon.py            -> atlas2 ve silah sayfalarını yeniler (godot_yeni_sprite.py ve silah_paketle.py'den sonra); ardından tools/boya.py
     A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "godot/assets")
     koyluler(A)
     zirhlar(A)

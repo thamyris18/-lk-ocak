@@ -27,6 +27,7 @@ const Sus := preload("res://scripts/sus.gd")
 const Dug := preload("res://scripts/dugun.gd")
 const Kis := preload("res://scripts/kisoyun.gd")
 const Coc := preload("res://scripts/cocuk.gd")
+const Bos := preload("res://scripts/bos.gd")
 const Bah := preload("res://scripts/bahce.gd")
 const Kapi := preload("res://scripts/kapi.gd")
 const Isk := preload("res://scripts/iskele.gd")
@@ -655,7 +656,7 @@ func hearth_time() -> bool:
 	var f := day_frac()
 	return f >= 0.85 or f < 0.05
 
-const HEARTH_CUT := ["tasi", "dik", "bakim", "zin", "yar", "ot", "gather", "wander", "farm", "fish", "clay", "water"]
+const HEARTH_CUT := ["tasi", "dik", "bakim", "zin", "yar", "ot", "gather", "wander", "bos", "farm", "fish", "clay", "water"]
 var hearth_d := -1   # ateş başı etkisi verilen son gün
 const FIRST_SAFE := 20   # ilk yıl: hastalanma yarı, hastalıktan ölüm yok (yeni oyuncu ilk dakikalarda köylü yitirmesin)
 const SAFE_END := 60     # koruma 20. günden 60. güne yavaşça kalkar (keskin bitince ölümler 20. güne yığılıyordu)
@@ -3894,6 +3895,8 @@ func decide(v: Dictionary) -> void:
 			v.timer = 6.0 + randf() * 4.0
 		return
 	if v.child:
+		if randf() < 0.7 and Bos.dinle(self, v):
+			return
 		if (randf() < 0.4 and Coc.dene(self, v)) or (randf() < 0.75 and Kis.dene(self, v)) or Oyn.dene(self, v) or Kis.dene(self, v) or Coc.dene(self, v):
 			return
 		var f := fire()
@@ -3947,6 +3950,8 @@ func decide(v: Dictionary) -> void:
 		if try_farm(v):
 			return
 		if season() != 3 and bld.any(func(b): return b.k == "field" and b.done and b.stage == "growing"):
+			if Bos.surdur(self, v) or Bos.dene(self, v):
+				return
 			v.cool = 2.5
 			return
 	if Zin.Z.has(r) and Zin.dene(self, v, r):
@@ -3963,6 +3968,10 @@ func decide(v: Dictionary) -> void:
 	v.blk_n = (int(v.get("blk_n", 0)) + 1) if br != "" and br == pblk else (1 if br != "" else 0)
 	v.blk = br
 	if free_tail(v):
+		return
+	if Bos.surdur(self, v):
+		return   # iş yok: sohbetine, oyununa kaldığı yerden döner
+	if randf() < 0.75 and Bos.dene(self, v):
 		return
 	if randf() < 0.35 and try_visit(v):
 		return   # boşta: dostunu, eşini ya da çocuğunu görmeye gider
@@ -4025,7 +4034,7 @@ func blk_reason(v: Dictionary) -> String:
 func blocked(v: Dictionary) -> String:
 	if v.child or v.sick or int(v.get("blk_n", 0)) < 2:
 		return ""
-	if v.job != null and v.job.type != "wander":
+	if v.job != null and v.job.type != "wander" and v.job.type != "bos":
 		return ""
 	return v.get("blk", "")
 
@@ -4375,10 +4384,11 @@ func built(b: Dictionary) -> void:
 	assign_roles()
 	jobs_changed.emit()
 
-const DINGIN := {"wander": 1, "hearth": 1, "sleep": 1, "rest": 1, "visit": 1, "dance": 1, "oyun": 1, "kis": 1, "dugun": 1, "yardim": 1, "flee": 1, "hide": 1}   # yormayan işler
+const DINGIN := {"wander": 1, "bos": 1, "hearth": 1, "sleep": 1, "rest": 1, "visit": 1, "dance": 1, "oyun": 1, "kis": 1, "dugun": 1, "yardim": 1, "flee": 1, "hide": 1}   # yormayan işler
 
 const KAR_EN := 10   # bir adımda en çok bu kadar köylü yeni iş seçer
 var kar_n := 0
+var bos_e = null   # sohbeti, oyunu iş aramak için bölünen köylünün eski işi (bos.gd)
 
 func update_v(v: Dictionary, dt: float) -> void:
 	if v.has("kyk") and (v.job == null or v.job.type != "kayik"):
@@ -5141,6 +5151,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 			Kis.adim(self, v, j, dt)
 		"yardim":
 			Coc.adim(self, v, j, dt)
+		"bos":
+			Bos.adim(self, v, j, dt)
 		"rest":
 			if j.ph == "go":
 				if move(v, dt):

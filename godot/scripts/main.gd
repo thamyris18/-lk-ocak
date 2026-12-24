@@ -5,7 +5,7 @@ const Kayit := preload("res://scripts/kayit.gd")
 const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
-var cfg := {"yazi": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false}
+var cfg := {"yazi": 0, "serit": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 1, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -108,6 +108,9 @@ func cfg_set(k: String, v) -> void:
 		_fit_ui()
 	if k == "yazi" and ui != null:
 		ui.yazi_boy.sec(v)
+		ui.serit_uygula()
+	if k == "serit" and ui != null:
+		ui.serit_uygula()
 	if k == "edges" and ui != null:
 		ui.edges.visible = v
 	if k == "fx" and post != null:
@@ -1139,8 +1142,9 @@ func _ready() -> void:
 			else:
 				view.silah_demo = true
 				cam.zoom = Vector2.ONE * 3.2
-		elif hs == "#demoyon":   # köylüler önden, yandan, arkadan
+		elif hs.begins_with("#demoyon"):   # köylüler önden, yandan, arkadan
 			view.yon_demo = true
+			view.giysi_demo = hs.trim_prefix("#demoyon")
 			cam.zoom = Vector2.ONE * 2.2
 			ui.visible = false
 		elif hs == "#demorig":

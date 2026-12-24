@@ -111,7 +111,7 @@ func _ready() -> void:
 	top.add_theme_constant_override("separation", 4)
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	lay.add_child(top)
-	var rp := _panel()
+	var rp := _panel(PANEL, true)
 	rp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(rp)
 	var rh := HBoxContainer.new()
@@ -119,6 +119,7 @@ func _ready() -> void:
 	rp.add_child(rh)
 	ust_rh = rh
 	ust_bar = top
+	ust_rp = rp
 	# yalnız her an bakılan yedi değer; öteki mallar bir dokunuşla Depo penceresinde
 	for e in [["f", "ic_berry"], ["wa", "ic_drop"], ["w", "ic_wood"], ["yk", "ik_yak"], ["s", "ic_stone"], ["p", "ic_people"], ["h", "ic_happy"]]:
 		var box := HBoxContainer.new()
@@ -152,7 +153,7 @@ func _ready() -> void:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(gap)
-	var tp := _panel()
+	var tp := _panel(PANEL, true)
 	tp.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", -5)
@@ -164,6 +165,8 @@ func _ready() -> void:
 	tkap.add_child(gok)
 	tkap.add_child(tv)
 	tp.add_child(tkap)
+	ust_tp = tp
+	ust_tv = tv
 	tp.mouse_filter = Control.MOUSE_FILTER_STOP
 	tp.gui_input.connect(func(ev):   # ayrıntı: yıl, hava, kışa hazırlık
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -285,12 +288,11 @@ func _ready() -> void:
 	mid.add_child(hint)
 	toasts = VBoxContainer.new()
 	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toasts.add_theme_constant_override("separation", 6)
-	toasts.add_theme_constant_override("separation", 4)
 	toasts.position = Vector2(0, UST + 88.0)
 	toasts.custom_minimum_size = Vector2(300, 0)
 	toasts.size = Vector2(300, 10)
 	lay.add_child(toasts)
+	_haber_kur()
 
 	# sol alt: bilgi kartı
 	card = _panel()
@@ -738,6 +740,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_check_turn)
 	_check_turn()
 	_ready_p5(mid, kab_sheet.get_meta("body"))
+	serit_uygula(true)
 
 func _check_turn() -> void:
 	var sz := get_viewport().get_visible_rect().size
@@ -800,8 +803,13 @@ func _sahne(h: float) -> Control:
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return s
 
-func _panel(bg := PANEL) -> PanelContainer:
-	var p := PanelContainer.new()
+## ince şerit: dokunma alanı görünenden büyük (parmak altından da tutar)
+class Serit extends PanelContainer:
+	func _has_point(p: Vector2) -> bool:
+		return Rect2(Vector2(-10, -10), size + Vector2(12, 10 + maxf(6.0, 42.0 - size.y))).has_point(p)
+
+func _panel(bg := PANEL, serit := false) -> PanelContainer:
+	var p := Serit.new() if serit else PanelContainer.new()
 	if bg == PANEL:
 		p.add_theme_stylebox_override("panel", Stil.Deri.yap([13, 8, 13, 8], {"pah": 9}))
 		return p
@@ -1281,100 +1289,160 @@ func show_toast(msg: String, warn: bool) -> void:
 	# önemsiz haberler yalnızca olay günlüğüne yazılır (Kabile paneli)
 	if not warn and main.cfg.quiet and MINOR.any(func(m): return m in msg):
 		return
-	# aynı bildirim üst üste yığılmasın: ekrandakinin yanına ×2, ×3 yazılır, süresi baştan başlar
-	for c: Control in toasts.get_children():
-		if not c.is_queued_for_deletion() and c.get_meta("msg", "") == msg:
-			var kac: int = int(c.get_meta("kac", 1)) + 1
-			c.set_meta("kac", kac)
-			var cl: Label = c.get_child(0)
-			cl.text = "%s ×%d" % [msg, kac]
-			cl.custom_minimum_size.x = minf(290, 8 * cl.text.length())
-			_toast_sure(c)
+	# hepsi tek kutuda: ekranda bir satır durur, bekleyenler "+3" diye sayılır; hepsi Kabile › Günlük'te de yazar
+	if not haber.is_empty() and haber.msg == msg:
+		haber.kac += 1
+		haber.t = 0.0
+		_haber_yaz()
+		return
+	for h in haber_q:
+		if h.msg == msg:
+			h.kac += 1
 			return
-	var p := _panel(Color(0.27, 0.08, 0.04, 0.9) if warn else Color(PANEL.r, PANEL.g, PANEL.b, 0.86))
-	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.custom_minimum_size = Vector2(0, 0)
-	var sb: StyleBoxFlat = p.get_theme_stylebox("panel").duplicate()
-	var good: bool = not warn and (msg.contains("tamamlandı") or msg.contains("öğrenildi") or msg.contains("püskürtüldü") or msg.contains("+") or msg.contains("katıldı") or msg.contains("Yeni çağ"))
+	haber_q.append({"msg": msg, "warn": warn, "kac": 1, "t": 0.0})
+	while haber_q.filter(func(h): return not h.warn).size() > 3:   # arka arkaya gelirse eskiler yalnız sayılır
+		haber_q.erase(haber_q.filter(func(h): return not h.warn)[0])
+		haber_gec += 1
+	if haber.is_empty():
+		_haber_sonraki()
+	else:
+		_haber_yaz()
+
+var haber := {}          # ekrandaki bildirim: {msg, warn, kac, t: görünen süre}
+var haber_q: Array = []  # sırada bekleyenler
+var haber_gec := 0       # gösterilmeden günlüğe geçenler
+var haber_p: Button
+var haber_l: Label
+var haber_n: Label
+
+func _haber_kur() -> void:
+	haber_p = Button.new()
+	haber_p.focus_mode = Control.FOCUS_NONE
+	haber_p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	haber_p.pressed.connect(func():
+		haber_temizle()
+		open_kabile("gunluk"))
+	var r := HBoxContainer.new()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_theme_constant_override("separation", 7)
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.offset_left = 12
+	r.offset_right = -8
+	haber_p.add_child(r)
+	haber_l = Label.new()
+	haber_l.add_theme_font_size_override("font_size", 15)
+	haber_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	haber_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	haber_l.max_lines_visible = 2
+	haber_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	haber_l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	haber_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_child(haber_l)
+	haber_n = Label.new()
+	haber_n.add_theme_font_size_override("font_size", 14)
+	haber_n.add_theme_color_override("font_color", Color(1.0, 0.82, 0.5))
+	haber_n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	haber_n.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	haber_n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_child(haber_n)
+	toasts.add_child(haber_p)
+	haber_p.visible = false
+
+func haber_temizle() -> void:
+	haber = {}
+	haber_q.clear()
+	haber_gec = 0
+	haber_p.visible = false
+
+## sıradaki: önce uyarı
+func _haber_sonraki() -> void:
+	if haber_q.is_empty():
+		haber_temizle()
+		return
+	var i := 0
+	for k in haber_q.size():
+		if haber_q[k].warn:
+			i = k
+			break
+	haber = haber_q[i]
+	haber_q.remove_at(i)
+	var msg: String = haber.msg
+	var good: bool = not haber.warn and (msg.contains("tamamlandı") or msg.contains("öğrenildi") or msg.contains("püskürtüldü") or msg.contains("+") or msg.contains("katıldı") or msg.contains("Yeni çağ"))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.27, 0.08, 0.04, 0.92) if haber.warn else Color(PANEL.r, PANEL.g, PANEL.b, 0.86)
+	sb.corner_detail = 1
+	sb.set_corner_radius_all(8)
+	sb.border_color = Color(0.95, 0.42, 0.3) if haber.warn else (Color(0.55, 0.82, 0.45) if good else Color(FIRE, 0.8))
 	sb.border_width_left = 4
-	sb.border_color = Color(0.95, 0.42, 0.3) if warn else (Color(0.55, 0.82, 0.45) if good else Color(FIRE, 0.8))
-	sb.content_margin_left = 10
-	sb.content_margin_right = 8
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 4
-	p.add_theme_stylebox_override("panel", sb)
-	var l := Label.new()
-	l.text = msg
-	l.add_theme_font_size_override("font_size", 15)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(min(290, 8 * msg.length()), 0)
-	p.add_child(l)
-	toasts.add_child(p)
-	p.set_meta("warn", warn)
-	while toasts.get_child_count() > 2:   # hepsi Kabile › Günlük'te de yazar; önce sıradan haber çıkar, uyarı kalır
-		var o := toasts.get_child(0)
-		if o.get_meta("warn") and not toasts.get_child(1).get_meta("warn"):
-			o = toasts.get_child(1)
-		toasts.remove_child(o)
-		o.queue_free()
-	p.modulate.a = 0.0
-	var tin := p.create_tween()
-	tin.tween_property(p, "modulate:a", 1.0, 0.25)
-	p.set_meta("msg", msg)
-	_toast_sure(p)
+	for q in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		haber_p.add_theme_stylebox_override(q, sb)
+	haber_p.modulate.a = 0.0
+	_haber_yaz()
 	_toast_yer()
 
-func _toast_sure(p: Control) -> void:
-	var eski = p.get_meta("tw") if p.has_meta("tw") else null
-	if eski != null and eski.is_valid():
-		eski.kill()
-		p.modulate.a = 1.0
-	var tw := p.create_tween()
-	tw.tween_interval(3.6)
-	tw.tween_property(p, "modulate:a", 0.0, 0.5)
-	tw.tween_callback(p.queue_free)
-	p.set_meta("tw", tw)
+func _haber_yaz() -> void:
+	haber_l.text = haber.msg if haber.kac < 2 else "%s ×%d" % [haber.msg, haber.kac]
+	var n: int = haber_q.size() + haber_gec
+	haber_n.visible = n > 0
+	haber_n.text = "+%d" % n
+	haber_l.max_lines_visible = 3 if haber.warn or yazi_boy.kat > 0 or int(main.cfg.get("serit", 0)) == 0 else 2
+	if yazi_boy.kat == 2:
+		haber_l.max_lines_visible = 4
+	haber_p.set_meta("msg", haber.msg)
+	haber_en = 0.0
 
-## pencere açıkken bildirimler bekler (altından taşıyordu); kart açıkken yalnız üstüne sığanlar görünür
+var haber_en := 0.0   # ölçünün hesaplandığı genişlik (0: yeniden hesapla)
+## kutunun boyu yazıya göre: kısa haber dar, uzun haber iki satır
+func _haber_olc(en: float) -> void:
+	if haber_en == en:
+		return
+	haber_en = en
+	var f := haber_l.get_theme_font("font")
+	var fs := haber_l.get_theme_font_size("font_size")
+	var nw: float = haber_n.get_minimum_size().x + 7.0 if haber_n.visible else 0.0
+	var tam: float = f.get_string_size(haber_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 3.0
+	var tw: float = minf(tam, en - 22.0 - nw)
+	haber_l.custom_minimum_size.x = tw
+	var satir := mini(ceili(f.get_multiline_string_size(haber_l.text, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y / f.get_height(fs) - 0.1), haber_l.max_lines_visible)
+	haber_p.custom_minimum_size = Vector2(tw + 22.0 + nw, maxf(30.0, satir * (f.get_height(fs) + haber_l.get_theme_constant("line_spacing")) + 7.0))
+
+## her karede: görünen haberin süresi işler; bekleyen varsa kısalır, pencere açıkken durur
+func haber_tik(dt: float) -> void:
+	_toast_yer()
+	if haber.is_empty() or not haber_p.visible:
+		return
+	haber.t += dt
+	var sure: float = 2.6 + 0.022 * haber.msg.length() + (1.0 if haber.warn else 0.0)
+	if not haber_q.is_empty():
+		sure *= 0.62
+	haber_p.modulate.a = clampf(haber.t / 0.2, 0.0, 1.0) * clampf((sure + 0.4 - haber.t) / 0.4, 0.0, 1.0)
+	if haber.t >= sure + 0.4:
+		_haber_sonraki()
+
+## pencere açıkken bildirim bekler (altından taşıyordu); kart açıkken yalnız üstüne sığarsa görünür
 func _toast_yer() -> void:
 	var mo := modal_open()
 	if dim != null:
 		dim.visible = mo and not (tree != null and tree.visible)
 	mid_box.modulate.a = 0.0 if mo else 1.0
+	if haber_p == null or haber.is_empty():
+		return
 	# küçük haritanın altından başlar; harita yoksa yukarı çıkar, öğretici soldaysa onun altına iner
-	var ust := UST + 4.0
+	var ust := sol_ust + 4.0
 	if mini != null and mini.visible:
-		ust = UST + (88.0 if mini.acik else 38.0)
-	for k: Control in [guide, ipu_box, hint]:   # öğretici ve ipucu kutusunun altına binmesinler
-		if k != null and k.is_visible_in_tree() and k.position.x + mid_box.position.x < 300.0:
+		ust = sol_ust + (88.0 if mini.acik else 38.0)
+	for k: Control in [guide, ipu_box, hint]:   # öğretici ve ipucu kutusunun altına binmesin
+		if k != null and k.is_visible_in_tree() and k.position.x + mid_box.position.x < 280.0:
 			ust = maxf(ust, mid_box.position.y + k.position.y + k.size.y + 6.0)
 	toasts.position.y = ust
 	# "Büyük" arayüzde açık panel bildirimin üstüne biniyordu: kalan yere göre daralır
-	var en := clampf(side.position.x - toasts.position.x - 26.0, 150.0, 290.0) if any_sheet() else 290.0
-	toasts.custom_minimum_size.x = en + 10.0
-	toasts.size.x = en + 10.0
-	for c: Control in toasts.get_children():
-		var tl: Label = c.get_child(0)
-		var tw := minf(en, 8 * tl.text.length())
-		if absf(tl.custom_minimum_size.x - tw) > 0.5:
-			tl.custom_minimum_size.x = tw
+	var tam: float = 276.0 if int(main.cfg.get("serit", 0)) == 1 else 230.0 + 16.0 * yazi_boy.kat
+	var en := clampf(side.position.x - toasts.position.x - 16.0, 150.0, tam) if any_sheet() else tam
+	_haber_olc(en)
+	toasts.custom_minimum_size.x = haber_p.custom_minimum_size.x
+	toasts.size = haber_p.custom_minimum_size
 	var alt: float = card.global_position.y - 6.0 if card.visible else INF
-	var y := toasts.global_position.y
-	for c: Control in toasts.get_children():
-		if c.is_queued_for_deletion():
-			continue
-		var h := c.get_combined_minimum_size().y
-		var ok: bool = not mo and not main.view.cizim() and y + h <= minf(alt, get_viewport().get_visible_rect().size.y - 4.0)
-		c.visible = ok
-		if ok:
-			y += h + 4.0
-		var tw = c.get_meta("tw") if c.has_meta("tw") else null
-		if tw != null and tw.is_valid():
-			if ok:
-				tw.play()
-			else:
-				tw.pause()
+	haber_p.visible = not mo and not main.view.cizim() and toasts.global_position.y + haber_p.custom_minimum_size.y <= minf(alt, get_viewport().get_visible_rect().size.y - 4.0)
 
 var ekin_row: HBoxContainer
 var ekin_b := {}
@@ -1473,6 +1541,42 @@ func set_hint_ok(show: bool, ok: bool, ad := "Kur") -> void:
 ## dar ekranda (çentik, büyük arayüz, dört haneli sayılar) üst şerit sıkışır, düğmeler ekran dışına çıkmaz
 var ust_key := ""
 var ust_ad := 0
+var ust_rp: PanelContainer
+var ust_tp: PanelContainer
+var ust_tv: VBoxContainer
+var sol_ust := UST      # soldaki harita ve bildirimin başladığı yer: şerit küçükse yukarı çıkar
+
+## Ayarlar › Bilgi şeridi: 0 küçük (şerit, gün, görev ve bildirim az yer tutar), 1 büyük
+func serit_uygula(kurulus := false) -> void:
+	var b: bool = int(main.cfg.get("serit", 0)) == 1
+	ust_rp.add_theme_stylebox_override("panel", Stil.Deri.yap([13, 8, 13, 8] if b else [9, 3, 9, 4], {"pah": 9 if b else 7, "dikis": b}))
+	ust_tp.add_theme_stylebox_override("panel", Stil.Deri.yap([13, 8, 13, 8] if b else [7, 2, 8, 3], {"pah": 9 if b else 7, "dikis": b}))
+	gok.custom_minimum_size = Vector2.ONE * (36 if b else 22)
+	tday.add_theme_font_size_override("font_size", 16 if b else 13)
+	tsea.add_theme_font_size_override("font_size", 14 if b else 12)
+	ust_tv.add_theme_constant_override("separation", -5 if b else -6)
+	for q in ust_c:
+		ust_c[q].custom_minimum_size.y = 4.0 if b else 3.0
+		(ust_c[q].get_parent() as Control).add_theme_constant_override("separation", -1 if b else -2)
+	sol_ust = UST if b else 40.0
+	mini.position.y = sol_ust + 2.0
+	yazi_boy.ver(haber_l, 15 if b else 13)
+	yazi_boy.ver(haber_n, 14 if b else 12)
+	haber_l.add_theme_constant_override("line_spacing", 3 if b else -2)
+	haber_en = 0.0
+	(gorev.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_top = 7.0 if b else 3.0
+	(gorev.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_bottom = 7.0 if b else 3.0
+	yazi_boy.ver(gorev_l, 14 if b else 12)
+	gorev_l.custom_minimum_size.x = GOREV_W if b else GOREV_K + 22.0 * yazi_boy.kat
+	for c in guide_h.get_children():   # satır yeni ölçüyle yeniden kurulur
+		guide_h.remove_child(c)
+		c.queue_free()
+	yazi_boy.ver(guide_lbl, 14 if b else 13)
+	yazi_boy.ver(peek_l, 15 if b else 13)
+	ust_key = ""
+	if not kurulus:
+		_refresh()
+		_toast_yer()
 func _ust_sigdir() -> void:
 	var yer: float = safe.size.x - safe.get_theme_constant("margin_left") - safe.get_theme_constant("margin_right")
 	# yalnız yazı uzunluğu ya da ekran değişince ölçülür (her yenilemede yeniden dizilmesin)
@@ -1484,17 +1588,18 @@ func _ust_sigdir() -> void:
 			tday.text = "Gün %d" % (g.day + 1)
 		return
 	ust_key = key
+	var b: bool = int(main.cfg.get("serit", 0)) == 1
 	for ad in 5:   # 0 rahat, 1 sıkı, 2 mevsim adı yok, 3 gökyüzü resmi de yok, 4 yazı ve simgeler küçük
 		ust_ad = ad
 		ust_rh.add_theme_constant_override("separation", [7, 4, 3, 3, 1][ad])
-		tday.custom_minimum_size.x = [150, 150, 72, 72, 72][ad]
+		tday.custom_minimum_size.x = ([150, 150, 72, 72, 72] if b else [118, 118, 58, 58, 58])[ad]
 		if ad == 2:
 			tday.text = "Gün %d" % (g.day + 1)
 		gok.visible = ad < 3
 		for q in ["f", "wa", "w", "yk", "s", "p", "h"]:
-			ust_c[q].custom_minimum_size.x = [24, 20, 14, 14, 10][ad]
-			lbl[q].add_theme_font_size_override("font_size", 15 if ad == 4 else 18)
-			(lbl[q].get_parent().get_parent().get_child(0) as Control).custom_minimum_size = Vector2.ONE * (18 if ad == 4 else 23)
+			ust_c[q].custom_minimum_size.x = [24, 20, 14, 14, 10][ad] if b else [18, 15, 12, 12, 9][ad]
+			lbl[q].add_theme_font_size_override("font_size", (15 if ad == 4 else 18) if b else (12 if ad == 4 else 13))
+			(lbl[q].get_parent().get_parent().get_child(0) as Control).custom_minimum_size = Vector2.ONE * ((18 if ad == 4 else 23) if b else (15 if ad == 4 else 17))
 		if ust_bar.get_combined_minimum_size().x <= yer:
 			return
 
@@ -1832,6 +1937,7 @@ func task_of(v: Dictionary) -> String:
 			"ot": task = "Şifalı ot topluyor (%s)" % Game.Sifa.AD[j.o.k].to_lower() if j.ph == "work" else "Şifalı ot aramaya gidiyor"
 			"sleep": task = "Dinleniyor"
 			"wander": task = "Dolaşıyor"
+			"bos": task = Game.Bos.ad(v) if j.ph == "work" else "Arkadaşlarının yanına gidiyor" if Game.Bos.EN_AZ[j.k] > 1 else "Oturacak yer arıyor"
 			"hunt": task = "Geyik avlıyor" if j.pt == "deer" else "%s avlıyor" % Game.buyuk(Game.WILDP[j.pt].name)
 			"fight": task = {"bear": "Ayıyla savaşıyor", "raider": "Akıncılarla savaşıyor", "camper": "Akıncı kampında savaşıyor"}.get(j.wolf.kind, "Kurtla savaşıyor")
 			"assault": task = "Akıncı kampına yürüyor"
@@ -1881,11 +1987,26 @@ func show_peek(txt: String, p: Vector2) -> void:
 	await get_tree().process_frame
 	var vs := get_viewport().get_visible_rect().size
 	var sz := peek.size
-	# parmağın üstünde; üst çubuğa (≈66 px) çarparsa parmağın altına iner
-	var py := p.y - sz.y - 54.0
-	if py < 66.0:
-		py = p.y + 40.0
-	peek.position = Vector2(clampf(p.x - sz.x / 2.0, 6.0, vs.x - sz.x - 6.0), clampf(py, 66.0, vs.y - sz.y - 6.0))
+	# parmağın üstünde, olmazsa altında ya da yanında: görev kutusunu, haritayı, kartı örtmeyen ilk yer
+	var alan := Rect2(6.0, 66.0, vs.x - 12.0, vs.y - 72.0)
+	var engel := []
+	for c: Control in [gorev, guide, ipu_box, mini, haber_p, card, mainrow, alarm_btn]:
+		if c != null and c.is_visible_in_tree():
+			engel.append(c.get_global_rect())
+	var iyi := Vector2.ZERO
+	var en_az := INF
+	for q: Vector2 in [Vector2(-sz.x / 2.0, -sz.y - 54.0), Vector2(-sz.x / 2.0, 40.0), Vector2(-sz.x - 44.0, -sz.y / 2.0), Vector2(44.0, -sz.y / 2.0)]:
+		var y := (p + q).clamp(alan.position, (alan.end - sz).max(alan.position))
+		var r := Rect2(y, sz)
+		var ceza := 0.0
+		for e: Rect2 in engel:
+			ceza += r.intersection(e).get_area()
+		if r.grow(10.0).has_point(p):
+			ceza += 4000.0   # parmağın altında kalmasın
+		if ceza < en_az - 1.0:
+			en_az = ceza
+			iyi = y
+	peek.position = iyi
 
 func hide_peek() -> void:
 	if peek != null:
@@ -3261,6 +3382,7 @@ var gorev_v: HBoxContainer
 var gorev_l: Label            # senaryo hedefi
 var gorev_t: Tik
 const GOREV_W := 268.0
+const GOREV_K := 214.0   # küçük bilgi şeridinde
 
 ## tikli başlık: dokununca açık/kapalı değişir (küçük haritanın tikiyle aynı görünüş)
 class Tik extends Control:
@@ -3845,9 +3967,10 @@ func render_guide() -> void:
 		var gl := hedefler()
 		if guide_h.get_child_count() == 0:
 			var yh := hedef_satiri(["", 0, 1, ""])
-			yh.custom_minimum_size = Vector2(GOREV_W, 0)
+			var bs: bool = int(main.cfg.get("serit", 0)) == 1
+			yh.custom_minimum_size = Vector2(GOREV_W if bs else GOREV_K + 22.0 * yazi_boy.kat, 0)
 			for q in [1, 3, 4]:
-				yh.get_child(q).add_theme_font_size_override("font_size", 14)
+				yh.get_child(q).add_theme_font_size_override("font_size", 14 if bs else 12)
 			guide_h.add_child(yh)
 		var gr: Control = guide_h.get_child(0)
 		gr.visible = not gl.is_empty()
@@ -4994,8 +5117,8 @@ class Edges extends Control:
 	var ui
 	var hits := []
 
-	func _process(_dt: float) -> void:
-		ui._toast_yer()
+	func _process(dt: float) -> void:
+		ui.haber_tik(dt)
 		queue_redraw()
 
 	func hit(p: Vector2):
@@ -5492,6 +5615,7 @@ func render_cfg() -> void:
 	var c: Dictionary = main.cfg
 	_cfg_row("Arayüz", ["Küçük", "Normal", "Büyük"], int(c.ui), func(k): main.cfg_set("ui", k))
 	_cfg_row("Yazı", ["Normal", "Büyük", "Çok büyük"], int(c.get("yazi", 0)), func(k): main.cfg_set("yazi", k))
+	_cfg_row("Bilgi şeridi", ["Küçük", "Büyük"], int(c.get("serit", 0)), func(k): main.cfg_set("serit", k))
 	_cfg_row("Yalnız önemli bildirimler", [], 1 if c.quiet else 0, func(k): main.cfg_set("quiet", k))
 	_cfg_row("Müzik", ["Kapalı", "Az", "Normal"], int(c.get("music", 2)), func(k): main.cfg_set("music", k))
 	_cfg_row("Ekran kenarı okları", [], 1 if c.edges else 0, func(k): main.cfg_set("edges", k))

@@ -125,6 +125,50 @@ static func pose(kind: String, t: float) -> Dictionary:
 			P.eln = 1.1
 			P.elf = 1.2
 			P.hd = 0.18
+		"otur", "masal", "asik", "yont":   # boşta oturanlar (bos.gd)
+			P.thn = 1.5
+			P.thf = 1.4
+			P.knn = 1.55
+			P.knf = 1.45
+			match kind:
+				"otur":   # elleri dizinde, çevresine bakar
+					P.lean = 0.10 + 0.02 * sin(t * 1.4)
+					P.uan = 0.38
+					P.uaf = 0.48
+					P.eln = 0.56
+					P.elf = 0.50
+					P.hd = 0.10 * sin(t * 0.6)
+				"masal":   # kollarıyla anlatır
+					P.lean = 0.06 + 0.10 * sin(t * 0.9)
+					P.uan = 1.25 + 0.65 * sin(t * 1.7)
+					P.eln = 0.65 + 0.25 * sin(t * 2.3)
+					P.uaf = 1.05 - 0.55 * sin(t * 1.7 + 0.8)
+					P.elf = 0.7
+					P.hd = 0.10 * sin(t * 1.3)
+				"yont":   # bir elinde dal, ötekiyle çakmaktaşı
+					var yo := sin(t * 6.0)
+					P.lean = 0.24
+					P.uan = 0.50 + 0.10 * yo
+					P.eln = 1.30 - 0.18 * yo
+					P.uaf = 0.62
+					P.elf = 1.15
+					P.hd = 0.26
+				_:   # kemikleri avucunda sallar, öne atar
+					var ua := fmod(t / 3.2, 1.0)
+					var at := sin(PI * clampf((ua - 0.40) / 0.22, 0.0, 1.0))
+					P.lean = 0.20 + 0.22 * at
+					P.uan = 0.55 + 0.75 * at + (0.10 * sin(t * 16.0) if ua < 0.40 else 0.0)
+					P.eln = 1.35 - 0.95 * at
+					P.uaf = 0.66
+					P.elf = 0.62
+					P.hd = 0.20
+		"anlat":   # ayakta konuşurken eliyle anlatır
+			P.uan = 0.62 + 0.32 * sin(t * 2.9)
+			P.eln = 1.35 + 0.30 * sin(t * 2.1 + 1.0)
+			P.uaf = 0.20 + 0.12 * sin(t * 1.7)
+			P.elf = 0.75
+			P.lean = 0.05 + 0.03 * sin(t * 1.9)
+			P.hd = 0.07 * sin(t * 2.6)
 		"kurek":   # kayıkta kürek
 			P.thn = 1.5
 			P.thf = 1.4
@@ -330,9 +374,12 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	var kn_f := hip + _dir(thf) * THIGH
 	var dark := Color(col.r * FAR.r, col.g * FAR.g, col.b * FAR.b, col.a)
 	# arka kol, arka bacak, gövde, ön bacak, baş, ön kol
-	_part(ci, tex, K[0], shf_, -uaf, UARM, p, f, k, dark)
-	_part(ci, tex, K[1], el_f, -faf, FARM, p, f, k, dark)
 	var kurk: bool = ek.get("kurk", false)   # kışlık: kürk kollar ve paçalar
+	var kum = ek.get("kum")   # işinin rengi: boyalı giysi; zırh ya da kürk giyende kuşak
+	_part(ci, tex, K[0], shf_, -uaf, UARM, p, f, k, dark)
+	if kum != null and not kurk:
+		_part(ci, tex, K[8], shf_, -uaf, UARM, p, f, k, dark * (kum as Color))
+	_part(ci, tex, K[1], el_f, -faf, FARM, p, f, k, dark)
 	if kurk:
 		Props.draw(ci, tex, sp, "sl_kol2", el_f, -faf, p, f, k, dark)
 		Props.draw(ci, tex, sp, "sl_kol", shf_, -uaf, p, f, k, dark)
@@ -344,14 +391,20 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	if kal == 1:
 		Props.draw(ci, tex, sp, "sl_kalkan", hip + up * 6.4 + Vector2(-5.4, 0), lean, p, f * 0.6, k)
 	_part(ci, tex, K[4], hip, lean, TORSO, p, f, k, col)
+	if kum != null and not ek.has("zir"):
+		_part(ci, tex, K[7], hip, lean, TORSO, p, f, k, col * (kum as Color))
 	if ek.has("zir") and not kurk:
 		Props.draw(ci, tex, sp, ek.zir, hip, lean, p, f * float(ek.get("en", 1.0)), k)
+		if kum != null:
+			Props.draw(ci, tex, sp, KUSAK[ek.zir][0], hip, lean, p, f * float(ek.get("en", 1.0)), k, kum)
 	_part(ci, tex, K[2], hip, -thn, THIGH, p, f, k, col)
 	_part(ci, tex, K[3], kn_n, -shn, SHIN, p, f, k, col)
 	if kurk:
 		Props.draw(ci, tex, sp, "sl_paca", hip, -thn, p, f, k)
 		if ek.has("zir"):
 			Props.draw(ci, tex, sp, ek.zir, hip, lean, p, f * float(ek.get("en", 1.0)), k)
+			if kum != null:
+				Props.draw(ci, tex, sp, KUSAK[ek.zir][0], hip, lean, p, f * float(ek.get("en", 1.0)), k, kum)
 	var ha := lean + float(P.hd)
 	_part(ci, tex, K[5], neck, ha, HEAD, p, f, k, col)
 	if kal == 2:
@@ -361,6 +414,8 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 	if prop != "" and prop.begins_with("b_"):
 		Props.draw(ci, tex, sp, prop, hip + up * (TORSO - 1.3) + Vector2(-3.0, 1.0), lean, p, f, k)   # sırtta
 	_part(ci, tex, K[0], sh, -uan, UARM, p, f, k, col)
+	if kum != null and not kurk:
+		_part(ci, tex, K[8], sh, -uan, UARM, p, f, k, col * (kum as Color))
 	_part(ci, tex, K[1], el_n, -fan, FARM, p, f, k, col)
 	if kurk:
 		Props.draw(ci, tex, sp, "sl_kol2", el_n, -fan, p, f, k)
@@ -423,8 +478,18 @@ static func _parcalar(sp: Dictionary, pre: String) -> Array:
 		K.append([Rect2(s[0], s[1], w, h), Rect2(-ax, -ay, w, h), 1.0 / maxf(1.0, src)])
 	var bs: Array = sp.get(pre + "_body", [])   # kalçaya göre omuz yeri (yalnız gerçek parçada)
 	K.append(Vector2(float(bs[8]) - float(bs[4]), float(bs[9]) - float(bs[5])) * (TORSO / float(bs[7])) if bs.size() > 9 else null)
+	K.append(_kum(sp, pre + "_kum"))
+	K.append(_kum(sp, pre + "_yen"))
 	_kayit[pre] = K
 	return K
+
+## boyalı kumaş (tools/boya.py): gövdeyle aynı ölçüde gri resim; yoksa null (çocuk)
+static func _kum(sp: Dictionary, n: String):
+	var s: Array = sp.get(n, [])
+	return [Rect2(s[0], s[1], s[2], s[3]), Rect2(-float(s[4]), -float(s[5]), s[2], s[3]), 1.0 / float(s[7])] if s.size() > 7 else null
+
+## zırh ve kürk üstüne kuşak: yandan, önden, arkadan
+const KUSAK := {"sl_kurk": ["sl_kurk_k", "sl_kurk_f_k", "sl_kurk_b_k"], "sl_zirh0": ["sl_zirh0_k", "sl_zirh0_f_k", "sl_zirh0_b_k"], "sl_zirh1": ["sl_zirh1_k", "sl_zirh1_f_k", "sl_zirh1_b_k"]}
 
 ## Bir parçayı döndürüp çizer. Dörtgeni elde üçgenlemek yerine dönüşümle resim çizilir: ekran kartı bütün
 ## köylülerin parçalarını tek seferde alır (kalabalık köyde yüzlerce ayrı çizim komutu yerine).
@@ -463,8 +528,12 @@ static func _yon_parcalar(sp: Dictionary, pre: String) -> Array:
 			K.append([Rect2(s[0], s[1], s[2], s[3]), Rect2(-float(s[4]), -float(s[5]), s[2], s[3]), 1.0 / float(s[7])])
 		var b: Array = sp[pre + "_body" + y]
 		var o := TORSO / float(b[7])
+		# omuzlar gövdenin iki yanında: yan resimdeki kol deliği geride kaldıkça ikisi birden bir yana kayıyor,
+		# uzak kol göğsün ortasından çıkıyordu; ikilinin ortası gövdenin ortasına çekilir
+		var kay := clampf(float(b[2]) * 0.5 - (float(b[8]) + float(b[10])) * 0.5, -9.0, 9.0)
 		for q in [8, 10]:
-			K.append(Vector2(float(b[q]) - float(b[4]), float(b[9]) - float(b[5])) * o)
+			K.append(Vector2(float(b[q]) + kay - float(b[4]), float(b[9]) - float(b[5])) * o)
+		K.append(_kum(sp, pre + "_kum" + y))
 		S.append(K)
 	_kayit_y[pre] = S
 	return S
@@ -530,6 +599,7 @@ static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: Strin
 	var eln := UARM * sin(uan) + FARM * sin(fan)
 	var dark := Color(col.r * 0.88, col.g * 0.87, col.b * 0.86, col.a)
 	var kurk: bool = ek.get("kurk", false)
+	var kum = ek.get("kum")
 	var ze := "_f" if yon > 0 else "_b"
 	var uzak_once := not (yon > 0 and elf > 3.0)     # önden: öne uzanan uzak kol göğsün önünde
 	var yakin_once := yon < 0 and eln > 3.0 and yuk    # arkadan: kucağındaki yük gövdenin ardında
@@ -540,11 +610,11 @@ static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: Strin
 	if prop.begins_with("b_") and yon > 0:
 		Props.draw(ci, tex, sp, prop, _iz(-3.4, -boy - TORSO + 1.6, 0, yn), gr, p, f, k)
 	if uzak_once:
-		_kol_yon(ci, tex, sp, K, sf, ef, wf, kurk, p, f, k, dark)
+		_kol_yon(ci, tex, sp, K, sf, ef, wf, kurk, p, f, k, dark, kum)
 	if yakin_once:
 		if yuk:
 			Props.draw(ci, tex, sp, prop, el, 0.0, p, f, k)
-		_kol_yon(ci, tex, sp, K, sn, en, wn, kurk, p, f, k, col)
+		_kol_yon(ci, tex, sp, K, sn, en, wn, kurk, p, f, k, col, kum)
 	# öne uzanan uyluk (oturma): önden gövdenin önünde, arkadan ardında
 	var otur := thn > 0.8 or thf > 0.8
 	var B := [hf, kf, af, hn, kn, an]
@@ -554,12 +624,16 @@ static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: Strin
 		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 		(ek.tabure as Callable).call()
 	_part(ci, tex, Y[2], hip, gr, TORSO, p, f, k, col)
+	if kum != null and not ek.has("zir"):
+		_part(ci, tex, Y[6], hip, gr, TORSO, p, f, k, col * (kum as Color))
 	if otur and yon > 0:
 		_bacak_yon(ci, tex, sp, Y, B, yon, kurk, p, f, k, col, dark)
 	if ek.has("zir"):
 		Props.draw(ci, tex, sp, str(ek.zir) + ze, hip, gr, p, f * float(ek.get("en", 1.0)), k)
+		if kum != null:
+			Props.draw(ci, tex, sp, KUSAK[ek.zir][1 if yon > 0 else 2], hip, gr, p, f * float(ek.get("en", 1.0)), k, kum)
 	if not uzak_once:
-		_kol_yon(ci, tex, sp, K, sf, ef, wf, kurk, p, f, k, col)
+		_kol_yon(ci, tex, sp, K, sf, ef, wf, kurk, p, f, k, col, kum)
 	var ha := gr + float(P.hd) * DC
 	_part(ci, tex, Y[3], neck, ha, HEAD, p, f, k, col)
 	if kal == 1 and yon < 0:
@@ -575,15 +649,17 @@ static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: Strin
 	if prop == "sl_yay":
 		_kiris(ci, el, r, float(P.get("cek", -1.0)), p, f, k, str(ek.get("ok", "sl_ok0")))
 	if not yakin_once:
-		_kol_yon(ci, tex, sp, K, sn, en, wn, kurk, p, f, k, col)
+		_kol_yon(ci, tex, sp, K, sn, en, wn, kurk, p, f, k, col, kum)
 	if prop != "" and not prop.begins_with("b_") and not yuk:
 		Props.draw(ci, tex, sp, prop, el, r, p, f, k)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var top := neck + Vector2(sin(ha), -cos(ha)) * HEAD
 	return p + Vector2(top.x * f, top.y) * k
 
-static func _kol_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, K: Array, s: Vector2, e: Vector2, w: Vector2, kurk: bool, p: Vector2, f: float, k: float, col: Color) -> void:
+static func _kol_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, K: Array, s: Vector2, e: Vector2, w: Vector2, kurk: bool, p: Vector2, f: float, k: float, col: Color, kum = null) -> void:
 	_ara(ci, tex, K[0], s, e, UARM, p, f, k, col)
+	if kum != null and not kurk:
+		_ara(ci, tex, K[8], s, e, UARM, p, f, k, col * (kum as Color))
 	var u := w - e
 	_ara(ci, tex, K[1], e, e + u * (FARM / (FARM - 1.2)), FARM, p, f, k, col)
 	if kurk:

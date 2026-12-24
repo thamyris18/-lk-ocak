@@ -8,6 +8,12 @@ func _init():
 		_oyun_ezgi(okk)
 		_bitir(okk)
 		return
+	if "bos" in OS.get_cmdline_user_args():
+		seed(1)
+		var okb := []
+		_bostakiler(okb)
+		_bitir(okb)
+		return
 	if "parti1" in OS.get_cmdline_user_args():   # süs, düğün, kış oyunu, çocuk yardımı
 		seed(1)
 		var okp := []
@@ -1379,6 +1385,7 @@ func _init():
 	for d in [Vector2i(1, 0), Vector2i(0, 1)]:
 		gav.wear[(ev_.y + d.y) * Game.N + ev_.x + d.x] = 60.0
 	ok.append(["evin önündeki sakin karede avlu olur, patikada olmaz (%d → %d)" % [av1, yakin.call()], av1 == 1 and yakin.call() == 0])
+	_bostakiler(ok)
 	var wvs = load("res://scripts/world_view.gd")
 	ok.append(["aşağı yürüyen önden, yukarı yürüyen arkadan, yana yürüyen yandan", wvs.yon_bul(Vector2(20, 10)) == 1 and wvs.yon_bul(Vector2(-20, -10)) == -1 and wvs.yon_bul(Vector2(20, 1)) == 0])
 	# odun/taş bolken boştakiler çoğunlukla yiyecek toplar
@@ -3731,6 +3738,87 @@ func _parti2(ok: Array) -> void:
 	g.day = Game.SDAYS * 11
 	Game.Bah.gun(g)
 	ok.append(["kışın toplanmayan elma düşer", int(ag.el) == 0])
+
+
+func _bostakiler(ok: Array) -> void:
+	# boştaki köylüler (bos.gd): sohbet, aşık, masal; iş çıkınca bırakırlar
+	var gb := Game.new()
+	gb.fresh_game()
+	gb.day = 6
+	gb.t = gb.day * Game.DAY + Game.DAY * 0.3
+	gb.weather = null
+	for bv in gb.vil:
+		bv.role = ""
+		bv.cool = 0.0
+		bv.fat = 0.0
+	gb.prio = {"build": 0, "water": 0, "food": 0, "wood": 0, "stone": 0}
+	var bA: Array = gb.vil.filter(func(q): return not q.child)
+	bA[0].x = gb.fire().i + 2.5
+	bA[0].y = gb.fire().j + 2.5
+	bA[1].x = bA[0].x + 1.0
+	bA[1].y = bA[0].y
+	bA[0].job = null
+	bA[1].job = null
+	var bi := 0
+	for q in 60:   # rastgele tek kişilik iş de seçebilir
+		bA[0].job = null
+		bA[0].path = []
+		bA[1].job = null
+		bA[1].path = []
+		if Game.Bos.dene(gb, bA[0]) and Game.Bos.EN_AZ[bA[0].job.k] == 2:
+			break
+	ok.append(["iki boş köylü aynı yerde buluşur", bA[0].job != null and bA[0].job.type == "bos" and bA[0].job.n == 0 and bA.any(func(q): return q.job != null and q.job.type == "bos" and q.job.n == 1 and q.job.i == bA[0].job.i and q.job.j == bA[0].job.j)])
+	var es2: Dictionary = bA.filter(func(q): return q.job != null and q.job.type == "bos" and int(q.job.n) == 1)[0]
+	for q in 600:
+		for z in [bA[0], es2]:
+			if z.job != null and z.job.type == "bos" and (z.job.ph == "go" or z.job.bk > 0.2):
+				Game.Bos.adim(gb, z, z.job, 0.02)
+		if bA[0].job != null and es2.job != null and bA[0].job.ph == "work" and es2.job.ph == "work":
+			bi += 1
+	ok.append(["yan yana durur, birbirine bakar", bi > 10 and gb.d2(bA[0].x, bA[0].y, es2.x, es2.y) < 0.5 and bA[0].face == 1 and es2.face == -1])
+	var ij: Dictionary = bA[0].job
+	gb.bos_e = ij
+	bA[0].job = null
+	ok.append(["iş yoksa sohbet kaldığı yerden sürer", Game.Bos.surdur(gb, bA[0]) and is_same(bA[0].job, ij)])
+	gb.bos_e = null
+	ij.bk = 0.0
+	ij.ph = "work"
+	gb.kar_n = 0
+	gb.prio.build = 2
+	gb.st.w = 200
+	var fb: Dictionary = gb.fire()
+	var insa = null
+	for q in range(3, 9):
+		if insa == null and gb.can_place(fb.i + q, fb.j - 3, "hut"):
+			insa = gb.place("hut", fb.i + q, fb.j - 3)
+	Game.Bos.adim(gb, bA[0], ij, 0.02)
+	ok.append(["inşaat çıkınca sohbeti bırakır (%s)" % [bA[0].job.type if bA[0].job != null else "-"], insa != null and bA[0].job != null and bA[0].job.type != "bos" and gb.bos_e == null])
+	es2.job = {"type": "bos", "k": "sohbet", "i": floori(es2.x), "j": floori(es2.y), "n": 1, "ph": "work", "pt": 20.0, "bk": 9.0, "tek": 0.0, "say": 2, "sira": 1}
+	gb.t = gb.day * Game.DAY + Game.DAY * 0.96
+	Game.Bos.adim(gb, es2, es2.job, 0.02)
+	ok.append(["gece olunca kalkar", es2.job == null])
+	gb.t = gb.day * Game.DAY + Game.DAY * 0.3
+	var coc: Dictionary = gb.add_vil(fb.i + 2.5, fb.j + 2.5, true)
+	es2.x = fb.i + 2.5
+	es2.y = fb.j + 3.5
+	es2.job = {"type": "bos", "k": "masal", "i": floori(es2.x), "j": floori(es2.y), "n": 0, "ph": "work", "pt": 20.0, "bk": 9.0, "tek": 0.0, "say": 1, "sira": 0}
+	ok.append(["çocuk masal dinlemeye gider", Game.Bos.dinle(gb, coc) and coc.job.k == "masal" and int(coc.job.n) == 1 and Game.Bos.ad(coc) == "Masal dinliyor"])
+	gb.st.w = 5
+	var bs2 := gb.ser()
+	var g9 := Game.new()
+	g9.load_data(JSON.parse_string(JSON.stringify(bs2)))
+	ok.append(["boş işler kayda girmez, köy açılır", g9.vil.size() == gb.vil.size() and g9.vil.all(func(q): return q.job == null)])
+	# iş rengi: her yetişkin görünüşünün üç yönde boyalı kumaşı var, gövdeyle aynı dönme noktasında
+	var at2: Dictionary = JSON.parse_string(FileAccess.open("res://assets/atlas2.json", FileAccess.READ).get_as_text())
+	var kum_ok := true
+	for cs5 in ["m", "f"]:
+		for q in Game.LOOKS:
+			for y5 in ["", "f", "b"]:
+				var ks: Array = at2.get("p%s%02d_kum%s" % [cs5, q, y5], [])
+				var gs: Array = at2["p%s%02d_body%s" % [cs5, q, y5]]
+				if ks.size() < 8 or absf(ks[4] - gs[4]) > 1.0 or ks[5] != gs[5] or ks[7] != gs[7]:
+					kum_ok = false
+	ok.append(["boyalı kumaş her görünüşte gövdeye oturur", kum_ok])
 
 
 class HataSay extends Logger:

@@ -187,9 +187,48 @@ static func zincir(main, hs: String) -> void:
 		adim = 0
 		kay = Vector2(-0.5, 0.0)
 		yak = 1.7
+	elif hs.contains("bos"):   # boştaki köylüler ve iş renkleri: #demozincirbos
+		for v in g.vil:
+			v.job = null
+			v.path = []
+			v.carry = null
+		for q in 4:
+			g.add_vil(c.x + 2.5, c.y - 1.5, true)
+		for q in 6:
+			g.add_vil(c.x + 0.5, c.y + 0.5)
+		for v in g.vil:
+			v.sick = 0
+		var L: Array = g.vil.filter(func(v): return not v.child)
+		var C: Array = g.vil.filter(func(v): return v.child)
+		var sira := [["sohbet", -3, 1, 2], ["sohbet", 1, 3, 3], ["asik", -1, 3, 2], ["yont", -3, -2, 1], ["otur", 3, 1, 1], ["masal", 2, -2, 1]]
+		var n := 0
+		var rl := ["wood", "farm", "gather", "", "water", "potter", "", "herd", "tool", "heal", "", "hunt"]
+		for e in sira:
+			for q in e[3]:
+				if n < L.size():
+					var v: Dictionary = L[n]
+					v.role = rl[n % rl.size()]
+					v.x = c.x + e[1] + 0.5
+					v.y = c.y + e[2] + 0.5
+					v.job = {"type": "bos", "k": e[0], "i": c.x + e[1], "j": c.y + e[2], "n": q, "ph": "work", "pt": 300.0, "bk": 0.1 if e[0] == "masal" else 1e9, "tek": 0.0, "say": e[3], "sira": q}
+					n += 1
+		for q in mini(4, C.size()):
+			C[q].x = c.x + 2.5
+			C[q].y = c.y - 1.5
+			C[q].job = {"type": "bos", "k": "masal", "i": c.x + 2, "j": c.y - 2, "n": q + 1, "ph": "work", "pt": 300.0, "bk": 1e9, "tek": 0.0, "say": 5, "sira": q + 1}
+		for v in L:
+			if v.job != null and v.job.k == "masal":
+				v.job.bk = 1e9
+				v.job.say = 5
+				v.age = 60.0
+		g.t = g.day * Game.DAY + Game.DAY * 0.4
+		kay = Vector2(0.8, 0.8)
+		yak = 1.75
+		adim = 20
 	elif hs.contains("depo"):
 		g.st.merge({"hd": 40, "fl": 40, "w": g.scap(), "ke": 30, "bk": 7, "tn": 3, "tz": 5, "km": 6}, true)
-	g.assign_roles()
+	if not hs.contains("bos"):
+		g.assign_roles()
 	g.speed = 1
 	for q in adim:
 		g.update(0.05)
