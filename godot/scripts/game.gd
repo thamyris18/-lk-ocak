@@ -144,7 +144,7 @@ const TECH := [
 	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30, 30 gün dayanır. Atölyede akıncılara karşı taş topuz yapılır."},
 	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun. Arı kovanı da kurulur: bal."},
 	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Atölyede yay yapılır (2 odun, 1 deri, 1 kemik): avcı ve bekçiler uzaktan vurur. Gözetleme kulesi açılır."},
-	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; Tunç Çağı'nda 30000 kültüre ulaşan kabile kazanır."},
+	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; Tunç Çağı'nda 30 000 kültüre ulaşan kabile kazanır."},
 	{"k": "kazik", "age": 1, "cost": 3, "name": "Kazık çit", "d": "Kazık duvar ve köprü açılır; akıncılar çitleri de çok daha zor kırar."},
 	{"k": "ekmek", "age": 1, "cost": 5, "name": "Ekmek", "d": "Öğütme taşı ve Fırın açılır: tahıl un, un ekmek olur. Ekmek lapaya göre bir buçuk kat doyurur (4 tahıl 6 yiyecek)."},
 	{"k": "tutsu", "age": 1, "cost": 6, "req": "kurutma", "name": "Tütsüleme", "d": "Kurutma çardağı tütsühaneye yükseltilir: et ve balık dumanda iki kat hızlı, hiç eksilmeden kurur."},
@@ -526,7 +526,7 @@ var mtype := "vadi"                # harita türü
 var exped = null                   # keşif seferi: {m, ret, hunt}
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
-	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen, Tunç Çağı'nda 30000 kültür biriktirirsen ya da bütün komşularla ittifakı iki yıl korursan kazanırsın.", "need": 0},
+	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen, Tunç Çağı'nda 30 000 kültür biriktirirsen ya da bütün komşularla ittifakı iki yıl korursan kazanırsın.", "need": 0},
 	"vadi": {"name": "Barışçıl vadi", "d": "Tehlike yok. Hedef: nüfusu 30'a çıkar.", "need": 0},
 	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 3 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
 	"mamut": {"name": "Mamut göçü", "d": "Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, gergedan, domuz).", "need": 10},

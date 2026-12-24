@@ -256,6 +256,27 @@ func _oyku(m) -> void:
 	ok.append(["ocak kartı istifi söyler, başlığı açıklamadan küçük değil", "yakacak" in ui.card_d.text and ui.card_t.get_theme_font_size("font_size") >= ui.card_d.get_theme_font_size("font_size")])
 	ui.yazi_boy.sec(0)
 	m.view.sel = null
+	# bildirim açık panelin altında kalmaz ("Büyük" arayüzde kesiliyordu)
+	var eski_ui: int = int(m.cfg.ui)
+	m.cfg_set("ui", 2)
+	await bekle()
+	ui.open_sheet(ui.build_sheet)
+	ui.show_toast("Uyarı: " + "uzun bir haber satırı ".repeat(4), true)
+	await bekle()
+	ui._toast_yer()
+	await bekle()
+	var bs: float = ui.toasts.get_global_rect().end.x
+	ok.append(["bildirim panele binmez (%d < %d)" % [bs, ui.build_sheet.global_position.x], bs <= ui.build_sheet.global_position.x + 1])
+	ui.open_sheet(null)
+	m.cfg_set("ui", eski_ui)
+	# kazanma penceresi: resim telefonda da görünür
+	g.won = true
+	g.stats.erase("ack")
+	ui.render_win()
+	await bekle()
+	ok.append(["zafer resmi ekrana sığar (%d)" % ui.win_art.custom_minimum_size.y, ui.win_box.visible and ui.win_art.visible])
+	g.won = false
+	ui.win_box.visible = false
 	# hedefler: bitenler tek satır, yapılacaklar üstte
 	g.goals_done = []
 	for x in g.goal_list().slice(0, 5):

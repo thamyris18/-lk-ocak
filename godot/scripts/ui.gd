@@ -1010,7 +1010,7 @@ class BIcon extends Control:
 			if v != dim:
 				dim = v
 				queue_redraw()
-	const ALT := {"kapi": "kapi_x0", "iskele": "kayik_x", "bahce": "bh_elma", "field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "kopru": "kp_x0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
+	const ALT := {"yik": "camp_ruin", "kapi": "kapi_x0", "iskele": "kayik_x", "bahce": "bh_elma", "field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "kopru": "kp_x0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
 	func _draw() -> void:
 		var name := ""
 		if kind == "field":   # küçük tarla (tools/ekin.py)
@@ -1076,11 +1076,6 @@ class BIcon extends Control:
 				draw_circle(c + Vector2(0, -20), 15.0, Color(0.32, 0.55, 0.28, col.a))
 				for q in [Vector2(-6, -24), Vector2(5, -18), Vector2(-2, -12), Vector2(7, -28)]:
 					draw_circle(c + q, 3.0, Color(0.82, 0.2, 0.3, col.a))
-			"yik":   # çift çarpı: sökülecek yapı
-				draw_circle(c + Vector2(0, -22), 17.0, Color(0.16, 0.05, 0.03, 0.8 * col.a), true, -1.0, true)
-				draw_circle(c + Vector2(0, -22), 14.5, Color(0.8, 0.25, 0.17, col.a), true, -1.0, true)
-				draw_line(c + Vector2(-6, -28), c + Vector2(6, -16), Color(1, 0.95, 0.86, col.a), 4.0, true)
-				draw_line(c + Vector2(6, -28), c + Vector2(-6, -16), Color(1, 0.95, 0.86, col.a), 4.0, true)
 			"zone_del":
 				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -34), c + Vector2(22, -22), c + Vector2(0, -10), c + Vector2(-22, -22)]), Color(0.5, 0.7, 0.9, 0.35 * col.a))
 				draw_line(c + Vector2(-9, -31), c + Vector2(9, -13), Color(0.95, 0.4, 0.35, col.a), 3.0)
@@ -1351,6 +1346,15 @@ func _toast_yer() -> void:
 		if k != null and k.is_visible_in_tree() and k.position.x + mid_box.position.x < 300.0:
 			ust = maxf(ust, mid_box.position.y + k.position.y + k.size.y + 6.0)
 	toasts.position.y = ust
+	# "Büyük" arayüzde açık panel bildirimin üstüne biniyordu: kalan yere göre daralır
+	var en := clampf(side.position.x - toasts.position.x - 26.0, 150.0, 290.0) if any_sheet() else 290.0
+	toasts.custom_minimum_size.x = en + 10.0
+	toasts.size.x = en + 10.0
+	for c: Control in toasts.get_children():
+		var tl: Label = c.get_child(0)
+		var tw := minf(en, 8 * tl.text.length())
+		if absf(tl.custom_minimum_size.x - tw) > 0.5:
+			tl.custom_minimum_size.x = tw
 	var alt: float = card.global_position.y - 6.0 if card.visible else INF
 	var y := toasts.global_position.y
 	for c: Control in toasts.get_children():
@@ -2867,7 +2871,7 @@ var newg: PanelContainer
 var newg_diff := 1
 var newg_btns := []
 var newg_desc: Label
-var newg_tut: CheckButton
+var newg_tut: Button
 var newg_scroll: ScrollContainer
 var kab_seen := false
 const TUT := [
@@ -3287,12 +3291,19 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	newg_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	newg_desc.modulate = Color(1, 1, 1, 0.8)
 	nv.add_child(newg_desc)
-	newg_tut = CheckButton.new()
-	newg_tut.text = "Öğretici (İlk kış)"
-	newg_tut.focus_mode = Control.FOCUS_NONE
+	newg_tut = Stil.Anahtar.new()
 	var tr := HBoxContainer.new()
-	newg_tut.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tr.add_child(newg_tut)
+	tr.add_theme_constant_override("separation", 8)
+	var tk := Stil.kutu([10, 0, 6, 0])
+	tk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var th := HBoxContainer.new()
+	var tl := Stil.yazi("Öğretici", 15, INK)
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	th.add_child(tl)
+	th.add_child(newg_tut)
+	tk.add_child(th)
+	tr.add_child(tk)
 	newg_adb = _button("")
 	newg_adb.custom_minimum_size = Vector2(0, 40)
 	newg_adb.pressed.connect(func(): _oyk().sor("Köyün adı", newg_ad, true, func(s: String):
@@ -3417,6 +3428,7 @@ func show_acilis(ilk: bool, not_ := "") -> void:
 	g.speed = 0
 	_sync_speed()
 	ustte(acilis)
+	ilk_acilis = ilk
 	acilis.ac(ilk, not_)
 	acilis_acik()
 
@@ -3429,6 +3441,7 @@ func ustte(c: Control) -> void:
 	turn.get_parent().move_child(turn, -1)
 
 # ---------------- harita: oynanacak haritanın resmi ve dökümü; "Başka harita" ile değişir (kullanıcı kararı: tür listesi yok) ----------------
+var ilk_acilis := false       # kayıt yok: "şimdiki köyün" diye bir şey de yok
 var newg_seed := 0            # önizlenen haritanın tohumu: Başla'ya basınca oyun bununla kurulur
 var har                       # harita_on.gd
 var har_sira := []            # sıradaki harita türleri: "Başka harita" her basışta başka türden bir yer getirir
@@ -3436,6 +3449,7 @@ var har_b                     # büyük resim
 var har_kutu: HBoxContainer
 var har_bas := []             # başlık ve resim: pencerenin en üstünde durur
 var har_ad: Label
+var scen_not: Label           # kilitli senaryolar nasıl açılır
 var har_cub := []             # [satır, çubuk]
 var har_yeni: Button
 
@@ -3447,7 +3461,7 @@ func _harita_kur(nv: VBoxContainer) -> void:
 	har_bas.append(har_kutu)
 	har_kutu.add_theme_constant_override("separation", 12)
 	nv.add_child(har_kutu)
-	har_b = HO.Resim.new(290.0)
+	har_b = HO.Resim.new(236.0)
 	har_kutu.add_child(har_b)
 	var sg := VBoxContainer.new()
 	sg.add_theme_constant_override("separation", 4)
@@ -3470,9 +3484,9 @@ func _harita_kur(nv: VBoxContainer) -> void:
 	har_yeni.add_theme_font_size_override("font_size", 14)
 	har_yeni.pressed.connect(_harita_zar)
 	sg.add_child(har_yeni)
-	har_ad = Stil.yazi("", 14, Color(INK, 0.85), true)   # boyu değişir: en altta ki düğme yerinden oynamasın
-	har_ad.custom_minimum_size = Vector2(0, 52)
-	sg.add_child(har_ad)
+	har_ad = Stil.yazi("", 14, Color(INK, 0.85), true)   # boydan boya: harita küçük kalsın, senaryo ilk bakışta görünsün
+	nv.add_child(har_ad)
+	har_bas.append(har_ad)
 
 ## yeni tohum ve sıradaki tür (resim karelere bölünerek çizilir, ekran donmaz)
 func _harita_zar() -> void:
@@ -3528,9 +3542,12 @@ func _sync_newg() -> void:
 		scen_btns[k].button_pressed = k == newg_scen
 		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else "")
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
+	scen_not.text = "Soluk senaryolar hedef tamamladıkça açılır (şimdi %d)." % main.goals_ever()
+	scen_not.visible = Game.SCEN.values().any(func(x): return main.goals_ever() < x.need)
 	var free_map := newg_scen == ""
-	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + " Şimdiki köyün Kayıtlar'da kalır."
+	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + ("" if ilk_acilis and acilis_acik() else " Şimdiki köyün Kayıtlar'da kalır.")
 	har_bas[0].visible = free_map
+	har_ad.visible = free_map
 	har_kutu.visible = free_map   # senaryo, koşu ve günlük kendi haritasını kurar
 	if free_map:
 		_harita_goster()
@@ -4234,6 +4251,9 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	sf.add_theme_constant_override("v_separation", 6)
 	nv.add_child(sf)
 	nv.move_child(sf, 1)
+	scen_not = Stil.yazi("", 13, Color(INK, 0.65), true)
+	nv.add_child(scen_not)
+	nv.move_child(scen_not, 2)
 	for k in Game.SCEN:
 		var b := _button(Game.SCEN[k].name)
 		b.toggle_mode = true
@@ -4630,8 +4650,7 @@ func render_win() -> void:
 		"Nüfus %d (en çok %d) · %s" % [g.vil.size(), st.get("maxpop", 0), Game.AGES[g.age]],
 		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), (" (kültür zaferi)" if st.get("cwin", 0) == 1 else "") + (" (birlik zaferi)" if int(st.get("uwin", 0)) == 1 else "")],
 		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
-		"",
-		("Destan başladı: %d büyük iş (180 kişilik kabile, 50 000 kültür, 10 reislik soy, yüzüncü yıl...). Her biri şan getirir, şan arttıkça kabilenin unvanı yükselir. Hedefler ekranın üstünde ve Kabile › Durum'da." % Game.EPIC.size()) if g.epic_on() else "İstersen bu köyle oynamaya devam edebilirsin.",
+		("Destan başladı: %d büyük iş seni bekliyor. Her biri şan getirir ve kabilenin unvanını yükseltir. Hepsi Kabile › Durum'da." % Game.EPIC.size()) if g.epic_on() else "İstersen bu köyle oynamaya devam edebilirsin.",
 	])
 	if g.scen == "kosu":
 		win_lbl.text += "\nMiras puanı: +%d (toplam %d). Yeni koşuda avantaj alabilirsin." % [g.legacy_gain(), main.meta.legacy + (0 if g.stats.get("legacy", -1) >= 0 else g.legacy_gain())]
@@ -4864,9 +4883,6 @@ func _mbtn(parent: Control, t: String, f: Callable, simge := "", tur := "") -> B
 	parent.add_child(b)
 	return b
 
-func _back_row(parent: Control, box: PanelContainer) -> void:
-	_mbtn(parent, "Geri", func(): box.visible = false; menu_box.visible = not acilis_acik(), "geri")
-
 func _ready_d(root: Control) -> void:
 	var m := _modal(420)
 	menu_box = m[0]
@@ -4898,7 +4914,6 @@ func _ready_d(root: Control) -> void:
 	slot_rows = VBoxContainer.new()
 	slot_rows.add_theme_constant_override("separation", 6)
 	m[1].add_child(slot_rows)
-	_back_row(m[1], slot_box)
 	root.add_child(slot_box)
 	# yedek
 	m = _modal(460)
@@ -4909,7 +4924,6 @@ func _ready_d(root: Control) -> void:
 	_mbtn(m[1], "Yedek al (dosya indir)", func(): main.backup_export())
 	_mbtn(m[1], "Dosyadan geri yükle", func(): main.backup_from_file())
 	_mbtn(m[1], "Panodaki koddan geri yükle", func(): main.backup_from_clip())
-	_back_row(m[1], bak_box)
 	root.add_child(bak_box)
 	# ayarlar
 	m = _modal(560)
@@ -4922,7 +4936,6 @@ func _ready_d(root: Control) -> void:
 	cfg_rows.add_theme_constant_override("h_separation", 7)
 	cfg_rows.add_theme_constant_override("v_separation", 6)
 	m[1].add_child(cfg_rows)
-	_back_row(m[1], cfg_box)
 	root.add_child(cfg_box)
 	# istatistik
 	m = _modal(520)
@@ -4935,7 +4948,6 @@ func _ready_d(root: Control) -> void:
 	stat_graph.custom_minimum_size = Vector2(500, 150)
 	m[1].add_child(stat_graph)
 	m[1].move_child(stat_graph, 1)
-	_back_row(m[1], stat_box)
 	root.add_child(stat_box)
 	m = _modal(480)
 	vlog_box = m[0]

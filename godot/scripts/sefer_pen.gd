@@ -63,6 +63,7 @@ func _init(u) -> void:
 	_oz.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	alt.add_child(_oz)
 	_git = ui._button("Yola çıkar")
+	Stil.giydir(_git, "ana")
 	_git.custom_minimum_size = Vector2(150, 50)
 	_git.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_git.pressed.connect(_yolla)

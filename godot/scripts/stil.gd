@@ -244,6 +244,7 @@ static func sekme_ic(ui, b: Button, ikon: String, ad: String) -> void:
 	b.toggle_mode = true
 	b.custom_minimum_size = Vector2(0, 50)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_stretch_ratio = 4.0 + ad.length()   # uzun ad (Savunma) yandaki sekmeye taşmasın
 	giydir(b, "sekme", [2, 3, 2, 3])
 	var im := resim(ui, ikon, 25)
 	im.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
