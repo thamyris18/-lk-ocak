@@ -136,14 +136,18 @@ func _ready() -> void:
 		box.add_child(bv)
 		lbl[e[0]] = l
 		rh.add_child(box)
-		if e[0] in ["w", "s", "f", "wa", "yk"]:
-			_depo_ac(box)
-		if e[0] == "p" or e[0] == "h":
-			box.mouse_filter = Control.MOUSE_FILTER_STOP
-			box.tooltip_text = "Halk listesi"
-			box.gui_input.connect(func(ev):
-				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-					open_halk())
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.set_meta("k", e[0])
+	# dokununca kısa açıklama: şeridin her yeri sayılır, parmağa en yakın değer açılır
+	rp.mouse_filter = Control.MOUSE_FILTER_STOP
+	rp.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			var x: float = rp.global_position.x + ev.position.x
+			var en: Control = rh.get_child(0)
+			for q: Control in rh.get_children():
+				if absf(q.get_global_rect().get_center().x - x) < absf(en.get_global_rect().get_center().x - x):
+					en = q
+			acikla(en.get_meta("k"), en))
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -163,7 +167,7 @@ func _ready() -> void:
 	tp.mouse_filter = Control.MOUSE_FILTER_STOP
 	tp.gui_input.connect(func(ev):   # ayrıntı: yıl, hava, kışa hazırlık
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			show_toast(gun_yazi(), false))
+			acikla("gun", tp))
 	tday = Label.new()
 	tday.add_theme_font_size_override("font_size", 16)
 	tday.clip_text = true
@@ -1130,10 +1134,6 @@ class Dur extends Control:
 			for x in [-7.5, 2.5]:
 				draw_rect(Rect2(c + Vector2(x, -8), Vector2(5, 16)), INK)
 
-func gun_yazi() -> String:
-	var fc := g.forecast()
-	return "%s, yıl %d · %s · hava: %s" % [Game.SEASONS[g.season()], g.day / (Game.SDAYS * 4) + 1, ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left), Game.WEATHER[g.weather.k].to_lower() if g.weather != null else "açık"]
-
 func _change_job(r: String, d: int) -> void:
 	if g.mgr.on:
 		g.mgr.on = false
@@ -1560,6 +1560,7 @@ func _refresh() -> void:
 		tsea.text += " · " + Game.WEATHER[g.weather.k].to_lower()
 	tsea.add_theme_color_override("font_color", Color("ff8f6e") if danger != "" else (Color("ffb08f") if fc.s == 2 and not (fc.ok_food and fc.ok_wood) else Color(INK, 0.9)))
 	_ust_sigdir()
+	_acik_yaz()
 	if sinav_box != null and sinav_box.visible:
 		_sinav_yaz()
 	if kab_sheet.visible:
@@ -1608,11 +1609,114 @@ var depo_s := []      # [mal, sayı yazısı, çubuk]
 var depo_l: Label
 const DEPO := [["Yiyecek", ["f", "et", "ke", "ta", "un", "tz", "bl"]], ["Yapı ve ocak", ["w", "s", "yk", "ot", "sm", "p"]], ["Malzeme", ["hd", "h", "b", "fl", "li", "km", "yu"]], ["Maden", ["cu", "sn", "bk", "tn"]], ["Köylülerin üstünde", ["t", "c", "kc", "ar", "ab", "ok"]]]
 
-func _depo_ac(c: Control) -> void:
-	c.mouse_filter = Control.MOUSE_FILTER_STOP
-	c.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			show_depo())
+# ---------------- üst şeritteki değerlerin kısa açıklaması (dokununca altında açılır) ----------------
+var acik_box: PanelContainer
+var acik_t: Label
+var acik_d: Label
+var acik_b: Button
+var acik_k := ""
+var acik_ust: Control
+var acik_son := 0      # bu andan sonra kendiliğinden kapanır (ms)
+const ACIK_SN := 8
+
+## [başlık, ne işe yarar ve şimdiki durum, uyarı ("" yok)]
+func acik_yazi(k: String) -> Array:
+	var fc := g.forecast()
+	var st := g.st
+	var dolu := "Depo dolu, fazlası sığmaz: yeni depo kur."
+	match k:
+		"f":
+			return ["Yiyecek %d/%d" % [g.sofra(), g.scap()], ("Köyün yemeği. Günde %d yenir, tahıl ve unla %d gün yeter." if int(st.ta) + int(st.un) > 0 else "Köyün yemeği. Günde %d yenir, %d gün yeter.") % [fc.eat_now, fc.food_days],
+				"Az kaldı: toplayıcı, avcı ya da çiftçi ata." if g.yiyecek() < g.vil.size() * 2 else (dolu if g.sofra() >= g.scap() else "")]
+		"wa":
+			return ["Su %d/%d" % [int(st.wa), g.wcap()], "Köylüler içer. Günde %d gider, sucular taşır." % g.water_need(),
+				"Az kaldı: sucu ata, uzaksa kuyu kur." if st.wa < g.water_need() else ("Kaplar dolu. Depo ve çömlek yeri artırır." if st.wa >= g.wcap() else "")]
+		"w":
+			return ["Odun %d/%d" % [int(st.w), g.scap()], "Yapı kurmaya ve yakacak yarmaya gider. Oduncular ağaç keser.",
+				dolu if st.w >= g.scap() else ("Azaldı: oduncu ata." if st.w < 10 else "")]
+		"yk":
+			var yer: int = Game.Odun.yer(g)
+			return ["Yakacak %d/%d" % [int(st.yk), yer] if yer > 0 else "Yakacak %d" % int(st.yk), "Ocağı yakar, kışın köyü ısıtır. Bugün %d gider, kış sonuna kadar %d gerek." % [Game.Odun.bugun(g), fc.winter_wood],
+				"Odunluk kur: odun orada yarılıp yakacak olur." if yer == 0 else ("Az kaldı: odun kes, baltacı ata." if Game.Odun.acil(g) else ("Odunluk dolu." if st.yk >= yer else ""))]
+		"s":
+			return ["Taş %d/%d" % [int(st.s), g.scap()], "Yapı ve alet için. Taşçılar kaya kırar.",
+				dolu if st.s >= g.scap() else ("Azaldı: taşçı ata." if st.s < 5 else "")]
+		"p":
+			var ck := g.vil.filter(func(v): return v.child).size()
+			return ["Köylü %d, yatacak yer %d" % [g.vil.size(), g.cap()], "%d yetişkin, %d çocuk. %d kişi işsiz." % [g.vil.size() - ck, ck, g.free_count()],
+				"Yer kalmadı: kulübe kurarsan köy büyür." if g.vil.size() >= g.cap() else ""]
+		"h":
+			var ah := roundi(g.avg_hap())
+			return ["Keyif %d/100" % ah, "Köyün ortalama keyfi. Mutlu köylü hızlı, mutsuz köylü yavaş çalışır.",
+				"Düşük: mutsuz köylü köyden ayrılabilir." if ah < 35 else ""]
+	return ["Yıl %d, gün %d" % [g.day / (Game.SDAYS * 4) + 1, g.day + 1], "%s. %s. %s" % [Game.SEASONS[g.season()], "%s %d gün daha sürer" % [Game.WEATHER[g.weather.k], maxi(1, int(g.weather.until) - g.day)] if g.weather != null else "Hava açık", ("Kışa %d gün." % fc.to_winter) if fc.s < 3 else ("Bahara %d gün." % fc.winter_left)],
+		"" if fc.ok_food and fc.ok_wood else "Kış için %s yetmiyor." % (" ve ".join((["yiyecek"] if not fc.ok_food else []) + (["yakacak"] if not fc.ok_wood else [])))]
+
+## aynı yere yeniden dokununca kapanır
+func acikla(k: String, ust: Control) -> void:
+	if modal_open():
+		return
+	if acik_box != null and acik_box.visible and acik_k == k:
+		acik_box.visible = false
+		return
+	if acik_box == null:
+		acik_box = _panel()
+		acik_box.mouse_filter = Control.MOUSE_FILTER_STOP
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		acik_box.add_child(h)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 1)
+		h.add_child(v)
+		acik_t = Stil.yazi("", 16, FIRE)
+		v.add_child(acik_t)
+		acik_d = Stil.yazi("", 14, null, true)
+		acik_d.custom_minimum_size = Vector2(250, 0)
+		v.add_child(acik_d)
+		acik_u = Stil.yazi("", 14, Color("ffb08f"), true)
+		acik_u.custom_minimum_size = Vector2(250, 0)
+		v.add_child(acik_u)
+		acik_b = _button("")
+		acik_b.custom_minimum_size = Vector2(64, 44)
+		acik_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		acik_b.pressed.connect(func():
+			acik_box.visible = false
+			if acik_k == "p" or acik_k == "h":
+				open_halk()
+			else:
+				show_depo())
+		h.add_child(acik_b)
+		ust_bar.get_parent().add_child(acik_box)
+	acik_k = k
+	acik_ust = ust
+	acik_son = Time.get_ticks_msec() + ACIK_SN * 1000
+	acik_b.visible = k != "gun"
+	acik_b.text = "Halk" if k == "p" or k == "h" else "Depo"
+	acik_box.visible = true
+	_acik_yaz()
+
+var acik_u: Label
+func _acik_yaz() -> void:
+	if acik_box == null or not acik_box.visible:
+		return
+	if modal_open() or Time.get_ticks_msec() > acik_son:
+		acik_box.visible = false
+		return
+	var y := acik_yazi(acik_k)
+	acik_t.text = y[0]
+	acik_d.text = y[1]
+	acik_u.text = y[2]
+	acik_u.visible = y[2] != ""
+	acik_box.reset_size()
+	_acik_yer.call_deferred()
+
+## değerin altında, ekranın içinde
+func _acik_yer() -> void:
+	acik_box.reset_size()
+	var a: Control = acik_box.get_parent()
+	var x := acik_ust.get_global_rect().get_center().x - a.global_position.x - acik_box.size.x * 0.5
+	acik_box.position = Vector2(clampf(x, 0.0, maxf(0.0, a.size.x - acik_box.size.x)), ust_bar.position.y + ust_bar.size.y + 5.0)
+	acik_box.get_parent().move_child(acik_box, -1)
 
 func show_depo() -> void:
 	if modal_open():
@@ -3708,7 +3812,7 @@ func render_guide() -> void:
 	var busy: bool = main.view.mode != "" or newg.visible
 	_ipu_tick(busy)
 	guide.visible = g.tut >= 0 and not busy and not ipu_box.visible
-	gorev.visible = g.tut < 0 and not ipu_box.visible and not (any_sheet() or busy or modal_open()) and not g.hostile_active()   # saldırıda tek iş savunma
+	gorev.visible = g.tut < 0 and not ipu_box.visible and not (any_sheet() or busy or modal_open()) and not g.hostile_active() and not (acik_box != null and acik_box.visible)   # saldırıda tek iş savunma
 	if g.tut >= 0:
 		var ks := _tut_kisa()
 		guide_lbl.text = ks if ks != "" else "Öğretici %d/%d · %s" % [g.tut + 1, TUT.size(), TUT[g.tut]]
@@ -4126,6 +4230,8 @@ func _scroll_at(p: Vector2) -> ScrollContainer:
 	return best
 
 func _input(e: InputEvent) -> void:
+	if acik_box != null and acik_box.visible and e is InputEventMouseButton and e.pressed and not acik_box.get_global_rect().has_point(e.position) and not ust_bar.get_global_rect().has_point(e.position):
+		acik_box.visible = false   # başka yere dokununca kapanır
 	if e is InputEventScreenTouch and (ts_idx < 0 or e.index == ts_idx):
 		if e.pressed:
 			if ts_idx >= 0:

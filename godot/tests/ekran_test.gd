@@ -298,6 +298,18 @@ func tara() -> void:
 	await bak("gelenekler")
 	await kaydir(ui.tree, "gelenekler")
 	await kapat()
+	# üst şerit açıklamaları: olağan, boş ve dolu hâl
+	var es: Dictionary = g.st.duplicate()
+	for hal in ["olağan", "boş", "dolu"]:
+		for k in ["w", "s", "f", "wa", "yk"]:
+			g.st[k] = es[k] if hal == "olağan" else (0 if hal == "boş" else 9999)
+		for k in ["f", "wa", "w", "yk", "s", "p", "h", "gun"]:
+			ui.acikla(k, ui.gok if k == "gun" else ui.lbl[k])
+			await bak("açıklama %s %s" % [k, hal])
+			ui.acik_box.visible = false
+	for k in ["w", "s", "f", "wa", "yk"]:
+		g.st[k] = es[k]
+	await kapat()
 	# pencereler
 	ui.open_menu()
 	await bak("menü")

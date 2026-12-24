@@ -296,6 +296,31 @@ func _oyku(m) -> void:
 	g.stats.cgun = cg
 	g.cult = ck
 	g.scen = sc
+	# üst şeritte bir değere dokununca kısa açıklaması çıkar; yeniden ya da başka yere dokununca kapanır
+	ui.open_sheet(null)
+	ui._refresh()
+	await bekle()
+	var dokun := func(p: Vector2):
+		for bas in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = bas
+			e.position = p
+			e.global_position = p
+			root.push_input(e, true)
+	var eksik := []
+	for k in [["f", "Yiyecek"], ["wa", "Su"], ["w", "Odun"], ["yk", "Yakacak"], ["s", "Taş"], ["p", "Köylü"], ["h", "Keyif"]]:
+		dokun.call(ui.lbl[k[0]].get_global_rect().get_center())
+		await bekle()
+		if not ui.acik_box.visible or not ui.acik_t.text.begins_with(k[1]) or ui.acik_d.text == "" or not Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(ui.acik_box.get_global_rect()):
+			eksik.append([k[1], ui.acik_t.text, ui.acik_box.get_global_rect()])
+	ok.append(["üst şerit açıklamaları %s" % [eksik], eksik.is_empty()])
+	dokun.call(ui.lbl.h.get_global_rect().get_center())
+	ok.append(["yeniden dokununca kapanır", not ui.acik_box.visible])
+	dokun.call(ui.tday.get_global_rect().get_center())
+	ok.append(["gün açıklaması: %s" % ui.acik_d.text, ui.acik_box.visible and ui.acik_t.text.begins_with("Yıl") and not ui.acik_b.visible])
+	dokun.call(Vector2(300, 300))
+	ok.append(["başka yere dokununca kapanır", not ui.acik_box.visible])
 	# öğretici düğmeleri: parmak boyu ve aralık; Atla sormadan kapatmaz
 	ui.open_sheet(null)
 	g.tut = 1
