@@ -1524,6 +1524,12 @@ func _refresh() -> void:
 	if alarm_btn != null:
 		alarm_btn.visible = not any_sheet() and not modal_open() and (g.alarm or g.hostiles().any(func(w): return not w.leave and w.kind != "wolf") or g.wolves.size() >= 3)
 		alarm_btn.text = "Silah başı: AÇIK" if g.alarm else "Silah başı!"
+		var alt := -82.0   # seçim kartı sağa kadar uzanıyorsa düğme kartın üstüne çıkar
+		var kr := card.get_global_rect()
+		if card.visible and kr.end.x > alarm_btn.global_position.x and kr.end.y > alarm_btn.get_parent().size.y - 130.0:
+			alt = minf(alt, kr.position.y - alarm_btn.get_parent().size.y - 6.0)
+		alarm_btn.offset_top = alt - 48.0
+		alarm_btn.offset_bottom = alt
 	lbl.yk.text = str(int(st.yk))
 	var yk_az: bool = Game.Odun.acil(g)
 	lbl.yk.add_theme_color_override("font_color", Color("ff9b7a") if yk_az else (Color("ffd75e") if st.yk > 0 and st.yk >= Game.Odun.yer(g) else INK))

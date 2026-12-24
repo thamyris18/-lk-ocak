@@ -1,5 +1,5 @@
 extends RefCounted
-## Deneme sahneleri: #demozincir<bölüm> (bölümler: maden, orman, kule, et, agil, tarla, depo, yikim [yikimalan, yikimguc, yikimkucuk]; sonuna "kart", "kis", "canli" eklenebilir)
+## Deneme sahneleri: #demozincir<bölüm> (bölümler: maden, orman, kule, et, agil, tarla, depo, yikim [yikimalan, yikimguc, yikimkucuk], koy<çağ>; sonuna "kart", "kis", "canli" eklenebilir)
 
 static func zincir(main, hs: String) -> void:
 	var g: Game = main.g
@@ -170,6 +170,23 @@ static func zincir(main, hs: String) -> void:
 				g.Yik.isaret(g, g.bld_at[(c.y + 3) * Game.N + c.x - 1 + q], true)
 			adim = 420 if hs.contains("yigin") else 90
 		yak = 1.6
+	elif hs.contains("koy"):   # ev çeşitleri, avlular, tarla ve korkuluk: #demozincirkoy<çağ 0-4>[kis]
+		g.age = int(hs.get_slice("koy", 1).left(1))
+		view._bn_age = -1
+		for q in 9:
+			var b = g.add_bld("hut", c.x - 5 + (q % 3) * 3, c.y - 6 + (q / 3) * 3, true)
+			b.lv = 2 if g.age >= 2 and q % 4 == 1 else 1
+		g.add_bld("store", c.x + 4, c.y - 4, true)
+		g.add_bld("store", c.x + 4, c.y - 2, true).lv = 2
+		for q in 2:
+			g._add_parcels(Rect2i(c.x - 6 + q * 5, c.y + 3, 4, 4), 900 + q, true)
+		for b in g.bld:
+			if b.k == "field" and b.fg == 901 and not hs.contains("kis"):
+				b.stage = "ripe"
+				b.g = 1.0
+		adim = 0
+		kay = Vector2(-0.5, 0.0)
+		yak = 1.7
 	elif hs.contains("depo"):
 		g.st.merge({"hd": 40, "fl": 40, "w": g.scap(), "ke": 30, "bk": 7, "tn": 3, "tz": 5, "km": 6}, true)
 	g.assign_roles()

@@ -47,10 +47,11 @@ void fragment() {
 		float fade = 1.0 - smoothstep(0.35, 1.1, fwidth(tp.y * 3.0));
 		float ridge = 0.5 - 0.5 * cos(6.28318 * w);
 		float slope = sin(6.28318 * w);
-		vec3 poor = vec3(0.56, 0.45, 0.31);
-		vec3 rich = vec3(0.36, 0.245, 0.15);
+		vec3 poor = vec3(0.66, 0.54, 0.38);
+		vec3 rich = vec3(0.52, 0.375, 0.24);
 		vec3 c = mix(poor, rich, clamp(st.x * 1.15, 0.0, 1.0));
-		float lum = 0.80 + (ridge - 0.5) * 0.42 * fade + slope * 0.16 * fade;
+		float lum = 0.86 + (ridge - 0.5) * 0.27 * fade + slope * 0.11 * fade;
+		lum += (noise(tp * 0.45 + 3.0) - 0.5) * 0.16;   // yer yer açık ve koyu toprak
 		lum += (n2 - 0.5) * 0.22 + (n3 - 0.5) * 0.20 * fade;
 		c *= lum;
 		// tek tük kesek ve taş
@@ -60,10 +61,10 @@ void fragment() {
 		// nadas: otlar bürür
 		float ot = clamp(st.y, 0.0, 1.0) * smoothstep(0.34, 0.62, n1 * 0.55 + n2 * 0.45);
 		c = mix(c, vec3(0.36, 0.43, 0.17) * (0.75 + n3 * 0.5), ot * 0.85);
-		// kenarda sürülmemiş koyu şerit
-		c *= mix(0.72, 1.0, smoothstep(0.5, 0.72, ed));
+		// kenarda otla karışan sürülmemiş şerit
+		c = mix(mix(c, vec3(0.44, 0.45, 0.22), 0.55) * (0.86 + n3 * 0.2), c, smoothstep(0.5, 0.74, ed));
 		// kar önce karıklarda birikir
-		float kar = clamp(snow * 1.3 - ridge * 0.62 - n1 * 0.22, 0.0, 1.0);
+		float kar = clamp(snow * 1.3 - ridge * 0.40 - n1 * 0.26, 0.0, 1.0);
 		c = mix(c, vec3(0.80, 0.82, 0.80) * (0.92 + 0.12 * ridge * fade), kar * 0.9);
 		COLOR = vec4(c, a);
 	}

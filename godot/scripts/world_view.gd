@@ -7,6 +7,12 @@ var atlas2: Texture2D
 var SP2 := {}   # ikinci sayfadaki (3. aşama) sprite adları
 var atlas3: Texture2D   # Blender yapıları, karlı hâller, duman/alev (tools/gorsel_pro.py)
 var SP3 := {}
+const Avlu := preload("res://scripts/avlu.gd")
+var atlas4: Texture2D   # ev çeşitleri, korkuluk, avlu (tools/koy_paketle.py)
+var SP4 := {}
+const KORK := ["korkuluk0", "korkuluk1"]
+var _avlu := []         # bugünün avluları (Avlu.liste)
+var _avlu_an := Vector2i(-1, -1)
 var SNOWN := {}         # ad -> karlı hâlinin adı
 var snowy := false      # kar örtüsü varken spr() karlı hâli çizer
 var SP := {}
@@ -66,6 +72,11 @@ func _ready() -> void:
 		SP3[k] = true
 		SP2.erase(k)
 		SP[k] = sp3[k]
+	atlas4 = load("res://assets/atlas4.png")
+	var sp4: Dictionary = JSON.parse_string(FileAccess.open("res://assets/atlas4.json", FileAccess.READ).get_as_text())
+	for k in sp4:
+		SP4[k] = true
+		SP[k] = sp4[k]
 	Props.silah_yukle()
 	Props.ot_tex = atlas3
 	for k in Props.SJ:
@@ -106,6 +117,8 @@ func _process(dt: float) -> void:
 func sheet_of(n: String) -> Texture2D:
 	if Props.SJ.has(n):
 		return Props.sil
+	if SP4.has(n):
+		return atlas4
 	return atlas3 if SP3.has(n) else (atlas2 if SP2.has(n) else atlas)
 
 var SPC := {}   # ad -> [sayfa, kaynak dikdörtgeni, sol, üst, en, boy] (1 kat için hazır ölçüler)
@@ -517,6 +530,13 @@ func _draw_all() -> void:
 			var p := Vector2((o.i - o.j) * 32.0, (o.i + o.j + 1) * 16.0)
 			if vr.has_point(p) and g.is_seen(o.i, o.j):
 				L.append([o.i + o.j + 0.99, 32, o, p])
+	var av := Vector2i(g.day, g.bld.size())
+	if av != _avlu_an:
+		_avlu_an = av
+		_avlu = Avlu.liste(g)
+	for a in _avlu:
+		if vr.has_point(a[2]):
+			L.append([a[0], 36, a, a[2]])
 	_cift = 0
 	for yg in g.yig:
 		var p := Game.iso(yg.x, yg.y)
@@ -634,7 +654,7 @@ func _draw_all() -> void:
 				var kc := Vector2(kr.position) + Vector2(floorf(kr.size.x * 0.5), floorf(kr.size.y * 0.5))
 				var kb = g.bld_at[int(kc.y) * N + int(kc.x)]
 				if kb != null and kb.k == "field" and kb.done:
-					L.append([kc.x + kc.y + 0.02, 31, null, Game.iso_v(kc)])
+					L.append([kc.x + kc.y + 0.02, 31, Avlu.tohum(kr.position.x, kr.position.y) & 3, Game.iso_v(kc)])
 	# derinlik sırası: yerleşik (hızlı) sayı sıralamasıyla
 	var keys := PackedFloat64Array()
 	keys.resize(L.size())
@@ -692,7 +712,9 @@ func _draw_all() -> void:
 				spr(SOT[e[2].k], e[3])
 			31:   # korkuluk
 				ellipse(p + Vector2(2, 0), 8, 3, SHADOW)
-				draw_texture_rect_region(ekin, Rect2(p - Vector2(20, 56), Vector2(40, 60)), Rect2(600, 1080, 120, 180))
+				spr(KORK[o & 1], p, 1.12, (o & 2) != 0)
+			36:
+				spr(o[1], p, o[3])
 			3:
 				ellipse(p + Vector2(2, 0), 10, 3, Color(0.08, 0.12, 0.04, 0.22))
 				if o.tx != null:
@@ -1224,7 +1246,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		ellipse(p + Vector2(bs[0] * 0.2, bs[1] * 0.5), bs[0], bs[1], SHADOW)
 	if b.done:
 		var bn := bname(b)
-		if b.lv >= 2 and bn.begins_with("b_" + b.k):
+		if not _cesitler(bn).is_empty():
+			_ev(b, bn, p)
+		elif b.lv >= 2 and bn.begins_with("b_" + b.k):
 			# uzun ev / ambar resmi yoksa: iki bina yan yana
 			spr(bn, p + Vector2(-18, -4), 0.78)
 			spr(bn, p + Vector2(4, 6), 1.08)
@@ -1235,7 +1259,10 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	else:
 		spr("s_" + b.k, p + Vector2(0, 4))
 		if prog > 0.55:
-			spr(bname(b), p + Vector2(0, 4), 1.0, false, Color(1, 1, 1, (prog - 0.55) / 0.45))
+			if not _cesitler(bname(b)).is_empty():
+				_ev(b, bname(b), p, (prog - 0.55) / 0.45)
+			else:
+				spr(bname(b), p + Vector2(0, 4), 1.0, false, Color(1, 1, 1, (prog - 0.55) / 0.45))
 		bar(p + Vector2(0, -60), prog)
 
 const ODL := ["odl0", "odl1", "odl2", "odl3", "b_odunluk"]
@@ -2546,6 +2573,25 @@ func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: fl
 		spr("s_" + k, p, 1.0, false, Color(col, _al * (0.55 + 0.45 * prog)))
 		bar(p + Vector2(0, -h - 8), prog)
 	return true
+
+var _cs := {}   # resim adı -> çeşitlerinin adları (karede ad birleştirilmesin)
+func _cesitler(bn: String) -> Array:
+	var c = _cs.get(bn)
+	if c == null:
+		c = range(4).map(func(q): return "%s_v%d" % [bn, q]).filter(func(n): return SP4.has(n))
+		_cs[bn] = c
+	return c
+
+## kulübe, uzun ev, depo ve ambar: yerine göre çatı rengi ve yönü değişir, aralarında toprak görünsün diye biraz küçük
+func _ev(b: Dictionary, bn: String, p: Vector2, al := 1.0) -> void:
+	var ad := _cesitler(bn)
+	var v := Avlu.cesit(b.i, b.j) % ad.size()
+	var c := Color(1, 1, 1, al)
+	if b.lv >= 2 and bn.begins_with("b_" + b.k):   # uzun ev resmi olmayan çağ: iki kulübe yan yana
+		spr(ad[v ^ 1], p + Vector2(-16, -4), 0.72, false, c)
+		spr(ad[v], p + Vector2(4, 6), 0.96, false, c)
+		return
+	spr(ad[v], p + Vector2(0, 3), Avlu.OLCEK_UZUN if b.lv >= 2 else Avlu.OLCEK, false, c)
 
 func draw_grave(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	if sprite_bld(b, p, prog, s, "grave", 30):

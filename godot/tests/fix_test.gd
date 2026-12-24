@@ -1344,6 +1344,41 @@ func _init():
 				if not asp.has(n + y):
 					eksik_yon.append(n + y)
 	ok.append(["her köylü parçasının önden ve arkadan resmi var %s" % [eksik_yon.slice(0, 3)], eksik_yon.is_empty() and asp.has("pm00_headf")])
+	# ev çeşitleri ve avlular (tools/koy_paketle.py, avlu.gd)
+	var a4: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/atlas4.json"))
+	var ek4 := []
+	for n in ["b_hut", "b_hut_a1", "b_hut_a2", "b_hut_a3", "b_hut_a4", "b_longhouse_a2", "b_longhouse_a3", "b_longhouse_a4", "b_store", "b_store_a1", "b_store_a2", "b_store_a3", "b_store_a4", "b_granary_a2", "b_granary_a3", "b_granary_a4"]:
+		for cs4 in (4 if n.contains("hut") or n.contains("house") else 2):
+			for q in ["", "_snow"]:
+				if not a4.has("%s_v%d%s" % [n, cs4, q]):
+					ek4.append("%s_v%d%s" % [n, cs4, q])
+	for n in ["korkuluk0", "korkuluk1", "cit_x0", "cit_x1", "cit_y0", "cit_y1", "av_odun", "av_comlek", "av_bostan", "av_kurut"]:
+		if not a4.has(n) or not a4.has(n + "_snow"):
+			ek4.append(n)
+	ok.append(["her ev çeşidinin, çitin ve korkuluğun yaz ve kış resmi var %s" % [ek4.slice(0, 3)], ek4.is_empty()])
+	var Av = load("res://scripts/avlu.gd")
+	var ayni := 0
+	for i in range(60, 90):
+		for j in range(60, 90):
+			if i % 4 < 3 and Av.cesit(i, j) == Av.cesit(i + 1, j):
+				ayni += 1
+	ok.append(["yan yana evlerin çatısı farklı (%d aynı)" % ayni, ayni == 0])
+	var gav := Game.new()
+	gav.fresh_game()
+	var fav := gav.fire()
+	var bos_e := []
+	for r in range(6, 30):
+		for q in 16:
+			var w := Vector2i(fav.i, fav.j) + Vector2i(roundi(cos(q * TAU / 16) * r), roundi(sin(q * TAU / 16) * r))
+			if gav.can_place(w.x, w.y, "hut") and Av.tohum(w.x, w.y) % 5 != 4 and Av.bos(gav, w.x + 1, w.y) and Av.bos(gav, w.x, w.y + 1):
+				bos_e.append(w)
+	var ev_: Vector2i = bos_e[0]
+	gav.add_bld("hut", ev_.x, ev_.y, true)
+	var yakin := func(): return Av.liste(gav).filter(func(a): return a[3] == 1.0 and a[1].begins_with("av_") and absf(a[0] - ev_.x - ev_.y - 1.97) < 0.4 and a[2].distance_to(Game.iso(ev_.x + 0.5, ev_.y + 0.5)) < 60.0).size()
+	var av1: int = yakin.call()
+	for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+		gav.wear[(ev_.y + d.y) * Game.N + ev_.x + d.x] = 60.0
+	ok.append(["evin önündeki sakin karede avlu olur, patikada olmaz (%d → %d)" % [av1, yakin.call()], av1 == 1 and yakin.call() == 0])
 	var wvs = load("res://scripts/world_view.gd")
 	ok.append(["aşağı yürüyen önden, yukarı yürüyen arkadan, yana yürüyen yandan", wvs.yon_bul(Vector2(20, 10)) == 1 and wvs.yon_bul(Vector2(-20, -10)) == -1 and wvs.yon_bul(Vector2(20, 1)) == 0])
 	# odun/taş bolken boştakiler çoğunlukla yiyecek toplar
