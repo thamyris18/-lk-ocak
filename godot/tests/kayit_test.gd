@@ -21,7 +21,7 @@ func temizle() -> void:
 		Kayit.sil("user://ilk-ocak-yuva%d.json" % k)
 	if FileAccess.file_exists(S + ".bozuk"):
 		DirAccess.remove_absolute(S + ".bozuk")
-	for k in 6:
+	for k in 8:
 		Kayit.sil("user://ilk-ocak-g%d.json" % k)
 	Kayit.sil("user://ilk-ocak-gecmis.json")
 
@@ -209,10 +209,106 @@ func _gecmis() -> void:
 	m.g.ad = "Deneme Köyü"
 	m.g.day = 64
 	m.new_game(1, false, "")
+	ok.append(["yeni köy ilk anından kayıtlı", Kayit.oku(S) != null and int(Kayit.oku(S).day) == 0])
 	l = M.liste()
 	ok.append(["yeni kabile eski köyü geçmişe koyar", l[0].tur == "d" and str(l[0].ad) == "Deneme Köyü" and int(l[0].gun) == 64 and m.g.day == 0])
 	m.ui.render_slots()
 	ok.append(["liste pencerede", m.ui.slot_rows.get_child_count() == 3 + 2 + l.size()])
+	# hiç oynanmamış köy geçmişi doldurmaz; ilk gün oynanan köy de saklanır
+	var birak := func(): return M.liste().filter(func(e): return e.tur == "d").map(func(e): return [str(e.ad), int(e.gun)])
+	var once: int = birak.call().size()
+	m.new_game(1, false, "")
+	ok.append(["dokunulmamış köy geçmişe yazılmaz", birak.call().size() == once])
+	m.g.ad = "Birinci Gün"
+	m.g.t += 30.0
+	m.new_game(1, false, "")
+	ok.append(["ilk gün bırakılan köy de saklanır", birak.call().has(["Birinci Gün", 0]) and birak.call().has(["Deneme Köyü", 64])])
+	for k in 5:
+		m.g.ad = "Kısa %d" % k
+		m.g.t += 30.0
+		m.new_game(1, false, "")
+	ok.append(["kısa denemeler büyük köyü silmez: %s" % [birak.call()], birak.call().size() == 3 and birak.call().has(["Deneme Köyü", 64]) and birak.call().has(["Kısa 4", 0])])
+	# saklanamıyorsa hiçbir şey silinmez, önce sorulur (geçmiş dosyalarının yerine klasör konur: yazma başarısız)
+	m.g.ad = "Saklanamaz"
+	m.g.day = 12
+	m.save_game()
+	var bak := []
+	for f in M.DOSYA:
+		for ek in ["", ".tmp", ".bak"]:
+			var yol: String = ProjectSettings.globalize_path(M.yol(f) + ek)
+			if FileAccess.file_exists(yol):
+				DirAccess.rename_absolute(yol, yol + ".sakla")
+				bak.append(yol)
+			DirAccess.make_dir_recursive_absolute(yol + "/dolu")
+	m.new_game(1, false, "")
+	ok.append(["köy saklanamazsa yeni oyun başlamaz, sorulur", m.g.ad == "Saklanamaz" and m.ui.onay_box != null and m.ui.onay_box.visible and "Saklanamaz" in m.ui.onay_m[3].text and str(Kayit.oku(S).ad) == "Saklanamaz"])
+	m.ui.onay_h.pressed.emit()
+	m.slot_save(2)
+	ok.append(["köy saklanamazsa yuva da yüklenmez", not m.slot_load(2) and m.saklanmadi and m.g.ad == "Saklanamaz"])
+	var ykod: String = m.backup_code()
+	ok.append(["köy saklanamazsa yedek de yüklenmez", "saklanamadı" in m.backup_restore(ykod) and m.g.ad == "Saklanamaz"])
+	m.new_game(1, false, "")
+	m.ui.onay_e.pressed.emit()
+	ok.append(["bilerek sürdürünce yeni oyun başlar", m.g.ad != "Saklanamaz" and m.g.day == 0])
+	for f in M.DOSYA:
+		for ek in ["", ".tmp", ".bak"]:
+			var yol: String = ProjectSettings.globalize_path(M.yol(f) + ek)
+			DirAccess.remove_absolute(yol + "/dolu")
+			DirAccess.remove_absolute(yol)
+	for yol in bak:
+		DirAccess.rename_absolute(yol + ".sakla", yol)
+	# dolu yuvanın üstüne sormadan yazılmaz; boş yuva tek dokunuş
+	Kayit.sil(m.slot_path(3))
+	m.g.ad = "Yuvadaki"
+	m.ui._yuvaya(3)
+	m.g.ad = "Yenisi"
+	m.ui._yuvaya(3)
+	ok.append(["dolu yuva sormadan silinmez", str(Kayit.oku(m.slot_path(3)).ad) == "Yuvadaki" and m.ui.onay_box.visible and "Yuvadaki" in m.ui.onay_m[3].text])
+	m.ui.onay_e.pressed.emit()
+	ok.append(["onaylayınca üstüne yazılır", str(Kayit.oku(m.slot_path(3)).ad) == "Yenisi" and not m.ui.onay_box.visible])
+	# yedek: ne geleceği söylenir, bozuk yuva saklanmaz haber verilir
+	var ys: Dictionary = m.yedek_coz(m.backup_code()).d
+	ys.slots[1] = "bozuk"
+	var yk2: String = m.BACKUP_PRE + Marshalls.raw_to_base64(JSON.stringify(ys).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
+	ok.append(["yedeğin içi önceden söylenir", "Yenisi" in m.yedek_ozet(ys) and "3. yuva" in m.yedek_ozet(ys)])
+	var yh: String = m.backup_restore(yk2)
+	ok.append(["bozuk yuva saklanmadan söylenir: %s" % [m.geri_rapor], yh == "" and m.geri_rapor.any(func(r): return r[1] and "2. yuva" in r[0]) and Kayit.oku(m.slot_path(2)) != null])
+	# açık harita: Kaydet yok, gerçek köye dönüş var, gerçek kayıt değişmez
+	m.g.ad = "Gerçek Köy"
+	m.save_game()
+	m.demo = true
+	m._start_fresh(1, false)
+	m.g.ad = "Açık Harita"
+	m.save_game()
+	m.ui.render_slots()
+	var dg: Array = m.ui.slot_rows.find_children("*", "Button", true, false).filter(func(b): return b.visible)
+	ok.append(["açık haritada Kaydet yok, dönüş düğmesi var", not dg.any(func(b): return b.text == "Kaydet") and "Kayıtlı köyüme dön" in m.ui.slot_rows.find_children("*", "Button", true, false).map(func(b): return b.text) and "kaydedilmez" in m.ui.slot_not.text and str(Kayit.oku(S).ad) == "Gerçek Köy"])
+	m.demodan_don()
+	ok.append(["açık haritadan gerçek köye dönülür", not m.demo and m.g.ad == "Gerçek Köy" and str(Kayit.oku(S).ad) == "Gerçek Köy"])
+	# ilk kış kartı: yalnız yazılanları söyler, kayıtla gider gelir
+	m.new_game(1, false, "")
+	var ig = m.g
+	var a0: Dictionary = ig.vil[0]
+	ig.Ilk.say(ig, a0, "yk", 40)
+	ig.Ilk.say(ig, ig.vil[1], "yk", 9)
+	ig.event = {"t": "Gezgin geldi", "o": ["Ağırla (10)", "Gönder"]}
+	ig.Ilk.secti(ig, ig.event, 0)
+	ig.event = null
+	var ol: String = ig.vil[2].name
+	ig.kill_vil(ig.vil[2], "soğuktan öldü")
+	ig.day = 20
+	ig.Ilk.bahar(ig)
+	ig.load_data(JSON.parse_string(JSON.stringify(ig.ser())))
+	var ks: String = " ".join(ig.Ilk.satirlar(ig).map(func(r): return r[1]))
+	ok.append(["ilk kış kartı: %s" % ks, a0.name in ks and "40 yakacak" in ks and ol in ks and "“Ağırla”" in ks and not "yiyecek" in ks and ig.Ilk.yuzler(ig).size() == 4 and "bahara 4 kişi" in ig.Ilk.ozet(ig)])
+	m.ui.show_ilkkis()
+	ok.append(["kart bir kez kendiliğinden açılır", m.ui.ilk_box.visible and ig.stats.ilk.son.gor])
+	m.ui.ilk_box.visible = false
+	# eski kayıtta ilk yıl bilgisi yoksa kart hiç çıkmaz
+	ig.stats.erase("ilk")
+	ig.day = 20
+	ig.Ilk.bahar(ig)
+	ok.append(["bilgi yoksa kart yok", not ig.Ilk.var_mi(ig)])
 	# öykü ve ad kayıtla gider gelir; eski kayıtta öykü bilinenlerden kurulur
 	var g = Game.new()
 	g.fresh_game()

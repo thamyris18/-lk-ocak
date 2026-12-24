@@ -29,7 +29,7 @@ static func sayilar(g) -> Array:
 	return [["ic_people", str(g.vil.size()), "kişi"], ["b_hut", str(ev), "kulübe"], ["ik_kp", str(g.tech.size()), "buluş"], ["ik_yay", str(int(g.stats.get("raids", 0))), "akın savuldu"]]
 
 ## manzara: arayüzsüz ekran görüntüsü. main: ağacın içinde olmalı
-static func yap(main: Node, g, ui, manzara: Image) -> Image:
+static func yap(main: Node, g, ui, manzara: Image, ilk := false) -> Image:
 	var sv := SubViewport.new()
 	sv.size = Vector2i(BOY, BOY)
 	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -70,15 +70,27 @@ static func yap(main: Node, g, ui, manzara: Image) -> Image:
 	v.size = Vector2(BOY - 80, 400)
 	v.add_theme_constant_override("separation", 8)
 	kok.add_child(v)
-	v.add_child(_yazi(g.kabile(), 92, Color("ffd9a0"), true))
-	v.add_child(_yazi("%d. yıl, %s · %s" % [g.day / (g.SDAYS * 4) + 1, str(g.SEASONS[g.season()]).to_lower(), g.AGES[g.age]], 40, Color("f3e3c6")))
+	v.add_child(_yazi("İlk kışımız" if ilk else g.kabile(), 92, Color("ffd9a0"), true))
+	v.add_child(_yazi("%s · %s" % [g.kabile(), g.Ilk.ozet(g)] if ilk else "%d. yıl, %s · %s" % [g.day / (g.SDAYS * 4) + 1, str(g.SEASONS[g.season()]).to_lower(), g.AGES[g.age]], 36 if ilk else 40, Color("f3e3c6")))
 	var ay := Control.new()
 	ay.custom_minimum_size = Vector2(0, 8)
 	v.add_child(ay)
 	var hb := HBoxContainer.new()
 	hb.alignment = BoxContainer.ALIGNMENT_CENTER
 	hb.add_theme_constant_override("separation", 44)
-	for e in sayilar(g):
+	if ilk:
+		hb.add_theme_constant_override("separation", 18)
+		for q in g.Ilk.yuzler(g).slice(0, 8):
+			var yv := VBoxContainer.new()
+			var yz := Stil.Yuz.new()
+			yz.ui = ui
+			yz.v = q
+			yz.custom_minimum_size = Vector2(84, 84)
+			yz.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			yv.add_child(yz)
+			yv.add_child(_yazi(q.name, 28, Color.WHITE))
+			hb.add_child(yv)
+	for e in ([] if ilk else sayilar(g)):
 		var b := HBoxContainer.new()
 		b.add_theme_constant_override("separation", 10)
 		b.add_child(Stil.resim(ui, e[0], 76))
@@ -93,7 +105,7 @@ static func yap(main: Node, g, ui, manzara: Image) -> Image:
 		b.add_child(bv)
 		hb.add_child(b)
 	v.add_child(hb)
-	var sz := soz(g)
+	var sz: String = g.Ilk.satirlar(g)[0][1] if ilk else soz(g)
 	if sz != "":
 		var l := _yazi("“%s”" % sz, 34, Color("e6cfa6"))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

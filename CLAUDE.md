@@ -152,3 +152,12 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - Değişiklikten sonra: `chk.sh` benzeri ekransız açılış (hata çıktısı olmasın), simülasyon testi, web dışa aktarma, Playwright ile 844×390 ekran görüntüsü (konsol hatası olmasın). Sonra commit, push; GitHub Pages yayınını bekle.
 - Kökteki `docs/index.html` oyuna (`docs/oyun/`) yönlendirir.
 - Eski HTML sürümü notu (donduruldu): görseller `tools/sprite_paketle.py` ile `assets/atlas.*` sayfasına paketlenip `index.html` içine gömülüydü; claude.ai artifact'ı son hâlinde (v9) bırakıldı.
+
+## Kayıt güvenliği ve ilk kış kartı (Codex raporundan 12 madde)
+- Köy silinmeden/üstüne yazılmadan önce hep `main.sakla()`: geçmişe "bırakılan köy" (`d`) yazar; yazamazsa `new_game`, `slot_load`, `gecmis_don` durur ve `ui.sakla_sor` sorar (`onayli = true` ile sürer). `basla_t`: 8 saniyeden az oynanmış köy yazılmaz. `gecmis.gd` 3 bırakılan köy tutar, dolunca aynı tohumun kopyası, yoksa en az günlü köy düşer.
+- Onay penceresi: `ui.onay(başlık, metin, evet, f, hayır)`. Yeni soru için ayrı pencere yazma.
+- Yedek: `yedek_coz` (yazmaz) → `yedek_ozet` (önce söyler) → `backup_restore` → `geri_rapor` (yuva yuva sonuç). Geçmiş mevsimler yedeğe girmez.
+- Açık harita (`demo`): Kaydet görünmez, `demodan_don()` gerçek kayda döner. `_demo_bitir()` dışında `demo = false` yazma.
+- `ilkkis.gd`: ilk yılın gerçek anıları (`stats.ilk`), 20. günde kart; Kabile'den yeniden açılır.
+- `kultur_kalan()`: son 10 günün hızıyla kalan gün; `stats.cgun`. Hız belli değilse yazılmaz.
+- Düğme olayında listeyi yeniden kuracaksan `call_deferred` (yoksa motor "is_inside_tree" hatası verir).

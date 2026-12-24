@@ -232,10 +232,15 @@ func tara() -> void:
 		g.tut = t
 		ui.refresh()
 		await bak("öğretici %d" % (t + 1))
-	g.tut = 4
-	ui.open_sheet(ui.build_sheet)
-	ui.refresh()
-	await bak("öğretici + inşa")
+	for t in ui.TUT.size():
+		for sy in [ui.build_sheet, ui.jobs_sheet]:
+			g.tut = t
+			ui.open_sheet(sy)
+			g.tut = t   # panel açılınca selamlama kendiliğinden geçer
+			ui.render_guide()
+			if g.tut == t and ui._tut_kisa() != "":
+				await bak("öğretici %d + panel" % (t + 1))
+			await kapat()
 	g.tut = -1
 	await kapat()
 	ui.refresh()
@@ -313,6 +318,36 @@ func tara() -> void:
 	await kapat()
 	ui._oyk().sor("Köyün adı", "Kızıl Kaya", true, func(_s): pass)
 	await bak("ad sor")
+	await kapat()
+	# onay pencereleri, yedek özeti, açık haritanın Kayıtlar'ı, ilk kış kartı
+	m.slot_save(1)
+	ui.render_slots()
+	ui.slot_box.visible = true
+	ui._yuvaya(1)
+	await bak("yuvanın üstüne yaz")
+	await kapat()
+	var yk: Dictionary = m.yedek_coz(m.backup_code())
+	ui.onay("Yedeği geri yükle", m.yedek_ozet(yk.d), "Geri yükle", func(): pass)
+	await bak("yedek özeti")
+	await kapat()
+	m.geri_rapor = [["Köy geri geldi: Kızıl Kaya · gün 210, 111 kişi", false], ["1. yuva yazılamadı (yer kalmamış olabilir), eldeki duruyor", true], ["2. yuva yedekte bozuk, boş kaldı", true]]
+	ui.backup_result("")
+	await bak("yedek sonucu")
+	await kapat()
+	ui.sakla_sor(func(): pass)
+	await bak("köy saklanamadı")
+	await kapat()
+	m.demo = true
+	ui.render_slots()
+	ui.slot_box.visible = true
+	await bak("kayıtlar (açık harita)")
+	m.demo = false
+	await kapat()
+	var no: Array = g.vil.map(func(v): return str(int(v.id)))
+	g.stats.ilk = {"n0": 5, "yk": {no[0]: 124}, "f": {no[1]: 310}, "ad": {no[0]: g.vil[0].name, no[1]: g.vil[1].name}, "olen": ["Bozkurt", "Yıldız", "Gökçe", "Alaz", "Umay"], "sec": ["Kuzeyden gelen göçmenler", "Kabileye katılsınlar"], "son": {"n": g.vil.size(), "yk": 12, "f": 40, "kim": g.vil.map(func(v): return int(v.id)), "gor": true}}
+	ui.show_ilkkis()
+	await bak("ilk kışımız")
+	await kaydir(ui.ilk_box, "ilk kışımız")
 	await kapat()
 	for a in [1, 2, 3, 4]:
 		ui.show_age(a)

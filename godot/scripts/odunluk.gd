@@ -112,6 +112,7 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	g.st.w -= od
 	var n := od * KAT
 	g.st.yk = int(g.st.yk) + n
+	g.Ilk.say(g, v, "yk", n)
 	if g.fx.size() < 40:
 		g.fx.append({"k": "pop", "x": v.x, "y": v.y, "r": "yk", "n": n, "t": -1.0})
 	g.xp_add(v, "wood")

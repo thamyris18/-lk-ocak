@@ -31,6 +31,7 @@ const Bah := preload("res://scripts/bahce.gd")
 const Kapi := preload("res://scripts/kapi.gd")
 const Isk := preload("res://scripts/iskele.gd")
 const Sel := preload("res://scripts/sel.gd")
+const Ilk := preload("res://scripts/ilkkis.gd")
 const Sef := preload("res://scripts/sefer.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
@@ -527,7 +528,7 @@ var exped = null                   # keşif seferi: {m, ret, hunt}
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
 	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen, Tunç Çağı'nda 30 000 kültür biriktirirsen ya da bütün komşularla ittifakı iki yıl korursan kazanırsın.", "need": 0},
-	"vadi": {"name": "Barışçıl vadi", "d": "Tehlike yok. Hedef: nüfusu 30'a çıkar.", "need": 0},
+	"vadi": {"name": "Barışçıl vadi", "d": "Sakin oyun: tehlike yok, dilediğin gibi kur. Hedef: nüfusu 30'a çıkar.", "need": 0},
 	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 3 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
 	"mamut": {"name": "Mamut göçü", "d": "Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, gergedan, domuz).", "need": 10},
 	"surgun": {"name": "Sürgün", "d": "3 kişi, kulübesiz başlarsın; akınlar erken gelir. Hedef: 3 akını püskürt.", "need": 15},
@@ -1738,6 +1739,11 @@ func culture_day() -> void:
 	if exped != null and day >= int(exped.ret):
 		exped_return()
 	cult += mini(5, count("menhir")) * 1.0 + count("totem") * 0.5 + (3.0 if count("anit") > 0 else 0.0)
+	if not stats.has("cgun"):
+		stats.cgun = []
+	stats.cgun.append(snappedf(cult, 0.1))   # son günlerin kültürü: zafere kalan gün tahmini
+	if stats.cgun.size() > 11:
+		stats.cgun.pop_front()
 	if int(stats.get("cwin", 0)) == 0 and cult >= CULT_WIN and age >= 4 and scen == "":
 		stats.cwin = 1
 		toast.emit("Kabilenin kültürü efsane oldu: %d kültür! Kültür zaferi." % CULT_WIN, false)
@@ -4242,6 +4248,8 @@ func deposit(v: Dictionary) -> void:
 		water_src[c.get("k", "river")] = int(water_src.get(c.get("k", "river"), 0)) + n
 		n = mini(n, maxi(0, wcap() - st.wa))
 	n = Yig.koy(self, c.r, n, v.x, v.y)
+	if Yig.SOFRA.has(c.r) and not c.get("yig", false):
+		Ilk.say(self, v, "f", n)
 	for ek in c.get("ek", {}):   # aynı yükle gelenler: geyiğin derisi, tarlanın samanı…
 		Yig.koy(self, ek, int(c.ek[ek]), v.x, v.y)
 	if n > 0 and fx.size() < 40:
@@ -4264,6 +4272,7 @@ static func death_kind(why: String) -> String:
 
 func kill_vil(v: Dictionary, why: String) -> void:
 	last_death = day
+	Ilk.oldu(self, v)
 	stats.deaths = stats.get("deaths", 0) + 1
 	var dk := death_kind(why)
 	if not stats.has("dc"):
@@ -5176,6 +5185,7 @@ func winter_warn() -> void:
 	toast.emit("Kış %s geliyor ve %s eksik! %s" % [w, " ve ".join(miss), "Toplayıcı, avcı ya da oduncu ekleyin." if fc.ok_wood or count("odunluk") > 0 else Odun.ogut(self)], true)
 
 func new_day() -> void:
+	Ilk.bahar(self)
 	Sifa.gun(self)
 	tribe_day()
 	migrant_day()
@@ -6291,6 +6301,11 @@ func _eski_zincir() -> void:
 
 # ---------------- gelişim ----------------
 ## köyün adı; adı konmamış eski köylerde "Kabilemiz"
+## köylünün şimdiki adı (ölmüşse ya da gitmişse bilinen son adı)
+func ad_no(no: int, bilinen: String) -> String:
+	var v = vil_by_id(no)
+	return v.name if v != null else bilinen
+
 func kabile() -> String:
 	return ad if ad != "" else "Kabilemiz"
 
@@ -8268,6 +8283,7 @@ func make_event(id: String, ti := -1) -> Dictionary:
 	return {}
 
 func resolve_event(k: int) -> void:
+	Ilk.secti(self, event, k)
 	_resolve_event(k)
 	for r in st:
 		if st[r] < 0:
@@ -9164,6 +9180,14 @@ func union_prog() -> Array:
 ## birlik zaferine kalan gün (-1: henüz hepsi müttefik değil)
 func birlik_kalan() -> int:
 	return maxi(0, BIRLIK_GUN - (day - int(stats.birlik0))) if stats.has("birlik0") else -1
+
+## son on günün hızıyla kültür zaferine kalan gün (-1: hız belli değil ya da artmıyor)
+func kultur_kalan() -> int:
+	var c: Array = stats.get("cgun", [])
+	if c.size() < 4:
+		return -1
+	var hiz := (float(c[-1]) - float(c[0])) / (c.size() - 1)
+	return ceili((CULT_WIN - cult) / hiz) if hiz > 0.05 and cult < CULT_WIN else -1
 
 func check_union() -> void:
 	if scen != "" or int(stats.get("uwin", 0)) == 1 or age < 4:

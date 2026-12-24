@@ -283,4 +283,34 @@ func _oyku(m) -> void:
 		g.goals_done.append(x.k)
 	ui.render_goals()
 	var hs: Array = ui.goal_rows.filter(func(w): return w[0].visible).map(func(w): return w[2].text)
+	# zafer yolları ve tahmin: hız belli değilse gün yazılmaz
+	var cg: Array = g.stats.get("cgun", [])
+	var ck: float = g.cult
+	var sc: String = g.scen
+	g.scen = ""
+	g.cult = 28000.0
+	g.stats.cgun = [27000.0, 27050.0, 27100.0, 27150.0]
+	ok.append(["kültür zaferine kalan gün %d" % g.kultur_kalan(), g.kultur_kalan() == 40])
+	g.stats.cgun = [27000.0]
+	ok.append(["hız bilinmiyorsa tahmin yok", g.kultur_kalan() == -1])
+	g.stats.cgun = cg
+	g.cult = ck
+	g.scen = sc
+	# öğretici düğmeleri: parmak boyu ve aralık; Atla sormadan kapatmaz
+	ui.open_sheet(null)
+	g.tut = 1
+	ui.render_guide()
+	await bekle()
+	var ga: Rect2 = ui.guide_ok.get_global_rect()
+	var gb: Rect2 = ui.guide_skip.get_global_rect()
+	ok.append(["öğretici düğmeleri %s %s" % [ga.size, gb.size], gb.size.y >= 48 and gb.size.x >= 60])
+	ui.guide_skip.pressed.emit()
+	ok.append(["Atla önce sorar", g.tut == 1 and ui.onay_box.visible])
+	ui.onay_box.visible = false
+	ui.open_sheet(ui.build_sheet)
+	ui.render_guide()
+	ok.append(["inşa açıkken kısa öğretici: %s" % ui.guide_lbl.text, ui.guide_lbl.text.begins_with("Kulübe'yi seç: 18 odun") and ui.guide_lbl.text.length() < 45])
+	ui.open_sheet(null)
+	g.tut = -1
+	ui.render_guide()
 	ok.append(["biten hedefler tek satırda toplanır", hs.count("5 hedef tamamlandı") == 1 and not hs.has(g.goal_list()[0].name)])

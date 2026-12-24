@@ -1508,6 +1508,8 @@ func _refresh() -> void:
 	if g.age_new >= 0:
 		show_age(g.age_new)
 		g.age_new = -1
+	elif ilkkis_ac and Game.Ilk.var_mi(g) and not g.stats.ilk.son.gor and not modal_open() and not any_sheet() and g.event == null and main.view.mode == "" and not g.hostile_active():
+		show_ilkkis()
 	if main.single_mode() or main.view.cizim():
 		main._sync_ghost()   # yerleşim geçerliliği değişince "Kur/Olmaz" da güncellensin
 	var st := g.st
@@ -2084,6 +2086,7 @@ func _ready_p4(lay: Control, cv: VBoxContainer) -> void:
 	var kr := HBoxContainer.new()
 	kr.add_theme_constant_override("separation", 6)
 	_mbtn(kr, "Köyün öyküsü", func(): oyku_ac(), "ik_hikaye")
+	ilk_b = _mbtn(kr, "İlk kışımız", func(): show_ilkkis(), "ic_snow")
 	ad_dg = _mbtn(kr, "Köye ad ver", func(): koy_adi())
 	kb.add_child(kr)
 	log_box = VBoxContainer.new()
@@ -2493,6 +2496,7 @@ func render_kab() -> void:
 		else:
 			row.l.text = "%s %d altına düşerse %s ekle" % [row.name, g.auto[key].thr, role_n[key]]
 		row.tg.button_pressed = on
+	ilk_b.visible = Game.Ilk.var_mi(g)
 	ad_dg.text = "Köy adını değiştir" if g.ad != "" else "Köye ad ver"
 	var lk := "%d|%s" % [g.elog.size(), g.elog[-1].m if not g.elog.is_empty() else ""]
 	if lk != log_key:
@@ -2846,7 +2850,7 @@ class Mini extends Control:
 		return Rect2(-6, -6, W + 18, W / 2 + 20).has_point(p) if acik else Rect2(-6, -6, KAPALI.x + 12, KAPALI.y + 14).has_point(p)
 
 	func _gui_input(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and (not acik or e.position.distance_to(_tik_yer()) < 20.0):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and (not acik or e.position.distance_to(_tik_yer()) < 24.0):
 			acik = not acik
 			basili = false
 			ui.main.cfg_set("mini_acik", acik)
@@ -2856,7 +2860,7 @@ class Mini extends Control:
 		if not acik:
 			return
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-			if e.pressed and e.position.distance_to(Vector2(W - 9, W / 2 - 4)) < 20.0:
+			if e.pressed and e.position.distance_to(Vector2(W - 9, W / 2 - 4)) < 24.0:
 				tum = not tum
 				ui.main.cfg_set("mini_tum", tum)
 				_alan()
@@ -2889,7 +2893,7 @@ var newg_tut: Button
 var newg_scroll: ScrollContainer
 var kab_seen := false
 const TUT := [
-	"Hoş geldin! Haritayı bir parmakla sürükle, iki parmakla yakınlaş. Ocağın çevresindeki 5 köylü senin kabilen.",
+	"Ateşin çevresinde beş kişisiniz. Haritayı parmağınla sürükle, iki parmakla yakınlaş.",
 	"Kabile büyümek için kulübe ister. Sağ alttan İnşa'ya, sonra Kulübe'ye bas; ocağın yakınında bir yer seçip Kur'a dokun.",
 	"Köylüler kulübeyi kendileri yapar. Şimdi İşçiler panelini aç ve + ile bir taşçı ekle.",
 	"Yiyecek için bir tarla aç (İnşa, sonra Tarla), sonra İşçiler'den bir çiftçi ata.",
@@ -3205,7 +3209,7 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	var sb: StyleBoxFlat = guide.get_theme_stylebox("panel")
 	sb.border_color = FIRE
 	var gh := HBoxContainer.new()
-	gh.add_theme_constant_override("separation", 6)
+	gh.add_theme_constant_override("separation", 14)   # Tamam ile Atla parmakla karışmasın
 	guide.add_child(gh)
 	guide_lbl = Label.new()
 	guide_lbl.add_theme_font_size_override("font_size", 14)
@@ -3235,14 +3239,17 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	Stil.giydir(guide_ok, "ana")
 	guide_ok.add_theme_font_size_override("font_size", 14)
 	guide_ok.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	guide_ok.custom_minimum_size = Vector2(84, 48)
 	guide_ok.pressed.connect(func(): _tut_next())
 	gh.add_child(guide_ok)
 	guide_skip = _button("Atla")
 	guide_skip.add_theme_font_size_override("font_size", 14)
 	guide_skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	guide_skip.custom_minimum_size = Vector2(64, 48)
 	guide_skip.pressed.connect(func():
-		g.tut = -1
-		show_toast("Öğretici atlandı. Hedefler Kabile panelinde.", false))
+		onay("Öğretici kapansın mı?", "Sonra Menü › Nasıl yapılır'dan her işin yolunu bulabilirsin. Hedefler Kabile panelinde.", "Kapat", func():
+			g.tut = -1
+			render_guide(), "Öğretici sürsün"))
 	gh.add_child(guide_skip)
 	mid.add_child(guide)
 	mid.move_child(guide, 0)
@@ -3349,6 +3356,64 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	over_box.get_parent().add_child(tree)
 	tree.setup(g, self)
 	_ready_p6(over_box.get_parent(), kb, nv)
+
+var ilk_box: PanelContainer
+var ilk_m: Array
+var ilk_v: VBoxContainer
+var ilkkis_ac := true   # testler ve deneme sahneleri kapatabilir
+
+## ilk bahar kartı: kışı kim atlattı, ateşi kim besledi (ilkkis.gd)
+func show_ilkkis() -> void:
+	g.stats.ilk.son.gor = true
+	if ilk_box == null:
+		ilk_m = _modal(500)
+		ilk_box = ilk_m[0]
+		ilk_m[2].text = "İlk kışımız"
+		_modal_kapat(ilk_m[2], func(): ilk_box.visible = false)
+		ilk_v = VBoxContainer.new()
+		ilk_v.add_theme_constant_override("separation", 5)
+		ilk_m[1].add_child(ilk_v)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		ilk_m[1].add_child(h)
+		_mbtn(h, "Resmini yap", func(): ilk_box.visible = false; main.koy_karti(true), "kart")
+		_mbtn(h, "Bahara başla", func(): ilk_box.visible = false, "", "ana")
+		newg.get_parent().add_child(ilk_box)
+	for c in ilk_v.get_children():
+		ilk_v.remove_child(c)
+		c.queue_free()
+	ilk_m[3].text = Game.Ilk.ozet(g)
+	var yz: Array = Game.Ilk.yuzler(g)
+	var f := HBoxContainer.new()
+	f.add_theme_constant_override("separation", 6)
+	f.alignment = BoxContainer.ALIGNMENT_CENTER
+	ilk_v.add_child(f)
+	for v in yz.slice(0, 8):
+		var q := VBoxContainer.new()
+		q.add_theme_constant_override("separation", 0)
+		var y := Stil.Yuz.new()
+		y.ui = self
+		y.v = v
+		y.custom_minimum_size = Vector2(42, 42)
+		y.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		q.add_child(y)
+		var a := Stil.sigdir(Stil.yazi(v.name, 13), 13)
+		a.custom_minimum_size = Vector2(54, 0)
+		a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		q.add_child(a)
+		f.add_child(q)
+	for r in Game.Ilk.satirlar(g):
+		var k := Stil.kutu([8, 4, 8, 4], null, true)
+		var h2 := HBoxContainer.new()
+		h2.add_theme_constant_override("separation", 8)
+		h2.add_child(Stil.resim(self, r[0], 24))
+		var l := Stil.yazi(r[1], 14, null, true)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h2.add_child(l)
+		k.add_child(h2)
+		ilk_v.add_child(k)
+	ilk_box.visible = true
 
 var age_box: PanelContainer
 var age_art: Control
@@ -3554,7 +3619,7 @@ func _sync_newg() -> void:
 	for k in scen_btns:
 		var lock: bool = main.goals_ever() < Game.SCEN[k].need
 		scen_btns[k].button_pressed = k == newg_scen
-		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else "")
+		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else (" · sakin" if k == "vadi" else ""))
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
 	scen_not.text = "Soluk senaryolar hedef tamamladıkça açılır (şimdi %d)." % main.goals_ever()
 	scen_not.visible = Game.SCEN.values().any(func(x): return main.goals_ever() < x.need)
@@ -3607,9 +3672,25 @@ func _tut_next() -> void:
 	else:
 		show_toast("Güzel!", false)
 
+## doğru panel açıkken yalnız sıradaki dokunuş söylenir (panelin adını tekrar etmeden)
+func _tut_kisa() -> String:
+	var bd := func(k: String, ad: String) -> String: return "%s seç: %s." % [ad, _cost_s(Game.BD[k].cost)]
+	if build_sheet.visible:
+		match g.tut:
+			1: return bd.call("hut", "Kulübe'yi")
+			3: return bd.call("field", "Tarla'yı") if not g.bld.any(func(b): return b.k == "field") else "Tarla tamam. Şimdi İşçiler'den bir çiftçi ata."
+			4: return bd.call("odunluk", "Odunluk'u")
+	elif jobs_sheet.visible:
+		match g.tut:
+			2: return "Taşçı satırında + düğmesine bas."
+			3: return "Çiftçi satırında + düğmesine bas."
+			5: return "Sucu satırında + düğmesine bas ya da “Kendisi dağıtsın”ı aç."
+	return ""
+
 func _tut_done() -> bool:
 	var vs = main.view.sel
 	match g.tut:
+		0: return any_sheet()   # oyuncu işe koyulmuş: selamlama beklemesin
 		1: return g.bld.filter(func(b): return b.k == "hut").size() >= 2
 		2: return g.want.get("stone", 0) >= 1
 		3: return g.bld.any(func(b): return b.k == "field") and g.want.get("farm", 0) >= 1
@@ -3627,11 +3708,12 @@ func render_guide() -> void:
 	var busy: bool = main.view.mode != "" or newg.visible
 	_ipu_tick(busy)
 	guide.visible = g.tut >= 0 and not busy and not ipu_box.visible
-	gorev.visible = g.tut < 0 and not ipu_box.visible and not (any_sheet() or busy or modal_open())
+	gorev.visible = g.tut < 0 and not ipu_box.visible and not (any_sheet() or busy or modal_open()) and not g.hostile_active()   # saldırıda tek iş savunma
 	if g.tut >= 0:
-		guide_lbl.text = "Öğretici %d/%d · %s" % [g.tut + 1, TUT.size(), TUT[g.tut]]
+		var ks := _tut_kisa()
+		guide_lbl.text = ks if ks != "" else "Öğretici %d/%d · %s" % [g.tut + 1, TUT.size(), TUT[g.tut]]
 		guide_ok.visible = g.tut == 0
-		guide_skip.visible = true
+		guide_skip.visible = not any_sheet()   # panel açıkken yalnız yapılacak iş yazar: yer dar, yanlış dokunulmasın
 		return
 	if not gorev.visible:
 		return
@@ -3790,9 +3872,7 @@ func hedef_satiri(r: Array) -> HBoxContainer:
 	h.add_child(im)
 	var a := Stil.yazi("", 14)
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	a.clip_text = true
-	a.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	h.add_child(a)
+	h.add_child(Stil.sigdir(a, 14))   # uzun görev adı kesilmez, küçülür
 	h.add_child(Stil.cubuk(0.0, FIRE, 38, 5))
 	h.add_child(Stil.yazi("", 14, Color(INK, 0.85)))
 	h.add_child(Stil.yazi("", 14, Color("a9dd7c")))
@@ -3801,6 +3881,7 @@ func hedef_satiri(r: Array) -> HBoxContainer:
 
 func hedef_yaz(h: Control, r: Array) -> void:
 	h.get_child(1).text = r[0]
+	Stil.sig_ayar(h.get_child(1))
 	h.get_child(2).visible = r[2] > 0
 	h.get_child(2).o = clampf(float(r[1]) / maxf(1.0, float(r[2])), 0.0, 1.0)
 	h.get_child(3).visible = r[2] > 0
@@ -3842,6 +3923,14 @@ func render_goals() -> void:
 	var left := Game.GOALS.filter(func(x): return x.age > g.age).size()
 	if left > 0:
 		rows.append(["Yeni çağda %d hedef daha açılır." % left, 0, -1, ""])
+	if g.scen == "" and g.age >= 1:   # üç zafer yolu ve kalan süre
+		rows.append(["Kazanmanın üç yolu", 0, -1, ""])
+		rows.append(["Taş anıtı dik" if g.age >= 4 else "Taş anıtı dik (Tunç Çağı'nda)", mini(1, g.count("anit")), 1, ""])
+		var kk := g.kultur_kalan()
+		rows.append(["Kültürü %d'e çıkar%s%s" % [Game.CULT_WIN, "" if g.age >= 4 else " (Tunç Çağı'nda sayılır)", (" · bu hızla %d gün" % kk) if kk > 0 else ""], mini(int(g.cult), Game.CULT_WIN), Game.CULT_WIN, ""])
+		var up := g.union_prog()
+		var bk := g.birlik_kalan()
+		rows.append(["Birlik zaferi tamam" if int(g.stats.get("uwin", 0)) == 1 else (("Bütün komşular müttefik · bozulmazsa %d gün kaldı" % bk) if bk >= 0 else "Bütün komşularla müttefik ol, iki yıl koru"), mini(up[0], up[1]), up[1], ""])
 	while goal_rows.size() < rows.size():
 		var k := Stil.kutu([6, 2, 8, 2])
 		var h := HBoxContainer.new()
@@ -4349,6 +4438,7 @@ var kab_tab := "durum"
 # ---------------- köyün öyküsü ve adlar (oyku.gd, oyku_pen.gd) ----------------
 var oyk                       # ilk açılışta kurulur
 var ad_dg: Button
+var ilk_b: Button
 var newg_ad := ""             # yeni köyün adı (boşsa haritadan gelir)
 var newg_adb: Button
 func _oyk() -> Object:
@@ -4608,7 +4698,7 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := 1
 func show_back(head: String) -> void:
@@ -4894,12 +4984,67 @@ var slot_box: PanelContainer
 var bak_box: PanelContainer
 
 func backup_result(err: String) -> void:
-	if err == "":
-		bak_box.visible = false
-		show_toast("Yedek geri yüklendi.", false)
+	if err != "":
+		onay("Geri yüklenemedi", err, "Tamam", Callable(), "")
+		return
+	bak_box.visible = false
+	var kotu: bool = main.geri_rapor.any(func(r): return r[1])
+	onay("Yedeğin bir kısmı geldi" if kotu else "Yedek geri yüklendi", "\n".join(main.geri_rapor.map(func(r): return r[0])) if not main.geri_rapor.is_empty() else "Ayarlar ve başarımlar geldi; yedekte köy yoktu.", "Tamam", Callable(), "")
+
+# ---------------- onay penceresi ----------------
+var onay_box: PanelContainer
+var onay_m: Array
+var onay_e: Button
+var onay_h: Button
+var onay_f := Callable()
+
+## soru ya da sonuç: evet'e basınca f çağrılır; hayir boşsa tek düğme kalır
+func onay(baslik: String, metin: String, evet: String, f: Callable, hayir := "Vazgeç") -> void:
+	if onay_box == null:
+		onay_m = _modal(440)
+		onay_box = onay_m[0]
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		onay_m[1].add_child(h)
+		onay_h = _mbtn(h, "", func(): onay_box.visible = false)
+		onay_e = _mbtn(h, "", func():
+			onay_box.visible = false
+			if onay_f.is_valid():
+				onay_f.call(), "", "ana")
+		newg.get_parent().add_child(onay_box)
+	onay_m[2].text = baslik
+	onay_m[3].text = metin
+	onay_e.text = evet
+	onay_h.text = hayir
+	onay_h.visible = hayir != ""
+	onay_f = f
+	onay_box.visible = true
+	ustte(onay_box)
+
+## şimdiki köy saklanamadı: oyuncu bilerek vazgeçmedikçe hiçbir şey silinmez
+func sakla_sor(f: Callable) -> void:
+	onay("Şimdiki köyün saklanamadı", "%s · gün %d · %d kişi\nTelefonda boş yer kalmamış olabilir. Sürdürürsen bu köy bir daha açılamaz." % [g.kabile(), g.day + 1, g.vil.size()], "Yine de sürdür", f)
+
+## f(onaylı) → yüklendi mi. Şimdiki köy saklanamıyorsa önce sorar
+func _yukle_dene(f: Callable, haber: String) -> void:
+	var bitti := func():
+		slot_box.visible = false
+		if acilis_acik():
+			acilis.kapat(1)
+		show_toast(haber, false)
+	if f.call(false):
+		bitti.call()
+	elif main.saklanmadi:
+		sakla_sor(func():
+			if f.call(true):
+				bitti.call()
+			else:
+				show_toast("Bu kayıt açılamadı.", true))
 	else:
-		show_toast("Geri yüklenemedi: " + err, true)
+		show_toast("Bu kayıt açılamadı.", true)
+		render_slots.call_deferred()
 var slot_rows: VBoxContainer
+var slot_not: Label
 var cfg_box: PanelContainer
 var cfg_rows: GridContainer
 var stat_box: PanelContainer
@@ -4947,7 +5092,7 @@ func _ready_d(root: Control) -> void:
 	# kayıt yuvaları
 	m = _modal(460)
 	slot_box = m[0]
-	m[3].text = "Köyün kendiliğinden kaydedilir. Yuvalar ayrı köyler içindir."
+	slot_not = m[3]
 	_modal_kapat(m[2], func(): slot_box.visible = false)
 	m[2].text = "Kayıtlar"
 	slot_rows = VBoxContainer.new()
@@ -4960,6 +5105,7 @@ func _ready_d(root: Control) -> void:
 	m[2].text = "Yedekle / geri yükle"
 	_modal_kapat(m[2], func(): bak_box.visible = false)
 	m[3].text = "Uygulamayı silersen kayıtlar da silinir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir koda sığar; panoya kopyalanır ve İndirilenler klasörüne yazılır. Tarayıcıdaki köyünü buraya taşımak için orada yedek al, kodu kopyala, burada \"Panodaki koddan geri yükle\"ye bas." if OS.has_feature("android") else "Telefon tarayıcısı uzun süre girilmeyen sitelerin kayıtlarını silebilir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir dosyaya iner, aynı kod panoya da kopyalanır. Başka telefona geçerken de işe yarar."
+	m[3].text += " Geçmiş mevsimler yedeğe girmez."
 	_mbtn(m[1], "Yedek al (dosya indir)", func(): main.backup_export())
 	_mbtn(m[1], "Dosyadan geri yükle", func(): main.backup_from_file())
 	_mbtn(m[1], "Panodaki koddan geri yükle", func(): main.backup_from_clip())
@@ -5034,7 +5180,7 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	for p in [onay_box, ilk_box, oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed
@@ -5111,6 +5257,14 @@ func render_slots() -> void:
 	for c in slot_rows.get_children():
 		slot_rows.remove_child(c)
 		c.queue_free()
+	slot_not.text = "Deneme: burada ilerleme kaydedilmez." if main.demo else "Köyün kendiliğinden kaydedilir. Yuvalar ayrı köyler içindir."
+	if main.demo:
+		var var_mi: bool = main.Kayit.var_mi(main.SAVE)
+		_mbtn(slot_rows, "Kayıtlı köyüme dön" if var_mi else "Kayıtlı yeni oyun başlat", func():
+			slot_box.visible = false
+			if acilis_acik():
+				acilis.kapat(1)
+			main.demodan_don.call_deferred(), "kayit", "ana")
 	for k in range(1, 4):
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 6)
@@ -5126,26 +5280,31 @@ func render_slots() -> void:
 		var kk := k
 		var sb := _button("Kaydet")
 		sb.custom_minimum_size = Vector2(76, 40)
-		sb.pressed.connect(func():
-			show_toast("Yuva %d kaydedildi." % kk if main.slot_save(kk) else "Kaydedilemedi.", false)
-			render_slots())
+		sb.pressed.connect(func(): _yuvaya(kk))
+		sb.visible = not main.demo   # açık harita kaydedilmez
 		r.add_child(sb)
 		var lb := _button("Yükle")
 		lb.custom_minimum_size = Vector2(70, 40)
 		lb.disabled = main.slot_info(k) == "Boş"
-		lb.pressed.connect(func():
-			if main.slot_load(kk):
-				slot_box.visible = false
-				if acilis_acik():
-					acilis.kapat(1)
-				show_toast("Yuva %d yüklendi." % kk, false)
-			else:
-				show_toast("Yüklenemedi.", false))
+		lb.pressed.connect(func(): _yukle_dene(func(o): return main.slot_load(kk, o), "%d. yuva yüklendi." % kk))
 		r.add_child(lb)
 		var sk := Stil.kutu([10, 4, 6, 4], null, true)
 		sk.add_child(r)
+		sk.visible = not main.demo or not lb.disabled   # açık haritada boş yuvanın işi yok
 		slot_rows.add_child(sk)
 	_gecmis_satir()
+
+## yuvaya kaydet: dolu yuvanın üstüne sormadan yazılmaz
+func _yuvaya(k: int) -> void:
+	var yaz := func():
+		var ok: bool = main.slot_save(k)
+		show_toast("%d. yuvaya kaydedildi." % k if ok else ("Kabile dağıldı: kaydedilecek köy yok." if g.over else "Kaydedilemedi! Telefonda boş yer kalmamış olabilir."), not ok)
+		render_slots.call_deferred()   # basılan düğme kendi olayı bitmeden ağaçtan çıkmasın
+	var b: String = main.slot_info(k)
+	if b == "Boş":
+		yaz.call()
+	else:
+		onay("%d. yuvanın üstüne yazılsın mı?" % k, "Yuvadaki köy silinir: %s\nYerine yazılacak: %s · gün %d · %d kişi" % [b, g.kabile(), g.day + 1, g.vil.size()], "Üstüne yaz", yaz)
 
 ## geçmişe dönüş: her mevsim başı kendiliğinden saklanır (gecmis.gd)
 var gec_demo := []
@@ -5166,14 +5325,7 @@ func _gecmis_satir() -> void:
 		var b := _button("Dön")
 		b.custom_minimum_size = Vector2(70, 40)
 		b.pressed.connect(func():
-			if main.gecmis_don(int(e.f)):
-				slot_box.visible = false
-				if acilis_acik():
-					acilis.kapat(1)
-				show_toast("%s: geri dönüldü." % bas, false)
-			else:
-				show_toast("Bu kayıt açılamadı.", true)
-				render_slots())
+			_yukle_dene(func(o): return main.gecmis_don(int(e.f), o), "%s: geri dönüldü." % bas))
 		r.add_child(b)
 		var sk := Stil.kutu([10, 3, 6, 3], null, true)
 		sk.add_child(r)

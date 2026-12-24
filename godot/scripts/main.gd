@@ -1640,6 +1640,8 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 		ui.newg_ad = ""
 	Game.Oyku.basla(g)   # kişi sayısı görev kurulduktan sonra bellidir
 	gec_gun = 0
+	basla_t = g.t
+	Game.Ilk.basla(g)   # göreve göre kişi sayısı burada belli
 	if scen == "gunluk":
 		g.daily_key = dk
 	if scen == "kosu" and not demo:
@@ -1657,10 +1659,12 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 	cam.position = Game.iso(Game.N / 2.0, Game.N / 2.0) + Vector2(0, 16)
 	cam.zoom = Vector2.ONE * 1.35 * clampf(base_h / 390.0 * 0.75, 1.0, 1.6)
 
-func new_game(diff := 1, tut := false, scen := "") -> void:
+## onayli: şimdiki köy saklanamadı ama oyuncu yine de sürdürdü
+func new_game(diff := 1, tut := false, scen := "", onayli := false) -> void:
 	if not demo:   # deneme kipinde gerçek kayıt silinmesin
-		if g.day > 0:
-			gecmis_yaz("d")   # yeni kabile kurulunca eski köy kaybolmasın
+		if not onayli and not sakla():   # yeni kabile kurulunca eski köy kaybolmasın
+			ui.sakla_sor(func(): new_game(diff, tut, scen, true))
+			return
 		Kayit.sil(SAVE)
 	ui.kab_seen = false
 	ui.adv_on = false
@@ -1671,6 +1675,7 @@ func new_game(diff := 1, tut := false, scen := "") -> void:
 	ui.open_sheet(null)
 	ui._sync_speed()
 	ui.show_toast("%s · %s. %s" % [Game.SCEN[scen].name, Game.DIFFN[g.diff], Game.SCEN[scen].d if scen != "gunluk" else "Bugünün hedefi: " + g.goal_text()], false)
+	save_game()   # yeni köy ilk anından kayıtlı
 
 var gok                  # gökyüzü olayları (gok.gd)
 var mouse_hover := false
@@ -2101,7 +2106,7 @@ const Kart := preload("res://scripts/kart.gd")
 var kart_im: Image
 var kart_k: CanvasLayer
 ## köyün o anki görüntüsünden kart yapar, gösterir; oradan kaydedilir ya da paylaşılır
-func koy_karti() -> void:
+func koy_karti(ilk := false) -> void:
 	if photo != null:
 		photo.visible = false
 	ui.visible = false
@@ -2114,7 +2119,7 @@ func koy_karti() -> void:
 	var img := get_viewport().get_texture().get_image()
 	view.temiz = photo != null and photo.visible
 	_renk()
-	kart_im = await Kart.yap(self, g, ui, img)
+	kart_im = await Kart.yap(self, g, ui, img, ilk)
 	if kart_k != null:
 		kart_k.queue_free()
 	kart_k = CanvasLayer.new()
@@ -2678,6 +2683,12 @@ func _pwa_update() -> void:
 var kayit_hata := false   # son kayıt yazılamadı: uyarı bir kez çıkar, düzelince sıfırlanır
 var yedekten := false     # son yükleme asıl dosyadan değil bir önceki kayıttan yapıldı
 
+## kayda yazılacak hâl (kamerayla)
+func _ser() -> Dictionary:
+	var d := g.ser()
+	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
+	return d
+
 func save_game() -> void:
 	if demo:
 		return
@@ -2685,9 +2696,7 @@ func save_game() -> void:
 		if g.over and not demo:
 			Kayit.sil(SAVE)   # kabile dağıldı: yeniden açınca dirilmesin
 		return
-	var d := g.ser()
-	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
-	var ok: bool = Kayit.yaz(SAVE, JSON.stringify(d))
+	var ok: bool = Kayit.yaz(SAVE, JSON.stringify(_ser()))
 	if not ok and not kayit_hata and ui != null:
 		ui.show_toast("Oyun kaydedilemedi! Telefonda boş yer kalmamış olabilir. Son sağlam kayıt duruyor.", true)
 	kayit_hata = not ok
@@ -2710,8 +2719,7 @@ func slot_info(k: int) -> String:
 func slot_save(k: int) -> bool:
 	if demo or g.over or g.vil.is_empty():
 		return false
-	var d := g.ser()
-	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
+	var d := _ser()
 	d.saved_at = Time.get_datetime_string_from_system().replace("T", " ").substr(0, 16)
 	return Kayit.yaz(slot_path(k), JSON.stringify(d))
 
@@ -2753,30 +2761,67 @@ func kayit_kaldi() -> bool:
 func gecmis_yaz(tur: String) -> bool:
 	if demo or g.over or g.lost or g.vil.is_empty():
 		return false
-	var d := g.ser()
-	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
-	return Gecmis.yaz(g, d, tur)
+	return Gecmis.yaz(_ser(), tur)
+
+var basla_t := -1e9       # yeni kurulan köyün ilk anı: hiç oynanmamış köy geçmişe yazılmaz
+var saklanmadi := false   # son yükleme, şimdiki köy saklanamadığı için durduruldu
+
+## Şimdiki köy silinmeden ya da üstüne yazılmadan önce çağrılır: geçmişe ("bırakılan köy") koyar.
+## true: güvende ya da saklanacak bir şey yok. Açık haritada asıl kayıttaki köyü saklar.
+func sakla() -> bool:
+	if demo:
+		var d = Kayit.oku(SAVE)
+		return d == null or Gecmis.yaz(d, "d")
+	if g.over or g.lost or g.vil.is_empty() or (g.day == 0 and g.t - basla_t < 8.0):
+		return true
+	return gecmis_yaz("d")
+
+## açık haritadan gerçek oyuna geçiş (kayıt yeniden işler)
+func _demo_bitir() -> void:
+	if not demo:
+		return
+	demo = false
+	g.age_free = false
+	view.rig_demo = false
+	if OS.has_feature("web"):   # sayfa yenilenince yine açık harita gelmesin
+		JavaScriptBridge.eval("history.replaceState(null,'',location.pathname+location.search)")
+
+func demodan_don() -> void:
+	_demo_bitir()
+	if _load():
+		_yuklendi()
+	else:
+		if Kayit.var_mi(SAVE):
+			Kayit.ayir(SAVE)   # açılmayan kayıt silinmez, saklanır
+		new_game(1, true, "", true)
 
 ## geçmişteki bir kayda döner. Şimdiki köy de geçmişte saklanır ("d"): dönüş geri alınabilir
-func gecmis_don(f: int) -> bool:
+func gecmis_don(f: int, onayli := false) -> bool:
+	saklanmadi = false
 	var d = Kayit.oku(Gecmis.yol(f))
 	if d == null or not _denenir(d):
 		return false
-	gecmis_yaz("d")
+	if not onayli and not sakla():
+		saklanmadi = true
+		return false
 	if not Kayit.yaz(SAVE, JSON.stringify(d)) or not _load(SAVE):
 		return false
 	_yuklendi()
 	return true
 
-func slot_load(k: int) -> bool:
-	if Kayit.var_mi(slot_path(k)):
-		gecmis_yaz("d")
+func slot_load(k: int, onayli := false) -> bool:
+	saklanmadi = false
+	if Kayit.var_mi(slot_path(k)) and not onayli and not sakla():
+		saklanmadi = true
+		return false
 	if not _load(slot_path(k)):
 		return false
 	_yuklendi()
 	return true
 
 func _yuklendi() -> void:
+	_demo_bitir()
+	basla_t = -1e9
 	gec_gun = g.day
 	ui.win_box.visible = false
 	ui.kab_seen = false
@@ -2802,7 +2847,9 @@ func _read_text(p: String):
 
 func backup_code() -> String:
 	save_game()
-	var d := {"io": 1, "save": _read_text(SAVE), "meta": meta, "cfg": cfg, "slots": []}
+	# canlı köyden: son kayıt yazılamadıysa yedeğe eski hâli girmesin
+	var koy = _read_text(SAVE) if demo or g.over or g.vil.is_empty() else JSON.stringify(_ser())
+	var d := {"io": 1, "save": koy, "meta": meta, "cfg": cfg, "slots": []}
 	for k in range(1, 4):
 		d.slots.append(_read_text(slot_path(k)))
 	var raw := JSON.stringify(d).to_utf8_buffer()
@@ -2827,34 +2874,77 @@ func backup_export() -> void:
 			return
 	ui.show_toast("Yedek indirildi ve panoya kopyalandı (%s). Güvenli bir yerde sakla." % name, false)
 
-func backup_restore(code: String) -> String:
+## kodu çözer: {"d": yedek} ya da {"hata": neden}. Hiçbir şey yazmaz
+func yedek_coz(code: String) -> Dictionary:
 	code = code.strip_edges().replace("\n", "").replace(" ", "")
 	var i := code.find(BACKUP_PRE)
 	if i < 0:
-		return "Bu bir İlk Ocak yedeği değil."
+		return {"hata": "Bu bir İlk Ocak yedeği değil."}
 	var bytes := Marshalls.base64_to_raw(code.substr(i + BACKUP_PRE.length()))
 	if bytes.size() < 20 or bytes[0] != 0x1f or bytes[1] != 0x8b:
-		return "Yedek kodu bozuk ya da eksik."
+		return {"hata": "Yedek kodu bozuk ya da eksik."}
 	var raw := bytes.decompress_dynamic(64 * 1024 * 1024, FileAccess.COMPRESSION_GZIP)
 	var js := JSON.new()
 	if raw.is_empty() or js.parse(raw.get_string_from_utf8()) != OK:
-		return "Yedek kodu bozuk ya da eksik."
+		return {"hata": "Yedek kodu bozuk ya da eksik."}
 	var d = js.data
 	if typeof(d) != TYPE_DICTIONARY or int(d.get("io", 0)) != 1:
-		return "Yedek kodu bozuk ya da eksik."
+		return {"hata": "Yedek kodu bozuk ya da eksik."}
+	return {"d": d}
+
+func _yedek_koy(s) -> Variant:
+	return Kayit.metin_coz(str(s)) if s != null else null
+
+static func _koy_ozet(d: Dictionary) -> String:
+	return "%sgün %d, %d kişi" % [(str(d.ad) + " · ") if str(d.get("ad", "")) != "" else "", int(d.get("day", 0)) + 1, d.get("vil", []).size()]
+
+## geri yüklemeden önce sorulan: yedekte ne var, elde ne değişecek
+func yedek_ozet(d: Dictionary) -> String:
+	var o := []
+	var a = _yedek_koy(d.get("save"))
+	if a != null:
+		o.append("Yedekteki köy: %s. Şimdiki köyün Kayıtlar › Geçmişe dön'de saklanır." % _koy_ozet(a))
+	var sl: Array = d.get("slots", []) if d.get("slots") is Array else []
+	for k in range(1, 4):
+		var y = _yedek_koy(sl[k - 1]) if sl.size() >= k else null
+		if y != null:
+			o.append("%d. yuva: %s%s" % [k, _koy_ozet(y), " (eldekinin yerine geçer)" if Kayit.var_mi(slot_path(k)) else ""])
+	o.append("Miras puanı, başarımlar ve ayarlar da yedekteki gibi olur.")
+	return "\n".join(o)
+
+var geri_rapor := []   # son geri yüklemede neyin geldiği: [metin, sorun mu]
+
+func backup_restore(code: String) -> String:
+	geri_rapor = []
+	var cz := yedek_coz(code)
+	if cz.has("hata"):
+		return cz.hata
+	var d: Dictionary = cz.d
 	# önce oyun kaydı gerçekten yükleniyor mu dene
 	if d.get("save") != null:
 		var gd = Kayit.metin_coz(str(d.save))
 		if gd == null or not _denenir(gd):
 			return "Yedekteki oyun kaydı okunamadı."
+		if not sakla():
+			return "Şimdiki köyün saklanamadı, telefonda boş yer kalmamış olabilir. Hiçbir şey değişmedi."
+		geri_rapor.append(["Köy geri geldi: %s" % _koy_ozet(gd), false])
 		if not Kayit.yaz(SAVE, str(d.save)):
 			return "Yedek yazılamadı: telefonda boş yer kalmamış olabilir."
 	# yedekte olmayan ya da okunamayan yuva, eldeki yuvayı silmez
-	var sl: Array = d.get("slots", [])
+	var sl: Array = d.get("slots", []) if d.get("slots") is Array else []
 	for k in range(1, 4):
-		var yd = Kayit.metin_coz(str(sl[k - 1])) if sl.size() >= k and sl[k - 1] != null else null
-		if yd != null and _denenir(yd):
-			Kayit.yaz(slot_path(k), str(sl[k - 1]))
+		var dolu: bool = sl.size() >= k and sl[k - 1] != null
+		var yd = _yedek_koy(sl[k - 1]) if dolu else null
+		var elde: String = "eldeki duruyor" if Kayit.var_mi(slot_path(k)) else "boş kaldı"
+		if not dolu:
+			if Kayit.var_mi(slot_path(k)):
+				geri_rapor.append(["%d. yuva yedekte yoktu, %s" % [k, elde], false])
+		elif yd == null or not _denenir(yd):
+			geri_rapor.append(["%d. yuva yedekte bozuk, %s" % [k, elde], true])
+		elif not Kayit.yaz(slot_path(k), str(sl[k - 1])):
+			geri_rapor.append(["%d. yuva yazılamadı (yer kalmamış olabilir), %s" % [k, elde], true])
+		else:
+			geri_rapor.append(["%d. yuva geri geldi: %s" % [k, _koy_ozet(yd)], false])
 	if typeof(d.get("meta")) == TYPE_DICTIONARY:
 		for k in meta:
 			meta[k] = d.meta.get(k, meta[k])
@@ -2872,9 +2962,9 @@ func backup_restore(code: String) -> String:
 		ui.edges.visible = bool(cfg.get("edges", true))
 	# deneme kipinden çıkış yalnız gerçek kayıt yüklenince: yoksa açık deneme dünyası asıl kayda yazılırdı
 	if d.get("save") != null and _load():
-		demo = false
-		g.age_free = false
-		view.rig_demo = false
+		_demo_bitir()
+		basla_t = -1e9
+		gec_gun = g.day
 		ui.win_box.visible = false
 		ui.back_box.visible = false
 		if ui.acilis_acik():
@@ -2891,8 +2981,11 @@ func backup_restore(code: String) -> String:
 	return ""
 
 func _backup_done(code: String) -> void:
-	var err := backup_restore(code)
-	ui.backup_result(err)
+	var cz := yedek_coz(code)
+	if cz.has("hata"):
+		ui.backup_result(cz.hata)
+	else:   # önce ne geleceği söylenir
+		ui.onay("Yedeği geri yükle", yedek_ozet(cz.d), "Geri yükle", func(): ui.backup_result(backup_restore(code)))
 
 func _on_js_text(args: Array) -> void:
 	_backup_done(str(args[0]) if args.size() > 0 else "")
