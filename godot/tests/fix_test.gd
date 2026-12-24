@@ -40,6 +40,12 @@ func _init():
 		_keyif_zor(ok5)
 		_bitir(ok5)
 		return
+	if "parti6" in OS.get_cmdline_user_args():   # ateşin çevresi, hikâye kafilesi
+		seed(1)
+		var ok6 := []
+		_ates_kafile(ok6)
+		_bitir(ok6)
+		return
 	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
 		seed(1)
 		var oky := []
@@ -69,6 +75,7 @@ func _init():
 		_sinav(ok)
 		_kalabalik(ok)
 		_harita_on(ok)
+		_ates_kafile(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -4108,3 +4115,62 @@ func _keyif_zor(ok: Array) -> void:
 	hz.day = 80
 	ok.append(["Huzurlu ve Normal'de ek yük yok", Z.yemek(n) == 1.0 and Z.yemek(hz) == 1.0 and Z.dogum(n) == 0 and Z.dogum(hz) == 0 and Z.ister(n, 7) == 7])
 	ok.append(["her törenin kısa etkisi yazılı", Game.TORE.keys().all(func(k): return str(Game.TORE[k].get("k", "")).length() in range(20, 52))])
+
+## evsizler ateşin çevresinde, kurdun giremediği alanda yatar; tehlikeden dönen kafile sabah yeniden çıkar
+func _ates_kafile(ok: Array) -> void:
+	for n in [9, 24, 40]:
+		var g := _koy(1, n)
+		var f := g.fire()
+		g.st.f = 900
+		g.st.w = 900
+		g.st.wa = 100
+		g.t = (g.day + 0.92) * Game.DAY
+		for v in g.vil:
+			v.job = null
+			g.go_home(v)
+		for q in 120:
+			g.update(0.05)
+		var yatan := g.vil.filter(func(v): return v.job != null and v.job.type == "sleep" and v.job.ph == "z" and v.job.b.k == "fire")
+		var uzak := yatan.map(func(v): return sqrt(g.d2(v.x, v.y, f.i + 0.5, f.j + 0.5)))
+		var yer := {}
+		for v in yatan:
+			yer[int(v.job.get("n", 999))] = true
+		ok.append(["%d evsiz ateşin çevresinde güvende yatar (%.2f–%.2f kare)" % [yatan.size(), uzak.min(), uzak.max()], yatan.size() >= n - 6 and uzak.max() < 2.5 and uzak.min() > 1.0])
+		ok.append(["herkesin yeri ayrı (%d)" % yer.size(), yer.size() == yatan.size()])
+		# kaçan da güvenli alana sığınır
+		var v0: Dictionary = g.vil[0]
+		v0.x = f.i + 9.5
+		v0.y = f.j + 0.5
+		g.wolves = [{"kind": "wolf", "x": v0.x + 3.0, "y": v0.y, "hp": 3, "path": [], "rt": 9.0, "bite": 9.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "ag": 0.0}]
+		g.start_flee(v0)
+		var j: Dictionary = v0.job if v0.job != null else {}
+		ok.append(["kaçan ateşin güvenli alanına koşar", j.get("type", "") == "flee" and (j.b.k == "hut" or j.has("sx") and g.fire_safe(j.sx, j.sy))])
+	var k := _koy(1, 12)
+	k.day = 100
+	k.t = (100 + 0.4) * Game.DAY
+	k.raid_at = 9999
+	k.saga = Game.Saga.bos()
+	k.saga.k = "pence"
+	k.saga.ph = "is"
+	k.saga.isg = 100
+	k.saga.tk = {"t": "yer", "l": "in", "n": 1, "ad": "İne kafile gönder", "b0": 0}
+	k.saga.site = Game.Saga._yer_sec(k, "in")
+	ok.append(["kafile yola çıkar", Game.Saga.git(k) == "" and Game.Saga.yolda(k) >= 2])
+	for v in k.vil:
+		if v.job != null and v.job.type == "saga":
+			k.start_flee(v)
+	var notlar := []
+	k.toast.connect(func(m, _u): notlar.append(m))
+	Game.Saga.yokla(k)
+	Game.Saga.yokla(k)
+	ok.append(["yoldan dönen kafile bir kez haber verilir", notlar.filter(func(m): return m.contains("yoldan döndü")).size() == 1 and Game.Saga.yolda(k) == 0])
+	k.day = 101
+	k.t = (101 + 0.05) * Game.DAY
+	Game.Saga.yokla(k)
+	ok.append(["gece yola çıkmaz", Game.Saga.yolda(k) == 0])
+	k.t = (101 + 0.2) * Game.DAY
+	Game.Saga.yokla(k)
+	ok.append(["sabah kendiliğinden yeniden çıkar", Game.Saga.yolda(k) >= 2 and notlar.any(func(m): return m.contains("yeniden yola çıktı"))])
+	var k2 := Game.new()
+	k2.load_data(JSON.parse_string(JSON.stringify(k.ser())))
+	ok.append(["kafilenin sözü kayda girer", k2.saga.tk.has("yol")])

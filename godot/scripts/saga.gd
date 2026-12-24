@@ -561,6 +561,14 @@ static func yokla(g) -> void:
 		var p := ilerleme(g)
 		if p[0] >= p[1]:
 			_bitti(g)
+	elif g.saga.ph == "is" and g.saga.tk.has("yol") and yolda(g) == 0:
+		# kurt ya da akın yüzünden dönen kafile, tehlike geçince sabah kendiliğinden yeniden yola çıkar
+		if not g.saga.tk.has("don"):
+			g.saga.tk.don = 1
+			g.toast.emit("Kafile yoldan döndü. Tehlike geçince sabah yeniden çıkacak.", true)
+		var f: float = g.day_frac()
+		if f > 0.13 and f < 0.5 and g.day > int(g.saga.tk.yol):
+			git(g)
 
 static func _bitti(g) -> void:
 	var c := int(g.saga.c)
@@ -673,7 +681,9 @@ static func git(g) -> String:
 				break
 	if n == 0:
 		return "oraya yol yok"
-	g.toast.emit("%d kişilik kafile yola çıktı: %s." % [n, YER[s.hk][0]], false)
+	g.toast.emit("%d kişilik kafile %syola çıktı: %s." % [n, "yeniden " if g.saga.tk.has("don") else "", YER[s.hk][0]], false)
+	g.saga.tk.yol = g.day
+	g.saga.tk.erase("don")
 	return ""
 
 ## kafiledeki köylünün işi (Game.run_job çağırır)

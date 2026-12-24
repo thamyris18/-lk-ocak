@@ -8,6 +8,7 @@ const SOLUK := Color(0.95, 0.88, 0.76, 0.62)
 const KOYU := Color("2a1a0a")
 const YESIL := Color("8fd14f")
 const KIRMIZI := Color("ff9a7a")
+const IYI := Color("a9dd7c")
 
 ## deri kutu: gövde + doku + üstte ışık + kenar dikişi
 class Deri extends StyleBox:
@@ -239,12 +240,35 @@ static func sigdir(l: Label, boy: int) -> Label:
 	l.resized.connect(sig_ayar.bind(l))
 	return l
 
+## dar yerde önce biraz küçülür, yine sığmazsa iki satıra bölünür (kart adı, kazanç satırı)
+static func sar(l: Label, boy: int) -> Label:
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.set_meta("sig", boy)
+	l.set_meta("sar", true)
+	l.resized.connect(sig_ayar.bind(l))
+	return l
+
+static func _sar_boy(f: Font, t: String, boy: int, en: float) -> int:
+	for b in range(boy, maxi(boy - 3, 11), -1):
+		if f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x <= en:
+			return b
+	for b in range(boy, 11, -1):
+		if f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, en, b).y <= f.get_height(b) * 2.1 and not Array(t.split(" ")).any(func(s): return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > en):
+			return b
+	return 11
+
+## yan yana sığan kart sayısı: kartın eni yazı boyuyla büyür
+static func sutun(ui, en: float, kart: float, ust: int) -> int:
+	return clampi(int((en - 36.0) / (kart * ui.yazi_boy.boy(14) / 14.0)), 1, ust)
+
 static func sig_ayar(l: Label) -> void:
 	if l.size.x < 8.0:
 		return
 	var f := l.get_theme_font("font")
 	var b: int = l.get_meta("sig")
-	while b > 11 and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > l.size.x - 2.0:
+	if l.has_meta("sar"):
+		b = _sar_boy(f, l.text, b, l.size.x - 2.0)
+	while b > 11 and not l.has_meta("sar") and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > l.size.x - 2.0:
 		b -= 1
 	if l.get_theme_font_size("font_size") != b:
 		l.add_theme_font_size_override("font_size", b)
@@ -645,6 +669,72 @@ static func kapat(b: Button) -> void:
 	s.offset_top = -10
 	s.offset_bottom = 8
 	b.add_child(s)
+
+## kademe noktaları (dolu, açık, henüz kapalı)
+class Pips extends Control:
+	var lv := 0
+	var mx := 5
+	var r := 4.0
+	func _init(yari := 4.0) -> void:
+		r = yari
+		custom_minimum_size = Vector2(r * 13.4, r * 2.6)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		for i in 5:
+			var c := Vector2(r + 1.0 + i * r * 2.85, size.y * 0.5)
+			if i < lv:
+				draw_circle(c, r, Color("f0a63a"), true, -1.0, true)
+			else:
+				draw_circle(c, r - 0.6, Color(1, 1, 1, 0.32 if i < mx else 0.12), false, 1.2, true)
+
+## Gelişim pencerelerinin ortak kartı: simge, ad ve alt satır (`alt`), sağda düğme; altında açıklama (`d`), kazanç (`e`) ve bedel (`bd`)
+static func is_karti(ui, ikon: String, ad: String, dugme: String) -> Dictionary:
+	var p := kutu([12, 8, 10, 9], null, true)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(v)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 9)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(h)
+	var im := resim(ui, ikon, 34)
+	im.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(im)
+	var o := VBoxContainer.new()
+	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	o.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	o.add_theme_constant_override("separation", 1)
+	o.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(o)
+	var n := sar(yazi(ad, 16, FIRE), 16)
+	o.add_child(n)
+	var alt := HBoxContainer.new()
+	alt.add_theme_constant_override("separation", 5)
+	alt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	o.add_child(alt)
+	var b: Button = ui._button(dugme)
+	giydir(b, "ana")
+	b.custom_minimum_size = Vector2(92, 44)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_font_size_override("font_size", 14)
+	h.add_child(b)
+	var d := yazi("", 14, Color(INK, 0.9), true)
+	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	d.visible = false
+	v.add_child(d)
+	var sh := HBoxContainer.new()
+	sh.add_theme_constant_override("separation", 8)
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(sh)
+	var e := sar(yazi("", 14, IYI), 14)
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sh.add_child(e)
+	var bd := HBoxContainer.new()
+	bd.add_theme_constant_override("separation", 7)
+	bd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sh.add_child(bd)
+	return {"p": p, "n": n, "alt": alt, "b": b, "d": d, "e": e, "bd": bd}
 
 ## bedel: simge + sayı çiftleri. e: [[kaynak, miktar, yeter mi], ...]
 static func bedel(ui, kap: HBoxContainer, e: Array, boy := 12, ik := 16.0) -> void:

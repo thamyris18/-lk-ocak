@@ -122,7 +122,7 @@ func ac(ilk: bool, not_ := "") -> void:
 	var a: int = clampi(g.age, 0, 4)
 	var ev := "camp_tent" if a == 0 else ("b_hut_a%d" % a)
 	var ev2 := "b_hut" if a == 0 else ("b_longhouse_a%d" % a if a >= 2 else "b_hut_a1")
-	sahne.ozel = ["acilis", [[ev2, 0.905, 0.8, 0.37], [ev, 0.55, 0.78, 0.29], ["@m4", 0.615, 0.885, 0.2, false, "idle", "spear"], ["@f2", 0.665, 0.89, 0.19, false, "sit", ""], ["*ates", 0.71, 0.9, 0.17], ["@m7", 0.775, 0.89, 0.19, true, "sit", ""], ["@c1", 0.815, 0.915, 0.14, true, "dance", ""], ["@f5", 0.86, 0.9, 0.195, true, "carry", "c_berry"], ["dog_sit", 0.735, 0.96, 0.085, true]]]
+	sahne.ozel = ["acilis", [[ev2, 0.905, 0.8, 0.37], [ev, 0.55, 0.78, 0.29], ["@m4", 0.615, 0.885, 0.2, false, "idle", "spear"], ["@f2", 0.665, 0.89, 0.19, false, "sit", ""], ["*ates", 0.71, 0.9, 0.17], ["@m7", 0.775, 0.89, 0.19, true, "sit", ""], ["@c1", 0.815, 0.915, 0.14, true, "dance", ""], ["@f5", 0.86, 0.9, 0.195, true, "carry", "c_berry"], ["dog_sit", 0.765, 0.975, 0.085, true]]]
 	sahne.ad = "ozel"
 	_bosalt(dugme)
 	_bosalt(bilgi_v)

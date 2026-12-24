@@ -40,7 +40,7 @@ func yaz() -> void:
 	else:
 		kap.add_child(Stil.yazi("Ustalar üç yol öneriyor, birini seç. Kendi işini bırakmadan uğraşır; kazanç küçük ama kalıcıdır.", 14, Color(ui.INK, 0.85), true))
 		var iz := GridContainer.new()
-		iz.columns = 3 if agac.size.x > 640 else 2
+		iz.columns = Stil.sutun(ui, agac.size.x, 255.0, 3)
 		iz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		iz.add_theme_constant_override("h_separation", 8)
 		iz.add_theme_constant_override("v_separation", 8)
@@ -96,72 +96,69 @@ func _yol(k: String) -> Control:
 	var y: Dictionary = Game.Ara.T[k]
 	var kd: int = Game.Ara.kademe(g, k)
 	var why: String = Game.Ara.neden(g, k)
-	var p := Stil.kutu([12, 10, 12, 11], null, true)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	p.add_child(v)
-	var bh := HBoxContainer.new()
-	bh.add_theme_constant_override("separation", 9)
-	v.add_child(bh)
-	bh.add_child(Stil.resim(ui, y.i, 36))
-	var ad := Stil.yazi(y.n, 16, FIRE, true)
-	ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ad.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bh.add_child(ad)
-	var d := Stil.yazi(y.s, 14, Color(ui.INK, 0.9), true)
-	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(d)
-	v.add_child(Stil.yazi(Game.buyuk(Game.Ara.etki_yazi(g, k, kd + 1)) + (" (şimdi %s%d)" % ["%" if "%" in Game.Ara.etki_yazi(g, k, 1) else "", Game.Ara.etki(g, k)] if kd > 0 else ""), 14, IYI, true))
+	var c := Stil.is_karti(ui, y.i, y.n, "Başlat")
 	var u = Game.Ara.usta(g, k)
-	var c: Array = Game.Ara.bedel(g, k)
-	var ah := HBoxContainer.new()
-	ah.add_theme_constant_override("separation", 6)
-	v.add_child(ah)
 	if u != null:
-		ah.add_child(Stil.yuz(ui, u, 24))
-		var ul := Stil.yazi("%s · %d gün" % [u.name, Game.Ara.sure(g, k)], 14, Color(ui.INK, 0.85))
+		c.alt.add_child(Stil.yuz(ui, u, 22))
+		var ul := Stil.yazi("%s · %d gün" % [u.name, Game.Ara.sure(g, k)], 13, Color(ui.INK, 0.8))
 		ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ah.add_child(Stil.sigdir(ul, 14))
-	var bd := HBoxContainer.new()
-	bd.add_theme_constant_override("separation", 6)
-	ah.add_child(bd)
-	Stil.bedel(ui, bd, [["kp", c[0], g.kp >= c[0]], [c[1], c[2], (g.sofra() if c[1] == "f" else int(g.st[c[1]])) >= c[2]]], 14, 18.0)
-	var b: Button = ui._button("Başlat" if why == "" else Game.buyuk(why))
-	Stil.giydir(b, "ana")
-	b.custom_minimum_size = Vector2(0, 44)
-	b.add_theme_font_size_override("font_size", 14)
-	b.disabled = why != ""
-	b.clip_text = true   # uzun neden kartı genişletmesin
-	b.pressed.connect(func():
+		c.alt.add_child(Stil.sigdir(ul, 13))
+	c.d.visible = true
+	c.d.text = y.s
+	c.e.text = Game.buyuk(Game.Ara.etki_yazi(g, k, kd + 1))
+	var b: Array = Game.Ara.bedel(g, k)
+	Stil.bedel(ui, c.bd, [["kp", b[0], g.kp >= b[0]], [b[1], b[2], (g.sofra() if b[1] == "f" else int(g.st[b[1]])) >= b[2]]], 14, 18.0)
+	c.b.disabled = why != ""
+	c.b.pressed.connect(func():
 		Game.Ara.basla(g, k)
 		agac.key = ""
 		agac.refresh.call_deferred())
-	v.add_child(b)
-	return p
+	return c.p
 
+## bütün yollar: öğrenilenler parlak ve başta, ötekiler soluk (nereye varılacağı görünsün)
 func _bilinen(a: Dictionary) -> void:
-	if a.kad.is_empty():
-		return
-	kap.add_child(Stil.baslik("Öğrenilen yollar"))
+	var top := 0
+	var L := Game.Ara.T.keys()
+	for k in L:
+		top += Game.Ara.kademe(g, k)
+	L.sort_custom(func(x, y): return Game.Ara.kademe(g, x) > Game.Ara.kademe(g, y))
+	var bh := Stil.baslik("Bütün yollar")
+	bh.add_child(Stil.yazi("%d/%d kademe  " % [top, L.size() * Game.Ara.EN], 13, Color(ui.INK, 0.8)))   # kaydırma çubuğuna yapışmasın
+	kap.add_child(bh)
 	var iz := GridContainer.new()
-	iz.columns = 3 if agac.size.x > 700 else 2
+	iz.columns = Stil.sutun(ui, agac.size.x, 205.0, 4)
 	iz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	iz.add_theme_constant_override("h_separation", 8)
+	iz.add_theme_constant_override("h_separation", 6)
 	iz.add_theme_constant_override("v_separation", 6)
 	kap.add_child(iz)
-	for k in Game.Ara.T:
-		if Game.Ara.kademe(g, k) < 1:
-			continue
-		var p := Stil.kutu([8, 6, 8, 6])
+	for k in L:
+		var kd: int = Game.Ara.kademe(g, k)
+		var p := Stil.kutu([8, 5, 8, 5])
+		if kd == 0:
+			p.modulate.a = 0.72
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 7)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(h)
 		h.add_child(Stil.resim(ui, Game.Ara.T[k].i, 26))
 		var o := VBoxContainer.new()
 		o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		o.add_theme_constant_override("separation", 0)
+		o.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		o.add_theme_constant_override("separation", 1)
+		o.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(o)
-		o.add_child(Stil.sigdir(Stil.yazi(Game.Ara.T[k].n, 14, ui.INK), 14))
-		var e := Stil.yazi(Game.buyuk(Game.Ara.etki_yazi(g, k)) + (" · tamam" if Game.Ara.kademe(g, k) >= Game.Ara.EN else ""), 13, IYI)
-		o.add_child(Stil.sigdir(e, 13))
+		o.add_child(Stil.sigdir(Stil.yazi(Game.Ara.T[k].n, 13, ui.INK), 13))
+		if kd > 0:
+			var e := HBoxContainer.new()
+			e.add_theme_constant_override("separation", 5)
+			e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var pip := Stil.Pips.new(3.0)
+			pip.lv = kd
+			e.add_child(pip)
+			var el := Stil.yazi(Game.buyuk(Game.Ara.etki_yazi(g, k)), 12, IYI)
+			el.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			e.add_child(Stil.sigdir(el, 12))
+			o.add_child(e)
+		else:
+			o.add_child(Stil.Pips.new(3.0))
 		iz.add_child(p)

@@ -1196,13 +1196,13 @@ func _ready() -> void:
 					if g.saga.site != null:
 						cam.position = Game.iso(g.saga.site.i + 0.5, g.saga.site.j + 0.5)
 		elif hs.begins_with("#demosahne"):
-			# hikâye sahnelerinin hepsi yan yana
+			# bütün kart sahneleri yan yana, sayfa başına 20
 			var galeri := GridContainer.new()
 			galeri.columns = 4
 			galeri.z_index = 50
 			ui.add_child(galeri)
-			var sy := int(hs.get_slice("=", 1)) if "=" in hs else 0      # "=1": ikinci sayfa
-			var sl: Array = ui.ev_art.S.keys().filter(func(q): return str(q).begins_with("s_") or str(q).begins_with("sefer_"))
+			var sy := int(hs.get_slice("=", 1)) if "=" in hs else 0      # "=1": ikinci sayfa (0-4)
+			var sl: Array = ui.ev_art.S.keys()
 			for sk in sl.slice(sy * 20, sy * 20 + 20):
 				if true:
 					var sh: Control = ui._sahne(62)
@@ -2328,7 +2328,7 @@ func _peek(p: Vector2) -> String:
 	for v in g.vil:
 		if v.hidden:
 			continue
-		var d: float = (Game.iso(v.x, v.y) - Vector2(0, 14)).distance_squared_to(w)
+		var d: float = (view.vil_nerede(v) - Vector2(0, 14)).distance_squared_to(w)
 		if d < bd:
 			bd = d
 			best = v
@@ -2662,7 +2662,7 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 			view.sel = sp
 			return
 	for m in Game.Saga.yerler(g):
-		if (Game.iso(m.i + 0.5, m.j + 0.5) - Vector2(0, 12)).distance_to(w) < (52.0 if m.hk in ["halka", "buz", "kamp"] else 32.0) and not g.vil.any(func(v): return not v.hidden and (Game.iso(v.x, v.y) - Vector2(0, 14)).distance_to(w) < 14):
+		if (Game.iso(m.i + 0.5, m.j + 0.5) - Vector2(0, 12)).distance_to(w) < (52.0 if m.hk in ["halka", "buz", "kamp"] else 32.0) and not g.vil.any(func(v): return not v.hidden and (view.vil_nerede(v) - Vector2(0, 14)).distance_to(w) < 14):
 			view.sel = m
 			return
 	# köylü: yürüyen köylü dokunuşa kadar yer değiştirir, onun alanı daha geniş (30 px, duranlar 22 px)
@@ -2671,7 +2671,7 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	for v in g.vil:
 		if v.hidden:
 			continue
-		var q: Vector2 = Game.iso(v.x, v.y) - Vector2(0, 14)
+		var q: Vector2 = view.vil_nerede(v) - Vector2(0, 14)
 		var rr: float = 30.0 if not v.path.is_empty() else 22.0
 		var dn: float = q.distance_to(w) / rr
 		if dn < bd:

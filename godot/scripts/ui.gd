@@ -490,18 +490,19 @@ func _ready() -> void:
 		rh2.add_child(info)
 		var ih := HBoxContainer.new()
 		ih.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		ih.offset_right = -6   # ad eksi düğmesine yapışmasın
-		ih.add_theme_constant_override("separation", 6)
+		ih.offset_right = -1
+		ih.add_theme_constant_override("separation", 4)
 		ih.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		info.add_child(ih)
-		ih.add_child(Stil.resim(self, Stil.IS[rk], 27))
+		ih.add_child(Stil.resim(self, Stil.IS[rk], 25))
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		v.add_theme_constant_override("separation", -3)
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ih.add_child(v)
-		var n := Stil.sigdir(Stil.yazi(R.name, 15), 15)
+		var n := Stil.yazi(R.name, 15)
+		n.clip_text = true
 		var note := Stil.sigdir(Stil.yazi("", 13, Color(INK, 0.66)), 13)
 		v.add_child(n)
 		v.add_child(note)
@@ -522,7 +523,9 @@ func _ready() -> void:
 		rh2.add_child(cnt)
 		rh2.add_child(plus)
 		jgrid.add_child(r)
-		job_rows[rk] = {"note": note, "cnt": cnt, "minus": minus, "plus": plus, "row": r}
+		job_rows[rk] = {"n": n, "note": note, "cnt": cnt, "minus": minus, "plus": plus, "row": r}
+		if job_rows.size() == 1:
+			n.resized.connect(_is_adlari)
 	var jb2: VBoxContainer = jobs_sheet.get_meta("body")
 	kilit_b = _button("")
 	kilit_b.custom_minimum_size = Vector2(0, 44)
@@ -1202,6 +1205,20 @@ func _sync_prio() -> void:
 		for lv in 3:
 			prio_btns[pk][lv].button_pressed = lv == int(g.prio.get(pk, 1))
 
+## bütün iş adları aynı boyda yazılır: en uzunu sığacak kadar
+func _is_adlari() -> void:
+	var L := job_rows.values().map(func(q): return q.n)
+	var w: float = L[0].size.x - 2.0
+	if w < 20.0:
+		return
+	var f: Font = L[0].get_theme_font("font")
+	var b := 15
+	while b > 11 and L.any(func(l): return f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > w):
+		b -= 1
+	for l: Label in L:
+		if l.get_theme_font_size("font_size") != b:
+			l.add_theme_font_size_override("font_size", b)
+
 const JOBN := {"wood": "odun", "stone": "taş", "gather": "meyve", "water": "su"}
 
 func render_jobs() -> void:
@@ -1453,6 +1470,8 @@ func _toast_yer() -> void:
 	for k: Control in [guide, ipu_box, hint]:   # öğretici ve ipucu kutusunun altına binmesin
 		if k != null and k.is_visible_in_tree() and k.position.x + mid_box.position.x < 280.0:
 			ust = maxf(ust, mid_box.position.y + k.position.y + k.size.y + 6.0)
+	if acik_box != null and acik_box.is_visible_in_tree() and acik_box.global_position.x < toasts.global_position.x + 280.0:   # sayının açıklama kutusu
+		ust = maxf(ust, acik_box.position.y + acik_box.size.y + 6.0)
 	toasts.position.y = ust
 	# "Büyük" arayüzde açık panel bildirimin üstüne biniyordu: kalan yere göre daralır
 	var tam: float = 276.0 if int(main.cfg.get("serit", 0)) == 1 else 230.0 + 16.0 * yazi_boy.kat
@@ -2241,7 +2260,7 @@ func _card_resim(sel, compact: bool) -> void:
 			ad = main.view.age_sp(sel.k)
 	card_im.visible = ad.begins_with("@") or ad != "" and main.view.SP.has(ad)
 	card_im.ad = ad
-	card_im.custom_minimum_size = Vector2(24, 24) if compact else Vector2(58, 54)
+	card_im.custom_minimum_size = Vector2(26, 46) if compact else Vector2(58, 54)   # küçük kartta başlık satırıyla ortalı
 
 func _rn(r: String) -> String:
 	return {"": "serbest", "wood": "oduncu", "stone": "taşçı", "yar": "baltacı", "ot": "otçu", "ogut": "öğütücü", "firin": "fırıncı", "derici": "derici", "orman": "ormancı", "kurut": "kurutucu", "doku": "dokumacı", "dokum": "dökümcü", "gather": "toplayıcı", "farm": "çiftçi", "hunt": "avcı", "fish": "balıkçı", "potter": "çömlekçi", "tool": "alet ustası", "tailor": "dikişçi", "heal": "şifacı", "herd": "çoban", "guard": "bekçi", "water": "sucu", "shaman": "şaman"}.get(r, r)
@@ -3181,6 +3200,7 @@ var ipu_k := ""            # görünen ipucu
 var ipu_t := 0.0           # ne zaman açıldı
 var ipu_son := -99.0       # son kapanış (gerçek saniye)
 var ipu_bak := 0.0
+var ipu_acik := false      # açıklaması da görünüyor
 
 func _ipu_kur(mid: VBoxContainer) -> void:
 	ipu_box = _panel(Color(0.2, 0.13, 0.06, 0.95))
@@ -3189,8 +3209,11 @@ func _ipu_kur(mid: VBoxContainer) -> void:
 	ipu_box.visible = false
 	ipu_v = VBoxContainer.new()
 	ipu_v.add_theme_constant_override("separation", 3)
-	ipu_v.custom_minimum_size = Vector2(452, 0)   # zincir adları okunur boyda sığsın; o sırada görev satırı gizlenir
 	ipu_box.add_child(ipu_v)
+	ipu_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	ipu_box.gui_input.connect(func(e: InputEvent):   # küçük kutuya dokununca açıklaması açılır
+		if ipu_k != "" and not ipu_acik and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			ipu_goster.call_deferred(ipu_k, true))
 	mid.add_child(ipu_box)
 	mid.move_child(ipu_box, 0)
 
@@ -3227,43 +3250,57 @@ func ipu_kapat() -> void:
 	ipu_box.visible = false
 	ipu_son = Time.get_ticks_msec() / 1000.0
 
-func ipu_goster(k: String) -> void:
+## önce iki satırlık küçük kutu (ad + zincir); dokununca adlar, açıklama ve düğmeyle büyür
+func ipu_goster(k: String, acik := false) -> void:
+	var yeni: bool = k != ipu_k
 	ipu_k = k
+	ipu_acik = acik
 	ipu_t = Time.get_ticks_msec() / 1000.0
 	ipu_bak = ipu_t
 	for c in ipu_v.get_children():
 		ipu_v.remove_child(c)
 		c.queue_free()
 	var I: Dictionary = Ipu.L[k]
+	ipu_v.custom_minimum_size = Vector2(452 if acik else 0, 0)   # açıkken zincirdeki adlar okunur boyda sığsın
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	var bas := Stil.yazi("İpucu · " + I.n, 14, FIRE)
-	bas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(bas)
-	if not Ipu.eksik(g, k).is_empty():
-		var ks: String = I.kat
-		var gb := _button("İnşa'yı aç")
-		gb.add_theme_font_size_override("font_size", 14)
-		gb.custom_minimum_size = Vector2(0, 44)
-		gb.pressed.connect(func():
-			ipu_kapat()
-			main.view.sel = null
-			if not build_sheet.visible:
-				open_sheet(build_sheet)
-			_set_bcat(ks))
-		h.add_child(gb)
-	var tb := _button("Tamam")
-	Stil.giydir(tb, "ana")
-	tb.add_theme_font_size_override("font_size", 14)
-	tb.custom_minimum_size = Vector2(0, 44)
-	tb.pressed.connect(ipu_kapat)
-	h.add_child(tb)
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ipu_v.add_child(h)
-	ipu_v.add_child(Ipu.zincir(self, k))
-	ipu_v.add_child(Stil.yazi(I.d, 14, Color(INK, 0.92), true))
+	var bas := Stil.yazi("İpucu · " + I.n, 14, FIRE)
+	if acik:
+		bas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(bas)
+		if not Ipu.eksik(g, k).is_empty():
+			var ks: String = I.kat
+			var gb := _button("İnşa'yı aç")
+			gb.add_theme_font_size_override("font_size", 14)
+			gb.custom_minimum_size = Vector2(0, 44)
+			gb.pressed.connect(func():
+				ipu_kapat()
+				main.view.sel = null
+				if not build_sheet.visible:
+					open_sheet(build_sheet)
+				_set_bcat(ks))
+			h.add_child(gb)
+		ipu_v.add_child(Ipu.zincir(self, k))
+		ipu_v.add_child(Stil.yazi(I.d, 14, Color(INK, 0.92), true))
+	else:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 1)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(bas)
+		v.add_child(Ipu.zincir_kisa(self, k))
+		h.add_child(v)
+	var x := _button("")
+	Stil.kapat(x)
+	x.custom_minimum_size = Vector2(44, 42)
+	x.pressed.connect(ipu_kapat)
+	h.add_child(x)
 	ipu_box.visible = true
-	ipu_box.modulate.a = 0.0
-	ipu_box.create_tween().tween_property(ipu_box, "modulate:a", 1.0, 0.25)
+	ipu_box.reset_size()
+	if yeni:
+		ipu_box.modulate.a = 0.0
+		ipu_box.create_tween().tween_property(ipu_box, "modulate:a", 1.0, 0.25)
 
 # "Nasıl yapılır": bütün zincirler tek listede (Depo penceresinden ve menüden)
 var nasil_box: PanelContainer
@@ -3878,6 +3915,8 @@ func open_newg() -> void:
 	newg_adb.text = "Köyün adı: " + newg_ad
 	newg.visible = true
 
+const SCEN_ALT := {"": "kendi hızında", "vadi": "sakin, tehlikesiz", "kuzey": "hep sert kış", "mamut": "12 büyük av", "surgun": "3 kişi, 3 akın", "gunluk": "herkese aynı harita", "kosu": "40 günde çağ atla"}
+
 func _sync_newg() -> void:
 	for k in 3:
 		newg_btns[k].button_pressed = k == newg_diff
@@ -3886,10 +3925,11 @@ func _sync_newg() -> void:
 	for k in 3:
 		newg_btns[k].button_pressed = k == newg_diff
 		newg_btns[k].disabled = newg_scen == "vadi" and k != 0
+	scen_iz.columns = Stil.sutun(self, 540.0, 155.0, 3)
 	for k in scen_btns:
 		var lock: bool = main.goals_ever() < Game.SCEN[k].need
 		scen_btns[k].button_pressed = k == newg_scen
-		scen_btns[k].text = Game.SCEN[k].name + (" · %d hedef" % Game.SCEN[k].need if lock else (" · sakin" if k == "vadi" else ""))
+		scen_btns[k].text = Game.SCEN[k].name + "\n" + ("%d hedefle açılır" % Game.SCEN[k].need if lock else SCEN_ALT[k])
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
 	scen_not.text = "Soluk senaryolar hedef tamamladıkça açılır (şimdi %d)." % main.goals_ever()
 	scen_not.visible = Game.SCEN.values().any(func(x): return main.goals_ever() < x.need)
@@ -4295,6 +4335,7 @@ var win_lbl: Label
 var trade_sheet: PanelContainer
 var trade_rows: VBoxContainer
 var scen_btns := {}
+var scen_iz: GridContainer
 var newg_scen := ""
 var newg_map := "vadi"
 var newg_perks: Array = []
@@ -4676,7 +4717,9 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	var sl := Stil.baslik("Senaryo")
 	nv.add_child(sl)
 	nv.move_child(sl, 0)
-	var sf := HFlowContainer.new()
+	var sf := GridContainer.new()   # eşit enli düğmeler: adı ve altında ne olduğu
+	scen_iz = sf
+	sf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sf.add_theme_constant_override("h_separation", 6)
 	sf.add_theme_constant_override("v_separation", 6)
 	nv.add_child(sf)
@@ -4687,8 +4730,10 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	for k in Game.SCEN:
 		var b := _button(Game.SCEN[k].name)
 		b.toggle_mode = true
-		b.add_theme_font_size_override("font_size", 14)
-		b.custom_minimum_size = Vector2(0, 44)
+		b.add_theme_font_size_override("font_size", 13)
+		b.custom_minimum_size = Vector2(0, 46)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
 		var kk: String = k
 		b.pressed.connect(func():
 			if main.goals_ever() < Game.SCEN[kk].need:

@@ -158,9 +158,10 @@ func _draw() -> void:
 	var parts: Array = sh_[1].duplicate()
 	var sira := func(q): return {"*su": 0.5, "*gunes": 0.1, "*gozler": 2.0, "*eller": 0.965, "*volkan": 0.05, "*kul": 3.0}.get(q[0], q[2])
 	parts.sort_custom(func(a, b): return sira.call(a) < sira.call(b))
+	var u := minf(h, w * 0.5) if tam else h   # dar (tablet) ekranda kişiler küçülür, birbirine binmez
 	for q in parts:
 		var p := Vector2(q[1] * w, q[2] * h)
-		var bh: float = q[3] * h
+		var bh: float = q[3] * u
 		var fl: bool = q.size() > 4 and q[4]
 		var n: String = q[0]
 		if n.begins_with("@"):
@@ -173,8 +174,8 @@ func _draw() -> void:
 	# ocak yakınını ısıtan ışık
 	for q in parts:
 		if q[0] == "*ates":
-			var gp := Vector2(q[1] * w, q[2] * h - q[3] * h * 0.3)
-			_parilti(gp, h * (0.42 if tam else 0.95), Color(1.0, 0.58, 0.2, 0.34 + 0.03 * sin(_t * 7.0)))
+			var gp := Vector2(q[1] * w, q[2] * h - q[3] * u * 0.3)
+			_parilti(gp, u * (0.42 if tam else 0.95), Color(1.0, 0.58, 0.2, 0.34 + 0.03 * sin(_t * 7.0)))
 	if not tam:
 		_cerceve(w, h)
 
@@ -216,18 +217,26 @@ func _kisi(v, n: String, p: Vector2, bh: float, fl: bool, poz: String, esya: Str
 		P.tool = 3.0
 	_golge(p, bh * 0.2)
 	if poz == "sit":
-		_res(v, "tabure", p + Vector2(0, bh * 0.02), bh * 0.36, false, c)
+		var tk := bh / 30.0   # üstü kalçaya değer (world_view.draw_stool ile aynı ölçü)
+		_res(v, "tabure", p + Vector2(0.6 if fl else -0.6, 0) * tk, 12.5 * tk, false, c)
 	Rig.draw(self, v.atlas2, v.SP, pre, P, p, -1.0 if fl else 1.0, bh / 30.0, c, esya, float(P.tool))
+
+## taş halka + üstüne tam oturan alev kareleri (köydeki ocakla aynı resimler, yumuşak geçişle)
+func _ates(v, p: Vector2, bh: float, tint: Color, renk: Color) -> void:
+	var b := bh * 1.1
+	var ft := _t * 7.0
+	var fk := int(ft) % 4
+	_res(v, "fire_ring", p, b, false, tint)
+	_res(v, "fire_fl%d" % fk, p, b, false, renk)
+	_res(v, "fire_fl%d" % ((fk + 1) % 4), p, b, false, Color(renk, ft - floorf(ft)))
 
 func _ozel(v, n: String, p: Vector2, bh: float, fl: bool, tint: Color) -> void:
 	match n:
 		"*ates":
-			_res(v, "fire_ring", p, bh * 0.5, false, tint)
-			_res(v, "alev%d" % (int(_t * 9.0) % 4), p - Vector2(0, bh * 0.12), bh * 0.85, false, Color.WHITE)
+			_ates(v, p, bh, tint, Color.WHITE)
 		"*yesilates":
 			_parilti(p - Vector2(0, bh * 0.4), bh * 1.5, Color(0.3, 1.0, 0.45, 0.42))
-			_res(v, "fire_ring", p, bh * 0.5, false, tint)
-			_res(v, "alev%d" % (int(_t * 9.0) % 4), p - Vector2(0, bh * 0.12), bh * 0.85, false, Color(0.35, 1.5, 0.75))
+			_ates(v, p, bh, tint, Color(0.35, 1.5, 0.75))
 		"*gozler":
 			if fmod(_t, 4.3) > 0.16:
 				for x in [-0.42, 0.42]:

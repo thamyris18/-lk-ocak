@@ -121,7 +121,11 @@ void fragment() {
 				float gl = noise(vec2(wpos.x / 5.0, wpos.y / 2.2) + vec2(t * 0.5, -t * 0.3)) * line * msk;
 				col += smoothstep(0.62, 0.85, gl) * 0.35;
 				// kıyı köpüğü
-				float foam = (1.0 - smoothstep(0.0, 0.35, sh)) * smoothstep(0.35, 0.75, noise(wpos / 7.0 + vec2(t * 0.3, 0.0)));
+				// (kıyıya uzaklık oyun biriminde: selde sığ ve geniş kıyıda köpük kare kare yayılmasın, ince bir çizgi kalsın)
+				float kyu = (fld - thr) * fwidth(wpos.x) / max(fwidth(fld), 0.0015);
+				vec2 kw = vec2(wpos.x * 0.8 + wpos.y * 0.6, wpos.y * 1.6 - wpos.x * 0.3);
+				float kn = noise(kw / 7.0 + vec2(t * 0.3, 0.0)) * 0.6 + noise(kw / 3.3 + vec2(-t * 0.2, t * 0.1)) * 0.4;
+				float foam = (1.0 - smoothstep(0.0, 0.35, sh)) * (1.0 - smoothstep(2.0, 6.5, kyu)) * smoothstep(0.36, 0.70, kn);
 				col = mix(col, vec3(0.92, 0.96, 0.94), foam * 0.5);
 			}
 			vec4 o = mix(sand, vec4(col, mix(0.9, 0.97, sh)), inside);

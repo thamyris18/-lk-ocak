@@ -83,6 +83,20 @@ static func _resim_ad(ui, ad: String) -> String:
 		return ad
 	return Stil.KAYNAK[ad]
 
+## küçük kutunun tek satırı: mallar yalnız resim, kurulmamış binaların adı yanında yazar
+static func zincir_kisa(ui, k: String) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 5)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for a in L[k].h:
+		var ad: String = a[0] if a is Array else a
+		if h.get_child_count() > 0:
+			h.add_child(Stil.yazi("›", 15, ui.FIRE))
+		h.add_child(Stil.resim(ui, _resim_ad(ui, ad), 24.0))
+		if ad.begins_with("bina:") and ui.g.count(ad.substr(5)) == 0:
+			h.add_child(Stil.yazi(ui.g.BD[ad.substr(5)].name, 13, Color("ff9a80")))
+	return h
+
 ## mal › bina › mal satırı. Kurulmamış binanın adı kırmızı yazılır
 static func zincir(ui, k: String, boy := 28.0) -> HBoxContainer:
 	var g = ui.g

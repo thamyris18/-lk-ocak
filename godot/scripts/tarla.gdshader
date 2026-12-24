@@ -4,6 +4,7 @@
 shader_type canvas_item;
 
 uniform sampler2D fmap : filter_linear, repeat_disable;
+uniform sampler2D smap : filter_nearest, repeat_disable;   // komşu tarla sınırları (tarla.gd _sinir)
 uniform float n_tiles = 192.0;
 uniform float snow = 0.0;
 uniform float wet = 0.0;
@@ -35,6 +36,19 @@ void fragment() {
 	float n3 = noise(tp * 31.0);
 	float ed = m.r + (n1 - 0.5) * 0.16 + (n3 - 0.5) * 0.08;
 	float a = smoothstep(0.36, 0.52, ed);
+	// iki tarlanın arasında dar, girintili ot şeridi (yer yer silik; karın altında görünmez)
+	float serit = 0.0;
+	int sb = int(texture(smap, (floor(tp) + 0.5) / n_tiles).r * 255.0 + 0.5);
+	if (sb > 0) {
+		vec2 sf = fract(tp);
+		float sd = 1.0;
+		if ((sb & 1) != 0) sd = min(sd, sf.x);
+		if ((sb & 2) != 0) sd = min(sd, 1.0 - sf.x);
+		if ((sb & 4) != 0) sd = min(sd, sf.y);
+		if ((sb & 8) != 0) sd = min(sd, 1.0 - sf.y);
+		float sn = noise(tp * 1.1 + 40.0);
+		serit = (1.0 - smoothstep(0.02, 0.12, sd + (n1 - 0.5) * 0.15 + (n3 - 0.5) * 0.09)) * (1.0 - snow) * (0.35 + 0.65 * smoothstep(0.25, 0.65, sn));
+	}
 	if (a <= 0.003) {
 		COLOR = vec4(0.0);
 	} else {
@@ -63,9 +77,14 @@ void fragment() {
 		c = mix(c, vec3(0.36, 0.43, 0.17) * (0.75 + n3 * 0.5), ot * 0.85);
 		// kenarda otla karışan sürülmemiş şerit
 		c = mix(mix(c, vec3(0.44, 0.45, 0.22), 0.55) * (0.86 + n3 * 0.2), c, smoothstep(0.5, 0.74, ed));
-		// kar önce karıklarda birikir
-		float kar = clamp(snow * 1.3 - ridge * 0.40 - n1 * 0.26, 0.0, 1.0);
-		c = mix(c, vec3(0.80, 0.82, 0.80) * (0.92 + 0.12 * ridge * fade), kar * 0.9);
-		COLOR = vec4(c, a);
+		// kar önce karıklarda birikir; tam karda tarla da ak örtünün altında kalır, saban izi yer yer silinmiş hafif bir kabartıdır
+		float kar = clamp(snow * 1.75 - ridge * 0.34 - n1 * 0.24, 0.0, 1.0);
+		vec3 ak = vec3(0.795, 0.835, 0.820) * (0.92 + 0.16 * noise(tp * 0.9 + 9.0) + (n1 - 0.5) * 0.06);
+		float iz = smoothstep(0.30, 0.72, noise(tp * vec2(0.55, 1.1) + 31.0));
+		ak *= 1.0 + (slope * 0.030 + (ridge - 0.5) * 0.034) * fade * mix(0.25, 1.0, iz);
+		ak = mix(ak, c * 1.25, smoothstep(0.84, 0.97, n2 * 0.7 + ridge * 0.3) * 0.30 * fade * iz);   // sırtlarda tek tük toprak
+		c = mix(c, ak, kar * 0.97);
+		c = mix(c, c * vec3(0.62, 0.78, 0.42), serit * 0.8);   // sınırda toprak otla karışık, koyu
+		COLOR = vec4(c, a * (1.0 - serit * 0.55));
 	}
 }

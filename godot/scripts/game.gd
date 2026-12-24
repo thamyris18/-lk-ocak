@@ -694,32 +694,65 @@ func try_hearth(v: Dictionary) -> bool:
 		return false
 	if Dug.dene(self, v):
 		return true
-	var used := []
+	var h := halka(v)
+	if h.is_empty():
+		return false
+	v.job = {"type": "hearth", "ph": "go", "n": h.n, "sx": h.sx, "sy": h.sy}
+	if not first.has("hearth"):
+		first.hearth = 1
+		toast.emit("Akşam oldu: köylüler ateşin başında toplanıyor.", false)
+	return true
+
+## ateşin çevresindeki halkada boş bir yer bulup oraya yürür: {n, sx, sy}; yer yoksa boş döner.
+## Akşam oturanlar, evi olmadığı için orada yatanlar ve ateşe sığınanlar aynı yerleri paylaşır (ateşin içinde duran olmaz).
+const HALKA := {"hearth": 1, "sleep": 1, "flee": 1, "hide": 1}
+## sig: yatan ve kaçan, kurdun giremediği alanın içinde kalır (fire_safe, 2,5 kare); yer dolarsa ateşe daha çok sokulur
+func halka(v: Dictionary, sig := false) -> Dictionary:
+	var f := fire()
+	var cx: float = f.i + 0.5
+	var cy: float = f.j + 0.5
+	var used := {}
 	for o in vil:
-		if o != v and o.job != null and o.job.type == "hearth":
-			used.append(o.job.n)
-	for n in 40:
+		if o.job != null and HALKA.has(o.job.type) and o.job.has("n") and not is_same(o, v):
+			used[int(o.job.n)] = true
+	for q in 80:   # önce oturduğu yer: akşam ateş başında olan, gece yerini değiştirmesin
+		var n := q % 40
 		if used.has(n):
 			continue
 		# iç halka 8 kişi, sonrakiler daha geniş halkalarda
 		var ring := 0 if n < 8 else (1 if n < 22 else 2)
+		if sig and ring == 2:
+			continue
 		var k := n if ring == 0 else (n - 8 if ring == 1 else n - 22)
 		var m := 8 if ring == 0 else (14 if ring == 1 else 18)
 		var a := TAU * k / m + ring * 0.35 + 0.2
-		var r := 1.8 + ring * 0.85
+		var r := 1.8 + ring * (0.55 if sig else 0.85)
 		var sx := cx + cos(a) * r
 		var sy := cy + sin(a) * r
 		var ti := floori(sx)
 		var tj := floori(sy)
+		if q < 40 and absf(sx - v.x) + absf(sy - v.y) > 0.4:
+			continue
 		if not inb(ti, tj) or not walk(ti, tj) or bld_at[tj * N + ti] != null or Dug.yakin(self, sx, sy):
 			continue
 		if go_to(v, ti, tj):
-			v.job = {"type": "hearth", "ph": "go", "n": n, "sx": sx, "sy": sy}
-			if not first.has("hearth"):
-				first.hearth = 1
-				toast.emit("Akşam oldu: köylüler ateşin başında toplanıyor.", false)
-			return true
-	return false
+			return {"n": n, "sx": sx, "sy": sy}
+	if sig:
+		for q in 13:
+			var a := TAU * fmod(q * 0.381966 + float(v.id) * 0.173, 1.0)
+			var sx := cx + cos(a) * 1.35
+			var sy := cy + sin(a) * 1.35
+			if walk(floori(sx), floori(sy)) and bld_at[floori(sy) * N + floori(sx)] == null and go_to(v, floori(sx), floori(sy)):
+				return {"n": -1 - int(v.id), "sx": sx, "sy": sy}
+	return {}
+
+## karenin içinde halkadaki yerine kayar, yüzü ateşe döner
+func _halka_kay(v: Dictionary, j: Dictionary, dt: float) -> void:
+	var kk := minf(1.0, dt * 3.0)
+	v.x += (j.sx - v.x) * kk
+	v.y += (j.sy - v.y) * kk
+	var f := fire()
+	v.face = 1 if (f.i - f.j) > (v.x - v.y) else -1
 
 ## şenlik halkaları: ocağın çevresinde (iç: büyükler, dış: çocuklar). Çember kulübelere değmiyorsa halka döner
 ## (`_rot`); değiyorsa herkes kulübelerden uzak kendi yerinde (`_slots`) durur ve halay gibi birlikte sağa sola salınır.
@@ -3853,8 +3886,11 @@ func start_flee(v: Dictionary) -> void:
 		if sc < bd:
 			bd = sc
 			best = b
-	if best != null and go_to(v, best.i, best.j):
+	v.job = null
+	var yer := halka(v, true) if best != null and best.k == "fire" else {}
+	if not yer.is_empty() or (best != null and go_to(v, best.i, best.j)):
 		v.job = {"type": "flee", "b": best, "ph": "go"}
+		v.job.merge(yer)
 	else:
 		v.job = null   # kaçacak yer yok: bırakılan eski iş sahipsiz sürmesin (hasat iki kez alınmasın)
 		v.path = []
@@ -3865,8 +3901,12 @@ func start_flee(v: Dictionary) -> void:
 func go_home(v: Dictionary) -> bool:
 	# herkes kendi evinde yatar (evler.gd); evi olmayan ocağın başında
 	for home in [Ev.ev(self, v), fire()]:
-		if home != null and go_to(v, home.i, home.j):
+		if home == null:
+			continue
+		var yer := halka(v, true) if home.k == "fire" else {}
+		if not yer.is_empty() or go_to(v, home.i, home.j):
 			v.job = {"type": "sleep", "b": home, "ph": "go"}
+			v.job.merge(yer)
 			return true
 	return false
 
@@ -4539,10 +4579,14 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.hidden = false
 				v.job = null
 				v.cool = randf() * 1.5
+			elif j.has("sx"):
+				_halka_kay(v, j, dt)
 		"flee":
 			if move(v, dt):
 				v.hidden = j.b.k == "hut"
 				v.job = {"type": "hide", "b": j.b, "ph": "z"}
+				if j.has("sx"):
+					v.job.merge({"n": j.n, "sx": j.sx, "sy": j.sy})
 		"hide":
 			if not hostiles().any(func(w): return not w.leave and d2(w.x, w.y, v.x, v.y) < 49):
 				if is_night() and j.b.k == "hut":
@@ -4554,6 +4598,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 						to_drop(v)
 					else:
 						v.carry = null
+			elif j.has("sx"):
+				_halka_kay(v, j, dt)
 		"hunt":
 			var d = j.deer
 			var big: bool = j.pt != "deer"
@@ -4760,12 +4806,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				if hearth_d != day and day_frac() >= 0.94:
 					_hearth_bond()
 			else:
-				# karenin içinde halkadaki yerine kayar, yüzü ateşe döner
-				var kk := minf(1.0, dt * 3.0)
-				v.x += (j.sx - v.x) * kk
-				v.y += (j.sy - v.y) * kk
-				var f := fire()
-				v.face = 1 if (f.i - f.j) > (v.x - v.y) else -1
+				_halka_kay(v, j, dt)
 				v.an += dt
 				if hearth_d != day and day_frac() >= 0.94:
 					_hearth_bond()

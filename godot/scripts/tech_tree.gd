@@ -33,13 +33,9 @@ var d_btn: Button
 var trad_wrap: ScrollContainer
 var trad_grid: GridContainer
 var trad_cards := {}
-var masal_box: PanelContainer   # biriken bilgi masallarla kültüre döner
-var masal_lbl: Label
-var masal_btn: Button
-var prep_box: PanelContainer    # çağ hazırlığı: yalnız kış kalınca 2 kış kazandıran büyük iş
-var prep_t: Label
-var prep_lbl: Label
-var prep_btn: Button
+var trad_ust: GridContainer
+var masal := {}    # biriken bilgi masallarla kültüre döner (Stil.is_karti)
+var prep := {}     # çağ hazırlığı
 
 func setup(game: Game, u) -> void:
 	g = game
@@ -157,6 +153,13 @@ func setup(game: Game, u) -> void:
 	tn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tn.modulate = Color(1, 1, 1, 0.8)
 	tv.add_child(tn)
+	var ust := GridContainer.new()   # çağ hazırlığı ile masallar yan yana
+	ust.columns = 2
+	ust.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ust.add_theme_constant_override("h_separation", 8)
+	ust.add_theme_constant_override("v_separation", 8)
+	tv.add_child(ust)
+	trad_ust = ust
 	trad_grid = GridContainer.new()
 	trad_grid.columns = 3
 	trad_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -164,92 +167,43 @@ func setup(game: Game, u) -> void:
 	trad_grid.add_theme_constant_override("v_separation", 8)
 	tv.add_child(trad_grid)
 	for tk in Game.TRAD:
-		var cp := PanelContainer.new()
-		cp.add_theme_stylebox_override("panel", dsb)
-		cp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 4)
-		cp.add_child(cv)
-		var n := Label.new()
-		n.add_theme_font_size_override("font_size", 16)
-		n.add_theme_color_override("font_color", FIRE)
-		var nh := HBoxContainer.new()
-		nh.add_theme_constant_override("separation", 8)
-		nh.add_child(Stil.resim(ui, Stil.GELENEK.get(tk, "ik_kp"), 28))
-		nh.add_child(n)
-		cv.add_child(nh)
-		var pips := Pips.new()
-		pips.custom_minimum_size = Vector2(0, 12)
-		cv.add_child(pips)
-		var d := Label.new()
-		d.add_theme_font_size_override("font_size", 14)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		cv.add_child(d)
-		var b: Button = ui._button("Geliştir")
-		Stil.giydir(b, "ana")
-		b.custom_minimum_size = Vector2(0, 44)
-		b.add_theme_font_size_override("font_size", 14)
+		var c := Stil.is_karti(ui, Stil.GELENEK.get(tk, "ik_kp"), Game.TRAD[tk].n, "Geliştir")
+		c.pip = Stil.Pips.new()
+		c.alt.add_child(c.pip)
 		var k2: String = tk
-		b.pressed.connect(func():
+		c.b.pressed.connect(func():
 			var why: String = g.trad_why(k2)
 			if not g.trad_up(k2) and why != "":
 				ui.show_toast(why, false)
 			ui.render_jobs()
 			key = ""
-			refresh())
-		cv.add_child(b)
-		trad_grid.add_child(cp)
-		trad_cards[tk] = {"n": n, "p": pips, "d": d, "b": b}
-	# masallar: geç oyunda bilgi boşta birikmesin (Cilalı Taş'tan sonra sekmenin başında)
-	var ms := _strip(dsb, "Masallar: bilgi kültüre döner", "Anlat", func():
+			refresh.call_deferred())
+		trad_grid.add_child(c.p)
+		trad_cards[tk] = c
+	# masallar: geç oyunda bilgi boşta birikmesin
+	masal = Stil.is_karti(ui, "b_shaman", "Masallar", "Anlat")
+	var ma := Stil.sar(Stil.yazi("Bilgi kültüre döner", 13, Color(ui.INK, 0.75)), 13)
+	ma.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	masal.alt.add_child(ma)
+	masal.b.pressed.connect(func():
 		var why: String = g.order_ritual("masal")
-		ui.show_toast(("Şaman masallara hazırlanıyor: %d bilgiyle +%d kültür." % [g.rit_kp, 5 * g.rit_kp]) if why == "ok" else "Masallar: " + why, false))
-	masal_box = ms.box
-	masal_lbl = ms.l
-	masal_btn = ms.b
-	tv.add_child(masal_box)
-	var ps := _strip(dsb, "Çağ hazırlığı", "Yap", func():
+		ui.show_toast(("Şaman masallara hazırlanıyor: %d bilgiyle +%d kültür." % [g.rit_kp, 5 * g.rit_kp]) if why == "ok" else "Masallar: " + why, false)
+		key = ""
+		refresh.call_deferred())
+	ust.add_child(masal.p)
+	# çağ hazırlığı: yalnız kış kalınca 2 kış kazandıran büyük iş
+	prep = Stil.is_karti(ui, "ic_cekic", "Çağ hazırlığı", "Yap")
+	prep.a = Stil.sar(Stil.yazi("", 13, Color(ui.INK, 0.75)), 13)
+	prep.a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prep.alt.add_child(prep.a)
+	prep.b.pressed.connect(func():
 		var why: String = g.prep_why()
 		if not g.prep_do():
-			ui.show_toast("Çağ hazırlığı: " + why, false))
-	prep_box = ps.box
-	prep_t = ps.t
-	prep_lbl = ps.l
-	prep_btn = ps.b
-	tv.add_child(prep_box)
-
-## başlık, açıklama ve sağda düğme olan tek satırlık kart
-func _strip(dsb: StyleBox, title: String, btn: String, on_press: Callable) -> Dictionary:
-	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", dsb)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var mh := HBoxContainer.new()
-	mh.add_theme_constant_override("separation", 10)
-	box.add_child(mh)
-	var mv := VBoxContainer.new()
-	mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mh.add_child(mv)
-	var mt := Label.new()
-	mt.text = title
-	mt.add_theme_font_size_override("font_size", 16)
-	mt.add_theme_color_override("font_color", FIRE)
-	mv.add_child(mt)
-	var ml := Label.new()
-	ml.add_theme_font_size_override("font_size", 14)
-	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mv.add_child(ml)
-	var b: Button = ui._button(btn)
-	Stil.giydir(b, "ana")
-	b.custom_minimum_size = Vector2(110, 44)
-	b.add_theme_font_size_override("font_size", 14)
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.pressed.connect(func():
-		on_press.call()
+			ui.show_toast("Çağ hazırlığı: " + why, false)
 		key = ""
-		refresh())
-	mh.add_child(b)
-	return {"box": box, "t": mt, "l": ml, "b": b}
+		refresh.call_deferred())
+	ust.add_child(prep.p)
+	ust.move_child(prep.p, 0)
 
 func open() -> void:
 	g = ui.g
@@ -323,7 +277,7 @@ func refresh() -> void:
 	g = ui.g
 	if not visible or g == null:
 		return
-	var k := "%s|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [tab, g.kp, g.tech.size(), g.age, int(g.st.get("cu", 0)), int(g.st.get("sn", 0)), g.day, sel, str(g.trad), (g.ritual_why("masal") + g.prep_why()) if tab == "trad" else (ara.anahtar(g) if tab == "ara" else "")]
+	var k := "%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [size.x, ui.yazi_boy.kat, tab, g.kp, g.tech.size(), g.age, int(g.st.get("cu", 0)), int(g.st.get("sn", 0)), g.day, sel, str(g.trad), (g.ritual_why("masal") + g.prep_why()) if tab == "trad" else (ara.anahtar(g) if tab == "ara" else "")]
 	if k == key:
 		return
 	key = k
@@ -403,46 +357,55 @@ func _learn() -> void:
 
 func _trads() -> void:
 	var note: Label = trad_wrap.get_child(0).get_node("note")
-	if g.age < 1:
+	var ac: bool = g.age >= 1
+	trad_grid.visible = ac
+	trad_ust.visible = ac
+	if not ac:
 		note.text = "Gelenekler Orta Taş Çağı'nda açılır."
-		trad_grid.visible = false
-		masal_box.visible = false
-		prep_box.visible = false
 		return
-	masal_box.visible = true
-	masal_box.get_parent().move_child(masal_box, 1 if g.age >= 2 else -1)
+	note.text = "Her kademe o işi kalıcı güçlendirir. Kademe sınırı şimdi %d, çağ ilerledikçe artar." % g.trad_max()
 	var pa: int = g.prep_age()
-	prep_box.visible = pa >= 0
+	prep.p.visible = pa >= 0
+	trad_ust.columns = Stil.sutun(ui, size.x, 255.0, 2 if pa >= 0 else 1)
 	if pa >= 0:
-		prep_box.get_parent().move_child(prep_box, 1)
 		var pw: String = g.prep_why()
-		prep_t.text = "Çağ hazırlığı: " + Game.PREP[pa].n
-		prep_lbl.text = "%s %s şartındaki kıştan %d düşer, 10 günde bir. Bedel: %s. Kazanılan: %d/%d kış.%s" % [Game.PREP[pa].d, Game.AGES[pa], Game.PREP_W, g.prep_cost_txt(pa), g.prep_got(pa), g.prep_cap(pa), "" if pw == "" else "\n" + pw.left(1).to_upper() + pw.substr(1)]
-		prep_btn.disabled = pw != ""
+		var pc: Dictionary = g.prep_cost(pa)
+		prep.n.text = Game.PREP[pa].n
+		Stil.sig_ayar(prep.n)
+		prep.a.text = "Çağ hazırlığı · kazanılan %d/%d kış" % [g.prep_got(pa), g.prep_cap(pa)]
+		Stil.sig_ayar(prep.a)
+		var eksik: bool = pw == "" or pw.ends_with(" gerek")   # bedel zaten simgelerde: neden yazılmaz
+		_kazanc(prep.e, "%s %d kış yakın" % [Game.AGES[pa], Game.PREP_W] if eksik else Game.buyuk(pw), eksik)
+		Stil.bedel(ui, prep.bd, [["w", pc.w, int(g.st.w) >= pc.w], ["s", pc.s, int(g.st.s) >= pc.s], ["f", pc.f, g.sofra() >= pc.f], ["kp", pc.kp, g.kp >= pc.kp]] if eksik else [], 14, 18.0)
+		prep.b.disabled = pw != ""
 	var mw: String = g.ritual_why("masal")
 	var mk: int = g.masal_kp()
-	masal_lbl.text = "Şaman yaşlıların bildiklerini anlatır, her bilgi 5 kültür olur. Şimdi %d bilgiyle +%d kültür, %d günde bir.%s" % [mk, 5 * mk, g.rit_gap("masal"), "" if mw == "ok" else "\n" + mw.left(1).to_upper() + mw.substr(1)]
-	masal_btn.disabled = mw != "ok"
-	trad_grid.visible = true
-	note.text = "Gelenekler kabilenin ustalığıdır: her kademe o işi kalıcı olarak güçlendirir. Kademe sınırı şimdi %d; çağ ilerledikçe artar." % g.trad_max()
-	trad_grid.columns = 3 if size.x > 700 else 2
+	var me: bool = mw == "ok" or mw.ends_with(" gerek")
+	_kazanc(masal.e, "+%d kültür · %d günde bir" % [5 * mk, g.rit_gap("masal")] if me else Game.buyuk(mw), me)
+	Stil.bedel(ui, masal.bd, [["kp", mk, g.kp >= mk]] if me else [], 14, 18.0)
+	masal.b.disabled = mw != "ok"
+	trad_grid.columns = Stil.sutun(ui, size.x, 255.0, 3)
 	for tk in Game.TRAD:
 		var c: Dictionary = trad_cards[tk]
 		var lv: int = g.trad_lv(tk)
 		var cost: Array = g.trad_cost(tk)
-		var why: String = g.trad_why(tk)
-		c.n.text = Game.TRAD[tk].n
-		c.p.lv = lv
-		c.p.mx = g.trad_max()
-		c.p.queue_redraw()
-		var t: String = ("Şimdi: " + Game.TRAD[tk].d % g.trad_pct(tk)) if lv > 0 else "Henüz alınmadı."
-		if lv < 5:
-			t += "\nSonraki kademe: %d bilgi, %d %s" % [cost[0], cost[2], "odun" if cost[1] == "w" else "taş"]
-		if why != "" and lv < 5:
-			t += "\n" + why
-		c.d.text = t
-		c.b.text = "Tamam" if lv >= 5 else "Geliştir"
-		c.b.disabled = why != ""
+		c.pip.lv = lv
+		c.pip.mx = g.trad_max()
+		c.pip.queue_redraw()
+		# "toplama %24 › %32 hızlı": şimdiki ve sonraki kademe
+		var bir: int = g.trad_pct(tk) / maxi(1, lv) if lv > 0 else (10 if tk in ["sifa", "ocak"] else 8)
+		var dur: bool = lv >= g.trad_max()
+		var yuz: String = "%" + str(lv * bir) if dur else (("%" + str(lv * bir) + " › ") if lv > 0 else "") + "%" + str((lv + 1) * bir)
+		_kazanc(c.e, Game.buyuk(Game.TRAD[tk].d.replace("%%%d", yuz)), not dur)
+		Stil.bedel(ui, c.bd, [] if dur else [["kp", cost[0], g.kp >= cost[0]], [cost[1], cost[2], int(g.st[cost[1]]) >= cost[2]]], 14, 18.0)
+		c.b.text = "Tamam" if lv >= 5 else ("Sonraki çağ" if dur else "Geliştir")
+		c.b.disabled = g.trad_why(tk) != ""
+
+## kartın alt satırı: kazanç yeşil, engel soluk yazılır
+func _kazanc(l: Label, t: String, iyi: bool) -> void:
+	l.text = t
+	l.add_theme_color_override("font_color", Stil.IYI if iyi else Color(ui.INK, 0.72))
+	Stil.sig_ayar(l)
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if visible and e.is_action_pressed("ui_cancel"):
@@ -462,16 +425,6 @@ class Nokta extends Control:
 	func _draw() -> void:
 		draw_circle(Vector2(5, 5), 5.0, Color("2a1a0a"), true, -1.0, true)
 		draw_circle(Vector2(5, 5), 3.8, Color("8fd14f"), true, -1.0, true)
-
-## kademe noktaları
-class Pips extends Control:
-	var lv := 0
-	var mx := 5
-	func _draw() -> void:
-		for i in 5:
-			var c := Vector2(6 + i * 16, size.y * 0.5)
-			var col := Color("f0a63a") if i < lv else (Color(1, 1, 1, 0.28) if i < mx else Color(1, 1, 1, 0.08))
-			draw_circle(c, 5.0, col)
 
 ## ağacın çizildiği tuval: kartlar, çizgiler, sütun başlıkları; dokununca seçer
 class TreeCanvas extends Control:
