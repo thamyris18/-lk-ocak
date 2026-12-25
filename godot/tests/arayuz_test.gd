@@ -200,6 +200,22 @@ func senaryo() -> void:
 	var r1: bool = m.renk_l != null and m.renk_l.visible and m.renk_l.layer > ui.layer
 	m.cfg_set("renk", false)
 	ok.append(["renk yardımı arayüzün üstünde açılır, kapanır", r0 and r1 and not m.renk_l.visible])
+	# netlik süzgeci: harita kayarken yumuşar, durunca netleşir; dört noktalı okuma yalnız hareketli sayfalarda (boyundan tanınır)
+	var kp: Vector2 = m.cam.position
+	m._netlik(0.016)
+	for i in 12:
+		m.cam.position += Vector2(6, 0)
+		m._netlik(0.016)
+	var yum: float = m.net_k
+	m.cam.position = kp
+	for i in 40:
+		m._netlik(0.016)
+	var cl: Vector2 = m.net.get_shader_parameter("canli")
+	var ayni := {}
+	for n in Cizim.SAYFA:
+		if Cizim.SAYFA[n] != Cizim.SAYFA["pf00_head"] and Cizim.SAYFA[n].get_height() in [int(cl.x), int(cl.y)]:
+			ayni[Cizim.SAYFA[n]] = n
+	ok.append(["harita kayarken yumuşar (%.2f), durunca net (%.2f); yalnız hareketli sayfa dört noktalı %s" % [yum, m.net_k, ayni.values()], yum > -0.05 and is_equal_approx(m.net_k, -0.5) and is_equal_approx(float(m.net.get_shader_parameter("kay")), -0.5) and cl.x > 0 and cl.y > 0 and ayni.is_empty()])
 	var t0: int = m.titre_n
 	m.titre(10)
 	m.cfg_set("titre", false)

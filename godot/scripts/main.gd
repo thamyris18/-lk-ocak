@@ -180,9 +180,12 @@ func _ready() -> void:
 	add_child(ground)
 	view = Node2D.new()
 	view.set_script(load("res://scripts/world_view.gd"))
-	var km := ShaderMaterial.new()
-	km.shader = load("res://scripts/keskin.gdshader")
-	view.material = km
+	net = ShaderMaterial.new()
+	net.shader = load("res://scripts/keskin.gdshader")
+	Cizim.yukle()
+	Props.silah_yukle()
+	net.set_shader_parameter("canli", Vector2(Cizim.SAYFA["pf00_head"].get_height(), Props.sil.get_height()))
+	view.material = net
 	view.g = g
 	add_child(view)
 	fog = Node2D.new()
@@ -2136,6 +2139,7 @@ func _process(dt: float) -> void:
 			view.follow = null
 	_big_fx(dt)
 	_light()
+	_netlik(dt)
 	hud_t -= dt
 	if hud_t <= 0:
 		hud_t = 0.2
@@ -2149,6 +2153,20 @@ func _process(dt: float) -> void:
 		save_t = 10.0
 		save_game()
 	_gecmis_tick()
+
+var net: ShaderMaterial          # dünya resimlerinin süzgeci (keskin.gdshader)
+var net_k := -0.5
+var net_y := Vector3.ZERO        # kameranın geçen karedeki yeri ve yakınlığı
+
+## harita kayarken ya da yakınlaşırken resimler biraz yumuşar (kenarlar pırıldamasın), durunca netleşir
+func _netlik(dt: float) -> void:
+	var y := Vector3(cam.position.x, cam.position.y, cam.zoom.x * 200.0)
+	var hiz := (y - net_y).length() * cam.zoom.x / maxf(dt, 0.001)
+	net_y = y
+	var k := move_toward(net_k, 0.0 if hiz > 15.0 else -0.5, dt * (6.0 if hiz > 15.0 else 2.0))
+	if k != net_k:
+		net_k = k
+		net.set_shader_parameter("kay", k)
 
 # ---------------- fotoğraf kipi ----------------
 func photo_mode(on: bool) -> void:
