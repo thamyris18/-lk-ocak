@@ -2,15 +2,9 @@ extends Node2D
 ## Su dalgaları, kaynaklar, binalar ve köylüler. Her karede derinliğe göre sıralanıp çizilir.
 
 var g: Game
-var atlas: Texture2D
-var atlas2: Texture2D
-var SP2 := {}   # ikinci sayfadaki (3. aşama) sprite adları
-var atlas3: Texture2D   # Blender yapıları, karlı hâller, duman/alev (tools/gorsel_pro.py)
-var SP3 := {}
+var atlas2: Texture2D   # köylü parçaları ve eldeki eşyaların sayfası (Rig hepsini tek dokudan çizer)
 const Avlu := preload("res://scripts/avlu.gd")
 const Stil := preload("res://scripts/stil.gd")
-var atlas4: Texture2D   # ev çeşitleri, korkuluk, avlu (tools/koy_paketle.py)
-var SP4 := {}
 const KORK := ["korkuluk0", "korkuluk1"]
 var _avlu := []         # bugünün avluları (Avlu.liste)
 var _avlu_an := Vector2i(-1, -1)
@@ -50,7 +44,6 @@ func _make_shadow() -> void:
 
 func _ready() -> void:
 	_make_shadow()
-	ekin = load("res://assets/ekin.png")
 	tarla = Node2D.new()
 	tarla.set_script(load("res://scripts/tarla.gd"))
 	tarla.wv = self
@@ -59,38 +52,17 @@ func _ready() -> void:
 	shadow_layer.wv = self
 	shadow_layer.show_behind_parent = true
 	add_child(shadow_layer)
-	atlas = load("res://assets/atlas.png")
-	atlas2 = load("res://assets/atlas2.png")
-	var f := FileAccess.open("res://assets/atlas.json", FileAccess.READ)
-	SP = JSON.parse_string(f.get_as_text())
-	var sp2: Dictionary = JSON.parse_string(FileAccess.open("res://assets/atlas2.json", FileAccess.READ).get_as_text())
-	for k in sp2:
-		SP2[k] = true
-		SP[k] = sp2[k]
-	atlas3 = load("res://assets/atlas3.png")
-	var sp3: Dictionary = JSON.parse_string(FileAccess.open("res://assets/atlas3.json", FileAccess.READ).get_as_text())
-	for k in sp3:
-		SP3[k] = true
-		SP2.erase(k)
-		SP[k] = sp3[k]
-	atlas4 = load("res://assets/atlas4.png")
-	var sp4: Dictionary = JSON.parse_string(FileAccess.open("res://assets/atlas4.json", FileAccess.READ).get_as_text())
-	for k in sp4:
-		SP4[k] = true
-		SP[k] = sp4[k]
+	Cizim.yukle()
+	SP = Cizim.SP
+	atlas2 = Cizim.SAYFA.pm00_head
 	Props.silah_yukle()
-	Props.ot_tex = atlas3
+	Props.ot_tex = Cizim.SAYFA.c_ot
 	for k in Props.SJ:
 		SP[k] = Props.SJ[k]
 	for k in SP:
 		if SP.has(k + "_snow") and not k.begins_with("r_pine") and not k.begins_with("yol"):
 			SNOWN[k] = k + "_snow"
 	count_looks()
-	for k in SP:  # yürüyen sprite'lar ayak ortasından tutturulur
-		if k.begins_with("v_walk") or k.begins_with("deer_") or k.begins_with("wolf_"):
-			var s: Array = SP[k]
-			s[4] = s[2] / 2.0
-			s[5] = s[3] - s[6]
 
 var acc := 0.0
 var last_zoom := 0.0
@@ -116,11 +88,7 @@ func _process(dt: float) -> void:
 		queue_redraw()
 
 func sheet_of(n: String) -> Texture2D:
-	if Props.SJ.has(n):
-		return Props.sil
-	if SP4.has(n):
-		return atlas4
-	return atlas3 if SP3.has(n) else (atlas2 if SP2.has(n) else atlas)
+	return Cizim.SAYFA[n] if Cizim.SAYFA.has(n) else Props.sil
 
 var SPC := {}   # ad -> [sayfa, kaynak dikdörtgeni, sol, üst, en, boy] (1 kat için hazır ölçüler)
 
@@ -239,7 +207,6 @@ var zone_a := Vector2i(-1, -1)
 
 # ---------------- tarla ----------------
 var tarla: Node2D        # toprak katmanı (tarla.gd)
-var ekin: Texture2D      # tools/ekin.py: hücre 96×72, 3 piksel/birim, kare ortası (48, 52)
 var fr := Rect2i()       # çizilmekte olan tarla ("field" kipi)
 var fr_old := Rect2i()   # büyütülen tarlanın şimdiki yeri
 var fr_fg := -1
@@ -249,14 +216,13 @@ const FR_C := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]  
 ## ekin -> evre başına resim satırı (filiz, genç, boylu, olgun)
 const EKS := {"bugday": [0, 1, 2, 3], "arpa": [0, 1, 5, 6], "cavdar": [0, 1, 7, 8], "keten": [0, 1, 9, 10], "mercimek": [0, 11, 12, 13], "pamuk": [0, 11, 14, 15]}
 
-static func ekin_bolge(st: int, v := 0) -> Rect2:
-	return Rect2(v * 288, st * 216 + (348 if st > 4 else 0), 288, 216)
+static var EKAD := range(16).map(func(st): return range(4).map(func(v): return "ek%d_%d" % [st, v]))   # resim adları (her karede yeniden yazılmasın)
 
 func fr_corner(q: int) -> Vector2:
 	return Game.iso(fr.position.x + fr.size.x * FR_C[q].x, fr.position.y + fr.size.y * FR_C[q].y)
 
-func ekin_kare(p: Vector2, st: int, h: int, col := Color.WHITE) -> void:
-	draw_texture_rect_region(ekin, Rect2(p - Vector2(48, 52), Vector2(96, 72)), ekin_bolge(st, h % 4), col)
+func ekin_kare(p: Vector2, st: int, h: int, col := Color.WHITE, k := 1.0) -> void:
+	spr(EKAD[st][h % 4], p, k, false, col)
 
 func ekin_evre(b: Dictionary, h: int) -> int:
 	if not b.done:
@@ -740,14 +706,17 @@ func _draw_all() -> void:
 			3:
 				ellipse(p + Vector2(2, 0), 10, 3, Color(0.08, 0.12, 0.04, 0.22))
 				if o.tx != null:
-					spr("deer_walk%d" % gait(o, "deer"), p, 1.0, o.face < 0)
+					spr(Cizim.kare("deer_walk", float(o.get("ad", 0.0))), p, 1.0, o.face < 0)
 				else:
 					spr("deer_graze%d" % (int(rt * 0.8 + o.x * 3) % 4), p, 1.0, o.face < 0)
 				if sel_v:
 					_su_izi(o, p, 12.0)
 			4:
 				ellipse(p + Vector2(2, 0), 11, 3.5, Color(0.08, 0.12, 0.04, 0.28))
-				var n := "wolf_atk2" if o.bite > 1.0 else ("wolf_run" if o.tgt != null else ("wolf_eye" if g.is_night() else "wolf_walk")) + str(int(o.an * (10 if o.tgt != null else 7)) % 4)
+				# ava koşarken ve kaçarken koşu, dolaşırken tırıs (gece gözleri parlar), yolu yoksa dört ayak yerde
+				var dur: bool = o.path.is_empty()
+				var n := "wolf_run" if (o.tgt != null or o.leave) and not dur else ("wolf_eye" if g.is_night() else "wolf_walk")
+				n = "wolf_atk2" if o.bite > 1.0 else (n + "_dur" if dur else Cizim.kare(n, float(o.get("ad", 0.0))))
 				spr(n, p, 1.0, o.face < 0)
 				if o.hp < 3:
 					hap(Rect2(p.x - 7, p.y - 24, 14, 3), o.hp / 3.0, Color("e5481d"))
@@ -792,7 +761,7 @@ func _draw_all() -> void:
 			8:
 				ellipse(p + Vector2(1, 0), 7, 2.4, Color(0.08, 0.12, 0.04, 0.25))
 				var mv: bool = not o.path.is_empty()
-				spr("dog_run%d" % (int(o.an * (10 if o.run else 7)) % 4) if mv else "dog_sit", p, 1.0, o.face < 0)
+				spr(Cizim.kare("dog_run", float(o.get("ad", 0.0))) if mv else "dog_sit", p, 1.0, o.face < 0)
 	draw_birds(vr)
 	draw_ambient(vr)
 	draw_fx()
@@ -1106,7 +1075,7 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				ellipse(p + Vector2(2, 1), 15, 6, Color(SHADOW, 0.2))
 				var yr: Array = EKS[o.to]
 				var ys: int = yr[3] if s == 2 else yr[2]
-				draw_texture_rect_region(ekin, Rect2(p - Vector2(48, 52) * 0.74, Vector2(96, 72) * 0.74), ekin_bolge(ys, (o.i + o.j) % 4))
+				ekin_kare(p, ys, (o.i + o.j) % 4, Color.WHITE, 0.74)
 				return
 			ellipse(p + Vector2(3, 1), 11 * z, 4 * z, SHADOW)
 			spr("r_bush1" if o.amt > 0 else "r_bush0", p, 0.42 * z, o.v == 1)
@@ -1169,7 +1138,7 @@ func puff(v: int, c: Vector2, r: float, col: Color) -> void:
 		for q in 3:
 			var z: Array = SP["duman%d" % q]
 			_puf.append(Rect2(z[0], z[1], z[2], z[3]))
-	draw_texture_rect_region(atlas3, Rect2(c.x - r, c.y - r * 0.9, r * 2.0, r * 1.8), _puf[absi(v)], col)
+	draw_texture_rect_region(Cizim.SAYFA.duman0, Rect2(c.x - r, c.y - r * 0.9, r * 2.0, r * 1.8), _puf[absi(v)], col)
 
 func puddle(p: Vector2, h: int) -> void:
 	# yağmur sonrası su birikintisi: kururken küçülüp solar, yağarken halkalanır
@@ -1291,7 +1260,7 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if b.k == "oyun":
 		draw_oyun(b, p, prog, s)
 		return
-	if b.k == "wall" or b.k == "swall":
+	if b.k == "fence" or b.k == "wall" or b.k == "swall":
 		draw_wall(b, p, prog, s)
 		return
 	if b.k == "tower":
@@ -1331,22 +1300,6 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 			if prog > 0.55:
 				spr("odl0", p + Vector2(0, 2), 1.0, false, Color(1, 1, 1, (prog - 0.55) / 0.45))
 			bar(p + Vector2(0, -60), prog)
-		return
-	if b.k == "fence":
-		var a := 0.35 + 0.65 * prog
-		var any := false
-		for dv in Game.DIRS4:
-			var nb = g.bld_at[(b.j + dv.y) * Game.N + b.i + dv.x] if g.inb(b.i + dv.x, b.j + dv.y) else null
-			if nb != null and nb.k == "fence":
-				any = true
-		var ea = g.bld_at[b.j * Game.N + b.i + 1] if g.inb(b.i + 1, b.j) else null
-		var nn = g.bld_at[(b.j - 1) * Game.N + b.i] if g.inb(b.i, b.j - 1) else null
-		if nn != null and nn.k == "fence":
-			spr("fence_b", p + Vector2(16, -17), 0.95, false, Color(1, 1, 1, a))
-		if ea != null and ea.k == "fence":
-			spr("fence_a", p + Vector2(16, -1), 0.95, false, Color(1, 1, 1, a))
-		if not any:
-			spr("fence_post", p, 0.6, false, Color(1, 1, 1, a))
 		return
 	if VEC.has(b.k):
 		_al = 0.35 + 0.65 * prog
@@ -2261,21 +2214,12 @@ const WSH := {"ox": [20, 6], "mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 
 	"horse": [18, 5.5], "bison": [22, 6.5], "rein": [16, 4.5], "mega": [20, 5.5], "hare": [9, 2.6], "fox": [11, 3], "ibex": [13, 3.8], "beaver": [10, 3]}
 const WPRE := {"ox": "bison", "mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep",
 	"horse": "horse", "bison": "bison", "rein": "rein", "mega": "mega", "hare": "hare", "fox": "fox", "ibex": "ibex", "beaver": "beaver"}
-## resmi henüz gelmemiş hayvanlar için geçici görünüş: [benzer resim, ölçek, renk, can çubuğu yüksekliği]
-const WFALL := {
-	"horse": ["deer", 1.15, Color(0.78, 0.6, 0.42), 40.0],
-	"rein": ["deer", 1.0, Color(0.95, 0.9, 0.82), 38.0],
-	"mega": ["deer", 1.45, Color(0.72, 0.58, 0.45), 50.0],
-	"bison": ["rhino", 0.95, Color(0.62, 0.45, 0.32), 46.0],
-	"ibex": ["goat", 1.0, Color(0.85, 0.72, 0.55), 34.0],
-	"hare": ["sheep", 0.45, Color(0.72, 0.6, 0.48), 17.0],
-	"fox": ["dog", 0.8, Color(1.0, 0.62, 0.32), 19.0],
-	"beaver": ["boar", 0.5, Color(0.75, 0.52, 0.32), 16.0],
-}
+const WTOP := {"mammoth": 66.0, "rhino": 42.0, "boar": 25.0, "horse": 40.0, "rein": 38.0, "mega": 50.0, "bison": 46.0, "ibex": 34.0, "hare": 17.0, "fox": 19.0, "beaver": 16.0}   # can çubuğunun yüksekliği
 
 ## bir yürüme döngüsünde (4 kare) alınan yol, kare biriminde: bacaklar yere basar, kaymaz
 ## (ekran pikseli; 4 karelik bir yürüme döngüsünde gövdenin ilerlediği yol)
-const STRIDE := {"ox": 42.0, "mammoth": 62.0, "rhino": 44.0, "boar": 24.0, "goat": 24.0, "sheep": 22.0, "deer": 34.0,
+## 12 kareli yeni döngüler (geyik, keçi, koyun, kurt, köpek) Cizim.kare ile seçilir: yolu cizim.json'da
+const STRIDE := {"ox": 42.0, "mammoth": 62.0, "rhino": 44.0, "boar": 24.0,
 	"horse": 50.0, "bison": 48.0, "rein": 42.0, "mega": 54.0, "hare": 30.0, "fox": 30.0, "ibex": 32.0, "beaver": 14.0}
 
 func gait(a: Dictionary, kind: String) -> int:
@@ -2290,50 +2234,27 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 	# kışın tilki kutup tilkisi görünüşüne geçer (resmi varsa)
 	if a.t == "fox" and g.vis_season() == 3 and SP.has("afox_walk0"):
 		pre = "afox"
-	if not SP.has(pre + "_walk0"):
-		_wild_fallback(a, p, mv, sh)
-		return
 	ellipse(p + Vector2(0, 0.5), sh[0], sh[1], Color(0.05, 0.08, 0.03, 0.38))
 	var n: String
 	var big: bool = a.t == "mammoth" or a.t == "rhino"
+	var yeni := Cizim.YUR.has(pre + "_walk")   # 12 kareli döngü ve duruş karesi (keçi, koyun)
 	if big and a.hit > (1.9 if a.t == "mammoth" else 1.2):
 		n = "%s_atk%d" % [pre, int(a.hit * 4) % 2]
 	elif mv:
-		n = "%s_walk%d" % [pre, gait(a, a.t)]
+		n = Cizim.kare(pre + "_walk", float(a.get("ad", 0.0))) if yeni else "%s_walk%d" % [pre, gait(a, a.t)]
 	elif a.t == "mammoth":
 		n = "mam_graze%d" % (int(rt * 0.7 + a.x) % 2)
 	elif a.t == "rhino":
 		n = "rhino_walk0"
 	else:
-		n = ("%s_graze" % pre) if int(rt * 0.25 + a.x * 3) % 3 != 0 else "%s_walk0" % pre
+		n = pre + ("_graze" if int(rt * 0.25 + a.x * 3) % 3 != 0 else ("_walk_dur" if yeni else "_walk0"))
 	if a.t == "ox":
 		spr(n, p, 0.8, a.face < 0, OKUZ)
 		return
 	spr(n, p, 1.0, a.face < 0)
 	if a.t != "goat" and a.t != "sheep" and a.hp < Game.WILDP[a.t].hp:
-		var top: float = {"mammoth": 66.0, "rhino": 42.0, "boar": 25.0}.get(a.t, WFALL.get(a.t, [0, 0, 0, 26.0])[3])
+		var top: float = WTOP.get(a.t, 26.0)
 		hpbar(Vector2(p.x, p.y - top), 20.0 if a.t == "mammoth" else 14.0, a.hp / float(Game.WILDP[a.t].hp))
-
-func _wild_fallback(a: Dictionary, p: Vector2, mv: bool, sh: Array) -> void:
-	var fb: Array = WFALL[a.t]
-	var k: float = fb[1]
-	ellipse(p + Vector2(0, 0.5), sh[0], sh[1], Color(0.05, 0.08, 0.03, 0.38))
-	var col: Color = fb[2]
-	if a.t == "fox" and g.vis_season() == 3:
-		col = Color(1.0, 1.0, 1.0)
-	var n: String
-	match fb[0]:
-		"deer":
-			n = "deer_walk%d" % gait(a, a.t) if mv else "deer_graze%d" % (int(rt * 0.8 + a.x * 3) % 4)
-		"dog":
-			n = "dog_run%d" % gait(a, a.t) if mv else "dog_sit"
-		"rhino":
-			n = "rhino_walk%d" % gait(a, a.t) if mv else "rhino_walk0"
-		_:
-			n = "%s_walk%d" % [fb[0], gait(a, a.t)] if mv else "%s_graze" % fb[0]
-	spr(n, p, k, a.face < 0, col)
-	if a.hp < Game.WILDP[a.t].hp:
-		hpbar(Vector2(p.x, p.y - fb[3]), 12.0, a.hp / float(Game.WILDP[a.t].hp))
 
 func draw_bear(w: Dictionary, p: Vector2) -> void:
 	ellipse(p + Vector2(3, 1), 17, 5, Color(0.06, 0.09, 0.03, 0.3))
@@ -2479,7 +2400,7 @@ func _yarim(n: String, p: Vector2, dv: Vector2i, col: Color) -> void:
 func _wall_spr(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	var col := Color(0.93, 0.95, 1.0) if s == 3 else Color.WHITE
 	if not b.done:
-		col.a = 0.45 + 0.4 * prog
+		col.a = _ins(prog)
 	for dv in [Vector2i(0, -1), Vector2i(1, 0)]:
 		var nb = g.bld_at[(b.j + dv.y) * Game.N + b.i + dv.x] if g.inb(b.i + dv.x, b.j + dv.y) else null
 		if nb == null or nb.k != b.k:
@@ -2510,7 +2431,7 @@ func draw_well(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		# ChatGPT resmi: inşaat, bitmiş; kışın karlı, kuraklıkta ya da su bitince kuru hali
 		ellipse(p + Vector2(5, 3), 21, 8, SHADOW)
 		if not b.done:
-			spr("s_well", p, 1.0, false, Color(1, 1, 1, _al * (0.55 + 0.45 * prog)))
+			spr("s_well", p, 1.0, false, Color(1, 1, 1, _ins(prog)))
 			bar(p + Vector2(0, -40), prog)
 		elif s == 3:
 			spr("b_well_snow", p, 1.0, false, Color(1, 1, 1, _al))
@@ -2799,6 +2720,10 @@ func draw_body(p: Vector2) -> void:
 	ellipse(p + Vector2(2, 2), 13, 4, SHADOW)
 	spr("olu", p + Vector2(0, 1))
 
+## inşaat resminin dolgunluğu: işe başlanmadan yarı saydam (planlandı), ilk emekle birlikte hemen dolar
+func _ins(prog: float) -> float:
+	return minf(1.0, 0.55 + prog * 4.0)
+
 func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: float) -> bool:
 	# ChatGPT resmi varsa onu kullan (bitmiş: b_, inşaat: s_); yoksa kodla çizim sürer
 	if not SP.has("b_" + k):
@@ -2813,7 +2738,7 @@ func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: fl
 		else:
 			spr(n, p, 1.0, false, col)
 	else:
-		spr("s_" + k, p, 1.0, false, Color(col, _al * (0.55 + 0.45 * prog)))
+		spr("s_" + k, p, 1.0, false, Color(col, _ins(prog)))
 		bar(p + Vector2(0, -h - 8), prog)
 	return true
 
@@ -2821,7 +2746,7 @@ var _cs := {}   # resim adı -> çeşitlerinin adları (karede ad birleştirilme
 func _cesitler(bn: String) -> Array:
 	var c = _cs.get(bn)
 	if c == null:
-		c = range(4).map(func(q): return "%s_v%d" % [bn, q]).filter(func(n): return SP4.has(n))
+		c = range(4).map(func(q): return "%s_v%d" % [bn, q]).filter(func(n): return SP.has(n))
 		_cs[bn] = c
 	return c
 
@@ -2907,7 +2832,7 @@ func draw_tower(b: Dictionary, p: Vector2, prog: float) -> void:
 	ellipse(p + Vector2(6, 2), 24, 9, SHADOW)
 	if not b.done:
 		# önce iskelet, sona doğru tabliye ve çatı belirir
-		spr("s_tower", p, 1.0, false, Color(1, 1, 1, 0.4 + 0.6 * minf(1.0, prog * 2.0)))
+		spr("s_tower", p, 1.0, false, Color(1, 1, 1, _ins(prog)))
 		if prog > 0.5:
 			var fa := Color(1, 1, 1, (prog - 0.5) * 2.0)
 			spr("b_tower", p, 1.0, false, fa)
@@ -2929,7 +2854,7 @@ func draw_anit(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		spr("b_anit", p)
 		return
 	# üç aşama: seyrek halka, büyük dikmeler, bitmiş anıt
-	var a := Color(1, 1, 1, 0.35 + 0.65 * minf(1.0, prog * 3.0))
+	var a := Color(1, 1, 1, _ins(prog))
 	spr("b_anit_p1" if prog < 0.55 else "b_anit_p2", p, 1.0, false, a)
 	bar(p + Vector2(0, -60), prog)
 
@@ -3285,7 +3210,7 @@ func draw_ambient(vr: Rect2) -> void:
 			c2.a = fade
 			var lz: Array = SP["yaprak"]
 			draw_set_transform(e.p, r, Vector2(1.0, 0.35 + 0.65 * absf(sin(r * 1.7))))
-			draw_texture_rect_region(atlas3, Rect2(-3.2, -1.8, 6.4, 3.6), Rect2(lz[0], lz[1], lz[2], lz[3]), c2)
+			draw_texture_rect_region(Cizim.SAYFA.yaprak, Rect2(-3.2, -1.8, 6.4, 3.6), Rect2(lz[0], lz[1], lz[2], lz[3]), c2)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 
 const POPI := {"et": "ik_et", "ke": "ik_ke", "hd": "ik_hd", "b": "ik_b", "fl": "ik_fl", "cu": "ik_cu", "tz": "ik_tz", "km": "ik_km", "bk": "ik_bk", "tn": "ik_tn", "ok": "ik_okd", "sm": "ik_sm", "w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ik_h", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot", "ta": "ik_ta", "un": "ik_un", "ek": "ik_ekmek"}
@@ -3388,15 +3313,12 @@ func draw_birds(vr: Rect2) -> void:
 
 ## ocaktan yükselen kıvılcımlar
 func sparks(p: Vector2, seed: float) -> void:
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
 	for k in 8:
 		var ph := rt * 0.6 + k * 0.125 + seed * 0.1
 		var u := ph - floorf(ph)
 		var n := floorf(ph) * 3.7 + k * 12.9 + seed
 		var x := sin(n) * (3.0 + 11.0 * u) + sin(rt * 3.0 + k) * 3.0 * u
 		var q := p + Vector2(x, -12.0 - u * 44.0)
-		pts.append_array([q, q + Vector2(sin(n * 1.7) * 0.8, -2.0 * (1.2 - u))])
-		var c := Color(1.0, 0.75 - u * 0.4, 0.25, (1.0 - u) * 0.95)
-		cols.append(c)
-	draw_multiline_colors(pts, cols, 1.1)
+		var r := 0.75 - 0.3 * u
+		oval(q, r * 1.7, r * 2.0, Color(1.0, 0.5 - u * 0.2, 0.12, (1.0 - u) * 0.3), 8)   # parıltısı
+		oval(q, r * 0.7, r, Color(1.0, 0.86 - u * 0.4, 0.45 - u * 0.25, (1.0 - u) * 0.95), 6)

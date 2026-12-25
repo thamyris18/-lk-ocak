@@ -533,7 +533,7 @@ static func _yon_parcalar(sp: Dictionary, pre: String) -> Array:
 		var o := TORSO / float(b[7])
 		# omuzlar gövdenin iki yanında: yan resimdeki kol deliği geride kaldıkça ikisi birden bir yana kayıyor,
 		# uzak kol göğsün ortasından çıkıyordu; ikilinin ortası gövdenin ortasına çekilir
-		var kay := clampf(float(b[2]) * 0.5 - (float(b[8]) + float(b[10])) * 0.5, -9.0, 9.0)
+		var kay := clampf(float(b[2]) * 0.5 - (float(b[8]) + float(b[10])) * 0.5, -2.25 * float(b[6]), 2.25 * float(b[6]))
 		for q in [8, 10]:
 			K.append(Vector2(float(b[q]) + kay - float(b[4]), float(b[9]) - float(b[5])) * o)
 		K.append(_kum(sp, pre + "_kum" + y))

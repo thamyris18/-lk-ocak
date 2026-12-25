@@ -1,5 +1,5 @@
 """3. aşama ve sonraki görselleri (assets/kaynak/8..20) keser ve Godot için ikinci sprite sayfasını üretir:
-godot/assets/atlas2.png + atlas2.json. Kayıt biçimi atlas.json ile aynı: [sx, sy, w, h, ax, ay, K].
+assets/sayfa/atlas2.png + atlas2.json. Kayıt biçimi atlas.json ile aynı: [sx, sy, w, h, ax, ay, K].
 Her hücredeki parçalar ızgaraya göre toplanır; bir hayvanın tüm kareleri aynı ölçekle küçültülür.
 Çalıştır: python3 tools/godot_yeni_sprite.py"""
 import json, os
@@ -598,7 +598,7 @@ for n in list(out):
 # kamp ateşi: atlas.png'deki fire0..3 ayrı çizimler, taş halka her karede farklı (oyunda zıplıyordu).
 # Sabit halka (fire0'dan, üstteki alevler silinmiş) + her kareden yalnız alev katmanı.
 def fire_split():
-    GOD = os.path.join(ROOT, "godot/assets/")
+    GOD = os.path.join(ROOT, "assets/sayfa/")
     aj = json.load(open(GOD + "atlas.json"))
     A = np.asarray(Image.open(GOD + "atlas.png").convert("RGBA")).astype(float)
     FW, FH, FX, FY = 150, 150, 75, 110
@@ -653,6 +653,6 @@ for n, it in items:
     px, py = pos[n]
     sheet.paste(img, (px, py))
     meta[n] = [px, py, img.width, img.height, round(ax, 1), round(ay, 1), K] + [round(float(q), 1) for q in it[3:]]
-sheet.save(os.path.join(ROOT, "godot/assets/atlas2.png"))
-json.dump(meta, open(os.path.join(ROOT, "godot/assets/atlas2.json"), "w"))
+sheet.save(os.path.join(ROOT, "assets/sayfa/atlas2.png"))
+json.dump(meta, open(os.path.join(ROOT, "assets/sayfa/atlas2.json"), "w"))
 print("ok", len(meta), sheet.size)

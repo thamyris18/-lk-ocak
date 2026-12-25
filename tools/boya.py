@@ -192,6 +192,6 @@ def donanim(A):
 
 
 if __name__ == "__main__":
-    A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "godot/assets")
+    A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets/sayfa")
     koyluler(A)
     donanim(A)

@@ -2,7 +2,7 @@ extends SceneTree
 ## Zorlama testi: farklı tohum, zorluk ve harita türlerinde oyunu uzun süre rastgele oynatır.
 ## Rastgele araştırma, bina, rol, olay seçimi, ritüel, sefer, izci; ara ara kaydedip yeniden yükler.
 ## Değişmezleri denetler (eksi kaynak, NaN, harita dışı köylü, takılan iş). Çalıştır:
-## godot --headless --path godot --script res://tests/chaos_test.gd [-- gün tohum_sayısı]
+## godot --headless --path godot --script res://tests/chaos_test.gd [-- gün oyun_sayısı [ilk_tohum]]
 
 var g: Game
 var bad := []
@@ -189,7 +189,7 @@ func _init() -> void:
 	var n := int(args[1]) if args.size() > 1 else 4
 	var maps: Array = Game.MAPS.keys()
 	var first := int(args[2]) if args.size() > 2 else 0
-	for k in range(first, n):
+	for k in range(first, first + n):
 		play(101 + k, k % 3, maps[k % maps.size()], days)
-	print("sonuç: %d sorun" % bad.size())
-	quit()
+	print("sonuç: %d sorun, %d oyun" % [bad.size(), n])
+	quit(0 if bad.is_empty() and n > 0 else 1)

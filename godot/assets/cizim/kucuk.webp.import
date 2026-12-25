@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bx5wlpqcjm0r8"
-path="res://.godot/imported/atlas3.png-8b7024fb73bda3ee2d9bd299f106bb87.ctex"
+uid="uid://bghjc8ylqmu0c"
+path="res://.godot/imported/kucuk.webp-75aeb2bd92dfcea2a5a4d1e156a500bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/atlas3.png"
-dest_files=["res://.godot/imported/atlas3.png-8b7024fb73bda3ee2d9bd299f106bb87.ctex"]
+source_file="res://assets/cizim/kucuk.webp"
+dest_files=["res://.godot/imported/kucuk.webp-75aeb2bd92dfcea2a5a4d1e156a500bc.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.82
+compress/lossy_quality=0.97
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -31,10 +31,10 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

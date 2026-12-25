@@ -1,4 +1,4 @@
-"""Dördüncü resim sayfası: godot/assets/atlas4.png + atlas4.json
+"""Dördüncü resim sayfası: assets/sayfa/atlas4.png + atlas4.json
  - evlerin çeşitleri: <ad>_v0.._v3 (çatı rengi, yönü ve koyu dış gölgesi ayrı; v1 ve v3 aynalı) + "_snow"
  - korkuluk, avlu çiti, avlu eşyası (tools/blender/koy.py çıktıları)
 Çalıştır (depo kökünden): python3 tools/koy_paketle.py <blender çıktı klasörü>
@@ -9,7 +9,7 @@ from PIL import Image
 from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kar
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'godot', 'assets')
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sayfa')
 KS = 0.8
 def yukle(n): return Image.open(f'{A}/{n}.png').convert('RGBA'), json.load(open(f'{A}/{n}.json'))
 S = [yukle('atlas'), yukle('atlas2')]

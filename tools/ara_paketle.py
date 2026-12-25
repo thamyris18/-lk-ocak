@@ -94,7 +94,7 @@ def sira():
     r = c * np.array([.62, .54, .45]) * (1 + .10 * lif[..., None] + .18 * (da[..., None] - .5)); return cikar(np.dstack([c * (1 - m[..., None]) + r * m[..., None], a[..., 3]])), ax, ay, k
 
 def aniz(v):
-    """karlı tarlada anız: dibi karda, ucu soluk (ekin.png'nin 4. satırından)"""
+    """karlı tarlada anız: dibi karda, ucu soluk (assets/sayfa/ekin.png'nin 4. satırından; eski 3 piksel/birimlik sayfa yalnız bunun için duruyor)"""
     c = Image.open(f'{A}/ekin.png').convert('RGBA').crop((v * 288, 864, v * 288 + 288, 1080)); b = c.getbbox(); a = np.asarray(c.crop(b), np.float32) / 255; h, w = a.shape[:2]; al_ = a[..., 3]
     ust = np.zeros((h, w), np.float32); d = np.zeros(w, np.float32)
     for y in range(h): d = np.where(al_[y] > .35, d + 1, 0); ust[y] = d                                                                       # sapın ucundan aşağı uzaklık

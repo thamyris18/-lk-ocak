@@ -180,6 +180,9 @@ func _ready() -> void:
 	add_child(ground)
 	view = Node2D.new()
 	view.set_script(load("res://scripts/world_view.gd"))
+	var km := ShaderMaterial.new()
+	km.shader = load("res://scripts/keskin.gdshader")
+	view.material = km
 	view.g = g
 	add_child(view)
 	fog = Node2D.new()
@@ -248,7 +251,7 @@ func _ready() -> void:
 		JavaScriptBridge.pwa_update_available.connect(_pwa_update)
 		if JavaScriptBridge.pwa_needs_update():
 			_pwa_update.call_deferred()
-	var hs := str(JavaScriptBridge.eval("decodeURIComponent(location.hash)")) if OS.has_feature("web") else ""
+	var hs := str(JavaScriptBridge.eval("decodeURIComponent(location.hash)")) if OS.has_feature("web") else OS.get_environment("ILKOCAK_DENEME")   # bilgisayarda deneme adresi ortam değişkeninden
 	hs = hs.replace(" ", "").to_lower()   # "# demoharita", "#DemoHarita" de çalışsın
 	if hs.begins_with("#acik"):
 		# açık harita: yeni bir oyun, bütün harita görünür; kayıt yapılmaz (asıl kayda dokunmaz)
@@ -901,6 +904,62 @@ func _ready() -> void:
 			if hs != "#demokisoyun":
 				cam.position = Game.iso(kc[1].x, kc[1].y) if hs == "#demokartopu" else Game.iso(kc[0].x + kc[0].job.d[0] * 2.0, kc[0].y + kc[0].job.d[1] * 2.0)
 				cam.zoom = Vector2(2.8, 2.8)
+		elif hs.begins_with("#demosuru"):
+			# yürüyen hayvanlar yan yana: #demosuru, #demosurukis, #demosurugece (kurtlar)
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.wild = []
+			g.deer = []
+			g.t = floorf(g.t / Game.DAY) * Game.DAY + Game.DAY * (0.93 if hs == "#demosurugece" else 0.4)
+			if hs == "#demosurukis":
+				g.day = Game.SDAYS * 3 + 1
+				g.snow = 1.0
+				g.t = g.day * Game.DAY + Game.DAY * 0.4
+			var fy := g.fire()
+			var ym := Vector2(fy.i + 20.5, fy.j + 0.5)
+			var eb := 9999
+			for q0 in 200:   # su ve bina olmayan bir yer; ağaçları kaldırılır
+				var yc := (Vector2.from_angle(q0 * 0.9) * (12.0 + q0 * 0.12) + Vector2(fy.i, fy.j)).floor()
+				var kp := 0
+				for k in range(-7, 8):
+					for m in range(-5, 6):
+						var i: int = int(yc.x) + k + floori(m / 2.0)
+						var j: int = int(yc.y) - k + ceili(m / 2.0)
+						if not g.inb(i, j) or g.T(i, j).t == "w" or g.bld_at[j * Game.N + i] != null:
+							kp += 1
+				if kp < eb:
+					eb = kp
+					ym = yc + Vector2(0.5, 0.5)
+			for j in range(int(ym.y) - 9, int(ym.y) + 10):
+				for i in range(int(ym.x) - 9, int(ym.x) + 10):
+					if g.inb(i, j) and absi((i - int(ym.x)) + (j - int(ym.y))) < 6 and g.res_at[j * Game.N + i] != null:
+						g._bury_res(j * Game.N + i)
+			g.seen.fill(1)
+			g.fog_full = true
+			g.speed = 1
+			if eb < 9999:
+				var L := [["deer", -5, -3], ["deer", -2, -3], ["ibex", 1, -3], ["goat", -4, -1], ["goat", -1, -1], ["sheep", 1, -1], ["sheep", -5, 1], ["sheep", -3, 1], ["dog", 0, 1], ["wolf", -4, 3], ["wolf", -1, 3]]
+				for q in L:
+					var x: float = ym.x + q[1] + q[2] / 2.0
+					var y: float = ym.y - q[1] + q[2] / 2.0
+					var a3: Dictionary
+					if q[0] == "deer":
+						a3 = g._deer(x, y, 0)
+						g.deer.append(a3)
+					elif q[0] == "dog" or q[0] == "wolf":
+						a3 = {"kind": "wolf", "x": x, "y": y, "hp": 3, "path": [Vector2(x + 5.0, y - 5.0)], "rt": 60.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": q[1] == -1, "life": 25.0, "tgt": null, "ag": 0.0, "ad": 0.0, "run": true}
+						(g.dogs if q[0] == "dog" else g.wolves).append(a3)
+						continue
+					else:
+						a3 = g._wild(q[0], x, y)
+						g.wild.append(a3)
+					a3.tx = x + 5.0
+					a3.ty = y - 5.0
+					a3.wp = []
+				cam.position = Game.iso(ym.x, ym.y)
+				cam.zoom = Vector2(2.0, 2.0)
 		elif hs.begins_with("#demogok-"):
 			# gökyüzü: #demogok-<kusak|isik>
 			g.tut = -1
@@ -2057,7 +2116,7 @@ func _process(dt: float) -> void:
 		perf_t -= dt
 		if perf_t <= 0:
 			perf_t = 2.0
-			print("PERF fps=%d proc=%.1fms world=%.1fms draws=%d objs=%d zoom=%.2f wx=%.1f edge=%.1f ref=%.1f" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000, view.draw_us / 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), cam.zoom.x, wx_node.us / 1000.0, ui.edges.us / 1000.0, ui.ref_us / 1000.0])
+			print("PERF fps=%d proc=%.1fms world=%.1fms draws=%d objs=%d zoom=%.2f wx=%.1f edge=%.1f ref=%.1f resim=%.0fMB" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000, view.draw_us / 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), cam.zoom.x, wx_node.us / 1000.0, ui.edges.us / 1000.0, ui.ref_us / 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0])
 	dt = minf(dt, 0.1)
 	if sim_running():
 		var s := dt * g.speed

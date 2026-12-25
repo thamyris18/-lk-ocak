@@ -40,8 +40,8 @@ def karga(m, gm, p, k=1.0):
 
 def korkuluk(cs, snow=0):
     reset(701 + cs); wd = mat('wd', WOOD, 5, (3, 3, .7), .6, snow=snow, rand=.12); rp = mat('rp', ROPE, 30, rand=.1); sm = mat('sm', STRAW, 12, bump=0, rand=.05, snow=snow)
-    dr = mat('dr', [(.12, .055, .028), (.27, .135, .065), (.40, .22, .11)] if cs == 0 else [(.20, .15, .10), (.38, .30, .21), (.52, .43, .31)], 7, bump=.6, rand=.05, snow=snow)
-    kr = mat('kr', [(.055, .032, .018), (.16, .10, .055), (.30, .21, .12)], 24, bump=1.0, rand=.05, snow=snow); bn = mat('bn', KEMIK, 9, bump=.3, rand=.06); si = mat('si', [(.012, .010, .010), (.03, .026, .03)], 9, bump=.2, rough=.5)
+    dr = mat('dr', [(.12, .055, .028), (.27, .135, .065), (.40, .22, .11)] if cs == 0 else [(.20, .15, .10), (.38, .30, .21), (.52, .43, .31)], 7, bump=.6, rand=.05, snow=snow, tur='kumas')
+    kr = mat('kr', [(.055, .032, .018), (.16, .10, .055), (.30, .21, .12)], 24, bump=1.0, rand=.05, snow=snow, tur='kurk'); bn = mat('bn', KEMIK, 9, bump=.3, rand=.06); si = mat('si', [(.012, .010, .010), (.03, .026, .03)], 9, bump=.2, rough=.5)
     st = mat('st', STONE, 8, snow=snow, moss=.25); kz = mat('kz', [(.13, .025, .012), (.24, .05, .022), (.33, .09, .04)], 10, bump=.3, rand=.05)
     for i in range(6): a = math.tau * i / 6 + .4; rock(st, (.055, .047, .038), (math.cos(a) * .085, math.sin(a) * .085, 0), a, .13, 3, bury=.25)
     if snow: rock(mat('kt', KAR, 6, bump=.2, rand=0), (.19, .19, .028), (0, 0, -.012), 0, .08, 4)
@@ -66,7 +66,7 @@ def korkuluk(cs, snow=0):
     for x, z in ((-.05, .66), (.055, .58)): kumas_yama(kz if cs == 0 else kr, x, z)
     H = Vector(Q(.012, .012, .905))
     if cs == 0:                                                                       # saman şapkalı çuval baş, kolunda karga
-        cu = mat('cu', [(.36, .25, .12), (.56, .42, .23), (.70, .56, .34)], 22, bump=.6, rand=.03)
+        cu = mat('cu', [(.36, .25, .12), (.56, .42, .23), (.70, .56, .34)], 22, bump=.6, rand=.03, tur='kumas')
         o = ball(cu, H, .098, (.95, .92, 1.12), 28); rope(rp, H - UP * .098, UP, .052, 3, .009)
         for s in (-1, 1): ball(si, H + Q(s * .036, .086, -.006), .0165, (1, .7, 1.15), 12)
         tube(si, [H + Q(x, .090 - abs(x) * .28, -.040 - .012 * math.cos(x * 40)) for x in (-.036, -.018, 0, .018, .036)], .0045)

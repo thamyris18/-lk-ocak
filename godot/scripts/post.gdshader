@@ -1,7 +1,8 @@
 shader_type canvas_item;
-// Tam ekran renk ayarı: doygunluk, karşıtlık, gölgede serin / ışıkta sıcak ton, kenar koyulaşması, sabah sisi.
+// Tam ekran renk ayarı: kenar keskinliği, doygunluk, karşıtlık, gölgede serin / ışıkta sıcak ton, kenar koyulaşması, sabah sisi.
 // Dünya, gece ışıkları ve hava katmanının üstünde, arayüzün altında çalışır.
 uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap;
+uniform float kes = 0.14;            // kenar keskinliği (0 = yok); parlak ve koyu uçlarda kendiliğinden azalır
 uniform float sat = 1.1;
 uniform float con = 1.06;
 uniform float vig = 0.3;
@@ -23,7 +24,16 @@ float vnoise(vec2 p) {
 }
 
 void fragment() {
-	vec3 c = texture(scr, SCREEN_UV).rgb;
+	vec3 c = textureLod(scr, SCREEN_UV, 0.0).rgb;
+	vec2 px = SCREEN_PIXEL_SIZE;
+	vec3 y1 = textureLod(scr, SCREEN_UV - vec2(0.0, px.y), 0.0).rgb;
+	vec3 y2 = textureLod(scr, SCREEN_UV + vec2(0.0, px.y), 0.0).rgb;
+	vec3 y3 = textureLod(scr, SCREEN_UV - vec2(px.x, 0.0), 0.0).rgb;
+	vec3 y4 = textureLod(scr, SCREEN_UV + vec2(px.x, 0.0), 0.0).rgb;
+	vec3 mn = min(c, min(min(y1, y2), min(y3, y4)));
+	vec3 mx = max(c, max(max(y1, y2), max(y3, y4)));
+	vec3 kw = -kes * sqrt(clamp(min(mn, 1.0 - mx) / max(mx, vec3(0.0001)), 0.0, 1.0));
+	c = clamp((c + (y1 + y2 + y3 + y4) * kw) / (1.0 + 4.0 * kw), 0.0, 1.0);
 	if (cloud > 0.001) {
 		vec2 w = cam_tl + SCREEN_UV * cam_sz;
 		vec2 q = w * vec2(0.0016, 0.0032) + vec2(ctime * 0.010, ctime * 0.004);

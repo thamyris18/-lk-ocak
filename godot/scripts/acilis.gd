@@ -186,4 +186,5 @@ func kapat(hiz: int) -> void:
 	tw.tween_property(self, "modulate:a", 0.0, 0.45)
 	tw.tween_callback(func():
 		visible = false
+		sahne._tex.clear()   # büyük manzara oyun sırasında bellekte durmasın
 		mouse_filter = Control.MOUSE_FILTER_STOP)

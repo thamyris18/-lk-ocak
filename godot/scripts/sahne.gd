@@ -66,7 +66,7 @@ const S := {
 	"s_gozler": ["gece", [["*gozler", 0.74, 0.74, 0.2], ["r_oak1", 0.86, 0.96, 1.25], ["*ates", 0.38, 0.95, 0.44], ["@m4", 0.26, 0.95, 0.66, false, "idle", "spear"], ["@f2", 0.15, 0.95, 0.62, false, "sit", ""]]],
 	"s_yavru": ["gun", [["dog_sit|e8b768", 0.6, 0.94, 0.34, true], ["r_rock2", 0.7, 0.9, 0.6], ["r_rock", 0.53, 0.97, 0.3], ["@f5", 0.42, 0.95, 0.66, false, "kneel", ""], ["@m3", 0.3, 0.95, 0.68, false, "idle", ""]]],
 	"s_in": ["gece", [["sp_cave", 0.72, 0.95, 1.0], ["*gozler", 0.72, 0.8, 0.17], ["@m4", 0.22, 0.95, 0.64, false, "spear", "spear"], ["@m8", 0.33, 0.96, 0.66, false, "spear", "spear"], ["@f7", 0.43, 0.95, 0.64, false, "idle", ""]]],
-	"s_bekci": ["gece", [["*gozler", 0.2, 0.66, 0.2], ["wolf_run0", 0.62, 0.93, 0.36], ["wolf_run2", 0.76, 0.9, 0.34], ["wolf_run1", 0.89, 0.94, 0.36], ["r_oak2", 0.1, 0.96, 1.2]]],
+	"s_bekci": ["gece", [["*gozler", 0.2, 0.66, 0.2], ["wolf_run0", 0.62, 0.93, 0.36], ["wolf_run4", 0.76, 0.9, 0.34], ["wolf_run7", 0.89, 0.94, 0.36], ["r_oak2", 0.1, 0.96, 1.2]]],
 	"s_golge": ["gun", [["b_menhir", 0.6, 0.93, 0.95], ["dc_stone0", 0.46, 0.96, 0.12], ["dc_stone1", 0.41, 0.93, 0.12], ["dc_stone0", 0.37, 0.89, 0.11], ["dc_stone1", 0.34, 0.85, 0.1], ["@c1", 0.28, 0.96, 0.48, false, "bend", ""], ["@m9", 0.78, 0.95, 0.66, true, "idle", "staff"]]],
 	"s_kazik": ["gun", [["hk_kazik", 0.62, 0.98, 0.85], ["@m9", 0.3, 0.95, 0.66, false, "idle", "staff"], ["@m1", 0.4, 0.95, 0.66, false, "idle", "hammer"], ["@f8", 0.88, 0.95, 0.62, true, "carry", "c_wood"]]],
 	"s_tasima": ["aksam", [["hl_rock0|a9bcd8", 0.68, 0.94, 0.62], ["@m1", 0.5, 0.95, 0.64, false, "walk", ""], ["@m4", 0.41, 0.96, 0.66, false, "walk", ""], ["@f6", 0.32, 0.95, 0.63, false, "walk", ""], ["@m8", 0.23, 0.96, 0.66, false, "walk", ""], ["@m3", 0.86, 0.95, 0.66, true, "bend", ""]]],
@@ -84,7 +84,7 @@ const S := {
 	"s_bekleyis": ["gece", [["*su", 0.62, 0.84, 0.28], ["*ates", 0.3, 0.92, 0.46], ["@c1", 0.42, 0.95, 0.46, false, "sit", ""], ["@c2", 0.49, 0.96, 0.44, false, "sit", ""], ["@f4", 0.18, 0.94, 0.62, false, "idle", ""]]],
 	"s_el": ["gun", [["sp_cave", 0.66, 0.96, 1.05], ["*eller", 0.66, 0.66, 0.2], ["@c1", 0.5, 0.96, 0.48, false, "idle", ""], ["@m9", 0.36, 0.95, 0.66, false, "idle", "staff"], ["@f4", 0.24, 0.95, 0.63, false, "idle", ""], ["r_bush0", 0.9, 0.95, 0.4]]],
 	"s_el2": ["aksam", [["sp_cave", 0.5, 0.94, 1.1], ["*eller", 0.5, 0.62, 0.24], ["@m9", 0.38, 0.95, 0.64, false, "uzan", ""], ["@f3", 0.62, 0.95, 0.62, true, "uzan", ""], ["@c1", 0.7, 0.97, 0.46, true, "idle", ""], ["@m4", 0.8, 0.95, 0.65, true, "idle", ""], ["@f7", 0.22, 0.95, 0.62, false, "idle", ""], ["*ates", 0.12, 0.96, 0.42]]],
-	"s_coban": ["aksam", [["@m6", 0.4, 0.93, 0.64, false, "kaval", ""], ["goat_graze", 0.53, 0.92, 0.24], ["goat_walk1", 0.62, 0.95, 0.26, true], ["goat_walk3", 0.72, 0.91, 0.24, true], ["goat_graze", 0.82, 0.95, 0.26], ["goat_walk0", 0.91, 0.92, 0.24, true], ["r_oak1", 0.12, 0.93, 1.1]]],
+	"s_coban": ["aksam", [["@m6", 0.4, 0.93, 0.64, false, "kaval", ""], ["goat_graze", 0.53, 0.92, 0.24], ["goat_walk1", 0.62, 0.95, 0.26, true], ["goat_walk8", 0.72, 0.91, 0.24, true], ["goat_graze", 0.82, 0.95, 0.26], ["goat_walk0", 0.91, 0.92, 0.24, true], ["r_oak1", 0.12, 0.93, 1.1]]],
 	"s_coban2": ["gece", [["*ates", 0.5, 0.95, 0.46], ["@m6", 0.36, 0.95, 0.62, false, "kaval", ""], ["@c1", 0.62, 0.96, 0.46, true, "sit", ""], ["@c2", 0.7, 0.97, 0.45, true, "sit", ""], ["@f3", 0.8, 0.95, 0.6, true, "sit", ""], ["goat_graze", 0.2, 0.94, 0.24]]],
 	"s_coban3": ["gun", [["@c1", 0.48, 0.96, 0.48, true, "kaval", ""], ["@m6", 0.36, 0.95, 0.66, false, "idle", ""], ["@f4", 0.64, 0.95, 0.62, true, "dance", ""], ["b_pen", 0.84, 0.93, 0.7], ["goat_graze", 0.22, 0.94, 0.25], ["goat_walk1", 0.12, 0.96, 0.25]]],
 	"s_araba": ["gun", [["ar_cuval", 0.56, 0.95, 0.52], ["r_bush0", 0.84, 0.94, 0.42], ["@m4", 0.36, 0.95, 0.66, false, "kneel", ""], ["@f7", 0.24, 0.95, 0.64, false, "idle", "spear"], ["dc_stone0", 0.68, 0.97, 0.1]]],
@@ -132,6 +132,7 @@ func _process(dt: float) -> void:
 
 func _bg(n: String) -> Texture2D:
 	if not _tex.has(n):
+		_tex.clear()      # bellekte tek manzara durur
 		var p := "res://assets/manzara/%s.png" % n
 		_tex[n] = load(p) if ResourceLoader.exists(p) else null
 	return _tex[n]
@@ -153,7 +154,7 @@ func _draw() -> void:
 		# genişliğe oturur; üstten ve alttan kırpılır, orman çizgisi hep görünür
 		var k := t.get_width() / w
 		var sh := minf(t.get_height(), h * k)
-		draw_texture_rect_region(t, Rect2(0, 0, w, h), Rect2(0, clampf(232.0 - sh * 0.6, 0.0, t.get_height() - sh), t.get_width(), sh))
+		draw_texture_rect_region(t, Rect2(0, 0, w, h), Rect2(0, clampf(t.get_height() * 0.61 - sh * 0.6, 0.0, t.get_height() - sh), t.get_width(), sh))
 	var tint: Color = {"gun": Color.WHITE, "aksam": Color(1.0, 0.87, 0.76), "acilis": Color(1.0, 0.86, 0.74), "gece": Color(0.56, 0.62, 0.84), "kis": Color(0.93, 0.95, 1.0)}[bg]
 	var parts: Array = sh_[1].duplicate()
 	var sira := func(q): return {"*su": 0.5, "*gunes": 0.1, "*gozler": 2.0, "*eller": 0.965, "*volkan": 0.05, "*kul": 3.0}.get(q[0], q[2])

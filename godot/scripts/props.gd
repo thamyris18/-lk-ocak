@@ -9,7 +9,7 @@ const STONE := Color(0.6, 0.58, 0.54)
 ## savaşçı donanımı ayrı sayfada (assets/silah.png, tools/blender/silah.py)
 static var sil: Texture2D
 static var SJ := {}
-static var ot_tex: Texture2D   # atlas3 (ot sepeti)
+static var ot_tex: Texture2D   # ot sepetinin sayfası (köylü parçalarından ayrı)
 
 static func silah_yukle() -> void:
 	if sil == null:
@@ -20,7 +20,7 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: 
 	if n == "c_lif":   # hasat edilen pamuk: sepet, hep dik durur
 		_spr(ci, sil, SJ.sl_lif, at, 0.0, p, f, k)
 		return
-	if n == "c_ot":   # ot sepeti (üçüncü sayfada)
+	if n == "c_ot":   # ot sepeti
 		_spr(ci, ot_tex, sp.c_ot, at, 0.0, p, f, k)
 		return
 	if n.begins_with("sl_"):

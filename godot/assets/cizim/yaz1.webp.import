@@ -2,24 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcn0gqljsfw66"
-path="res://.godot/imported/atlas.png-660585e3342555707017f1290faf6341.ctex"
+uid="uid://dltl235cdw55f"
+path="res://.godot/imported/yaz1.webp-812595c555b2faf27b49b2c7f9b7104e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/atlas.png"
-dest_files=["res://.godot/imported/atlas.png-660585e3342555707017f1290faf6341.ctex"]
+source_file="res://assets/cizim/yaz1.webp"
+dest_files=["res://.godot/imported/yaz1.webp-812595c555b2faf27b49b2c7f9b7104e.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=4
+compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=1
+compress/rdo_quality_loss=2.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -31,10 +31,10 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -1361,7 +1361,8 @@ func _init():
 	gku.st.w = 60
 	ok.append(["küçük köyde odun azalınca yönetici oduncu ayırır (%d yetişkin, %d oduncu)" % [gku.adults().size(), ku0], ku0 >= 1])
 	# köylü önden ve arkadan: her görünüşün resmi var, yön doğru seçilir
-	var asp: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/atlas2.json"))
+	Cizim.yukle()
+	var asp: Dictionary = Cizim.SP
 	var eksik_yon := []
 	for n in asp:
 		if n.length() > 5 and n[0] == "p" and n[1] in "mfc" and n[2].is_valid_int() and n.get_slice("_", 1) in ["head", "body", "thigh", "shin"]:
@@ -1369,8 +1370,24 @@ func _init():
 				if not asp.has(n + y):
 					eksik_yon.append(n + y)
 	ok.append(["her köylü parçasının önden ve arkadan resmi var %s" % [eksik_yon.slice(0, 3)], eksik_yon.is_empty() and asp.has("pm00_headf")])
+	# çizim sayfaları (tools/ayrinti_paketle.py): tek dokudan çizilenler aynı sayfada, hiçbir resim sayfadan taşmıyor
+	var sy_koy := {}
+	var sy_ot := {}
+	var sy_tas := []
+	for n in asp:
+		var sy: Texture2D = Cizim.SAYFA[n]
+		if n.length() > 5 and n[0] == "p" and n[1] in "mfcpx" and (n[2] == "_" or n[2].is_valid_int()):
+			sy_koy[sy] = 1
+		elif n.begins_with("ot0_") or n.begins_with("cicek"):
+			sy_ot[sy] = 1
+		var z: Array = asp[n]
+		if z[0] < 0 or z[1] < 0 or z[0] + z[2] > sy.get_width() or z[1] + z[3] > sy.get_height():
+			sy_tas.append(n)
+	ok.append(["köylü parçaları tek sayfada, ot ve çiçek tek sayfada, taşan resim yok %s" % [sy_tas.slice(0, 3)], sy_koy.size() == 1 and sy_ot.size() == 1 and sy_tas.is_empty()])
+	var ek_yok := range(64).filter(func(q): return not asp.has("ek%d_%d" % [q / 4, q % 4]))
+	ok.append(["her ekin evresinin dört çeşidi ve kart resmi var", ek_yok.is_empty() and asp.has("ek_simge")])
 	# ev çeşitleri ve avlular (tools/koy_paketle.py, avlu.gd)
-	var a4: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/atlas4.json"))
+	var a4: Dictionary = Cizim.SP
 	var ek4 := []
 	for n in ["b_hut", "b_hut_a1", "b_hut_a2", "b_hut_a3", "b_hut_a4", "b_longhouse_a2", "b_longhouse_a3", "b_longhouse_a4", "b_store", "b_store_a1", "b_store_a2", "b_store_a3", "b_store_a4", "b_granary_a2", "b_granary_a3", "b_granary_a4"]:
 		for cs4 in (4 if n.contains("hut") or n.contains("house") else 2):
@@ -3828,7 +3845,7 @@ func _bostakiler(ok: Array) -> void:
 	g9.load_data(JSON.parse_string(JSON.stringify(bs2)))
 	ok.append(["boş işler kayda girmez, köy açılır", g9.vil.size() == gb.vil.size() and g9.vil.all(func(q): return q.job == null)])
 	# iş rengi: her yetişkin görünüşünün üç yönde boyalı kumaşı var, gövdeyle aynı dönme noktasında
-	var at2: Dictionary = JSON.parse_string(FileAccess.open("res://assets/atlas2.json", FileAccess.READ).get_as_text())
+	var at2: Dictionary = Cizim.SP
 	var kum_ok := true
 	for cs5 in ["m", "f"]:
 		for q in Game.LOOKS:

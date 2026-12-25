@@ -83,8 +83,6 @@ var kp_badge: Label
 var ust_c := {}   # üst şeritteki doluluk çubukları
 var gok: Control   # günün saati
 var acilis
-var atlas: Texture2D
-var SP := {}
 
 func _ready() -> void:
 	var root := Control.new()
@@ -897,12 +895,10 @@ func _sekme_basa(s: PanelContainer, row: Control) -> void:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func _icon(n: String) -> TextureRect:
-	if atlas == null:
-		atlas = load("res://assets/atlas.png")
-		SP = JSON.parse_string(FileAccess.open("res://assets/atlas.json", FileAccess.READ).get_as_text())
-	var s: Array = SP[n] if n != "ic_drop" else [1558, 1256, 48, 72]   # damla: yağmur simgesinin kırpılmışı
+	Cizim.yukle()
+	var s: Array = Cizim.SP[n]
 	var at := AtlasTexture.new()
-	at.atlas = atlas
+	at.atlas = Cizim.SAYFA[n]
 	at.region = Rect2(s[0], s[1], s[2], s[3])
 	var tr := TextureRect.new()
 	tr.texture = at
@@ -1032,13 +1028,9 @@ class BIcon extends Control:
 			if v != dim:
 				dim = v
 				queue_redraw()
-	const ALT := {"yik": "camp_ruin", "kapi": "kapi_x0", "iskele": "kayik_x", "bahce": "bh_elma", "field": "f_ripe", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "kopru": "kp_x0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
+	const ALT := {"yik": "camp_ruin", "kapi": "kapi_x0", "iskele": "kayik_x", "bahce": "bh_elma", "field": "ek_simge", "anit": "b_anit", "tower": "b_tower", "market": "b_market", "road": "yol0", "kopru": "kp_x0", "fence": "wl_fence_seg", "wall": "wl_wall_seg", "swall": "wl_swall_seg"}
 	func _draw() -> void:
 		var name := ""
-		if kind == "field":   # küçük tarla (tools/ekin.py)
-			var fsc := minf((size.x - 4) / 570.0, (size.y - 2) / 348.0)
-			draw_texture_rect_region(view.ekin, Rect2(Vector2((size.x - 570 * fsc) * 0.5, size.y - 348 * fsc - 1), Vector2(570, 348) * fsc), Rect2(0, 1080, 570, 348), Color(1, 1, 1, 0.55 if dim else 1.0))
-			return
 		if ALT.has(kind):
 			name = ALT[kind]
 		elif not kind.begins_with("zone"):
@@ -1506,8 +1498,10 @@ func _ekin_btn(ek: String) -> Button:
 	var b := _sec_btn(Vector2(94, 46))
 	b.add_theme_font_size_override("font_size", 13)
 	var tx := AtlasTexture.new()
-	tx.atlas = load("res://assets/ekin.png")
-	tx.region = main.view.ekin_bolge(main.view.EKS[ek][3])
+	var en := "ek%d_0" % main.view.EKS[ek][3]
+	var er: Array = Cizim.SP[en]
+	tx.atlas = Cizim.SAYFA[en]
+	tx.region = Rect2(er[0], er[1], er[2], er[3])
 	b.icon = tx
 	b.add_theme_constant_override("icon_max_width", 30)
 	b.add_theme_constant_override("h_separation", 3)

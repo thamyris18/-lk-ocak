@@ -391,10 +391,7 @@ static func ciz(ci: CanvasItem, view, n: String, rc: Rect2, col := Color.WHITE, 
 		return
 	var src: Rect2
 	var tx: Texture2D
-	if n == "ic_drop":   # damla: yağmur simgesinin kırpılmışı
-		tx = view.sheet_of("ic_rain")
-		src = Rect2(1558, 1256, 48, 72)
-	elif view.SP.has(n):
+	if view.SP.has(n):
 		var s: Array = view.SP[n]
 		tx = view.sheet_of(n)
 		src = Rect2(s[0], s[1], s[2], s[3])
@@ -433,17 +430,13 @@ class Resim extends Control:
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
+		var n := ad
 		if ad == "@tarla":   # küçük tarla (tools/ekin.py)
-			var k := size.x / 570.0
-			draw_texture_rect_region(ui.main.view.ekin, Rect2(0, (size.y - 348 * k) * 0.5, size.x, 348 * k), Rect2(0, 1080, 570, 348))
-			return
-		if ad.begins_with("@to_"):   # tohum: o ekinin olgun öbeği
-			var vw = ui.main.view
-			var bg: Rect2 = vw.ekin_bolge(vw.EKS[ad.substr(4)][3])
-			draw_texture_rect_region(vw.ekin, Rect2(-size.x * 0.12, (size.y - size.x * 0.93) * 0.5, size.x * 1.24, size.x * 0.93), bg)
-			return
+			n = "ek_simge"
+		elif ad.begins_with("@to_"):   # tohum: o ekinin olgun öbeği
+			n = "ek%d_0" % ui.main.view.EKS[ad.substr(4)][3]
 		var S = load("res://scripts/stil.gd")
-		S.ciz(self, ui.main.view, ad, Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.45) if soluk else Color.WHITE)
+		S.ciz(self, ui.main.view, n, Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.45) if soluk else Color.WHITE)
 
 static func resim(ui, ad: String, b := 22.0) -> Resim:
 	var r := Resim.new()

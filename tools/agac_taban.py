@@ -3,7 +3,7 @@ gibi durmasın, zemine karışsın. Gövde ve kökler kalır.
 
 - fade_base(img, ax, ay): PIL RGBA resim + taban noktası (resim pikseli) → yeni resim
 - doğrudan çalıştırılınca: assets/atlas.png (eski HTML sayfası, kaynak olarak dokunulmaz) içindeki
-  r_pine, r_oak0..3 resimlerini işleyip godot/assets/atlas.png'ye yazar (her çalıştırmada kaynaktan; tekrar güvenli).
+  r_pine, r_oak0..3 resimlerini işleyip assets/sayfa/atlas.png'ye yazar (her çalıştırmada kaynaktan; tekrar güvenli).
   atlas2'deki mevsim ağaçları godot_yeni_sprite.py içinde aynı işlemden geçer.
 """
 import os, json
@@ -45,4 +45,4 @@ if __name__ == "__main__":
         out.paste(Image.new("RGBA", piece.size, (0, 0, 0, 0)), box[:2])
         out.paste(piece, box[:2])
         print(n, "tamam")
-    out.save(os.path.join(ROOT, "godot/assets/atlas.png"), optimize=True)
+    out.save(os.path.join(ROOT, "assets/sayfa/atlas.png"), optimize=True)

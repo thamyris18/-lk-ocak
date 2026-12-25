@@ -76,7 +76,7 @@ def ak(im, ad, yan):
 
 
 def main(bak=None):
-    A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "godot/assets")
+    A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets/sayfa")
     j = json.load(open(f"{A}/atlas2.json"))
     at = Image.open(f"{A}/atlas2.png").convert("RGBA")
     for k in [k for k in j if re.match(r"p[mf]\d\d_ak[fb]?$", k)]:

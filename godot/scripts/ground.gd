@@ -25,8 +25,8 @@ class Chunk extends Node2D:
 		gr.draw_chunk(self, ci, cj, pass_i)
 
 func _ready() -> void:
-	at3 = load("res://assets/atlas3.png")
-	SP3 = JSON.parse_string(FileAccess.open("res://assets/atlas3.json", FileAccess.READ).get_as_text())
+	Cizim.yukle()
+	ot_sayfa = Cizim.SAYFA.ot0_0
 	for k in ["g", "d", "s", "w"]:
 		for q in 4:
 			tex[k + str(q)] = load("res://assets/ground/%s%d.png" % [k, q])
@@ -165,21 +165,20 @@ func _tufts(ci: CanvasItem, bi: int, bj: int) -> void:
 			if s < 2 and h % (7 if s == 0 else 16) == 0:
 				_quad("cicek%d" % ((i / 5 * 7 + j / 5 * 3) % 4), c + Vector2(float((h >> 4) % 25) - 12.0, float((h >> 8) % 9) - 4.0), 0.7 + float((h >> 6) % 4) * 0.1, (h >> 3) % 2 == 0)
 	if not _ti.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _ti, _tp, PackedColorArray([Color.WHITE]), _tu, PackedInt32Array(), PackedFloat32Array(), at3.get_rid())
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _ti, _tp, PackedColorArray([Color.WHITE]), _tu, PackedInt32Array(), PackedFloat32Array(), ot_sayfa.get_rid())
 
-var at3: Texture2D
-var SP3 := {}
+var ot_sayfa: Texture2D   # ot ve çiçek resimlerinin sayfası (tools/ayrinti_paketle.py hepsini aynı sayfaya koyar)
 var _tp: PackedVector2Array
 var _tu: PackedVector2Array
 var _ti: PackedInt32Array
 
 ## ot ve çiçek resimleri parça başına tek üçgen dizisinde toplanır (tek çizim komutu)
 func _quad(n: String, p: Vector2, k: float, flip: bool) -> void:
-	var z: Array = SP3[n]
+	var z: Array = Cizim.SP[n]
 	var f: float = k / z[6]
 	var x0: float = p.x - z[4] * f
 	var y0: float = p.y - z[5] * f
-	var ts := at3.get_size()
+	var ts := ot_sayfa.get_size()
 	var u0: float = z[0] / ts.x
 	var u1: float = (z[0] + z[2]) / ts.x
 	var v0: float = z[1] / ts.y

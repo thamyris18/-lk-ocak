@@ -1,4 +1,4 @@
-"""Üçüncü resim sayfası: godot/assets/atlas3.png + atlas3.json
+"""Üçüncü resim sayfası: assets/sayfa/atlas3.png + atlas3.json
  - tools/blender/yapilar.py çıktıları (kule, taş anıt, taş yol, ot, çiçek, çekiç)
  - mevcut bina/çalı/kaya resimlerinin karlı hâlleri (tools/kar.py)
  - yumuşak duman, alev, kelebek kanadı, yaprak, kar tanesi
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kar
-R = sys.argv[1]; A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'godot', 'assets')
+R = sys.argv[1]; A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sayfa')
 KS = 0.8                                     # karlı hâller %80 boyda (bellek)
 
 def load(n): return Image.open(f'{A}/{n}.png').convert('RGBA'), json.load(open(f'{A}/{n}.json'))

@@ -3487,11 +3487,14 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 	if o.path.is_empty():
 		return true
 	var sp := spd * dt
+	var iz: bool = o.has("ad")   # kurt ve köpeğin bacak karesi yürüdüğü yola göre (amble'daki gibi, ekran pikseli)
 	while sp > 0 and not o.path.is_empty():
 		var tg: Vector2 = o.path[0]
 		var dx: float = tg.x - o.x
 		var dy: float = tg.y - o.y
 		var d := sqrt(dx * dx + dy * dy)
+		if iz and d > 0.0001:
+			o.ad += minf(d, sp) * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / d
 		if absf(dx - dy) > 0.01:
 			o.face = 1 if dx - dy > 0 else -1
 		if d <= sp:
@@ -5782,7 +5785,7 @@ func spawn_wolves(n: int) -> void:
 	if sp == null:
 		return
 	for k in n:
-		wolves.append({"kind": "wolf", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 3, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "ag": 0.0})
+		wolves.append({"kind": "wolf", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 3, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "ag": 0.0, "ad": 0.0})
 	var hunters := vil.filter(func(v): return v.role == "hunt").size()
 	# uluma: kurtların yakınında, ocaktan uzakta çalışan savaşmayanlar hemen sığınağa döner
 	# (ölümlerin çoğu alacakaranlıkta uzakta işteki köylülerdi)
@@ -7413,9 +7416,9 @@ func sync_dogs(silent: bool) -> void:
 				break
 		if b == null or dogs.size() >= (count("lodge") if tech.has("kopek") else 0):
 			var f := fire()   # yavrular ocağın yanında
-			dogs.append({"x": f.i + 0.5, "y": f.j + 1.5, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false})
+			dogs.append({"x": f.i + 0.5, "y": f.j + 1.5, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false, "ad": 0.0})
 			continue
-		dogs.append({"x": b.i + 0.5, "y": b.j + 1.2, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false})
+		dogs.append({"x": b.i + 0.5, "y": b.j + 1.2, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false, "ad": 0.0})
 		if not silent:
 			toast.emit("Av kulübesine bir köpek geldi.", false)
 
@@ -9725,7 +9728,7 @@ func _x_resolve(e: Dictionary, k: int) -> void:
 					add_mood(2, 2)
 		"x_yavru":
 			if k == 0:
-				dogs.append({"x": fx, "y": fy, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false})
+				dogs.append({"x": fx, "y": fy, "path": [], "rt": 0.0, "an": 0.0, "face": 1, "bite": 0.0, "run": false, "ad": 0.0})
 				stats.pup = int(stats.get("pup", 0)) + 1   # kayıtta kalıcı olsun
 				add_mood(2, 3)
 				toast.emit("Kurt yavrusu ocağımızın köpeği oldu.", false)

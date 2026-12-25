@@ -3,7 +3,7 @@
 Başka araçlar `ekle([(ad, resim, ax, ay, k), ...])` çağırır (ara_paketle.py)."""
 import json, os, sys
 from PIL import Image
-A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'godot/assets')
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets/sayfa')
 
 def ekle(L):
     j = json.load(open(f'{A}/atlas3.json')); sayfa = Image.open(f'{A}/atlas3.png').convert('RGBA'); L = list(L); kal = []
