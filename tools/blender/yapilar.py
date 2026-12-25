@@ -552,8 +552,8 @@ def pazar(snow, part='b'):
         for i in range(4): log(wd, (.05 + i * .05, -.5, .025 + (i % 2) * .03), (.2 + i * .05, -.1, .025 + (i % 2) * .03), .024)
     render({'b': 'b_market', 's': 's_market'}[part] + ('_snow' if snow else ''), 88, 92, 24)
 
-def manzara(tur, ad=None, boy=(1200, 380), kay=.015):
-    """tören ve olay kartlarının arkası: sisli dağlar, orman, önde açık çayır (gökyüzünü tools/manzara.py koyar)"""
+def manzara(tur, ad=None, boy=(1200, 380), kay=.015, ek=None):
+    """tören ve olay kartlarının arkası: sisli dağlar, orman, önde açık çayır (gökyüzünü tools/manzara.py koyar); ek(H, fog, tur): manzara_ek.py'nin deresi, seli, yanardağı"""
     reset(31)
     s = bpy.context.scene; kis = tur == 'kis'; ak = tur in ('aksam', 'gece')
     sis = {'gun': (.55, .68, .8), 'aksam': (.78, .42, .22), 'gece': (.05, .08, .16), 'kis': (.62, .68, .76)}[tur]
@@ -598,6 +598,7 @@ def manzara(tur, ad=None, boy=(1200, 380), kay=.015):
         if c > 2600: break
     cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); s.collection.objects.link(cam); s.camera = cam; cd.sensor_width = 36; cd.lens = 25; cd.clip_end = 400
     cam.location = (0, -7.5, 2.5); cam.rotation_euler = (math.radians(87), 0, 0); cd.shift_y = kay
+    if ek: ek(H, fog, tur)
     s.render.resolution_x, s.render.resolution_y = boy; s.render.resolution_percentage = 100; s.render.filepath = f'{OUT}/manzara_{ad or tur}.png'; bpy.ops.render.render(write_still=True)
 
 def esya():

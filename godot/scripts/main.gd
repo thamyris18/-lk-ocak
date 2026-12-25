@@ -908,7 +908,7 @@ func _ready() -> void:
 				cam.position = Game.iso(kc[1].x, kc[1].y) if hs == "#demokartopu" else Game.iso(kc[0].x + kc[0].job.d[0] * 2.0, kc[0].y + kc[0].job.d[1] * 2.0)
 				cam.zoom = Vector2(2.8, 2.8)
 		elif hs.begins_with("#demosuru"):
-			# yürüyen hayvanlar yan yana: #demosuru, #demosurukis, #demosurugece (kurtlar)
+			# yürüyen hayvanlar yan yana: #demosuru, #demosurukis, #demosurugece (kurtlar), #demosurubuyuk (irileri, ayı)
 			g.tut = -1
 			g.raiders = []
 			g.wolves = []
@@ -944,6 +944,8 @@ func _ready() -> void:
 			g.speed = 1
 			if eb < 9999:
 				var L := [["deer", -5, -3], ["deer", -2, -3], ["ibex", 1, -3], ["goat", -4, -1], ["goat", -1, -1], ["sheep", 1, -1], ["sheep", -5, 1], ["sheep", -3, 1], ["dog", 0, 1], ["wolf", -4, 3], ["wolf", -1, 3]]
+				if hs == "#demosurubuyuk":
+					L = [["mammoth", -6, -4], ["rhino", -1, -4], ["bison", 3, -4], ["horse", -6, 0], ["rein", -3, 0], ["mega", 0, 0], ["ox", 4, 0], ["boar", -6, 4], ["fox", -4, 4], ["ibex", -2, 4], ["bear", 1, 4]]
 				for q in L:
 					var x: float = ym.x + q[1] + q[2] / 2.0
 					var y: float = ym.y - q[1] + q[2] / 2.0
@@ -951,9 +953,9 @@ func _ready() -> void:
 					if q[0] == "deer":
 						a3 = g._deer(x, y, 0)
 						g.deer.append(a3)
-					elif q[0] == "dog" or q[0] == "wolf":
-						a3 = {"kind": "wolf", "x": x, "y": y, "hp": 3, "path": [Vector2(x + 5.0, y - 5.0)], "rt": 60.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": q[1] == -1, "life": 25.0, "tgt": null, "ag": 0.0, "ad": 0.0, "run": true}
-						(g.dogs if q[0] == "dog" else g.wolves).append(a3)
+					elif q[0] in ["dog", "wolf", "bear"]:
+						a3 = {"kind": "bear" if q[0] == "bear" else "wolf", "x": x, "y": y, "hp": 3, "path": [Vector2(x + 5.0, y - 5.0)], "rt": 60.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": q[1] == -1, "life": 25.0, "tgt": null, "ag": 0.0, "ad": 0.0, "run": true}
+						(g.dogs if q[0] == "dog" else g.bears if q[0] == "bear" else g.wolves).append(a3)
 						continue
 					else:
 						a3 = g._wild(q[0], x, y)
@@ -2630,7 +2632,8 @@ func _hiz_tick(dt: float) -> void:
 			ui.hiz_degisti()
 	var h := 1.0 if yav != "" else float(g.speed)
 	akis = move_toward(akis, h, dt * 8.0) if sim_running() else h
-	g.an_k = 1.0 / (1.0 + 0.4 * maxf(0.0, akis - 1.0))   # 3× akışta adımlar 1,7 kat hızlanır
+	g.akis = akis
+	g.an_k = 1.0 / (1.0 + 0.4 * maxf(0.0, akis - 1.0))   # 3× akışta iş devinimi 1,7 kat hızlanır (yürüyüş: Game.devir)
 
 ## hız düğmesi: duruyorsa sürdürür, kendiliğinden yavaşladıysa hemen eski hıza döner, yoksa 1× ile 3× arasında geçer
 func hiz_bas(son: int) -> void:

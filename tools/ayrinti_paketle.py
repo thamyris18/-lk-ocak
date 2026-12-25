@@ -37,7 +37,8 @@ ARA = 4                         # resimler arası boşluk; konumlar 4'ün katı 
 YUMUSAK = {"r_pine": 0.3}       # adı böyle başlayanlarda kenarın ne kadarı modelden gelir (çam: tam alınırsa kesik kâğıt gibi durur)
 ORTALA = ("v_walk", "deer_graze", "wolf_atk")   # ayak ortasından tutturulanlar (eskiden world_view._ready yapardı)
 SAGRI = {"deer_graze": -1.55, "goat_graze": -3.9, "sheep_graze": -2.4}   # otlayan hayvanın sağrısı yürürkenkiyle aynı yere gelir (birim)
-ESKI = re.compile(r"(deer_walk|goat_walk|sheep_walk|wolf_walk|wolf_eye|wolf_run|dog_run)\d+$")
+# oyuna girmeyen kaynaklar: yerini akıcı yürüyüş kareleri (hayvan_yuru.py) ve eklemli akıncılar (akinci.py) aldı
+ESKI = re.compile(r"((deer|goat|sheep|wolf|bison|horse|rein|mega|boar|ibex|fox|afox|bear|mam|rhino)_walk|wolf_eye|wolf_run|dog_run)\d+$|rd_")
 
 
 def karli(n):
@@ -61,8 +62,8 @@ def oncelik(n):
     return 4
 
 
-KOYLU = re.compile(r"(p[mfc]\d\d_|p[px]_|v_|im_|duman|alev|fire|tac\d|cic$|kelebek|yaprak|uyku|tabure|rd_|kizak)")
-HAYVAN = re.compile(r"(deer|goat|sheep|wolf|dog|duck|goose|hare|fox|afox|beaver|boar|bear|ibex|horse|rein|bison)")
+KOYLU = re.compile(r"(p[mfcr]\d\d_|p[px]_|v_|im_|duman|alev|fire|tac\d|cic$|kelebek|yaprak|uyku|tabure|kizak)")
+HAYVAN = re.compile(r"(deer|goat|sheep|wolf|dog|duck|goose|hare|fox|afox|beaver|boar|bear|ibex|horse|rein|mega|bison|mam_|rhino)")
 SIMGE = re.compile(r"(ic_|ik_|golcuk)")
 
 
@@ -326,7 +327,7 @@ def main():
         J[n] = [ax, ay] + list(v[6:])
     B = {n: (o.shape[1], o.shape[0]) for n, o in D.items()}
     simge = sorted(n for n in D if SIMGE.match(n))
-    koylu = sorted((n for n in D if KOYLU.match(n) and not karli(n)), key=lambda n: (not re.match(r"p[mfcp]", n), n))
+    koylu = sorted((n for n in D if KOYLU.match(n) and not karli(n)), key=lambda n: (not re.match(r"p[mfcpr]", n), n))
     hayvan = sorted(n for n in D if HAYVAN.match(n) and not karli(n) and n not in koylu)
     S = [("kucuk", s, 0) for s in diz(simge, B, 1024, 4096, 1.0)]
     assert len(S) == 1
@@ -358,7 +359,7 @@ def main():
     x, y, w, h_ = cikan["ic_rain"][1:5]
     cikan["ic_drop"] = [cikan["ic_rain"][0], x + 40, y, 48, 72, 24, 36, 4]        # damla: yağmur simgesinin sağ yarısı
     assert len(cikan) == len(D) + 1, len(cikan)
-    for ne, kural in (("köylü parçaları", r"p[mfc]\d\d_|p[px]_"), ("ot ve çiçek", r"ot\d_|cicek\d")):     # Rig ve ground.gd tek doku kullanır
+    for ne, kural in (("köylü parçaları", r"p[mfcr]\d\d_|p[px]_"), ("ot ve çiçek", r"ot\d_|cicek\d")):     # Rig ve ground.gd tek doku kullanır
         assert len({q[0] for n, q in cikan.items() if re.match(kural, n)}) == 1, ne + " tek sayfada olmalı"
     with ProcessPoolExecutor(3) as h:
         for ad, boy, mb, dol in h.map(yaz, [(ad, s, {q[0]: D[q[0]] for q in s.dolu}, kal) for ad, s, kal in S]):

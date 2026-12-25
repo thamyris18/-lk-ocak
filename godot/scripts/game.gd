@@ -404,7 +404,8 @@ var st := {}
 var want := {}
 const HIZLI := 3                   # olağan akış: gün 90 saniye sürer; 1× (gün 4,5 dakika) iş yaparken ve bakarken
 var speed := HIZLI                 # oyuncunun seçtiği hız: 0 durur, 1, 3 (kendiliğinden yavaşlama main.gd'de)
-var an_k := 1.0                    # hızlı akışta kol ve bacak devinimi bu katla yavaşlar (yürüyüş pervaneye dönmesin)
+var an_k := 1.0                    # hızlı akışta iş devinimi (balta, çapa, halay) bu katla yavaşlar (pervaneye dönmesin)
+var akis := 1.0                    # oyunun şimdiki akışı (1× ya da 3×; main._hiz_tick): bacaklar gerçekte gidilen hıza uyar
 var eg_t := 0.0                    # eğlence saati (an_k ile akar): hızlı akışta halay koşuya dönmesin
 var name_idx := 0
 var ad_k := {}   # bu köyde kullanılmış adlar: aynı ad tekrar etmesin (kayda girer)
@@ -1463,7 +1464,7 @@ func war_tick() -> void:
 			var n := 3 + age + raid_size() / 2
 			for k in n:
 				var cq := land_near(camp.x, camp.y, 3.0, func() -> float: return randf())   # kamp suya yakınsa savunucu suda doğmasın
-				campers.append({"kind": "camper", "x": cq.x, "y": cq.y, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
+				campers.append({"kind": "camper", "no": campers.size(), "x": cq.x, "y": cq.y, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
 			say("Kampta %d akıncı silaha sarıldı!" % n, true, camp.x, camp.y)
 		elif camp.sp and campers.is_empty() and near.any(func(v): return d2(v.x, v.y, camp.x, camp.y) < 16):
 			say("Akıncı kampı dağıtıldı! Ganimet: 30 yiyecek, 6 deri, 3 çakmaktaşı.", false, camp.x, camp.y)
@@ -1491,6 +1492,7 @@ func war_tick() -> void:
 			camp.erase("bos")
 
 func update_campers(dt: float) -> void:
+	_ayril(campers, dt)
 	for w in campers.duplicate():
 		w.rt -= dt
 		w.bite -= dt
@@ -1499,8 +1501,8 @@ func update_campers(dt: float) -> void:
 			if chase(w, 2, 8.0) == null and camp != null and d2(w.x, w.y, camp.x, camp.y) > 9:
 				var p = astar(floori(w.x), floori(w.y), floori(camp.x), floori(camp.y), 2)
 				if p != null:
-					w.path = p
-		step_path(w, dt, 1.8)
+					w.path = _serit(w, p)
+		saldir_yuru(w, dt, 1.8)
 		bite_check(w, 20 + (6 if age >= 3 else 0), 1.3, "akıncı kampında öldü")
 		if over:
 			return
@@ -1522,8 +1524,9 @@ func spawn_horde() -> void:
 	var hp := 4 + age / 2 + (1 if tech.has("deri_zirh") else 0) + (2 if tech.has("bakir_silah") else 0)
 	for k in n + 1:
 		var chief := k == n
-		var rq := land_near(sp.x + 0.5, sp.y + 0.5, 1.5, func() -> float: return randf())   # yan kare su olabilir: akıncı suda doğup takılıyordu
-		raiders.append({"kind": "raider", "x": rq.x, "y": rq.y, "hp": hp * (4 if chief else 1), "chief": chief, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 50.0})
+		# dağınık gelirler (22 kişi tek kişi gibi üst üste yürümesin); yan kare su olabilir: akıncı suda doğup takılıyordu
+		var rq := land_near(sp.x + 0.5, sp.y + 0.5, 1.0 + sqrt(n), func() -> float: return randf())
+		raiders.append({"kind": "raider", "no": k, "x": rq.x, "y": rq.y, "hp": hp * (4 if chief else 1), "hpm": hp * (4 if chief else 1), "chief": chief, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 50.0})
 	raid_on = n + 1
 	raid_killed = 0
 	raid_stole = false
@@ -3454,7 +3457,7 @@ func amble(a: Dictionary, dt: float, spd: float) -> void:
 	a.an += dt * an_k
 	# yürünen yol ekran pikseliyle: bacak karesi buna göre (ayak kaymaz; ekranda yukarı-aşağı yol kısadır)
 	if l > 0.0001:
-		a.ad = float(a.get("ad", 0.0)) + an_k * minf(l, sp) * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / l
+		a.ad = float(a.get("ad", 0.0)) + _ayak(a, dx, dy, spd) * minf(l, sp) / l
 	if absf(dx - dy) > 0.01:
 		a.face = 1 if dx - dy > 0 else -1
 	if l <= sp:
@@ -3557,7 +3560,34 @@ func go_to(v: Dictionary, i: int, j: int, bina := true) -> bool:
 	v.path = p
 	return true
 
-func step_path(o: Dictionary, dt: float, spd: float) -> bool:
+# ---- bacaklar ----
+# Bacak döngüsü ekranda GERÇEKTE gidilen hıza bağlıdır (oyun hızı × akış): yavaşta ayak yere basar, kaymaz.
+# Hızlandıkça adım uzar ve koşuya döner; saniyedeki döngü sayısı sınırlıdır (3× akışta bacaklar pervaneye dönmesin).
+const KARE_PX := 45.25    # bir karelik yolun ekrandaki boyu (yandan)
+const ADIM_YOL := {"deer": 24.6, "goat": 19.8, "sheep": 16.6, "wolf": 34.0, "dog": 41.7, "bison": 33.3, "ox": 26.6, "horse": 32.8, "rein": 27.2, "mega": 35.1,
+	"boar": 18.4, "ibex": 22.4, "fox": 21.7, "bear": 26.2, "mammoth": 37.1, "rhino": 24.2}   # hayvanın bir döngüde aldığı yol (cizim.json, yuru)
+
+## saniyedeki bacak döngüsü. px: ekranda gerçek hız (piksel/sn), l: bir döngüde alınan yol
+static func devir(px: float, l: float) -> float:
+	var f := px / l
+	return f if f <= 1.7 else 1.7 + 1.6 * (1.0 - exp((1.7 - f) / 3.0))
+
+## hayvan: (dx, dy) yolunun bacak döngüsüne sayılan boyu. Yavaşta yolun tamamı; çok hızlıda bir kısmı
+func _ayak(o: Dictionary, dx: float, dy: float, spd: float) -> float:
+	var l: float = ADIM_YOL.get(o.get("t", o.get("kind", "dog" if o.has("run") else "deer")), 30.0)
+	var px := spd * KARE_PX * maxf(1.0, akis)
+	return Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() * devir(px, l) * l / maxf(1.0, px)
+
+## insan: af döngünün yeri (radyan), ks koşu payı (0 yürüyüş – 1 koşu). k: boy katı (çocuk) ya da adım kısalığı (yaşlı)
+func adimla(o: Dictionary, dt: float, spd: float, k := 1.0) -> void:
+	var a := maxf(1.0, akis)
+	var px := spd * KARE_PX * a / k
+	var ks := clampf((px - 68.0) / 92.0, 0.0, 1.0)
+	ks = move_toward(float(o.get("ks", ks)), ks, dt / a * 3.0)   # yola çıkınca birden sıçramasın
+	o.ks = ks
+	o.af = fposmod(float(o.get("af", 0.0)) + TAU * devir(px, lerpf(30.0, 62.0, ks)) * dt / a, TAU)
+
+func step_path(o: Dictionary, dt: float, spd: float, k := 1.0) -> bool:
 	if o.path.is_empty():
 		return true
 	var sp := spd * dt
@@ -3568,7 +3598,7 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 		var dy: float = tg.y - o.y
 		var d := sqrt(dx * dx + dy * dy)
 		if iz and d > 0.0001:
-			o.ad += an_k * minf(d, sp) * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / d
+			o.ad += _ayak(o, dx, dy, spd) * minf(d, sp) / d
 		if absf(dx - dy) > 0.01:
 			o.face = 1 if dx - dy > 0 else -1
 		if d <= sp:
@@ -3581,6 +3611,8 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 			o.y += dy / d * sp
 			sp = 0
 	o.an += dt * an_k
+	if not iz:
+		adimla(o, dt, spd, k)
 	return o.path.is_empty()
 
 # bu adımda herkes için aynı olan yürüme etkileri (mevsim, yağmur, tekerlek): her köylüde yeniden bakılmaz
@@ -3629,7 +3661,7 @@ func move(v: Dictionary, dt: float) -> bool:
 			wear[q] += iz
 			if wear[q] > 25 and wear[q] - iz <= 25:
 				cell_dirty(q % N, q / N)
-	return step_path(v, dt, sp)
+	return step_path(v, dt, sp, 0.54 + 0.32 * float(v.grow) if v.child else (0.8 if old else 1.0))
 
 
 # ---------------- işler ----------------
@@ -3850,9 +3882,29 @@ func try_gather(v: Dictionary, kinds: Array) -> bool:
 		var o = find_node(v, k)
 		if o != null:
 			o.cl += 1
-			v.job = {"type": "gather", "node": o, "ph": "go"}
+			v.job = {"type": "gather", "node": o, "ph": "go", "yn": _yanina(v, o)}
 			return true
 	return false
+
+const YANI := {"tree": 13.0, "rock": 13.0, "bush": 11.0}   # kaynağın ortasından ne kadar yanda durulur (ekran birimi)
+## ağacın, kayanın, çalının tam üstünde değil yanında dursun, vuruşu ona gelsin: geldiği yanda, ikinci kişi öbür yanda.
+## Yolun son adımını değiştirir; döner: -1 solunda, 1 sağında
+func _yanina(v: Dictionary, o: Dictionary) -> int:
+	var son: Vector2 = v.path[-2] if v.path.size() > 1 else Vector2(v.x, v.y)
+	var f: float = son.x - son.y - float(o.i - o.j)
+	var yn := (1 if int(v.id) % 2 == 0 else -1) if absf(f) < 0.2 else (1 if f > 0.0 else -1)
+	if o.cl > 1:
+		for q in vil:
+			if q.job != null and q.job.type == "gather" and not is_same(q, v) and is_same(q.job.node, o):
+				yn = -int(q.job.get("yn", 1))
+				break
+	var u: float = YANI[o.k] * (0.7 + 0.3 * float(o.sz)) / 64.0
+	var yer := Vector2(o.i + 0.55 + u * yn, o.j + 0.55 - u * yn)
+	if v.path.is_empty():
+		v.path = [yer]
+	else:
+		v.path[-1] = yer
+	return yn
 
 func try_farm(v: Dictionary) -> bool:
 	var c := bld.filter(func(b): return b.k == "field" and b.done and b.cl < 1 and (b.stage == "ripe" or (b.stage == "empty" and not b.rest and not b.get("yk", false) and ekilecek(b) != "")))
@@ -4598,6 +4650,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					return
 				if move(v, dt):
 					j.ph = "work"
+					v.face = -int(j.get("yn", 1))   # yüzü ağaca
 					j.r = uzun(CARRY[nd.k] + (Bas.cali(self) if nd.k == "bush" else 0))
 					v.timer = emek(v, GT[nd.k] / mult(v, KIND_SKILL[nd.k]) * (era_k("gather") if nd.k == "bush" else era_k("rock") if nd.k == "rock" else 1.0), j.r, 2.0)
 			else:
@@ -4737,12 +4790,15 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.path = []
 				d.tx = null
 				d.wp = []
+				d.av = t   # saldırıya uğradı: otlamayı bırakır, avcıya döner (draw_wild)
+				d.face = 1 if (v.x - v.y) > (d.x - d.y) else -1
 				j.hit -= dt
 				v.an += dt * an_k
 				v.face = 1 if (d.x - d.y) > (v.x - v.y) else -1
 				if j.hit <= 0:
 					j.hit = 0.9 / mult(v, "hunt")
 					d.hp -= Don.vurus(self, v, Don.hedef(d))
+					d.vt = t
 					Don.at(self, v, d.x, d.y)
 					Don.yipran(self, v)
 					if d.hp <= 0:
@@ -5968,7 +6024,7 @@ func update_wolves(dt: float) -> void:
 					var p = astar(floori(w.x), floori(w.y), sp.x, sp.y, 1, true)
 					if p != null:
 						w.path = p
-		step_path(w, dt, 2.1 if w.tgt != null else 1.3)
+		saldir_yuru(w, dt, 2.1 if w.tgt != null else 1.3)
 		var t2 = w.tgt
 		if t2 != null and vil.has(t2) and not t2.hidden and not fire_safe(t2.x, t2.y) and d2(t2.x, t2.y, w.x, w.y) < 0.5 and w.bite <= 0:
 			w.bite = 1.5
@@ -6476,7 +6532,7 @@ func load_data(d: Dictionary) -> bool:
 		camp.sp = true
 		for k in cl:
 			var cq := land_near(camp.x, camp.y, 3.0, func() -> float: return randf())
-			campers.append({"kind": "camper", "x": cq.x, "y": cq.y, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
+			campers.append({"kind": "camper", "no": campers.size(), "x": cq.x, "y": cq.y, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null})
 	sonuk_d = int(d.get("sonuk_d", -1))
 	if not d.has("yakv"):
 		Odun.eski_kayit(self)
@@ -7103,9 +7159,15 @@ func update_wild(dt: float) -> void:
 	herd_tick(dt)
 	for a in wild:
 		if a.pen != null:
+			if a.t != "ox":
+				a.pk = move_toward(float(a.get("pk", 1.0)), Agil.BOY, dt * 0.4)
 			a.hx = a.pen.i + (1.5 if a.t == "ox" else 0.5)   # öküz ağılın yanında bağlı durur
 			a.hy = a.pen.j + (0.1 if a.t == "ox" else 0.5)
 			a.erase("hd")
+		elif a.has("pk"):   # ağıl yıkıldı: doğal boyuna döner
+			a.pk = float(a.pk) + dt * 0.4
+			if a.pk >= 1.0:
+				a.erase("pk")
 		elif a.has("hd"):
 			a.hx = a.hd.x
 			a.hy = a.hd.y
@@ -7123,7 +7185,7 @@ func update_wild(dt: float) -> void:
 				a.x += dx / l * sp
 				a.y += dy / l * sp
 				a.an += dt * an_k
-				a.ad = float(a.get("ad", 0.0)) + an_k * sp * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / l
+				a.ad = float(a.get("ad", 0.0)) + _ayak(a, dx, dy, 1.9) * sp / l
 				if absf(dx - dy) > 0.01:
 					a.face = 1 if dx - dy > 0 else -1
 			continue
@@ -7183,6 +7245,9 @@ func update_wild(dt: float) -> void:
 				for k in 8:
 					if a.pen != null:
 						var ay: Vector2 = Agil.yer(self, a) if a.t != "ox" else Vector2(a.hx, a.hy) + Vector2(randf() - 0.5, randf() - 0.5) * 0.6
+						if a.t != "ox" and d2(ay.x, ay.y, a.x, a.y) < 0.02:   # yerinde: olduğu yerde otlar, bakınır
+							a.face = Agil.YUZ[a.ky]
+							break
 						a.tx = ay.x
 						a.ty = ay.y
 						a.wp = []
@@ -7231,6 +7296,47 @@ func hurt(tg: Dictionary, dmg: int) -> void:
 	if hp0 >= 40 and tg.hp < 40 and tg.hp > 0:
 		vlog(tg, "Ağır yaralandı.")
 
+## saldıran, hedefinin üstüne çıkmaz: yarım kare yanında durur, yüzünü ona döner (ısırma ve vurma uzaklığı bundan geniş)
+func saldir_yuru(w: Dictionary, dt: float, spd: float) -> void:
+	var tg = w.tgt
+	if tg != null and not tg.hidden and d2(tg.x, tg.y, w.x, w.y) < (0.45 if w.get("chief", false) or w.kind == "bear" else 0.3):
+		w.an += dt * an_k
+		w.du = true   # yolu var ama duruyor: çizimde bacaklar yerde
+		var sx: float = (tg.x - w.x) - (tg.y - w.y)
+		if absf(sx) > 0.08:
+			w.face = 1 if sx > 0.0 else -1
+		return
+	w.du = false
+	step_path(w, dt, spd)
+
+## akıncı yolu karelerin tam ortasından değil, kendi şeridinden geçer (kare içinde kalır): kalabalık tek sıra üst üste yürümez
+func _serit(w: Dictionary, p: Array) -> Array:
+	var no: int = w.get("no", 0)
+	var o := Vector2.from_angle(no * 2.4) * 0.38 * sqrt((no % 12 + 0.5) / 12.0)
+	for k in p.size():
+		p[k] += o
+	return p
+
+## birbirine 0,45 kareden yakın duranlar usulca ayrılır
+func _ayril(L: Array, dt: float) -> void:
+	var n := L.size()
+	var it := minf(1.0, dt * 5.0) * 0.5
+	for i in n:
+		var a: Dictionary = L[i]
+		for j in range(i + 1, n):
+			var b: Dictionary = L[j]
+			var o := Vector2(b.x - a.x, b.y - a.y)
+			var m := o.length()
+			if m >= 0.45:
+				continue
+			o = (o / m if m > 0.001 else Vector2.from_angle(j * 2.4)) * (0.45 - m) * it
+			if walk_r(floori(a.x - o.x), floori(a.y - o.y)):
+				a.x -= o.x
+				a.y -= o.y
+			if walk_r(floori(b.x + o.x), floori(b.y + o.y)):
+				b.x += o.x
+				b.y += o.y
+
 func bite_check(w: Dictionary, dmg: int, cool: float, why: String) -> void:
 	var tg = w.tgt
 	if tg != null and vil.has(tg) and not tg.hidden and not fire_safe(tg.x, tg.y) and d2(tg.x, tg.y, w.x, w.y) < 0.6 and w.bite <= 0:
@@ -7262,7 +7368,7 @@ func chase(w: Dictionary, m: int, radius: float) -> Variant:
 		else:
 			var p = astar(floori(w.x), floori(w.y), floori(tg.x), floori(tg.y), m, true)
 			if p != null:
-				w.path = p
+				w.path = _serit(w, p) if m == 2 else p
 				w.tgt = tg
 	return w.tgt
 
@@ -7270,7 +7376,7 @@ func spawn_bear() -> void:
 	var sp = _spot(16, 24, 1)
 	if sp == null:
 		return
-	bears.append({"kind": "bear", "x": sp.x + 0.5, "y": sp.y + 0.5, "hp": 6, "path": [], "rt": 0.0, "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "life": 45.0})
+	bears.append({"kind": "bear", "x": sp.x + 0.5, "y": sp.y + 0.5, "hp": 6, "path": [], "rt": 0.0, "bite": 0.0, "an": 0.0, "ad": 0.0, "face": 1, "leave": false, "tgt": null, "life": 45.0})
 	say("Bir mağara ayısı köyün yakınında dolaşıyor! Yakındakiler kaçıyor, avcılar onu durdurabilir.", true, sp.x + 0.5, sp.y + 0.5)
 	# kükreme: ayının yakınında, ocaktan uzaktaki savaşmayanlar hemen sığınağa döner
 	for v in vil:
@@ -7315,7 +7421,7 @@ func update_bears(dt: float) -> void:
 						if p != null:
 							w.path = p
 							break
-		step_path(w, dt, 1.6 if w.tgt != null else 0.7)
+		saldir_yuru(w, dt, 1.6 if w.tgt != null else 0.7)
 		var bb: float = w.bite
 		bite_check(w, 35, 2.0, "mağara ayısının saldırısında öldü")
 		if w.bite > bb and not w.leave:
@@ -7355,8 +7461,10 @@ func spawn_raid() -> void:
 	if sp == null:
 		return
 	var n := raid_size()
+	var hp := 4 + age / 2 + (1 if tech.has("deri_zirh") else 0) + (2 if tech.has("bakir_silah") else 0)
 	for k in n:
-		raiders.append({"kind": "raider", "x": sp.x + 0.2 + randf() * 0.6, "y": sp.y + 0.2 + randf() * 0.6, "hp": 4 + age / 2 + (1 if tech.has("deri_zirh") else 0) + (2 if tech.has("bakir_silah") else 0), "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 40.0})
+		var rq := land_near(sp.x + 0.5, sp.y + 0.5, 1.0 + sqrt(n), func() -> float: return randf())
+		raiders.append({"kind": "raider", "no": k, "x": rq.x, "y": rq.y, "hp": hp, "hpm": hp, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 40.0})
 	raid_on = n
 	raid_killed = 0
 	raid_stole = false
@@ -7464,6 +7572,7 @@ func update_raiders(dt: float) -> void:
 			gain_kp(2, "ilk akın püskürtüldü")
 	var fr := day_frac()
 	var late := fr > 0.8 or fr < 0.15
+	_ayril(raiders, dt)
 	for w in raiders.duplicate():
 		w.rt -= dt
 		w.bite -= dt
@@ -7481,7 +7590,7 @@ func update_raiders(dt: float) -> void:
 				if p == null:
 					raiders.erase(w)
 					continue
-				w.path = p
+				w.path = _serit(w, p)
 			if step_path(w, dt, 1.7) or w.life <= 0:
 				raiders.erase(w)
 			continue
@@ -7510,7 +7619,7 @@ func update_raiders(dt: float) -> void:
 						continue
 					var p = astar(floori(w.x), floori(w.y), tb.i, tb.j, 2)
 					if p != null:
-						w.path = p
+						w.path = _serit(w, p)
 					else:
 						var fs := bld.filter(func(b): return WALLS.has(b.k))
 						fs.sort_custom(func(a, b): return d2(a.i, a.j, w.x, w.y) < d2(b.i, b.j, w.x, w.y))
@@ -7523,8 +7632,8 @@ func update_raiders(dt: float) -> void:
 							else:
 								var q = astar(floori(w.x), floori(w.y), fz.i, fz.j, 2)
 								if q != null:
-									w.path = q
-		step_path(w, dt, 1.9 if w.tgt != null else 1.5)
+									w.path = _serit(w, q)
+		saldir_yuru(w, dt, 1.9 if w.tgt != null else 1.5)
 		bite_check(w, 20 + (6 if age >= 3 else 0), 1.3, "akıncılar tarafından öldürüldü")
 		if over:
 			return

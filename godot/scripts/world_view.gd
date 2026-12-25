@@ -200,7 +200,7 @@ func ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 
 func ring(c: Vector2, rx: float, ry: float) -> void:
 	draw_set_transform(c, 0, Vector2(1, ry / rx))
-	draw_arc(Vector2.ZERO, rx, 0, TAU, 32, Color("ffd34a"), 2.0 * rx / ry * 0.5 + 1.0)
+	draw_arc(Vector2.ZERO, rx, 0, TAU, 48, Color("ffd34a"), 2.4 * clampf(1.3 / maxf(last_zoom, 0.1), 0.42, 1.1), true)   # yakınlaşınca kalın bir simide dönmez
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 var zone_a := Vector2i(-1, -1)
@@ -221,8 +221,10 @@ static var EKAD := range(16).map(func(st): return range(4).map(func(v): return "
 func fr_corner(q: int) -> Vector2:
 	return Game.iso(fr.position.x + fr.size.x * FR_C[q].x, fr.position.y + fr.size.y * FR_C[q].y)
 
+## başak bağlayan tahıl solgun nane yeşiliydi, tarlada tüy gibi duruyordu: tona sıcak yeşil katılır
+const EK_TON := {2: Color(0.93, 0.95, 0.72), 5: Color(0.82, 0.85, 0.55), 7: Color(0.94, 0.96, 0.8)}
 func ekin_kare(p: Vector2, st: int, h: int, col := Color.WHITE, k := 1.0) -> void:
-	spr(EKAD[st][h % 4], p, k, false, col)
+	spr(EKAD[st][h % 4], p, k, false, col * EK_TON[st] if EK_TON.has(st) else col)
 
 func ekin_evre(b: Dictionary, h: int) -> int:
 	if not b.done:
@@ -635,7 +637,7 @@ func _draw_all() -> void:
 		if not kork.has(b.fg):
 			kork[b.fg] = true
 			var kr: Rect2i = tar_tab[b.fg][0]
-			if kr.get_area() >= 12:   # büyük tarlada korkuluk
+			if kr.get_area() >= 16 and Avlu.tohum(kr.position.x, kr.position.y) % 5 < 2:   # büyük tarlaların beşte ikisinde korkuluk
 				var kc := Vector2(kr.position) + Vector2(floorf(kr.size.x * 0.5), floorf(kr.size.y * 0.5))
 				var kb = g.bld_at[int(kc.y) * N + int(kc.x)]
 				if kb != null and kb.k == "field" and kb.done:
@@ -709,8 +711,8 @@ func _draw_all() -> void:
 			32:
 				spr(SOT[e[2].k], e[3])
 			31:   # korkuluk
-				ellipse(p + Vector2(2, 0), 8, 3, SHADOW)
-				spr(KORK[o & 1], p, 1.12, (o & 2) != 0)
+				ellipse(p + Vector2(1.5, 0), 6, 2.3, SHADOW)
+				spr(KORK[o & 1], p, 0.82, (o & 2) != 0)
 			36:
 				spr(o[1], p, o[3])
 			3:
@@ -724,7 +726,7 @@ func _draw_all() -> void:
 			4:
 				ellipse(p + Vector2(2, 0), 11, 3.5, Color(0.08, 0.12, 0.04, 0.28))
 				# ava koşarken ve kaçarken koşu, dolaşırken tırıs (gece gözleri parlar), yolu yoksa dört ayak yerde
-				var dur: bool = o.path.is_empty()
+				var dur: bool = o.path.is_empty() or o.get("du", false)
 				var n := "wolf_run" if (o.tgt != null or o.leave) and not dur else ("wolf_eye" if g.is_night() else "wolf_walk")
 				n = "wolf_atk2" if o.bite > 1.0 else (n + "_dur" if dur else Cizim.kare(n, float(o.get("ad", 0.0))))
 				spr(n, p, 1.0, o.face < 0)
@@ -1041,6 +1043,8 @@ func draw_ghost() -> void:
 	else:
 		spr("b_" + k, p + Vector2(0, 4), 1.0, false, col)
 
+const MOLOZ := [Vector2(3.0, -2.6), Vector2(-5.5, -1.4), Vector2(6.8, 0.2), Vector2(-1.2, 1.0), Vector2(3.4, 2.6)]
+
 func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 	var z: float = o.sz
 	match o.k:
@@ -1053,7 +1057,7 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				ellipse(p + Vector2(1, 1), 7, 3, Color(0.2, 0.13, 0.07, 0.5))
 				spr(ft[0], p, fk * z, z > 1.02, ft[1])
 			elif o.amt <= 0:
-				spr("r_stump", p, 0.42 * z, false, Color(0.35, 0.3, 0.28) if o.get("burnt", false) else Color.WHITE)
+				spr("r_stump", p, 0.32 * z, false, Color(0.35, 0.3, 0.28) if o.get("burnt", false) else Color.WHITE)
 			elif o.get("burn", 0.0) > 0.0:
 				spr("r_pine_dry" if o.v == 0 else "r_oak3", p, 0.78 * z, z > 1.02, Color(0.42, 0.34, 0.30) if o.v == 0 else Color(0.36, 0.28, 0.24))
 				flame(p + Vector2(1, -8 * z), 0.9 * z, o.i + 5)
@@ -1064,8 +1068,11 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				var tb: Array = tree_tab[(4 if o.v == 0 else 0) + (o.i * 7 + o.j * 13) % 4]
 				spr(tb[0], p, 0.78 * z, z > 1.02, tb[1])
 		"rock":
-			if o.amt <= 0:
-				ellipse(p, 6, 3, Color("8d8a83"))
+			if o.amt <= 0:   # taşı bitti: yerinde birkaç kırık parça ve ezik toprak kalır
+				var hm: int = absi((o.i * 73856093) ^ (o.j * 19349663))
+				ellipse(p + Vector2(0, 0.6), 9.5, 3.8, Color(0.30, 0.25, 0.17, 0.30))
+				for q in 5:
+					spr("r_rock2" if (hm >> q) % 2 == 0 else "r_rock", p + MOLOZ[q] + Vector2(float((hm >> (q * 3)) % 5) - 2.0, float((hm >> (q * 2 + 4)) % 3) * 0.7 - 0.7), 0.065 + 0.016 * float((hm >> (q * 2)) % 4), (hm >> (q + 2)) % 2 == 1)
 			else:
 				var zz: float = z * (0.55 + 0.45 * o.amt / o.max)
 				ellipse(p + Vector2(4, 2), 15 * zz, 5.5 * zz, SHADOW)
@@ -1573,10 +1580,10 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 		bob = absf(sin(v.an * 12)) * 1.6
 	elif r.size() > 2:
 		bob = absf(sin(v.an * 7)) * 1.2
-	if is_same(sel, v):
-		ring(p, 10, 5)
 	if is_same(follow, v):
-		ring(p, 14, 7)
+		ring(p, 13, 6.5)
+	elif is_same(sel, v):
+		ring(p, 10, 5)
 	ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28 * _al))
 	spr(r[0], p - Vector2(0, bob), 1.0, v.face < 0, Color(1, 1, 1, _al))
 	if _al < 0.6:   # kapıdan giriyor: başındaki işaretler görünmez
@@ -1608,7 +1615,7 @@ func draw_vil(v: Dictionary, p: Vector2) -> void:
 func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 	var rp := rig_pose(v)
 	var on := 0   # 1: araba ya da öküz köylünün önünde (sonra çizilir)
-	var ek_p := Vector2.ZERO
+	var ek_d := Vector2.ZERO
 	var ek_f := false
 	var ek_n := ""
 	if v.job != null and v.job.type == "fish" and v.job.ph == "work" and not v.job.has("isk") and g.tech.has("sal") and snowy == false:
@@ -1616,42 +1623,138 @@ func draw_vil_rig(v: Dictionary, p: Vector2, pre: String) -> void:
 		p = Game.iso(v.job.spot.i + 0.5 + v.job.spot.wa, v.job.spot.j + 0.5 + v.job.spot.wb) + Vector2(0, sin(rt * 1.3 + float(v.id)) * 0.8)
 		spr("sl_sal", p + Vector2(0, 6), 0.8, v.face < 0)
 	elif v.carry != null and rp[2] and g.tech.has("tekerlek") and int(v.carry.n) >= 3 and ARABA.has(v.carry.r) and not v.path.is_empty():
-		var d: Vector2 = (Game.iso_v(v.path[0]) - p).normalized()
-		if absf(d.x) > 0.35:   # iki tekerli araba, köylünün arkasında
-			ek_n = ARABA[v.carry.r]
-			ek_f = d.x < 0.0
-			ek_p = p - Vector2(signf(d.x) * 25.0, d.y * 20.0)
-			on = 1 if d.y < -0.15 else 0
-			rp = ["walk", "", true]
+		ek_n = ARABA[v.carry.r]   # iki tekerli araba, köylünün arkasında
+		ek_d = _araba_yon(v, p)
+		on = 1 if ek_d.y < -0.1 else 0
+		rp = ["cek", "", true]
+	elif v.carry != null and v.carry.r == "body":   # cenaze: ölü sedyede, iki kolu taşıyanın elinde; mezarın başında yere konur
+		ek_n = "olu"
+		rp = ["bend", "", false]
+		if not v.path.is_empty():
+			ek_d = _araba_yon(v, p)
+			on = 1 if ek_d.y < -0.1 else 0
+			rp = ["cek", "", true]
 	elif v.job != null and v.job.type == "farm" and v.job.ph == "work" and v.job.get("what", "") == "plant" and g.tech.has("saban"):
 		# saban: öküz varsa çiftin önünde, yoksa çiftçi kendi iter
-		var f1 := -1.0 if v.face < 0 else 1.0
 		_cift += 1
-		ek_f = f1 < 0.0
-		on = 1
+		ek_f = v.face < 0
 		ek_n = "sb_saban"
-		ek_p = p + Vector2(13.0 * f1, 6.0 * f1)
-		rp = ["walk", "", true]
+		rp = ["sabanla", "", true]
 	var kr := Color(1, 1, 1, _al)
+	if ek_n == "sb_saban":
+		var cift: bool = _cift <= Game.Agil.okuz(g)
+		if cift and ek_f:   # öküz sol-yukarıda: en arkada
+			_cift_okuz(v, p + Vector2(-40, -18), true, p + Vector2(-27, -25))
+		_vil_rig(v, p, pre, rp)
+		# sabanın sapı çiftçinin elinde, demiri toprakta, oku öküzün ardında: çizim bu üç yere oturacak biçimde yatırılır
+		if ek_f:
+			draw_set_transform_matrix(Transform2D(Vector2(-0.518, -0.237), Vector2(0.184, 0.917), p + Vector2(-14.5, -6.5)))
+		else:
+			draw_set_transform_matrix(Transform2D(Vector2(0.578, 0.453), Vector2(-0.143, 1.17), p + Vector2(16, 7.5)))
+		spr("sb_saban", Vector2(-3.9, -1.25), 1.0, false, kr)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		if cift and not ek_f:   # öküz sağ-aşağıda: en önde
+			_cift_okuz(v, p + Vector2(40, 20), false, p + Vector2(29, -2))
+		return
 	if on == 0 and ek_n != "":
-		spr(ek_n, ek_p, 0.72, ek_f, kr)
+		_arkada(ek_n, v, p, ek_d, kr)
 	_vil_rig(v, p, pre, rp)
 	if on == 1:
-		var cift: bool = ek_n == "sb_saban" and _cift <= Game.Agil.okuz(g)
-		if cift and not ek_f:   # öküz sağ-aşağıda: en önde
-			spr(ek_n, ek_p, 0.72, false, kr)
-			_cift_okuz(v, p + Vector2(40, 20), false)
-		elif cift:
-			spr(ek_n, ek_p, 0.72, true, kr)
-			_cift_okuz(v, p + Vector2(-40, -18), true)
-		else:
-			spr(ek_n, ek_p, 0.72, ek_f, kr)
+		_arkada(ek_n, v, p, ek_d, kr)
 
-const ARABA := {"w": "ar_odun", "s": "ar_cuval", "ta": "ar_cuval", "f": "ar_cuval", "et": "ar_cuval"}
+func _arkada(ad: String, v: Dictionary, p: Vector2, yon: Vector2, kr: Color) -> void:
+	if ad == "olu":
+		_sedye(v, p, yon, kr)
+	else:
+		_araba(ad, v, p, yon, kr)
 
-func _cift_okuz(v: Dictionary, p: Vector2, ters: bool) -> void:
+## ölünün sedyesi: önü taşıyanın elinde, arkası yerde sürünür (yon sıfırsa mezarın başında yere konmuş)
+func _sedye(v: Dictionary, p: Vector2, yon: Vector2, kr: Color) -> void:
+	if yon == Vector2.ZERO:
+		var o := p + Vector2(-19.0 if v.face < 0 else 19.0, 3.0)
+		ellipse(o + Vector2(1, 0), 15, 4.5, Color(0.05, 0.08, 0.03, 0.30 * kr.a))
+		spr("olu", o, 1.0, v.face < 0, kr)
+		return
+	var yr := Vector2(yon.x, yon.y * 0.5)   # yer düzlemindeki yönün ekrandaki hâli
+	var art := p - yr * 36.0 + Vector2(0, 0.5)
+	var on := p - yr * 5.0 + Vector2(0, -13.0)
+	var ek := on - art
+	if ek.length() < 13.0:   # tam üstümüze gelirken kısalır ama yok olmaz
+		ek = Vector2(1.0 if yon.x >= 0.0 else -1.0, -0.6).normalized() * 13.0
+	var en := ek.normalized().rotated(PI / 2)
+	if en.y < 0.0:
+		en = -en
+	ellipse(p - yr * 22.0 + Vector2(1, 1), 8.0 + 7.0 * absf(yon.x), 4.5, Color(0.05, 0.08, 0.03, 0.30 * kr.a))
+	draw_set_transform_matrix(Transform2D(ek / 29.6, en, art + ek * 0.5))
+	spr("olu", Vector2(-0.6, 3.9), 1.0, false, kr)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+const ARABA := {"w": "ar_kasa0", "s": "ar_kasa1", "ta": "ar_kasa1", "f": "ar_kasa1", "et": "ar_kasa1"}
+const ARB_L := 28.0   # çekenle teker arası (yer düzleminde: ekranın y'si iki katı sayılır)
+const TEKER := 6.34   # tekerin yarıçapı
+var _arb := {}        # köylü id -> [tekerin yerdeki yeri, an]
+
+## arabanın yer düzlemindeki yönü: römork gibi çekenin ardından gelir, köşeleri yumuşak döner
+func _araba_yon(v: Dictionary, p: Vector2) -> Vector2:
+	var yer := Vector2(p.x, p.y * 2.0)
+	var q = _arb.get(v.id)
+	var yon: Vector2
+	if q == null or rt - float(q[1]) > 0.5 or yer.distance_to(q[0]) > ARB_L * 3.0:
+		var h: Vector2 = Game.iso_v(v.path[0]) - p
+		yon = Vector2(h.x, h.y * 2.0).normalized()
+	else:
+		yon = (yer - q[0]).normalized()
+	if yon == Vector2.ZERO:
+		yon = Vector2(-1.0 if v.face < 0 else 1.0, 0.0)
+	_arb[v.id] = [yer - yon * ARB_L, rt]
+	return yon
+
+## iki tekerli el arabası: çizim gidiş yönüne yatırılır, tekerler alınan yol kadar döner, kolları çekenin elinde
+func _araba(ad: String, v: Dictionary, p: Vector2, yon: Vector2, kr: Color) -> void:
+	var sx := signf(yon.x) if absf(yon.x) > 0.05 else (-1.0 if v.face < 0 else 1.0)
+	var ux := Vector2(clampf(absf(yon.x) * 1.244, 0.68, 1.0) * sx, yon.y * 0.622)
+	var w := p - ux * 22.5 + Vector2(0, 0.6)
+	var aci := yol_say(-5000 - int(v.id), p, TAU * TEKER) / TEKER
+	var uz := Vector2(ux.x, -ux.y) * (8.5 if ux.y > 0.0 else -8.5)   # öteki teker kasanın arkasında
+	ellipse(w + uz * 0.5 + Vector2(1, 0.5), 12, 4.6, Color(0.05, 0.08, 0.03, 0.34 * kr.a))
+	var M := Transform2D(ux, Vector2(0, 1), w)
+	draw_set_transform_matrix(M.translated(uz) * Transform2D(aci, Vector2(0, -TEKER)))
+	spr("ar_teker", Vector2.ZERO, 1.0, false, Color(0.58, 0.56, 0.54, kr.a))
+	draw_set_transform_matrix(M.translated(Vector2(0, 0.25 * sin(aci * 2.0))))
+	spr(ad, Vector2.ZERO, 1.0, false, kr)
+	draw_set_transform_matrix(M * Transform2D(aci, Vector2(0, -TEKER)))
+	spr("ar_teker", Vector2.ZERO, 1.0, false, kr)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+## uc: sabanın ok ucu; omuzdaki kayıştan ona ip gider
+func _cift_okuz(v: Dictionary, p: Vector2, ters: bool, uc: Vector2) -> void:
 	ellipse(p + Vector2(0, 0.5), 20, 6, Color(0.05, 0.08, 0.03, 0.38))
-	spr("bison_walk%d" % (int(v.an * 4.0) % 4), p, 0.8, ters, OKUZ)
+	spr(Cizim.kare("bison_walk", yol_say(-1000 - int(v.id), p, 33.3 * 0.8) / 0.8), p, 0.8, ters, OKUZ)
+	var f := -1.0 if ters else 1.0
+	var omuz := p + Vector2(7.2 * f, -16.0)
+	var ip := PackedVector2Array()
+	for q in 9:
+		var u := q / 8.0
+		ip.append(omuz.lerp(uc, u) + Vector2(0, 1.6 * 4.0 * u * (1.0 - u)))
+	var kayis := PackedVector2Array([p + Vector2(4.4 * f, -29.6), p + Vector2(7.0 * f, -26.0), p + Vector2(8.0 * f, -21.0), omuz, p + Vector2(5.6 * f, -11.4)])
+	draw_polyline(ip, Color(0.62, 0.48, 0.3, _al), 0.3, true)
+	draw_polyline(kayis, Color(0.2, 0.13, 0.08, _al), 1.0, true)
+	draw_polyline(kayis, Color(0.58, 0.41, 0.24, _al), 0.35, true)
+
+## ekranda gerçekten alınan yol (piksel): yolu olmayan şeylerin (sabandaki öküz, kafilenin atı) bacak karesi buna göre seçilir.
+## l: bir yürüme döngüsünün yolu; hızlı akışta bacaklar çırpınmasın diye saniyede üç döngüyü geçmez
+var _yol_sy := {}   # kimlik -> [son yer, alınan yol, an]
+func yol_say(k: int, p: Vector2, l: float) -> float:
+	var q = _yol_sy.get(k)
+	if q == null:
+		_yol_sy[k] = [p, 0.0, rt]
+		return 0.0
+	var m: float = p.distance_to(q[0])
+	if m < 40.0:
+		q[1] = fmod(float(q[1]) + minf(m, l * 3.0 * maxf(0.001, rt - float(q[2]))), l * 64.0)
+	q[0] = p
+	q[2] = rt
+	return q[1]
 
 var _yonler := {}   # köylü id -> son görünüş (yürürken yol köşesinde titremesin)
 
@@ -1683,7 +1786,7 @@ func yon_of(v: Dictionary, p: Vector2, kind: String) -> int:
 static func yon_bul(d: Vector2) -> int:
 	return 0 if absf(d.y) <= absf(d.x) * 0.25 else (1 if d.y > 0.0 else -1)
 
-const YONLU := {"walk": true, "elder": true, "carry": true, "carryb": true, "spear": true, "idle": true, "durus": true, "sit": true, "otur": true, "dance": true}
+const YONLU := {"walk": true, "elder": true, "cek": true, "carry": true, "carryb": true, "spear": true, "idle": true, "durus": true, "sit": true, "otur": true, "dance": true}
 
 ## evi olmayan, ateşin başında post altında uyur (kulübe eksik olduğunu da gösterir)
 func _uyku(v: Dictionary, p: Vector2) -> void:
@@ -1697,6 +1800,26 @@ func _uyku(v: Dictionary, p: Vector2) -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	if v.sick:
 		states.append([p + Vector2(11.0 * (1 if v.face < 0 else -1), -14 + sin(rt * 2.0)), "im_hasta"])
+
+var _pozlar := {}   # köylü id -> [duruş, son açılar, değiştiği an, önceki açılar]
+
+## duruş değişince (yürürken işe başlamak, oturmak, kalkmak) açılar kısa sürede akar, sıçramaz
+func _gecis(id: int, ad: String, P: Dictionary) -> void:
+	var q = _pozlar.get(id)
+	if q == null:
+		_pozlar[id] = [ad, P, -9.0, null]
+		return
+	if q[0] != ad:
+		q[3] = q[1]
+		q[0] = ad
+		q[2] = rt
+	if q[3] != null:
+		var u := (rt - float(q[2])) / 0.16
+		if u >= 1.0 or u < 0.0:
+			q[3] = null
+		else:
+			Rig.karistir(q[3], P, u * u * (3.0 - 2.0 * u))
+	q[1] = P
 
 const TABURE := {"hearth": 1, "craft": 1, "clay": 1, "sleep": 1, "hide": 1}   # bu işlerde oturan taburede oturur (havada değil)
 
@@ -1719,7 +1842,11 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		_kayik_iz(p, v)
 		_kayik(p, int(v.job.yn), false)
 		p.y += 1.0
-	var P := Rig.pose(kind, t)
+	var yol: bool = rp[2] and not v.path.is_empty()
+	var faz: float = float(v.get("af", 0.0)) if yol else -1.0
+	if kind == "sabanla":   # tarlada adım adım: bacaklar gerçekten alınan yola göre
+		faz = fposmod(yol_say(-7000 - int(v.id), p, 29.5) / 29.5 * TAU, TAU)
+	var P := Rig.pose(kind, t, faz, float(v.get("ks", 0.0)) if yol else 0.0)
 	if not rp[2] and kind in ["carry", "carryb", "spear", "elder"]:
 		# durarken yük taşıyan: bacaklar dik
 		P.thn = 0.04
@@ -1756,11 +1883,13 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		ek.ok = "sl_ok%d" % v.wl
 	if kind == "elder" or (kind == "idle" and rp[1] == "staff"):
 		P.tool = 3.14
+	if not lod:
+		_gecis(int(v.id), kind if yol or not rp[2] else kind + "*", P)
 	var k := 0.54 + 0.32 * float(v.grow) if v.child else 1.0   # çocuk büyüdükçe boyu uzar
-	if is_same(sel, v):
-		ring(p, 10, 5)
 	if is_same(follow, v):
-		ring(p, 14, 7)
+		ring(p, 13, 6.5)
+	elif is_same(sel, v):
+		ring(p, 10, 5)
 	if not kyk:
 		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28 * _al))
 		ek.yon = yon_of(v, p, kind)
@@ -2271,21 +2400,31 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 	ellipse(p + Vector2(0, 0.5), sh[0], sh[1], Color(0.05, 0.08, 0.03, 0.38))
 	var n: String
 	var big: bool = a.t == "mammoth" or a.t == "rhino"
-	var yeni := Cizim.YUR.has(pre + "_walk")   # 12 kareli döngü ve duruş karesi (keçi, koyun)
+	var yeni := Cizim.YUR.has(pre + "_walk")   # 12 kareli döngü ve duruş karesi (tavşan ve kunduz dışında hepsi)
+	var bk: float = 0.8 if a.t == "ox" else float(a.get("pk", 1.0))   # ağıla giren koyun ve keçi biraz küçülür
+	var avda: bool = not mv and g.t - float(a.get("av", -9.0)) < 1.6
+	if avda:   # mızrak yiyince irkilir, karşılık verirken ileri atılır
+		var ir: float = g.t - float(a.get("vt", -9.0))
+		p.x -= a.face * 2.4 * exp(-ir * 6.0) * float(ir >= 0.0)
+		if not big and a.hit > 1.35:
+			p.x += a.face * 5.0 * sin(clampf((1.8 - a.hit) / 0.45, 0.0, 1.0) * PI)
 	if big and a.hit > (1.9 if a.t == "mammoth" else 1.2):
 		n = "%s_atk%d" % [pre, int(a.hit * 4) % 2]
 	elif mv:
-		n = Cizim.kare(pre + "_walk", float(a.get("ad", 0.0))) if yeni else "%s_walk%d" % [pre, gait(a, a.t)]
+		n = Cizim.kare(pre + "_walk", float(a.get("ad", 0.0)) / bk) if yeni else "%s_walk%d" % [pre, gait(a, a.t)]
+	elif avda and yeni:
+		n = pre + "_walk_dur"
 	elif a.t == "mammoth":
 		n = "mam_graze%d" % (int(rt * 0.7 + a.x) % 2)
 	elif a.t == "rhino":
-		n = "rhino_walk0"
+		n = "rhino_walk_dur"
 	else:
-		n = pre + ("_graze" if int(rt * 0.25 + a.x * 3) % 3 != 0 else ("_walk_dur" if yeni else "_walk0"))
+		var ot := int(rt * 0.25 + a.x * 3 + a.y * 7) % 3   # üç vaktin ikisinde otlar; ağılda çoğu zaman başı yukarıda durur
+		n = pre + ("_graze" if (ot == 0 if a.pen != null else ot != 0) else ("_walk_dur" if yeni else "_walk0"))
 	if a.t == "ox":
-		spr(n, p, 0.8, a.face < 0, OKUZ)
+		spr(n, p, bk, a.face < 0, OKUZ)
 		return
-	spr(n, p, 1.0, a.face < 0)
+	spr(n, p, bk, a.face < 0)
 	if a.t != "goat" and a.t != "sheep" and a.hp < Game.WILDP[a.t].hp:
 		var top: float = WTOP.get(a.t, 26.0)
 		hpbar(Vector2(p.x, p.y - top), 20.0 if a.t == "mammoth" else 14.0, a.hp / float(Game.WILDP[a.t].hp))
@@ -2293,41 +2432,115 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 func draw_bear(w: Dictionary, p: Vector2) -> void:
 	ellipse(p + Vector2(3, 1), 17, 5, Color(0.06, 0.09, 0.03, 0.3))
 	var n: String
-	if w.bite > 1.2:
-		n = "bear_atk%d" % (int(w.bite * 4) % 2)
-	elif not w.path.is_empty():
-		n = "bear_walk%d" % (int(w.an * 6) % 4)
+	var yakin: bool = w.get("du", false) and w.tgt != null
+	if w.bite > 1.55:   # pençe indi
+		n = "bear_atk1"
+	elif w.bite > 1.25 or (yakin and w.bite < 0.45):   # şaha kalkmış, vurmak üzere
+		n = "bear_atk0"
+	elif w.path.is_empty() or yakin:
+		n = "bear_walk_dur"
 	else:
-		n = "bear_walk0"
+		n = Cizim.kare("bear_walk", float(w.get("ad", 0.0)))
 	spr(n, p, 1.0, w.face < 0)
 	if g.is_night():
-		oval(p + Vector2(14 * w.face, -26), 1.4, 1.2, Color("ffd34a"), 6)
+		if n.begins_with("bear_walk"):
+			oval(p + Vector2(27.3 * w.face, -14.6), 0.9, 0.7, Color("ffd34a"), 6)
 	if w.hp < 6:
 		hpbar(Vector2(p.x, p.y - 46), 16, w.hp / 6.0)
 
+## akıncı: köylülerle aynı eklemli çizim, kendi kılığı (pr00–pr02) ve silahı; reis pr03 (tools/akinci.py)
 func draw_raider(w: Dictionary, p: Vector2) -> void:
-	ellipse(p + Vector2(0, 1), 9, 3.5, Color(0.75, 0.12, 0.08, 0.35))
-	var n: String
+	if not w.has("no"):
+		w.no = 0
+		for q in (g.campers if w.kind == "camper" else g.raiders):
+			if is_same(q, w):
+				break
+			w.no += 1
+	var no: int = w.no
+	var reis: bool = w.get("chief", false)
+	var id := -100 - no - (300 if w.kind == "camper" else 0)
+	var miz := no % 2 == 0
+	var sv := clampi(g.age - 1, 0, 2)
+	var esya: String = "reis_balta" if reis else (("sl_miz%d" if miz else "sl_topuz%d") % sv)
+	var tg = w.tgt
+	var yol: bool = not w.path.is_empty()
+	var kind := "idle"
+	var t: float = w.an
+	var d := Vector2.ZERO   # baktığı yer (ekranda)
 	if w.fz != null:
-		n = "rd_break"
-	elif w.bite > 0.7:
-		n = "rd_atk%d" % (int(w.bite * 5) % 2)
-	elif w.loot != null and not w.path.is_empty():
-		n = "rd_flee"
-	elif not w.path.is_empty():
-		n = "rd_walk%d" % (int(w.an * 8) % 4)
+		kind = "mizrakla" if miz and not reis else "vur"
+		d = Game.iso(w.fz.i + 0.5, w.fz.j + 0.5) - p
+		yol = false
+	elif tg != null and not tg.hidden and Game.d2(tg.x, tg.y, w.x, w.y) < 0.75:
+		# vuruş anı ısırma sayacının sıfırlandığı an: dürtme ve indirme tam o anda biter
+		kind = "mizrakla" if miz and not reis else "vur"
+		t = (0.60 + clampf((1.3 - w.bite) / 1.3, 0.0, 0.88)) * 0.8
+		d = Game.iso(tg.x, tg.y) - p
+		yol = false
+	elif yol:
+		kind = "walk"
+		d = Game.iso_v(w.path[0]) - p
+		if w.loot != null:
+			kind = "carryb"
+			esya = "b_ganimet"
+		elif miz and not reis:
+			kind = "spear"
 	else:
-		n = "rd_walk0"
-	if w.get("chief", false) and SP.has("rd_chief") and n.begins_with("rd_walk"):
-		var bob := absf(sin(w.an * 8.0)) * 1.5 if not w.path.is_empty() else 0.0
-		spr("rd_chief", p - Vector2(0, bob), 1.0, w.face < 0)
-	else:
-		spr(n, p, 1.25 if w.get("chief", false) else 1.0, w.face < 0)
-	if w.get("chief", false):
-		flag(p + Vector2(6, -44))
-	if w.hp < 4:
-		hpbar(Vector2(p.x, p.y - 42), 12, w.hp / 4.0)
+		t = rt + no * 0.37
+	var P := Rig.pose(kind, t, float(w.get("af", 0.0)) if yol else -1.0, float(w.get("ks", 0.0)) if yol else 0.0)
+	if reis:
+		if kind == "vur":
+			esya = "reis_baltav"
+		elif esya == "reis_balta":   # baltası omzunda
+			P.uan = 0.25 - 0.10 * sin(float(w.get("af", 0.0))) * float(yol)
+			P.eln = 1.45
+			P.tool = PI + 0.45 - P.uan - P.eln
+	elif kind == "spear" or kind == "idle":
+		if kind == "idle":
+			P.uan = 0.3
+			P.eln = 1.2
+		P.tool = PI - 0.1 - P.uan - P.eln
+	elif kind == "walk":
+		P.tool = 2.25 - P.uan - P.eln   # topuz elinde, başı öne ve yukarı
+	if not lod:
+		_gecis(id, kind, P)
+	var yon := 0
+	if reis or (kind != "mizrakla" and kind != "vur"):
+		yon = _yonler.get(id, 0)
+		if d.length_squared() >= 9.0 or yon == 0 and reis:
+			yon = yon_bul(d)
+			if reis and yon == 0:
+				yon = 1 if d.y >= -1.0 else -1
+			_yonler[id] = yon
+	var k := (1.2 if reis else 1.03 + 0.03 * (no * 5 % 3))
+	ellipse(p + Vector2(2, 1), 7.0 * k * k, 3.0 * k * k, Color(0.08, 0.12, 0.04, 0.28))
+	_dusman_izi(p, 10.5 if reis else 7.5)
+	var f1 := -1.0 if w.face < 0 else 1.0
+	var egik := f1 * (-0.10 + 0.03 * sin(float(w.get("af", 0.0))))
+	if reis and yon != -1:
+		_sancak(p + Vector2(-5.5 * f1, -31.0), 0.55, egik)
+	var top := Rig.draw(self, atlas2, SP, "pr%02d" % (3 if reis else no % 3), P, p, -1.0 if w.face < 0 else 1.0, k, Color.WHITE, esya, float(P.tool), {"yon": yon})
+	if reis and yon == -1:   # sırtı bize dönük: sancak pelerinin üstünde
+		_sancak(p + Vector2(2.5 * f1, -29.0), 0.55, egik)
+	var tam: float = w.get("hpm", 4.0)
+	if w.hp < tam:
+		hpbar(Vector2(p.x, top.y - (17 if reis else 7)), 18 if reis else 12, w.hp / tam)
 
+## akıncı reisinin sırtındaki sancak: kafatası direğinin üst kısmı (taşlı dibi çizilmez); p: direğin sırta girdiği yer
+func _sancak(p: Vector2, k: float, egik: float) -> void:
+	var s = SPC.get("b_kafatasi")
+	if s == null:
+		s = _spc("b_kafatasi")
+	var r: Rect2 = s[1]
+	draw_set_transform(p, egik, Vector2(k, k))
+	draw_texture_rect_region(s[0], Rect2(-s[4] * 0.5, -s[5] * 0.74, s[4], s[5] * 0.74), Rect2(r.position, r.size * Vector2(1.0, 0.74)))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+## akıncının ayağının dibindeki ince kızıl halka: kalabalıkta köylüyle karışmasın
+func _dusman_izi(c: Vector2, rx: float) -> void:
+	draw_set_transform(c, 0, Vector2(1, 0.5))
+	draw_arc(Vector2.ZERO, rx, 0, TAU, 28, Color(0.86, 0.2, 0.12, 0.55), 1.1, true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func flag(p: Vector2) -> void:
 	banner(p, 17.0, 11.0, 6.5, Color("f0a63a"))
@@ -2911,7 +3124,7 @@ func draw_caravan(c: Dictionary, p: Vector2) -> void:
 	var go: bool = not c.path.is_empty()
 	var ek := {"yon": yon_bul(Game.iso_v(c.path[0]) - p) if go else 0}
 	for q in 2:
-		var P := Rig.pose("walk" if go else "idle", float(c.an) + q * 0.37 if go else rt + q)
+		var P := Rig.pose("walk" if go else "idle", rt + q, fposmod(float(c.get("af", 0.0)) + q * 2.3, TAU) if go else -1.0, float(c.get("ks", 0.0)))
 		Rig.draw(self, atlas2, SP, _look("m", 4 + q * 3), P, p + Vector2((6 + q * 9) * dx, q * 2 - 1), dx, 1.0, Color(1, 1, 1, _al), "staff" if q == 1 else "", 3.14, ek)
 	banner(p + Vector2(-20 * dx, 0), 32.0, 13.0, 8.0, Color(String(c.col)))
 
@@ -2923,7 +3136,7 @@ func _look(cl: String, n: int) -> String:
 func draw_trader(p: Vector2, a := 1.0) -> void:
 	var c := Color(1, 1, 1, a)
 	ellipse(p + Vector2(3, 0), 30, 11, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
-	draw_pack(p + Vector2(-37, -7), -1, false, 0.0, a)
+	draw_pack(p + Vector2(-24, -11), -1, false, a)
 	spr("tc_tente", p, 1.0, false, c)
 	# tüccar: arada bir elini kaldırıp malını gösterir
 	var P := Rig.pose("idle", rt)
@@ -2941,12 +3154,16 @@ func draw_trader(p: Vector2, a := 1.0) -> void:
 		banner(p + Vector2(-14.6, -44), 11.0, 12.0, 7.0, Color("e0b23a"), -1.0)
 
 ## heybeli yük atı
-func draw_pack(p: Vector2, dx: int, go: bool, an: float, a := 1.0) -> void:
+func draw_pack(p: Vector2, dx: int, go: bool, a := 1.0) -> void:
 	var c := Color(1, 1, 1, a)
 	ellipse(p + Vector2(0, 1), 20, 5.5, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
-	var fr := int(an * 6.0) % 4
-	spr("horse_walk%d" % fr if go else "horse_graze", p, 0.9, dx < 0, c)
-	spr("tc_semer", p + (Vector2(-2 * dx, -31.5 + (0.5 if fr % 2 == 0 else 0.0)) if go else Vector2(-13.5 * dx, -31)), 0.9, dx < 0, c)
+	if go:   # sırt yürürken hafifçe inip kalkar, semer onunla gider
+		var ad := yol_say(-3000, p, 32.8 * 0.9) / 0.9
+		spr(Cizim.kare("horse_walk", ad), p, 0.9, dx < 0, c)
+		spr("tc_semer", p + Vector2(0.2 * dx, -28.2 + 0.32 * cos(2.0 * TAU * (ad / 32.8 - 0.06))), 0.9, dx < 0, c)
+	else:
+		spr("horse_graze", p, 0.9, dx < 0, c)
+		spr("tc_semer", p + Vector2(-0.9 * dx, -27.0), 0.9, dx < 0, c)
 
 ## yoldaki kafile: 0 öncü (asalı), 1 yük atı, 2 sırtı yüklü yardımcı; öncünün izinden yürürler
 const TRW_BACK := [0.0, 1.05, 2.0]
@@ -2965,9 +3182,9 @@ func draw_trw(n: int, p: Vector2) -> void:
 	if n > 0 and absf(v.x) > 0.5:
 		dx = -1 if v.x < 0 else 1
 	if n == 1:
-		draw_pack(p, dx, go, w.an, a)
+		draw_pack(p, dx, go, a)
 		var h: Vector2 = Game.iso_v(g.trw_at(0.0)) + Vector2(-2 * dx, -13)
-		var b := p + Vector2(21 * dx, -21)
+		var b := p + Vector2(23.2 * dx, -17.7)
 		var pts := PackedVector2Array()
 		for q in 9:
 			var u := q / 8.0
@@ -2975,7 +3192,7 @@ func draw_trw(n: int, p: Vector2) -> void:
 		draw_polyline(pts, Color(0.42, 0.31, 0.18, a), 0.45, true)
 		return
 	ellipse(p + Vector2(1, 1), 8, 3, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
-	var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", float(w.an) + n * 0.4)
+	var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", rt + n * 0.4, fposmod(float(w.get("af", 0.0)) + n * 1.9, TAU) if go else -1.0, float(w.get("ks", 0.0)))
 	Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 7 if n == 0 else 5), P, p, float(dx), 1.0, Color(1, 1, 1, a), "staff" if n == 0 else "b_wood", float(P.tool), {"yon": yon_bul(v) if go else 0})
 
 
@@ -3055,10 +3272,15 @@ func draw_fowl(fq: Array) -> void:
 		var n := 3 + sd % 3
 		var c: Vector2 = e[0] + Vector2(sin(rt * 0.05 + sd) * 10.0, cos(rt * 0.04 + sd * 0.7) * 5.0)
 		var name := "goose_swim" if goose else "duck_swim"
+		var su := []   # arkadaki önce çizilsin
 		for k in n:
 			var ph := rt * 0.09 + sd * 0.37 + k * 1.9
-			var b := c + Vector2(cos(k * 2.4 + sd) * 11.0 + sin(ph) * 3.0, sin(k * 2.4 + sd) * 5.0 + cos(ph * 0.8) * 1.5)
-			var fl := sin(ph * 0.5 + k) < 0.0
+			su.append([c + Vector2(cos(k * 2.4 + sd) * 15.5 + sin(ph) * 3.0, sin(k * 2.4 + sd) * 7.5 + cos(ph * 0.8) * 1.5), k, sin(ph * 0.5 + k) < 0.0])
+		su.sort_custom(func(q, w): return q[0].y < w[0].y)
+		for q in su:
+			var b: Vector2 = q[0]
+			var k: int = q[1]
+			var fl: bool = q[2]
 			b.y += sin(rt * 1.7 + k) * 0.4
 			var ds := 1.0 if fl else -1.0   # kuyruk tarafı: iz arkada uzar
 			for z in [[1.0 * ds, 1.3, 6.4, 0.75, 0.42], [2.6 * ds, 3.0, 4.6, 0.55, 0.24]]:

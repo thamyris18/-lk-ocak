@@ -313,6 +313,6 @@ def zirhlar(A):
 
 if __name__ == "__main__":
     # python3 tools/yon.py            -> atlas2 ve silah sayfalarını yeniler (godot_yeni_sprite.py ve silah_paketle.py'den sonra); ardından tools/boya.py
-    A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets/sayfa")
-    koyluler(A)
-    zirhlar(A)
+    K = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    koyluler(os.path.join(K, "assets/sayfa"))
+    zirhlar(os.path.join(K, "godot/assets"))   # silah sayfası paketlenmez, doğrudan oyundadır

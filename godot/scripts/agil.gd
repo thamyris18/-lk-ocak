@@ -7,8 +7,11 @@ const YER := 60        # ağıl başına saman (×GU: kış uzadı)
 const TARLA := 6.0     # bir öküzün sürdüğü tarla (4 karelik birim)
 const DOLU := 4        # öküz dışında; beşinci hayvan kesilir
 
-## ağılın içindeki dört yer (kare köşesine göre): resimde çitin çevirdiği alan karenin üst yarısında kalır
-const KOSE := [Vector2(-0.08, 0.33), Vector2(0.23, -0.02), Vector2(0.25, 0.31), Vector2(-0.11, -0.02)]
+## ağılın içindeki dört yer (kare köşesine göre): sol, sağ, arka, ön. Hepsi çitin arka yarısında durur ki ön çitin
+## üstünden sırtları değil gövdeleri ve başları görünsün; baktıkları yön YUZ (başları çite karşı, birbirini örtmez)
+const KOSE := [Vector2(-0.375, 0.1125), Vector2(0.003, -0.291), Vector2(-0.377, -0.255), Vector2(-0.0125, 0.075)]
+const YUZ := [-1, 1, 1, -1]
+const BOY := 0.8       # ağıldaki keçi ve koyunun çizim boyu: dördü birden sığsın
 static func yer(g, a: Dictionary) -> Vector2:
 	var k := 0
 	for o in g.wild:
@@ -16,7 +19,8 @@ static func yer(g, a: Dictionary) -> Vector2:
 			break
 		if o.pen != null and o.t != "ox" and is_same(o.pen, a.pen):
 			k += 1
-	return Vector2(a.pen.i, a.pen.j) + KOSE[k % 4] + Vector2(randf() - 0.5, randf() - 0.5) * 0.16
+	a.ky = k % 4
+	return Vector2(a.pen.i, a.pen.j) + KOSE[k % 4] + Vector2(randf() - 0.5, randf() - 0.5) * 0.08
 
 static func hayvan(g, b) -> Array:
 	return g.wild.filter(func(a): return a.pen != null and is_same(a.pen, b))

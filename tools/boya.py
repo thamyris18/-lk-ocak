@@ -1,7 +1,7 @@
 """Köylünün üstündeki işe göre boyanan kumaş (gri; renk oyunda çarpılır).
 Her yetişkin görünüşünün gövde resminden desen ve kıvrım gölgesi gri olarak çıkarılır; boncuk, diş, deniz kabuğu ve
 kol deliği dışarıda kalır. Önden ve arkadan hâli gövdeyle aynı yoldan (yon.gorunus) döndürülür: birebir üstüne oturur.
-Kayıtlar: atlas2 pm00_yen (üst koldaki kumaş; çıplak kolda yok), pm00_kum, pm00_kumf, pm00_kumb (gövdeyle aynı dönme noktası); silah sl_kurk_k, sl_kurk_f_k … (kürk ve zırhta kuşak).
+Kayıtlar: atlas2 pm00_yen (üst koldaki kumaş; çıplak kolda yok), pm00_kum, pm00_kumf, pm00_kumb (gövdeyle aynı dönme noktası); silah sl_kurk_k, sl_kurk_f_k … (kürkte atkı ve kuşak, zırhta kuşak).
 
 python3 tools/boya.py      -> yon.py'den SONRA çalıştırılır; sonra godot --import
 """
@@ -100,31 +100,93 @@ def koyluler(A):
     print(len(L), "boyalı kumaş,", yeni.size)
 
 
-def kusak(c, bel, yan):
-    """kürkün ya da zırhın üstüne: omuzdan bele çapraz atkı ve bel kuşağı. bel: kuşağın yeri (0–1); yan: 0 yandan, 1 önden, -1 arkadan"""
+def kusak(c, bel, yan, atki):
+    """kürkün ya da zırhın üstüne işin renginde dokuma (gri; renk oyunda çarpılır): belde düğümlü kuşak, kürkte bir de boyna dolanan,
+    ucu püsküllü atkı. bel: kuşağın yeri (0–1); yan: 0 yandan, 1 önden, -1 arkadan"""
+    S = 8                                                                                   # 8 kat büyük çizilir, sonra küçülür
     a = np.asarray(c.getchannel("A")).astype(np.float32) / 255
     h, w = a.shape
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     ys = np.where(a.max(1) > 0.5)[0]
-    y0, y1 = ys[0], ys[-1]
-    v = (y - y0) / (y1 - y0)
-    u = x / (w - 1)
-    if yan < 0:
-        u = 1 - u
-    egri = 0.030 * (2 * u - 1) ** 2             # kuşak gövdeyi sarar: ortası biraz aşağıda
-    db = np.abs(v - (bel - egri)) / 0.068
-    dc = np.abs((v - 0.02) - (bel - 0.02) * (0.94 - u) / 0.78) / 0.105
-    dc = np.where(v < bel, dc, 9)
-    g = np.zeros((h, w), np.float32)
-    m = np.zeros((h, w), np.float32)
-    for d, faz in ((dc, u * 5 + v * 26), (db, v * 60)):
-        q = np.clip((1.0 - d) / 0.10, 0, 1)
-        t = (0.93 - 0.30 * np.clip(d, 0, 1) ** 3) * (0.94 + 0.06 * np.sin(faz * 3.0))      # kenarı koyu, ipliği belli
-        g = g * (1 - q) + t * q
-        m = np.maximum(m, q)
-    kiv = 0.80 + 0.20 * np.clip(np.sin(np.pi * x / (w - 1)), 0, 1) ** 0.6                  # yanlara doğru koyulur
-    g = np.clip(g * kiv, 0, 1)
-    return Image.fromarray((np.dstack([g, g, g, m * (a > 0.5) * a * 0.96]) * 255 + 0.5).astype(np.uint8))
+    xs = np.where(a[int(h * 0.55)] > 0.5)[0]
+    Y, X = np.mgrid[0:h * S, 0:w * S].astype(np.float32) / S
+    v = (Y - ys[0]) / (ys[-1] - ys[0])
+    u = (X - xs[0]) / (xs[-1] - xs[0])
+    r = np.random.default_rng(7)
+    lif = gaussian_filter(r.random(u.shape).astype(np.float32), (0.7 * S, 0.22 * S))
+    lif = (lif - lif.mean()) / lif.std()
+    g = np.zeros(u.shape, np.float32)
+    m = np.zeros(u.shape, np.float32)
+
+    def koy(ic, renk, golge=0.55):
+        """ic: kenardan içeri uzaklık (piksel, içeride artı); renk: gri tonu. Altına yumuşak gölge düşer"""
+        nonlocal g, m
+        gl = np.clip(gaussian_filter((ic > 0).astype(np.float32), 0.9 * S), 0, 1)
+        gl = np.roll(gl, int(0.9 * S), 0) * golge
+        g = g * (1 - gl)
+        m = m + gl * (1 - m)
+        q = np.clip(ic * S + 0.5, 0, 1)
+        kenar = 0.62 + 0.38 * np.clip(ic / 1.6, 0, 1)
+        g = g * (1 - q) + np.clip(renk * kenar * (1 + 0.055 * lif), 0, 1) * q
+        m = m * (1 - q) + q
+
+    en = xs[-1] - xs[0]
+    boy = ys[-1] - ys[0]
+
+    def uc(u0, v0, uz, gen, eg, cizgi):
+        """sarkan uç: aşağı doğru hafif genişler, sonu püsküllü"""
+        t = (v - v0) / uz
+        x = (u - u0 - eg * t - 0.018 * np.sin(t * 5.0)) * en
+        hw = gen * (0.82 + 0.24 * t)
+        pus = np.clip((t - 0.80) / 0.03, 0, 1)
+        tel = np.abs(((x / hw * 2.5) % 1.0) - 0.5) * hw / 2.5 * 2 - 0.42                       # püskülün telleri
+        ic = np.minimum(np.minimum(hw - np.abs(x), t * uz * boy), (1.0 + 0.05 * np.sin(x * 2.1) - t) * uz * boy)
+        ic = np.where(pus > 0, np.minimum(ic, tel), ic)
+        ton = 0.90 + 0.10 * np.cos(x / hw * 2.6 + 0.6)
+        for q in cizgi:
+            ton = ton * (1 - 0.42 * np.exp(-(((t - q) * uz * boy) / 0.75) ** 2))
+        koy(np.where(t < 0, -1, ic), ton * (0.96 + 0.04 * np.sin(v * boy * 4.2)))
+
+    # bel kuşağı: gövdeyi sarar, kenarı koyulan, ortasında dokuma zikzağı
+    vb = bel + 0.022 * (1 - (2 * u - 1) ** 2)
+    yb = (v - vb) * boy
+    hb = 4.3
+    zig = np.abs((u * 9.5) % 1.0 - 0.5) * 2 * 3.6 - 1.8
+    ton = 0.72 + 0.26 * np.sqrt(np.clip(1 - (yb / hb) ** 2 * 0.9, 0, 1))
+    ton = ton * (1 - 0.38 * np.exp(-((yb - zig) / 0.62) ** 2)) * (0.97 + 0.03 * np.sin((u * en + yb) * 3.0))
+    ton = ton * (0.72 + 0.28 * np.clip(np.sin(np.pi * np.clip(u, 0, 1)), 0, 1) ** 0.5)
+    if yan >= 0:
+        ku = 0.70 if yan == 0 else 0.40
+        uc(ku + 0.055, bel + 0.03, 0.30, 3.6, 0.07, (0.62, 0.70))
+        uc(ku - 0.035, bel + 0.03, 0.25, 3.4, -0.05, (0.60, 0.69))
+    koy(hb - np.abs(yb), ton)
+    if yan >= 0:
+        dx, dy = (u - ku) * en, (v - bel - 0.024) * boy
+        d = np.hypot(dx / 5.6, dy / 5.0)
+        koy((1 - d) * 5.2, 0.98 - 0.20 * np.clip(d, 0, 1) ** 2 - 0.16 * np.exp(-((dx + dy * 0.5) / 0.9) ** 2))
+    if atki:
+        if yan == 0:
+            uc(0.66, 0.10, 0.42, 6.0, 0.03, (0.60, 0.66, 0.72))
+            vo = 0.055 + 0.085 * np.clip(u, 0, 1) ** 1.3
+            kal = 8.2 + 2.4 * np.clip(u, 0, 1)
+        elif yan == 1:
+            uc(0.62, 0.15, 0.40, 6.2, 0.02, (0.60, 0.66, 0.72))
+            vo = 0.045 + 0.135 * (1 - (2 * u - 1) ** 2)
+            kal = 8.6
+        else:
+            uc(0.34, 0.12, 0.36, 6.0, -0.02, (0.60, 0.66, 0.72))
+            vo = 0.055 + 0.055 * (1 - (2 * u - 1) ** 2)
+            kal = 8.8
+        ya = (v - vo) * boy
+        kat = ya / kal
+        ton = 0.80 + 0.20 * np.cos(kat * 7.2 + np.sin(u * 6.0) * 0.8 + 0.4)                       # üst üste binen katlar
+        ton = ton * (0.70 + 0.30 * np.clip(np.sin(np.pi * np.clip(u, 0, 1)), 0, 1) ** 0.5) * (0.96 + 0.04 * np.sin((u * en * 0.8 + ya) * 3.4))
+        koy(kal - np.abs(ya), ton)
+    a8 = np.asarray(c.getchannel("A").resize((w * S, h * S), Image.BICUBIC)).astype(np.float32) / 255
+    m = m * np.clip(a8 * 1.15, 0, 1)
+    R = lambda q: q.reshape(h, S, w, S).mean((1, 3))
+    al = R(m)
+    gg = R(g * m) / np.maximum(al, 1e-4)
+    return Image.fromarray((np.clip(np.dstack([gg, gg, gg, al]), 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
 def _dal():
@@ -183,7 +245,7 @@ def donanim(A):
     for k, bel in (("sl_kurk", 0.62), ("sl_zirh0", 0.86), ("sl_zirh1", 0.86)):
         for y, yan in (("", 0), ("_f", 1), ("_b", -1)):
             r = j[k + y]
-            L.append((k + y + "_k", kusak(at.crop((r[0], r[1], r[0] + r[2], r[1] + r[3])), bel, yan), r[4:7]))
+            L.append((k + y + "_k", kusak(at.crop((r[0], r[1], r[0] + r[2], r[1] + r[3])), bel, yan, k == "sl_kurk"), r[4:7]))
     y0 = max(v[1] + v[3] for v in j.values()) + 8
     yeni = _yerlestir(at, j, L, (y0 + 7) // 8 * 8, 8)
     yeni.save(f"{A}/silah.png", optimize=True)
@@ -192,6 +254,6 @@ def donanim(A):
 
 
 if __name__ == "__main__":
-    A = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets/sayfa")
-    koyluler(A)
-    donanim(A)
+    K = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    koyluler(os.path.join(K, "assets/sayfa"))
+    donanim(os.path.join(K, "godot/assets"))   # silah sayfası paketlenmez, doğrudan oyundadır

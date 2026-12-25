@@ -13,7 +13,8 @@ const UARM := 5.3     # kol boyları tools/insan.py ile aynı olmalı (parça en
 const FARM := 6.4
 const FAR := Color(0.74, 0.72, 0.7)   # arkadaki kol ve bacak biraz koyu
 
-static func pose(kind: String, t: float) -> Dictionary:
+## faz ve kos: yol alan kişinin bacak döngüsü (Game.adimla): faz radyan, kos 0 yürüyüş – 1 koşu. faz < 0: yerinde, döngü t'den.
+static func pose(kind: String, t: float, faz := -1.0, kos := 0.0) -> Dictionary:
 	# açı sözlüğü: lean (gövde), thn/thf (üst bacak: yakın/uzak), knn/knf (diz bükümü), uan/uaf (üst kol),
 	# eln/elf (dirsek bükümü), hd (baş eğimi), hop (zıplama), tool (elde tutulan şeyin açısı, kola göre)
 	var P := {"lean": 0.03, "thn": 0.04, "thf": -0.04, "knn": 0.06, "knf": 0.06, "uan": 0.06, "uaf": -0.04,
@@ -24,15 +25,22 @@ static func pose(kind: String, t: float) -> Dictionary:
 			P.uan = 0.06 + 0.03 * b
 			P.uaf = -0.04 - 0.03 * b
 			P.hd = 0.03 * sin(t * 0.7)
-		"walk", "elder", "carry", "carryb", "spear", "dance":
+		"walk", "elder", "carry", "carryb", "spear", "dance", "cek", "sabanla":
 			var ph := t * (5.2 if kind == "elder" else 7.0)
-			_legs(P, ph, 0.3 if kind == "elder" else 0.42)
+			if faz >= 0.0 and kind != "dance":
+				ph = faz
+				_adim(P, ph, 0.36 if kind == "elder" else 0.48, kos * (0.35 if kind == "elder" else (0.8 if kind.begins_with("carry") else 1.0)))
+			else:
+				kos = 0.0
+				_legs(P, ph, 0.3 if kind == "elder" else 0.42)
 			var s := sin(ph)
-			P.uan = -0.36 * s
-			P.uaf = 0.36 * s
-			P.eln = 0.28 + 0.22 * maxf(0.0, -s)
-			P.elf = 0.28 + 0.22 * maxf(0.0, s)
-			P.lean = 0.07
+			# koşarken dirsekler kırık, kollar bacaklara karşı geniş savrulur, gövde öne yatar, baş ileri bakar
+			P.uan = lerpf(-0.36 * s, -0.74 * s - 0.08, kos)
+			P.uaf = lerpf(0.36 * s, 0.74 * s - 0.08, kos)
+			P.eln = lerpf(0.28 + 0.22 * maxf(0.0, -s), 1.38 - 0.22 * s, kos)
+			P.elf = lerpf(0.28 + 0.22 * maxf(0.0, s), 1.38 + 0.22 * s, kos)
+			P.lean = 0.07 + 0.13 * kos
+			P.hd = -0.09 * kos
 			if kind == "elder":
 				P.lean = 0.3
 				P.uan = 0.55
@@ -43,15 +51,27 @@ static func pose(kind: String, t: float) -> Dictionary:
 				P.uaf = 0.38
 				P.eln = 1.35
 				P.elf = 1.35
-				P.lean = -0.04
+				P.lean = -0.04 + 0.12 * kos
 			elif kind == "carryb":
 				P.uan = -0.15
 				P.uaf = -0.15
 				P.eln = 2.1
 				P.elf = 2.1
-				P.lean = 0.2
+				P.lean = 0.2 + 0.08 * kos
+			elif kind == "cek":   # araba çeker: kolları geride, iki elinde birer kol
+				P.uan = -0.2 - 0.03 * s
+				P.uaf = -0.2 + 0.03 * s
+				P.eln = 0.3
+				P.elf = 0.3
+				P.lean = 0.17 + 0.1 * kos
+			elif kind == "sabanla":   # iki eli sabanın sapında, öne yüklenir
+				P.uan = 0.55 + 0.03 * s
+				P.uaf = 0.62 + 0.03 * s
+				P.eln = 0.38
+				P.elf = 0.3
+				P.lean = 0.22
 			elif kind == "spear":
-				P.uan = 0.25 - 0.1 * s
+				P.uan = 0.25 - (0.1 + 0.14 * kos) * s
 				P.eln = 1.45
 			elif kind == "dance":
 				P.uan = 2.5 + 0.35 * sin(t * 6.0)
@@ -314,6 +334,26 @@ static func _legs(P: Dictionary, ph: float, amp: float) -> void:
 	P.thf = amp * sin(ph + PI)
 	P.knn = 0.08 + 0.95 * pow(maxf(0.0, cos(ph)), 1.6)
 	P.knf = 0.08 + 0.95 * pow(maxf(0.0, cos(ph + PI)), 1.6)
+
+## yol alırken: adım boyu amp ile, koşuda uzar; öne savrulan bacağın dizi iyice bükülür, iki adım arasında ayaklar yerden kesilir
+static func _adim(P: Dictionary, ph: float, amp: float, kos: float) -> void:
+	var a := amp * (1.0 + 0.70 * kos)
+	P.thn = a * sin(ph) + 0.10 * kos
+	P.thf = -a * sin(ph) + 0.10 * kos
+	var kn := 0.08 + 0.20 * kos
+	var kk := 0.95 + 0.50 * kos
+	var us := 1.6 - 0.35 * kos
+	P.knn = kn + kk * pow(maxf(0.0, cos(ph + 0.25 * kos)), us)
+	P.knf = kn + kk * pow(maxf(0.0, -cos(ph + 0.25 * kos)), us)
+	if kos > 0.0:
+		var boy := maxf(THIGH * cos(P.thn) + SHIN * cos(P.thn - P.knn), THIGH * cos(P.thf) + SHIN * cos(P.thf - P.knf))
+		P.hop = kos * 0.72 * maxf(0.0, 15.4 - boy)
+
+## iki duruş arası (u 0–1): durup işe başlarken, otururken, kalkarken kol ve bacak bir anda sıçramasın
+const KARIS := ["lean", "thn", "thf", "knn", "knf", "uan", "uaf", "eln", "elf", "hd", "hop", "tool"]
+static func karistir(a: Dictionary, b: Dictionary, u: float) -> void:
+	for q in KARIS:
+		b[q] = lerpf(a[q], b[q], u)
 
 static func _ease(x: float) -> float:
 	return x * x * (3.0 - 2.0 * x)

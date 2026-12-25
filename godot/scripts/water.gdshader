@@ -50,6 +50,24 @@ float catlak(vec2 p) {
 	return (b - a) * 0.5;
 }
 
+// dalga yüksekliği: birbirine çapraz kayan yassı kabartılar; akarsuda akış boyunca uzar ve hızlı akar
+float dalga(vec2 p, vec2 q, float t, float rv) {
+	float h = 0.0;
+	if (rv < 0.98) {
+		vec2 a = vec2(p.x * 0.96 + p.y * 0.42, p.y * 0.98 - p.x * 0.13);
+		vec2 b = vec2(p.x * 0.97 - p.y * 0.38, p.y * 0.99 + p.x * 0.11);
+		h = noise(a / vec2(17.0, 7.0) + vec2(t * 0.22, t * 0.16)) * 0.44
+			+ noise(b / vec2(8.0, 3.7) + vec2(-t * 0.34, t * 0.27)) * 0.26
+			+ noise(b / vec2(43.0, 17.0) + vec2(t * 0.06, -t * 0.05)) * 0.30;
+	}
+	if (rv > 0.02) {
+		vec2 u = vec2(q.x, q.y + (noise(q / vec2(46.0, 19.0) - vec2(t * 0.12, 0.0)) - 0.5) * 15.0);
+		h = mix(h, noise(vec2(u.x / 25.0 - t * 0.85, u.y / 8.0)) * 0.50 + noise(vec2(u.x / 11.0 - t * 1.55, u.y / 4.0)) * 0.24
+			+ noise(vec2(u.x / 58.0 - t * 0.40, u.y / 21.0)) * 0.26, rv);
+	}
+	return h;
+}
+
 void fragment() {
 	// alan 8 bit: komşu örneklerin ortalaması basamakları siler, kıyı pürüzsüz akar
 	vec2 px = SCREEN_PIXEL_SIZE;
@@ -70,7 +88,7 @@ void fragment() {
 	if (beach <= 0.001) {
 		COLOR = vec4(0.0);
 	} else {
-		float gr = noise(wpos / 5.0) * 0.6 + noise(wpos / 17.0) * 0.4;
+		float gr = inside < 0.999 ? noise(wpos / 5.0) * 0.6 + noise(wpos / 17.0) * 0.4 : 0.0;   // kum yalnız kıyıda
 		vec3 sc = c_sand * (0.9 + gr * 0.18);
 		float wet = smoothstep(thr * 0.75, thr, fld);   // suya yakın kum ıslak, koyu
 		sc = mix(sc, sc * 0.78, wet * (1.0 - ice));
@@ -104,22 +122,21 @@ void fragment() {
 				vec2 fd = normalize(flow);
 				vec2 pp = vec2(-fd.y, fd.x);
 				vec2 q = vec2(dot(wpos, fd), dot(wpos, pp));
-				// akarsuda akış yönünde uzayan çizgiler, gölde yavaş kıpırtı
-				vec2 uvr = vec2(q.x / 70.0 - t * 0.35, q.y / 14.0);
-				vec2 uvl = wpos / 55.0 + vec2(t * 0.04, t * 0.025);
-				vec2 uv = mix(uvl, uvr, rv);
-				float n1 = noise(uv) * 0.6 + noise(uv * 2.3 + vec2(t * 0.1, -t * 0.07)) * 0.4;
-				col += (n1 - 0.5) * 0.11;
-				// ince dalga çizgileri: iki kayan gürültünün kesiştiği yerler ışıldar
-				vec2 rp = mix(vec2(wpos.x / 26.0, wpos.y / 9.0), vec2(q.x / 34.0 - t * 0.55, q.y / 8.0), rv);
-				float ra = noise(rp + vec2(t * 0.16, t * 0.10));
-				float rb = noise(rp * 1.23 + vec2(4.7 - t * 0.13, 9.1 + t * 0.12));
-				float line = smoothstep(0.90, 1.0, 1.0 - abs(ra - rb));
-				float msk = smoothstep(0.35, 0.75, noise(wpos / 48.0 + vec2(t * 0.05, 0.0)));
-				col += vec3(0.75, 0.95, 1.0) * line * (0.05 + 0.13 * msk) * (1.0 - depth * 0.45);
-				// tek tük güneş pırıltısı
-				float gl = noise(vec2(wpos.x / 5.0, wpos.y / 2.2) + vec2(t * 0.5, -t * 0.3)) * line * msk;
-				col += smoothstep(0.62, 0.85, gl) * 0.35;
+				float br = max(fwidth(wpos.x), 0.05);                       // bir pikselin oyun birimi
+				float h0 = dalga(wpos, q, t, rv);
+				vec2 kay = mix(vec2(1.7, -1.3), pp * 1.9, rv);
+				float eg = h0 - dalga(wpos + kay, vec2(dot(wpos + kay, fd), dot(wpos + kay, pp)), t, rv);   // eğim: ışığa bakan yüz artı
+				// üst kıyının (sazın, ağacın) sudaki koyu yansıması; dalgayla kırılır
+				vec2 yo = vec2(eg * 34.0, -1.0) * px / br;
+				float ky = textureLod(field_tex, SCREEN_UV + yo * vec2(1.0, 8.0), 0.0).r + textureLod(field_tex, SCREEN_UV + yo * vec2(1.0, 19.0), 0.0).r;
+				col = mix(col, vec3(0.10, 0.19, 0.17), (1.0 - smoothstep(thr * 1.2, thr * 2.9, ky)) * 0.50);
+				// gök: kabaran yerde açılır, çukurda koyulur; rüzgârın değdiği yerler daha kıpırtılı
+				float rz = smoothstep(0.30, 0.72, noise(wpos / vec2(120.0, 46.0) + vec2(t * 0.035, t * 0.02)));
+				col = mix(col, vec3(0.56, 0.73, 0.80), smoothstep(0.40, 0.86, h0) * (0.20 + 0.10 * rz));
+				col += vec3(0.62, 0.78, 0.84) * clamp(eg, -0.16, 0.16) * (0.62 + 0.68 * rz) * (0.45 + 0.55 * sh) * (1.0 - 0.35 * rv);
+				// tek tük güneş pırıltısı: yalnız dik yüzlerde, kısa ve seyrek
+				float gl = smoothstep(0.085, 0.15, eg) * smoothstep(0.62, 0.86, noise(mix(wpos / vec2(13.0, 6.0) + vec2(t * 0.55, -t * 0.35), vec2(q.x / 9.0 - t * 2.0, q.y / 5.0), rv)));
+				col += vec3(0.95, 0.98, 0.92) * gl * (0.35 + 0.35 * rz) * (1.0 - 0.35 * rv);
 				// kıyı köpüğü
 				// (kıyıya uzaklık oyun biriminde: selde sığ ve geniş kıyıda köpük kare kare yayılmasın, ince bir çizgi kalsın)
 				float kyu = (fld - thr) * fwidth(wpos.x) / max(fwidth(fld), 0.0015);
