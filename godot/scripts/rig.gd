@@ -220,8 +220,8 @@ static func pose(kind: String, t: float) -> Dictionary:
 			P.lean = 0.06 + 0.05 * sin(t * 2.6)
 			P.hd = 0.10 + 0.07 * sin(t * 2.6)
 			if kind == "kaval":
-				P.uan = 0.62 + 0.03 * sin(t * 9.0)
-				P.eln = 1.75
+				P.uan = 1.34 + 0.03 * sin(t * 9.0)   # yakın el kavalın ortasında, uzak el ucunda
+				P.eln = 0.98
 				P.uaf = 0.95 - 0.03 * sin(t * 9.0)
 				P.elf = 1.05
 			else:

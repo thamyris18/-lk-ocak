@@ -256,6 +256,16 @@ static func zincir(main, hs: String) -> void:
 		(func():
 			main.ui.tree.open()
 			main.ui.tree.set_tab("ara")).call_deferred()
+	elif hs.contains("kus"):   # #demozincirkus<yön 0-7>: kaz sürüsü, sıçrayan balıklar, yüzen ördekler (donuk kare)
+		var en := 1e9
+		for j in range(8, Game.N - 8):
+			for i in range(8, Game.N - 8):
+				if g.wd[j * Game.N + i] >= 3 and Vector2(i - c.x, j - c.y).length() < en:
+					en = Vector2(i - c.x, j - c.y).length()
+					kay = Vector2(i - c.x + 0.5, j - c.y + 0.5)
+		g.reveal(c.x + kay.x, c.y + kay.y, 14)
+		adim = 4
+		yak = 3.0
 	elif hs.contains("depo"):
 		g.st.merge({"hd": 40, "fl": 40, "w": g.scap(), "ke": 30, "bk": 7, "tn": 3, "tz": 5, "km": 6}, true)
 	if not hs.contains("bos"):
@@ -272,3 +282,11 @@ static func zincir(main, hs: String) -> void:
 		view.sel = sec
 	if hs.contains("depo"):
 		main.ui.show_depo.call_deferred()
+	if hs.contains("kus"):
+		var o: Vector2 = main.cam.position
+		(func():
+			var y := hs.right(1).to_int()
+			view.birds = {"p": o + Vector2(0, -38), "v": Vector2.ZERO, "y": y, "a": y * PI / 4.0, "n": 7, "t": 0.0, "life": 1e9}
+			view.fishfx = [0.08, 0.3, 0.5, 0.7, 0.92].map(func(u): return {"p": o + Vector2(-70 + 150 * u, 34), "t0": view.rt - 0.8 * u, "dx": 10.0 if y < 4 else -10.0})
+			view.set_process(false)
+			view.queue_redraw()).call_deferred()

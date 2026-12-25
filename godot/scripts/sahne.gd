@@ -217,10 +217,12 @@ func _kisi(v, n: String, p: Vector2, bh: float, fl: bool, poz: String, esya: Str
 		P.eln = 1.2
 		P.tool = 3.0
 	_golge(p, bh * 0.2)
-	if poz == "sit":
+	if poz == "sit" or poz == "kaval":
 		var tk := bh / 30.0   # üstü kalçaya değer (world_view.draw_stool ile aynı ölçü)
 		_res(v, "tabure", p + Vector2(0.6 if fl else -0.6, 0) * tk, 12.5 * tk, false, c)
-	Rig.draw(self, v.atlas2, v.SP, pre, P, p, -1.0 if fl else 1.0, bh / 30.0, c, esya, float(P.tool))
+	var top := Rig.draw(self, v.atlas2, v.SP, pre, P, p, -1.0 if fl else 1.0, bh / 30.0, c, esya, float(P.tool))
+	if poz == "kaval":
+		v.kaval_ciz(self, top, -1.0 if fl else 1.0, bh / 30.0, c)
 
 ## taş halka + üstüne tam oturan alev kareleri (köydeki ocakla aynı resimler, yumuşak geçişle)
 func _ates(v, p: Vector2, bh: float, tint: Color, renk: Color) -> void:

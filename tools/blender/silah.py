@@ -144,6 +144,7 @@ IS.update({'sl_yay': (yay, -5, -11, 2, 11, 8), 'sl_sapan': (sapan, -2.5, -1, 2.5
     'sl_kol': (lambda: kol(1.75, 1.6, -5.3, 0), -3, -7, 3, 2, 8), 'sl_kol2': (lambda: kol(1.6, 1.45, -3.9, 1), -3, -6, 3, 2, 8), 'sl_paca': (lambda: kol(2.2, 1.85, -7.6, 0), -3.5, -9.5, 3.5, 2, 8),
     'sl_kurk': (kurk, -7, -5, 6, 12, 8), 'sl_lif': (lif, -4.5, -4, 4.5, 4.5, 8), 'ik_kislik': (kislik, -10, -5, 9.2, 12.5, 6), 'ik_lif': (lif, -4.8, -4, 4.8, 4.5, 12), 'ik_yun': (yun, -5.4, -5.6, 7.4, 5.4, 9),
     'ik_sopa': (sopa, -5.5, 9.3, 5.5, 20.3, 11, .62), 'ik_sapan': (sapan, -6, -1, 6, 11, 9, .5), 'ik_kalkan': (kalkan, -7, -7, 7, 7, 8, .15)})
-for ad, q in IS.items():
-    if ONLY and not any(ad.startswith(o) for o in ONLY): continue
-    reset(61); mats(); q[0](); cek(ad, *q[1:])
+if __name__ == '__main__':
+    for ad, q in IS.items():
+        if ONLY and not any(ad.startswith(o) for o in ONLY): continue
+        reset(61); mats(); q[0](); cek(ad, *q[1:])

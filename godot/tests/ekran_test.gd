@@ -10,6 +10,15 @@ var H := 390.0
 var sorun := {}      # anahtar -> [ilk ekran, kaç ekranda]
 var ekran := 0
 var liste := false   # yalnız ekran adlarını yaz
+## oyundaki en uzun haberler (yer tutucuları uzun adlarla)
+const UZUN := [
+	"Zanaatkâr Karatekin silahsız kaldı: taş uçlu mızrak kırıldı. Silahların ömrü var; atölyede alet ustası olursa eskiyenleri kırılmadan tamir eder.",
+	"Atölyeden ilk silah çıktı: taş uçlu mızrak. Her avcı ve bekçi kendi silahını taşır; köylü kartında \"Silah\"tan seçebilirsin.",
+	"Gözcüler haber getirdi: büyük bir akıncı ordusu 3 gün içinde burada olacak! Avcı, silah ve kule hazırla. Akıncılar kuzeydoğudan geliyor.",
+	"Tarla az: 111 kişiye 180 kare tarla. Bu yıl 64 kare daha açılmazsa kışa yiyecek yetmeyebilir.",
+	"BÜYÜK AKIN! Reisleriyle birlikte 22 savaşçı geliyor. Reis düşerse diğerleri kaçar.",
+	"Yedek panoya kopyalandı ve İndirilenler'e yazıldı (ilk-ocak-yedek-gun1401.txt). Bir mesaja ya da nota yapıştırıp sakla.",
+]
 
 func bekle(n := 2) -> void:
 	for i in n:
@@ -48,7 +57,7 @@ func _gorunen(c: Control) -> Rect2:
 		p = p.get_parent()
 	return r
 
-var kotu := RegEx.create_from_string("%[ds]|<null>|\\bnull\\b|\\d%|\\{[a-z]*\\}|  \\S|\\d\\.\\d{3}|\\b(er|ar)'|\\(0 |, ,|\\. ·| ,|\\(\\)|· ·|\\.\\.\\s| \\.[^.]|\\. ·")
+var kotu := RegEx.create_from_string("%[ds]|<null>|\\bnull\\b|\\d%|\\{[a-z]*\\}|  \\S|\\d\\.\\d{3}(?!\\d\\b)|\\b(er|ar)'|\\(0 |, ,|\\. ·| ,|\\(\\)|· ·|\\.\\.\\s| \\.[^.]|\\. ·")
 
 func _alfa(c: Control) -> float:
 	var a := 1.0
@@ -69,6 +78,8 @@ func bak(ad: String) -> void:
 	await bekle(2)
 	var yazilar := []
 	var y := [ui]
+	if ui.ileti != null:
+		y.append(ui.ileti)   # pencere üstü ileti ayrı katmanda
 	while not y.is_empty():
 		var n: Node = y.pop_back()
 		if n is CanvasItem and not n.visible:
@@ -531,6 +542,22 @@ func tara() -> void:
 		await bak("yerleştir " + bk)
 	m.set_mode("yik")
 	await bak("yıkım")
+	await kapat()
+	# haberler: oyundaki en uzun yazılar olağan kutuda ve pencerenin üstünde kesilmeden sığmalı
+	for uz in UZUN:
+		for uyari in [false, true]:
+			ui.haber_temizle()
+			ui.haber_ver(uz, uyari)
+			for i in 6:
+				ui.haber_ver("Sıradaki haber %d" % i, false)
+			await bak("haber " + uz.left(20))
+			ui.haber_temizle()
+			ui.bak_box.visible = true
+			ui.show_toast(uz, uyari)
+			await bekle()
+			await bak("pencere iletisi " + uz.left(20))
+			ui.ileti.kutu.hide()
+			ui.bak_box.visible = false
 	await kapat()
 	# tüccar, akın düğmesi, zafer ve yenilgi
 	if g.has_method("spawn_trader"):

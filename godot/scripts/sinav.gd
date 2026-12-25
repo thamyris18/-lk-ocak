@@ -10,7 +10,7 @@ const NUFUS := 20     # sınavlar bu kadar kişi olunca başlar (Orta Taş Çağ
 const T := {
 	"kis": {"n": "Zorlu kış", "i": "ic_snow", "sc": "g_buzul", "w": "Kuşlar erken göçtü, hayvanların kürkü kalın. Yaşlılar çok sert bir kış bekliyor.",
 		"d": "Ayaz bastırdı, dere dondu. Bu kış ocak iki kat yakacak ister."},
-	"kurak": {"n": "Büyük kuraklık", "i": "ic_water", "sc": "g_kurak", "w": "Kar az yağdı, kaynaklar zayıf akıyor. Bu yaz büyük bir kuraklık bekleniyor.",
+	"kurak": {"n": "Büyük kuraklık", "i": "ic_drop", "sc": "g_kurak", "w": "Kar az yağdı, kaynaklar zayıf akıyor. Bu yaz büyük bir kuraklık bekleniyor.",
 		"d": "Gökte tek bulut yok, dere ince bir çizgiye döndü. Kuraklık bütün yaz sürecek."},
 	"salgin": {"n": "Salgın", "i": "b_healer", "sc": "salgin", "w": "Tüccarlar komşu köylerde bir hastalığın yayıldığını anlatıyor. Bize de uğrayacak.",
 		"d": "Hastalık köye ulaştı. Öksürük geceleri kulübeden kulübeye dolaşıyor."},

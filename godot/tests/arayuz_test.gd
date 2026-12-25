@@ -113,11 +113,11 @@ func senaryo() -> void:
 	# 5: bildirimler tek kutuda; uyarı önce, ötekiler sayılır, aynısı ×N olur
 	ui.haber_temizle()
 	for i in 7:
-		ui.show_toast("Uyarı" if i == 3 else "Haber %d" % mini(i, 5), i == 3)
+		ui.haber_ver("Uyarı" if i == 3 else "Haber %d" % mini(i, 5), i == 3)
 	ok.append(["tek bildirim kutusu, bekleyenler sayılır (%s, %s)" % [ui.haber_l.text, ui.haber_n.text], ui.toasts.get_child_count() == 1 and ui.haber_l.text == "Haber 0" and ui.haber_n.text == "+5" and ui.haber_q.size() == 4])
 	ui._haber_sonraki()
 	ok.append(["sırada uyarı öne geçer", ui.haber.msg == "Uyarı" and ui.haber.warn])
-	ui.show_toast("Uyarı", true)
+	ui.haber_ver("Uyarı", true)
 	ok.append(["aynı bildirim ×2 yazılır", ui.haber_l.text == "Uyarı ×2"])
 	ui._toast_yer()
 	var hb: Rect2 = ui.haber_p.get_global_rect()
@@ -260,6 +260,127 @@ func senaryo() -> void:
 	Kayit.sil("user://ilk-ocak-gecmis.json")
 	Kayit.sil("user://ilk-ocak.json")
 	var n := 0
+	# düğmenin cevabı pencerenin üstünde görünür; pencere yokken olağan kutuya düşer
+	ui.open_sheet(null)
+	ui.haber_temizle()
+	ui.bak_box.visible = true
+	ui.show_toast("Pencere üstü cevap", false)
+	await bekle()
+	ok.append(["pencere açıkken cevap üstte", ui.ileti != null and ui.ileti.kutu.visible and ui.ileti.yazi.text == "Pencere üstü cevap" and ui.haber.get("msg", "") != "Pencere üstü cevap"])
+	var ik: Rect2 = ui.ileti.kutu.get_global_rect()
+	ok.append(["cevap kutusu ekranda ve dokunuşu tutmaz %s" % ik, root.get_visible_rect().encloses(ik) and ui.ileti.kutu.mouse_filter == Control.MOUSE_FILTER_IGNORE and ui.ileti.layer > 6])
+	ui.show_toast("çok uzun bir cevap satırı ".repeat(5), true)
+	await bekle()
+	ik = ui.ileti.kutu.get_global_rect()
+	ui.show_toast("Kısa", false)
+	await bekle()
+	ok.append(["uzun cevap sarılır, kısası küçülür (%d×%d → %d×%d)" % [ik.size.x, ik.size.y, ui.ileti.kutu.size.x, ui.ileti.kutu.size.y], root.get_visible_rect().encloses(ik) and ik.size.y > ui.ileti.kutu.size.y + 10 and ui.ileti.kutu.size.x < 120])
+	ui.bak_box.visible = false
+	ui.haber_temizle()
+	ui.show_toast("Penceresiz cevap", false)
+	await bekle()
+	ok.append(["pencere yokken olağan kutuda (%s, pencere %s)" % [ui.haber, ui.modal_open()], ui.haber.get("msg", "") == "Penceresiz cevap"])
+	# cevap sıradaki haberleri beklemez; dokunuşla aynı karede köyden gelen haber de cevaptır
+	ui.haber_temizle()
+	for i in 4:
+		ui.haber_ver("Sıradan haber %d" % i, i == 2)
+	ui.show_toast("Hemen görünen cevap", false)
+	await bekle()
+	ok.append(["cevap sırayı beklemez (%s, sırada %d)" % [ui.haber.get("msg", ""), ui.haber_q.size()], ui.haber.get("msg", "") == "Hemen görünen cevap" and ui.haber_q.any(func(h): return h.msg == "Sıradan haber 0")])
+	ui.haber_temizle()
+	ui.bak_box.visible = true
+	ui.dokun_kare = Engine.get_process_frames()
+	g.toast.emit("Dokunuşun cevabı", false)
+	g.toast.emit("İkinci satırı", false)
+	await bekle()
+	g.toast.emit("Köyden haber", false)
+	await bekle()
+	ok.append(["dokunuşla gelen haber pencerenin üstünde, köyün haberi sırada: %s / %s" % [ui.ileti.yazi.text.replace("\n", " + "), ui.haber.get("msg", "")], ui.ileti.yazi.text == "Dokunuşun cevabı\nİkinci satırı" and ([ui.haber] + ui.haber_q).any(func(h): return h.get("msg", "") == "Köyden haber")])
+	ui.bak_box.visible = false
+	ui.haber_temizle()
+	# üst üste iki pencere: alttaki de kararır
+	ui.slot_box.visible = true
+	ui.onay("Soru?", "Alttaki pencere kararmalı.", "Evet", func(): pass)
+	ui._toast_yer()
+	ok.append(["üst üste pencerede karartma arada (%d < %d < %d)" % [ui.slot_box.get_index(), ui.dim.get_index(), ui.onay_box.get_index()], ui.dim.visible and ui.slot_box.get_index() < ui.dim.get_index() and ui.dim.get_index() < ui.onay_box.get_index()])
+	ui.onay_box.visible = false
+	ui._toast_yer()
+	ok.append(["tek pencerede karartma onun altında", ui.dim.visible and ui.dim.get_index() < ui.slot_box.get_index()])
+	ui.slot_box.visible = false
+	# işçi satırları: kurulan yapının işi görünür, + düğmesi her zaman cevap verir
+	for b in g.bld.duplicate():
+		if b.k == "field":
+			g.remove_bld(b)
+	ui.open_sheet(ui.jobs_sheet)
+	ui.kilit_ac = false
+	ui.render_jobs()
+	ok.append(["tarlasız çiftçi satırı gizli", not ui.job_rows.farm.row.visible])
+	var fb = g.fire()
+	var tarla = g.add_bld("field", fb.i + 4, fb.j + 4, false)
+	ui.render_jobs()
+	ok.append(["kurulan tarlanın işi görünür: %s" % ui.job_rows.farm.note.text, ui.job_rows.farm.row.visible and "kuruluyor" in ui.job_rows.farm.note.text])
+	ok.append(["yeri olmayan işin nedeni: %s" % g.ise_al("farm"), "kuruluyor" in g.ise_al("farm")])
+	g.remove_bld(tarla)
+	for v in g.vil:
+		if v.role == "":
+			v.role = "gather"
+	ui.render_jobs()
+	ui.haber_temizle()
+	ui.job_rows.wood.plus.pressed.emit()
+	await bekle()
+	ok.append(["boşta kimse yokken + nedenini söyler: %s" % ui.haber.get("msg", ""), not ui.job_rows.wood.plus.disabled and ui.haber.get("msg", "") != ""])
+	ui.open_sheet(null)
+	# sonraki tüccar: kalan günü ve teklif sayısı aynı olsa da kendi malları görünür
+	g.spawn_trader()
+	var mallar := func() -> String: return " ".join(ui.trade_rows.find_children("*", "Label", true, false).map(func(l): return l.text))
+	g.trader.offers = [{"give": "w", "gn": 30, "get": "f", "gt": 20, "left": 2}]
+	ui.open_trade()
+	await bekle()
+	var mal0: String = mallar.call()
+	ui.open_sheet(null)
+	g.trader = g.trader.duplicate(true)
+	g.trader.offers = [{"give": "s", "gn": 12, "get": "f", "gt": 33, "left": 2}]
+	ui.open_trade()
+	await bekle()
+	ok.append(["sonraki tüccarın kendi malları görünür", "30 odun" in mal0 and "12 taş" in mallar.call() and not "30 odun" in mallar.call()])
+	ui.open_sheet(null)
+	g.trader = null
+	# kayıt yüklenince aynı yapının kartı yeni köyün yapısına bağlıdır (düğmeler eski nesnede iş görmesin)
+	g.add_bld("hut", fb.i + 5, fb.j - 5, true)
+	var sec := func():
+		m.view.sel = g.bld.filter(func(q): return q.k == "hut" and q.i == fb.i + 5 and q.j == fb.j - 5)[0]
+		ui.refresh()
+	m.slot_save(1)
+	sec.call()
+	await bekle()
+	m.slot_load(1, true)
+	sec.call()
+	await bekle()
+	for yb in ui.acts.get_children().filter(func(x): return x.text == "Yık"):
+		yb.pressed.emit()
+	ui.refresh()
+	ok.append(["yüklenen köyde karttaki düğme çalışır", ui.acts.get_children().any(func(x): return x.text == "Emin misin?")])
+	m.view.sel = null
+	# takılan karede kısa dokunuş uzun basma sayılmaz
+	m.pressed = true
+	m.moved = false
+	m.lp_fired = false
+	m.down_t = 0.0
+	m._touch_tick(1.4)
+	ok.append(["oyun takılınca kısa dokunuş uzun basma sayılmaz", not m.lp_fired])
+	for i in 6:
+		m._touch_tick(0.1)
+	ok.append(["gerçekten basılı tutunca bilgi balonu", m.lp_fired])
+	m.pressed = false
+	ui.hide_peek()
+	# dik ekran: yazı telefonda okunur boyda (gerçek piksele çevrilmiş)
+	root.size = Vector2i(390, 844)
+	await bekle()
+	var dk: float = 390.0 / root.get_visible_rect().size.x
+	ok.append(["dik ekran uyarısı okunur (%.0f ve %.0f piksel)" % [ui.turn.bas.get_theme_font_size("font_size") * dk, ui.turn.alt.get_theme_font_size("font_size") * dk], ui.turn.visible and ui.turn.bas.get_theme_font_size("font_size") * dk >= 24 and ui.turn.alt.get_theme_font_size("font_size") * dk >= 15])
+	root.size = Vector2i(844, 390)
+	await bekle()
+	ok.append(["yan çevrilince kalkar", not ui.turn.visible])
 	for o in ok:
 		print("OK   " if o[1] else "HATA ", o[0])
 		n += 1 if o[1] else 0
@@ -338,7 +459,7 @@ func _oyku(m) -> void:
 	m.cfg_set("ui", 2)
 	await bekle()
 	ui.open_sheet(ui.build_sheet)
-	ui.show_toast("Uyarı: " + "uzun bir haber satırı ".repeat(4), true)
+	ui.haber_ver("Uyarı: " + "uzun bir haber satırı ".repeat(4), true)
 	await bekle()
 	ui._toast_yer()
 	await bekle()

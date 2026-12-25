@@ -88,7 +88,7 @@ var ad_f: Callable
 ## f(yeni ad): boş bırakılırsa ya da vazgeçilirse çağrılmaz. Telefon tarayıcısında klavye için sayfanın kendi kutusu kullanılır
 func sor(baslik: String, simdi: String, oneri: bool, f: Callable) -> void:
 	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
-		var s = JavaScriptBridge.eval("prompt(%s,%s)" % [JSON.stringify(baslik), JSON.stringify(simdi if simdi != "" or not oneri else ui.Game.Oyku.ADLAR.pick_random())], true)
+		var s = JavaScriptBridge.eval("prompt(%s,%s)" % [JSON.stringify(baslik), JSON.stringify(simdi if simdi != "" or not oneri else Game.Oyku.ADLAR.pick_random())], true)
 		_bitti(str(s) if s != null else "", f)
 		return
 	if ad_kutu == null:
@@ -117,7 +117,7 @@ func sor(baslik: String, simdi: String, oneri: bool, f: Callable) -> void:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 6)
 		m[1].add_child(r)
-		ad_on = ui._mbtn(r, "Öner", func(): ad_yaz.text = ui.Game.Oyku.ADLAR.pick_random())
+		ad_on = ui._mbtn(r, "Öner", func(): ad_yaz.text = Game.Oyku.ADLAR.pick_random())
 		ui._mbtn(r, "Tamam", _tamam, "", "ana")
 		ui.root_ref().add_child(ad_kutu)
 	ad_f = f

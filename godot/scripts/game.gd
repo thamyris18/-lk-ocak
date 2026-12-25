@@ -57,7 +57,7 @@ const LOOKS_C := 10     # çocuk görünüş sayısı
 const BD := {
 	"hut": {"name": "Kulübe", "cost": {"w": 18, "s": 4}, "work": 10.0, "desc": "3 kişilik ev: aile birlikte yerleşir. Evi olmayan ocağın başında yatar."},
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Boyunu sen çizersin: ne kadar büyükse o kadar çok yiyecek. 4 kare 10 odun. Kışın ekim olmaz."},
-	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 45 su verir (kuraklıkta 22). Yakın tarlaları sular.", "tech": "kuyu"},
+	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 45 su verir (kuraklıkta 23). Yakın tarlaları sular.", "tech": "kuyu"},
 	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Her malın yeri sınırlıdır. Bir depo odun, taş ve yiyecek için 120, öteki mallar (deri, kemik, külçe…) için 40, su için 45 yer açar. Dolunca bir tane daha kur."},
 	"odunluk": {"name": "Odunluk", "cost": {"w": 10, "s": 3}, "work": 6.0, "desc": "Odun burada yarılıp istiflenir: 1 odundan 2 yakacak çıkar. Düz odun yanmaz: ocak her gün yemek pişirir, kışın da köyü ısıtır. İlk kıştan önce kur."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
@@ -109,7 +109,7 @@ const ROLES := [
 	{"k": "water", "name": "Sucu", "note": "Dereden ya da kuyudan su taşır"},
 	{"k": "farm", "name": "Çiftçi", "need": "field", "per": 2, "note": "Tarlaları eker, hasat eder"},
 	{"k": "hunt", "name": "Avcı", "need": "lodge", "per": 2, "note": "Geyik avlar, kurtlarla savaşır"},
-	{"k": "fish", "name": "Balıkçı", "need": "fish", "per": 2, "note": "Balık tutar, 3 yiyecek"},
+	{"k": "fish", "name": "Balıkçı", "need": "fish", "per": 2, "note": "Suya yakın kulübede balık tutar"},
 	{"k": "yar", "name": "Baltacı", "need": "odunluk", "per": 2, "note": "Odunu yarar, kışlık yakacak istifler"},
 	{"k": "orman", "name": "Ormancı", "need": "forester", "per": 2, "note": "Alanında fidan diker, ağaç keser"},
 	{"k": "ogut", "name": "Öğütücü", "need": "ogut", "per": 2, "note": "Tahılı una çevirir"},
@@ -1103,7 +1103,6 @@ func well_yield() -> int:
 
 func day_water() -> void:
 	# günlük su: kuyular dolar, yağmur çömleklere birikir, kabile içer
-	var dr := wk() == "drought"
 	for b in bld:
 		if b.k == "well":
 			b.wy = well_yield()
@@ -2034,6 +2033,31 @@ func adults() -> Array:
 func free_count() -> int:
 	return adults().filter(func(v): return v.role == "").size()
 
+## bu işe verilebilecek boştakiler: ağır işe yaşlı gitmez (köyde genç yetişkin hiç yoksa o da gider)
+func bos_uygun(r: String) -> Array:
+	var y := adults()
+	var c := y.filter(func(v): return v.role == "")
+	if HEAVY.has(r) and y.any(func(o): return not o.get("ol", false)):
+		c = c.filter(func(o): return not o.get("ol", false))
+	return c
+
+## işe bir kişi daha: olduysa "", olmadıysa oyuncuya söylenecek neden
+func ise_al(r: String) -> String:
+	var R := role_def(r)
+	var n := vil.filter(func(v): return v.role == r).size()
+	if n >= slots(r):
+		var yolda: bool = bld.any(func(b): return b.k == R.need and not b.done)
+		return "%s kuruluyor: iş, bitince açılır." % BD[R.need].name if yolda else "Daha fazla %s için %s kur." % [R.name.to_lower(), BD[R.need].name.to_lower()]
+	if bos_uygun(r).is_empty():
+		var b := adults().filter(func(v): return v.role == "")
+		if b.is_empty():
+			return "Serbest köylü yok. Önce başka bir işten al."
+		return ("Boşta yalnız %s var; yaşlı olduğu için ağır iş yapamaz." % b[0].name if b.size() == 1 else "Boştakilerin hepsi yaşlı, ağır iş yapamazlar.") + " Başka bir işten birini al."
+	want[r] = maxi(int(want.get(r, 0)), n + 1)
+	assign_roles()
+	jobs_changed.emit()
+	return ""
+
 func assign_roles() -> void:
 	for R in ROLES:
 		want[R.k] = mini(want.get(R.k, 0), slots(R.k))
@@ -2050,23 +2074,14 @@ func assign_roles() -> void:
 			v.role = ""
 	for R in ROLES:
 		while cnt[R.k] < want[R.k]:
-			var c := adults().filter(func(v): return v.role == "")
+			var c := bos_uygun(R.k)   # yaşlanıp ağır işi bırakan köylü aynı işe geri verilmez
 			if c.is_empty():
 				break
 			var sk: String = SKILL[R.k]
 			var hv: bool = HEAVY.has(R.k)
-			# yaşlanıp ağır işi bırakan köylü aynı işe geri verilmez (köyde genç yetişkin hiç yoksa verilir)
-			if hv and adults().any(func(o): return not o.get("ol", false)):
-				c = c.filter(func(o): return not o.get("ol", false))
-				if c.is_empty():
-					break
-			# ağır işlere yaşlılar en son seçilir
-			c.sort_custom(func(a, b):
-				var oa: bool = hv and a.age >= OLD_AGE
-				var ob: bool = hv and b.age >= OLD_AGE
-				if oa != ob:
-					return ob
-				return lvl(a, sk) > lvl(b, sk))
+			# ağır işe yaşlı en son; hafif işte yaşlının önceliği var: gençler ağır işe kalsın
+			var pu := func(o) -> float: return lvl(o, sk) + ((-99.0 if hv else 1.5) if o.age >= OLD_AGE else 0.0)
+			c.sort_custom(func(a, b): return pu.call(a) > pu.call(b))
 			c[0].role = R.k
 			cnt[R.k] += 1
 
@@ -3777,7 +3792,6 @@ func try_gather(v: Dictionary, kinds: Array) -> bool:
 	return false
 
 func try_farm(v: Dictionary) -> bool:
-	var s := season()
 	var c := bld.filter(func(b): return b.k == "field" and b.done and b.cl < 1 and (b.stage == "ripe" or (b.stage == "empty" and not b.rest and not b.get("yk", false) and ekilecek(b) != "")))
 	c.sort_custom(func(a, b): return (-50.0 if a.stage == "ripe" else 0.0) + d2(a.i, a.j, v.x, v.y) < (-50.0 if b.stage == "ripe" else 0.0) + d2(b.i, b.j, v.x, v.y))
 	for f in c:
@@ -4431,13 +4445,13 @@ func built(b: Dictionary) -> void:
 		Orm.kur(self)
 	if b.k == "hut":
 		Ev.dagit(self)
-	if b.k == "tower" and free_count() > 0 and want.get("guard", 0) < slots("guard"):
+	if b.k == "tower" and not bos_uygun("guard").is_empty() and want.get("guard", 0) < slots("guard"):
 		want["guard"] = want.get("guard", 0) + 1
 		assign_roles()
 		jobs_changed.emit()
 		toast.emit("Kuleye bir bekçi atandı.", false)
 	for e in [["odunluk", "yar", "Odunluğa bir baltacı"], ["otcu", "ot", "Otçu kulübesine bir otçu"], ["ogut", "ogut", "Öğütme taşına bir öğütücü"], ["firin", "firin", "Fırına bir fırıncı"], ["gergi", "derici", "Deri germe yerine bir derici"], ["forester", "orman", "Ormancı kulübesine bir ormancı"], ["rack", "kurut", "Kurutma çardağına bir kurutucu"], ["dokum", "dokum", "Döküm ocağına bir dökümcü"], ["tezgah", "doku", "Dokuma tezgâhına bir dokumacı"], ["pen", "herd", "Ağıla bir çoban"]]:
-		if b.k == e[0] and not mgr.on and free_count() > 0 and want.get(e[1], 0) == 0:
+		if b.k == e[0] and not mgr.on and not bos_uygun(e[1]).is_empty() and want.get(e[1], 0) == 0:
 			want[e[1]] = 1
 			assign_roles()
 			jobs_changed.emit()
@@ -5175,8 +5189,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 				an.follow = null
 				an.pen = j.pen
 				qc_add("tame")
-				an.x = j.pen.i + (1.4 if an.t == "bison" else 0.5)
-				an.y = j.pen.j + (0.2 if an.t == "bison" else 0.5)
+				an.x = j.pen.i + (1.4 if an.t == "bison" else 0.1)
+				an.y = j.pen.j + (0.2 if an.t == "bison" else 0.15)
 				xp_add(v, "herd")
 				if an.t == "bison":
 					an.t = "ox"
@@ -6320,6 +6334,9 @@ func load_data(d: Dictionary) -> bool:
 	if exped != null:   # seferdekilerin kimlikleri yeni doğanlara verilmesin
 		for x in exped.m:
 			vid_next = maxi(vid_next, int(x.get("id", 0)) + 1)
+	# eski sürümün otomatik kuralı istenen işçi sayısını sessizce büyütüyordu: gerçek sayının en çok 2 üstü
+	for k in want:
+		want[k] = mini(want[k], (vil + (exped.m if exped != null else [])).filter(func(v): return str(v.get("role", "")) == k).size() + 2)
 	name_idx = int(d.name_idx)
 	Don.yukle(self, d.get("gear"))
 	otlar = []
@@ -7017,15 +7034,15 @@ func update_wild(dt: float) -> void:
 			a.wait -= dt
 			if a.wait <= 0:
 				for k in 8:
-					var R: float = 0.6 if a.pen != null else (HERD_R[a.t] if a.has("hd") else WROAM.get(a.t, 5.0))
-					var o := side_off(R) if a.pen == null else Vector2(randf() - 0.5, randf() - 0.5) * R
-					var x: float = a.hx + o.x
-					var y: float = a.hy + o.y
 					if a.pen != null:
-						a.tx = x
-						a.ty = y
+						var ay: Vector2 = Agil.yer(self, a) if a.t != "ox" else Vector2(a.hx, a.hy) + Vector2(randf() - 0.5, randf() - 0.5) * 0.6
+						a.tx = ay.x
+						a.ty = ay.y
 						a.wp = []
 						break
+					var o := side_off(HERD_R[a.t] if a.has("hd") else WROAM.get(a.t, 5.0))
+					var x: float = a.hx + o.x
+					var y: float = a.hy + o.y
 					if aim(a, x, y, k == 7):
 						break
 				a.wait = (4.0 if a.t == "mammoth" else 2.0) + randf() * 5
@@ -7567,14 +7584,15 @@ func move_bld(b: Dictionary, i: int, j: int) -> bool:
 func set_role(v: Dictionary, r: String) -> void:
 	if v.role == r:
 		return
-	if r != "" and want.get(r, 0) >= slots(r):
+	var n := vil.filter(func(o): return o.role == r).size() if r != "" else 0
+	if r != "" and n >= slots(r):
 		toast.emit("Bu iş için yer yok.", false)
 		return
 	if v.role != "":
 		want[v.role] = maxi(0, want[v.role] - 1)
 	v.role = r
 	if r != "":
-		want[r] = want.get(r, 0) + 1
+		want[r] = maxi(int(want.get(r, 0)), n + 1)
 	if v.job != null and not ["carry", "sleep", "flee", "hide"].has(v.job.type):
 		release(v)
 		v.job = null
@@ -7586,15 +7604,14 @@ func set_role(v: Dictionary, r: String) -> void:
 	toast.emit("%s artık %s." % [v.name, role_def(r).name.to_lower() if r != "" else "serbest"], false)
 
 func add_worker(r: String) -> void:
-	if free_count() == 0:
-		toast.emit("Serbest köylü yok.", false)
+	var eski := vil.filter(func(v): return v.role == r)
+	var neden := ise_al(r)
+	if neden != "":
+		toast.emit(neden, false)
 		return
-	if want.get(r, 0) >= slots(r):
-		toast.emit("Bu binada yer yok.", false)
-		return
-	want[r] = want.get(r, 0) + 1
-	assign_roles()
-	jobs_changed.emit()
+	for v in vil:
+		if v.role == r and not eski.any(func(e): return is_same(e, v)):
+			toast.emit("%s artık %s." % [v.name, role_def(r).name.to_lower()], false)
 
 func send_to(v: Dictionary, i: int, j: int) -> bool:
 	if not walk(i, j):
@@ -7823,17 +7840,55 @@ func mgr_tick() -> void:
 					pick.job = null
 					pick.path = []
 			ch = true
-	var fr := free_count()
+	var bos := adults().filter(func(v): return v.role == "")
+	var ya := bos.filter(func(v): return v.get("ol", false)).size()
+	if not adults().any(func(v): return not v.get("ol", false)):
+		ya = 0   # köyde genç kalmadı: yaşlılar her işe gider
+	var ge := bos.size() - ya
+	var takas := false
 	for R in ROLES:
 		var k: String = R.k
 		var cur := int(want.get(k, 0))
-		if cur < int(t[k]) and fr > 0:
+		if HEAVY.has(k):
+			var n := vil.filter(func(v): return v.role == k).size()
+			if ge <= 0 and ya > 0 and not takas and n < int(t[k]) and yasli_takas(k):
+				want[k] = maxi(cur, n + 1)
+				takas = true
+				ya -= 1
+				ch = true
+			elif cur < int(t[k]) and ge > 0:
+				want[k] = cur + 1
+				ge -= 1
+				ch = true
+		elif cur < int(t[k]) and ya + ge > 0:
 			want[k] = cur + 1
-			fr -= 1
+			if ya > 0:
+				ya -= 1
+			else:
+				ge -= 1
 			ch = true
 	if ch:
 		assign_roles()
 		jobs_changed.emit()
+
+## boşta yaşlı varken ağır iş açıkta kalmasın: yaşlı, hafif işteki bir gencin yerine geçer, genç o ağır işe gider
+func yasli_takas(agir: String) -> bool:
+	var ya := vil.filter(func(v): return not v.child and v.role == "" and v.get("ol", false))
+	var ge = null
+	for v in vil:   # işinde en az ustalaşmış genç
+		if not v.child and not v.get("ol", false) and v.role != "" and not HEAVY.has(v.role) and v.role != "shaman" and v.carry == null and (ge == null or lvl(v, SKILL[v.role]) < lvl(ge, SKILL[ge.role])):
+			ge = v
+	if ya.is_empty() or ge == null:
+		return false
+	var hafif: String = ge.role
+	ya.sort_custom(func(a, b): return lvl(a, SKILL[hafif]) > lvl(b, SKILL[hafif]))
+	ya[0].role = hafif
+	ge.role = agir
+	if ge.job != null and not ["carry", "sleep", "flee", "hide"].has(ge.job.type):
+		release(ge)
+		ge.job = null
+		ge.path = []
+	return true
 
 func auto_tick() -> void:
 	if auto.is_empty() or mgr.on:
@@ -7859,8 +7914,11 @@ func auto_tick() -> void:
 			var role := key
 			if key == "food":
 				role = "farm" if slots("farm") > want.get("farm", 0) and season() < 2 else ("fish" if slots("fish") > want.get("fish", 0) else "gather")
-			if want.get(role, 0) < slots(role):
-				want[role] = want.get(role, 0) + 1
+				if bos_uygun(role).is_empty():
+					role = "gather"   # boşta yalnız yaşlı var: tarlaya gitmez, meyve toplar
+			var n := vil.filter(func(v): return v.role == role).size()
+			if n < slots(role) and not bos_uygun(role).is_empty():
+				want[role] = maxi(int(want.get(role, 0)), n + 1)
 				stack.append(role)
 				ch = true
 				toast.emit("Otomatik kural: bir köylü %s oldu." % role_def(role).name.to_lower(), false)
@@ -8792,7 +8850,6 @@ func trade(k: int) -> bool:
 # ---------------- senaryolar, zafer, başarımlar ----------------
 func setup_scen(k: String) -> void:
 	scen = k
-	var c := N / 2
 	match k:
 		"vadi":
 			diff = 0

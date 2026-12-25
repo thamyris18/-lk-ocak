@@ -58,9 +58,6 @@ func _d() -> void:
 			var y := fposmod(p.y * sz.y + rt * spd * p.z, sz.y)
 			var r := 1.5 + 1.7 * p.z   # yakın taneler iri ve yumuşak
 			draw_texture_rect(flake, Rect2(x - r, y - r, r * 2, r * 2), false, Color(1, 1, 1, 0.45 + 0.35 * fposmod(p.x * 7.0, 1.0)))
-	var f := g.day_frac()
-	var gh := maxf(0, 1 - absf(f - 0.2) / 0.09) + maxf(0, 1 - absf(f - 0.79) / 0.09)
-	var c := sz / 2
 	# kenar gölgesi (vinyet)
 	if vig == null:
 		var gt := GradientTexture2D.new()

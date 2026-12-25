@@ -492,6 +492,8 @@ func _draw_all() -> void:
 						L.append([i + j + 1.55, 34, b, p])
 				else:
 					L.append([i + j + 1.0, 1, b, p])
+					if b.k == "pen" and b.done:   # ön çit, içindeki hayvanlardan sonra
+						L.append([i + j + 1.2, 37, b, p])
 	if s != 3 and not lod:   # şifalı ot öbekleri (sifa.gd)
 		for o in g.otlar:
 			if o.i < i0 or o.i > i1 or o.j < j0 or o.j > j1 or o.r > g.day or bld_at[o.j * N + o.i] != null:
@@ -541,7 +543,11 @@ func _draw_all() -> void:
 		for o in arr:
 			var p := Game.iso(o.x, o.y)
 			if vr.has_point(p):
-				L.append([o.x + o.y, kk, o, p])
+				if kk == 5 and o.pen != null and o.t != "ox":   # ağılın içinde: arka çitle ön çit arasında
+					var ak: int = o.pen.i + o.pen.j
+					L.append([ak + clampf(1.05 + (o.x + o.y - ak) * 0.1, 1.01, 1.17), kk, o, p])
+				else:
+					L.append([o.x + o.y, kk, o, p])
 		kk += 1
 	for bd in g.bodies:
 		if bd.cl and bd.get("x", 0) >= 0 and _carried(bd):
@@ -674,7 +680,7 @@ func _draw_all() -> void:
 				if o.get("burn", 0.0) > 0.0:
 					flame(p + Vector2(-6, -26), 1.0, o.i)
 					flame(p + Vector2(10, -16), 0.85, o.j + 1)
-				if is_same(sel, o):
+				if is_same(sel, o) and not (o.k == "pen" and o.done):
 					ring(p + Vector2(0, 2), 24, 11)
 				if o.pri:
 					flag(p + Vector2(18, -30))
@@ -692,6 +698,10 @@ func _draw_all() -> void:
 						spr("ic_stone", p + Vector2(13 if o.r.has("w") else 0, -3), 0.85)
 				else:
 					spr("yg_av" if o.r.has("et") else "yg_mal", p)
+			37:
+				_agil_on(p + Vector2(0, 4))
+				if is_same(sel, o):
+					ring(p + Vector2(-3, -10), 34, 17)
 			35:
 				draw_kardan(o, p)
 			34:
@@ -1769,7 +1779,7 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	if kind == "eltut":
 		_tac(top, v)
 	if kind == "kaval" or kind == "davul":
-		_calgi(kind, p, top, -1.0 if v.face < 0 else 1.0)
+		_calgi(kind, p, top, -1.0 if v.face < 0 else 1.0, k)
 	if v.job != null and v.job.get("ph", "") == "work":
 		var fd := -1.0 if v.face < 0 else 1.0
 		if v.job.type == "yar":   # önünde kütük: balta inince tomruk ikiye ayrılır
@@ -1945,14 +1955,11 @@ func _soz_balonu(c: Vector2, k: float) -> void:
 	for q in 3:
 		draw_circle(c + Vector2(-2.7 + 2.7 * q, -0.9 * maxf(0.0, sin(rt * 5.0 - q * 0.9))) * k, 0.8 * k, SOZ_K, true, -1.0, true)
 
-func _calgi(kind: String, p: Vector2, top: Vector2, f: float) -> void:
+func _calgi(kind: String, p: Vector2, top: Vector2, f: float, k: float) -> void:
 	if kind == "davul":
 		spr("davul", p + Vector2(8.5 * f, 0.5), 0.95)
 	else:
-		var a := top + Vector2(3.6 * f, 6.8)
-		var b := a + Vector2(7.6 * f, 5.0)
-		draw_line(a, b, Color("3d2413"), 1.7, true)
-		draw_line(a + Vector2(0, -0.4), b + Vector2(0, -0.4), Color("b8834a"), 0.8, true)
+		kaval_ciz(self, top, f, k, Color.WHITE)
 	if lod:
 		return
 	for q in 2:
@@ -2189,6 +2196,30 @@ func b_totem(b: Dictionary, p: Vector2, s: int) -> void:
 	poly([Vector2(x - 6, y - 46), Vector2(x, y - 54), Vector2(x + 6, y - 46)], C("c9a24a"))
 	if b.done and g.is_night():
 		ellipse(Vector2(x, y - 50), 3 + sin(rt * 3), 2, Color(1, 0.78, 0.35, 0.6))
+
+## ağıl resminin ön yarısı (sol çit, kapı, sağ direk; resmin en ve boyuna oranla): hayvanlardan sonra bir daha
+## çizilir ki sırtları çitin üstünden görünsün, ayakları çitin arkasında kalsın
+const AGIL_ON := [0, 228, 52, 232, 64, 240, 176, 306, 176, 290, 218, 288, 220, 320, 336, 376, 336, 333, 390, 333, 392, 352, 543, 314, 543, 275, 592, 275, 600, 298, 646, 236, 704, 228, 704, 592, 0, 592]
+var _agil := {}   # resim adı -> [noktalar, resimdeki yerleri, üçgenler, renkler, sayfa]
+func _agil_on(p: Vector2) -> void:
+	var n: String = SNOWN["b_pen"] if snowy and SNOWN.has("b_pen") else "b_pen"
+	if not _agil.has(n):
+		var q: Array = _spc(n)
+		var kay: Rect2 = q[1]
+		var tb: Vector2 = q[0].get_size()
+		var P := PackedVector2Array()
+		var U := PackedVector2Array()
+		var R := PackedColorArray()
+		for k in AGIL_ON.size() / 2:
+			var o := Vector2(AGIL_ON[k * 2] / 704.0, AGIL_ON[k * 2 + 1] / 592.0)
+			P.append(o * Vector2(q[4], q[5]) - Vector2(q[2], q[3]))
+			U.append((kay.position + o * kay.size) / tb)
+			R.append(Color.WHITE)
+		_agil[n] = [P, U, Geometry2D.triangulate_polygon(P), R, q[0].get_rid()]
+	var e: Array = _agil[n]
+	draw_set_transform(p)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), e[2], e[0], e[3], e[1], PackedInt32Array(), PackedFloat32Array(), e[4])
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func b_pen(b: Dictionary, p: Vector2, s: int) -> void:
 	var cs := []
@@ -3012,7 +3043,9 @@ func draw_fowl(fq: Array) -> void:
 	var pts := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	var rip := PackedVector2Array()
+	var ip := PackedVector2Array()   # su izleri: uçları sönen ince mercekler
+	var ic := PackedColorArray()
+	var ii := PackedInt32Array()
 	for e in fq:
 		var sd: int = e[1]
 		var goose: bool = sd % 3 == 0
@@ -3024,7 +3057,14 @@ func draw_fowl(fq: Array) -> void:
 			var b := c + Vector2(cos(k * 2.4 + sd) * 11.0 + sin(ph) * 3.0, sin(k * 2.4 + sd) * 5.0 + cos(ph * 0.8) * 1.5)
 			var fl := sin(ph * 0.5 + k) < 0.0
 			b.y += sin(rt * 1.7 + k) * 0.4
-			rip.append_array([b + Vector2(-5, 1.6), b + Vector2(5, 1.6)])
+			var ds := 1.0 if fl else -1.0   # kuyruk tarafı: iz arkada uzar
+			for z in [[1.0 * ds, 1.3, 6.4, 0.75, 0.42], [2.6 * ds, 3.0, 4.6, 0.55, 0.24]]:
+				var o := ip.size()
+				var m := b + Vector2(z[0], z[1])
+				ip.append_array([m - Vector2(z[2], 0), m - Vector2(0, z[3]), m + Vector2(z[2], 0), m + Vector2(0, z[3])])
+				var ak := Color(0.88, 0.95, 1.0, z[4])
+				ic.append_array([Color(ak, 0.0), ak, Color(ak, 0.0), ak])
+				ii.append_array([o, o + 1, o + 3, o + 1, o + 2, o + 3])
 			if SP.has(name + "0"):
 				spr(name + str(int(rt * 0.8 + k) % 2), b, 1.0, fl)
 				continue
@@ -3035,7 +3075,8 @@ func draw_fowl(fq: Array) -> void:
 			_oval_tris(pts, cols, idx, b + Vector2(0, -1.2) * sz, 4.2 * sz, 2.0 * sz, body, 7)
 			_oval_tris(pts, cols, idx, b + Vector2(dx * 3.4, -3.6) * sz, 1.4 * sz, 1.3 * sz, head, 6)
 			_oval_tris(pts, cols, idx, b + Vector2(dx * 4.8, -3.4) * sz, 0.9 * sz, 0.5 * sz, Color(0.9, 0.6, 0.15), 4)
-	draw_multiline(rip, Color(0.85, 0.93, 1.0, 0.35), 1.0)
+	if not ii.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), ii, ip, ic)
 	if not idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
 
@@ -3106,6 +3147,31 @@ func draw_deco(dq: Array, s: int) -> void:
 	if not idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
 
+## su yüzünde yayılan ince halka
+func _halka(p: Vector2, r: float, a: float) -> void:
+	draw_set_transform(p, 0.0, Vector2(1.0, 0.45))
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 26, Color(0.88, 0.96, 1.0, a), 1.0, true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+# uçan kaz, sıçrayan balık, kaval (tools/blender/kus.py): ad -> [x, y, en, boy, tutma x, tutma y, piksel/birim]
+const KUS_T := preload("res://assets/kus.png")
+static var KUS: Dictionary = {}
+func _kus(ad: String, p: Vector2, r: float, k: float, f: float, col: Color) -> void:
+	kus_ciz(self, ad, p, r, k, f, col)
+
+static func kus_ciz(ci: CanvasItem, ad: String, p: Vector2, r: float, k: float, f: float, col: Color) -> void:
+	if KUS.is_empty():
+		KUS = JSON.parse_string(FileAccess.get_file_as_string("res://assets/kus.json"))
+	var q: Array = KUS[ad]
+	var o: float = k / float(q[6])
+	ci.draw_set_transform(p, r, Vector2(o * f, o))
+	ci.draw_texture_rect_region(KUS_T, Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), col)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+## ağızdaki kaval: top = Rig.draw'ın döndürdüğü tepe (köyde ve hikâye resimlerinde aynı yer)
+static func kaval_ciz(ci: CanvasItem, top: Vector2, f: float, k: float, col: Color) -> void:
+	kus_ciz(ci, "kaval", top + Vector2(1.7 * f, 5.9) * k, atan2(5.0, 7.6) * f, 0.86 * k, f, col)
+
 ## sıçrayan balıklar: ara sıra görünen su karesinden balık sıçrar, halka yayılır
 var fishfx: Array = []
 var _fx_last := 0.0
@@ -3127,18 +3193,15 @@ func _fish_fx(i0: int, i1: int, j0: int, j1: int, s: int) -> void:
 		if u < 1.0:
 			var x: float = f.dx * u
 			var y := -sin(PI * u) * 11.0
-			var ang := atan2(-cos(PI * u) * 11.0 * PI, f.dx)
-			var c := p + Vector2(x, y)
-			var dv := Vector2(cos(ang), sin(ang)) * 3.6
-			var nv := Vector2(-dv.y, dv.x) * 0.36
-			poly([c - dv, c + nv, c + dv, c - nv], Color(0.80, 0.84, 0.86))
-			poly([c - dv, c - dv * 1.6 + nv * 1.6, c - dv * 1.6 - nv * 1.6], Color(0.62, 0.68, 0.72))
+			var yon := signf(f.dx)
+			_kus("balik", p + Vector2(x, y), atan2(-cos(PI * u) * 11.0 * PI, absf(f.dx)) * yon, 0.8, yon, Color.WHITE)
 		# halkalar: sıçrayışta ve düşüşte
 		for e in [[0.0, Vector2.ZERO], [1.0, Vector2(f.dx, 0)]]:
 			var v: float = (rt - f.t0 - e[0] * 0.8) / 1.2
 			if v > 0.0 and v < 1.0:
-				var r := 3.0 + v * 10.0
-				draw_polyline(oval(p + e[1], r, r * 0.45, Color.WHITE, 14), Color(0.9, 0.96, 1.0, 0.55 * (1.0 - v)), 1.0)
+				_halka(p + e[1], 3.0 + v * 10.0, 0.5 * (1.0 - v))
+				if v > 0.22:
+					_halka(p + e[1], 1.0 + v * 6.0, 0.32 * (1.0 - v))
 		if rt - f.t0 < 2.1:
 			keep.append(f)
 	fishfx = keep
@@ -3272,14 +3335,17 @@ func draw_fx() -> void:
 				draw_circle(sp, sz * 0.8, Color(1.0, 0.75, 0.3, 0.16 * (1.0 - k)), true, -1.0, true)
 				draw_colored_polygon(y4, Color(1.0, 0.93, 0.68, 1.0 - k * 0.8))
 
+## göçen yaban kazları: sekiz yönden birine, V düzeninde. Batı yönleri doğunun aynası.
+const KUS_YON := [[0, 1], [1, 1], [2, 1], [1, -1], [0, -1], [3, -1], [4, 1], [3, 1]]   # 45°lik adım -> [resim, ayna]
 func draw_birds(vr: Rect2) -> void:
 	if birds == null:
 		if rt > bird_next and not g.is_night():
-			var ang := randf() * TAU
-			var dir := Vector2(cos(ang), sin(ang) * 0.6).normalized()
-			var c := vr.get_center()
+			var yon := randi() % 8
+			var ang := yon * PI / 4.0
+			var dir := Vector2(cos(ang), -sin(ang) * 0.5)   # yerdeki yön, eğik bakışta
 			var rad := vr.size.length() * 0.55
-			birds = {"p": c - dir * rad + Vector2(dir.y, -dir.x) * randf_range(-0.3, 0.3) * rad, "v": dir * randf_range(55.0, 75.0), "n": randi_range(3, 7), "t": 0.0, "life": rad * 2.0 / 60.0}
+			birds = {"p": vr.get_center() - dir.normalized() * rad + Vector2(-dir.y, dir.x).normalized() * randf_range(-0.3, 0.3) * rad, "v": dir * randf_range(62.0, 78.0), "y": yon, "a": ang, "n": randi_range(3, 7), "t": 0.0}
+			birds.life = rad * 2.0 / birds.v.length()
 		return
 	var dt: float = rt - birds.get("rt", rt)
 	birds.rt = rt
@@ -3289,27 +3355,21 @@ func draw_birds(vr: Rect2) -> void:
 		birds = null
 		bird_next = rt + randf_range(25.0, 50.0)
 		return
-	var segs := PackedVector2Array()
-	var shad := PackedVector2Array()
-	var fw: Vector2 = birds.v.normalized()
-	var side := Vector2(-fw.y, fw.x)
-	for k in birds.n:
-		var row: int = (k + 1) / 2
-		var off: Vector2 = -fw * row * 13.0 + side * row * 11.0 * (1 if k % 2 == 1 else -1)
-		var b: Vector2 = birds.p + off
-		var flap := sin(rt * 9.0 + k * 1.3)
-		# martı biçimli kanat: gövdeden yukarı kalkan iç kanat, aşağı inen uç (iki çizgi gibi değil, kuş gibi okunsun)
-		var wing := 8.0
-		var up := Vector2(0, -3.0 - flap * 2.5)
-		var tip := Vector2(0, 1.0 - flap * 1.5)
-		for sg in [-1.0, 1.0]:
-			var m: Vector2 = b + side * sg * wing * 0.45 + up - fw * 1.0
-			var e: Vector2 = b + side * sg * wing + tip - fw * 2.5
-			segs.append_array([b, m, m, e])
-		var sb := b + Vector2(18, 70)
-		shad.append_array([sb, sb - side * wing - fw * 2.0, sb, sb + side * wing - fw * 2.0])
-	draw_multiline(shad, Color(0.05, 0.08, 0.03, 0.16), 2.0)
-	draw_multiline(segs, Color(0.24, 0.21, 0.18, 0.8), 1.5)
+	var ry: Array = KUS_YON[birds.y]
+	for gol in [true, false]:   # önce yerdeki gölgeler, sonra kuşlar
+		for k in birds.n:
+			var row: int = (k + 1) / 2
+			var yan: float = row * 15.0 * (1.0 if k % 2 == 1 else -1.0) + sin(rt * 0.7 + k * 2.1) * 1.2
+			var geri: float = row * 13.0 + sin(rt * 0.5 + k * 1.7) * 1.5
+			var off := Vector2(-cos(birds.a) * geri - sin(birds.a) * yan, (sin(birds.a) * geri - cos(birds.a) * yan) * 0.5)
+			var vur: float = rt * 2.3 + k * 0.31
+			if fposmod(rt * 0.21 + k * 0.17, 1.0) > 0.8:
+				vur = 0.27   # arada kanadını açıp süzülür
+			var ad := "kz_%d_%d" % [ry[0], int(fposmod(vur, 1.0) * 8.0)]
+			if gol:
+				_kus(ad, birds.p + off + Vector2(18, 70), 0.0, 0.72, ry[1], Color(0.05, 0.08, 0.03, 0.16))
+			else:
+				_kus(ad, birds.p + off + Vector2(0, sin(rt * 1.3 + k) * 1.2), 0.0, 0.72, ry[1], Color.WHITE)
 
 ## ocaktan yükselen kıvılcımlar
 func sparks(p: Vector2, seed: float) -> void:

@@ -7,6 +7,17 @@ const YER := 60        # ağıl başına saman
 const TARLA := 6.0     # bir öküzün sürdüğü tarla (4 karelik birim)
 const DOLU := 4        # öküz dışında; beşinci hayvan kesilir
 
+## ağılın içindeki dört yer (kare köşesine göre): resimde çitin çevirdiği alan karenin üst yarısında kalır
+const KOSE := [Vector2(-0.08, 0.33), Vector2(0.23, -0.02), Vector2(0.25, 0.31), Vector2(-0.11, -0.02)]
+static func yer(g, a: Dictionary) -> Vector2:
+	var k := 0
+	for o in g.wild:
+		if is_same(o, a):
+			break
+		if o.pen != null and o.t != "ox" and is_same(o.pen, a.pen):
+			k += 1
+	return Vector2(a.pen.i, a.pen.j) + KOSE[k % 4] + Vector2(randf() - 0.5, randf() - 0.5) * 0.16
+
 static func hayvan(g, b) -> Array:
 	return g.wild.filter(func(a): return a.pen != null and is_same(a.pen, b))
 

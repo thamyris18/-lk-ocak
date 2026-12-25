@@ -1,4 +1,4 @@
-## Ev çeşitleri ve avlular: yalnız görünüş, oyunu etkilemez. Resimler tools/koy_paketle.py (atlas4).
+## Ev çeşitleri ve avlular: yalnız görünüş, oyunu etkilemez. Resimler assets/cizim (cizim.gd).
 ## Avlu: evin önündeki boş, az çiğnenen karede çit ve küçük eşya. Köylü oradan geçmeye başlarsa ertesi gün kalkar.
 const ESYA := ["av_odun", "av_comlek", "av_bostan", "av_kurut"]
 const COK := 12.0          # bundan çok çiğnenen karede avlu olmaz (25 patika)

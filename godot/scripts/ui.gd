@@ -724,17 +724,7 @@ func _ready() -> void:
 	root.add_child(over_box)
 
 	# telefon dik tutulursa: yan çevir uyarısı
-	turn = ColorRect.new()
-	turn.color = Color(0.08, 0.06, 0.04, 0.97)
-	turn.set_anchors_preset(Control.PRESET_FULL_RECT)
-	turn.mouse_filter = Control.MOUSE_FILTER_STOP
-	var tl := Label.new()
-	tl.text = "Telefonu yan çevir\nİlk Ocak yatay oynanır."
-	tl.add_theme_font_size_override("font_size", 24)
-	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	tl.set_anchors_preset(Control.PRESET_FULL_RECT)
-	turn.add_child(tl)
+	turn = preload("res://scripts/yancevir.gd").new()
 	root.add_child(turn)
 	# uzun basınca çıkan bilgi balonu (dokunulan şeyin adı ve durumu)
 	peek = _panel(Color(0.12, 0.08, 0.05, 0.94))
@@ -1006,7 +996,7 @@ func _render_build() -> void:
 			b.set_meta("bkey", bkey)
 			var e := []
 			if int(cst.w) > 0:
-				e.append(["w", int(cst.w), wok])
+				e.append(["w", int(cst.w) if k != "field" else "%d+" % cst.w, wok])   # tarla büyüdükçe artar
 			if int(cst.s) > 0:
 				e.append(["s", int(cst.s), sok])
 			if int(cst.get("tn", 0)) > 0:
@@ -1150,21 +1140,19 @@ func _change_job(r: String, d: int) -> void:
 		g.mgr.on = false
 		show_toast("Kendi kendine yönetim kapandı: işleri yine sen dağıtıyorsun.", false)
 	if d > 0:
-		if g.free_count() == 0:
-			show_toast("Serbest köylü yok. Önce başka bir işten al.", false)
+		var neden: String = g.ise_al(r)
+		if neden != "":
+			show_toast(neden, false)
 			return
-		if g.want.get(r, 0) >= g.slots(r):
-			var R := g.role_def(r)
-			show_toast("Daha fazla %s için %s kur." % [R.name.to_lower(), Game.BD[R.need].name.to_lower()], false)
-			return
-		g.want[r] = g.want.get(r, 0) + 1
 	else:
-		if g.want.get(r, 0) == 0:
-			return
-		g.want[r] -= 1
 		var c := g.vil.filter(func(x): return x.role == r)
+		if c.is_empty() and g.want.get(r, 0) == 0:
+			return
+		g.want[r] = maxi(0, c.size() - 1)
 		var sk: String = Game.SKILL[r]
-		c.sort_custom(func(a, b): return g.lvl(a, sk) < g.lvl(b, sk))
+		# en az ustalaşmış olan ayrılır; hafif işte önce genç (yaşlı başka işe gidemez)
+		var pu := func(x) -> float: return g.lvl(x, sk) + (9.0 if x.get("ol", false) and not Game.HEAVY.has(r) else 0.0)
+		c.sort_custom(func(a, b): return pu.call(a) < pu.call(b))
 		var pick = null
 		for x in c:
 			if x.carry == null:
@@ -1224,25 +1212,27 @@ func render_jobs() -> void:
 		if v.role != "":
 			cnt[v.role] += 1
 	var fc := g.free_count()
+	var genc := not g.bos_uygun("wood").is_empty()   # ağır işe gidebilecek boşta biri var mı
 	var kilitli := 0
 	for R in Game.ROLES:
 		var row: Dictionary = job_rows[R.k]
 		var sl := g.slots(R.k)
 		var lock: bool = R.has("need") and sl == 0
+		var yolda: bool = lock and g.bld.any(func(b): return b.k == R.need and not b.done)   # yapısı kuruluyor: satır görünür, işi bitince açılır
 		row.cnt.text = str(cnt[R.k])
 		row.row.modulate = Color(1, 1, 1, 0.6 if lock else 1.0)
 		var gizli: bool = lock and cnt[R.k] == 0
-		kilitli += 1 if gizli else 0
-		row.row.visible = kilit_ac or not gizli
+		kilitli += 1 if gizli and not yolda else 0
+		row.row.visible = kilit_ac or not gizli or yolda
 		if R.has("need"):
-			row.note.text = Game.BD[R.need].name if lock else "%d/%d yer" % [cnt[R.k], sl]
+			row.note.text = Game.BD[R.need].name + (" kuruluyor" if yolda else "") if lock else "%d/%d yer" % [cnt[R.k], sl]
 		else:
 			row.note.text = JOBN.get(R.k, "")
 		Stil.sig_ayar(row.note)
 		for q: Control in [row.minus, row.cnt, row.plus]:   # kilitli işte düğme yok: yapının adı sığsın
 			q.visible = not gizli
 		row.minus.disabled = cnt[R.k] == 0
-		row.plus.disabled = fc == 0 or cnt[R.k] >= sl
+		row.plus.modulate.a = 1.0 if cnt[R.k] < sl and (genc if Game.HEAVY.has(R.k) else fc > 0) else 0.42   # soluk düğmeye dokununca nedeni yazar
 	kilit_b.visible = kilitli > 0
 	kilit_b.text = "Kilitli işleri gizle" if kilit_ac else "Yapısı kurulunca açılacak %d iş" % kilitli
 	free_lbl.text = "Serbest: %d" % fc
@@ -1313,7 +1303,54 @@ func render_tech() -> void:
 		r.row.modulate = Color(1, 1, 1, 0.5 if (why != "" and not done) else 1.0)
 		r.row.visible = not done
 
+var dokun_kare := -1    # son dokunuşun karesi (main._process sıfırlar): o karede çıkan haber basılan düğmenin cevabıdır
+var cvp: Array = []     # bu karenin cevapları: [yazı, uyarı]
+var ileti               # ileti.gd
+
+## basılan düğmenin cevabı: sırada beklemez. Pencere ya da fotoğraf kipi açıkken bildirim kutusu görünmez, cevap
+## pencerenin üstünde çıkar; düğme pencereyi kapattıysa olağan kutuya gider (karar karenin sonunda)
 func show_toast(msg: String, warn: bool) -> void:
+	if cvp.is_empty():
+		_cevap.call_deferred()
+	cvp.append([msg, warn])
+
+func _cevap() -> void:
+	var L := cvp
+	cvp = []
+	var ust: bool = modal_open() or main.foto_acik()
+	var n := mini(L.size(), 2 if ust else 1)
+	if ust:
+		if ileti == null:
+			ileti = preload("res://scripts/ileti.gd").new(self)
+			main.add_child(ileti)
+		ileti.yaz("\n".join(L.slice(0, n).map(func(q): return q[0])), L.slice(0, n).any(func(q): return q[1]))
+	else:
+		_haber_one(L[0][0], L[0][1])
+	for q in L.slice(n):
+		_haber_sira(q[0], q[1])
+
+## cevap, sıradaki köy haberlerini beklemez: hemen görünür; yeni çıkmış haber sıranın başına döner
+func _haber_one(msg: String, warn: bool) -> void:
+	haber_q = haber_q.filter(func(h): return h.msg != msg)
+	if not haber.is_empty() and haber.msg == msg:
+		haber.t = minf(haber.t, 0.2)
+		_haber_yaz()
+		return
+	if not haber.is_empty() and haber.t < 1.5 and not haber.get("cvp", false):
+		haber.t = 0.0
+		haber_q.push_front(haber)
+	haber = {"msg": msg, "warn": warn, "kac": 1, "t": 0.0, "cvp": true}
+	_haber_goster()
+
+## köyden gelen haber. Dokunuşla aynı karede çıktıysa (iş verme, kurma, takas…) o dokunuşun cevabıdır
+func haber_ver(msg: String, warn: bool) -> void:
+	if dokun_kare == Engine.get_process_frames():
+		show_toast(msg, warn)
+	else:
+		_haber_sira(msg, warn)
+
+## sırayla, tek kutuda
+func _haber_sira(msg: String, warn: bool) -> void:
 	# önemsiz haberler yalnızca olay günlüğüne yazılır (Kabile paneli)
 	if not warn and main.cfg.quiet and MINOR.any(func(m): return m in msg):
 		return
@@ -1394,6 +1431,9 @@ func _haber_sonraki() -> void:
 			break
 	haber = haber_q[i]
 	haber_q.remove_at(i)
+	_haber_goster()
+
+func _haber_goster() -> void:
 	var msg: String = haber.msg
 	var good: bool = not haber.warn and (msg.contains("tamamlandı") or msg.contains("öğrenildi") or msg.contains("püskürtüldü") or msg.contains("+") or msg.contains("katıldı") or msg.contains("Yeni çağ"))
 	var sb := StyleBoxFlat.new()
@@ -1414,24 +1454,29 @@ func _haber_yaz() -> void:
 	haber_n.visible = n > 0
 	haber_n.text = "+%d" % n
 	haber_l.max_lines_visible = 3 if haber.warn or yazi_boy.kat > 0 or int(main.cfg.get("serit", 0)) == 0 else 2
-	if yazi_boy.kat == 2:
+	if yazi_boy.kat == 2 or haber.warn:
 		haber_l.max_lines_visible = 4
 	haber_p.set_meta("msg", haber.msg)
 	haber_en = 0.0
 
 var haber_en := 0.0   # ölçünün hesaplandığı genişlik (0: yeniden hesapla)
-## kutunun boyu yazıya göre: kısa haber dar, uzun haber iki satır
-func _haber_olc(en: float) -> void:
-	if haber_en == en:
+## kutunun boyu yazıya göre: kısa haber dar, uzun haber birkaç satır; ona da sığmayan haber kesilmez, kutu genişler
+func _haber_olc(en: float, genis: float) -> void:
+	if haber_en == en + genis * 1000.0:
 		return
-	haber_en = en
+	haber_en = en + genis * 1000.0
 	var f := haber_l.get_theme_font("font")
 	var fs := haber_l.get_theme_font_size("font_size")
 	var nw: float = haber_n.get_minimum_size().x + 7.0 if haber_n.visible else 0.0
 	var tam: float = f.get_string_size(haber_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 3.0
 	var tw: float = minf(tam, en - 22.0 - nw)
+	var say := func(w: float) -> int: return ceili(f.get_multiline_string_size(haber_l.text, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y / f.get_height(fs) - 0.1)
+	var satir: int = say.call(tw)
+	if satir > haber_l.max_lines_visible:
+		tw = minf(tam, genis - 22.0 - nw)
+		satir = say.call(tw)
+		haber_l.max_lines_visible = maxi(haber_l.max_lines_visible, satir)
 	haber_l.custom_minimum_size.x = tw
-	var satir := mini(ceili(f.get_multiline_string_size(haber_l.text, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y / f.get_height(fs) - 0.1), haber_l.max_lines_visible)
 	haber_p.custom_minimum_size = Vector2(tw + 22.0 + nw, maxf(30.0, satir * (f.get_height(fs) + haber_l.get_theme_constant("line_spacing")) + 7.0))
 
 ## her karede: görünen haberin süresi işler; bekleyen varsa kısalır, pencere açıkken durur
@@ -1441,34 +1486,47 @@ func haber_tik(dt: float) -> void:
 		return
 	haber.t += dt
 	var sure: float = 2.6 + 0.022 * haber.msg.length() + (1.0 if haber.warn else 0.0)
-	if not haber_q.is_empty():
+	if not haber_q.is_empty() and not haber.get("cvp", false):
 		sure *= 0.62
 	haber_p.modulate.a = clampf(haber.t / 0.2, 0.0, 1.0) * clampf((sure + 0.4 - haber.t) / 0.4, 0.0, 1.0)
 	if haber.t >= sure + 0.4:
 		_haber_sonraki()
+
+## iki pencere üst üste açıldıysa (yuvanın üstüne yaz sorusu gibi) alttaki de kararır: karartma en üsttekinin hemen altında
+func _dim_yer() -> void:
+	var ac := (modals.map(func(q): return q[0]) + [newg]).filter(func(p): return p != null and p.visible and p.get_parent() == dim.get_parent())
+	var yer := 2
+	if ac.size() > 1:
+		yer = ac.map(func(p): return p.get_index()).max()
+		yer -= 1 if dim.get_index() < yer else 0
+	if dim.get_index() != yer:
+		dim.get_parent().move_child(dim, yer)
 
 ## pencere açıkken bildirim bekler (altından taşıyordu); kart açıkken yalnız üstüne sığarsa görünür
 func _toast_yer() -> void:
 	var mo := modal_open()
 	if dim != null:
 		dim.visible = mo and not (tree != null and tree.visible)
+		if mo:
+			_dim_yer()
 	mid_box.modulate.a = 0.0 if mo else 1.0
 	if haber_p == null or haber.is_empty():
 		return
+	# "Büyük" arayüzde açık panel bildirimin üstüne biniyordu: kalan yere göre daralır
+	var tam: float = 276.0 if int(main.cfg.get("serit", 0)) == 1 else 230.0 + 16.0 * yazi_boy.kat
+	var yer: float = side.position.x - toasts.position.x - 16.0 if any_sheet() else INF
+	_haber_olc(clampf(yer, 150.0, tam), clampf(yer, 150.0, tam * 1.5))
+	var sag: float = toasts.position.x + maxf(270.0, haber_p.custom_minimum_size.x)
 	# küçük haritanın altından başlar; harita yoksa yukarı çıkar, öğretici soldaysa onun altına iner
 	var ust := sol_ust + 4.0
 	if mini != null and mini.visible:
 		ust = sol_ust + (88.0 if mini.acik else 38.0)
 	for k: Control in [guide, ipu_box, hint]:   # öğretici ve ipucu kutusunun altına binmesin
-		if k != null and k.is_visible_in_tree() and k.position.x + mid_box.position.x < 280.0:
+		if k != null and k.is_visible_in_tree() and k.position.x + mid_box.position.x < sag + 8.0:
 			ust = maxf(ust, mid_box.position.y + k.position.y + k.size.y + 6.0)
 	if acik_box != null and acik_box.is_visible_in_tree() and acik_box.global_position.x < toasts.global_position.x + 280.0:   # sayının açıklama kutusu
 		ust = maxf(ust, acik_box.position.y + acik_box.size.y + 6.0)
 	toasts.position.y = ust
-	# "Büyük" arayüzde açık panel bildirimin üstüne biniyordu: kalan yere göre daralır
-	var tam: float = 276.0 if int(main.cfg.get("serit", 0)) == 1 else 230.0 + 16.0 * yazi_boy.kat
-	var en := clampf(side.position.x - toasts.position.x - 16.0, 150.0, tam) if any_sheet() else tam
-	_haber_olc(en)
 	toasts.custom_minimum_size.x = haber_p.custom_minimum_size.x
 	toasts.size = haber_p.custom_minimum_size
 	var alt: float = card.global_position.y - 6.0 if card.visible else INF
@@ -2045,9 +2103,24 @@ func hide_peek() -> void:
 	if peek != null:
 		peek.visible = false
 
+## başka bir köye geçildi (kayıt yüklendi, yeni kabile kuruldu): kurulu düğmeler ve satırlar eski köyün
+## nesnelerine bağlı kalmasın, eski köyün bekleyen haberleri yeni köyde görünmesin
+func yeni_koy() -> void:
+	acts_key = ""
+	halk_key = ""
+	trade_key = ""
+	tribe_key = ""
+	log_key = ""
+	card_sel = null
+	del_b = null
+	if ist_box != null:
+		ist_box.key = ""
+	if haber_p != null:
+		haber_temizle()
+
 func _card() -> void:
 	var sel = main.view.sel
-	if sel != card_sel:   # başka bir şey seçildi: "İş ver" listesi açık kalmasın
+	if not is_same(sel, card_sel):   # başka bir şey seçildi: "İş ver" listesi açık kalmasın. (İçeriğe değil kimliğe bakılır: kayıt yüklenince aynı yapı yeni bir nesnedir)
 		card_sel = sel
 		card_t0 = Time.get_ticks_msec()
 		acts_role = false
@@ -2778,7 +2851,7 @@ func render_kab() -> void:
 		row.tg.button_pressed = on
 	ilk_b.visible = Game.Ilk.var_mi(g)
 	ad_dg.text = "Köy adını değiştir" if g.ad != "" else "Köye ad ver"
-	var lk := "%d|%s" % [g.elog.size(), g.elog[-1].m if not g.elog.is_empty() else ""]
+	var lk := "%d|%s" % [g.elog.size(), "%s|%s" % [g.elog[-1].d, g.elog[-1].m] if not g.elog.is_empty() else ""]
 	if lk != log_key:
 		log_key = lk
 		for c in log_box.get_children():
@@ -3095,9 +3168,12 @@ class Mini extends Control:
 		var vs: Vector2 = get_viewport_rect().size / cam.zoom
 		var k := W / (en * 2.0) / 32.0
 		var c: Vector2 = Vector2(cam.position.x * k, cam.position.y * k) + w2m(0, 0)
-		var kr := Rect2(c - vs * k / 2, vs * k).intersection(Rect2(0, 0, W, h))
-		if kr.has_area():
-			draw_rect(kr, Color(1, 1, 1, 0.8), false, 1.0)
+		# yalnız baklavanın içinde kalan kenarları: uzaktan bakınca çerçevenin dışına taşıyordu
+		var y0 := c - vs * k / 2
+		var y1 := c + vs * k / 2
+		var bak := PackedVector2Array([Vector2(W / 2, 0), Vector2(W, h / 2), Vector2(W / 2, h), Vector2(0, h / 2)])
+		for q in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([y0, Vector2(y1.x, y0.y), y1, Vector2(y0.x, y1.y), y0]), bak):
+			draw_polyline(q, Color(1, 1, 1, 0.8), 1.0)
 		_dallar(h)
 		# köşe düğmesi: bütün harita / yakın
 		var dp := Vector2(W - 9, h - 4)
@@ -3176,9 +3252,9 @@ const TUT := [
 	"Altı kişi, tek ateş. Haritayı sürükle, iki parmakla yakınlaş. Sen başlayınca zaman akar.",
 	"Büyümek için kulübe gerek. Sağ alttan İnşa'ya bas, Kulübe'yi seç, ocağa yakın bir yere kur.",
 	"Kulübeyi köylüler kendisi yapar. İşçiler'i aç, + ile bir taşçı ekle.",
-	"Yiyecek için bir tarla aç (İnşa, sonra Tarla), sonra İşçiler'den bir çiftçi ata.",
+	"Yiyecek için bir tarla aç (İnşa, sonra Tarla). Tarla bitince İşçiler'den bir çiftçi ata.",
 	"Ocak düz odunla yanmaz. İnşa'dan Odunluk kur: baltacı odunu yakacağa çevirir.",
-	"Bir sucu yetmez. İşçiler'de toplayıcıdan − ile birini al, sucuya + ile ver.",
+	"Bir sucu yetmez. İşçiler'de %s − ile birini al, sucuya + ile ver.",
 	"Bir köylüye dokun: ne yaptığını görür, işini değiştirebilirsin.",
 	"Kışın yiyecek ve yakacak azalır, kurtlar gelir. Kabile'yi aç, neyin eksik olduğuna bak.",
 	"Hedefler bilgi puanı kazandırır. Gelişim'den ilk buluşunu öğren: Şifalı otlar hastalığa iyi gelir.",
@@ -3937,7 +4013,7 @@ func _sync_newg() -> void:
 	if newg_scen == "gunluk":
 		var dk := Time.get_date_string_from_system()
 		var dg: Array = Game.DAILY[Game.daily_seed_for(dk) % Game.DAILY.size()]
-		newg_desc.text = "Bugün (%s): %s, 30 gün içinde.%s\nZorluk Normal. Şimdiki köyün Kayıtlar'da kalır." % [dk, dg[2], (" En iyin: %d gün." % int(main.meta.daily[dk])) if main.meta.daily.has(dk) else ""]
+		newg_desc.text = "Bugün (%s): %s, 30 gün içinde.%s\nZorluk Normal. Şimdiki köyün Kayıtlar'da kalır." % [main._tarih(dk), dg[2], (" En iyin: %d gün." % int(main.meta.daily[dk])) if main.meta.daily.has(dk) else ""]
 	perk_box.visible = newg_scen == "kosu"
 	if perk_box.visible:
 		var spent := 0
@@ -3982,9 +4058,22 @@ func _tut_next() -> void:
 	_sync_speed()
 	if g.tut >= TUT.size():
 		g.tut = -1
-		show_toast("Öğretici bitti. Artık kabile senin! Hedefler Kabile panelinde.", false)
+		haber_ver("Öğretici bitti. Artık kabile senin! Hedefler Kabile panelinde.", false)
 	else:
-		show_toast("Güzel!", false)
+		haber_ver("Güzel!", false)
+
+## sucuya kimin işi verilsin: genç toplayıcı, yoksa taşçı, oduncu… (yaşlı toplayıcı su taşıyamaz)
+const SUCU_KIM := {"gather": "toplayıcıdan", "stone": "taşçıdan", "wood": "oduncudan", "farm": "çiftçiden", "yar": "baltacıdan"}
+func _sucu_kim() -> String:
+	for r in SUCU_KIM:
+		if g.vil.any(func(v): return v.role == r and not v.child and not v.get("ol", false)):
+			return r
+	return "gather"
+
+func _tut_yazi() -> String:
+	if g.tut != 5:
+		return TUT[g.tut]
+	return TUT[5] % SUCU_KIM[_sucu_kim()] if g.bos_uygun("water").is_empty() else "Bir sucu yetmez. İşçiler'i aç, sucuya + ile bir kişi daha ver."
 
 ## doğru panel açıkken yalnız sıradaki dokunuş söylenir (panelin adını tekrar etmeden)
 func _tut_kisa() -> String:
@@ -3992,13 +4081,17 @@ func _tut_kisa() -> String:
 	if build_sheet.visible:
 		match g.tut:
 			1: return bd.call("hut", "Kulübe'yi")
-			3: return bd.call("field", "Tarla'yı") if not g.bld.any(func(b): return b.k == "field") else "Tarla tamam. Şimdi İşçiler'den bir çiftçi ata."
+			3: return "Tarla'yı seç: en küçüğü %s, büyüdükçe artar." % _cost_s(Game.BD.field.cost) if not g.bld.any(func(b): return b.k == "field") else ("Tarla tamam. Şimdi İşçiler'den bir çiftçi ata." if g.slots("farm") > 0 else "Tarla kuruluyor. Bitince İşçiler'den bir çiftçi ata.")
 			4: return bd.call("odunluk", "Odunluk'u")
 	elif jobs_sheet.visible:
 		match g.tut:
 			2: return "Taşçı satırında + düğmesine bas."
-			3: return "Çiftçi satırında + düğmesine bas."
-			5: return "Sucu satırında + düğmesine bas ya da “Kendisi dağıtsın”ı aç."
+			3:
+				if g.slots("farm") > 0:
+					return "Çiftçi satırında + düğmesine bas."
+				if g.bld.any(func(b): return b.k == "field"):
+					return "Tarla kuruluyor. Bitince Çiftçi satırında + çıkar."
+			5: return "Sucu satırında + düğmesine bas." if not g.bos_uygun("water").is_empty() else "Önce %s − ile birini al, sonra sucuya + ile ver." % SUCU_KIM[_sucu_kim()]
 	if any_sheet() and TUT_K[g.tut] != "":
 		return "Paneli kapat, " + TUT_K[g.tut]
 	return ""
@@ -4027,7 +4120,7 @@ func render_guide() -> void:
 	gorev.visible = g.tut < 0 and not ipu_box.visible and not (any_sheet() or busy or modal_open()) and not g.hostile_active() and not (acik_box != null and acik_box.visible)   # saldırıda tek iş savunma
 	if g.tut >= 0:
 		var ks := _tut_kisa()
-		guide_lbl.text = ks if ks != "" else "%d/%d · %s" % [g.tut + 1, TUT.size(), TUT[g.tut]]
+		guide_lbl.text = ks if ks != "" else "%d/%d · %s" % [g.tut + 1, TUT.size(), _tut_yazi()]
 		guide_ok.visible = g.tut == 0
 		guide_skip.visible = not any_sheet()   # panel açıkken yalnız yapılacak iş yazar: yer dar, yanlış dokunulmasın
 		return
@@ -4452,6 +4545,8 @@ func _scroll_at(p: Vector2) -> ScrollContainer:
 	return best
 
 func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton or e is InputEventScreenTouch or e is InputEventKey:
+		dokun_kare = Engine.get_process_frames()   # bu karede çıkan haber bu dokunuşun cevabı (haber_ver)
 	if acik_box != null and acik_box.visible and e is InputEventMouseButton and e.pressed and not acik_box.get_global_rect().has_point(e.position) and not ust_bar.get_global_rect().has_point(e.position):
 		acik_box.visible = false   # başka yere dokununca kapanır
 	if e is InputEventScreenTouch and (ts_idx < 0 or e.index == ts_idx):
@@ -4831,7 +4926,6 @@ func insa_ac(k: String) -> void:
 
 func _kab_tabs_build() -> void:
 	var kb: VBoxContainer = kab_sheet.get_meta("body")
-	var sc: ScrollContainer = kb.get_parent()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
 	_sekme_basa(kab_sheet, row)
@@ -5069,8 +5163,8 @@ func modal_open() -> bool:
 
 var back_speed := 1
 func show_back(head: String) -> void:
-	if g.event != null:
-		return   # bekleyen olay penceresi açılacak; iki pencere üst üste binmesin
+	if g.event != null or acilis_acik():
+		return   # bekleyen olay penceresi açılacak ya da açılış ekranı zaten özetliyor; iki pencere üst üste binmesin
 	if g.speed > 0:
 		back_speed = g.speed
 	g.speed = 0
@@ -5170,7 +5264,8 @@ func render_trade() -> void:
 	# satırlar yalnız teklif değişince kurulur; stok yazısı ve düğmenin açıklığı yerinde güncellenir
 	var tk := ""
 	if g.trader != null:
-		tk = str(g.trader.until - g.day) + "|" + str(g.trader.offers.size())
+		# malların kendisi de: kalan günü ve teklif sayısı aynı olan sonraki tüccarda eskisinin malları görünmesin
+		tk = "%d|%s" % [g.trader.until - g.day, g.trader.offers.map(func(o): return [o.give, o.gn, o.get, o.gt])]
 	if tk == trade_key and trade_rows.get_child_count() == 1 + (g.trader.offers.size() if g.trader != null else 0):
 		if g.trader != null:
 			_trade_sync()
@@ -5656,7 +5751,7 @@ func render_slots() -> void:
 		var sb := _button("Kaydet")
 		sb.custom_minimum_size = Vector2(76, 44)
 		sb.pressed.connect(func(): _yuvaya(kk))
-		sb.visible = not main.demo   # açık harita kaydedilmez
+		sb.visible = not main.demo and not main.baslamadi()   # açık harita da, daha seçilmemiş köy de kaydedilmez
 		r.add_child(sb)
 		var lb := _button("Yükle")
 		lb.custom_minimum_size = Vector2(70, 44)
@@ -5995,7 +6090,7 @@ func render_soy() -> void:
 	if g.chiefs.size() > 0:
 		var sy := []
 		for c in g.chiefs:
-			sy.append(("%s (%d. günden beri)" % [c.n, int(c.d0)]) if int(c.d1) < 0 else ("%s (%d–%d. gün)" % [c.n, int(c.d0), int(c.d1)]))
+			sy.append(("%s (%d. günden beri)" % [c.n, int(c.d0) + 1]) if int(c.d1) < 0 else ("%s (%d–%d. gün)" % [c.n, int(c.d0) + 1, int(c.d1) + 1]))
 		ls.append("Soy: " + " › ".join(sy))
 	soy_lbl.text = "\n".join(ls)
 
@@ -6129,7 +6224,7 @@ func render_tore() -> void:
 	var yer: int = tore_row[tore_sel].get_index()
 	kb.move_child(tore_acik, yer + (1 if tore_acik.get_index() > yer else 0))   # seçilen satırın hemen altı
 	var w: String = g.tore_why(tore_sel)
-	var st: String = ("Töremiz (%d. günden beri)." % int(g.tore[tore_sel])) if g.tore.has(tore_sel) else w
+	var st: String = ("Töremiz (%d. günden beri)." % (int(g.tore[tore_sel]) + 1)) if g.tore.has(tore_sel) else w
 	tore_desc.text = Game.TORE[tore_sel].d + (("\n" + st) if st != "" else "")
 	tore_go.visible = not g.tore.has(tore_sel) and not g.tore.has(Game.TORE[tore_sel].x)
 	tore_go.disabled = w != ""

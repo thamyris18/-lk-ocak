@@ -98,9 +98,24 @@ func senaryo() -> void:
 	temizle()
 	koy(S, s1.left(3000)); koy(S + ".bak", s1.left(3000))
 	await ac()
+	m.ui.acilis.kapat(1)   # oyuncu yeni köyle başladı
 	for q in 400:
 		m._process(0.05)
 	ok.append(["ikisi de yarım: yeni köyün kaydı sürer", Kayit.coz(S) != null and FileAccess.file_exists(S + ".bozuk")])
+	# ilk açılış: oyuncu daha başlamadı. Beklemek, uygulamadan çıkmak, yedek almak arkadaki köyü kaydetmez
+	temizle()
+	await ac()
+	for q in 400:
+		m._process(0.05)
+	m._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	m._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	ok.append(["başlanmayan köy kaydedilmez", m.baslamadi() and not Kayit.var_mi(S)])
+	ok.append(["başlanmayan köy yedeğe girmez", m.yedek_coz(m.backup_code()).d.get("save") == null])
+	await ac()
+	ok.append(["yeniden açınca öğretici yine önerilir", m.ui.ilk_acilis and m.g.tut == 0])
+	m.ui.acilis.kapat(1)
+	m.save_game()
+	ok.append(["başlayınca kaydedilir", Kayit.var_mi(S)])
 	# hiçbiri okunmuyor: üstüne yazılmaz, saklanır
 	temizle()
 	var gelecek: Dictionary = Kayit.metin_coz(s2)

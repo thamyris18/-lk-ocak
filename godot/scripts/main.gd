@@ -27,7 +27,7 @@ var pinch_w := Vector2.ZERO   # iki parmak arasındaki dünya noktası: yakınla
 var down_pos := Vector2.ZERO
 var pressed := false
 var moved := false
-var down_t := 0          # basma anı (ms): uzun basma için
+var down_t := 0.0        # basılı kalınan süre (sn): uzun basma için. Kare kare sayılır ki oyun bir an takılınca kısa dokunuş uzun sayılmasın
 var lp_fired := false    # bu basışta bilgi balonu açıldı
 var last_tap_t := -1000  # çift dokunma
 var last_tap_p := Vector2.ZERO
@@ -242,7 +242,7 @@ func _ready() -> void:
 	ui.g = g
 	ui.main = self
 	add_child(ui)
-	g.toast.connect(ui.show_toast)
+	g.toast.connect(ui.haber_ver)
 	g.jobs_changed.connect(ui.render_jobs)
 	ui.build_chosen.connect(func(k): set_mode(k); view.sel = null)
 	ui.new_game.connect(new_game)
@@ -782,7 +782,6 @@ func _ready() -> void:
 					o.amt = 0
 					g.res_at[o.j * Game.N + o.i] = null
 					g.res.erase(o)
-			var nk := 0
 			for w in [["hut", 0, 0], ["store", 2, 1], ["hut", -2, 2], ["field", 1, 3], ["field", 2, 3], ["field", 1, 4], ["field", 2, 4], ["workshop", -2, -2], ["hut", 3, -1]]:
 				if g.can_place(kb2.i + w[1], kb2.j + w[2], w[0]):
 					var wb := g.add_bld(w[0], kb2.i + w[1], kb2.j + w[2], true)
@@ -793,7 +792,6 @@ func _ready() -> void:
 				for q in bl2:
 					if g.can_place(q % Game.N, q / Game.N, "set") and g.near_water(q % Game.N, q / Game.N) and Vector2(q % Game.N - kb2.i, q / Game.N - kb2.j).length() < 6 and not g.bld.any(func(b): return b.k == "set" and Vector2(b.i - q % Game.N, b.j - q / Game.N).length() < 3.0):
 						g.add_bld("set", q % Game.N, q / Game.N, true)
-						nk += 1
 			for v in g.vil:
 				v.job = null
 				v.path = []
@@ -1497,7 +1495,7 @@ func _ready() -> void:
 							var wb = g.place(e[0], spot.x + e[1], spot.y + e[2])
 							if wb != null:
 								wb.done = true
-				var mb = g.add_bld("menhir", spot.x + 2, spot.y + 2, true)
+				g.add_bld("menhir", spot.x + 2, spot.y + 2, true)
 				var mb2 = g.add_bld("menhir", spot.x + 3, spot.y + 3, false)
 				mb2.prog = 2.0
 				cam.position = Game.iso(spot.x + 3, spot.y + 3) - Vector2(0, 20)
@@ -1736,6 +1734,8 @@ func _start_fresh(diff := 1, tut := false, scen := "") -> void:
 			g.apply_perks(pk)
 			_meta_save()
 		ui.newg_perks = []
+	if ui != null:
+		ui.yeni_koy()
 	ground.refresh()
 	cam.position = Game.iso(Game.N / 2.0, Game.N / 2.0) + Vector2(0, 16)
 	cam.zoom = Vector2.ONE * 1.35 * clampf(base_h / 390.0 * 0.75, 1.0, 1.6)
@@ -1786,6 +1786,7 @@ var gdrag := false
 var fdrag := -1                  # sürüklenen köşe (0–3), 4: bütünü, -1: yok
 var fgrab := Vector2i.ZERO       # bütünü sürüklerken tutulan kare (köşeye göre)
 var fsize := Vector2i(4, 3)      # son çizilen boy
+var fbas := Vector2i.ZERO        # bu sefer açılan boy (odun azsa fsize'dan küçük)
 var grow_fg := -1                # büyütülecek tarla
 var fyard := false               # köşeden çekmeyi öğrendi: yardım satırı kalkar
 var fekin := "arpa"              # ekilecek ekin
@@ -1805,27 +1806,35 @@ func _field_start() -> void:
 		return
 	if not g.ekin_known(fekin):
 		fekin = "arpa"
+	# odun yetmiyorsa yeten boyda başlar: öğreticide ilk tarla "Olmaz" diye açılıyordu
+	var boy := fsize
+	while maxi(boy.x, boy.y) > 2 and Game.field_cost(boy.x * boy.y) > int(g.st.w):
+		if boy.x >= boy.y:
+			boy.x -= 1
+		else:
+			boy.y -= 1
+	fbas = boy
 	# ekran ortasına en yakın, engelsiz (yoksa engeli en az) yer
 	var vs := get_viewport().get_visible_rect().size
 	var c := _tile_at(vs * Vector2(0.5, 0.56) + Vector2((side_to - side_cur) * cam.zoom.x, 0))
-	var best := Vector2i(floori(c.x), floori(c.y)) - fsize / 2
+	var best := Vector2i(floori(c.x), floori(c.y)) - boy / 2
 	var bd := 1e12
 	var f: Dictionary = g.fire()
 	var xf := get_viewport().get_canvas_transform()
 	for dj in range(-10, 11):
 		for di in range(-10, 11):
-			var o := Vector2i(floori(c.x) + di, floori(c.y) + dj) - fsize / 2
+			var o := Vector2i(floori(c.x) + di, floori(c.y) + dj) - boy / 2
 			var sc := Vector2(di, dj).length()
-			var m := Vector2(o) + Vector2(fsize) * 0.5
-			if absf(m.x - f.i) < fsize.x * 0.5 + 3.0 and absf(m.y - f.j) < fsize.y * 0.5 + 3.0:
+			var m := Vector2(o) + Vector2(boy) * 0.5
+			if absf(m.x - f.i) < boy.x * 0.5 + 3.0 and absf(m.y - f.j) < boy.y * 0.5 + 3.0:
 				sc += 40.0   # ateş başı ve şenlik yeri boş kalsın
 			var sp: Vector2 = xf * Game.iso_v(m) - Vector2((side_to - side_cur) * cam.zoom.x, 0)
 			if sp.x < 230.0 or sp.x > vs.x - 150.0 or sp.y < 215.0 or sp.y > vs.y - 95.0:
 				sc += 30.0   # yazıların, düğmelerin altında kalmasın
 			if sc >= bd:
 				continue
-			for y in fsize.y:
-				for x in fsize.x:
+			for y in boy.y:
+				for x in boy.x:
 					if not g.field_ok(o.x + x, o.y + y):
 						sc += 60.0
 					elif g.res_at[(o.y + y) * Game.N + o.x + x] != null:
@@ -1833,7 +1842,7 @@ func _field_start() -> void:
 			if sc < bd:
 				bd = sc
 				best = o
-	view.fr = Rect2i(best, fsize)
+	view.fr = Rect2i(best, boy)
 	_field_goster()
 
 ## çizilen tarla yazı kutusu ile alttaki ekin şeridi arasındaki boşluğa gelsin
@@ -2045,7 +2054,8 @@ func confirm_place() -> void:
 		if fb != null:
 			titre(18)
 			if view.fr_fg < 0:
-				fsize = view.fr.size
+				if view.fr.size != fbas:
+					fsize = view.fr.size
 			set_mode("")
 			view.sel = fb
 		return
@@ -2121,6 +2131,8 @@ func _process(dt: float) -> void:
 			perf_t = 2.0
 			print("PERF fps=%d proc=%.1fms world=%.1fms draws=%d objs=%d zoom=%.2f wx=%.1f edge=%.1f ref=%.1f resim=%.0fMB" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000, view.draw_us / 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), cam.zoom.x, wx_node.us / 1000.0, ui.edges.us / 1000.0, ui.ref_us / 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0])
 	dt = minf(dt, 0.1)
+	if ui != null:
+		ui.dokun_kare = -1   # bundan sonraki haberler benzetimden gelir
 	if sim_running():
 		var s := dt * g.speed
 		while s > 0:
@@ -2174,6 +2186,7 @@ func photo_mode(on: bool) -> void:
 		photo = CanvasLayer.new()
 		photo.layer = 5
 		var hb := HBoxContainer.new()
+		hb.theme = ui.root_theme()
 		hb.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		hb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		hb.position += Vector2(-10, 10)
@@ -2207,6 +2220,8 @@ func koy_karti(ilk := false) -> void:
 		photo.visible = false
 	ui.visible = false
 	view.sel = null
+	if ui.ileti != null:
+		ui.ileti.kutu.visible = false
 	view.temiz = true   # görev noktaları, hastalık ve can işaretleri resme girmesin
 	if renk_l != null:
 		renk_l.visible = false
@@ -2262,6 +2277,7 @@ func _kart_ad() -> String:
 func _kart_kaydet() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(kart_im.save_png_to_buffer(), _kart_ad(), "image/png")
+		ui.show_toast("Köy kartı indirildi.", false)
 	else:
 		var ad := "%d-%s" % [int(Time.get_unix_time_from_system()) % 100000, _kart_ad()]
 		var y := [_ortak(OS.SYSTEM_DIR_PICTURES, ad), _ortak(OS.SYSTEM_DIR_DCIM, ad)] if OS.has_feature("android") else [OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join(ad), ProjectSettings.globalize_path("user://" + ad)]
@@ -2274,6 +2290,8 @@ func _kart_paylas() -> void:
 
 func _photo_save() -> void:
 	photo.visible = false
+	if ui.ileti != null:   # önceki fotoğrafın iletisi resme girmesin
+		ui.ileti.kutu.visible = false
 	if renk_l != null:   # süzgeç fotoğrafa girmesin
 		renk_l.visible = false
 	await RenderingServer.frame_post_draw
@@ -2282,6 +2300,7 @@ func _photo_save() -> void:
 	_renk()
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(img.save_png_to_buffer(), "ilk-ocak-gun%d.png" % (g.day + 1), "image/png")
+		ui.show_toast("Fotoğraf indirildi.", false)
 	else:
 		var ad := "ilk-ocak-gun%d-%d.png" % [g.day + 1, int(Time.get_unix_time_from_system()) % 100000]
 		if OS.has_feature("android"):
@@ -2379,7 +2398,9 @@ func _touch_tick(dt: float) -> void:
 			nz = z_to
 			z_anim = false
 		_zoom_at(nz, z_at)
-	if pressed and not moved and not lp_fired and touches.size() < 2 and Time.get_ticks_msec() - down_t > 480:
+	if pressed:
+		down_t += minf(dt, 0.1)
+	if pressed and not moved and not lp_fired and touches.size() < 2 and down_t > 0.48:
 		lp_fired = true
 		if view.mode == "" and not ui.modal_open() and not foto_acik() and ui.edge_hit(down_pos) == null:
 			var txt := _peek(down_pos)
@@ -2607,7 +2628,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				pressed = true
 				moved = touches.size() > 1
 				down_pos = e.position
-				down_t = Time.get_ticks_msec()
+				down_t = 0.0
 				lp_fired = false
 				z_anim = false
 				ui.hide_peek()
@@ -2779,7 +2800,7 @@ func _pwa_update() -> void:
 		save_game()
 		JavaScriptBridge.pwa_update()
 	else:
-		ui.show_toast("Oyunun yeni sürümü indi: sayfayı kapatıp açınca gelir.", false)
+		ui.haber_ver("Oyunun yeni sürümü indi: sayfayı kapatıp açınca gelir.", false)
 
 var kayit_hata := false   # son kayıt yazılamadı: uyarı bir kez çıkar, düzelince sıfırlanır
 var yedekten := false     # son yükleme asıl dosyadan değil bir önceki kayıttan yapıldı
@@ -2790,8 +2811,13 @@ func _ser() -> Dictionary:
 	d.cam = [cam.position.x - side_cur, cam.position.y, cam.zoom.x]
 	return d
 
+## ilk açılış ekranı duruyor: arkadaki köy daha seçilmedi. Kaydedilirse oyun bir sonraki açılışta "Devam et" der,
+## öğreticiyi bir daha önermez
+func baslamadi() -> bool:
+	return ui != null and ui.ilk_acilis and ui.acilis_acik()
+
 func save_game() -> void:
-	if demo:
+	if demo or baslamadi():
 		return
 	if g.over or g.vil.is_empty():
 		if g.over and not demo:
@@ -2799,7 +2825,7 @@ func save_game() -> void:
 		return
 	var ok: bool = Kayit.yaz(SAVE, JSON.stringify(_ser()))
 	if not ok and not kayit_hata and ui != null:
-		ui.show_toast("Oyun kaydedilemedi! Telefonda boş yer kalmamış olabilir. Son sağlam kayıt duruyor.", true)
+		ui.haber_ver("Oyun kaydedilemedi! Telefonda boş yer kalmamış olabilir. Son sağlam kayıt duruyor.", true)
 	kayit_hata = not ok
 
 var bg_speed := 1
@@ -2808,6 +2834,11 @@ var bg_speed := 1
 func slot_path(k: int) -> String:
 	return "user://ilk-ocak-yuva%d.json" % k
 
+## "2026-12-25 14:13" → "25.12.2026 14:13"
+static func _tarih(t: String) -> String:
+	var g3 := t.substr(0, 10).split("-")
+	return "%s.%s.%s%s" % [g3[2], g3[1], g3[0], t.substr(10)] if g3.size() == 3 else t
+
 func slot_info(k: int) -> String:
 	if not Kayit.var_mi(slot_path(k)):
 		return "Boş"
@@ -2815,7 +2846,7 @@ func slot_info(k: int) -> String:
 	if d == null:
 		return "Bozuk kayıt"
 	var sc: String = d.get("scen", "")
-	return "%sGün %d · %d kişi · %s · %s" % [(str(d.ad) + " · ") if str(d.get("ad", "")) != "" else "", int(d.get("day", 0)) + 1, d.get("vil", []).size(), Game.SCEN.get(sc, Game.SCEN[""]).name, d.get("saved_at", "")]
+	return "%sGün %d · %d kişi · %s · %s" % [(str(d.ad) + " · ") if str(d.get("ad", "")) != "" else "", int(d.get("day", 0)) + 1, d.get("vil", []).size(), Game.SCEN.get(sc, Game.SCEN[""]).name, _tarih(str(d.get("saved_at", "")))]
 
 func slot_save(k: int) -> bool:
 	if demo or g.over or g.vil.is_empty():
@@ -2834,7 +2865,7 @@ func _kurtar() -> void:
 		if not Kayit.var_mi(slot_path(k)):
 			if Kayit.yaz(slot_path(k), JSON.stringify(d)):
 				DirAccess.remove_absolute(b)
-				ui.show_toast("Açılamayan eski köyün kurtarıldı: Kayıtlar, %d. yuva." % k, true)
+				ui.haber_ver("Açılamayan eski köyün kurtarıldı: Kayıtlar, %d. yuva." % k, true)
 			return
 
 ## kayıt gerçekten yükleniyor mu: ayrı bir oyunda denenir
@@ -2950,7 +2981,7 @@ func _read_text(p: String):
 func backup_code() -> String:
 	save_game()
 	# canlı köyden: son kayıt yazılamadıysa yedeğe eski hâli girmesin
-	var koy = _read_text(SAVE) if demo or g.over or g.vil.is_empty() else JSON.stringify(_ser())
+	var koy = _read_text(SAVE) if demo or g.over or g.vil.is_empty() or baslamadi() else JSON.stringify(_ser())
 	var d := {"io": 1, "save": koy, "meta": meta, "cfg": cfg, "slots": []}
 	for k in range(1, 4):
 		d.slots.append(_read_text(slot_path(k)))
@@ -2958,6 +2989,9 @@ func backup_code() -> String:
 	return BACKUP_PRE + Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_GZIP))
 
 func backup_export() -> void:
+	if baslamadi() and not kayit_kaldi():
+		ui.show_toast("Henüz yedeklenecek bir köyün yok.", false)
+		return
 	var code := backup_code()
 	DisplayServer.clipboard_set(code)
 	var name := "ilk-ocak-yedek-gun%d.txt" % (g.day + 1)
@@ -3005,7 +3039,7 @@ func yedek_ozet(d: Dictionary) -> String:
 	var o := []
 	var a = _yedek_koy(d.get("save"))
 	if a != null:
-		o.append("Yedekteki köy: %s. Şimdiki köyün Kayıtlar › Geçmişe dön'de saklanır." % _koy_ozet(a))
+		o.append("Yedekteki köy: %s.%s" % [_koy_ozet(a), "" if ui.ilk_acilis and ui.acilis_acik() else " Şimdiki köyün Kayıtlar › Geçmişe dön'de saklanır."])
 	var sl: Array = d.get("slots", []) if d.get("slots") is Array else []
 	for k in range(1, 4):
 		var y = _yedek_koy(sl[k - 1]) if sl.size() >= k else null
@@ -3133,6 +3167,9 @@ func _load(path := SAVE) -> bool:
 			cam.zoom = Vector2.ONE * d.cam[2]
 		else:   # kamerası yazılmamış kayıt haritanın boş köşesinde açılmasın
 			cam.position = Game.iso(g.fire().i + 0.5, g.fire().j + 0.5) - Vector2(0, 10)
+		if ui != null:
+			ui.ilk_acilis = false   # gerçek bir köy var
+			ui.yeni_koy()
 		return true
 	ground.refresh()
 	return false
@@ -3227,7 +3264,7 @@ func _meta_tick() -> void:
 		if not meta.ach.has(a.k) and g.ach_ok(a.k, meta):
 			meta.ach.append(a.k)
 			ch = true
-			ui.show_toast("Başarım kazanıldı: %s · %s" % [a.name, a.d], false)
+			ui.haber_ver("Başarım kazanıldı: %s · %s" % [a.name, a.d], false)
 	if ch:
 		_meta_save()
 
