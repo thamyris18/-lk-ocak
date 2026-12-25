@@ -219,7 +219,8 @@ func kos() -> void:
 	await ekranda("ad sor", func(): ui.koy_adi(), 8)
 	await ekranda("yeni kabile", func(): ui.open_newg(), 50)
 	await ekranda("açılış", func(): ui.show_acilis(true), 10)
-	await ekranda("köy kartı", func(): await m.koy_karti(), 6)
+	# köy kartı gerçek bir çizim bekler: ekransız koşuda atlanır (tarayıcıda elle denenir)
+	await ekranda("köy kartı", func(): await m.koy_karti(), 0 if DisplayServer.get_name() == "headless" else 6)
 	await ekranda("fotoğraf", func(): m.photo_mode(true), 6)
 	await ekranda("tüccar", func():
 		if g.trader == null:
@@ -228,7 +229,17 @@ func kos() -> void:
 	await ekranda("sefer", func(): ui.show_sefer(), 30)
 	await ekranda("sınav", func(): ui.show_sinav(), 10)
 	await ekranda("depo", func(): ui.show_depo(), 14)
-	await ekranda("ilk kış", func(): ui.show_ilkkis(), 10)
+	await ekranda("ilk kış", func():
+		if not g.Ilk.var_mi(g):   # anısı olmayan eski kayıtta oyun bu kartı açmaz: bir yıl yazılır
+			var bugun: int = g.day
+			g.day = 1
+			g.Ilk.basla(g)
+			g.Ilk.say(g, g.vil[0], "yk", 40)
+			g.Ilk.say(g, g.vil[1], "f", 30)
+			g.day = g.Ilk.YIL
+			g.Ilk.bahar(g)
+			g.day = bugun
+		ui.show_ilkkis(), 10)
 	var c0: Dictionary = g.bld.filter(func(b): return b.k == "fire")[0]
 	for bk in Game.BD:
 		await ekranda("yapı " + bk, func():
