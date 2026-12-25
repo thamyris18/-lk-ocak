@@ -94,7 +94,7 @@ func yaz() -> void:
 		_yb[k].disabled = not a
 		_yb[k].get_child(0).modulate = Color.WHITE if a else Color(1, 1, 1, 0.45)
 		_yb[k].get_child(0).get_child(1).add_theme_color_override("font_color", KOYU if k == yer else ui.INK)
-	_d.text = "%s %d gün sürer." % [Y.d, Y.g]
+	_d.text = "%s %d gün sürer." % [Y.d, Game.Sef.gunu(g, yer)]
 	for c in _kisi.get_children():
 		_kisi.remove_child(c)
 		c.queue_free()

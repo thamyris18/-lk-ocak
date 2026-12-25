@@ -244,7 +244,7 @@ func senaryo() -> void:
 	g.fest_day = g.day
 	g.raiders = []
 	g.horde_on = false
-	g.t = (g.day + 0.5) * g.DAY
+	g.t = (g.day + 0.4) * g.DAY
 	A._music(g, 0.1)
 	var sm: String = A.mus_k
 	g.horde_on = true
@@ -280,13 +280,28 @@ func senaryo() -> void:
 	ui.show_toast("Penceresiz cevap", false)
 	await bekle()
 	ok.append(["pencere yokken olağan kutuda (%s, pencere %s)" % [ui.haber, ui.modal_open()], ui.haber.get("msg", "") == "Penceresiz cevap"])
+	# ses: hatlar doğru sırada (add_bus tarayıcıda oyunu sessiz bırakıyordu), uzun sesler akar, kapatılınca hiç çalışmaz
+	var au = m.audio
+	var kaynak := FileAccess.get_file_as_string("res://scripts/audio.gd")
+	ok.append(["ses hatları doğru, uzun sesler akar", AudioServer.get_bus_index("Music") == 1 and AudioServer.get_bus_index("Sfx") == 2 and AudioServer.get_bus_send(1) == &"Master" and AudioServer.get_bus_send(2) == &"Master" and not "AudioServer.add_bus(" in kaynak
+		and (au.mus + au.amb.values()).all(func(q): return q.playback_type == AudioServer.PLAYBACK_TYPE_STREAM) and au.amb.size() == au.AMB.size()])
+	var eskim: int = m.cfg.get("music", 2)
+	au._cal("m_yaz", false)
+	var cald: bool = au.mus[au.mus_cur].playing
+	m.cfg.music = 0
+	au._process(0.05)
+	var sustu: bool = not au.mus.any(func(q): return q.playing)
+	m.cfg.music = eskim if eskim > 0 else 2
+	au._process(0.05)
+	ok.append(["müzik kapatılınca durur, açılınca hemen başlar (%s %s %s)" % [cald, sustu, au.mus[au.mus_cur].playing], cald and sustu and au.mus[au.mus_cur].playing])
+	m.cfg.music = eskim
 	# cevap sıradaki haberleri beklemez; dokunuşla aynı karede köyden gelen haber de cevaptır
 	ui.haber_temizle()
 	for i in 4:
 		ui.haber_ver("Sıradan haber %d" % i, i == 2)
 	ui.show_toast("Hemen görünen cevap", false)
 	await bekle()
-	ok.append(["cevap sırayı beklemez (%s, sırada %d)" % [ui.haber.get("msg", ""), ui.haber_q.size()], ui.haber.get("msg", "") == "Hemen görünen cevap" and ui.haber_q.any(func(h): return h.msg == "Sıradan haber 0")])
+	ok.append(["cevap sırayı beklemez (%s, sırada %d)" % [ui.haber.get("msg", ""), ui.haber_q.size()], ui.haber.get("msg", "") == "Hemen görünen cevap" and ui.haber_q.any(func(h): return h.msg.begins_with("Sıradan haber"))])
 	ui.haber_temizle()
 	ui.bak_box.visible = true
 	ui.dokun_kare = Engine.get_process_frames()

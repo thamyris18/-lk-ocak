@@ -1,11 +1,11 @@
 extends RefCounted
 ## Ormancı kulübesi: ormancı, kulübenin çevresindeki kare alanda (R) fidan diker ve büyüyen ağacı keser.
-## Dikilen ağaç 5 günde büyür (kendi hâline kalan kütük 20 günde). Alandaki ağaçları oduncular kesmez.
+## Dikilen ağaç 3 günde büyür (kendi hâline kalan kütük 10 günde). Alandaki ağaçları oduncular kesmez.
 ## Boş kareye dikilenler Game.res'in sonuna eklenir ("yeni"), kayıtta ayrı durur ("fid"). Bütün işlevler `g` (Game) üstünde çalışır.
 
 const R := 4          # alan: 9×9 kare
 const AGAC := 26      # kulübe başına en çok ağaç (kütük ve fidan dahil)
-const BOY := 4        # dikilen fidan günde kaç günlük büyür (20'de ağaç olur)
+const BOY := 4        # dikilen fidan kütüğün kaç katı hızlı büyür (20'de ağaç olur)
 
 static func icinde(b: Dictionary, i: int, j: int) -> bool:
 	return absi(b.i - i) <= R and absi(b.j - j) <= R
@@ -133,6 +133,10 @@ static func sil(g, o: Dictionary) -> void:
 	if is_same(g.res_at[o.j * g.N + o.i], o):
 		g.res_at[o.j * g.N + o.i] = null
 
+## günde kaç birim büyür
+static func buyume(g, o: Dictionary) -> int:
+	return roundi((BOY if o.has("fd") else 1) * g.GU)
+
 ## bütün ağaçların günlük büyümesi; alan dışında kalan dikme kütük yok olur (yer yeniden boş kalsın)
 static func gun(g) -> void:
 	var at := []
@@ -142,7 +146,7 @@ static func gun(g) -> void:
 		if o.has("yeni") and not g.ormk.has(o.j * g.N + o.i):
 			at.append(o)
 			continue
-		o.rg += BOY if o.has("fd") else 1
+		o.rg += buyume(g, o)
 		if o.rg >= 20 and g.season() != 3:
 			o.amt = o.max
 			o.burnt = false
@@ -155,7 +159,7 @@ static func ozet(g, b: Dictionary) -> String:
 	var ag := _agaclar(g, b)
 	var b1 := ag.filter(func(o): return o.amt > 0).size()
 	var f1 := ag.filter(func(o): return o.amt <= 0 and o.has("fd")).size()
-	return "%d büyük ağaç · %d fidan · %d kütük. İşaretli alanda ormancı diker ve keser; fidan 5 günde ağaç olur" % [b1, f1, ag.size() - b1 - f1]
+	return "%d büyük ağaç · %d fidan · %d kütük. İşaretli alanda ormancı diker ve keser; fidan %d günde ağaç olur" % [b1, f1, ag.size() - b1 - f1, ceili(20.0 / (BOY * g.GU))]
 
 static func yaz(g) -> Array:
 	return g.res.filter(func(o): return o.has("yeni")).map(func(o): return [o.i, o.j, o.amt, o.rg, o.v, 1 if o.has("fd") else 0])

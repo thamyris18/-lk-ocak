@@ -1,7 +1,7 @@
 extends RefCounted
 ## Köylünün adı, görünüşü ve yaşı: kim doğar, kim gelir, nasıl yaşlanır. Bütün işlevler durağan, `g` = Game.
 
-const COCUKLUK := 2.0     # çocukluk kaç oyun yılı sürer (14 yaşına dek); büyüdükçe boyu uzar, yarısından sonra yardım eder
+const COCUKLUK := 1.0     # çocukluk kaç oyun yılı sürer (14 yaşına dek; 30 dakika); büyüdükçe boyu uzar, yarısından sonra yardım eder
 const AK := {"m": [2, 11], "f": [2, 6, 7, 12]}   # ak saçlı görünüşler: yalnız yaşlılar
 const AK_YAS := 50.0
 const AGARMA := 46.0      # saç bu yaşta ağarmaya başlar, 58'de bembeyazdır

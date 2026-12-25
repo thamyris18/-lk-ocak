@@ -2,7 +2,7 @@
 ## Katkı küçük başlar, on yaşından sonra kendi yediği kadar getirir; büyüyünce o işte biraz bilgilidirler.
 const YAS := 0.45      # büyümenin bu kadarını geçen çocuk (6 yaş)
 const GENC := 0.72     # on yaş ve üstü
-const COK := 2
+const COK := 2        # günde kaç yardım (×GU)
 const COK_GENC := 5
 const IS := {"build": "build", "farm": "farm", "craft": "craft", "clay": "pottery", "zin": "craft", "yar": "wood", "heal": "heal", "fish": "fish"}
 
@@ -10,7 +10,7 @@ static func dene(g, v: Dictionary) -> bool:
 	if v.grow < YAS or g.is_night() or g.hearth_time() or g.hostile_active() or g.wk() == "rain" or g.wk() == "harsh":
 		return false
 	var genc: bool = v.grow >= GENC
-	if int(v.get("cyd", -1)) == g.day and int(v.get("cyn", 0)) >= (COK_GENC if genc else COK):
+	if int(v.get("cyd", -1)) == g.day and int(v.get("cyn", 0)) >= roundi((COK_GENC if genc else COK) * g.GU):
 		return false
 	var s := ["su", "yemis", "yemis", "cirak"] if genc else ["su", "yemis", "cirak", "cirak"]
 	s.shuffle()
@@ -31,7 +31,7 @@ static func _su(g, v: Dictionary) -> bool:
 	return false
 
 static func _yemis(g, v: Dictionary) -> bool:
-	if g.season() == 3 or g.sofra() > g.vil.size() * 12:
+	if g.season() == 3 or g.sofra() > g.vil.size() * 12 * g.GU:
 		return false
 	var iyi = null
 	var u := 100.0

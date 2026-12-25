@@ -4,7 +4,7 @@ extends RefCounted
 ## Giysi: 1 kumaş (tezgâhta 2 lif, zincir.gd "doku"), yoksa deri (2, Dokuma ile 1). Zırh: 2 deri, bakır külçe varsa +1 ile bakır pullu. Kışlık (buluş `kislik`): 2 yün, yoksa 3 deri.
 ## Kışın giysisiz üşür. Kışlıklı (v.kg) sert kışta da üşümez ve karda yavaşlamaz; önce dışarıda çalışanlara verilir.
 const DIS := {"hunt": 1, "guard": 1, "wood": 1, "stone": 1, "water": 1, "gather": 1, "fish": 1, "herd": 1}   # dışarıda çalışanlar
-const YIP := 0.05      # kışın günde eskiyen giysi payı
+const YIP := 0.05      # kışın günde eskiyen giysi payı (gp ile)
 const YIP_K := 0.03    # kışlık daha dayanıklı
 
 static func bedel(g, k: String) -> Dictionary:
@@ -68,7 +68,7 @@ static func eskit(g) -> void:
 	for e in [["c", YIP], ["kc", YIP_K]]:
 		var br := 0
 		for k in int(g.st.get(e[0], 0)):
-			if randf() < e[1]:
+			if randf() < g.gp(e[1]):
 				br += 1
 		g.st[e[0]] = int(g.st.get(e[0], 0)) - br
 

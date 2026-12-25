@@ -39,9 +39,17 @@ const Ist := preload("res://scripts/istek.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
-const DAY := 45.0   # bir gün (sn, 1× hızda); kullanıcı isteğiyle 30'dan uzatıldı
+const DAY := 90.0   # bir gün (sn, 1× hızda); kullanıcı isteğiyle 30 → 45 → 90 (günler çabuk geçiyordu; 2× hızda eski tempo)
 ## gün uzayınca köylüler gün başına daha çok iş görür: günlük tüketim ve günde bir hesaplanan üretim bu katsayıyla ölçeklenir
 const DK := DAY / 30.0
+## Köyün temposu 45 saniyelik günde ölçülüp dengelendi. Gün uzayınca takvim yavaşlar, tempo aynı kalır:
+## GU günde bir olan ölçeksiz kazanç ve kayıpları büyütür; gs() koddaki "gün" aralıklarını (akın, göçmen, kart, kervan…) kısaltır;
+## gp() günlük olasılığı aynı sürede aynı tutar. Mevsime bağlı olanlar (yağmur, kış uyarısı, hasat) takvimde kalır.
+const GU := DAY / 45.0
+static func gs(n: float) -> int:
+	return maxi(1, roundi(n / GU))
+static func gp(p: float) -> float:
+	return 1.0 - pow(1.0 - clampf(p, 0.0, 1.0), GU)
 const SDAYS := 5
 const GROW := 2.0
 const YEAR := DAY * SDAYS * 4
@@ -57,8 +65,8 @@ const LOOKS_C := 10     # çocuk görünüş sayısı
 const BD := {
 	"hut": {"name": "Kulübe", "cost": {"w": 18, "s": 4}, "work": 10.0, "desc": "3 kişilik ev: aile birlikte yerleşir. Evi olmayan ocağın başında yatar."},
 	"field": {"name": "Tarla", "cost": {"w": 10, "s": 0}, "work": 4.0, "desc": "Boyunu sen çizersin: ne kadar büyükse o kadar çok yiyecek. 4 kare 10 odun. Kışın ekim olmaz."},
-	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 45 su verir (kuraklıkta 23). Yakın tarlaları sular.", "tech": "kuyu"},
-	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Her malın yeri sınırlıdır. Bir depo odun, taş ve yiyecek için 120, öteki mallar (deri, kemik, külçe…) için 40, su için 45 yer açar. Dolunca bir tane daha kur."},
+	"well": {"name": "Kuyu", "cost": {"w": 10, "s": 15}, "work": 10.0, "desc": "Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 90 su verir (kuraklıkta 45). Yakın tarlaları sular.", "tech": "kuyu"},
+	"store": {"name": "Depo", "cost": {"w": 15, "s": 0}, "work": 6.0, "desc": "Her malın yeri sınırlıdır. Bir depo odun, taş ve yiyecek için 240, öteki mallar (deri, kemik, külçe…) için 40, su için 90 yer açar. Dolunca bir tane daha kur."},
 	"odunluk": {"name": "Odunluk", "cost": {"w": 10, "s": 3}, "work": 6.0, "desc": "Odun burada yarılıp istiflenir: 1 odundan 2 yakacak çıkar. Düz odun yanmaz: ocak her gün yemek pişirir, kışın da köyü ısıtır. İlk kıştan önce kur."},
 	"road": {"name": "Patika", "cost": {"w": 0, "s": 1}, "work": 0.8, "desc": "Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz."},
 	"kopru": {"name": "Köprü", "cost": {"w": 30, "s": 6}, "work": 16.0, "desc": "Dereyi yürüyerek geçirir, iki kıyıyı kendisi bulur (en çok 8 kare). Kurtlar ve akıncılar da geçebilir.", "tech": "kazik"},
@@ -67,7 +75,7 @@ const BD := {
 	"set": {"name": "Toprak set", "cost": {"w": 5, "s": 8}, "work": 5.0, "desc": "Çevresindeki üç kareyi bahar taşkınından korur. Akarsuyun kıyısına kurulur, üstünden geçilir."},
 	"iskele": {"name": "İskele", "cost": {"w": 22, "s": 2}, "work": 10.0, "desc": "Ucunda bir balıkçı daha çok balık tutar. Sal bilinince kayık bağlanır: balıkçı açılıp dolu döner."},
 	"ari": {"name": "Arı kovanı", "cost": {"w": 12, "s": 2}, "work": 5.0, "desc": "İlkbahar ve yazın bal verir; yakınında çiçek, tarla, elma ağacı varsa daha çok. Bal sofraya, şifaya ve şölene gider.", "tech": "evcil"},
-	"bahce": {"name": "Elma ağacı", "cost": {"w": 4, "s": 2}, "work": 3.0, "desc": "Bir buçuk yılda büyür, sonra her sonbahar elma verir. Yakınındaki kovan verimini artırır.", "tech": "age1"},
+	"bahce": {"name": "Elma ağacı", "cost": {"w": 4, "s": 2}, "work": 3.0, "desc": "Bir yılda büyür, sonra her sonbahar elma verir. Yakınındaki kovan verimini artırır.", "tech": "age1"},
 	"mesale": {"name": "Meşale", "cost": {"w": 4, "s": 2}, "work": 2.0, "desc": "Gece çevresini aydınlatır. Süslü köy daha keyifli olur: her ayrı çeşit süs biraz katar."},
 	"ciceklik": {"name": "Çiçeklik", "cost": {"w": 0, "s": 5}, "work": 2.0, "desc": "Taş çevrili çiçekler. Kışın kar altında kalır, baharda yeniden açar."},
 	"kutuk": {"name": "Oturma kütüğü", "cost": {"w": 6, "s": 0}, "work": 2.0, "desc": "Yorulan köylüler burada yan yana oturup soluklanır."},
@@ -81,7 +89,7 @@ const BD := {
 	"fence": {"name": "Çit", "cost": {"w": 2, "s": 0}, "work": 1.5, "desc": "Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz."},
 	"lodge": {"name": "Av kulübesi", "cost": {"w": 20, "s": 8}, "work": 8.0, "desc": "2 avcıya yer açar. Avcılar geyik ve mamut avlar, tehlikelere karşı savaşır."},
 	"fish": {"name": "Balıkçı kulübesi", "cost": {"w": 15, "s": 4}, "work": 7.0, "desc": "Su kenarına kurulur. 2 balıkçıya yer açar."},
-	"pottery": {"name": "Çömlekçi", "cost": {"w": 15, "s": 10}, "work": 8.0, "desc": "Kilden çömlek yapılır. Her çömlek 10 yiyeceği bozulmaktan korur."},
+	"pottery": {"name": "Çömlekçi", "cost": {"w": 15, "s": 10}, "work": 8.0, "desc": "Kilden çömlek yapılır. Her çömlek 20 yiyeceği bozulmaktan korur."},
 	"workshop": {"name": "Alet atölyesi", "cost": {"w": 20, "s": 10}, "work": 8.0, "desc": "Alet, mızrak, yay, topuz, sapan, kalkan ve kule oku yapılır. Aletler bütün işleri hızlandırır; her savaşçı kendi silahını buradan alır.", "tech": "kemik"},
 	"tailor": {"name": "Dikimevi", "cost": {"w": 18, "s": 4}, "work": 7.0, "desc": "Deri, kumaş ve yünden giysi, kışlık ve zırh dikilir. Giysisiz köylüler kışın üşür, hastalanır.", "tech": "deri"},
 	"rack": {"name": "Kurutma çardağı", "cost": {"w": 12, "s": 0}, "work": 4.0, "desc": "Et ve balık burada kurutulur: 5 etten 4 kuru et. Kuru et hiç bozulmaz, kışa saklanır. Tütsüleme ile tütsühane olur.", "tech": "kurutma"},
@@ -89,7 +97,7 @@ const BD := {
 	"ogut": {"name": "Öğütme taşı", "cost": {"w": 8, "s": 12}, "work": 6.0, "desc": "Tahıl burada un olur. Un fırında ekmeğe dönüşür.", "tech": "ekmek"},
 	"firin": {"name": "Fırın", "cost": {"w": 6, "s": 18}, "work": 9.0, "desc": "Undan ekmek pişer: 4 un ve 1 yakacak 6 yiyecek eder. Lapaya göre bir buçuk kat doyurur.", "tech": "ekmek"},
 	"gergi": {"name": "Deri germe yeri", "cost": {"w": 12, "s": 2}, "work": 6.0, "desc": "Avdan gelen ham deri burada gerilip kazınır. Giysi, zırh, kalkan ve yay işlenmiş deri ister; ham deriden dikilmez.", "tech": "deri"},
-	"otcu": {"name": "Otçu kulübesi", "cost": {"w": 14, "s": 3}, "work": 7.0, "desc": "Otçular haritadaki şifalı otları buraya getirip kurutur (40 ot sığar). Şifacı hastaları ve yaralıları bu otlarla iyileştirir. Kışın ot yetişmez: önceden topla.", "tech": "otlar"},
+	"otcu": {"name": "Otçu kulübesi", "cost": {"w": 14, "s": 3}, "work": 7.0, "desc": "Otçular haritadaki şifalı otları buraya getirip kurutur (80 ot sığar). Şifacı hastaları ve yaralıları bu otlarla iyileştirir. Kışın ot yetişmez: önceden topla.", "tech": "otlar"},
 	"totem": {"name": "Totem", "cost": {"w": 15, "s": 15}, "work": 8.0, "desc": "Atalara saygı: mutluluk ve bilgi verir.", "tech": "ruhlar"},
 	"pen": {"name": "Ağıl", "cost": {"w": 20, "s": 0}, "work": 6.0, "desc": "Çoban keçi ve koyun evcilleştirir, her gün sağar, kırkar, fazlasını keser. Kışın saman ister (tahıl hasadından kalır). Çitle çevir: kurt girmesin.", "tech": "evcil"},
 	"forester": {"name": "Ormancı kulübesi", "cost": {"w": 14, "s": 2}, "work": 6.0, "desc": "Ormancılar işaretli alanda (9×9 kare) fidan diker, büyüyeni keser: odun hiç tükenmez. Oduncular bu alana girmez."},
@@ -149,7 +157,7 @@ const TECH := [
 	{"k": "ruhlar", "age": 0, "cost": 2, "name": "Atalar ruhu", "d": "Totem açılır."},
 	{"k": "kopek", "age": 0, "cost": 3, "req": "kemik", "name": "Köpek evcilleştirme", "d": "Her av kulübesine bir köpek gelir; köpekler avcılarla birlikte savaşır."},
 	{"k": "age1", "age": 0, "cost": 3, "need": 4, "name": "Orta Taş Çağı", "d": "Yeni çağ: çakmaktaşı, hayvan evcilleştirme, yay ve ok. Kabile yerleşmeye başlar: balık 4, tarlalar biraz daha iyi verir.", "up": 1},
-	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30, 30 gün dayanır. Atölyede akıncılara karşı taş topuz yapılır."},
+	{"k": "cakmak", "age": 1, "cost": 3, "req": "kemik", "name": "Çakmaktaşı aletler", "d": "Daha iyi aletler: iş hızı +%30, 15 gün dayanır. Atölyede akıncılara karşı taş topuz yapılır."},
 	{"k": "evcil", "age": 1, "cost": 3, "name": "Hayvan evcilleştirme", "d": "Ağıl açılır: keçi ve koyun. Arı kovanı da kurulur: bal."},
 	{"k": "yay", "age": 1, "cost": 3, "name": "Yay ve ok", "d": "Atölyede yay yapılır (2 odun, 1 deri, 1 kemik): avcı ve bekçiler uzaktan vurur. Gözetleme kulesi açılır."},
 	{"k": "sanat", "age": 1, "cost": 3, "name": "Sanat", "d": "Dikili taş açılır. Kültür birikir; Tunç Çağı'nda 30 000 kültüre ulaşan kabile kazanır."},
@@ -167,18 +175,18 @@ const TECH := [
 	{"k": "kislik", "age": 1, "cost": 4, "req": "deri", "name": "Kürk kışlık", "d": "Dikişçi soğuğa dayanıklı kışlık diker (2 yün ya da 3 deri): giyen sert kışta da üşümez, karda yavaşlamaz."},
 	{"k": "kalkan", "age": 1, "cost": 4, "req": "deri", "name": "Deri kalkan", "d": "Atölyede ağaç çerçeveye deri gerilir (2 odun, 2 deri): mızraklı ve topuzlu savaşçılar %25 az yaralanır."},
 	{"k": "yerlesik", "age": 2, "cost": 4, "name": "Yerleşik yaşam", "d": "Kulübeler uzun eve yükseltilebilir (5 kişilik)."},
-	{"k": "ambar", "age": 2, "cost": 3, "name": "Ambar", "d": "Depolar ambara yükseltilebilir: her ambar 25 yiyeceği bozulmaktan korur."},
+	{"k": "ambar", "age": 2, "cost": 3, "name": "Ambar", "d": "Depolar ambara yükseltilebilir: her ambar 50 yiyeceği bozulmaktan korur."},
 	{"k": "gubre", "age": 2, "cost": 3, "req": "evcil", "name": "Gübreleme", "d": "Ağıl yakınındaki tarlaların toprağı her gün güçlenir."},
 	{"k": "bakir", "age": 2, "cost": 6, "need": 2, "cu": 6, "name": "Bakır Çağı", "d": "6 bakır cevheri ister (tüccardan ya da bakır damarından). Döküm ocağı açılır. Madencilik ve ticaret: taş kırma hızlanır, tüccar iki kat sık gelir.", "up": 3},
 	{"k": "yuk", "age": 3, "cost": 4, "req": "evcil", "name": "Yük hayvanları", "d": "Ağılda hayvan varsa taşıyıcılar %30 hızlı yürür, yükleri yarı yarıya artar."},
 	{"k": "bakir_silah", "age": 3, "cost": 4, "cu": 3, "name": "Bakır uçlar", "d": "3 bakır cevheri ister. Atölyede mızrak, ok ve topuzlara bakır uç takılır (1 bakır külçe): vuruş +1 daha, daha uzun ömürlü."},
 	{"k": "bakir_zirh", "age": 3, "cost": 4, "cu": 3, "req": "deri_zirh", "name": "Bakır pullu zırh", "d": "3 bakır cevheri ister. Dikişçi zırha bakır pul diker (1 bakır külçe): giyen hasarın yalnızca üçte birini alır."},
-	{"k": "ticaret", "age": 3, "cost": 5, "name": "Ticaret yolları", "d": "Pazar yeri açılır. Dost komşularla ticaret yolu (kervanlar) ve ittifak kurulur; Tunç Çağı'nda bütün komşularla iki yıl süren ittifak birlik zaferi getirir."},
+	{"k": "ticaret", "age": 3, "cost": 5, "name": "Ticaret yolları", "d": "Pazar yeri açılır. Dost komşularla ticaret yolu (kervanlar) ve ittifak kurulur; Tunç Çağı'nda bütün komşularla bir yıl süren ittifak birlik zaferi getirir."},
 	{"k": "tunc", "age": 3, "cost": 8, "need": 2, "cu": 6, "sn": 6, "name": "Tunç Çağı", "d": "6 bakır ve 6 kalay ister (kalay tüccarlardan, tüccar komşudan ve seferlerden gelir). Bakır kalayla eritilir: zanaatkârlar ve savaşçılar çağı; bütün işler %10 hızlı.", "up": 4},
-	{"k": "tunc_alet", "age": 4, "cost": 5, "cu": 2, "sn": 2, "name": "Tunç aletler", "d": "2 bakır, 2 kalay ister. Aletler tunç olur: iş hızı artar, 50 gün dayanır."},
+	{"k": "tunc_alet", "age": 4, "cost": 5, "cu": 2, "sn": 2, "name": "Tunç aletler", "d": "2 bakır, 2 kalay ister. Aletler tunç olur: iş hızı artar, 25 gün dayanır."},
 	{"k": "tunc_silah", "age": 4, "cost": 5, "cu": 2, "sn": 3, "name": "Tunç uçlar", "d": "2 bakır, 3 kalay ister. Atölyede mızrak, ok ve topuzların ucu tunç olur: vuruş +1 daha, en uzun ömürlü."},
 	{"k": "tekerlek", "age": 4, "cost": 5, "name": "Tekerlek ve kağnı", "d": "Yük taşıyan köylüler %20 hızlı yürür."},
-	{"k": "muhur", "age": 4, "cost": 5, "name": "Mühür ve işaretler", "d": "Her 5 günde +1 bilgi; tüccarlarla her takas bir kez fazla yapılır."},
+	{"k": "muhur", "age": 4, "cost": 5, "name": "Mühür ve işaretler", "d": "Her 5 günde +2 bilgi; tüccarlarla her takas bir kez fazla yapılır."},
 ]
 # Her çağın yaşam biçimi: çağ değişince kabilenin yaşayışı da değişir
 const ERA := [
@@ -190,7 +198,7 @@ const ERA := [
 ]
 const UPG := {
 	"hut": {"name": "Uzun ev", "tech": "yerlesik", "cost": {"w": 30, "s": 15}, "work": 12.0, "d": "5 kişilik"},
-	"store": {"name": "Ambar", "tech": "ambar", "cost": {"w": 25, "s": 20}, "work": 10.0, "d": "25 yiyeceği bozulmaktan korur"},
+	"store": {"name": "Ambar", "tech": "ambar", "cost": {"w": 25, "s": 20}, "work": 10.0, "d": "50 yiyeceği bozulmaktan korur"},
 	"rack": {"name": "Tütsühane", "tech": "tutsu", "cost": {"w": 12, "s": 12}, "work": 8.0, "d": "iki kat hızlı kurutur, et eksilmez; 5 ete 1 yakacak"},
 }
 const TITLES := {"wood": "Usta Oduncu", "stone": "Taş Ustası", "gather": "Bilge Toplayıcı", "farm": "Usta Çiftçi", "hunt": "Usta Avcı",
@@ -212,7 +220,7 @@ var trad := {}   # gelenek → kademe (kayda girer)
 var arayis := Ara.bos()   # bilgiyle açılan küçük yollar (arayis.gd; kayda girer)
 var istek := Ist.bos()    # köylülerin bekleyen istekleri (istek.gd; kayda girer)
 ## Töreler: geri alınamaz kabile kuralları, çiftler halinde (biri seçilince öbürü kapanır). Her biri bir şey kazandırır, bir şey kaybettirir.
-## 20 günde bir yeni töre konabilir; en çok 2 + çağ töre. 15. günden açılır.
+## gs(TORE_GAP) günde bir yeni töre konabilir; en çok 2 + çağ töre. gs(15). günden açılır.
 const TORE := {
 	"avpayi": {"n": "Av payı", "k": "Av ve balık %15 hızlı; ötekiler biraz küskün", "d": "Avcı en büyük payı alır: av ve balık %15 hızlı, yönetici bir avcı fazla tutar; avcı olmayanlar biraz küskün.", "x": "ortak"},
 	"ortak": {"n": "Ortak kazan", "k": "Zor günde stres yarıya iner; av %8 yavaş", "d": "Her lokma eşit bölünür: zor günlerde stres yarı yarıya az birikir; av ve balık %8 yavaş.", "x": "avpayi"},
@@ -221,15 +229,16 @@ const TORE := {
 	"gom": {"n": "Toprağa ver", "k": "Gömü kültür ve huzur getirir; mezarlık ister", "d": "Her gömü daha çok kültür ve huzur getirir; gömülmeyen ölü daha çok üzer.", "x": "yak"},
 	"yak": {"n": "Ölüleri yak", "k": "Mezarlık gerekmez, hastalık yok; kültür gelmez", "d": "Ölü yerinde yakılır (8 yakacak): mezarlık gerekmez (çağ şartında da), hastalık yaymaz; kültür gelmez.", "x": "gom"},
 	"acik": {"n": "Kapımız açık", "k": "Göçmen sık gelir; hasta gelme olasılığı iki kat", "d": "Göçmenler daha sık ve kalabalık gelir; aralarında hasta olma olasılığı iki kat.", "x": "kapali"},
-	"kapali": {"n": "Kapalı ocak", "k": "Göçmen gelmez; hastalık %30 az, bebek daha sık", "d": "Göçmen gelmez (göçmen kartı ve büyük göç de); hastalanma %30 az, bebekler daha sık doğar (2 günde bir).", "x": "acik"},
+	"kapali": {"n": "Kapalı ocak", "k": "Göçmen gelmez; hastalık %30 az, bebek daha sık", "d": "Göçmen gelmez (göçmen kartı ve büyük göç de); hastalanma %30 az, bebekler daha sık doğar.", "x": "acik"},
 	"sofra": {"n": "Paylaşılan sofra", "k": "Stres %40 az birikir; yiyecek %5 çok gider", "d": "Bol yenir: yiyecek tüketimi %5 çok, stres %40 az birikir.", "x": "kanaat"},
 	"kanaat": {"n": "Kanaat", "k": "Yiyecek %10 az gider; keyif düşer", "d": "Az yenir: yiyecek tüketimi %10 az, keyifler düşük.", "x": "sofra"},
 	"savas": {"n": "Savaşçı töresi", "k": "Vuruşlar +1 güçlü; komşular bizden soğur", "d": "Vuruşlar +1 güçlü; komşular bizden çekinir, ilişkiler 10 düşük kalır.", "x": "baris"},
 	"baris": {"n": "Barış töresi", "k": "Komşular dost, akın seyrek; vuruşlar −1", "d": "Komşularla ilişkiler 20 yüksek kalır; akınlar seyrek (×1,5 aralık) ve 1 kişi küçük; komşulara saldırılamaz, vuruş −1.", "x": "savas"},
 }
-const TORE_GAP := 20
+const TORE_GAP := 20   # gs() ile
 var tore := {}   # töre → konduğu gün (kayda girer)
-var tore_next := 15
+var tore_next := gs(15)
+var yuk_k := 1.0   # yüklenen kaydın günü şimdikinden kaç kat kısaydı (yalnız yüklerken)
 ## Reis ve soy: kabilenin bir reisi var; ölünce kart açılır, oyuncu ardılı seçer.
 var chief := -1      # reisin köylü kimliği (kayda girer)
 var chiefs := []     # soy: [{n, sx, d0, d1, sk, tr, why}] (kayda girer)
@@ -276,12 +285,12 @@ func trad_pct(k: String) -> int:
 
 const RITUALS := {
 	"yagmur": {"n": "Yağmur duası", "f": 10, "d": "Kuraklığı bitirir, yağmur getirir."},
-	"av": {"n": "Av büyüsü", "f": 8, "d": "3 gün avcılar %30 hızlı."},
-	"sifa": {"n": "Şifa töreni", "f": 8, "d": "Bir hastayı iyileştirir, 3 gün hastalık azalır."},
+	"av": {"n": "Av büyüsü", "f": 8, "d": "2 gün avcılar %30 hızlı."},
+	"sifa": {"n": "Şifa töreni", "f": 8, "d": "Bir hastayı iyileştirir, 2 gün hastalık azalır."},
 	"ata": {"n": "Atalara saygı", "f": 12, "d": "Kabile mutlu olur, bilgi ve kültür gelir."},
 	# geç oyun: biriken odun, taş ve bilgiyi kültüre çevirir
 	"solen": {"n": "Şölen", "f": 40, "w": 40, "age": 1, "d": "Kabile toplanır: +20 kültür, mutluluk, komşularla ilişki +5."},
-	"masal": {"n": "Masallar", "f": 0, "kp": 8, "age": 1, "d": "Yaşlılar bildiklerini anlatır: her bilgi 5 kültür olur (8 bilgiyle +40). Cilalı Taş Çağı'ndan sonra 3 günde bir yapılabilir ve biriken bilginin üçte birini (en çok 40) birden anlatır."},
+	"masal": {"n": "Masallar", "f": 0, "kp": 8, "age": 1, "d": "Yaşlılar bildiklerini anlatır: her bilgi 5 kültür olur (8 bilgiyle +40). Cilalı Taş Çağı'ndan sonra 2 günde bir yapılabilir ve biriken bilginin üçte birini (en çok 40) birden anlatır."},
 	"tas": {"n": "Taş töreni", "f": 10, "w": 40, "s": 120, "age": 2, "d": "Büyük taşlar dikilir: +40 kültür, +1 bilgi."},
 }
 
@@ -299,7 +308,7 @@ const FAITHS := {
 	"kartal": {"n": "Kartal Ruhu", "d": "bekçiler uzağı vurur, yapılar hızlı biter, kışlar daha soğuk"},
 }
 const CULT_WIN := 30000   # Tunç Çağı'nda (20000 iken bütün zaferler çağa varınca 6 günde bitiyordu)
-const BIRLIK_GUN := 40    # bütün komşular bu kadar gün müttefik kalınca birlik zaferi
+const BIRLIK_GUN := 20    # bütün komşular bu kadar gün (bir yıl) müttefik kalınca birlik zaferi
 const MAPS := {
 	"vadi": {"n": "Ilıman vadi", "d": "Dengeli: orman, kaya, dere.", "w": 0.34, "tt": 0.56, "tp": 0.6, "rt": 0.66, "rp": 0.2, "ts": 0.025, "bm": 1.0},
 	"kiyi": {"n": "Göl kıyısı", "d": "Bol su ve balık; kara daha dar.", "w": 0.41, "tt": 0.56, "tp": 0.6, "rt": 0.66, "rp": 0.2, "ts": 0.025, "bm": 1.0},
@@ -452,7 +461,7 @@ var event = null:                  # bekleyen seçimli olay
 		# kurulamayan kart ({}) olay sayılmaz: yoksa simülasyon durur ve pencere açılamaz
 		event = null if (x is Dictionary and (x.is_empty() or not x.has("o"))) else x
 var last_event := 0
-# rastgele kart sıklığı: iki kart arasında en az EV_GAP gün, sonra her gün EV_P olasılıkla (ortalama ~9 gün).
+# rastgele kart sıklığı: iki kart arasında en az gs(EV_GAP) gün, sonra her gün gp(EV_P) olasılıkla (ortalama ~4,5 gün).
 # Şenlik, hikâye devamı, büyük olay ve komşu tanışması da last_event'i ileri alır: kartlar art arda gelmez.
 const EV_GAP := 6
 const EV_P := 0.3
@@ -462,12 +471,12 @@ var caravans := []
 var trw = null                     # yürüyen tüccar kafilesi (görüntü; kayda girmez): x, y, path, face, an, tr (iz), d (yol), out, k (kurulma 0–1)
 var fx := []   # görsel geri bildirim: {k: "pop"/"built", x, y, ...}; world_view çizer ve siler (kayda girmez)
 var age_new := -1   # yeni çağa geçildi: arayüz tören penceresi açar (kayda girmez)   # yoldaki kervanlar (yalnız görsel, kayda girmez)
-var trader_next := 12
+var trader_next := gs(12)
 var arrows: Array = []
 var gear: Array = []              # yedek silah ve kalkanlar (donanim.gd)
 var gear_t := 0.0
 var tw := 0.0                     # iş aletlerinin birikmiş eskimesi (1 olunca bir alet kırılır)
-const TOOL_OM := [15.0, 20.0, 30.0, 50.0]   # aletin ömrü (gün): ahşap, kemik, çakmaktaşı, tunç
+const TOOL_OM := [15.0 / GU, 20.0 / GU, 30.0 / GU, 50.0 / GU]   # aletin ömrü (gün): ahşap, kemik, çakmaktaşı, tunç
 var scen := ""                     # senaryo; "" serbest oyun
 var won := false
 var stats := {}
@@ -538,13 +547,13 @@ var mtype := "vadi"                # harita türü
 var exped = null                   # keşif seferi: {m, ret, hunt}
 var water_src := {}                # bugün depoya gelen su: {"river": n, "well": n}
 const SCEN := {
-	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen, Tunç Çağı'nda 30 000 kültür biriktirirsen ya da bütün komşularla ittifakı iki yıl korursan kazanırsın.", "need": 0},
+	"": {"name": "Serbest oyun", "d": "Kendi hızında kur. Taş anıtı dikersen, Tunç Çağı'nda 30 000 kültür biriktirirsen ya da bütün komşularla ittifakı bir yıl korursan kazanırsın.", "need": 0},
 	"vadi": {"name": "Barışçıl vadi", "d": "Sakin oyun: tehlike yok, dilediğin gibi kur. Hedef: nüfusu 30'a çıkar.", "need": 0},
-	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 3 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
+	"kuzey": {"name": "Sert kuzey", "d": "Her kış sert, başlangıç kıt. Hedef: 2 yıl boyunca en az 8 kişiyle ayakta kal.", "need": 5},
 	"mamut": {"name": "Mamut göçü", "d": "Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, gergedan, domuz).", "need": 10},
 	"surgun": {"name": "Sürgün", "d": "3 kişi, kulübesiz başlarsın; akınlar erken gelir. Hedef: 3 akını püskürt.", "need": 15},
-	"gunluk": {"name": "Günlük meydan okuma", "d": "Bugün herkese aynı harita ve aynı hedef; her gün değişir. Hedef: günün hedefini 30 günde tamamla.", "need": 3, "mode": true},
-	"kosu": {"name": "Çağ koşusu", "d": "40 gün içinde Cilalı Taş Çağı'na ulaş. Kazandıkça miras puanı birikir, sonraki koşularda avantaj alırsın. Hedef: 40 günde Cilalı Taş Çağı.", "need": 8, "mode": true},
+	"gunluk": {"name": "Günlük meydan okuma", "d": "Bugün herkese aynı harita ve aynı hedef; her gün değişir. Hedef: günün hedefini 20 günde tamamla.", "need": 3, "mode": true},
+	"kosu": {"name": "Çağ koşusu", "d": "20 gün içinde Cilalı Taş Çağı'na ulaş. Kazandıkça miras puanı birikir, sonraki koşularda avantaj alırsın. Hedef: 20 günde Cilalı Taş Çağı.", "need": 8, "mode": true},
 }
 const RESN := {"bl": "bal", "w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "sn": "kalay", "p": "çömlek", "kp": "bilgi", "wa": "su",
 	"to_arpa": "arpa tohumu", "to_bugday": "buğday tohumu", "to_mercimek": "mercimek tohumu", "to_cavdar": "çavdar tohumu", "to_keten": "keten tohumu", "to_pamuk": "pamuk tohumu", "li": "lif", "yu": "yün", "kc": "kışlık", "yk": "yakacak", "ot": "şifalı ot", "ta": "tahıl", "un": "un", "hd": "ham deri", "et": "çiğ et", "ke": "kuru et", "ok": "ok", "sm": "saman", "tz": "tuz", "km": "kumaş", "bk": "bakır külçe", "tn": "tunç külçe", "ab": "bakır pullu zırh"}
@@ -576,7 +585,7 @@ const ACH := [
 	{"k": "hikaye4", "name": "Destan kuşağı", "d": "Bir oyunda 4 hikâye zinciri tamamla"},
 	{"k": "tuccar", "name": "Tüccar dostu", "d": "10 takas yap"},
 	{"k": "gocmen", "name": "Kapımız açık", "d": "10 göçmen kabul et"},
-	{"k": "zor", "name": "Zorlu yıllar", "d": "Zor'da 3 yıl ayakta kal"},
+	{"k": "zor", "name": "Zorlu yıllar", "d": "Zor'da 2 yıl ayakta kal"},
 	{"k": "kayipsiz", "name": "Kayıpsız", "d": "2 yıl hiç ölüm olmadan geçir"},
 	{"k": "hedef", "name": "Hedef avcısı", "d": "Tüm hedefleri tamamla"},
 	{"k": "senaryo", "name": "Senaryo ustası", "d": "Bir senaryoyu kazan"},
@@ -604,7 +613,7 @@ const GOALS := [
 	{"k": "food300", "age": 2, "name": "300 yiyecek biriktir"},
 	{"k": "pop22", "age": 2, "name": "Nüfusu 22'ye çıkar"},
 	{"k": "copper", "age": 2, "name": "Bakır Çağı'na ulaş"},
-	{"k": "years5", "age": 3, "name": "5 yıl ayakta kal"},
+	{"k": "years5", "age": 3, "name": "3 yıl ayakta kal"},
 	{"k": "pop30", "age": 3, "name": "Nüfusu 30'a çıkar"},
 	{"k": "bronze", "age": 3, "name": "Tunç Çağı'na ulaş"},
 	{"k": "pop40", "age": 4, "name": "Nüfusu 40'a çıkar"},
@@ -664,14 +673,20 @@ func day_frac() -> float:
 	return fmod(t / DAY, 1.0)
 
 ## akşam toplanması: gün batımından gece yarısını biraz geçene kadar (sonra kulübeye yatılır) köylüler ocağın çevresinde oturur
+const AKSAM := 0.87      # akşam başlar; gece GEC_YAT'ta biter (14 saniye: herkes oturup kavalı dinleyecek kadar, işi aksatmayacak kadar)
+const GEC_YAT := 0.03
 func hearth_time() -> bool:
 	var f := day_frac()
-	return f >= 0.85 or f < 0.05
+	return f >= AKSAM or f < GEC_YAT
+
+## şenlik günü: sabahtan öğleye kadar halay ve oyun havası (gün uzadı, bütün gün dans edilirse iş kalıyor)
+func senlik_vakti() -> bool:
+	return fest_day == day and day_frac() < 0.5
 
 const HEARTH_CUT := ["tasi", "dik", "bakim", "zin", "yar", "ot", "gather", "wander", "bos", "farm", "fish", "clay", "water"]
 var hearth_d := -1   # ateş başı etkisi verilen son gün
 const FIRST_SAFE := 20   # ilk yıl: hastalanma yarı, hastalıktan ölüm yok (yeni oyuncu ilk dakikalarda köylü yitirmesin)
-const SAFE_END := 60     # koruma 20. günden 60. güne yavaşça kalkar (keskin bitince ölümler 20. güne yığılıyordu)
+const SAFE_END := FIRST_SAFE + 40.0 / GU   # koruma ilk yıldan sonra (45 saniyelik 40 günde) yavaşça kalkar (keskin bitince ölümler 20. güne yığılıyordu)
 ## başlangıç koruması: 0 tam koruma → 1 olağan
 func safe_k() -> float:
 	return clampf(float(day - FIRST_SAFE) / float(SAFE_END - FIRST_SAFE), 0.0, 1.0)
@@ -1107,7 +1122,7 @@ func day_water() -> void:
 		if b.k == "well":
 			b.wy = well_yield()
 	if wk() == "rain" and st.p > 0:
-		var add := mini(int(st.p) * 2, maxi(0, wcap() - st.wa))
+		var add := mini(roundi(int(st.p) * 2 * GU), maxi(0, wcap() - st.wa))
 		if add > 0:
 			st.wa += add
 			if not first.has("rainw"):
@@ -1334,6 +1349,8 @@ func vload(x: Dictionary) -> Dictionary:
 	v.str = float(x.get("str", 0.0))
 	v.cr = str(x.get("cr", ""))
 	v.cru = float(x.get("cru", -1.0))
+	if v.cru > 0.0:
+		v.cru *= yuk_k
 	v.crx = float(x.get("crx", 0.0))
 	v.cry = float(x.get("cry", 0.0))
 	v.insp = int(x.get("insp", -1))
@@ -1444,8 +1461,8 @@ func war_tick() -> void:
 			gain_kp(3, "akıncı kampı dağıtıldı")
 			cult += 5.0
 			stats.camps = stats.get("camps", 0) + 1
-			raid_at = day + 30 + randi() % 10
-			camp_ruin = {"x": camp.x, "y": camp.y, "until": day + 12}
+			raid_at = day + gs(30 + randi() % 10)
+			camp_ruin = {"x": camp.x, "y": camp.y, "until": day + gs(12)}
 			camp = null
 			for v in vil:
 				if v.job != null and v.job.type == "assault":
@@ -1509,7 +1526,7 @@ func add_hunt_p(n: float) -> void:
 	var h0 := hunt_p
 	hunt_p += n
 	if h0 <= 5.0 and hunt_p > 5.0 and warned.get("hunt", -1) <= day:
-		warned.hunt = day + 10
+		warned.hunt = day + gs(10)
 		toast.emit("Çok avlandık: hayvanlar ürküyor, sürüler azalacak. Avcılara bir süre başka iş ver.", true)
 
 func hunt_word() -> String:
@@ -1517,9 +1534,9 @@ func hunt_word() -> String:
 
 func nature_day() -> void:
 	var s := season()
-	hunt_p *= 0.9
+	hunt_p *= pow(0.9, GU)
 	# çok avlanınca bir sürü uzaklara göç eder
-	if hunt_p > 7.0 and not herds.is_empty() and randf() < 0.5:
+	if hunt_p > 7.0 and not herds.is_empty() and randf() < gp(0.5):
 		var h: Dictionary = herds[randi() % herds.size()]
 		var f := fire()
 		var a := randf() * TAU
@@ -1705,7 +1722,7 @@ func rit_cost_now(k: String) -> String:
 
 func rit_gap(k: String) -> int:
 	# Cilalı Taş'tan sonra biriken bilgi masallarla kültüre döner
-	return 3 if k == "masal" and age >= 2 else 8
+	return gs(3 if k == "masal" and age >= 2 else 8)
 
 func order_ritual(k: String) -> String:
 	var why := ritual_why(k)
@@ -1735,11 +1752,11 @@ func do_ritual(k: String, v: Dictionary) -> void:
 	vlog(v, "%s yaptı." % RITUALS[k].n)
 	match k:
 		"yagmur":
-			set_weather("rain", 2)
+			set_weather("rain", gs(2))
 			say("%s yağmur duası etti; gökyüzü karardı." % v.name, false, v.x, v.y)
 		"av":
-			buffs.av = day + 3
-			say("%s av büyüsü yaptı: avcılar 3 gün hızlı." % v.name, false, v.x, v.y)
+			buffs.av = day + gs(3)
+			say("%s av büyüsü yaptı: avcılar %d gün hızlı." % [v.name, gs(3)], false, v.x, v.y)
 		"sifa":
 			for o in vil:
 				if o.sick:
@@ -1747,7 +1764,7 @@ func do_ritual(k: String, v: Dictionary) -> void:
 					o.sick_d = 0
 					vlog(o, "Şifa töreninde iyileşti.")
 					break
-			buffs.sifa = day + 3
+			buffs.sifa = day + gs(3)
 			say("%s şifa töreni yaptı." % v.name, false, v.x, v.y)
 		"ata":
 			add_mood(6, 5)
@@ -1778,12 +1795,12 @@ func culture_day() -> void:
 		match sp.spk:
 			"cave":
 				if sp.done:
-					cult += 1.0
+					cult += 1.0 * GU
 			"ochre":
-				cult += 0.5
+				cult += 0.5 * GU
 	if exped != null and day >= int(exped.ret):
 		exped_return()
-	cult += mini(5, count("menhir")) * 1.0 + count("totem") * 0.5 + (3.0 if count("anit") > 0 else 0.0) + 0.1 * Ara.etki(self, "boya")
+	cult += (mini(5, count("menhir")) * 1.0 + count("totem") * 0.5 + (3.0 if count("anit") > 0 else 0.0) + 0.1 * Ara.etki(self, "boya")) * GU
 	if not stats.has("cgun"):
 		stats.cgun = []
 	stats.cgun.append(snappedf(cult, 0.1))   # son günlerin kültürü: zafere kalan gün tahmini
@@ -1793,7 +1810,7 @@ func culture_day() -> void:
 		stats.cwin = 1
 		toast.emit("Kabilenin kültürü efsane oldu: %d kültür! Kültür zaferi." % CULT_WIN, false)
 	# çok eski ölüler toprağa karışır
-	bodies = bodies.filter(func(bd): return day - bd.d < 8 or bd.cl)
+	bodies = bodies.filter(func(bd): return day - bd.d < gs(8) or bd.cl)
 
 # ---------------- köylüler arası: günlük, dostluk, küslük ----------------
 func vlog(v: Dictionary, txt: String) -> void:
@@ -2408,7 +2425,7 @@ func _reset_p6() -> void:
 	trader = null
 	caravans = []
 	trw = null
-	trader_next = 12 + randi() % 4
+	trader_next = gs(12 + randi() % 4)
 	arrows = []
 	gear = []
 	tw = 0.0
@@ -2489,7 +2506,7 @@ func _reset_p3() -> void:
 	wherds = []      # önceki oyunun sürü merkezleri kalmasın
 	trad = {}
 	tore = {}
-	tore_next = 15
+	tore_next = gs(15)
 	chief = -1
 	chiefs = []
 	succ = false
@@ -2660,12 +2677,12 @@ func field_ok(i: int, j: int) -> bool:
 	var q := j * N + i
 	return (seen.size() != N * N or seen[q] == 1) and not spec_at.has(q) and not Saga.iz_yakin(self, i, j) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and bld_at[q] == null
 
-## yılda kaç hasat: ekin GROW günde yetişir, ekim ve hasat ~0,7 gün; üç mevsim ekilir
+## yılda kaç hasat: ekin GROW günde yetişir, ekim ve hasat ~0,5 gün; üç mevsim ekilir
 func field_turns(ek := "arpa") -> float:
 	var g1: float = GROW * float(EKIN[ek].gt) / (1.1 if tech.has("takvim") else 1.0)
 	if EKIN[ek].get("yaz", false):
-		return SDAYS * 2.5 / (g1 + 0.7)
-	return SDAYS * 3.0 / (g1 + 0.7) + (SDAYS / (g1 * 2.0 + 0.7) if EKIN[ek].get("ks", false) else 0.0)
+		return SDAYS * 2.5 / (g1 + 0.5)
+	return SDAYS * 3.0 / (g1 + 0.5) + (SDAYS / (g1 * 2.0 + 0.5) if EKIN[ek].get("ks", false) else 0.0)
 
 ## çizilen dikdörtgen için bilgi. old: büyütülen tarlanın şimdiki yeri (yeni tarlada boş)
 func field_info(r: Rect2i, old := Rect2i(), ek := "arpa") -> Dictionary:
@@ -2725,6 +2742,14 @@ func _add_parcels(r: Rect2i, fg: int, done: bool) -> void:
 			x += w
 		y += h
 
+## kayıttaki parselin yerinde başka yapı var mı (eski bir hatadan kalan üst üste kurulum)
+func _parsel_dolu(b: Dictionary) -> bool:
+	for y in int(b.h):
+		for x in int(b.w):
+			if inb(int(b.i) + x, int(b.j) + y) and bld_at[(int(b.j) + y) * N + int(b.i) + x] != null:
+				return true
+	return false
+
 func add_parcel(i: int, j: int, w: int, h: int, fg: int, done: bool) -> Dictionary:
 	var b := add_bld("field", i, j, done)
 	fg_next = maxi(fg_next - 1, fg + 1)
@@ -2774,10 +2799,12 @@ func place_field(r: Rect2i, fg := -1, ek := "arpa") -> Variant:
 	if inf.gone > 0:   # küçülen kenar: kareler kalkar, odunu yerde kalır
 		var gw := Yik.kucult(self, fg, r)
 		toast.emit("Tarla küçüldü%s." % (", %d odun yerde kaldı" % gw if gw > 0 else ""), false)
-		old = field_rect(fg)
+		# kalan parsellerin çevresi değil, eski yerin r içinde kalanı: köşesi yıkılmış tarlada oraya kurulan yapının üstüne tarla açılmasın
+		old = old.intersection(r)
 	st.w -= inf.cost
 	if fg < 0:
 		fg = fg_next
+	if old.get_area() == 0:
 		_add_parcels(r, fg, false)
 	else:
 		# eski tarlanın çevresindeki şeritler: üst, alt (boydan boya), sol, sağ
@@ -2786,7 +2813,8 @@ func place_field(r: Rect2i, fg := -1, ek := "arpa") -> Variant:
 			if q.size.x > 0 and q.size.y > 0:
 				_add_parcels(q, fg, false)
 	set_ekin(fg, ek)
-	return field_group(fg)[-1]
+	var fgp := field_group(fg)
+	return null if fgp.is_empty() else fgp[-1]
 
 ## biçilen/büyüyen ekin (eski kayıtta boş: arpa)
 static func _ck(b: Dictionary) -> String:
@@ -3576,7 +3604,8 @@ func pick_kinds() -> Array:
 	var s := season()
 	var w := 1.0 + maxf(0, 40 - st.w) / 40.0 + (0.7 if s >= 2 else 0.0)
 	var r := 0.45 + maxf(0, 20 - st.s) / 25.0
-	var f := 1.0 + maxf(0, pop * 6 - yiyecek()) / (pop * 6) * 1.6 + (0.6 if s == 2 else 0.0)
+	var yet := pop * 6 * (GU if s > 0 else 1.0)   # baharda biriktirmeye acele yok
+	var f := 1.0 + maxf(0, yet - yiyecek()) / yet * 1.6 + (0.6 if s == 2 else 0.0)
 	if absf(t - _pri_t) > 4.0:
 		_pri_t = t
 		_pri_l = res.filter(func(o): return o.pri and o.amt > 0)
@@ -3960,7 +3989,7 @@ func decide(v: Dictionary) -> void:
 		if not go_home(v):
 			v.cool = 2.0
 		return
-	if fest_day == day and not hostile_active() and not hearth_time() and try_dance(v):
+	if senlik_vakti() and not hostile_active() and not hearth_time() and try_dance(v):
 		return   # şenlik: ateşin çevresinde halka dansı
 	if not v.child and float(v.get("fat", 0.0)) >= 100.0 and not guard and not hostile_active():
 		if not Sus.otur(self, v):
@@ -3998,7 +4027,7 @@ func decide(v: Dictionary) -> void:
 		return   # taşıyan yoksa usta kendi götürür
 	if (r == "tool" or r == "tailor") and try_craft(v, r):
 		return
-	if r == "heal" and (try_heal(v) or (want.get("ot", 0) == 0 and st.ot < Sifa.YER_SIFA * count("healer") and Sifa.topla(self, v))):
+	if r == "heal" and (try_heal(v) or (want.get("ot", 0) == 0 and st.ot < Sifa.YER_SIFA * GU * count("healer") and Sifa.topla(self, v))):
 		return   # otçu yoksa şifacı boş kaldıkça kendi otunu toplar
 	if (r == "gather" or r == "ot" or r == "") and Bah.dene(self, v):
 		return
@@ -4180,7 +4209,7 @@ func advice() -> Array:
 	var yku := Odun.uyari(self) if count("odunluk") == 0 or season() >= 1 else ""
 	if yku != "" and season() >= 2 and fc.to_winter <= 5:
 		out.append(yku)   # kış kapıda ya da geldi: en başta
-	if fc.food_days < 4:
+	if fc.food_days < gs(4):
 		out.append("Yiyecek %d gün yeter: İşçiler'den toplayıcı, avcı ya da çiftçi ekle." % fc.food_days)
 	if st.wa < water_need() * 2:
 		out.append("Su azalıyor: sucu ata%s." % ("" if count("well") > 0 else " ya da Gelişim'den kuyu kazmayı öğren"))
@@ -4211,7 +4240,7 @@ func advice() -> Array:
 	var fa := Zin.firin_az(self)
 	if fa > 0:
 		out.append("Herkes lapa yiyor: %d fırın daha kur (öğütme taşı ve fırıncı da ekle). Ekmek yetince köy büyür." % fa)
-	elif lapa > 0.5 and tech.has("ekmek") and st.ta >= pop * 4 and pop >= 30 and count("firin") > 0:
+	elif lapa > 0.5 and tech.has("ekmek") and st.ta >= pop * 4 * GU and pop >= 30 and count("firin") > 0:
 		out.append("Herkes lapa yiyor, bebek de doğmuyor: İşçiler'den öğütücü ve fırıncı ekle.")
 	var cold := vil.filter(func(x): return x.cold).size()
 	if cold > 0 and season() >= 2:
@@ -4230,7 +4259,7 @@ func advice() -> Array:
 	if st.et >= 15 and count("rack") == 0 and tech.has("kurutma"):
 		out.append("%d çiğ et var, çabuk kokar: Kurutma çardağı kur." % st.et)
 	if prep_why() == "":
-		out.append("Çağ şartlarından yalnız kış kaldı: Gelişim › Gelenekler'den %s ile 2 kış kazan (%s)." % [PREP[prep_age()].n, prep_cost_txt(prep_age())])
+		out.append("Çağ şartlarından yalnız kış kaldı: Gelişim › Gelenekler'den %s ile %d kış kazan (%s)." % [PREP[prep_age()].n, PREP_W, prep_cost_txt(prep_age())])
 	for q in istek.l:
 		var qv = vil_by_id(int(q.v))
 		if qv != null and Ist.yeter(self, q):
@@ -4388,7 +4417,7 @@ func kill_vil(v: Dictionary, why: String) -> void:
 		o.hap = maxf(0, o.hap - 10)
 		var r: int = o.rel.get(vk, 0)
 		if r >= FRIEND:
-			o.gr = day + 5
+			o.gr = day + gs(5)
 			vlog(o, "Dostu %s öldü. Çok üzgün." % v.name)
 		o.rel.erase(vk)
 	forget(vk)
@@ -4484,7 +4513,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			vlog(v, "Büyüdü, çalışmaya başladı.")
 			jobs_changed.emit()
 	else:
-		v.age += dt / YEAR
+		v.age += dt / YEAR * GU   # yaş 15 dakikada bir artar: takvim yavaşladı, kuşakların temposu aynı kaldı
 		if v.job != null and not DINGIN.has(v.job.type):
 			v.fat = float(v.get("fat", 0.0)) + dt * (100.0 / (DAY * 0.55))
 	v.cool -= dt
@@ -4498,7 +4527,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				return
 	# akşam: işine yeni yola çıkan (elinde yük yok) köylü işi bırakıp ateşin başına gider
 	var hf := fmod(t / DAY, 1.0)
-	if hf >= 0.85 + (int(v.id) % 32) * 0.0004 and hf < 0.95 and v.job != null and v.carry == null and v.job.get("ph", "") == "go" and HEARTH_CUT.has(v.job.type) and v.role != "guard" and not v.sick:
+	if hf >= AKSAM + (int(v.id) % 32) * 0.0004 and hf < 0.95 and v.job != null and v.carry == null and v.job.get("ph", "") == "go" and HEARTH_CUT.has(v.job.type) and v.role != "guard" and not v.sick:
 		if not hostile_active() and wk() != "rain" and int(v.get("hcut", -1)) != day:
 			release(v)
 			v.job = null
@@ -4830,7 +4859,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 		"oyun":
 			Oyn.adim(self, v, j, dt)
 		"dance":
-			if fest_day != day or hostile_active() or v.sick or is_night() or hearth_time():
+			if not senlik_vakti() or hostile_active() or v.sick or is_night() or hearth_time():
 				v.job = null
 				v.cool = randf() * 0.8
 				return
@@ -4978,7 +5007,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					xp_add(v, "pottery")
 					if not first.has("pot"):
 						first.pot = 1
-						toast.emit("İlk çömlek yapıldı: 10 yiyecek bozulmaktan korunuyor.", false)
+						toast.emit("İlk çömlek yapıldı: %d yiyecek bozulmaktan korunuyor." % roundi(10 * GU), false)
 					v.job = null
 		"farm":
 			var f = j.b
@@ -4993,7 +5022,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						return
 					j.ph = "work"
 					j.what = "harvest" if f.stage == "ripe" else "plant"
-					v.timer = (4.0 if j.what == "harvest" else 3.5) * (0.25 + 0.75 * f.u) / mult(v, "farm")
+					v.timer = (4.0 if j.what == "harvest" else 3.5) * GU * (0.25 + 0.75 * f.u) / mult(v, "farm")   # hasat günle büyüdü, işi de
 					j.tt = v.timer
 			else:
 				v.timer -= dt
@@ -5327,7 +5356,8 @@ func new_day() -> void:
 	if weather == null and (s == 0 or s == 2) and day % SDAYS != 0 and randf() < 0.22:
 		set_weather("rain", 1 + (1 if randf() < 0.5 else 0))
 	upd_pack()
-	social_day()
+	for q in roundi(GU):   # uzun günde köylüler daha çok görüşür
+		social_day()
 	culture_day()
 	nature_day()
 	hist.append([day, vil.size(), yiyecek(), int(st.w), int(st.s)])
@@ -5404,7 +5434,7 @@ func new_day() -> void:
 		cig = true
 		sonuk_d = day
 		if warned.get("cig", -1) <= day:
-			warned["cig"] = day + 3
+			warned["cig"] = day + gs(3)
 			toast.emit("Yakacak bitti: yemek pişmedi, çiğ yenince hastalık artar.%s" % (" " + Odun.ogut(self)), true)
 	if s == 3:
 		if not Odun.yak(self, Odun.gunluk(self)):   # yalnız yakacak: düz odun yanmaz
@@ -5419,9 +5449,9 @@ func new_day() -> void:
 	var etl := ceili(int(st.et) * minf(1.0, rate * 4.0))   # çiğ et çabuk kokar: ya yenir ya kurutulur
 	st.et -= etl
 	if etl >= 4 and warned.get("et", -1) <= day:
-		warned["et"] = day + 5
+		warned["et"] = day + gs(5)
 		toast.emit("%d çiğ et koktu.%s" % [etl, " Kurutucu ata, et kurutulsun." if count("rack") > 0 else (" Kurutma çardağı kur." if tech.has("kurutma") else " Gelişim: Yiyecek kurutma.")], false)
-	var loss := floori(maxi(0, st.f - st.p * 10 - count_lv("store", 2) * 25) * rate)
+	var loss := floori(maxi(0, st.f - roundi(korunan())) * rate)
 	if loss > 0:
 		st.f -= loss
 		if (not first.has("decay") and loss >= 3) or loss >= 6:
@@ -5441,9 +5471,9 @@ func new_day() -> void:
 			variety += 1
 	Ev.dagit(self)
 	var shelter := pop <= cap()   # ocağın başında iki kişilik yer var; fazlası açıkta
-	var old_bodies := bodies.filter(func(bd): return day - bd.d >= 2).size()
+	var old_bodies := bodies.filter(func(bd): return day - bd.d >= gs(2)).size()
 	# herkese ortak pay bir kez hesaplanır (kalabalık köyde gün başı takılmasın)
-	var ortak: float = 40 - beklenti() - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + cesit_hap(variety) + suslu - (15 if cold else (5 if cig else 0)) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if yiyecek() > pop * 8 else 0) - (roundi(6.0 * lapa) if tech.has("ekmek") else 0) + (3 if st.p > 0 else 0) + faith_bonus() + mood_bonus() + chief_hap() + Ara.etki(self, "ezgi") + Key.mevsim(self)
+	var ortak: float = 40 - beklenti() - mini(3, old_bodies) * (4 if tore.has("gom") else 3) + cesit_hap(variety) + suslu - (15 if cold else (5 if cig else 0)) - (6 if harsh else 0) - (3 if wk() == "drought" else 0) + (6 if yiyecek() > pop * 8 * GU else 0) - (roundi(6.0 * lapa) if tech.has("ekmek") else 0) + (3 if st.p > 0 else 0) + faith_bonus() + mood_bonus() + chief_hap() + Ara.etki(self, "ezgi") + Key.mevsim(self)
 	var ham := 0.0
 	var alisik := Key.pay(self)
 	for v in vil:
@@ -5452,7 +5482,7 @@ func new_day() -> void:
 		var target: float = ortak - v.th * 15 + social_hap(v) + (8 if int(v.ev) >= 0 else (0 if shelter else -12)) - v.hunger * 15 + ((8 if int(v.get("oyd", -9)) >= day - 1 else 5) if v.child else 0) - (12 if v.cold else 0) - (10 if v.sick else 0) + trait_hap(v) + (4 if int(v.get("hd", -9)) >= day - 1 else 0) + tore_hap(v) + mem_hap(v)
 		ham += target
 		target = Key.hedef(self, target, alisik)
-		v.hap = clampf(v.hap + (target - v.hap) * 0.35, 0, 100)
+		v.hap = clampf(v.hap + (target - v.hap) * gp(0.35), 0, 100)
 	hap_ham = ham / maxf(1.0, vil.size())
 	Key.gun(self, hap_ham)
 	cesit = variety
@@ -5463,7 +5493,7 @@ func new_day() -> void:
 	var wr: int = water_src.get("river", 0)
 	var wt: int = wr + int(water_src.get("well", 0))
 	var dirty: float = (0.015 * float(wr) / wt * (1.6 if wk() == "drought" else 1.0)) if wt > 0 else 0.0
-	dirty += 0.012 * bodies.filter(func(bd): return day - bd.d >= 2).size()
+	dirty += 0.012 * bodies.filter(func(bd): return day - bd.d >= gs(2)).size()
 	if buffs.get("sifa", -1) >= day:
 		dirty *= 0.5
 	water_src = {}
@@ -5472,18 +5502,18 @@ func new_day() -> void:
 	for v in vil.duplicate():
 		if v.sick:
 			v.sick_d += 1
-			if v.sick_d >= 3 and randf() < 0.5:
+			if v.sick_d >= gs(3) and randf() < gp(0.5):
 				v.sick = 0
 				v.sick_d = 0
 				toast.emit("%s kendi kendine iyileşti." % v.name, false)
 				vlog(v, "Hastalığı geçti.")
-			elif v.sick_d >= 2 and day >= FIRST_SAFE and randf() < (0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0) * safe_k() * Sinav.olum(self) * Zor.olum(self):
+			elif v.sick_d >= gs(2) and day >= FIRST_SAFE and randf() < gp((0.05 if count("healer") > 0 else 0.09) * (0.65 if tech.has("bitki") else 1.0) * safe_k() * Sinav.olum(self) * Zor.olum(self)):
 				kill_vil(v, "hastalıktan öldü")
 				if over:
 					return
 		else:
 			var ch: float = hk * (0.4 if v.get("tr", "") == "dayanikli" else 1.0) * ((0.12 if v.cold else 0.0) + dirty + (0.012 if variety <= 1 else 0.0) + soguk + any_sick + (0.03 if cig else 0.0) + (0.04 if harsh and not v.get("kg", false) else 0.0))
-			if randf() < ch and int(v.get("bag", -1)) < day:   # otla iyileşen bir süre hastalanmaz
+			if randf() < gp(ch) and int(v.get("bag", -1)) < day:   # otla iyileşen bir süre hastalanmaz
 				v.sick = 1
 				v.sick_d = 0
 				at_hint = Vector2(v.x, v.y)
@@ -5499,7 +5529,7 @@ func new_day() -> void:
 			first["pop%d" % m] = 1
 			gain_kp(1, "nüfus %d oldu" % m)
 	if day > 0 and day % (SDAYS * 4) == 0:
-		gain_kp(1, "bir yıl daha atlatıldı")
+		gain_kp(roundi(GU), "bir yıl daha atlatıldı")
 		Oyku.yil(self)
 		if seeds_all() < 4 and count("field") > 0:   # tarla tohumsuz kalıp köy kilitlenmesin
 			add_seed("arpa", 4)
@@ -5507,20 +5537,21 @@ func new_day() -> void:
 		var fs := field_short()
 		if fs > 0:
 			toast.emit("Tarla az: %d kişiye %d kare tarla. Bu yıl %d kare daha açılmazsa kışa yiyecek yetmeyebilir." % [vil.size(), count("field") * 4, fs * 4], true)
-	if day % 8 == 0 and count("totem"):
+	if day % gs(8) == 0 and count("totem"):
 		gain_kp(mini(2, count("totem")), "atalara saygı")
 	age_day()
 	if tech.has("muhur") and day % 5 == 0:
-		gain_kp(1, "mühürlü kayıtlar")
-	if day % 10 == 5 and vil.any(func(v): return v.age >= 45):
+		gain_kp(roundi(GU), "mühürlü kayıtlar")
+	if day % gs(10) == gs(10) / 2 and vil.any(func(v): return v.age >= 45):
 		gain_kp(1, "yaşlılar bilgilerini aktarıyor")
 	# patikalar her gün biraz silinir (çoğu kare hiç çiğnenmemiştir); eşiğin altına inenin yol ağırlığı da düzelir
 	var g0: AStarGrid2D = _grids[0] if not _wdirty and _grids.size() == 3 else null
+	var sil := pow(0.9, GU)
 	for k in wear.size():
 		var w := wear[k]
 		if w == 0.0:
 			continue
-		wear[k] = w * 0.9
+		wear[k] = w * sil
 		var on := 1 if wear[k] > 25 else 0
 		if g0 != null and on != _wst[k]:
 			_wst[k] = on
@@ -5531,7 +5562,7 @@ func new_day() -> void:
 		say("Tüccar kafilesi yola çıktı.", false, trader.x, trader.y)
 		trader_walk(trader, true)
 		trader = null
-		trader_next = day + (5 + randi() % 3 if age >= 3 else 10 + randi() % 6) - (2 if saga.perk.has("kehribar") else 0)
+		trader_next = day + gs((5 + randi() % 3 if age >= 3 else 10 + randi() % 6) - (2 if saga.perk.has("kehribar") else 0))
 	elif trader == null and day >= trader_next:
 		spawn_trader()
 	great_day()
@@ -5551,7 +5582,7 @@ func new_day() -> void:
 	elif event == null and faith_ask:
 		faith_ask = false
 		event = make_event("inanc")
-	elif event == null and day > 0 and vil.size() >= 3 and not hostile_active() and (tut < 0 or day >= SDAYS * 4) and sofra() >= maxi(10, vil.size() * 2) * 2 and (s == 2 and day % SDAYS == SDAYS - 1):   # yılda bir, hasatta (bahar şenliği hasadın 6 gün ardından geliyordu: çok sıktı)   # kurt/akın varken şenlik önerilmez
+	elif event == null and day > 0 and vil.size() >= 3 and not hostile_active() and (tut < 0 or day >= SDAYS * 4) and sofra() >= senlik_bedel() * 2 and (s == 2 and day % SDAYS == SDAYS - 1):   # yılda bir, hasatta (bahar şenliği hasadın 6 gün ardından geliyordu: çok sıktı)   # kurt/akın varken şenlik önerilmez
 		event = make_event("senlik")
 		last_event = day
 	elif event == null and Saga.sira(self):
@@ -5559,26 +5590,26 @@ func new_day() -> void:
 		last_event = day
 	elif event == null and _story_pop():
 		last_event = day
-	elif event == null and day >= 4 and (tut < 0 or day >= SDAYS * 4) and day - last_event >= EV_GAP and randf() < EV_P:
+	elif event == null and day >= gs(4) and (tut < 0 or day >= SDAYS * 4) and day - last_event >= gs(EV_GAP) and randf() < gp(EV_P):
 		roll_event()
-	if diff > 0 and day >= 45 and age >= 2 and horde_at < 0:
-		horde_at = day + 20 + randi() % 15
-	var hg: int = Sinav.AKIN_ONCE if Sinav.olur(self) else 5   # hazırlık listesi de bu gün açılır
+	if diff > 0 and day >= gs(45) and age >= 2 and horde_at < 0:
+		horde_at = day + gs(20 + randi() % 15)
+	var hg: int = Sinav.akin_once(self) if Sinav.olur(self) else gs(5)   # hazırlık listesi de bu gün açılır
 	if horde_at > 0 and horde_at - day == hg:
-		toast.emit("Gözcüler haber getirdi: büyük bir akıncı ordusu %d gün içinde burada olacak! Avcı, silah ve kule hazırla.%s" % [hg, " Hazırlık listesi sağ üstte." if hg > 5 else ""], true)
+		toast.emit("Gözcüler haber getirdi: büyük bir akıncı ordusu %d gün içinde burada olacak! Avcı, silah ve kule hazırla.%s" % [hg, " Hazırlık listesi sağ üstte." if Sinav.olur(self) else ""], true)
 	elif horde_at > 0 and horde_at - day > 0 and horde_at - day <= 2:
 		toast.emit("Büyük akına %d gün kaldı!" % (horde_at - day), true)
 	if raid_at < 0 and diff > 0 and raid_ready():
-		raid_at = day + 5 + randi() % 5
+		raid_at = day + gs(5 + randi() % 5)
 	if raid_at >= 0 and day == raid_at - 1 and struggling():
-		raid_at += 3   # köy zor durumda: akın birkaç gün gecikir
+		raid_at += gs(3)   # köy zor durumda: akın birkaç gün gecikir
 	elif raid_at >= 0 and day == raid_at - 1:
 		var rt0 = raid_tribe()
 		if rt0 != null and rt0.found and rt0.rel < Zor.dost(self):
 			toast.emit("%s savaşçıları yola çıktı. Yarın akın olabilir!" % rt0.n, true)
 		elif rt0 == null or rt0.rel < Zor.dost(self):
 			toast.emit("Uzakta yabancı bir kabilenin dumanı görüldü. Yarın akın olabilir!", true)
-	if diff > 0 and day >= (8 if scen in ["kosu", "gunluk"] else SDAYS * 4) and s < 2 and bears.is_empty() and not struggling() and randf() < (0.12 if diff == 1 else 0.2):
+	if diff > 0 and day >= (gs(8) if scen in ["kosu", "gunluk"] else SDAYS * 4) and s < 2 and bears.is_empty() and not struggling() and randf() < gp(0.12 if diff == 1 else 0.2):
 		spawn_bear()
 	# açlık (≥3) ve susuzlukta günde bir ölüm; yiyeceğin yetmediği günlerde büyük köyde her 30 kişiye bir
 	# (en aç olanlar önce): 120 kişilik köyde kıtlık 40 gün süren bir erime olmasın. Açlığı 5'i geçen herkesi
@@ -5602,7 +5633,7 @@ func new_day() -> void:
 	if over:
 		return
 	for v in vil.duplicate():
-		if not v.child and randf() < old_death_p(v):
+		if not v.child and randf() < gp(old_death_p(v)):
 			_elder_legacy(v)
 			kill_vil(v, "yaşlılıktan öldü")
 			break
@@ -5613,12 +5644,14 @@ func new_day() -> void:
 	# ayrıca çocuklar yetişkinlerden çok olmaz ve su kıtken doğum olmaz (bebekler işgücünü bitirip kabileyi çökertmesin)
 	var nkids := vil.filter(func(o): return o.child).size()
 	var ngrown := vil.size() - nkids
-	if vil.size() < cap() and day > int(sinav.agir_g) and s != 3 and yiyecek() >= vil.size() * 6 and (s < 2 or forecast().ok_food) and day - int(stats.get("dogum", -9)) >= dogum_ara() and not (lapa > 0.5 and tech.has("ekmek") and vil.size() >= 30) and ah >= 40 and nkids < maxi(2, ngrown) and st.wa >= water_need():
+	if vil.size() < cap() and day > int(sinav.agir_g) and s != 3 and yiyecek() >= vil.size() * 6 and (s < 2 or yiyecek() >= forecast().need_food * 0.85) and day >= int(stats.get("dogum_s", -9)) and not (lapa > 0.5 and tech.has("ekmek") and vil.size() >= 30) and ah >= 40 and nkids < maxi(2, ngrown) and st.wa >= water_need():
 		var f := fire()
 		var v := add_vil(f.i + 0.5, f.j + 1.2, true)
 		var pr := _birth_parents(v)
 		stats.born = int(stats.get("born", 0)) + 1
 		stats.dogum = day
+		var ar := dogum_ara()
+		stats.dogum_s = day + maxi(1, floori(ar) + (1 if randf() < ar - floorf(ar) else 0))   # 1,5 gün: kimi bir, kimi iki gün
 		if pr.is_empty():
 			say("Yeni bir bebek doğdu: %s" % v.name, false, v.x, v.y)
 		else:
@@ -5653,13 +5686,13 @@ func update(dt: float) -> void:
 		if over:
 			return
 	var f := day_frac()
-	if day >= 3 and f >= 0.72 and f < 0.8 and wolf_roll != day:
+	if day >= gs(3) and f >= 0.72 and f < 0.8 and wolf_roll != day:
 		wolf_roll = day
 		# kurtlar kışın sık gelir; gözetleme kuleleri onları uzak tutar
 		var ch: float = ([0.08, 0.1, 0.22, 0.3][season()] + (0.2 if wk() == "harsh" else 0.0)) * Zor.kurt(self) * (0.3 if struggling() else 1.0) * (1.0 - 0.2 * mini(3, count("tower")) - 0.05 * mini(4, count("trap"))) * (0.75 if saga.perk.has("bekci") else 1.0) * (0.85 if saga.perk.has("coban") else 1.0)
 		if diff == 0 and day < SDAYS * 4:
 			ch = 0.0   # huzurlu: ilk yıl kurt yok
-		if randf() < ch:
+		if randf() < gp(ch):
 			spawn_wolves(wolf_pack())
 	var gm := 1.5 if wk() == "rain" else (0.5 if wk() == "drought" else 1.0)
 	var gw := 1.5 if wk() == "rain" else (0.9 if wk() == "drought" else 1.2)
@@ -5724,11 +5757,11 @@ func update(dt: float) -> void:
 		auto_t = 5.0
 		auto_tick()
 	if horde_at > 0 and day >= horde_at and f >= 0.3 and f < 0.7 and raid_on == 0:
-		horde_at = day + 60 + randi() % 20
+		horde_at = day + gs(60 + randi() % 20)
 		spawn_horde()
 	elif raid_at >= 0 and day >= raid_at and f >= 0.3 and f < 0.7 and raid_on == 0:
-		# uzun oyun: Normal ortalama ~24 günde bir (çağ akını büyütür, sıklaştırmaz)
-		raid_at = day + roundi(maxi(8, (18 if diff == 1 else 12) + randi() % (12 if diff == 1 else 10)) * (1.5 if tore.has("baris") else 1.0))
+		# uzun oyun: Normal ortalama ~12 günde bir (çağ akını büyütür, sıklaştırmaz)
+		raid_at = day + gs(maxi(8, (18 if diff == 1 else 12) + randi() % (12 if diff == 1 else 10)) * (1.5 if tore.has("baris") else 1.0))
 		var rt = raid_tribe()
 		if rt != null and rt.rel >= Zor.dost(self):
 			toast.emit("Bütün komşularla barış içindeyiz; akın gelmedi.", false)
@@ -6014,7 +6047,7 @@ func ser() -> Dictionary:
 	var vv := []
 	for v in vil:
 		vv.append(vser(v))
-	return {"v": 2, "yakv": 1, "zv": 2, "fid": Orm.yaz(self), "fdl": fdl, "yig": Yig.yaz(self), "tq": tq, "alis": snappedf(alis, 0.1), "agil_gun": agil_gun, "lapa": snappedf(lapa, 0.01), "sonuk_d": sonuk_d, "n": N, "gv": gv, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx, "ad_k": ad_k.keys(),
+	return {"v": 2, "dl": DAY, "yakv": 1, "zv": 2, "fid": Orm.yaz(self), "fdl": fdl, "yig": Yig.yaz(self), "tq": tq, "alis": snappedf(alis, 0.1), "agil_gun": agil_gun, "lapa": snappedf(lapa, 0.01), "sonuk_d": sonuk_d, "n": N, "gv": gv, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx, "ad_k": ad_k.keys(),
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
@@ -6036,7 +6069,8 @@ func load_data(d: Dictionary) -> bool:
 	seed = int(d.seed)
 	N = int(d.get("n", 128))
 	gv = int(d.get("gv", 1))
-	t = d.t
+	yuk_k = DAY / maxf(1.0, float(d.get("dl", 45.0)))   # gün uzamadan önceki kayıt: aynı günün aynı saatinden sürer
+	t = float(d.t) * yuk_k
 	day = int(d.day)
 	st = {"w": 0, "s": 0, "f": 0, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0}
 	for k in d.st:
@@ -6120,7 +6154,7 @@ func load_data(d: Dictionary) -> bool:
 	moods = d.get("moods", [])
 	alis = float(d.get("alis", -1.0))
 	last_event = int(d.get("last_event", 0))
-	trader_next = int(d.get("trader_next", 12))
+	trader_next = int(d.get("trader_next", gs(12)))
 	trader = d.get("trader", null)
 	if trader != null:
 		trader.until = int(trader.until)
@@ -6160,7 +6194,7 @@ func load_data(d: Dictionary) -> bool:
 			great.on.until = int(gd.on.until)
 	else:
 		great_reset()
-		great.next = day + 20 + randi() % 10
+		great.next = day + gs(20 + randi() % 10)
 	for sq in story:
 		sq.at = int(sq.at)
 	for tb in tribes:
@@ -6260,6 +6294,8 @@ func load_data(d: Dictionary) -> bool:
 	for b in d.bld:
 		var n: Dictionary
 		if b.k == "field" and b.has("fg"):
+			if _parsel_dolu(b):
+				continue
 			n = add_parcel(int(b.i), int(b.j), int(b.w), int(b.h), int(b.fg), b.done)
 			n.u = float(b.u)
 			n.wk = float(b.wk)
@@ -6324,7 +6360,7 @@ func load_data(d: Dictionary) -> bool:
 	for tk in d.get("tore", {}):
 		if TORE.has(tk):
 			tore[tk] = int(d.tore[tk])
-	tore_next = int(d.get("tore_next", 15))
+	tore_next = int(d.get("tore_next", gs(15)))
 	chief = int(d.get("chief", -1))
 	chiefs = []
 	for c in d.get("chiefs", []):
@@ -6398,7 +6434,55 @@ func load_data(d: Dictionary) -> bool:
 	gok = d.get("gok", {}) if d.get("gok") is Dictionary else {}
 	oyku_o = int(d.get("oyku_o", 0))
 	Oyku.yukle(self, d.get("oyku"))
+	if yuk_k > 1.0:
+		_takvim_cevir()
+	yuk_k = 1.0
 	return true
+
+## kısa günlü eski kayıt: önceden yazılmış ileri günler (akın, kervan, istek, hikâye…) aynı süre sonra gelsin;
+## günlük tüketilen mallar da aynı sayıda günü taşısın (kış uzadı: köy kışın ortasında açılırsa aç ve soğukta kalmasın)
+func _takvim_cevir() -> void:
+	for k in ["f", "et", "ke", "ta", "un", "bl", "tz", "yk", "wa", "sm"]:
+		if st.has(k):
+			st[k] = roundi(int(st[k]) * yuk_k)
+	var kis := func(x) -> int: return int(x) if int(x) <= day else day + maxi(1, ceili((int(x) - day) / yuk_k))
+	raid_at = kis.call(raid_at)
+	horde_at = kis.call(horde_at)
+	trader_next = kis.call(trader_next)
+	tore_next = kis.call(tore_next)
+	prep_cd = kis.call(prep_cd)
+	for k in prep:
+		prep[k] = ceili(prep[k] / yuk_k)
+	for q in [stats, saga, istek, great, sinav, arayis]:
+		for k in {"mig_next": 1, "next": 1, "agir_g": 1, "bit": 1}:
+			if q.has(k):
+				q[k] = kis.call(q[k])
+	saga.at = kis.call(saga.at)
+	for q in istek.l:
+		q.bit = kis.call(q.bit)
+	for q in rit_cd:
+		rit_cd[q] = kis.call(rit_cd[q])
+	for q in buffs:
+		buffs[q] = kis.call(buffs[q])
+	for q in quests:
+		if q.has("exp"):
+			q.exp = kis.call(q.exp)
+	for q in moods:
+		q.until = kis.call(q.until)
+	for q in story:
+		q.at = kis.call(q.at)
+	for q in tribes:
+		q.cv = kis.call(q.get("cv", 0))
+	for q in otlar:
+		q.r = kis.call(q.r)
+	for v in vil:
+		v.bag = kis.call(v.bag)
+		for m in v.mem:
+			m[2] = kis.call(m[2])
+	if exped != null:
+		exped.ret = kis.call(exped.ret)
+		if exped.has("ol"):
+			exped.ol = exped.ol.map(func(x): return kis.call(x))
 
 
 
@@ -6465,19 +6549,21 @@ func _age_done(a: int) -> int:
 	return n
 
 ## Çağ hazırlığı: öteki çağ şartları bitince yalnız kış bekleniyordu (Bakır'dan Tunç'a ~860 gün).
-## Bekleyen köy büyük bir işle (odun, taş, yiyecek, bilgi) kış şartından 2 kış düşer; 10 günde bir,
+## Bekleyen köy büyük bir işle (odun, taş, yiyecek, bilgi) kış şartından 1 kış düşer; gs(PREP_GAP) günde bir,
 ## bir çağ geçişinde kış farkının en çok yarısı. Hiç yapılmazsa süre eskisi gibi.
 const PREP := {2: {"n": "Büyük tarla açımı", "d": "Ormanlık bir yamaç temizlenip toprağa hazırlanır."},
 	3: {"n": "Maden arayışı", "d": "Ustalar dağlarda yeşil taşlı damarları arar."},
 	4: {"n": "Döküm ocağı", "d": "Bakırı ve kalayı eritecek büyük ocak yapılır."}}
-const PREP_GAP := 10
-const PREP_W := 2
+const PREP_GAP := 10   # gs() ile
+const PREP_W := 1
+## çağın istediği kış: 45 saniyelik günde 4, 20, 50, 75 idi (yıl 15 dakikaydı, şimdi 30)
+const KIS_SART := [0, 2, 10, 25, 38]
 
 func prep_got(a: int) -> int:
 	return int(prep.get(str(a), 0))
 
 func prep_cap(a: int) -> int:
-	return [0, 0, 8, 15, 12][clampi(a, 0, 4)]   # (20-4)/2, (50-20)/2, (75-50)/2
+	return [0, 0, 4, 7, 6][clampi(a, 0, 4)]   # kış farkının yarısı
 
 func prep_cost(a: int) -> Dictionary:
 	return {"w": 150 * a, "s": 150 * a, "f": 50 * a, "kp": 5 * a}
@@ -6531,7 +6617,7 @@ func prep_do() -> bool:
 	sofra_al(c.f)
 	kp -= c.kp
 	prep[str(a)] = prep_got(a) + PREP_W
-	prep_cd = day + PREP_GAP
+	prep_cd = day + gs(PREP_GAP)
 	cult += 10.0
 	add_mood(4, 3)
 	toast.emit("%s tamamlandı: %s çağ şartından %d kış düştü." % [PREP[a].n, AGES[a], PREP_W], false)
@@ -6547,7 +6633,7 @@ func age_reqs(x: Dictionary) -> Array:
 	match int(x.up):
 		1:
 			out.append(["Bu çağdan gelişim", _age_done(0) >= 6, _age_done(0), 6])
-			out.append(["Kış atlat", winters >= 4, winters, 4])
+			out.append(["Kış atlat", winters >= KIS_SART[1], winters, KIS_SART[1]])
 			out.append(["Nüfus", vil.size() >= 12, vil.size(), 12])
 			out.append(["Kulübe", hut_n >= 4, hut_n, 4])
 			if not tore.has("yak"):
@@ -6556,7 +6642,7 @@ func age_reqs(x: Dictionary) -> Array:
 			out.append(["Totem dik (çağın büyük işi)", count("totem") >= 1, count("totem"), 1])
 		2:
 			out.append(["Bu çağdan gelişim", _age_done(1) >= 5, _age_done(1), 5])
-			out.append(["Kış atlat", winters >= 20, winters, 20])
+			out.append(["Kış atlat", winters >= KIS_SART[2], winters, KIS_SART[2]])
 			out.append(["Nüfus", vil.size() >= 25, vil.size(), 25])
 			out.append(["Ağıl", count("pen") >= 2, count("pen"), 2])
 			out.append(["Gözetleme kulesi", count("tower") >= 1, count("tower"), 1])
@@ -6566,7 +6652,7 @@ func age_reqs(x: Dictionary) -> Array:
 			var lh := count_lv("hut", 2)
 			var am := count_lv("store", 2)
 			out.append(["Bu çağdan gelişim", _age_done(2) >= 4, _age_done(2), 4])
-			out.append(["Kış atlat", winters >= 50, winters, 50])
+			out.append(["Kış atlat", winters >= KIS_SART[3], winters, KIS_SART[3]])
 			out.append(["Nüfus", vil.size() >= 40, vil.size(), 40])
 			out.append(["Tarla (kare)", count("field") >= 8, count("field") * 4, 32])
 			out.append(["Kuyu", count("well") >= 1, count("well"), 1])
@@ -6575,7 +6661,7 @@ func age_reqs(x: Dictionary) -> Array:
 		4:
 			var lh4 := count_lv("hut", 2)
 			out.append(["Bu çağdan gelişim", _age_done(3) >= 2, _age_done(3), 2])
-			out.append(["Kış atlat", winters >= 75, winters, 75])
+			out.append(["Kış atlat", winters >= KIS_SART[4], winters, KIS_SART[4]])
 			out.append(["Nüfus", vil.size() >= 55, vil.size(), 55])
 			out.append(["Kültür", cult >= 5000, int(cult), 5000])
 			out.append(["Uzun ev", lh4 >= 6, lh4, 6])
@@ -7640,6 +7726,10 @@ func mark_area(o: Dictionary) -> int:
 
 
 # ---------------- kış tahmini ve otomatik kurallar ----------------
+## çömlek ve ambarların bozulmaktan koruduğu yiyecek
+func korunan() -> float:
+	return (int(st.p) * 10 + count_lv("store", 2) * 25) * GU
+
 func forecast() -> Dictionary:
 	var s := season()
 	var pop := vil.size()
@@ -7664,7 +7754,7 @@ func forecast() -> Dictionary:
 		winter_wood = Odun.ihtiyac(self)
 	# kışın (ve bahar başının) tamamı depoya sığıyor mu?
 	var store_need := (ceili(base * 1.5) * SDAYS if s < 3 else eat_w * winter_left) + spring
-	var spoil := floori((maxf(0, st.f - st.p * 10 - count_lv("store", 2) * 25) + int(st.et) * 4.0) * (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.5 if st.tz * 15 >= pop else 1.0) * (1.0 - 0.1 * trad_lv("ocak")) * Ara.eksi(self, "is") * Zor.bozul(self))
+	var spoil := floori((maxf(0, st.f - korunan()) + int(st.et) * 4.0) * (0.1 if s == 1 else (0.02 if s == 3 else 0.06)) * (0.5 if st.tz * 15 >= pop * GU else 1.0) * (1.0 - 0.1 * trad_lv("ocak")) * Ara.eksi(self, "is") * Zor.bozul(self))
 	return {"s": s, "to_winter": to_winter, "winter_left": winter_left, "eat_now": eat_now,
 		"food_days": floori(yiyecek() / eat_now) if eat_now > 0 else 99, "need_food": need_food, "winter_wood": winter_wood, "wood_req": Odun.odun_gerek(self, winter_wood),   # winter_wood: gereken yakacak, wood_req: bunun için daha yarılacak odun
 		"spoil": spoil, "ok_food": yiyecek() >= need_food, "ok_wood": Odun.yeter(self, winter_wood),
@@ -7709,14 +7799,14 @@ func mgr_target() -> Dictionary:
 		give.call("yar", 2)   # ocak sönmesin
 	# zanaat: malzemesi hazır iş varsa bir usta ve bir dikişçi baştan ayrılır (en sona kalınca atölye günün yarısı boştu,
 	# savaşçılar silahsız, köy giysisiz kalıyordu); yiyecek sıkışıksa ya da kabile küçükse beklerler
-	if A >= 8 and fc.food_days >= 4:
+	if A >= 8 and fc.food_days >= gs(4):
 		if (st.t * 2 < A or not Don.eksik(self).is_empty() or KuleOk.acil(self)) and craft_ready("tool") == "ok":
 			give.call("tool", 1)
 		if (Giy.eksik_giysi(self) or Giy.eksik_kislik(self) or Don.zirh_tamir(self) != null or Don.zirh_n(self) < fighters()) and craft_ready("tailor") == "ok":
 			give.call("tailor", 1)
 	# yiyecek
 	var fn := ceili(A * (0.45 if f == "yiyecek" else 0.35))
-	if fc.food_days < 5:
+	if fc.food_days < gs(5):
 		fn += 2
 	elif fc.food_days > 25 or Yig.bos(self, "f") <= 10:
 		fn = maxi(1, fn - 2)
@@ -7724,7 +7814,7 @@ func mgr_target() -> Dictionary:
 	if season() >= 1 and season() < 3 and not fc.ok_food:
 		fn += 1 + ceili(A * (0.15 if season() == 2 else 0.08))
 	var fn0: int = fn
-	if A >= 12 and fc.food_days >= 4 and diff > 0:
+	if A >= 12 and fc.food_days >= gs(4) and diff > 0:
 		give.call("hunt", clampi(A / 15, 1, 4))   # köy hiç savaşçısız kalmasın (av da getirirler)
 	if f == "savunma" and A >= 12:   # büyük akın hazırlığı kadar savaşçı (sinav.gd): kuleler dolar, kalanı avcı
 		give.call("guard", count("tower"))
@@ -7816,7 +7906,7 @@ func prep_need(r: String) -> int:
 	if age >= 4 and scen == "" and count("anit") == 0:   # taş anıtın malzemesi (300 taşta "bol" sayıp taşçıları çekiyordu)
 		return ceili(BD.anit.cost[r] * 1.2)
 	var a := prep_age()
-	if a < 0 or prep_got(a) >= prep_cap(a) or day / (SDAYS * 4) + prep_got(a) >= [0, 4, 20, 50, 75][a]:
+	if a < 0 or prep_got(a) >= prep_cap(a) or day / (SDAYS * 4) + prep_got(a) >= KIS_SART[a]:
 		return 0
 	return ceili(prep_cost(a)[r] * 1.2)
 
@@ -7954,10 +8044,10 @@ func raid_ready() -> bool:
 	# ilk akın: oyuncu önce oyunu öğrensin. Serbest oyunda gün sınırı + köy gelişmiş olmalı
 	# (Orta Taş Çağı ya da yeterli nüfus). Koşu ve günlük meydan okuma kısa: eski zamanlama.
 	if scen in ["kosu", "gunluk"]:
-		return day >= (25 if diff == 1 else 17)
+		return day >= gs(25 if diff == 1 else 17)
 	if diff == 1:
-		return day >= SDAYS * 8 and (age >= 1 or vil.size() >= 8)
-	return day >= SDAYS * 5 and (age >= 1 or vil.size() >= 6)
+		return day >= gs(SDAYS * 8) and (age >= 1 or vil.size() >= 8)
+	return day >= gs(SDAYS * 5) and (age >= 1 or vil.size() >= 6)
 
 func struggling() -> bool:
 	# köy zor durumdaysa yeni tehlikeler biraz bekler
@@ -7965,7 +8055,7 @@ func struggling() -> bool:
 	if pop == 0:
 		return false
 	var sick := vil.filter(func(v): return v.sick).size()
-	return yiyecek() < pop * 2 or day - last_death <= 3 or sick * 3 >= pop or avg_hap() < 30
+	return yiyecek() < pop * 2 * GU or day - last_death <= gs(3) or sick * 3 >= pop or avg_hap() < 30
 
 func strength() -> int:
 	# kabaca savunma gücü: avcılar, köpekler, çitler
@@ -8044,7 +8134,7 @@ func goal_prog(k: String) -> Array:
 		"food300": return [yiyecek(), 300]
 		"pop22": return [pop, 22]
 		"copper": return [1 if age >= 3 else 0, 1]
-		"years5": return [mini(day, 100), 100]
+		"years5": return [mini(day, SDAYS * 12), SDAYS * 12]
 		"pop30": return [pop, 30]
 		"bronze": return [1 if age >= 4 else 0, 1]
 		"pop40": return [pop, 40]
@@ -8163,7 +8253,7 @@ func quest_fill() -> void:
 func _quest_add(q: Dictionary) -> void:
 	if "%d" in q.name:
 		q.name = q.name % q.n
-	q.exp = day + SDAYS * 4 * 2
+	q.exp = day + gs(SDAYS * 4 * 2)
 	q.kp = 1 + (1 if age >= 1 else 0) + (1 if q.t in ["nodeath", "lv", "spec"] else 0)
 	quests.append(q)
 
@@ -8289,31 +8379,32 @@ func mood_bonus() -> int:
 		n += int(m.n)
 	return n
 
-func add_mood(n: int, days: int) -> void:
-	moods.append({"n": n, "until": day + days})
+## days: 45 saniyelik gün (gs ile çevrilir); takvime bağlı süre için gun = true
+func add_mood(n: int, days: int, gun := false) -> void:
+	moods.append({"n": n, "until": day + (days if gun else gs(days))})
 
-## Kendiliğinden gelen göçmenler (karttan bağımsız): 20–30 günde bir (ün arttıkça daha sık, en az 14), kış değilse,
-## kulübelerde yer varsa, yiyecek kişi başı 6'dan çoksa, 10 günden uzun yetiyorsa ve kışa yetiyorsa 1–2 kişi katılır. Koşul tutmazsa birkaç gün sonra yeniden denenir.
-## iki doğum arası gün: 40 kişiye kadar 3 (Toprak Ana ve Kapalı ocak'ta 2), kalabalıkta her 10 kişi bir gün uzatır.
+## Kendiliğinden gelen göçmenler (karttan bağımsız): 7–10 günde bir (ün arttıkça daha sık, en az 5), kış değilse,
+## kulübelerde yer varsa, yiyecek gs(10) günden uzun yetiyorsa ve kışa hemen hemen yetiyorsa 1–3 kişi katılır. Koşul tutmazsa birkaç gün sonra yeniden denenir.
+## iki doğum arası (gün, kesirli olabilir): 40 kişiye kadar 3 × 45 sn (Toprak Ana ve Kapalı ocak'ta 2), kalabalıkta her 10 kişi bir uzatır.
 ## Ölçümde salgın ve kıtlık azalınca köy 400. günde 136 kişiydi, 1000. günde 300'ü geçecekti
-func dogum_ara() -> int:
-	return (2 if faith == "toprak" or tore.has("kapali") else 3) + maxi(0, vil.size() - 40) / 10 + Zor.dogum(self)
+func dogum_ara() -> float:
+	return ((2 if faith == "toprak" or tore.has("kapali") else 3) + maxi(0, vil.size() - 40) / 10 + Zor.dogum(self)) / GU
 
 func migrant_day() -> void:
-	if scen in ["kosu", "gunluk"] or day < SDAYS * 4 or vil.is_empty() or tore.has("kapali"):
+	if scen in ["kosu", "gunluk"] or day < gs(SDAYS * 4) or vil.is_empty() or tore.has("kapali"):
 		return
 	var nx := int(stats.get("mig_next", -1))
 	if nx < 0:
-		stats.mig_next = day + 6 + randi() % 6
+		stats.mig_next = day + gs(6 + randi() % 6)
 		return
 	if day < nx:
 		return
 	var room := cap() - vil.size()
 	var fc := forecast()
-	if season() == 3 or room < 1 or yiyecek() < vil.size() * 6 or not (fc.ok_food or (tore.has("acik") and yiyecek() >= fc.need_food * 0.8)) or fc.food_days < 10:
-		stats.mig_next = day + 3   # şimdi olmaz: birkaç gün sonra yeniden bakılır
+	if season() == 3 or room < 1 or yiyecek() < vil.size() * 6 or yiyecek() < fc.need_food * (0.7 if tore.has("acik") else 0.85) or fc.food_days < gs(10):
+		stats.mig_next = day + gs(3)   # şimdi olmaz: birkaç gün sonra yeniden bakılır
 		return
-	var n := mini(room, 1 + randi() % (3 if tore.has("acik") else 2))
+	var n := mini(room, 1 + randi() % (4 if tore.has("acik") else 3))   # kışa yeten yiyecek yılda bir birikir: gelen kafile 1–3 kişi
 	var f := fire()
 	var sick := randf() < (0.1 if count("healer") > 0 else 0.2) * (2.0 if tore.has("acik") else 1.0)
 	var who := []
@@ -8325,7 +8416,7 @@ func migrant_day() -> void:
 			v.sick = 1
 			v.sick_d = 0
 	stats.imm = int(stats.get("imm", 0)) + n
-	stats.mig_next = day + roundi((maxi(10, 14 + randi() % 7 - mini(4, prestige() / 8)) - (5 if tore.has("acik") else 0)) * (1.0 + maxi(0, vil.size() - 60) / 60.0) * Zor.gocmen(self))   # gün 45 sn olunca 20–30 gün seyrek kaldı
+	stats.mig_next = day + gs((maxi(10, 14 + randi() % 7 - mini(4, prestige() / 8)) - (5 if tore.has("acik") else 0)) * (1.0 + maxi(0, vil.size() - 60) / 60.0) * Zor.gocmen(self))   # gün 45 sn olunca 20–30 gün seyrek kaldı
 	say("%s ateşimizin dumanını görüp geldi ve kabileye katıldı.%s" % [", ".join(who) if n > 1 else who[0], " Biri hasta!" if sick else ""], sick, f.i + 0.5, f.j + 1.5)
 	jobs_changed.emit()
 
@@ -8335,6 +8426,10 @@ func prestige() -> int:
 		if b.done:
 			kinds[b.k] = 1
 	return int(avg_hap() / 10) + kinds.size() + age * 3 + count("totem") * 2 + count("anit") * 5
+
+## şenlik sofrası: kişi başına bir buçuk günlük yemek
+func senlik_bedel() -> int:
+	return maxi(10, roundi(vil.size() * 2 * GU))
 
 func roll_event() -> void:
 	var pool := []
@@ -8352,11 +8447,11 @@ func roll_event() -> void:
 		pool.append(["av", 2])
 	if sofra() >= 20 and vil.any(func(v): return v.age >= 45):
 		pool.append(["anlatici", 2])
-	if diff > 0 and raid_at > day + 1 and raid_at - day <= 6 and sofra() >= 15 and st.h >= 5:
+	if diff > 0 and raid_at > day + 1 and raid_at - day <= gs(6) and sofra() >= 15 and st.h >= 5:
 		pool.append(["elci", 3])
 	if not rival_pair().is_empty():
 		pool.append(["kavga", 3])
-	if vil.size() >= 10 and day > 20 and not Sinav.acik(self):   # sonra salgın önceden duyurulan sınavla gelir
+	if vil.size() >= 10 and day > gs(20) and not Sinav.acik(self):   # sonra salgın önceden duyurulan sınavla gelir
 		pool.append(["salgin", 1])
 	if season() == 1 and bld.filter(func(b): return b.k == "field" and b.stage == "growing").size() >= 2:
 		pool.append(["cekirge", 2])
@@ -8386,7 +8481,7 @@ func roll_event() -> void:
 		if r < 0:
 			event = make_event(e[0], e[2] if e.size() > 2 else -1)
 			if e.size() > 2:
-				tribe_by_id(e[2]).cd = 8
+				tribe_by_id(e[2]).cd = gs(8)
 			last_event = day
 			return
 
@@ -8411,7 +8506,7 @@ func make_event(id: String, ti := -1) -> Dictionary:
 				"o": ["Duman yakıp kovala (10 odun)", "Bekle, geçip gitsin"]}
 		"senlik":
 			var harvest: bool = season() == 2
-			var cost := maxi(10, vil.size() * 2)
+			var cost := senlik_bedel()
 			return {"id": id, "cost": cost, "t": "Hasat şenliği" if harvest else "Bahar şenliği",
 				"d": ("Ürün toplandı, kış kapıda. " if harvest else "Kar eridi, sürüler döndü. ") + "Kabile ocağın başında dans etmek istiyor. Bir gün iş durur; mutluluk, dostluk ve kültür gelir.",
 				"o": ["Şenlik yap (%d yiyecek)" % cost, "Bu yıl yapma"]}
@@ -8526,7 +8621,7 @@ func _resolve_event(k: int) -> void:
 				pool2[q].sick_d = 0
 				vlog(pool2[q], "Salgında hastalandı.")
 			if k == 0:
-				buffs.sifa = day + 4
+				buffs.sifa = day + gs(4)
 				add_mood(-3, 3)
 			toast.emit("Salgın: %d köylü hasta.%s" % [n, " Hastalar ayrı tutuluyor." if k == 0 else ""], true)
 		"cekirge":
@@ -8663,10 +8758,10 @@ func _resolve_event(k: int) -> void:
 			if k == 0:
 				sofra_al(15)
 				st.h -= 5
-				raid_at += 10
-				toast.emit("Hediye kabul edildi. Akın en az 10 gün ertelendi.", false)
+				raid_at += gs(10)
+				toast.emit("Hediye kabul edildi. Akın en az %d gün ertelendi." % gs(10), false)
 			else:
-				raid_at = maxi(day + 2, raid_at - 3)
+				raid_at = maxi(day + gs(2), raid_at - gs(3))
 				toast.emit("Elçi öfkeyle gitti. Akın yakında!", true)
 
 
@@ -8771,7 +8866,7 @@ func trader_spot():
 func spawn_trader() -> void:
 	var sp = trader_spot()
 	if sp == null:
-		trader_next = day + 3
+		trader_next = day + gs(3)
 		stats.tr_miss = int(stats.get("tr_miss", 0)) + 1
 		if int(stats.tr_miss) == 3:
 			var ff := fire()
@@ -8870,7 +8965,7 @@ func setup_scen(k: String) -> void:
 			while vil.size() > 3:
 				vil.pop_back()
 			st.w = 35
-			raid_at = 10
+			raid_at = gs(10)
 		"gunluk":
 			diff = 1
 			daily_g = seed % DAILY.size()
@@ -8882,7 +8977,7 @@ func setup_scen(k: String) -> void:
 func scen_goal() -> Array:
 	match scen:
 		"vadi": return [vil.size(), 30]
-		"kuzey": return [mini(day, 60) if vil.size() >= 8 else 0, 60]
+		"kuzey": return [mini(day, KUZEY_GUN) if vil.size() >= 8 else 0, KUZEY_GUN]
 		"mamut": return [stats.get("big", 0), 12]
 		"surgun": return [stats.get("raids", 0), 3]
 		"kosu": return [age, 2]
@@ -8901,17 +8996,19 @@ func scen_goal() -> Array:
 
 func goal_text() -> String:
 	if scen == "gunluk":
-		return "%s (30 gün içinde)" % DAILY[daily_g][2]
+		return "%s (%d gün içinde)" % [DAILY[daily_g][2], time_limit()]
 	return SCEN[scen].d.split("Hedef: ")[-1]
 
+const KUZEY_GUN := 40    # iki yıl
+const KOSU_GUN := 20     # bir yıl (30 dakika)
 func time_limit() -> int:
-	return 40 if scen == "kosu" else (30 if scen == "gunluk" else 0)
+	return KOSU_GUN if scen in ["kosu", "gunluk"] else 0
 
 func legacy_gain() -> int:
 	if scen != "kosu":
 		return 0
 	if won:
-		return 10 + maxi(0, 40 - day) / 2
+		return 10 + maxi(0, KOSU_GUN - day)
 	return age * 3 + mini(6, goals_done.size())
 
 func apply_perks(ks: Array) -> void:
@@ -8975,7 +9072,7 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"hikaye4": return int(stats.get("saga", 0)) >= 4
 		"tuccar": return stats.get("trades", 0) >= 10
 		"gocmen": return stats.get("imm", 0) >= 10
-		"zor": return diff == 2 and day >= 60
+		"zor": return diff == 2 and day >= SDAYS * 8
 		"kayipsiz": return day >= 40 and stats.get("deaths", 0) == 0
 		"hedef": return goals_done.size() >= GOALS.size() - (1 if diff == 0 else 0)
 		"senaryo": return meta.get("won", []).any(func(x): return x != "")
@@ -9086,14 +9183,14 @@ func tribe_day() -> void:
 	for tb in tribes:
 		if tb.cd > 0:
 			tb.cd -= 1
-		if tb.pop < 40 and randf() < 0.12:
+		if tb.pop < 40 and randf() < gp(0.12):
 			tb.pop += 1
 		# ilişki zamanla kabilenin huyuna döner
 		var r0 := int(TATT[tb.att].r0)
 		if tb.get("al", false):
 			r0 = maxi(r0, 70)   # müttefik ilişkisi yüksek kalır
 		r0 += 20 if tore.has("baris") else (-10 if tore.has("savas") else 0)
-		if day % 3 == 0 and tb.rel != r0:
+		if day % gs(3) == 0 and tb.rel != r0:
 			tb.rel += 1 if tb.rel < r0 else -1
 		if not tb.found and seen.size() == N * N and seen[int(tb.j) * N + int(tb.i)] != 0:
 			tb.found = true
@@ -9101,10 +9198,10 @@ func tribe_day() -> void:
 			cult += 3.0
 			toast.emit("Yeni bir kabile bulundu: %s (%s yönde)." % [tb.n, dir_word(tb.i + 0.5, tb.j + 0.5)], false)
 		late_tribe_day(tb)
-		if tb.found and not tb.met and event == null and day - int(stats.get("met_day", -9)) >= 3:
-			# tanışma kartları en çok 3 günde bir (harita birden açılınca dört kart art arda gelmesin)
+		if tb.found and not tb.met and event == null and day - int(stats.get("met_day", -9)) >= gs(3):
+			# tanışma kartları en çok gs(3) günde bir (harita birden açılınca dört kart art arda gelmesin)
 			tb.met = true
-			tb.cd = 4
+			tb.cd = gs(4)
 			stats.met_day = day
 			event = make_event("komsu_ilk", int(tb.id))
 			last_event = day
@@ -9122,8 +9219,8 @@ func tribe_power(tb: Dictionary) -> int:
 	return int(tb.pop) + (5 if tb.att == "savas" else 0) + age * 2
 
 func tribe_gift(tb: Dictionary) -> String:
-	if day - int(tb.gd) < 5:
-		return "Son hediyenin üstünden 5 gün geçmeli."
+	if day - int(tb.gd) < gs(5):
+		return "Son hediyenin üstünden %d gün geçmeli." % gs(5)
 	if sofra() < 20:
 		return "20 yiyecek gerek."
 	sofra_al(20)
@@ -9150,8 +9247,8 @@ func tribe_attack(tb: Dictionary) -> String:
 	var fs := vil.filter(func(v): return v.role == "hunt" or v.role == "guard")
 	if fs.size() < 3:
 		return "En az 3 avcı ya da bekçi gerek."
-	if day - int(tb.ad) < 10:
-		return "Savaşçılar daha dinleniyor (10 gün)."
+	if day - int(tb.ad) < gs(10):
+		return "Savaşçılar daha dinleniyor (%d gün)." % gs(10)
 	tb.ad = day
 	var me := tribe_str()
 	var them := tribe_power(tb)
@@ -9182,7 +9279,7 @@ func tribe_attack(tb: Dictionary) -> String:
 		toast.emit("%s savaşçıları bizi püskürttü. %s öldü." % [tb.n, ", ".join(names)], true)
 	# saldırılan kabile öç almak ister
 	if diff > 0 and raid_at >= 0:
-		raid_at = mini(raid_at, day + 4 + randi() % 4)
+		raid_at = mini(raid_at, day + gs(4 + randi() % 4))
 	jobs_changed.emit()
 	return ""
 
@@ -9212,7 +9309,7 @@ func tribe_route(tb: Dictionary) -> String:
 	st.w -= 40
 	st.s -= 30
 	tb.tr = true
-	tb.cv = day + 2
+	tb.cv = day + gs(2)
 	tribe_rel(tb, 5)
 	cult += 5.0
 	toast.emit("%s ile ticaret yolu açıldı. Kervanlar birkaç günde bir pazar yerine gelecek." % tb.n, false)
@@ -9253,12 +9350,12 @@ const EPIC := [
 	{"k": "pop250", "n": "180 kişilik kabile", "s": 3},
 	{"k": "cult50", "n": "50 000 kültür", "s": 2},
 	{"k": "reis10", "n": "10 reislik soy", "s": 2},
-	{"k": "yil100", "n": "Yüzüncü yıl", "s": 2},
+	{"k": "yil100", "n": "Ellinci yıl", "s": 2},
 	{"k": "usta10", "n": "10 unvanlı usta", "s": 2},
 	{"k": "tas12", "n": "12 dikili taş", "s": 1},
 	{"k": "birlik", "n": "Bütün komşular müttefik", "s": 2},
 	{"k": "bolluk", "n": "Bolluk: 3000 yiyecek, odun ve taş", "s": 1},
-	{"k": "tok", "n": "Beş yıl kimse açlıktan ölmesin", "s": 2},
+	{"k": "tok", "n": "Üç yıl kimse açlıktan ölmesin", "s": 2},
 	{"k": "akin10", "n": "Destan boyunca 10 akın püskürt", "s": 2},
 ]
 const EPIC_T := [[0, "Ocak halkı"], [3, "Ünlü kabile"], [7, "Büyük kabile"], [12, "Efsane halkı"], [18, "Ulu soy"], [24, "Destanların halkı"]]
@@ -9293,12 +9390,12 @@ func epic_prog(k: String) -> Array:
 		"pop250": return [vil.size(), 180]
 		"cult50": return [int(cult), 50000]
 		"reis10": return [chiefs.size(), 10]
-		"yil100": return [day / (SDAYS * 4) + 1, 100]
+		"yil100": return [day / (SDAYS * 4) + 1, 50]   # yıl iki kat uzadı
 		"usta10": return [vil.filter(func(v): return str(v.get("ti", "")) != "").size(), 10]
 		"tas12": return [count("menhir"), 12]
 		"birlik": return union_prog()
 		"bolluk": return [mini(yiyecek(), mini(int(st.w), int(st.s))), 3000]
-		"tok": return [mini(100, day - int(epic.get("ac_day", day))), 100]
+		"tok": return [mini(60, day - int(epic.get("ac_day", day))), 60]
 		"akin10": return [int(stats.get("raids", 0)) - int(epic.get("r0", 0)), 10]
 	return [0, 1]
 
@@ -9369,7 +9466,7 @@ func check_union() -> void:
 		return
 	if not stats.has("birlik0"):
 		stats.birlik0 = day
-		toast.emit("Bütün komşular müttefik! Birlik iki yıl (%d gün) bozulmazsa Birlik zaferi." % BIRLIK_GUN, false)
+		toast.emit("Bütün komşular müttefik! Birlik bir yıl (%d gün) bozulmazsa Birlik zaferi." % BIRLIK_GUN, false)
 	if birlik_kalan() <= 0:
 		stats.uwin = 1
 		cult += 100.0
@@ -9385,7 +9482,7 @@ func late_tribe_day(tb: Dictionary) -> void:
 	if tb.get("tr", false) and day >= int(tb.get("cv", 0)):
 		_caravan(tb)
 	# müttefik ara sıra armağan gönderir
-	if tb.get("al", false) and (day + int(tb.id) * 3) % 10 == 0:
+	if tb.get("al", false) and (day + int(tb.id) * 3) % gs(10) == 0:
 		st.f += 15
 		cult += 2.0
 		toast.emit("Müttefik %s armağan gönderdi: 15 yiyecek." % tb.n, false)
@@ -9399,7 +9496,7 @@ func _caravan(tb: Dictionary) -> void:
 			mk = b
 			break
 	if mk == null:
-		tb.cv = day + 3
+		tb.cv = day + gs(3)
 		return
 	# karşılığında en bol olanı veririz (odun, taş ya da yiyecek; 60'tan fazlaysa)
 	var pay := ""
@@ -9409,7 +9506,7 @@ func _caravan(tb: Dictionary) -> void:
 			best = int(st[r])
 			pay = r
 	if pay == "":
-		tb.cv = day + 2
+		tb.cv = day + gs(2)
 		toast.emit("%s kervanı geldi ama verecek fazla malımız yok (60'tan çok odun, taş ya da yiyecek gerek)." % tb.n, false)
 		return
 	st[pay] -= 20
@@ -9434,7 +9531,7 @@ func _caravan(tb: Dictionary) -> void:
 	cult += 3.0
 	tribe_rel(tb, 2)
 	stats.caravans = int(stats.get("caravans", 0)) + 1
-	tb.cv = day + (5 if tech.has("muhur") else 7)
+	tb.cv = day + gs(5 if tech.has("muhur") else 7)
 	toast.emit("%s kervanı geldi: 20 %s karşılığında %s." % [tb.n, {"w": "odun", "s": "taş", "f": "yiyecek"}[pay], ", ".join(got)], false)
 	# görsel: kervan kabileden pazara yürür
 	var p = astar(int(tb.i), int(tb.j), mk.i, mk.j, 0, false, false)
@@ -9551,12 +9648,12 @@ func _tribe_resolve(e: Dictionary, k: int) -> void:
 				st.h -= 5
 				tribe_rel(tb, 12)
 				if raid_at >= 0:
-					raid_at += 6
+					raid_at += gs(6)
 				toast.emit("Haraç ödendi. %s bir süre rahat bırakacak." % nm, false)
 			else:
 				tribe_rel(tb, -5)
 				if diff > 0:
-					raid_at = day + 3 + randi() % 3 if raid_at < 0 else mini(raid_at, day + 3 + randi() % 3)
+					raid_at = day + gs(3 + randi() % 3) if raid_at < 0 else mini(raid_at, day + gs(3 + randi() % 3))
 				toast.emit("%s öfkelendi. Akın yakında!" % nm, true)
 		"komsu_yardim":
 			st.f += 25
@@ -9571,7 +9668,7 @@ func _tribe_resolve(e: Dictionary, k: int) -> void:
 # Hikâyeler birkaç gün sonra devam eder: story sırasına {id, at, d} eklenir.
 
 func _story_add(id: String, days: int, d := {}) -> void:
-	story.append({"id": id, "at": day + days, "d": d})
+	story.append({"id": id, "at": day + gs(days), "d": d})
 
 func _story_pop() -> bool:
 	for sq in story.duplicate():
@@ -9608,9 +9705,9 @@ func _x_pool(pool: Array) -> void:
 		pool.append(["x_bal", 2])
 	if dogs.size() < 4 and vil.any(func(v): return v.role == "hunt"):
 		pool.append(["x_yavru", 2])
-	if day > 15:
+	if day > gs(15):
 		pool.append(["x_mezar", 1])
-	if _unfound_spec() != null and day > 8:
+	if _unfound_spec() != null and day > gs(8):
 		pool.append(["x_ruya", 2])
 	if vil.size() >= 6 and cap() - vil.size() >= 2 and s != 3:
 		pool.append(["x_ikiz", 1])
@@ -9620,11 +9717,11 @@ func _x_pool(pool: Array) -> void:
 		pool.append(["x_hirsiz", 2])
 	if s == 3 and sofra() >= 15:
 		pool.append(["x_masal", 3])
-	if st.h >= 6 and day > 10:
+	if st.h >= 6 and day > gs(10):
 		pool.append(["x_usta", 2])
 	# hikâyeler: her biri oyunda bir kez başlar
 	var done: Array = stats.get("story", [])
-	if day > 10 and not done.has("h_yarali"):
+	if day > gs(10) and not done.has("h_yarali"):
 		pool.append(["h_yarali", 2])
 	if vil.any(func(v): return v.role == "hunt") and not done.has("h_geyik"):
 		pool.append(["h_geyik", 2])
@@ -9737,7 +9834,7 @@ func _x_event(id: String, d: Dictionary) -> Dictionary:
 			e.o = ["Arama ekibi çıkar", "Sabahı bekle"]
 		"h_cocuk2":
 			e.t = "Çocuk döndü"
-			e.txt = "%s iki gün sonra çıkageldi: üstü başı çamur, elinde parlak, kara bir taş. Bir mağarada saklanmış." % str(d.get("cn", "Kayıp çocuk"))
+			e.txt = "%s ertesi gün çıkageldi: üstü başı çamur, elinde parlak, kara bir taş. Bir mağarada saklanmış." % str(d.get("cn", "Kayıp çocuk"))
 			e.o = ["Sarıl ve taşı göster"]
 	if not e.has("t"):
 		return {}
@@ -10011,7 +10108,7 @@ func age_groups() -> Array:
 	return [c, a, o]
 
 # ---------------------------------------------------------------- büyük olaylar
-# Bir buçuk-iki yılda bir gelen, önceden işaret veren, birkaç gün süren olaylar.
+# Bir yılda bir gelen, önceden işaret veren, birkaç gün süren olaylar.
 # great = {next: sonraki seçim günü, n: atlatılan, plan: {k, at}, on: {k, until}}
 const GREAT := {
 	"g_buzul": {"n": "Büyük soğuk", "w": "Kuşlar erken göçtü, hayvanların kürkü kalınlaştı. Yaşlılar çok sert bir kış geleceğini söylüyor: odun ve yiyecek biriktir!"},
@@ -10024,7 +10121,7 @@ const GREAT := {
 }
 
 func great_reset() -> void:
-	great = {"next": 50 + randi() % 10, "n": 0, "plan": {}, "on": {}}
+	great = {"next": gs(50 + randi() % 10), "n": 0, "plan": {}, "on": {}}
 
 func great_on(k: String) -> bool:
 	return str(great.get("on", {}).get("k", "")) == k and day < int(great.on.until)
@@ -10060,7 +10157,7 @@ func great_day() -> void:
 		toast.emit("%s sona erdi." % GREAT[on.k].n, false)
 		great.on = {}
 	var plan: Dictionary = great.get("plan", {})
-	if plan.is_empty() and day >= int(great.get("next", 50)):
+	if plan.is_empty() and day >= int(great.get("next", gs(50))):
 		var pool := _great_pool()
 		var tot := 0
 		for e in pool:
@@ -10098,7 +10195,7 @@ func great_day() -> void:
 		return
 	if not plan.is_empty() and day >= int(plan.at) and event == null:
 		great.plan = {}
-		great.next = day + 26 + randi() % 14
+		great.next = day + gs(26 + randi() % 14)
 		var e := _g_event(str(plan.k), plan.get("d", {}))
 		if not e.is_empty():
 			event = e
@@ -10121,18 +10218,18 @@ func _g_event(id: String, d: Dictionary) -> Dictionary:
 	var f := fire()
 	match id:
 		"g_buzul":
-			var until := day + SDAYS + 4
-			set_weather("harsh", SDAYS + 4)
+			var until := day + SDAYS + 2
+			set_weather("harsh", SDAYS + 2)
 			great.on = {"k": id, "until": until}
 			e.t = "Büyük soğuk"
-			e.d = "İşaretler doğru çıktı: dondurucu bir kış bastırdı. Dere taş gibi dondu, rüzgâr kulübelerin arasından ıslık çalıyor. Bu kış her zamankinden uzun sürecek (%d gün)." % (SDAYS + 4)
+			e.d = "İşaretler doğru çıktı: dondurucu bir kış bastırdı. Dere taş gibi dondu, rüzgâr kulübelerin arasından ıslık çalıyor. Bu kış her zamankinden uzun sürecek (%d gün)." % (SDAYS + 2)
 			e.o = ["Ocakları birleştir: herkes birlikte ısınsın (yakacak az gider, kabile sıkışık)", "Ruhlara kurban sun (20 yiyecek, soğuk erken biter)", "Dayan"]
 			e.pay = [{}, {"f": 20}, {}]
 		"g_kurak":
-			set_weather("drought", SDAYS + 3)
-			great.on = {"k": id, "until": day + SDAYS + 3}
+			set_weather("drought", SDAYS + 2)
+			great.on = {"k": id, "until": day + SDAYS + 2}
 			e.t = "Kurak yıl"
-			e.d = "Gökte tek bulut yok. Dere ince bir çizgiye döndü, toprak çatladı. Kuraklık %d gün sürecek; su her zamankinden değerli." % (SDAYS + 3)
+			e.d = "Gökte tek bulut yok. Dere ince bir çizgiye döndü, toprak çatladı. Kuraklık %d gün sürecek; su her zamankinden değerli." % (SDAYS + 2)
 			e.o = ["Su payını kıs (az su içilir, kabile huzursuz)", "Yağmur ritüeli yap (15 yiyecek)", "Bekle"]
 			e.pay = [{}, {"f": 15}, {}]
 		"g_deprem":
@@ -10242,27 +10339,27 @@ func _g_resolve(e: Dictionary, k: int) -> void:
 		"g_buzul":
 			if k == 0:
 				buffs.ocak = until
-				add_mood(-4, until - day)
+				add_mood(-4, until - day, true)
 				toast.emit("Kabile ocak başında toplandı: yakacak daha az gidiyor.", false)
 			elif k == 1:
 				cult += 10.0
 				if weather != null:
-					weather.until = maxi(day + 1, int(weather.until) - 3)
-				great.on.until = maxi(day + 1, until - 3)
+					weather.until = maxi(day + 1, int(weather.until) - 2)
+				great.on.until = maxi(day + 1, until - 2)
 				toast.emit("Kurban sunuldu. Şaman soğuğun erken kırılacağını söylüyor.", false)
 			else:
 				toast.emit("Kabile dişini sıktı. Odun ve yiyecek hızla gidecek.", true)
 		"g_kurak":
 			if k == 0:
 				buffs.su = until
-				add_mood(-4, until - day)
+				add_mood(-4, until - day, true)
 				toast.emit("Su payı kısıldı: herkes daha az içecek.", false)
 			elif k == 1:
 				cult += 5.0
 				if randf() < 0.5 and weather != null:
-					weather.until = maxi(day + 1, int(weather.until) - 3)
-					great.on.until = maxi(day + 1, until - 3)
-					toast.emit("Ritüelden iki gün sonra ufukta bulutlar belirdi: kuraklık erken bitecek!", false)
+					weather.until = maxi(day + 1, int(weather.until) - 2)
+					great.on.until = maxi(day + 1, until - 2)
+					toast.emit("Ritüelden sonra ufukta bulutlar belirdi: kuraklık erken bitecek!", false)
 				else:
 					toast.emit("Ritüel yapıldı ama gök sessiz kaldı.", false)
 			else:
@@ -10278,7 +10375,7 @@ func _g_resolve(e: Dictionary, k: int) -> void:
 					st.fl = st.get("fl", 0) + 4
 					toast.emit("Yarıktan 12 taş ve 4 çakmaktaşı çıkarıldı.", false)
 			elif k == 1:
-				buffs.sifa = day + 3
+				buffs.sifa = day + gs(3)
 				for v in vil:
 					if e.get("hurt", []).has(v.name):
 						v.hp = mini(100, v.hp + 30)
@@ -10387,7 +10484,7 @@ func tore_set(k: String) -> String:
 	if w != "":
 		return w
 	tore[k] = day
-	tore_next = day + TORE_GAP
+	tore_next = day + gs(TORE_GAP)
 	cult += 5.0
 	var f := fire()
 	say("Yeni töre: %s. Ocağın başında and içildi; bu söz geri alınmaz." % TORE[k].n, false, f.i + 0.5, f.j + 0.5)
@@ -10684,7 +10781,7 @@ func think(v: Dictionary, k: String, n: int, days: int, txt: String) -> void:
 		if m[0] == k:
 			v.mem.erase(m)
 			break
-	v.mem.append([k, n, day + days, txt])
+	v.mem.append([k, n, day + gs(days), txt])
 	if v.mem.size() > 8:
 		var lo := 0
 		for q in v.mem.size():
@@ -10727,9 +10824,9 @@ func mind_day() -> void:
 		if v.hap < 30:
 			gain = (30.0 - v.hap) * 0.9 * (1.3 if v.tr == "huysuz" else (0.7 if v.tr == "neseli" else 1.0)) * [0.6, 1.0, 1.15][diff] * (0.5 if hard else 1.0) * (0.5 if hard and tore.has("ortak") else 1.0) * (0.6 if tore.has("sofra") else 1.0)
 		if gain > 0:
-			s += gain
+			s += gain * GU
 		else:
-			s -= 12.0 if v.hap >= 45 else 4.0
+			s -= (12.0 if v.hap >= 45 else 4.0) * GU
 		v.str = clampf(s, 0.0, MIND_STRESS)
 		if in_crisis(v):
 			_crisis_comfort(v)
@@ -10739,7 +10836,7 @@ func mind_day() -> void:
 			crisis_start(v)
 			continue
 		# ilham
-		if v.hap >= 80 and v.str < 15 and not v.sick and randf() < 0.0025:
+		if v.hap >= 80 and v.str < 15 and not v.sick and randf() < gp(0.0025):
 			v.insp = day
 			stats.insp = int(stats.get("insp", 0)) + 1
 			think(v, "ilham", 6, 2, "İçine ilham doğdu")
@@ -10943,7 +11040,7 @@ func _pair_day() -> void:
 			if r > br:
 				br = r
 				best = o
-		if best != null and randf() < 0.2:
+		if best != null and randf() < gp(0.2):
 			v.mate = int(best.id)
 			best.mate = int(v.id)
 			rel_add(v, best, 10)
@@ -11007,18 +11104,18 @@ func _dream_ok(v: Dictionary, k: String) -> bool:
 		"cocuk": return mate_of(v) != null and v.age < 40
 		"usta": return best_lvl(v) < 4
 		"senlik": return true
-		"bolluk": return yiyecek() < vil.size() * 15
+		"bolluk": return yiyecek() < vil.size() * 15 * GU
 		"ev": return true
 	return false
 
 func _dream_day() -> void:
-	var lim := SDAYS * 8   # iki yıl
+	var lim := gs(SDAYS * 8)   # bir yıl
 	for v in vil:
 		if v.child:
 			continue
 		var d: String = v.get("dr", "")
 		if d == "":
-			if randf() < 0.012:
+			if randf() < gp(0.012):
 				var ks := DREAMS.keys().filter(func(k): return _dream_ok(v, k))
 				if not ks.is_empty():
 					v.dr = ks[randi() % ks.size()]
@@ -11029,7 +11126,7 @@ func _dream_day() -> void:
 		var done := false
 		match d:
 			"usta": done = best_lvl(v) >= 4
-			"bolluk": done = yiyecek() >= vil.size() * 15
+			"bolluk": done = yiyecek() >= vil.size() * 15 * GU
 			"ev": done = count("hut") >= int(v.get("drn", 0)) + 2
 		if done:
 			_dream_hit(v, d)

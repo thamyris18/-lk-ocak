@@ -36,11 +36,11 @@ const YAPI := {
 }
 
 static func bos() -> Dictionary:
-	return {"l": [], "next": 12, "n": 0, "red": 0, "son": []}
+	return {"l": [], "next": Game.gs(12), "n": 0, "red": 0, "son": []}
 
 static func yukle(d, gun_: int) -> Dictionary:
 	var a := bos()
-	a.next = gun_ + 3   # eski kayıt: ilk istek birkaç gün sonra
+	a.next = gun_ + Game.gs(3)   # eski kayıt: ilk istek birkaç gün sonra
 	if d is Dictionary:
 		for q in ["next", "n", "red"]:
 			a[q] = int(d.get(q, a[q]))
@@ -59,9 +59,9 @@ static func en_cok(g) -> int:
 	var p: int = g.vil.size()
 	return 1 if p < 25 else (2 if p < 60 else 3)
 
-## iki istek arası gün: küçük köyde ~10, 60 kişide ~6, 100 kişide ~4
+## iki istek arası gün: küçük köyde ~5, 60 kişide ~3, 100 kişide ~2
 static func ara(g) -> int:
-	return clampi(9 - g.vil.size() / 15, 3, 9) + randi() % 3
+	return g.gs(clampi(9 - g.vil.size() / 15, 3, 9) + randi() % 3)
 
 static func miktar(g, k: String) -> int:
 	var n := maxi(3, ceili(g.vil.size() * float(MAL[k].c) * (1.0 + 0.12 * int(g.age)) * [0.8, 1.0, 1.2][g.diff]))
@@ -164,7 +164,7 @@ static func yeni(g, k := "") -> bool:
 		return false
 	var a: Dictionary = g.istek
 	var q := {"k": k, "v": int(v.id), "r": "" if yapi else MAL[k].r, "n": 0 if yapi else miktar(g, k), "b": k if yapi else "", "h": g.count(k) + 1 if yapi else 0,
-		"bit": g.day + ([16, 14, 11][g.diff] if yapi else [11, 9, 7][g.diff])}
+		"bit": g.day + g.gs([16, 14, 11][g.diff] if yapi else [11, 9, 7][g.diff])}
 	a.l.append(q)
 	a.son.append(k)
 	if a.son.size() > 4:
@@ -192,9 +192,9 @@ static func gun(g) -> void:
 		elif g.day >= int(q.bit):
 			unut(g, q)
 	if zor:
-		a.next = maxi(int(a.next), g.day + 2)
+		a.next = maxi(int(a.next), g.day + g.gs(2))
 	elif g.day >= int(a.next) and a.l.size() < en_cok(g):
-		a.next = g.day + (ara(g) if yeni(g) else 2)
+		a.next = g.day + (ara(g) if yeni(g) else g.gs(2))
 
 ## "" ya da neden verilemez
 static func neden(g, q: Dictionary) -> String:

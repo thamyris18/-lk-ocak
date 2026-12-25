@@ -3,15 +3,15 @@ extends RefCounted
 ## Bütün işlevler `g` (Game) üstünde çalışır.
 
 const AD := ["Papatya", "Adaçayı", "Sarı kantaron"]
-const YER := 40        # otçu kulübesi başına ot
+const YER := 40        # otçu kulübesi başına ot (×GU: kış uzadı)
 const YER_SIFA := 10   # şifacı kulübesi başına ot
 const YATAK := 4       # şifacı kulübesinde yatan hasta
 const UZAK := 30.0     # kulübeden en çok bu kadar uzağa gidilir (kare)
 const YARALI := 65     # canı bunun altındaki köylünün yarası sarılır
-const BAGISIK := 8     # otla iyileşen bu kadar gün hastalanmaz
+const BAGISIK := 8     # otla iyileşen gs(bu) kadar gün hastalanmaz
 
 static func yer(g) -> int:
-	return YER * g.count("otcu") + YER_SIFA * g.count("healer")
+	return roundi((YER * g.count("otcu") + YER_SIFA * g.count("healer")) * g.GU)
 
 # ---------------- otlar ----------------
 static func _uygun(g, i: int, j: int) -> bool:
@@ -52,7 +52,7 @@ static func gun(g) -> void:
 				if _uygun(g, i, j) and not g.otlar.any(func(w): return w.i == i and w.j == j):
 					o.i = i
 					o.j = j
-					o.r = g.day + 4
+					o.r = g.day + g.gs(4)
 					break
 
 static func hazir(g, o: Dictionary) -> bool:
@@ -100,7 +100,7 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	v.timer -= dt
 	if v.timer > 0:
 		return
-	j.o.r = g.day + 5 + randi() % 4
+	j.o.r = g.day + g.gs(5 + randi() % 4)
 	v.carry = {"r": "ot", "n": 3 if g.tech.has("bitki") else 2, "k": "ot"}
 	g.xp_add(v, "gather")
 	g.to_drop(v)
@@ -154,11 +154,11 @@ static func tedavi(g, v: Dictionary, pt: Dictionary) -> void:
 		pt.mz = g.day
 		if randf() < 0.5:
 			if g.warned.get("ot", -1) <= g.day:
-				g.warned["ot"] = g.day + 4
+				g.warned["ot"] = g.day + g.gs(4)
 				g.toast.emit("Şifalı ot yok: %s bu sefer iyileşmedi. %s" % [pt.name, "Otçu ata." if g.count("otcu") > 0 else "Otçu kulübesi kur."], true)
 			return
 	else:
-		pt.bag = g.day + BAGISIK
+		pt.bag = g.day + g.gs(BAGISIK)
 	pt.sick = 0
 	pt.sick_d = 0
 	g.xp_add(v, "heal")

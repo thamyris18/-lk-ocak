@@ -10,7 +10,7 @@ const OFL := "res://assets/yazi/OFL.txt"
 
 const YAPIM := [
 	["Tasarım ve yapım", YAPIMCI],
-	["Müzik ve sesler", "Bu oyun için üretildi; hazır ses kaydı kullanılmadı."],
+	["Müzik ve sesler", "Ezgiler bu oyun için yazıldı. Çalgı kayıtları: Versilian Community Sample Library (kamu malı, CC0)."],
 	["Oyun motoru", "Godot Engine · Juan Linietsky, Ariel Manzur ve katkıda bulunanlar"],
 	["Üç boyutlu modelleme", "Blender"],
 	["Başlık yazısı", "Skranji · Font Diner. Türkçe harfler eklendi."],

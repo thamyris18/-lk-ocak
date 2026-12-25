@@ -1,6 +1,7 @@
 extends Node
-## Sesler: müzik (mevsim, gece, metal çağı, şenlik, tehlike: `parcalar`), ortam (kuş, cırcırböceği, rüzgâr, yağmur), olay efektleri.
-## Oyun durumunu her karede yoklar; Game'e dokunmaz. Sesler tools/ses_uret.py ile üretilir (assets/ses).
+## Sesler: müzik (mevsim, gece, metal çağı, şenlik, tehlike: `parcalar`), ortam (kuş, cırcırböceği, rüzgâr, yağmur; kameranın
+## yanındaki dere, ocak ve sürü), olay efektleri. Oyun durumunu her karede yoklar; Game'e dokunmaz.
+## Müzik, akşam ezgisi, dere, ateş ve sürü: tools/muzik_orkestra.py (gerçek çalgı kayıtları, stereo). Ötekiler: tools/ses_uret.py.
 
 var main: Node
 var S := {}
@@ -15,36 +16,28 @@ var last := {}
 var work_t := 0.0
 var _cd := {}
 
-const AMB := ["a_kus", "a_cekirge", "a_ruzgar", "a_yagmur"]
+const AMB := ["a_kus", "a_cekirge", "a_ruzgar", "a_yagmur", "a_dere", "a_ates", "a_suru"]
 const VOL := [-80.0, -11.0, 0.0]
 
 func _ready() -> void:
 	for n in ["Music", "Sfx"]:
 		if AudioServer.get_bus_index(n) < 0:
-			AudioServer.add_bus()
+			AudioServer.bus_count += 1   # add_bus() KULLANMA: tarayıcıda yeni hat başa geçiyor, ana hattın hoparlöre giden yolu kopuyordu (oyun sessizdi)
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, n)
 			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
-	for f in ["m_gun", "m_ilkbahar", "m_yaz", "m_guz", "m_kis", "m_maden", "m_gece", "m_gece2", "m_senlik", "m_tehlike", "e_ezgi", "a_kus", "a_cekirge", "a_ruzgar", "a_yagmur", "s_tik", "s_insa", "s_balta", "s_tas", "s_olay", "s_boru", "s_kurt", "s_dogum", "s_olum", "s_cag", "s_bulus", "s_sicra"]:
+	for f in ["m_gun", "m_ilkbahar", "m_yaz", "m_guz", "m_kis", "m_maden", "m_gece", "m_gece2", "m_senlik", "m_tehlike", "e_ezgi", "a_kus", "a_cekirge", "a_ruzgar", "a_yagmur", "a_dere", "a_ates", "a_suru", "s_tik", "s_insa", "s_balta", "s_tas", "s_olay", "s_boru", "s_kurt", "s_dogum", "s_olum", "s_cag", "s_bulus", "s_sicra"]:
 		var p := "res://assets/ses/%s.ogg" % f
 		if ResourceLoader.exists(p):
 			S[f] = load(p)
 	for k in 2:
-		var pl := AudioStreamPlayer.new()
-		pl.bus = "Music"
-		pl.volume_db = -80
-		add_child(pl)
-		mus.append(pl)
+		mus.append(_calar("Music"))
 	for k in AMB:
 		if not S.has(k):
 			continue
 		var st: AudioStreamOggVorbis = S[k]
 		st.loop = true
-		var pl := AudioStreamPlayer.new()
-		pl.bus = "Sfx"
-		pl.stream = st
-		pl.volume_db = -80
-		add_child(pl)
-		amb[k] = pl
+		amb[k] = _calar("Sfx")
+		amb[k].stream = st
 	for k in 6:
 		var pl := AudioStreamPlayer.new()
 		pl.bus = "Sfx"
@@ -53,6 +46,17 @@ func _ready() -> void:
 	apply_cfg()
 	_hook_buttons(get_tree().root)
 	get_tree().node_added.connect(_on_node)
+
+## uzun sesler (müzik, ezgi, ortam) akıtılarak çalınır. Tarayıcının olağan "örnek" kipi parçayı bütünüyle belleğe açıyordu: parça başına
+## 26 MB, ilk çalışta telefonda bir saniyeye varan takılma, döngü yerinde boşluk. Kısa efektler örnek kalır (dokunuşa gecikmesiz).
+## Oyun takılınca müzik kesilmesin: project.godot › audio/driver/output_latency.web (yalnız akan sesleri geciktirir)
+func _calar(hat: String) -> AudioStreamPlayer:
+	var pl := AudioStreamPlayer.new()
+	pl.bus = hat
+	pl.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	pl.volume_db = -80
+	add_child(pl)
+	return pl
 
 func apply_cfg() -> void:
 	var c: Dictionary = main.cfg
@@ -98,15 +102,28 @@ func _process(dt: float) -> void:
 	var g: Game = main.g
 	if g == null or g.tiles.is_empty():
 		return
-	_music(g, dt)
-	_ambience(g, dt)
-	_ezgi(g, dt)
+	# ayardan kapatılan ses hiç çalıştırılmaz (kısılmış da olsa çözülür, pil yer)
+	if int(main.cfg.get("music", 2)) > 0:
+		_music(g, dt)
+		_ezgi(g, dt)
+	else:
+		_sus(mus + [ezg])
+		mus_k = ""
+	if int(main.cfg.get("sfx", 2)) > 0:
+		_ambience(g, dt)
+	else:
+		_sus(amb.values())
 	_events(g)
 	_work(g, dt)
 
+func _sus(L: Array) -> void:
+	for pl in L:
+		if pl != null and pl.playing:
+			pl.stop()
+
 func _music(g: Game, dt: float) -> void:
 	var danger: bool = g.horde_on or g.raiders.any(func(w): return not w.get("leave", false))
-	var senlik: bool = not danger and g.fest_day == g.day and not g.is_night()
+	var senlik: bool = not danger and g.senlik_vakti() and not g.is_night()
 	var cur: AudioStreamPlayer = mus[mus_cur]
 	# tehlike ve şenlik hemen girer, bitince hemen çıkar; ötekiler parça bitip sessizlik geçince değişir
 	var ozel := "m_tehlike" if danger else ("m_senlik" if senlik else "")
@@ -163,18 +180,18 @@ func _cal(k: String, dongu: bool) -> void:
 	mus[mus_cur].play()
 
 ## ocak başında kaval ve davul (ezgi.gd): her akşam dört ezgiden biri; ocaktan uzaklaştıkça kısılır, hızlı oyunda çalmaz
-const EZGI_SN := 9.0
+const EZGI_SN := 18.0
 var ezg: AudioStreamPlayer
 var ezg_g := -1
 func _ezgi(g: Game, dt: float) -> void:
 	if not S.has("e_ezgi"):
 		return
 	if ezg == null:
-		ezg = AudioStreamPlayer.new()
-		ezg.bus = "Music"
+		ezg = _calar("Music")
 		ezg.stream = S["e_ezgi"]
-		add_child(ezg)
 	var cal: bool = not g.ezgi.is_empty() and g.speed == 1 and main.sim_running()
+	# akşam bitip herkes yatmaya giderken başlamış ezgi yarıda kesilmez, sonuna kadar biraz uzaktan gelir
+	var bitsin: bool = not cal and ezg.playing and g.is_night() and g.speed == 1 and main.sim_running() and not g.hostile_active() and g.wk() != "rain"
 	var gun := g.day + (1 if g.day_frac() > 0.5 else 0)
 	if cal and not ezg.playing and ezg_g != gun:
 		ezg_g = gun
@@ -185,13 +202,47 @@ func _ezgi(g: Game, dt: float) -> void:
 	var f := g.fire()
 	var c: Vector2 = main.cam.position - Game.iso(f.i + 0.5, f.j + 0.5)
 	var uzak: float = clampf(1.0 - (c.length() * main.cam.zoom.x - 260.0) / 700.0, 0.0, 1.0) * clampf((main.cam.zoom.x - 0.35) / 0.6, 0.35, 1.0)
-	var hedef: float = linear_to_db(maxf(0.001, uzak)) if cal else -60.0
+	var hedef: float = linear_to_db(maxf(0.001, uzak)) - (5.0 if bitsin else 0.0) if cal or bitsin else -60.0
 	ezg.volume_db = move_toward(ezg.volume_db, hedef, dt * (60.0 if cal else 30.0))
 	var son := EZGI_SN * (ezg_g % 4 + 1)
 	if ezg.volume_db <= -58.0 or ezg.get_playback_position() >= son - 0.05:
 		ezg.stop()
 
+## kameranın ortasına yakınlık (0 uzak … 1 yanı başında): dere, yanan ocak, dolu ağıl. Yarım saniyede bir bakılır.
+var yakin := {"a_dere": 0.0, "a_ates": 0.0, "a_suru": 0.0}
+var _yk_t := 0.0
+func _yakin(g: Game, dt: float) -> void:
+	_yk_t -= dt
+	if _yk_t > 0.0 or main.cam == null:
+		return
+	_yk_t = 0.5
+	var p: Vector2 = main.cam.get_screen_center_position()
+	var ci := (p.x / 32.0 + p.y / 16.0) * 0.5
+	var cj := (p.y / 16.0 - p.x / 32.0) * 0.5
+	# su: en yakın su karesi, 9 kareye kadar
+	var en := 99.0
+	for r in 10:
+		if float(r) > en:
+			break
+		for a in range(-r, r + 1):
+			for q in ([[a, -r], [a, r]] if absi(a) == r else [[a, -r], [a, r], [-r, a], [r, a]]):
+				var i := floori(ci) + int(q[0])
+				var j := floori(cj) + int(q[1])
+				if i >= 0 and j >= 0 and i < Game.N and j < Game.N and g.tiles[j * Game.N + i].t == "w":
+					en = minf(en, Vector2(q[0], q[1]).length())
+	yakin.a_dere = clampf(1.0 - maxf(0.0, en - 1.0) / 8.0, 0.0, 1.0)
+	var f := g.fire()
+	yakin.a_ates = 0.0 if g.sonuk() else clampf(1.0 - (Vector2(f.i + 0.5 - ci, f.j + 0.5 - cj).length() - 1.0) / 8.0, 0.0, 1.0)
+	var su := 0.0
+	for b in g.bld:
+		if b.k == "pen" and b.done:
+			var u := clampf(1.0 - (Vector2(b.i + 0.5 - ci, b.j + 0.5 - cj).length() - 1.0) / 9.0, 0.0, 1.0)
+			if u > su and not Game.Agil.hayvan(g, b).is_empty():
+				su = u
+	yakin.a_suru = su
+
 func _ambience(g: Game, dt: float) -> void:
+	_yakin(g, dt)
 	var s := g.season()
 	var night := g.is_night()
 	var rain: bool = g.weather != null and g.weather.k == "rain"
@@ -203,6 +254,11 @@ func _ambience(g: Game, dt: float) -> void:
 		"a_ruzgar": (-12.0 if s == 3 or (g.weather != null and g.weather.k == "harsh") else (-24.0 if s == 2 else -80.0)),
 		"a_yagmur": (-10.0 if rain else -80.0),
 	}
+	# yanı başındaki sesler: dere kışın donuk (kısık), ocak akşam ve gece öne çıkar, sürü gündüz
+	var kat := {"a_dere": -3.0 - (12.0 if s == 3 else 0.0) - (5.0 if rain else 0.0), "a_ates": 0.0 if night or g.hearth_time() else -7.0,
+		"a_suru": -80.0 if night or rain else -4.0}
+	for k in kat:
+		want[k] = kat[k] + linear_to_db(maxf(0.0001, yakin[k])) if yakin[k] > 0.06 and kat[k] > -79.0 else -80.0   # daha uzağı duyulmaz: boşuna çözülmesin
 	for k in amb:
 		var pl: AudioStreamPlayer = amb[k]
 		var t: float = want[k] + (linear_to_db(near) if want[k] > -79.0 and k != "a_yagmur" else 0.0)

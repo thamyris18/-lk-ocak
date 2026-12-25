@@ -191,7 +191,7 @@ func setup(game: Game, u) -> void:
 		key = ""
 		refresh.call_deferred())
 	ust.add_child(masal.p)
-	# çağ hazırlığı: yalnız kış kalınca 2 kış kazandıran büyük iş
+	# çağ hazırlığı: yalnız kış kalınca PREP_W kış kazandıran büyük iş
 	prep = Stil.is_karti(ui, "ic_cekic", "Çağ hazırlığı", "Yap")
 	prep.a = Stil.sar(Stil.yazi("", 13, Color(ui.INK, 0.75)), 13)
 	prep.a.size_flags_horizontal = Control.SIZE_EXPAND_FILL

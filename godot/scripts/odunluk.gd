@@ -4,11 +4,11 @@ extends RefCounted
 
 const KAT := 2      # 1 odun → 2 yakacak
 const PARTI := 3    # bir seferde yarılan odun
-const YER := 200    # odunluk başına istif
+const YER := 200    # odunluk başına istif (×GU: kış uzadı)
 const KISI := 3     # odunluk başına aynı anda çalışan (2 baltacı, sıkışınca 1 yardımcı)
 
 static func yer(g) -> int:
-	return YER * g.count("odunluk")
+	return roundi(YER * g.GU) * g.count("odunluk")
 
 ## ocağın kış sonuna kadar yakacağı (1 yakacak = 1 odunun ısısı)
 static func gunluk(g, kis := true) -> int:
@@ -23,7 +23,7 @@ static func bugun(g) -> int:
 
 static func ihtiyac(g) -> int:
 	if g.season() < 3:
-		return gunluk(g, false) * g.SDAYS + pisir(g) * mini(10, (3 - g.season()) * g.SDAYS - g.day % g.SDAYS)
+		return gunluk(g, false) * g.SDAYS + pisir(g) * mini(g.gs(10), (3 - g.season()) * g.SDAYS - g.day % g.SDAYS)
 	return gunluk(g) * (g.SDAYS - g.day % g.SDAYS)
 
 ## istifte olması istenen: kışlık ve yarısı kadar pay (sert kış), en çok odunluğun aldığı
@@ -38,9 +38,9 @@ static func odun_gerek(g, isi: int) -> int:
 static func yeter(g, isi: int) -> bool:
 	return int(g.st.yk) >= isi or (g.count("odunluk") > 0 and int(g.st.w) >= odun_gerek(g, isi))
 
-## iki günlük yakacak kalmadı (soğuk mevsimde ısınmaya, ötekilerde yemeğe göre): oduncu ve boştakiler de yarmaya koşar
+## gs(2) günlük yakacak kalmadı (soğuk mevsimde ısınmaya, ötekilerde yemeğe göre): oduncu ve boştakiler de yarmaya koşar
 static func acil(g) -> bool:
-	return int(g.st.yk) < (gunluk(g) if g.season() >= 2 else pisir(g)) * 2
+	return int(g.st.yk) < (gunluk(g) if g.season() >= 2 else pisir(g)) * g.gs(2)
 
 ## yapılara ayrılan odun: bahar ve yazda daha çok, kışın yakacak azsa hiç
 static func ayrilan(g) -> int:

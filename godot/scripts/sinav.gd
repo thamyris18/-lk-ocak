@@ -1,11 +1,12 @@
 extends RefCounted
-## Sınavlar: oturmuş köyün önüne 25–30 günde bir gelen, 7–14 gün önceden duyurulan zor günler (Huzurlu'da yok).
+## Sınavlar: oturmuş köyün önüne ~15 günde bir gelen, 4–10 gün önceden duyurulan zor günler (Huzurlu'da yok).
 ## Her sınavın üç hazırlığı vardır, gereken sayı köyün boyuyla büyür. Tutmayan her hazırlığın kendi bedeli olur;
 ## üçü de tamamsa köy kayıpsız atlatır ve ödül alır. Büyük akın da (horde_at) aynı pencerede üç hazırlıkla görünür.
 ## Bütün işlevler `g` (Game) üstünde çalışır. Durum: g.sinav = {next, k, at, n: gelen, tam: eksiksiz atlatılan, son,
 ## ates: büyük akında yakılacak bina, hz: o akındaki eksik hazırlık, agir: salgının ölüm katı, agir_g: köyün toparlanacağı gün (doğum durur)}.
 
-const AKIN_ONCE := 14 # büyük akın bu kadar gün kala listeye girer (kule ve silah yetişsin)
+const AKIN_ONCE := 14 # büyük akın gs(bu) kadar gün kala listeye girer (kule ve silah yetişsin)
+const UZAK := 10      # sınav en çok bu kadar gün önceden duyurulur (mevsim takvimi: kış, yaz ve sonbahar sınavı da sıraya girebilsin)
 const NUFUS := 20     # sınavlar bu kadar kişi olunca başlar (Orta Taş Çağı ile)
 const T := {
 	"kis": {"n": "Zorlu kış", "i": "ic_snow", "sc": "g_buzul", "w": "Kuşlar erken göçtü, hayvanların kürkü kalın. Yaşlılar çok sert bir kış bekliyor.",
@@ -25,6 +26,9 @@ const BEDEL := {
 	"salgin": ["f", 1.5, "Hastaları ayır ve iyi besle: kayıp yarıya iner"],
 	"fare": ["w", 1.5, "Depoların tabanını yenile: kayıp yarıya iner"],
 }
+
+static func akin_once(g) -> int:
+	return g.gs(AKIN_ONCE)
 
 static func bos() -> Dictionary:
 	return {"next": -1, "k": "", "at": 0, "n": 0, "tam": 0, "son": "", "ates": 0, "hz": -1, "agir": 0, "agir_g": -1}
@@ -47,11 +51,11 @@ static func olur(g) -> bool:
 static func acik(g) -> bool:
 	return olur(g) and int(g.sinav.next) >= 0
 
-## yaklaşan sınav: {k, at}; yoksa boş. Büyük akın AKIN_ONCE gün kala görünür.
+## yaklaşan sınav: {k, at}; yoksa boş. Büyük akın akin_once() gün kala görünür.
 static func simdi(g) -> Dictionary:
 	if not olur(g):
 		return {}
-	var akin: bool = g.horde_at > g.day and g.horde_at - g.day <= AKIN_ONCE
+	var akin: bool = g.horde_at > g.day and g.horde_at - g.day <= akin_once(g)
 	if g.sinav.k != "" and not (akin and g.horde_at < int(g.sinav.at)):
 		return {"k": g.sinav.k, "at": int(g.sinav.at)}
 	return {"k": "akin", "at": g.horde_at} if akin else {}
@@ -156,12 +160,12 @@ static func _mevsim(g, s: int, en_az: int) -> int:
 static func _gunu(g, k: String) -> int:
 	match k:
 		"kis":
-			return _mevsim(g, 3, 7)
+			return _mevsim(g, 3, g.gs(7))
 		"kurak":
-			return _mevsim(g, 1, 7)
+			return _mevsim(g, 1, g.gs(7))
 		"fare":
-			return _mevsim(g, 2, 6) + 2
-	return g.day + 9
+			return _mevsim(g, 2, g.gs(6)) + g.gs(2)
+	return g.day + g.gs(9)
 
 static func gun(g) -> void:
 	if not olur(g):
@@ -169,7 +173,7 @@ static func gun(g) -> void:
 	var s: Dictionary = g.sinav
 	if int(s.next) < 0:
 		if g.age >= 1 and g.vil.size() >= NUFUS:
-			s.next = g.day + 5
+			s.next = g.day + g.gs(5)
 		return
 	if s.k == "":
 		if g.day < int(s.next) or g.struggling():
@@ -179,7 +183,7 @@ static func gun(g) -> void:
 			if k == s.son or (k == "kurak" and g.count("field") == 0):
 				continue
 			var at := _gunu(g, k)
-			if at - g.day <= 14 and not (g.horde_at > 0 and absi(g.horde_at - at) < 4):   # büyük akınla üst üste gelmesin
+			if at - g.day <= UZAK and not (g.horde_at > 0 and absi(g.horde_at - at) < g.gs(4)):   # büyük akınla üst üste gelmesin
 				h.append([k, at])
 		if h.is_empty():
 			return
@@ -188,11 +192,11 @@ static func gun(g) -> void:
 		s.at = sec[1]
 		g.toast.emit("%s (%s kaldı): %s Hazırlık listesi sağ üstte." % [T[s.k].n, kalan(g, {"at": s.at}), T[s.k].w], true)
 		return
-	if g.day == int(s.at) - 3:
+	if g.day == int(s.at) - g.gs(3):
 		var e := eksik(g, s.k)
 		if not e.is_empty():
 			var a := isler(g, s.k)
-			g.toast.emit("%s 3 gün sonra. Eksik: %s." % [T[s.k].n, ", ".join(e.map(func(q): return "%s %d/%d" % [a[q][0].to_lower(), a[q][1], a[q][2]]))], true)
+			g.toast.emit("%s %d gün sonra. Eksik: %s." % [T[s.k].n, g.gs(3), ", ".join(e.map(func(q): return "%s %d/%d" % [a[q][0].to_lower(), a[q][1], a[q][2]]))], true)
 	if g.day >= int(s.at) and g.event == null:
 		g.event = kart(g)
 		g.last_event = g.day
@@ -217,7 +221,7 @@ static func kart(g) -> Dictionary:
 		y.append(("Hazır: %s." % a[q][0].to_lower()) if not ek.has(q) else ("Eksik: %s (%d/%d). %s." % [a[q][0].to_lower(), a[q][1], a[q][2], a[q][3]]))
 	e.d = T[k].d + "\n" + "\n".join(y)
 	if ek.size() > 0:
-		e.d += "\nKöy %d gün toparlanamaz, bebek doğmaz." % (4 * ek.size())
+		e.d += "\nKöy %d gün toparlanamaz, bebek doğmaz." % (g.gs(4) * ek.size())
 	if ek.is_empty():
 		e.t += ": hazırdık"
 		e.o = ["Ocak başında kutlayalım (keyif artar)", "Bundan ders çıkaralım (+%d bilgi)" % _bilgi(g)]
@@ -286,7 +290,7 @@ static func coz(g, e: Dictionary, c: int) -> void:
 		g.sinav.agir = maxi(1, roundi(ek.size() * 2 * (0.5 if c == 1 and f < sert(g) else 1.0)))
 	else:
 		g.sinav.agir = 0
-	g.sinav.agir_g = g.day + 4 * ek.size()   # köy toparlanana kadar bebek doğmaz
+	g.sinav.agir_g = g.day + g.gs(4) * ek.size()   # köy toparlanana kadar bebek doğmaz
 	g.add_mood(-6 * ek.size(), 6)
 	g.toast.emit("%s: %s." % [T[k].n, ", ".join(o)], true)
 	g.Oyku.yaz(g, "zor", "%s: %s." % [T[k].n, ", ".join(o)])

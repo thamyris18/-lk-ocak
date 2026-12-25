@@ -1,16 +1,16 @@
 ## Arı kovanı ve elma ağacı: yıl içinde yavaş yavaş veren, toplayıcı ile otçunun hasat ettiği yapılar.
 ## Kovan (b.bal): ilkbahar ve yazın bal biriktirir; çiçeklik, tarla ve elma ağacı yakınsa daha hızlı. Bal şifa olur (ot
 ## yoksa), her gün sofraya biraz konur (yiyecek çeşidi), şölende dağıtılır.
-## Elma ağacı (b.dk: dikildiği gün, b.el: dalındaki elma): 1. yıl fidan, 2. yıl genç, sonra her sonbahar elma verir.
+## Elma ağacı (b.dk: dikildiği gün, b.el: dalındaki elma): yarım yıl fidan, yarım yıl genç, sonra her sonbahar elma verir.
 const BAL_YER := 8.0
 const BAL_AL := 3.0       # bu kadar birikince alınır
 const YAKIN := 36.0       # çiçek ve kovan etkisi (kare uzaklığın karesi)
-const ELMA := 9
+const ELMA := 9          # ×GU (yıl uzadı)
 const YUK := 4
 
 static func evre(g, b: Dictionary) -> int:   # 0 fidan, 1 genç, 2 büyük
 	var y: int = g.day - int(b.get("dk", g.day))
-	return 0 if y < g.SDAYS * 3 else (1 if y < g.SDAYS * 6 else 2)
+	return 0 if y < g.SDAYS * 2 else (1 if y < g.SDAYS * 4 else 2)
 
 static func bal_hizi(g, b: Dictionary) -> float:
 	if g.season() > 1:
@@ -20,7 +20,7 @@ static func bal_hizi(g, b: Dictionary) -> float:
 	for o in g.bld:
 		if o.done and (o.k == "ciceklik" or o.k == "bahce" or (o.k == "field" and o.stage == "growing")) and g.d2(o.i, o.j, b.i, b.j) <= YAKIN:
 			c += 1
-	return h + 0.15 * mini(c, 4)
+	return (h + 0.15 * mini(c, 4)) * g.GU
 
 static func gun(g) -> void:
 	for b in g.bld:
@@ -34,15 +34,15 @@ static func gun(g) -> void:
 			if g.season() == 2 and evre(g, b) == 2:
 				if int(b.get("ey", -1)) != g.day / (g.SDAYS * 4):
 					b.ey = g.day / (g.SDAYS * 4)
-					b.el = ELMA + (3 if g.bld.any(func(o): return o.k == "ari" and o.done and g.d2(o.i, o.j, b.i, b.j) <= YAKIN) else 0)
+					b.el = roundi((ELMA + (3 if g.bld.any(func(o): return o.k == "ari" and o.done and g.d2(o.i, o.j, b.i, b.j) <= YAKIN) else 0)) * g.GU)
 					if not g.first.has("elma"):
 						g.first.elma = 1
 						g.toast.emit("Elma ağacı ilk meyvesini verdi: toplayıcılar toplar.", false)
 			elif int(b.get("el", 0)) > 0:
 				b.el = 0   # toplanmayan elma düştü
-	# sofrada bal: 12 kişiye 1
+	# sofrada bal: 12 kişiye 1 (×GU)
 	if g.day > 0 and g.vil.size() > 0:
-		var n := ceili(g.vil.size() / 12.0)
+		var n := ceili(g.vil.size() / 12.0 * g.GU)
 		if int(g.st.bl) >= n + 2:
 			g.st.bl = int(g.st.bl) - n
 			g.food_today["bal"] = 1
@@ -107,5 +107,5 @@ static func ozet(g, b: Dictionary) -> String:
 		return "Kovanda %d bal · depoda %d%s" % [floori(float(b.get("bal", 0.0))), int(g.st.bl), " · günde %.1f" % bal_hizi(g, b) if s < 2 else " · arılar ilkbahar ve yazın çalışır"]
 	var e := evre(g, b)
 	if e < 2:
-		return "%s: %d gün sonra meyve verecek yaşa gelir." % [["Fidan", "Genç ağaç"][e], g.SDAYS * 6 - (g.day - int(b.get("dk", g.day)))]
-	return "Dalında %d elma" % int(b.el) if int(b.get("el", 0)) > 0 else "Her sonbahar %d elma verir%s" % [ELMA, "" if g.bld.any(func(o): return o.k == "ari" and o.done and g.d2(o.i, o.j, b.i, b.j) <= YAKIN) else "; yakınında kovan olursa 3 fazla"]
+		return "%s: %d gün sonra meyve verecek yaşa gelir." % [["Fidan", "Genç ağaç"][e], g.SDAYS * 4 - (g.day - int(b.get("dk", g.day)))]
+	return "Dalında %d elma" % int(b.el) if int(b.get("el", 0)) > 0 else "Her sonbahar %d elma verir%s" % [roundi(ELMA * g.GU), "" if g.bld.any(func(o): return o.k == "ari" and o.done and g.d2(o.i, o.j, b.i, b.j) <= YAKIN) else "; yakınında kovan olursa 3 fazla"]

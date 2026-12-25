@@ -3,8 +3,8 @@
 ## Durum Game.saga içinde (kayda girer); haritadaki kalıcı izler Game.marks. Bütün işlevler `g` (Game) üstünde çalışır.
 extends RefCounted
 
-const GAP := [6, 6, 7, 7, 6]     # iş bitince sonraki karta kadar en az gün (bölüme göre)
-const ARA := 16                   # iki hikâye arası gün
+const GAP := [6, 6, 7, 7, 6]     # iş bitince sonraki karta kadar en az gs(bu) gün (bölüme göre)
+const ARA := 16                   # iki hikâye arası gün, gs() ile
 const KISI := 3                   # işaretli yere giden kafile
 
 ## iş türleri: yer (haritada işaretli yere kafile), st (stokta bulunsun), c (sayaç: av, balık, hasat, ritüel),
@@ -297,22 +297,22 @@ const SAGA := [
 
 ## kalıcı armağanlar: [ad, ne işe yarar]
 const PERK := {
-	"kardes": ["Kardeş ocak", "10 günde bir armağan yollar"],
+	"kardes": ["Kardeş ocak", "5 günde bir armağan yollar"],
 	"avci": ["Kara Pençe'nin postu", "avcılar %6 hızlı"],
 	"bekci": ["Sessiz bekçi", "kurtlar %25 seyrek gelir"],
-	"halka": ["Taş halka", "günde +1,5 kültür"],
-	"halkam": ["Çınlayan taş halka", "günde +2,5 kültür"],
+	"halka": ["Taş halka", "günde +3 kültür"],
+	"halkam": ["Çınlayan taş halka", "günde +5 kültür"],
 	"bereket": ["Kara toprak", "tarla işi %6 hızlı"],
 	"gol": ["Buzun gölü", "balıkçılar %10 hızlı"],
 	"dokum": ["Daru'nun sırrı", "bütün işler %3 hızlı"],
-	"yol": ["Daru'nun çırakları", "15 günde bir bakır ve deri yollar"],
-	"deniz": ["Denizi görenler", "günde +3 kültür"],
+	"yol": ["Daru'nun çırakları", "8 günde bir bakır ve deri yollar"],
+	"deniz": ["Denizi görenler", "günde +6 kültür"],
 	"kabuk": ["Deniz kabukları", "herkesin keyfi +2"],
-	"el": ["El izleri mağarası", "10 günde bir +1 bilgi"],
+	"el": ["El izleri mağarası", "5 günde bir +1 bilgi"],
 	"coban": ["Alaz'ın kavalı", "çobanlar %15 hızlı, kurtlar %15 seyrek"],
-	"gezgin": ["Alaz'ın yolu", "10 günde bir yün ve yiyecek bırakır"],
+	"gezgin": ["Alaz'ın yolu", "5 günde bir yün ve yiyecek bırakır"],
 	"kehribar": ["Güneş taşı direği", "tüccar kafilesi daha sık uğrar"],
-	"gunes": ["Güneş taşları", "günde +2 kültür"],
+	"gunes": ["Güneş taşları", "günde +4 kültür"],
 	"kul": ["Dağın külü", "tarla işi %10 hızlı"],
 }
 ## haritadaki yerler: [ad, çevresinde boş kalacak yarıçap]
@@ -360,34 +360,34 @@ static func gun(g) -> void:
 	var s: Dictionary = g.saga
 	# kalıcı armağanlar
 	if s.perk.has("halka"):
-		g.cult += 1.5
+		g.cult += 1.5 * g.GU
 	if s.perk.has("halkam"):
-		g.cult += 2.5
+		g.cult += 2.5 * g.GU
 	if s.perk.has("deniz"):
-		g.cult += 3.0
-	if s.perk.has("kardes") and g.day % 10 == 0:
+		g.cult += 3.0 * g.GU
+	if s.perk.has("kardes") and g.day % g.gs(10) == 0:
 		var r := "f" if g.st.f < g.scap() * 0.7 else "h"
 		var n := 12 if r == "f" else 4
 		g.st[r] += n
 		g.toast.emit("Kardeş ocaktan armağan geldi: +%d %s." % [n, "yiyecek" if r == "f" else "deri"], false)
 	if s.perk.has("gunes"):
-		g.cult += 2.0
-	if s.perk.has("el") and g.day % 10 == 5:
+		g.cult += 2.0 * g.GU
+	if s.perk.has("el") and g.day % g.gs(10) == g.gs(5):
 		g.gain_kp(1, "mağaradaki el izleri")
-	if s.perk.has("gezgin") and g.day % 10 == 2:
+	if s.perk.has("gezgin") and g.day % g.gs(10) == g.gs(2):
 		g.st.yu = int(g.st.get("yu", 0)) + 3
 		g.st.f += 12
 		g.toast.emit("Alaz sürüsüyle uğradı: +3 yün, +12 yiyecek.", false)
-	if s.perk.has("yol") and g.day % 15 == 0:
+	if s.perk.has("yol") and g.day % g.gs(15) == 0:
 		g.st.cu += 1
 		g.st.h += 4
 		g.toast.emit("Daru'nun çırakları selam yolladı: +1 bakır, +4 deri.", false)
 	if s.ph == "is":
 		_is_gun(g)
-	if s.k != "" or g.age < 1 or not acik(g) or (g.tut >= 0 and g.day < 60):
+	if s.k != "" or g.age < 1 or not acik(g) or (g.tut >= 0 and g.day < g.gs(60)):
 		return
 	if int(s.next) == 0:
-		s.next = g.day + 6
+		s.next = g.day + g.gs(6)
 	if g.day < int(s.next):
 		return
 	for x in SAGA:
@@ -407,26 +407,26 @@ static func _is_gun(g) -> void:
 	var tk: Dictionary = g.saga.tk
 	if tk.t == "st" and not g.hostile_active():
 		var fc: Dictionary = g.forecast()
-		var alt: int = {"w": maxi(20, int(fc.wood_req) if g.season() >= 2 else 20), "s": 15, "f": g.vil.size() * 6}[tk.r]
-		var p: int = clampi(int(g.st[tk.r]) - alt, 0, mini(ceili(tk.n / 8.0), int(tk.n) - int(tk.v)))
+		var alt: int = {"w": maxi(20, int(fc.wood_req) if g.season() >= 2 else 20), "s": 15, "f": roundi(g.vil.size() * 6 * g.GU)}[tk.r]
+		var p: int = clampi(int(g.st[tk.r]) - alt, 0, mini(ceili(tk.n / 8.0 * g.GU), int(tk.n) - int(tk.v)))
 		g.st[tk.r] -= p
 		tk.v = int(tk.v) + p
 	var gec: int = g.day - int(g.saga.get("isg", g.day))
-	if gec < 30:
+	if gec < g.gs(30):
 		return
 	if tk.t == "yer":
-		if gec % 5 == 0:
+		if gec % g.gs(5) == 0:
 			git(g)       # oyuncu unuttuysa kafile kendi toplanır
-	elif gec % 30 == 0 and int(tk.n) > 1:
+	elif gec % g.gs(30) == 0 and int(tk.n) > 1:
 		tk.n = ceili(int(tk.n) / 2.0)
 		tk.ad = tk.ad.replace(str(int(tk.n) * 2), str(int(tk.n)))
 		g.toast.emit("Bütün köy hikâye işine el verdi: iş yarıya indi.", false)
-	if gec >= 100:
+	if gec >= g.gs(100):
 		_bitti(g)
 
 ## bugün hikâye kartı açılsın mı (new_day olay sırasında sorulur)
 static func sira(g) -> bool:
-	return g.saga.k != "" and g.saga.ph == "kart" and g.day >= int(g.saga.at) and acik(g) and g.day - g.last_event >= 2 and not g.hostile_active() and g.vil.size() >= 4
+	return g.saga.k != "" and g.saga.ph == "kart" and g.day >= int(g.saga.at) and acik(g) and g.day - g.last_event >= g.gs(2) and not g.hostile_active() and g.vil.size() >= 4
 
 static func kart(g) -> Dictionary:
 	var b := bolum(g)
@@ -512,7 +512,7 @@ static func _bitir(g, tam: bool) -> void:
 	g.saga.tk = {}
 	g.saga.site = null
 	g.saga.eski = {}
-	g.saga.next = g.day + ARA
+	g.saga.next = g.day + g.gs(ARA)
 
 # ---------------- işler ----------------
 static func _is_ver(g, t0: Dictionary) -> void:
@@ -581,7 +581,7 @@ static func _bitti(g) -> void:
 			v.job = null
 			v.path = []
 	var sonraki := bolum(g)
-	g.saga.at = g.day + int(sonraki.get("gun", GAP[mini(c, GAP.size() - 1)]))
+	g.saga.at = g.day + g.gs(int(sonraki.get("gun", GAP[mini(c, GAP.size() - 1)])))
 	g.saga.tk = {}
 
 # ---------------- haritadaki yer ----------------

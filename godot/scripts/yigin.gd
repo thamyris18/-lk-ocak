@@ -24,7 +24,7 @@ static func bos(g, r: String) -> int:
 	if MAL.has(r):
 		return maxi(0, mal_yer(g) - int(g.st[r]))
 	if r == "sm":
-		return maxi(0, g.Agil.YER * g.count("pen") - int(g.st.sm))
+		return maxi(0, g.Agil.saman_yer(g) - int(g.st.sm))
 	return 9999
 
 ## depoya n tane koyar, sığanı döner; sığmayan için arada bir uyarır
@@ -32,7 +32,7 @@ static func koy(g, r: String, n: int, x: float, y: float) -> int:
 	var a := mini(n, bos(g, r))
 	g.st[r] = int(g.st.get(r, 0)) + a
 	if a < n and r != "sm" and g.warned.get("full" + r, -1) <= g.day:
-		g.warned["full" + r] = g.day + 4
+		g.warned["full" + r] = g.day + g.gs(4)
 		g.say("Depolar dolu: %s sığmıyor. Yeni depo kur%s." % [g.RESN[r], " ya da ambara yükselt" if g.tech.has("ambar") else ""], true, x, y)
 	return a
 

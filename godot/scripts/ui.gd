@@ -1734,7 +1734,7 @@ func _refresh() -> void:
 	lbl.wa.add_theme_color_override("font_color", Color("ff9b7a") if st.get("wa", 0) < g.water_need() else (Color("ffd75e") if st.get("wa", 0) >= g.wcap() else INK))
 	var cp := g.scap()
 	var FULL := Color("ffd75e")
-	lbl.f.add_theme_color_override("font_color", Color("ff9b7a") if g.yiyecek() < pop * 2 else (FULL if g.sofra() >= cp else INK))
+	lbl.f.add_theme_color_override("font_color", Color("ff9b7a") if g.yiyecek() < pop * 2 * Game.GU else (FULL if g.sofra() >= cp else INK))
 	lbl.w.add_theme_color_override("font_color", Color("ff9b7a") if yk_az and st.w < 10 else (FULL if st.w >= cp else INK))
 	lbl.s.add_theme_color_override("font_color", FULL if st.s >= cp else INK)
 	var danger := ""
@@ -1776,7 +1776,7 @@ func _refresh() -> void:
 		render_depo()
 	var IYI := Color("8fc653")
 	var KOTU := Color("e5664a")
-	for e in [["yk", st.yk, maxi(1, Game.Odun.yer(g)), yk_az], ["w", st.w, cp, yk_az and st.w < 10], ["s", st.s, cp, false], ["f", g.sofra(), cp, g.yiyecek() < pop * 2], ["wa", st.get("wa", 0), g.wcap(), st.get("wa", 0) < g.water_need()], ["p", pop, maxi(1, g.cap()), false], ["h", ah, 100, ah < 35]]:
+	for e in [["yk", st.yk, maxi(1, Game.Odun.yer(g)), yk_az], ["w", st.w, cp, yk_az and st.w < 10], ["s", st.s, cp, false], ["f", g.sofra(), cp, g.yiyecek() < pop * 2 * Game.GU], ["wa", st.get("wa", 0), g.wcap(), st.get("wa", 0) < g.water_need()], ["p", pop, maxi(1, g.cap()), false], ["h", ah, 100, ah < 35]]:
 		ust_c[e[0]].renk_ver(KOTU if e[3] else (Color("ffd75e") if e[1] >= e[2] and e[0] != "h" else (IYI if e[0] != "h" or ah >= 60 else FIRE)))
 		ust_c[e[0]].o = clampf(float(e[1]) / float(e[2]), 0.0, 1.0)
 	gok.ver(g.day_frac(), g.season())
@@ -1830,7 +1830,7 @@ func acik_yazi(k: String) -> Array:
 	match k:
 		"f":
 			return ["Yiyecek %d/%d" % [g.sofra(), g.scap()], ("Köyün yemeği. Günde %d yenir, tahıl ve unla %d gün yeter." if int(st.ta) + int(st.un) > 0 else "Köyün yemeği. Günde %d yenir, %d gün yeter.") % [fc.eat_now, fc.food_days],
-				"Az kaldı: toplayıcı, avcı ya da çiftçi ata." if g.yiyecek() < g.vil.size() * 2 else (dolu if g.sofra() >= g.scap() else "")]
+				"Az kaldı: toplayıcı, avcı ya da çiftçi ata." if g.yiyecek() < g.vil.size() * 2 * Game.GU else (dolu if g.sofra() >= g.scap() else "")]
 		"wa":
 			return ["Su %d/%d" % [int(st.wa), g.wcap()], "Köylüler içer. Günde %d gider, sucular taşır." % g.water_need(),
 				"Az kaldı: sucu ata, uzaksa kuyu kur." if st.wa < g.water_need() else ("Kaplar dolu. Depo ve çömlek yeri artırır." if st.wa >= g.wcap() else "")]
@@ -1987,7 +1987,7 @@ func _depo_yer(r: String) -> int:
 	match r:
 		"yk": return Game.Odun.yer(g)
 		"ot": return Game.Sifa.yer(g)
-		"sm": return Game.Agil.YER * g.count("pen")
+		"sm": return Game.Agil.saman_yer(g)
 		"un": return Game.Zin.UN_YER * g.count("ogut")
 	return 0
 
@@ -2193,7 +2193,7 @@ func _card() -> void:
 		if o.has("to"):
 			t = "Yabani " + Game.EKIN[o.to].n.to_lower()
 		if o.k == "tree":
-			d = ("%d odun kaldı" % o.amt + (" · YANIYOR" if o.get("burn", 0.0) > 0 else "")) if o.amt > 0 else ("%s, yaklaşık %d gün sonra yeniden büyür%s" % ["Fidan" if o.has("fd") else "Yandı" if o.get("burnt", false) else "Kesildi", maxi(1, ceili((20 - o.rg) / float(Game.Orm.BOY if o.has("fd") else 1))), "" if o.has("fd") else " (ormancı hızlandırır)"])
+			d = ("%d odun kaldı" % o.amt + (" · YANIYOR" if o.get("burn", 0.0) > 0 else "")) if o.amt > 0 else ("%s, yaklaşık %d gün sonra yeniden büyür%s" % ["Fidan" if o.has("fd") else "Yandı" if o.get("burnt", false) else "Kesildi", maxi(1, ceili((20 - o.rg) / float(Game.Orm.buyume(g, o)))), "" if o.has("fd") else " (ormancı hızlandırır)"])
 		elif o.k == "rock":
 			d = "%d taş kaldı" % o.amt
 		else:
@@ -2228,7 +2228,7 @@ func _card() -> void:
 		elif not b.done:
 			d = "İnşa ediliyor: %%%d%s" % [int(b.prog / g.work_of(b) * 100), " · öncelikli" if b.pri else ""]
 		elif b.k == "pottery":
-			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, g.st.p * 10]
+			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, roundi(g.st.p * 10 * Game.GU)]
 		elif b.k == "workshop":
 			d = "%d alet (%d yetişkin) · %s: ömrü %d gün · iş hızı +%%%d" % [g.st.t, g.adults().size(), g.alet_ad().to_lower(), int(Game.TOOL_OM[clampi(roundi(g.tq), 0, 3)]), roundi((g.tool_mult() - 1) * 100)]
 			var ek := Game.Don.eksik(g)
@@ -2275,7 +2275,7 @@ func _card() -> void:
 		elif b.k == "fire":
 			d = "İstifte %d yakacak · bugün %d yanar\nKış sonuna kadar %d gerek%s" % [int(g.st.yk), Game.Odun.bugun(g), Game.Odun.ihtiyac(g), "" if g.count("odunluk") > 0 else ": Odunluk kur"]
 		elif b.k == "totem":
-			d = "Mutluluk +%d · 8 günde bir bilgi verir" % g.faith_bonus()
+			d = "Mutluluk +%d · %d günde bir bilgi verir" % [g.faith_bonus(), Game.gs(8)]
 		else:
 			d = Game.BD[b.k].desc.replace(" Art arda dokunarak çiz.", "")
 	# ağaç, kaya, çalı: küçük tek satırlık kart, 5 sn dokunulmazsa kendiliğinden kapanır
@@ -2783,7 +2783,7 @@ func render_kab() -> void:
 		"Gelişim: %s · %d bilgi · %d buluş" % [Game.AGES[g.age], g.kp, g.tech.size()],
 		"Kültür: %d / %d (Tunç Çağı'nda kültür zaferi) · İnanç: %s" % [int(g.cult), Game.CULT_WIN, (Game.FAITHS[g.faith].n + " (" + Game.FAITHS[g.faith].d + ")") if g.faith != "" else "henüz seçilmedi (Gelişim: Atalar ruhu)"],
 		"Ölüler: %d gömülmeyi bekliyor · %d mezarlık" % [g.bodies.size(), g.count("grave")],
-		"Akıncı kampı: %s%s · %d tuzak" % [("%s yönde (dokunup saldırabilirsin)" % g.dir_word(g.camp.x, g.camp.y)) if g.camp != null else "bilinmiyor", (" · büyük akına %d gün" % (g.horde_at - g.day)) if g.horde_at > 0 and g.horde_at - g.day <= 7 else "", g.count("trap")],
+		"Akıncı kampı: %s%s · %d tuzak" % [("%s yönde (dokunup saldırabilirsin)" % g.dir_word(g.camp.x, g.camp.y)) if g.camp != null else "bilinmiyor", (" · büyük akına %d gün" % (g.horde_at - g.day)) if g.horde_at > 0 and g.horde_at - g.day <= Game.Sinav.akin_once(g) else "", g.count("trap")],
 		"Av baskısı: %s · %d ormancı kulübesi%s" % [g.hunt_word(), g.count("forester"), " · yangın var!" if not g.burning.is_empty() or not g.bburn.is_empty() else ""],
 	]
 	var tl := []
@@ -3866,7 +3866,7 @@ func show_age(a: int) -> void:
 	if a == 3:
 		son += "Komşularla ticaret ve ittifak artık mümkün."
 	if a == 4:
-		son += "Son hedefler: taş anıt, %d kültür ya da bütün komşularla iki yıl süren birlik." % Game.CULT_WIN
+		son += "Son hedefler: taş anıt, %d kültür ya da bütün komşularla bir yıl süren birlik." % Game.CULT_WIN
 	age_n.text = son.strip_edges()
 	age_n.visible = son != ""
 	age_box.visible = true
@@ -3985,7 +3985,7 @@ func open_newg() -> void:
 	newg_adb.text = "Köyün adı: " + newg_ad
 	newg.visible = true
 
-const SCEN_ALT := {"": "kendi hızında", "vadi": "sakin, tehlikesiz", "kuzey": "hep sert kış", "mamut": "12 büyük av", "surgun": "3 kişi, 3 akın", "gunluk": "herkese aynı harita", "kosu": "40 günde çağ atla"}
+const SCEN_ALT := {"": "kendi hızında", "vadi": "sakin, tehlikesiz", "kuzey": "hep sert kış", "mamut": "12 büyük av", "surgun": "3 kişi, 3 akın", "gunluk": "herkese aynı harita", "kosu": "20 günde çağ atla"}
 
 func _sync_newg() -> void:
 	for k in 3:
@@ -4013,7 +4013,7 @@ func _sync_newg() -> void:
 	if newg_scen == "gunluk":
 		var dk := Time.get_date_string_from_system()
 		var dg: Array = Game.DAILY[Game.daily_seed_for(dk) % Game.DAILY.size()]
-		newg_desc.text = "Bugün (%s): %s, 30 gün içinde.%s\nZorluk Normal. Şimdiki köyün Kayıtlar'da kalır." % [main._tarih(dk), dg[2], (" En iyin: %d gün." % int(main.meta.daily[dk])) if main.meta.daily.has(dk) else ""]
+		newg_desc.text = "Bugün (%s): %s, %d gün içinde.%s\nZorluk Normal. Şimdiki köyün Kayıtlar'da kalır." % [main._tarih(dk), dg[2], Game.KOSU_GUN, (" En iyin: %d gün." % int(main.meta.daily[dk])) if main.meta.daily.has(dk) else ""]
 	perk_box.visible = newg_scen == "kosu"
 	if perk_box.visible:
 		var spent := 0
@@ -4348,7 +4348,7 @@ func render_goals() -> void:
 		rows.append(["Kültürü %d'e çıkar%s%s" % [Game.CULT_WIN, "" if g.age >= 4 else " (Tunç Çağı'nda sayılır)", (" · bu hızla %d gün" % kk) if kk > 0 else ""], mini(int(g.cult), Game.CULT_WIN), Game.CULT_WIN, ""])
 		var up := g.union_prog()
 		var bk := g.birlik_kalan()
-		rows.append(["Birlik zaferi tamam" if int(g.stats.get("uwin", 0)) == 1 else (("Bütün komşular müttefik · bozulmazsa %d gün kaldı" % bk) if bk >= 0 else "Bütün komşularla müttefik ol, iki yıl koru"), mini(up[0], up[1]), up[1], ""])
+		rows.append(["Birlik zaferi tamam" if int(g.stats.get("uwin", 0)) == 1 else (("Bütün komşular müttefik · bozulmazsa %d gün kaldı" % bk) if bk >= 0 else "Bütün komşularla müttefik ol, bir yıl koru"), mini(up[0], up[1]), up[1], ""])
 	while goal_rows.size() < rows.size():
 		var k := Stil.kutu([6, 2, 8, 2])
 		var h := HBoxContainer.new()
@@ -5996,7 +5996,7 @@ func render_tribes() -> void:
 	nl.text = ("%d kabile henüz bulunmadı: haritanın köşelerine izci ya da sefer gönder." % unk) if unk > 0 else "Akınlar en düşman komşudan gelir; hepsi dostsa akın olmaz."
 	if g.tech.has("ticaret"):
 		var u: Array = g.union_prog()
-		nl.text += "\nTicaret yolu: pazar yeri + 40 odun, 30 taş. İttifak: ilişki %d+, 40 yiyecek, 10 deri, 2 bakır. Birlik: %d/%d müttefik%s." % [Game.ALLY_REL, u[0], u[1], (" (birlik zaferine %d gün)" % g.birlik_kalan() if g.birlik_kalan() >= 0 else " (Tunç Çağı'nda hepsi iki yıl müttefik kalınca birlik zaferi)") if g.scen == "" and int(g.stats.get("uwin", 0)) == 0 else ""]
+		nl.text += "\nTicaret yolu: pazar yeri + 40 odun, 30 taş. İttifak: ilişki %d+, 40 yiyecek, 10 deri, 2 bakır. Birlik: %d/%d müttefik%s." % [Game.ALLY_REL, u[0], u[1], (" (birlik zaferine %d gün)" % g.birlik_kalan() if g.birlik_kalan() >= 0 else " (Tunç Çağı'nda hepsi bir yıl müttefik kalınca birlik zaferi)") if g.scen == "" and int(g.stats.get("uwin", 0)) == 0 else ""]
 	tribe_box.add_child(nl)
 
 var tribe_arm := -1

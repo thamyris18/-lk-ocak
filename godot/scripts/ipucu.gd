@@ -43,8 +43,8 @@ const ARA := 40.0      # iki ipucu arası (saniye)
 
 static func hazir(g, k: String) -> bool:
 	match k:
-		"odun": return g.day >= 2 and g.count("odunluk") == 0
-		"yigin": return g.yig.size() >= 2 and (g.day >= 8 or not g.Yig.dolu(g).is_empty())
+		"odun": return g.day >= g.gs(2) and g.count("odunluk") == 0
+		"yigin": return g.yig.size() >= 2 and (g.day >= g.gs(8) or not g.Yig.dolu(g).is_empty())
 	return g.tech.has(L[k].get("tech", ""))
 
 ## zincirdeki binalardan kurulmamış olanlar

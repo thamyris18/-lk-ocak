@@ -8,7 +8,7 @@ const MEVSIM_K := [0.5, 1.0, 1.35]         # zorluğa göre
 const ESIK := [78.0, 70.0, 66.0]           # bundan iyisi zamanla olağan sayılır
 const PAY := [0.5, 0.8, 0.85]              # esiğin üstünün ne kadarı olağanlaşır
 const TABAN := 55.0                        # alışma tek başına keyfi bunun altına indirmez
-const HIZ_ARTI := 0.09                     # günde ne kadar alışılır
+const HIZ_ARTI := 0.09                     # günde ne kadar alışılır (gp ile)
 const HIZ_EKSI := 0.05
 
 static func mevsim(g) -> float:
@@ -22,7 +22,7 @@ static func pay(g) -> float:
 static func gun(g, ham: float) -> void:
 	if g.alis < 0.0:   # yeni köy ya da eski kayıt: keyif birden düşmesin, haftalar içinde alışsın
 		g.alis = minf(ham, ESIK[g.diff])
-	g.alis += (ham - g.alis) * (HIZ_ARTI if ham > g.alis else HIZ_EKSI)
+	g.alis += (ham - g.alis) * g.gp(HIZ_ARTI if ham > g.alis else HIZ_EKSI)
 
 static func hedef(g, ham: float, p: float) -> float:
 	var x := ham - p
@@ -46,7 +46,7 @@ static func neden(g) -> Array:
 		["kış" if g.season() == 3 else ("ilkbahar" if g.season() == 0 else "hasat zamanı"), mevsim(g)],
 		["son olaylar", float(g.mood_bonus())], ["inanç yapıları", float(g.faith_bonus())], ["süsler", float(g.Sus.huzur(g))],
 		["sönük ocak", -15.0 if g.sonuk_d == g.day else 0.0],
-		["gömülmeyen ölüler", -3.0 * mini(3, g.bodies.filter(func(b): return g.day - b.d >= 2).size())]]
+		["gömülmeyen ölüler", -3.0 * mini(3, g.bodies.filter(func(b): return g.day - b.d >= g.gs(2)).size())]]
 	a = a.filter(func(q): return absf(q[1]) >= 1.5)
 	a.sort_custom(func(x, y): return absf(x[1]) > absf(y[1]))
 	return a

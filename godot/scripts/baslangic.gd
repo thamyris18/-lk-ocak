@@ -4,14 +4,14 @@ extends RefCounted
 ## kendilerine yetiyor, ilk kış ambarı boşaltıyordu. Bütün işlevler durağan, `g` = Game; durum g.stats.aile (kayda girer).
 
 const YIL := 20           # gün
-const ERKEN := 6          # ilk aile en erken bu gün
-const GEC := 14           # bu güne dek boş yer açılmazsa bahara kalır
+const ERKEN := 6          # ilk aile en erken gs(bu). gün
+const GEC := 14           # gs(bu). güne dek boş yer açılmazsa bahara kalır
 const AZIK := 12          # ailenin yanında getirdiği yiyecek
 
 static func olur(g) -> bool:
 	return not (g.scen in ["kosu", "gunluk"]) and not g.vil.is_empty()
 
-## ilk yıl çalılar dolu: her seferde bir avuç fazla. 20. günden 60. güne yavaşça biter (Zor'da daha seyrek)
+## ilk yıl çalılar dolu: her seferde bir avuç fazla. ilk yıldan sonra yavaşça biter (safe_k) (Zor'da daha seyrek)
 static func cali(g) -> int:
 	var p: float = (1.0 - g.safe_k()) * [1.0, 1.0, 0.75][g.diff]
 	return 1 if p > 0.0 and randf() < p else 0
@@ -21,17 +21,17 @@ static func yer(g) -> int:
 
 ## gün başı: yer yoksa bir kez haber verir; baharda iki kişi kendiliğinden katılır
 static func gun(g) -> void:
-	if not olur(g) or g.day > YIL + 14:
+	if not olur(g) or g.day > YIL + g.gs(14):
 		return
 	var a := int(g.stats.get("aile", 0))
-	if a == 0 and g.day == ERKEN - 1 and yer(g) < 2:
+	if a == 0 and g.day == g.gs(ERKEN) - 1 and yer(g) < 2:
 		g.toast.emit("Vadide yersiz bir aile dolaşıyor. Boş bir kulübemiz olursa ateşimize gelirler.", false)
 	if a < 2 and g.day > YIL and not g.tore.has("kapali") and yer(g) >= 1 and not g.hostile_active():
 		bahar(g)
 
 ## sırada ilk ailenin kartı var mı
 static func sira(g) -> bool:
-	return olur(g) and int(g.stats.get("aile", 0)) == 0 and g.day >= ERKEN and g.day <= GEC and yer(g) >= 2 and not g.hostile_active()
+	return olur(g) and int(g.stats.get("aile", 0)) == 0 and g.day >= g.gs(ERKEN) and g.day <= g.gs(GEC) and yer(g) >= 2 and not g.hostile_active()
 
 static func kart(g) -> Dictionary:
 	g.stats.aile = 1

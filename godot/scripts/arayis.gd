@@ -39,7 +39,7 @@ const T := {
 		"s": "Ağaçlara işaret kazınacak, herkes en kısa yolu bilecek."},
 	"ezgi": {"n": "Yeni ezgiler", "i": "ic_happy", "b": "", "e": "herkesin keyfi +%d", "p": 1, "r": "f", "yapi": "",
 		"s": "Akşamları ocak başında yeni bir ezgi denenecek."},
-	"boya": {"n": "Kök boyası", "i": "ik_dokuma", "b": "craft", "e": "10 günde +%d kültür", "p": 6, "r": "w", "yapi": "",
+	"boya": {"n": "Kök boyası", "i": "ik_dokuma", "b": "craft", "e": "5 günde +%d kültür", "p": 6, "r": "w", "yapi": "",
 		"s": "Köklerden kırmızı, kabuklardan sarı boya çıkarılacak."},
 }
 ## iş anahtarı → yol (Game.mult bunu sorar)
@@ -109,7 +109,7 @@ static func bedel(g, k: String) -> Array:
 	return [mini(EN_KP, 5 + 2 * int(g.age) + int(g.arayis.n)), T[k].r, 20 + ceili(g.vil.size() * 0.6)]
 
 static func sure(g, k: String) -> int:
-	return 5 + 2 * kademe(g, k)
+	return g.gs(5 + 2 * kademe(g, k))
 
 ## işi yapacak kişi: o becerinin en iyisi
 static func usta(g, k: String):

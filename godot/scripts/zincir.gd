@@ -28,14 +28,14 @@ static func tarif(g, k: String, b = null) -> Dictionary:
 ## Buluş için saklanan cevher {cu, sn, ad}: bilgisi yeten ama cevheri eksik ya da öğrenilmeyi bekleyen buluşun bedeli
 ## erimez (ocak birer birer eritince 3–6 cevher hiç birikmiyordu). Çağ buluşunda bilgi değil köy şartı sayılır:
 ## yalnız kış kaldıysa ve KIS_KALA kış ya da azı varsa saklanmaya başlar.
-const KIS_KALA := 10
+const KIS_KALA := 10   # gs() ile
 static func sakla(g) -> Dictionary:
 	var out := {"cu": 0, "sn": 0, "ad": ""}
 	for x in g.TECH:
 		if not x.has("cu") or g.tech.has(x.k) or x.age > g.age or (x.has("req") and not g.tech.has(x.req)) or (x.has("need") and g._age_done(x.age) < x.need):
 			continue
 		if x.has("up"):
-			if not g.age_reqs(x).all(func(r): return r[1] or (r[0] == "Kış atlat" and r[3] - r[2] <= KIS_KALA)):
+			if not g.age_reqs(x).all(func(r): return r[1] or (r[0] == "Kış atlat" and r[3] - r[2] <= g.gs(KIS_KALA))):
 				continue
 		elif g.kp < x.cost:
 			continue
@@ -55,7 +55,7 @@ static func sinir(g, k: String) -> int:
 		"dokum": return _kulce(g, tarif(g, k).ver == "tn")
 		"doku": return mini(g.Yig.mal_yer(g), 4 + g.vil.size() / 2)
 		"ogut": return UN_YER * g.count("ogut")
-		"firin": return mini(g.scap() - 6, maxi(40, ceili(g.vil.size() * g.DK * (12.0 if g.season() == 3 else 8.0))))   # ekmek bozulur: ~8 günlük yiyecek yeter, tahıl depoda durur
+		"firin": return mini(g.scap() - 6, maxi(40, ceili(g.vil.size() * g.DK * (12.0 if g.season() == 3 else 8.0) / g.GU)))   # ekmek bozulur: birkaç günlük yiyecek yeter, tahıl depoda durur
 		"derici": return mini(20 + g.vil.size(), g.Yig.mal_yer(g))
 	return 0
 
@@ -130,18 +130,18 @@ static func dene(g, v: Dictionary, k: String, kisi := KISI) -> bool:
 	v.job = {"type": "zin", "k": k, "b": best, "i": p.x, "j": p.y, "ph": "go"}
 	return true
 
-## köyün ekmeğine yetecek kişi (yönetim): bir fırıncı günde ~40 yiyecek, bir öğütücü ~32 un çıkarır
+## köyün ekmeğine yetecek kişi (yönetim): bir fırıncı günde ~80 yiyecek, bir öğütücü ~64 un çıkarır (45 saniyede 40 ve 32)
 static func kac_kisi(g, k: String, gunluk: int) -> int:
 	match k:
-		"firin": return maxi(1, ceili(gunluk / 40.0))
-		"ogut": return maxi(1, ceili(gunluk * 0.67 / 32.0))
+		"firin": return maxi(1, ceili(gunluk / (40.0 * g.GU)))
+		"ogut": return maxi(1, ceili(gunluk * 0.67 / (32.0 * g.GU)))
 	return 1
 
-## kalabalık köyde ekmek yetmiyorsa kurulması gereken fırın sayısı (yoksa 0): 2 fırıncı günde ~80 yiyecek
+## kalabalık köyde ekmek yetmiyorsa kurulması gereken fırın sayısı (yoksa 0): 2 fırıncı 45 saniyede ~80 yiyecek
 static func firin_az(g) -> int:
-	if not g.tech.has("ekmek") or g.vil.size() < 30 or g.lapa < 0.5 or int(g.st.ta) < g.vil.size() * 4:
+	if not g.tech.has("ekmek") or g.vil.size() < 30 or g.lapa < 0.5 or int(g.st.ta) < g.vil.size() * 4 * g.GU:
 		return 0
-	return maxi(0, ceili(g.forecast().eat_now / 80.0) - g.count("firin"))
+	return maxi(0, ceili(g.forecast().eat_now / (80.0 * g.GU)) - g.count("firin"))
 
 ## boştaki köylü: işçisi atanmamış binada bir kişi çalışır
 static func yardim(g, v: Dictionary) -> bool:

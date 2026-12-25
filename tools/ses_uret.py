@@ -1,6 +1,6 @@
-"""İlk Ocak sesleri: hepsi kodla üretilir (dışarıdan ses dosyası yok).
+"""İlk Ocak ortam sesleri (kuş, cırcır, rüzgâr, yağmur) ve efektler: kodla üretilir.
 Çıktı: godot/assets/ses/*.ogg (mono, 22050 Hz, Vorbis). Çalıştır: python3 tools/ses_uret.py
-Yalnız yeni müzikler (m_ilkbahar … m_senlik): python3 tools/ses_uret.py muzik
+Müzik artık burada üretilmez: tools/muzik_orkestra.py gerçek çalgı kayıtlarıyla çalar. Buradaki track_* işlevleri ezgilerin ilk taslağıdır, dosya yazmaz.
 Müzik: flüt + çerçeve davulu + dem (beşli pentatonik, Re); yeni parçalarda lir, ahşap davul, mırıltı korosu, çıngırak da var. Ortam: kuş, cırcırböceği, rüzgâr, yağmur.
 Efektler: tık, inşaat, balta, taş, olay, boru, kurt, doğum, ölüm, çağ, buluş, su sıçraması.
 """
@@ -526,15 +526,6 @@ def sfx_all():
 
 
 if __name__ == "__main__":
-    import sys
-    from multiprocessing import Pool
-    with Pool(4) as p:
-        p.map(yeni_muzik, YENI)
-    if "muzik" in sys.argv:
-        sys.exit()
-    save("m_gun", track_day(), 0.75)
-    save("m_gece", track_night(), 0.7)
-    save("m_tehlike", track_danger(), 0.8)
     save("a_kus", amb_birds(), 0.6)
     save("a_cekirge", amb_crickets(), 0.45)
     save("a_ruzgar", amb_wind(), 0.6)

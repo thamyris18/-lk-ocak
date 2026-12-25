@@ -1,6 +1,6 @@
 extends RefCounted
 ## Maden yatakları: bulunan bakır damarı, obsidyen yatağı ve tuz kaynağından taşçı gidip kazar, sırtında getirir.
-## Yataklar tükenmez; her yatak iki günde bir sefer verir; az taşçılı köyde bütün yataklara günde tek sefer yapılır. Çakmaktaşı ayrıca kaya kırarken de çıkar (CAKMAK).
+## Yataklar tükenmez; her yatak günde bir sefer verir; az taşçılı köyde bütün yataklara günde iki sefer yapılır. Çakmaktaşı ayrıca kaya kırarken de çıkar (CAKMAK).
 ## Cevherin külçeye dökülmesi zincir.gd'de ("dokum"). Bütün işlevler `g` (Game) üstünde çalışır.
 
 const Y := {
@@ -8,21 +8,21 @@ const Y := {
 	"obsidian": {"r": "fl", "n": 5, "ist": 25, "age": 1, "is": "Obsidyen koparıyor"},
 	"salt": {"r": "tz", "n": 6, "ist": 18, "age": 0, "is": "Tuz topluyor"},
 }
-const ARA := 2         # aynı yatağa kaç günde bir gidilir
+const ARA := 2         # aynı yatağa gs(bu) günde bir gidilir
 const CAKMAK := 0.25   # kırılan her kayadan çakmaktaşı çıkma olasılığı (Orta Taş'tan sonra)
 
 static func gerek(g, sp: Dictionary) -> bool:
 	if not sp.found or not Y.has(sp.spk):
 		return false
 	var y: Dictionary = Y[sp.spk]
-	return g.age >= y.age and int(g.st[y.r]) < y.ist and g.Yig.bos(g, y.r) > 0 and int(sp.get("kd", -9)) + ARA <= g.day
+	return g.age >= y.age and int(g.st[y.r]) < y.ist and g.Yig.bos(g, y.r) > 0 and int(sp.get("kd", -9)) + g.gs(ARA) <= g.day
 
 static func dene(g, v: Dictionary) -> bool:
 	if g.day_frac() > 0.6 or g.hostile_active():
 		return false   # yol uzun: akşama kalmasın
 	var ts: int = g.vil.filter(func(o): return o.role == "stone").size()
-	if int(g.st.s) < (20 if ts < 3 else 8) or (ts < 3 and g.specs.any(func(q): return int(q.get("kd", -9)) == g.day)):
-		return false   # tek taşçı bütün gününü yolda geçirmesin: önce taş, günde bir sefer
+	if int(g.st.s) < (20 if ts < 3 else 8) or (ts < 3 and g.specs.filter(func(q): return int(q.get("kd", -9)) == g.day).size() >= roundi(g.GU)):
+		return false   # tek taşçı bütün gününü yolda geçirmesin: önce taş, günde GU sefer
 	for sp in g.specs:
 		if not gerek(g, sp) or g.vil.any(func(o): return o.job != null and o.job.type == "kaz" and is_same(o.job.sp, sp)):
 			continue
@@ -58,9 +58,9 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 			g.first.cu_mine = 1
 	g.to_drop(v)
 
-## bozulmayı azaltan günlük tuz: her 15 kişiye 1; varsa true
+## bozulmayı azaltan günlük tuz: her 15 kişiye 1 (×GU); varsa true
 static func tuzla(g) -> bool:
-	var n := ceili(g.vil.size() / 15.0)
+	var n := ceili(g.vil.size() * g.GU / 15.0)
 	if int(g.st.tz) < n:
 		return false
 	if g.season() != 3:

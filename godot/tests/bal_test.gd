@@ -3,6 +3,8 @@ extends SceneTree
 ## gelişim alır, tüccardan bakır/kalay alır, kartlarda ilk seçeneği seçer).
 ## godot --headless --path godot --script res://tests/bal_test.gd -- <gün> <oyun> [tohum] [zorluk] [serbest]
 
+const TUR := 45.0   # oyuncu bu kadar saniyede bir karar verir (gün uzasa da aynı sıklıkta)
+
 var g: Game
 var age_day := {}
 var rit_n := {}
@@ -63,7 +65,7 @@ func want_list() -> Array:
 	for k in ["healer", "otcu", "well", "workshop", "gergi", "tailor", "ogut", "firin", "rack", "tezgah", "dokum", "lodge", "shaman", "grave", "totem"]:
 		if g.count(k) < 1:
 			w.append(k)
-	if g.day > 25 and g.count("forester") < 1 + pop / 40:
+	if g.t > 25 * TUR and g.count("forester") < 1 + pop / 40:
 		w.append("forester")
 	if g.count("fish") < 1:
 		w.append("fish")
@@ -176,15 +178,16 @@ func _initialize() -> void:
 				# göçmen: yiyecek kışa yetmiyorsa geri çevir (akıllı oyuncu)
 				var gc: bool = str(g.event.get("id", "")) == "gocmen" and not g.forecast().ok_food
 				g.resolve_event(2 if gc else 0)
-			if g.day != last:
-				last = g.day
+			var tur := int(g.t / TUR)
+			if tur != last:
+				last = tur
 				player_day()
 				if Game.Saga.git_neden(g) == "":
 					Game.Saga.git(g)
 				if not age_day.has(g.age):
 					age_day[g.age] = g.day
-				if g.day % (10 if days <= 400 else 50) == 0:
-					rows.append("g%d k%d y%d(et%d kuru%d) yk%d o%d t%d su%d bil%d kül%d çağ%d hasta%d soğuk%d ceset%d şifacı%d kuyu%d giysi%d" % [g.day, g.vil.size(), int(g.st.f), g.st.et, g.st.ke, g.st.yk, int(g.st.w), int(g.st.s), int(g.st.wa), g.kp, int(g.cult), g.age, g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.cold).size(), g.bodies.size(), g.vil.filter(func(v): return v.role == "heal").size(), g.count("well"), int(g.st.get("c", 0))])
+				if tur % (10 if days <= 200 else 50) == 0:
+					rows.append("dk%.1f " % (g.t / 60.0) + "g%d k%d y%d(et%d kuru%d) yk%d o%d t%d su%d bil%d kül%d çağ%d hasta%d soğuk%d ceset%d şifacı%d kuyu%d giysi%d" % [g.day, g.vil.size(), int(g.st.f), g.st.et, g.st.ke, g.st.yk, int(g.st.w), int(g.st.s), int(g.st.wa), g.kp, int(g.cult), g.age, g.vil.filter(func(v): return v.sick).size(), g.vil.filter(func(v): return v.cold).size(), g.bodies.size(), g.vil.filter(func(v): return v.role == "heal").size(), g.count("well"), int(g.st.get("c", 0))])
 					var rc := {}
 					for v in g.vil:
 						if not v.child:

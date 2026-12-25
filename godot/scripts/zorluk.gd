@@ -1,5 +1,5 @@
 extends RefCounted
-## Zor'un orta oyunu. İlk yıl Normal'e yakın başlar, 20. günden 60. güne (safe_k) sertleşir. Bütün işlevler durağan, `g` = Game.
+## Zor'un orta oyunu. İlk yıl Normal'e yakın başlar, 20. günden 40. güne (safe_k) sertleşir. Bütün işlevler durağan, `g` = Game.
 ## Neden: ölçümde Zor ile Normal 200. günde neredeyse aynıydı (55 ve 62 kişi); fark yalnız ilk kışta, acemiyi eleyerek çıkıyordu.
 ## Kural: Zor'da köy daha çok ister (yiyecek, yakacak, hazırlık) ve yavaş büyür; tek bir şanssızlık köyü bitirmez.
 
@@ -15,7 +15,7 @@ static func bozul(g) -> float:
 static func yakacak(g) -> float:
 	return 1.0 + 0.2 * k(g)
 
-## iki doğum arasına eklenen gün
+## iki doğum arasına eklenen süre (45 saniyelik gün; dogum_ara çevirir)
 static func dogum(g) -> int:
 	return 0 if g.diff < 2 else roundi(k(g)) + maxi(0, g.vil.size() - 20) / 12
 
@@ -36,7 +36,7 @@ static func sert(g) -> float:
 	return (1.5 if g.diff == 2 else 1.0) * ((0.75 if g.diff == 2 else 0.5) if g.struggling() else 1.0)
 
 static func sinav_ara(g) -> int:
-	return 9 + randi() % 6 if g.diff == 2 else 13 + randi() % 7
+	return g.gs(9 + randi() % 6 if g.diff == 2 else 13 + randi() % 7)
 
 ## kendiliğinden hastalanma (temiz köyde de): şifacı ve ot Zor'da hep gerekir
 static func soguk_al(g) -> float:

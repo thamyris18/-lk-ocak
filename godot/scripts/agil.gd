@@ -3,7 +3,7 @@ extends RefCounted
 ## Saman (st.sm) tahıl hasadından kalır, ağılda durur. Kurtlar açıkta kalan ağıla girer: çit, duvar ya da ocak korur.
 ## Öküz: Saban buluşundan sonra çoban bir bizonu öküz yapar; saban öküzle daha derin sürer (hasat artar). Bütün işlevler `g` (Game) üstünde çalışır.
 
-const YER := 60        # ağıl başına saman
+const YER := 60        # ağıl başına saman (×GU: kış uzadı)
 const TARLA := 6.0     # bir öküzün sürdüğü tarla (4 karelik birim)
 const DOLU := 4        # öküz dışında; beşinci hayvan kesilir
 
@@ -23,6 +23,10 @@ static func hayvan(g, b) -> Array:
 
 static func say(an: Array, t: String) -> int:
 	return an.filter(func(a): return a.t == t).size()
+
+## saman yeri
+static func saman_yer(g) -> int:
+	return roundi(YER * g.GU) * g.count("pen")
 
 static func okuz(g) -> int:
 	return g.wild.filter(func(a): return a.t == "ox" and a.pen != null).size()
@@ -66,8 +70,8 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	g.xp_add(v, "herd")
 	var an := hayvan(g, b)
 	var ac := int(b.get("ac", 0)) > 0   # aç hayvan süt vermez
-	var sut := 0 if ac else say(an, "goat") * 3
-	var yun := 0 if ac or g.day % 2 == 1 else say(an, "sheep")
+	var sut := 0 if ac else roundi(say(an, "goat") * 3 * g.GU)
+	var yun := 0 if ac or g.day % g.gs(2) != 0 else say(an, "sheep")
 	var kes = null
 	if say(an, "goat") + say(an, "sheep") > DOLU:
 		kes = "goat" if say(an, "goat") >= say(an, "sheep") else "sheep"
@@ -105,7 +109,7 @@ static func gun(g) -> void:
 			b.ac = 0
 			continue
 		if g.season() == 3:
-			var n := an.size()
+			var n := roundi(an.size() * g.GU)
 			var s := mini(n, int(g.st.sm))
 			g.st.sm -= s
 			n -= s
@@ -115,15 +119,15 @@ static func gun(g) -> void:
 			if n > 0:
 				b.ac = int(b.get("ac", 0)) + 1
 				if g.warned.get("yem", -1) <= g.day:
-					g.warned["yem"] = g.day + 3
+					g.warned["yem"] = g.day + g.gs(3)
 					g.say("Ağılda yem bitti: hayvanlar aç, süt yok. Saman tahıl hasadından kalır.", true, b.i + 0.5, b.j + 0.5)
-				if b.ac >= 3:
+				if b.ac >= g.gs(3):
 					b.ac = 1
 					olsun(g, b, an[0], "%s açlıktan öldü." )
 				continue
 		b.ac = 0
 		var kk := say(an, "goat") + say(an, "sheep")
-		if g.season() != 3 and kk <= DOLU and randf() < 0.25:   # kışın yavru olmaz
+		if g.season() != 3 and kk <= DOLU and randf() < g.gp(0.25):   # kışın yavru olmaz
 			for tp in ["goat", "sheep"]:
 				if say(an, tp) >= 2:
 					g.wild.append(g._wild(tp, b.i + 0.5, b.j + 0.5, b))

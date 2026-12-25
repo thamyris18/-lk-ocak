@@ -3,7 +3,7 @@
 ## Eski kayıttaki sefer (yalnız m, ret, hunt) "yaban" sayılır. Bütün işlevler `g` (Game) üstünde çalışır.
 const EN_COK := 5
 
-## n ad, i resim, g gün, az kişi başı azık, rs tehlike katı, age en erken çağ, h ne getirir (ağırlık)
+## n ad, i resim, g gün (45 saniyelik; gunu() çevirir), az kişi başı azık, rs tehlike katı, age en erken çağ, h ne getirir (ağırlık)
 const YER := {
 	"yaban": {"n": "Bilinmeyen diyar", "i": "ik_sefer", "g": 4, "az": 6, "rs": 1.0, "d": "Kimsenin gitmediği topraklar. Yeni yerler, yeni insanlar, yeni bilgiler.", "h": {"bilgi": 28, "yer": 30, "gocmen": 22, "ganimet": 20}},
 	"kuzey": {"n": "Buzlu kuzey", "i": "ic_snow", "g": 5, "az": 8, "rs": 1.6, "d": "Büyük sürülerin yurdu. Bol deri, kemik ve kuru et getirir ama tehlikelidir.", "h": {"av": 85, "bilgi": 15}},
@@ -41,13 +41,17 @@ const KART := {
 	"tartisma": {"y": [], "t": "Yorgun yolcular", "sc": "kavga", "d": "Ayaklar yara içinde. {a} \"Yeter, dönelim\" diyor, ötekiler yolun sonunu görmek istiyor.", "o": [
 		{"o": "Sonuna kadar gitsinler", "yk": 0.25, "rs": 3, "s": "Bir gece dinlenip yola devam ettiler."},
 		{"o": "Bulduklarıyla dönsünler (1 gün erken)", "gun": -1, "yk": -0.3, "rs": -5, "s": "Erken dönmeye karar verdiler."}]},
-	"firtina": {"y": [], "t": "Üç günlük fırtına", "sc": "g_buzul", "d": "Fırtına bastırdı, göz gözü görmüyor. Azığın yarısı ıslandı. {a} bir kaya kovuğu buldu.", "o": [
+	"firtina": {"y": [], "t": "Dinmeyen fırtına", "sc": "g_buzul", "d": "Fırtına bastırdı, göz gözü görmüyor. Azığın yarısı ıslandı. {a} bir kaya kovuğu buldu.", "o": [
 		{"o": "Fırtına dinene dek beklesinler (+1 gün)", "gun": 1, "rs": -3, "s": "Kovukta fırtınanın dinmesini bekliyorlar."},
 		{"o": "Durmadan yürüsünler", "rs": 8, "yk": 0.15, "s": "Fırtınanın içinden yürüdüler."}]},
 }
 
 static func acik(g, y: String) -> bool:
 	return g.age >= int(YER[y].get("age", 0))
+
+## yolculuk kaç gün sürer
+static func gunu(g, y: String) -> int:
+	return g.gs(YER[y].g)
 
 static func azik(y: String, n: int) -> int:
 	return int(YER[y].az) * n
@@ -109,8 +113,8 @@ static func basla(g, y: String, kim: Array) -> String:
 		kay.append(g.vser(v))
 		g.vil.erase(v)
 	g.sofra_al(azik(y, m.size()))
-	var d: int = YER[y].g
-	g.exped = {"m": kay, "ret": g.day + d, "hunt": av, "y": y, "ol": [g.day + 1 + randi() % 2] + ([g.day + 3] if d >= 5 else []), "gd": [], "rs": rs, "yk": 0.6 + 0.2 * m.size(), "ks": 0, "hd": {}}
+	var d := gunu(g, y)
+	g.exped = {"m": kay, "ret": g.day + d, "hunt": av, "y": y, "ol": [g.day + g.gs(1 + randi() % 2)] + ([g.day + g.gs(3)] if YER[y].g >= 5 else []), "gd": [], "rs": rs, "yk": 0.6 + 0.2 * m.size(), "ks": 0, "hd": {}}
 	_yuru(g, false)
 	g.assign_roles()
 	g.jobs_changed.emit()

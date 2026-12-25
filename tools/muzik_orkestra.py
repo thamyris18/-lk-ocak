@@ -119,6 +119,7 @@ class Calgi:
         self.on = {}
         self.guc = guc
         self.ufle = ufle
+        self.esit = False                        # açıkken kabaran nota dengelenir (bazı kaval kayıtları 5 dB yükseliyor)
         assert self.S, desen
 
     def al(self, n):
@@ -136,6 +137,12 @@ class Calgi:
         n = min(self.S, key=lambda q: (abs(q - m), q))
         x, f = self.al(n)
         x = kaydir(x, hz(m) / f)
+        if self.esit and len(x) > SR:
+            a, b = int(0.35 * SR), min(len(x), int(1.4 * SR))
+            fark = 10 * np.log10((x[a:b] ** 2).mean() / ((x[int(0.05 * SR):a] ** 2).mean() + 1e-12) + 1e-12)
+            if abs(fark) > 1.5:
+                e = np.interp(np.arange(len(x)) / SR, [0.15, 0.6], [0.0, 1.0])[:, None]
+                x = x * 10 ** (-0.75 * fark * e / 20)
         if d is not None:
             k = int((d + sal) * SR)
             if len(x) < k:                       # kayıt kısaysa ortası uzatılır (yumuşak bindirmeyle)
@@ -182,6 +189,37 @@ class Vurma:
             x = basla(oku(p))
             self.on[p] = x / (np.abs(x).max() + 1e-9)
         return kaydir(self.on[p], oran) * v * self.guc
+
+
+class Boru:
+    """uzun ağaç boru: perdesi ölçülüp istenen pes notaya çekilir; uzun demler için ortası yumuşakça uzatılır"""
+
+    def __init__(self, kok, desen):
+        self.L = sorted(glob.glob(os.path.join(kok, desen)))
+        assert self.L, desen
+        self.on = {}
+
+    def al(self, k):
+        if k not in self.on:
+            x = basla(oku(self.L[k]))
+            m = x.mean(1)[int(0.5 * SR):int(2.5 * SR)]
+            m = (m - m.mean()) * np.hanning(len(m))
+            r = np.fft.irfft(np.abs(np.fft.rfft(m, 1 << 19)) ** 2)
+            a, b = int(SR / 110), int(SR / 45)                          # 45–110 Hz arası
+            f = SR / (a + int(np.argmax(r[a:b])))
+            self.on[k] = (x / (np.sqrt((x ** 2).mean()) + 1e-9) * 0.1, f)
+        return self.on[k]
+
+    def __call__(self, m, d, v=1.0, k=0, atak=0.5, sal=0.8):
+        x, f = self.al(k % len(self.L))
+        x = kaydir(x, hz(m) / f)
+        n = int((d + sal) * SR)
+        x = (uzat(x, n) if len(x) < n else x)[:n].copy()
+        s = int(sal * SR)
+        x[-s:] *= (np.cos(np.linspace(0, np.pi, s)) * 0.5 + 0.5)[:, None]
+        s = int(atak * SR)
+        x[:s] *= np.linspace(0, 1, s)[:, None]
+        return x * v
 
 
 def oda(dur=2.4, ton=3200, on=0.022, sr=5):
@@ -244,7 +282,7 @@ def kis(x, esik=0.18, oran=2.2):
     return x * g[:, None]
 
 
-def kaydet(ad, x, klasor, lufs=-19.0, mp3=False, q=3.5):
+def kaydet(ad, x, klasor, lufs=-18.0, mp3=False, q=2.0):
     """ses yüksekliği ffmpeg ebur128 ile ölçülür, hepsi aynı yüksekliğe getirilir"""
     x = kis(x)
     with tempfile.TemporaryDirectory() as t:
@@ -292,6 +330,10 @@ class Takim:
         self.kutuk_t = Vurma(kok, I + "/Slit Drum/LogDrumHi*.wav")
         self.cubuk = Vurma(kok, I + "/Claves/*.wav")
         self.okyanus = Vurma(kok, "Membranophones/Other Membranophones/Ocean Drum/*.wav")
+        self.kocadum = Vurma(kok, MS + "/Bass Drum 2/bassdrum_hit_m*.wav")
+        self.dar_d = Vurma(kok, MS + "/Darbuka/Darbuka_1_hit_vl*.wav")
+        self.dar_t = Vurma(kok, MS + "/Darbuka/Darbuka_3_hit_vl*.wav", MS + "/Darbuka/Darbuka_4_hit_vl*.wav")
+        self.boru = Boru(kok, "Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Sus*.wav")
 
 
 def cal(M, inst, yazi, at, vurus, v=0.4, yer=0.0, pay=0.3, rs=None, uz=1.0, sal=0.10, atak=0.0, sus=0.0, kay=0, tiz=None):
@@ -333,18 +375,22 @@ def tel(M, inst, yazi, at, vurus, v=0.3, yer=0.0, pay=0.25, rs=None, uzun=2.6, k
         gec += float(d)
 
 
-def vur(M, T, desen, at, vurus, n, rs, v=1.0, kat=None):
-    """D dum, d yumuşak dum, t tek, h el, r çıngırak, R çift çıngırak, c alkış, k kütük pes, K kütük tiz, x çubuk; her harf yarım vuruş"""
+KUTUK = {"k": 2 ** (3.27 / 12), "K": 2 ** (1.97 / 12), "g": 2 ** (0.36 / 12)}      # kütük davul do–la ve fa, darbuka re: kendi perdeleri şarkının gamına çekilir
+
+
+def vur(M, T, desen, at, vurus, n, rs, v=1.0, ton=None):
+    """D dum, d yumuşak dum, t tek, h el, r çıngırak, R çift çıngırak, c alkış, k kütük pes, K kütük tiz, x çubuk, B koca davul, g/e darbuka; her harf yarım vuruş.
+    ton: perdesi belli davulların akordu (KUTUK)"""
     A = {"D": (T.dum, 0.52, -0.08, 0.16), "d": (T.dum_yum, 0.40, -0.08, 0.14), "t": (T.tek, 0.20, 0.22, 0.2), "h": (T.el, 0.16, 0.2, 0.2),
          "r": (T.cin, 0.085, 0.5, 0.12), "R": (T.cinb, 0.095, 0.5, 0.12), "c": (T.alkis, 0.17, -0.35, 0.35), "k": (T.kutuk_p, 0.26, -0.4, 0.2),
-         "K": (T.kutuk_t, 0.20, -0.45, 0.2), "x": (T.cubuk, 0.09, 0.4, 0.4)}
+         "K": (T.kutuk_t, 0.20, -0.45, 0.2), "x": (T.cubuk, 0.09, 0.4, 0.4), "B": (T.kocadum, 0.55, 0.0, 0.2), "g": (T.dar_d, 0.26, 0.15, 0.14), "e": (T.dar_t, 0.12, 0.3, 0.18)}
     for m in range(n):
         for i, c in enumerate(desen):
             if c == ".":
                 continue
             I, g, yer, pay = A[c]
             q = at + (m * len(desen) + i) * vurus / 2 + rs.normal(0.002, 0.005)
-            M.koy(I(g * v * rs.uniform(0.82, 1.1), rs.uniform(0.985, 1.015)), max(0, q), yer, 1.0, pay)
+            M.koy(I(g * v * rs.uniform(0.82, 1.1), rs.uniform(0.985, 1.015) if not ton or c not in ton else ton[c] * rs.uniform(0.997, 1.003)), max(0, q), yer, 1.0, pay)
 
 
 def dem(M, T, notalar, at, sure, v=0.07, rs=None):
@@ -449,6 +495,257 @@ def gece(T):
             cal(M, T.pes, al if e == n1 else "A4:2 Bb4:1 | F4:2 D4:1 | D4:1 F4:1 E4:1 | F4:3", m * o, b, 0.24, -0.35, 0.45, rs, sal=0.2, atak=0.06)
     cal(M, (T.oka_duz, T.oka), "r:1 C5:1 A4:1 | F4:2 r:1 | r:1 D5:1 C5:1 | G4:2 r:1", 12 * o, b, 0.24, 0.4, 0.7, rs, sus=0.4, tiz=RE)
     return M.bitir(D, 5.0)
+
+
+def yaz(T):
+    """çalışan köy, sıcak gün: balafon ve kütük davul yürür, okarina ile kaval karşılıklı söyler"""
+    b = 0.60; o = 4 * b; D = 32 * o; rs = np.random.default_rng(32)
+    M = Masa(D + 4, oda(1.9, 3500, sr=6))
+    A = ["F3:1 C4:.5 A3:.5 r:.5 C4:.5 D4:.5 C4:.5", "F3:1 C4:.5 A3:.5 r:.5 A3:.5 G3:.5 A3:.5", "D3:1 A3:.5 F3:.5 r:.5 A3:.5 C4:.5 A3:.5", "C3:1 G3:.5 C4:.5 r:.5 D4:.5 C4:.5 G3:.5"]
+    P = [("F2", "C3"), ("F2", "C3"), ("D2", "A2"), ("C2", "G2")]
+    for k in range(32):
+        i = 0 if k in (11, 27, 31) else k % 4
+        tel(M, T.balafon, A[i], k * o, b, 0.42 if k < 4 else 0.30, -0.3, 0.2, rs, 1.0, kay=12)
+        M.koy(T.arp(midi(P[i][0]), 1.6, 0.34, sal=0.5), k * o, 0.0, 1.0, 0.14)
+        M.koy(T.arp(midi(P[i][1]), 1.2, 0.22, sal=0.4), k * o + 2 * b, 0.0, 1.0, 0.14)
+        if 16 <= k < 28:                         # ikinci yarıda arp yukarıdan serpiştirir
+            tel(M, T.arp, ["r:.5 F4:.5 r:.5 A4:.5 r:.5 C5:.5 A4:1", "r:.5 F4:.5 r:.5 A4:.5 r:.5 C5:.5 F4:1", "r:.5 F4:.5 r:.5 A4:.5 r:.5 D5:.5 A4:1", "r:.5 E4:.5 r:.5 G4:.5 r:.5 C5:.5 G4:1"][i], k * o, b, 0.13, 0.42, 0.3, rs, 1.3)
+    e1 = "A4:1 C5:.5 D5:.5 C5:2 | A4:.5 G4:.5 F4:1 A4:2 | D5:1 C5:.5 A4:.5 F4:1 A4:1 | G4:3 r:1"
+    e2 = "A4:1 C5:.5 D5:.5 F5:2 | D5:.5 C5:.5 A4:1 C5:2 | D5:1 C5:.5 A4:.5 G4:1 F4:1 | F4:3 r:1"
+    e3 = "F5:1.5 D5:.5 C5:1 D5:1 | C5:.5 A4:.5 G4:1 A4:2 | F4:.5 G4:.5 A4:1 C5:1 D5:1 | C5:3 r:1"
+    oka, kav = (T.oka_duz, T.oka), (T.kaval_duz, T.kaval, T.kaval_kes)
+    cal(M, oka, e1, 4 * o, b, 0.42, 0.12, 0.28, rs, uz=0.96, sus=0.5, tiz=RE)
+    cal(M, oka, e2, 8 * o, b, 0.44, 0.12, 0.28, rs, uz=0.96, sus=0.5, tiz=RE)
+    cal(M, T.pes, "F4:2 A4:2 | C5:4 | D5:2 A4:2 | G4:4", 12 * o, b, 0.32, -0.3, 0.32, rs, sal=0.14, atak=0.03)      # tarladakilerin mırıltısı
+    cal(M, oka, "r:4 | r:2 A5:.5 G5:.5 F5:1 | r:4 | r:1 C5:.5 D5:.5 F5:.5 D5:.5 C5:1", 12 * o, b, 0.24, 0.35, 0.4, rs, sus=0.4, tiz=RE)
+    cal(M, kav, e3, 16 * o, b, 0.44, -0.12, 0.28, rs, uz=0.95, sus=0.5, tiz=RE)
+    cal(M, oka, e1, 20 * o, b, 0.44, 0.12, 0.28, rs, uz=0.96, sus=0.5, tiz=RE)
+    cal(M, kav, "F4:2 A4:2 | F4:1 C4:1 F4:2 | A4:2 D4:2 | E4:3 r:1", 20 * o, b, 0.24, -0.4, 0.34, rs)                 # ikinci ses
+    cal(M, oka, e2, 24 * o, b, 0.46, 0.12, 0.28, rs, uz=0.96, sus=0.5, tiz=RE)
+    cal(M, kav, "F4:2 A4:2 | A4:1 F4:1 A4:2 | F4:2 E4:2 | C4:3 r:1", 24 * o, b, 0.24, -0.4, 0.34, rs)
+    cal(M, T.pes, "F4:2 A4:2 | C5:4 | D5:2 A4:2 | F4:3 r:1", 28 * o, b, 0.28, -0.3, 0.34, rs, sal=0.16, atak=0.03)
+    vur(M, T, "d..t..t.", 1 * o, b, 1, rs, 0.6)
+    vur(M, T, "D..t..t.", 2 * o, b, 2, rs, 0.7)
+    vur(M, T, "D..tr.t.", 4 * o, b, 8, rs, 0.8)
+    vur(M, T, "D..tr.tr", 12 * o, b, 16, rs, 0.9)
+    vur(M, T, "D..t..t.", 28 * o, b, 3, rs, 0.7)
+    vur(M, T, "k..K..K.", 8 * o, b, 4, rs, 0.6, KUTUK)
+    vur(M, T, "k.kK..K.", 16 * o, b, 12, rs, 0.7, KUTUK)
+    for m in (11, 19, 27):
+        for q in range(4):
+            M.koy(T.tek(0.09 + 0.03 * q), m * o + (3 + q * 0.25) * b, 0.2 - 0.08 * q, 1.0, 0.2)
+    return M.bitir(D, 4.0)
+
+
+def guz(T):
+    """hasat bitti, kuşlar göçüyor: üç vuruşlu arp, pes flüt başlar, kaval ve okarina sürdürür"""
+    b = 0.78; o = 3 * b; D = 32 * o; rs = np.random.default_rng(33)
+    M = Masa(D + 5, oda(2.9, 2900, sr=7))
+    A = ["D3:.5 A3:.5 D4:.5 F4:.5 D4:.5 A3:.5", "C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5", "Bb2:.5 F3:.5 Bb3:.5 D4:.5 Bb3:.5 F3:.5", "A2:.5 E3:.5 A3:.5 C4:.5 A3:.5 E3:.5"]
+    P = ["D2", "C2", "Bb1", "A1"]
+    for k in range(32):
+        i = k % 4
+        tel(M, T.arp, A[i] if k < 31 else "D3:1 A3:1 D4:1", k * o, b, 0.30, -0.22, 0.32, rs, 2.8)
+        M.koy(T.arp(midi(P[i]) if k < 31 else midi("D2"), 3.0, 0.24 if k < 8 else 0.32, sal=0.9), k * o, 0.0, 1.0, 0.2)
+        if k in (7, 19, 27):                      # öbek sonunda yaprak düşer gibi santur
+            tel(M, T.santur, "E6:.25 C6:.25 A5:.25 E5:.25 C5:1", k * o + b, b, 0.06, 0.45, 0.65, rs)
+    for k in range(0, 32, 4):
+        dem(M, T, ["A3", "D4"] if k % 8 == 0 else ["F3", "A3"], k * o, 4 * o - 1.2, 0.04)
+    e1 = "A4:2 F4:1 | G4:2 E4:1 | F4:1 G4:1 D4:1 | E4:3"
+    e2 = "A4:1 D5:1 C5:1 | C5:2 G4:1 | Bb4:1 A4:1 F4:1 | E4:2 r:1"
+    e3 = "D5:2 F5:1 | E5:1.5 D5:.5 C5:1 | D5:1 Bb4:1 F5:1 | A4:3"
+    kav, oka = (T.kaval_duz, T.kaval), (T.oka_duz, T.oka)
+    cal(M, T.pes, e1, 4 * o, b, 0.34, -0.15, 0.4, rs, sal=0.18, atak=0.05)
+    cal(M, kav, e1, 8 * o, b, 0.40, 0.1, 0.38, rs, sal=0.14, sus=0.45, tiz=RE)
+    cal(M, kav, e2, 12 * o, b, 0.42, 0.1, 0.38, rs, sal=0.14, sus=0.45, tiz=RE)
+    cal(M, oka, "r:3 | r:1 G5:.5 E5:.5 C5:1 | r:3 | r:1 E5:.5 D5:.5 C5:.5 A4:.5", 16 * o, b, 0.20, 0.45, 0.7, rs, tiz=RE)                 # uzaktan geçen sürü
+    cal(M, oka, e3, 20 * o, b, 0.42, 0.05, 0.42, rs, sus=0.5, tiz=RE)
+    cal(M, T.pes, "F4:3 | G4:3 | F4:3 | E4:3", 20 * o, b, 0.22, -0.35, 0.42, rs, sal=0.2, atak=0.06)
+    cal(M, kav, e2, 24 * o, b, 0.42, 0.1, 0.38, rs, sal=0.14, sus=0.45, tiz=RE)
+    cal(M, T.pes, "D4:3 | E4:3 | D4:3 | C4:3", 24 * o, b, 0.22, -0.35, 0.42, rs, sal=0.2, atak=0.06)
+    cal(M, T.pes, "D4:2 A4:1 | C5:2 G4:1 | Bb4:2 F4:1 | A4:3", 28 * o, b, 0.28, -0.1, 0.45, rs, sal=0.2, atak=0.05)
+    vur(M, T, "d.....", 8 * o, b, 8, rs, 0.55)
+    vur(M, T, "d...h.", 20 * o, b, 8, rs, 0.6)
+    vur(M, T, "..r.r.", 12 * o, b, 4, rs, 0.6)
+    vur(M, T, "..r.rr", 20 * o, b, 8, rs, 0.6)
+    return M.bitir(D, 5.0)
+
+
+def kis_(T):
+    """kar sessizliği: santur ile kalimba buz damlası gibi, pes flütler uzakta; aralar boş"""
+    b = 1.0; o = 4 * b; D = 18 * o; rs = np.random.default_rng(34)
+    M = Masa(D + 6, oda(4.2, 2500, sr=12))
+    for m, e in [(0, "r:2 D5:1 A5:1 | F5:3 r:1"), (4, "D5:1 A4:1 C5:2 | A4:3 r:1"), (8, "F5:1 E5:1 D5:2 | A4:3 r:1"), (11, "G4:1 A4:1 C5:2 | D5:3 r:1"), (15, "D5:1 A4:1 F5:2 | E5:3 r:1")]:
+        tel(M, T.santur, e, m * o, b, 0.40, 0.18, 0.7, rs, 4.2)
+        tel(M, T.kalimba, e.replace("5:", "4:"), m * o + 0.012, b, 0.27, -0.12, 0.5, rs, 2.6)
+    A = {0: "D2", 2: "D2", 3: "F2", 4: "D2", 6: "D2", 7: "D2", 8: "Bb1", 9: "Bb1", 10: "C2", 11: "C2", 12: "D2", 13: "F2", 14: "D2", 15: "Bb1", 16: "C2", 17: "D2"}
+    for k in A:
+        M.koy(T.arp(midi(A[k]), 4.4, 0.30, sal=1.4), k * o, -0.1, 1.0, 0.35)
+        for q, (ek, g) in enumerate(((12, 0.24), (19, 0.17), (24, 0.12)) if k % 2 == 0 else ((19, 0.17),)):
+            M.koy(T.arp(midi(A[k]) + ek, 3.8, g, sal=1.2), k * o + (1 + q) * b, 0.25 - 0.2 * q, 1.0, 0.5)
+    for m, e in [(2, "D4:4 | F4:2 E4:2"), (6, "D4:3 C4:1 | D4:4"), (9, "F4:4 | G4:2 A4:2"), (13, "F4:2 E4:2 | D4:4")]:
+        cal(M, T.pes, e, m * o, b, 0.17, -0.3, 0.6, rs, sal=0.5, atak=0.25)
+    for m, n in [(2, ["A3", "D4"]), (6, ["F3", "A3"]), (9, ["F3", "Bb3"]), (13, ["A3", "D4"])]:
+        dem(M, T, n, m * o, 2 * o - 1.0, 0.045)
+    for m, n in [(0, ["A3"]), (4, ["A3"]), (8, ["F3"]), (11, ["A3"]), (15, ["A3"])]:          # boşlukların altında incecik soluk
+        dem(M, T, n, m * o, 2 * o - 1.2, 0.035)
+    kav = (T.kaval_duz, T.kaval)
+    cal(M, kav, "A4:2 G4:1 F4:1 | D4:3 r:1", 6 * o, b, 0.26, 0.3, 0.75, rs, sal=0.2, atak=0.05, sus=0.4, tiz=RE)
+    cal(M, kav, "r:1 A4:1 C5:1 D5:1 | A4:3 r:1", 13 * o, b, 0.25, 0.3, 0.8, rs, sal=0.2, atak=0.05, sus=0.4, tiz=RE)
+    for m, g in ((1, 0.05), (5, 0.045), (10, 0.055), (14, 0.045)):         # deniz davulu: savrulan kar
+        x = T.okyanus(g)
+        n = min(len(x), int(5.5 * SR))
+        x = suz(x[:n], [350, 3000], "band", 1) * np.sin(np.linspace(0, np.pi, n))[:, None] ** 1.2
+        M.koy(x, m * o, 0.4 if m % 2 else -0.4, 1.0, 0.6)
+    vur(M, T, "d...............", 2 * o, b, 1, rs, 0.35)
+    vur(M, T, "d...............", 9 * o, b, 1, rs, 0.35)
+    vur(M, T, "d...............", 13 * o, b, 1, rs, 0.35)
+    return M.bitir(D, 6.0)
+
+
+def gun(T):
+    """eski günlerin ezgisi: kaval anlatır, okarina karşılık verir; arp ile kalimba altında yürür"""
+    b = 0.75; o = 4 * b; D = 24 * o; rs = np.random.default_rng(11)
+    M = Masa(D + 5, oda(2.5, 3100, sr=9))
+    Dm, C, F, Am, Bb = "D3:1 A3:1 D4:1 A3:1", "C3:1 G3:1 C4:1 G3:1", "F3:1 C4:1 F4:1 C4:1", "A2:1 E3:1 A3:1 E3:1", "Bb2:1 F3:1 Bb3:1 F3:1"
+    P = {id(Dm): "D2", id(C): "C2", id(F): "F2", id(Am): "A1", id(Bb): "Bb1"}
+    K = {id(Dm): "r:.5 A4:.5 D5:.5 F5:.5 r:.5 A4:.5 D5:1", id(C): "r:.5 G4:.5 C5:.5 E5:.5 r:.5 G4:.5 C5:1", id(F): "r:.5 A4:.5 C5:.5 F5:.5 r:.5 A4:.5 C5:1", id(Am): "r:.5 A4:.5 C5:.5 E5:.5 r:.5 A4:.5 C5:1", id(Bb): "r:.5 Bb4:.5 D5:.5 F5:.5 r:.5 Bb4:.5 D5:1"}
+    S = [Dm, C, Dm, Am, Dm, C, F, Am, Dm, C, F, Dm, Dm, Am, Bb, C, F, C, C, Dm, Dm, C, Bb, Dm]
+    for k, a in enumerate(S):
+        tel(M, T.arp, a if k < 23 else "D3:1 A3:1 D4:2", k * o, b, 0.27, -0.2, 0.3, rs, 2.8)
+        M.koy(T.arp(midi(P[id(a)]), 3.0, 0.3, sal=0.9), k * o, 0.0, 1.0, 0.18)
+        if (2 <= k < 4) or 8 <= k < 22:
+            tel(M, T.kalimba, K[id(a)], k * o, b, 0.085, 0.4, 0.35, rs, 1.6, kay=-12 if k < 12 else 0)
+    for k in range(0, 24, 4):
+        dem(M, T, ["A3", "D4"], k * o, 4 * o - 1.2, 0.038)
+    kav, oka = (T.kaval_duz, T.kaval), (T.oka_duz, T.oka)
+    cal(M, kav, "A4:1.5 C5:.5 D5:2 | C5:1 A4:1 G4:2 | F4:1 G4:1 A4:1 C5:1 | A4:3 r:1", 4 * o, b, 0.42, -0.08, 0.34, rs, sus=0.5, tiz=RE)
+    cal(M, kav, "A4:1.5 C5:.5 D5:1 F5:1 | E5:1 D5:1 C5:2 | A4:1 C5:.5 A4:.5 G4:1 F4:1 | D4:3 r:1", 8 * o, b, 0.44, -0.08, 0.34, rs, sus=0.5, tiz=RE)
+    cal(M, oka, "F5:2 E5:1 D5:1 | C5:1.5 D5:.5 A4:2 | Bb4:1 C5:1 D5:1 F5:1 | E5:3 r:1", 12 * o, b, 0.44, 0.14, 0.36, rs, sus=0.55, tiz=RE)
+    cal(M, oka, "F5:1 G5:1 A5:1 F5:1 | E5:1 C5:1 D5:2 | C5:1 A4:1 Bb4:1 C5:1 | D5:3 r:1", 16 * o, b, 0.44, 0.14, 0.36, rs, sus=0.55, tiz=RE)
+    cal(M, T.pes, "D4:2 F4:2 | E4:2 C4:2 | D4:2 F4:2 | G4:3 r:1 | A4:2 F4:2 | G4:2 E4:2 | E4:2 G4:2 | F4:3 r:1", 12 * o, b, 0.24, -0.38, 0.36, rs, sal=0.16, atak=0.04)
+    cal(M, kav, "A4:1.5 C5:.5 D5:2 | C5:1 A4:1 G4:2 | F4:1 E4:1 D4:2", 20 * o, b, 0.34, -0.08, 0.42, rs, sus=0.4, tiz=RE)
+    vur(M, T, "d.....d.....d...", 4 * o, b, 4, rs, 0.6)
+    vur(M, T, "d.....d.h...d...", 12 * o, b, 4, rs, 0.7)
+    vur(M, T, "..r...r.", 8 * o, b, 12, rs, 0.7)
+    return M.bitir(D, 5.0)
+
+
+def gece1(T):
+    """yıldızlı gece: pes flüt yalnız söyler, arp ağır yürür, uzaktan bir okarina karşılık verir"""
+    b = 1.0; o = 4 * b; D = 18 * o; rs = np.random.default_rng(23)
+    M = Masa(D + 6, oda(3.8, 2200, sr=14))
+    A = ["D3:1 A3:1 D4:1 A3:1", "C3:1 G3:1 C4:1 G3:1", "Bb2:1 F3:1 Bb3:1 F3:1", "A2:1 E3:1 A3:1 E3:1"]
+    P = ["D2", "C2", "Bb1", "A1"]
+    for k in range(18):
+        i = 0 if k in (9, 16, 17) else k % 4
+        tel(M, T.arp, A[i] if k < 17 else "D3:1 A3:1 D4:2", k * o, b, 0.26, -0.18, 0.4, rs, 3.4)
+        M.koy(T.arp(midi(P[i]), 4.0, 0.24, sal=1.2), k * o, 0.0, 1.0, 0.3)
+    for k in range(0, 16, 4):
+        dem(M, T, ["F3", "A3"], k * o, 4 * o - 1.4, 0.04)
+    for m, n in [(3, "A5"), (7, "D6"), (11, "A5"), (15, "D6")]:            # yaylı telin ince ışığı
+        M.koy(T.yayli(midi(n), 3.6, 0.035, sal=1.6, atak=1.4), m * o, 0.45 if m % 8 == 3 else -0.45, 1.0, 0.9)
+    pes = T.pes
+    cal(M, pes, "D4:2 F4:1 G4:1 | A4:3 r:1 | G4:1 F4:1 D4:2 | C4:3 r:1", 2 * o, b, 0.36, 0.05, 0.45, rs, sal=0.22, atak=0.07)
+    cal(M, pes, "D4:2 F4:1 A4:1 | C5:2 A4:2 | G4:1 A4:1 F4:1 E4:1 | D4:3 r:1", 6 * o, b, 0.38, 0.05, 0.45, rs, sal=0.22, atak=0.07)
+    cal(M, (T.oka_duz, T.oka), "r:2 A4:1 C5:1 | D5:3 r:1 | r:1 C5:1 A4:2", 10 * o, b, 0.20, 0.45, 0.85, rs, sus=0.4, tiz=RE)
+    cal(M, pes, "F4:2 G4:1 A4:1 | G4:1 E4:1 C4:2 | D4:4", 14 * o, b, 0.34, 0.05, 0.5, rs, sal=0.24, atak=0.08)
+    return M.bitir(D, 6.0)
+
+
+def tehlike(T):
+    """akın: koca davul ve çerçeve davullar koşar, ağaç boru uğuldar, pes flütler boru gibi çağırır (döngü)"""
+    b = 0.375; o = 4 * b; D = 16 * o; rs = np.random.default_rng(17)
+    M = Masa(D + 3, oda(1.7, 2800, sr=15))
+    for k in range(4):                            # ağaç borunun uğultusu: ikişer bindirmeli
+        M.koy(T.boru(midi("D2"), 4 * o, 0.40, k, atak=0.25, sal=0.7), k * 4 * o, -0.15 + 0.3 * (k % 2), 1.0, 0.18)
+    O = ["D2:.5 D3:.5 A2:.5 D3:.5 D2:.5 D3:.5 C3:.5 A2:.5", "D2:.5 D3:.5 A2:.5 D3:.5 F2:.5 F3:.5 E3:.5 C3:.5"]
+    for k in range(16):
+        tel(M, T.arp, O[k % 2], k * o, b, 0.16, -0.25, 0.12, rs, 0.55)
+        tel(M, T.arp, O[k % 2], k * o, b, 0.26, 0.25, 0.12, rs, 0.5, kay=12)
+    ez = "D4:2 F4:2 | D4:3 r:1 | D4:1 F4:1 G4:2 | A4:3 r:1"
+    for m, y in ((0, 0), (8, 0)):
+        cal(M, T.pes, ez, m * o, b * 2, 0.54, -0.1, 0.3, rs, uz=0.94, sal=0.08)
+        cal(M, T.pes, "A4:2 C5:2 | A4:3 r:1 | A4:1 C5:1 D5:2 | E5:3 r:1", m * o, b * 2, 0.34, 0.3, 0.3, rs, uz=0.94, sal=0.08)
+    kav = (T.kaval_duz, T.kaval, T.kaval_kes)
+    cal(M, kav, "r:4 | r:2 A5:.5 G5:.5 F5:.5 D5:.5 | r:4 | r:2 A5:.5 C6:.5 A5:.5 G5:.5 | r:4 | r:2 A5:.5 G5:.5 F5:.5 D5:.5 | r:4 | r:1 E5:.5 G5:.5 A5:2", 8 * o, b, 0.28, 0.25, 0.3, rs, uz=0.85, sal=0.04)
+    vur(M, T, "B..DB.D.", 0, b, 16, rs, 0.55)
+    vur(M, T, "gteegtet", 0, b, 16, rs, 1.25, KUTUK)
+    vur(M, T, "x..xx.x.", 0, b, 16, rs, 0.55)
+    vur(M, T, "K.kkK.k.", 8 * o, b, 8, rs, 1.0, {**KUTUK, "K": 2 ** (-1.03 / 12)})
+    for m in (3, 7, 11, 15):
+        for q in range(8):
+            M.koy(T.tek(0.08 + 0.018 * q), m * o + (2 + q * 0.25) * b, 0.3 - 0.07 * q, 1.0, 0.15)
+    return M.bitir(D, 3.0)
+
+
+def maden(T):
+    """Bakır ve Tunç çağı: tel gibi çınlayan santur, dorik arp, ağaç boru; davul örs düzeninde"""
+    b = 0.58; o = 4 * b; D = 32 * o; rs = np.random.default_rng(36)
+    M = Masa(D + 4, oda(2.1, 3300, sr=10))
+    A = ["D3:.5 D4:.5 A3:.5 D4:.5 F4:.5 D4:.5 A3:.5 C4:.5", "D3:.5 D4:.5 A3:.5 D4:.5 G4:.5 F4:.5 D4:.5 C4:.5", "G3:.5 D4:.5 B3:.5 D4:.5 G4:.5 D4:.5 B3:.5 D4:.5", "A3:.5 E4:.5 C4:.5 E4:.5 A4:.5 E4:.5 C4:.5 A3:.5"]
+    P = ["D2", "D2", "G2", "A2"]
+    for k in range(32):
+        i = k % 4 if k < 31 else 0
+        tel(M, T.arp, A[i] if k < 31 else "D3:1 A3:1 D4:2", k * o, b, 0.25, -0.25, 0.24, rs, 1.9)
+        if k >= 2:
+            M.koy(T.arp(midi(P[i]), 1.8, 0.34, sal=0.5), k * o, 0.0, 1.0, 0.14)
+            M.koy(T.arp(midi(P[i]) + 7, 1.2, 0.18, sal=0.4), k * o + 2.5 * b, 0.0, 1.0, 0.14)
+        if k >= 2 and k % 2 == 0 and k < 30:      # çekiç sesi yerine santurun ince teli
+            M.koy(T.santur(midi("D6"), 1.4, 0.12), k * o + 3 * b, 0.5, 1.0, 0.5)
+            M.koy(T.santur(midi("A5"), 1.2, 0.08), k * o + 3.5 * b, 0.5, 1.0, 0.5)
+    e1 = "D5:1.5 C5:.5 A4:1 C5:1 | D5:1 F5:1 D5:2 | B4:1 D5:1 G4:1 B4:1 | A4:3 r:1"
+    e2 = "F5:1.5 E5:.5 D5:1 C5:1 | D5:1 C5:.5 A4:.5 D5:2 | B4:.5 C5:.5 D5:1 B4:1 G4:1 | A4:1 C5:1 E5:2"
+    kav, oka = (T.kaval_duz, T.kaval, T.kaval_kes), (T.oka_duz, T.oka)
+    cal(M, kav, e1, 4 * o, b, 0.42, 0.1, 0.28, rs, uz=0.96, sus=0.5, tiz=RE)
+    cal(M, kav, e2, 8 * o, b, 0.44, 0.1, 0.28, rs, uz=0.96, sus=0.5, tiz=RE)
+    for m in (12, 14):
+        M.koy(T.boru(midi("D2"), 2 * o - 0.4, 0.42, m // 2, atak=0.5), m * o, -0.2, 1.0, 0.3)
+        cal(M, T.pes, "D4:4 | A4:4", m * o, b, 0.36, -0.2, 0.36, rs, sal=0.2, atak=0.04)
+    tel(M, T.santur, "D5:.5 F5:.5 A5:1 r:2 | D5:.5 F5:.5 G5:1 r:2 | B4:.5 D5:.5 G5:1 r:2 | C5:.5 E5:.5 A5:1 r:2", 12 * o, b, 0.15, 0.35, 0.45, rs, 2.0)
+    cal(M, kav, e1, 16 * o, b, 0.44, 0.1, 0.28, rs, uz=0.96, sus=0.5, tiz=RE)
+    cal(M, kav, e2, 20 * o, b, 0.44, 0.1, 0.28, rs, uz=0.96, sus=0.5, tiz=RE)
+    cal(M, oka, "A4:2 A4:2 | A4:2 F4:2 | G4:2 G4:2 | E4:3 r:1 | D5:2 A4:2 | A4:2 A4:2 | G4:2 G4:2 | E4:2 A4:2", 16 * o, b, 0.2, -0.42, 0.34, rs)
+    M.koy(T.boru(midi("D2"), 4 * o - 0.4, 0.42, 1, atak=0.5), 24 * o, -0.2, 1.0, 0.3)
+    cal(M, oka, "D5:4 | F5:4 | G5:2 F5:2 | E5:4", 24 * o, b, 0.36, 0.1, 0.4, rs, sus=0.5, tiz=RE)
+    cal(M, T.pes, "D4:4 | F4:4 | G4:2 F4:2 | E4:4", 24 * o, b, 0.32, -0.3, 0.36, rs, sal=0.2, atak=0.04)
+    cal(M, kav, "D5:1.5 C5:.5 A4:2 | D5:1 C5:1 A4:2 | B4:1 A4:1 G4:2", 28 * o, b, 0.3, 0.1, 0.36, rs, sus=0.4, tiz=RE)
+    vur(M, T, "D.tD..t.", 2 * o, b, 2, rs, 0.75)
+    vur(M, T, "D.tDr.t.", 4 * o, b, 24, rs, 0.85)
+    vur(M, T, "g..eg.e.", 8 * o, b, 4, rs, 0.7, KUTUK)
+    vur(M, T, "g.eeg.e.", 16 * o, b, 12, rs, 0.8, KUTUK)
+    vur(M, T, "D..d..t.", 28 * o, b, 3, rs, 0.7)
+    for m in (11, 23, 27):
+        for q in range(6):
+            M.koy(T.dar_t(0.07 + 0.02 * q), m * o + (2.5 + q * 0.25) * b, 0.3 - 0.06 * q, 1.0, 0.2)
+    return M.bitir(D, 4.0)
+
+
+def ezgi(T):
+    """ocak başında kaval ve davul: dört ayrı ezgi art arda (her biri 18 sn; oyun her akşam birini çalar). Döngü değil"""
+    b = 0.5; o = 4 * b; S = 18.0; rs = np.random.default_rng(41)
+    M = Masa(4 * S + 1, oda(1.2, 3400, sr=16))
+    E = ["D5:1 C5:.5 D5:.5 A4:1 G4:1 | A4:1 C5:.5 D5:.5 F5:2 | E5:.5 D5:.5 C5:1 A4:1 G4:.5 C5:.5 | A4:3 r:1 | D5:1 C5:.5 D5:.5 F5:1 G5:1 | F5:.5 E5:.5 D5:1 C5:2 | E5:.5 D5:.5 C5:1 A4:1 G4:.5 C5:.5 | D5:3.5 r:.5",
+         "A4:.5 C5:.5 D5:1 D5:.5 F5:.5 D5:1 | C5:1 A4:.5 G4:.5 A4:2 | A4:.5 C5:.5 D5:1 G5:1 F5:.5 D5:.5 | C5:3 r:1 | F5:.5 F5:.5 G5:1 F5:.5 D5:.5 C5:1 | D5:1 F5:.5 D5:.5 A4:2 | A4:.5 C5:.5 D5:1 C5:.5 A4:.5 C5:1 | D5:3.5 r:.5",
+         "F5:1.5 E5:.5 D5:1 C5:1 | D5:.5 C5:.5 A4:1 C5:2 | G4:1 A4:.5 C5:.5 D5:1 C5:.5 A4:.5 | A4:3 r:1 | F5:1.5 E5:.5 D5:1 F5:1 | G5:1 F5:.5 D5:.5 E5:2 | D5:1 C5:.5 A4:.5 G4:1 C5:1 | D5:3.5 r:.5",
+         "D5:.5 D5:.5 A4:1 D5:.5 F5:.5 G5:1 | F5:.5 D5:.5 C5:1 A4:2 | C5:1 D5:.5 C5:.5 A4:1 E4:1 | G4:3 r:1 | D5:.5 D5:.5 A4:1 D5:.5 F5:.5 G5:1 | A5:1 G5:.5 F5:.5 D5:2 | C5:.5 D5:.5 F5:1 D5:.5 C5:.5 A4:1 | D5:3.5 r:.5"]
+    P = [("D..tD.t.", "D.htD.th"), ("D.t.D.tt", "D.thD.tt"), ("D..t..Dt", "D.ht.hDt"), ("D.ttD.t.", "D.ttDht.")]
+    kav = (T.kaval_duz, T.kaval, T.kaval_kes)
+    for k in range(4):
+        t = k * S + 0.15
+        cal(M, kav, E[k], t, b, 0.46, -0.12, 0.2, rs, uz=0.95, sal=0.06, sus=0.6, tiz=RE)
+        vur(M, T, P[k][0], t, b, 4, rs, 0.8)
+        vur(M, T, P[k][1], t + 4 * o, b, 3, rs, 0.85)
+        vur(M, T, "D..t.t..", t + 7 * o, b, 1, rs, 0.8)
+        vur(M, T, "..c...c.", t + 4 * o, b, 3, rs, 0.45)                 # çevrede oturanların eli
+        M.koy(T.dum(0.45), t + 8 * o, -0.08, 1.0, 0.2)
+    x = M.kuru + np.stack([fftconvolve(M.islak[:, c], M.ir[:, c])[:M.n] for c in range(2)], 1)
+    x = suz(x, 32, "high")[:int(4 * S * SR)]
+    s = int(0.12 * SR)
+    for k in range(1, 5):                         # her dilimin sonu sessizliğe iner: sonraki ezgiye taşmaz
+        e = int(k * S * SR)
+        x[e - s:e] *= np.linspace(1, 0, s)[:, None]
+    return x
 
 
 # ---------------- ortam sesleri ----------------
@@ -575,8 +872,12 @@ def suru(T, D=24.0):
     return M.bitir(D, 2.0)
 
 
-PARCA = {"bahar": bahar, "senlik": senlik, "gece": gece}
-ORTAM = {"dere": (dere, -30.0), "ates": (ates, -30.0), "suru": (suru, -30.0)}
+## çıktı adları oyundaki dosyalarla aynı (godot/assets/ses)
+PARCA = {"m_ilkbahar": bahar, "m_yaz": yaz, "m_guz": guz, "m_kis": kis_, "m_gun": gun, "m_gece": gece1, "m_gece2": gece, "m_maden": maden, "m_senlik": senlik, "m_tehlike": tehlike, "e_ezgi": ezgi}
+ORTAM = {"a_dere": (dere, -30.0), "a_ates": (ates, -30.0), "a_suru": (suru, -30.0)}
+
+
+ONAYLI = {"m_ilkbahar", "m_senlik", "m_gece2"}            # dinlenip beğenilen üç parça: dengeleme kapalı, duyulduğu gibi kalır
 
 
 if __name__ == "__main__":
@@ -591,6 +892,12 @@ if __name__ == "__main__":
         sys.exit()
     os.makedirs(arg[1], exist_ok=True)
     for ad in arg[2:] or list(PARCA) + list(ORTAM):
+        for c in vars(T).values():
+            if isinstance(c, Calgi) and c.ufle:
+                c.esit = ad not in ONAYLI
+        for c in vars(T).values():               # her parça tek başına işlenmiş gibi: vuruş sırası baştan başlar
+            if isinstance(c, Vurma):
+                c.i = 0
         if ad in PARCA:
             kaydet(ad, PARCA[ad](T), arg[1], mp3="--mp3" in sys.argv)
         else:

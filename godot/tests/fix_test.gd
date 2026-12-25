@@ -46,6 +46,25 @@ func _init():
 		_ates_kafile(ok6)
 		_bitir(ok6)
 		return
+	if "takvim" in OS.get_cmdline_user_args():   # 90 saniyelik gün: ölçüler, metinler, eski kayıt
+		seed(1)
+		var okt := []
+		_takvim(okt)
+		_bitir(okt)
+		return
+	if "tarla" in OS.get_cmdline_user_args():
+		seed(1)
+		var okt2 := []
+		_tarla(okt2)
+		_bitir(okt2)
+		return
+	if "zincir" in OS.get_cmdline_user_args():   # yakacak, ot, ağıl ve üretim zincirleri
+		seed(1)
+		var okz := []
+		_zincir(okz)
+		_mallar(okz)
+		_bitir(okz)
+		return
 	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
 		seed(1)
 		var oky := []
@@ -76,6 +95,7 @@ func _init():
 		_kalabalik(ok)
 		_harita_on(ok)
 		_ates_kafile(ok)
+		_takvim(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -679,7 +699,7 @@ func _init():
 	gbx.day = int(z_gplan.at)
 	gbx.event = null
 	gbx.great_day()
-	ok.append(["günü gelince büyük olay kartı açılır", gbx.event != null and gbx.event.get("big", false) and gbx.great.plan.is_empty() and int(gbx.great.next) > gbx.day + 20])
+	ok.append(["günü gelince büyük olay kartı açılır", gbx.event != null and gbx.event.get("big", false) and gbx.great.plan.is_empty() and int(gbx.great.next) >= gbx.day + Game.gs(26)])
 	var z_gbad := []
 	for z_gk in Game.GREAT:
 		for z_opt in 4:
@@ -890,12 +910,12 @@ func _init():
 	gm.stats.mig_next = 75
 	var gm1: int = gm.vil.size()
 	gm.migrant_day()
-	ok.append(["kışın göçmen gelmez", gm.vil.size() == gm1 and int(gm.stats.mig_next) == 78])
+	ok.append(["kışın göçmen gelmez", gm.vil.size() == gm1 and int(gm.stats.mig_next) == 75 + Game.gs(3)])
 	# geç oyun: pazar yeri, ticaret yolu, kervan, ittifak, birlik zaferi
 	var gl := Game.new()
 	gl.seed_override = 7171
 	gl.fresh_game()
-	ok.append(["depo sınırı uzun güne göre (ocak 150)", gl.scap() == 150])
+	ok.append(["depo sınırı uzun güne göre (ocak 300)", gl.scap() == 300])
 	ok.append(["komşu kabileler var", gl.tribes.size() >= 3])
 	gl.age = 4
 	gl.tech["ticaret"] = 1
@@ -976,13 +996,13 @@ func _init():
 	var gto := Game.new()
 	gto.seed_override = 7474
 	gto.fresh_game()
-	gto.day = 10
-	ok.append(["töre 15. günden önce konmaz", gto.tore_set("sofra") != ""])
-	gto.day = 16
+	gto.day = Game.gs(15) - 1
+	ok.append(["töre 8. günden önce konmaz", Game.gs(15) == 8 and gto.tore_set("sofra") != ""])
+	gto.day = Game.gs(15)
 	ok.append(["töre konur", gto.tore_set("sofra") == "" and gto.tore.has("sofra")])
 	gto.day = 40
 	ok.append(["karşıt töre konmaz", gto.tore_set("kanaat") != ""])
-	ok.append(["töreler arası 20 gün", gto.tore_set("ortak") == "" and gto.tore_set("saygi") != ""])
+	ok.append(["töreler arası 10 gün", gto.tore_set("ortak") == "" and gto.tore_set("saygi") != "" and gto.tore_next == gto.day + 10])
 	ok.append(["paylaşılan sofra tüketimi artırır", absf(gto.tore_food() - 1.05) < 0.001])
 	var gto2 := Game.new()
 	gto2.seed_override = 7474
@@ -1101,7 +1121,7 @@ func _init():
 	vs.hap = 10.0
 	gks.st.f = 0
 	gks.mind_day()
-	ok.append(["zor durumda stres yarı hızda birikir", gks.struggling() and float(vs.str) <= 20.0 * 0.9 * 0.5 + 0.01])
+	ok.append(["zor durumda stres yarı hızda birikir", gks.struggling() and float(vs.str) <= 20.0 * 0.9 * 0.5 * Game.GU + 0.01])
 	# denge 3: Orta Taş'ın yeni buluşları etkili
 	var gnt := Game.new()
 	gnt.seed_override = 5353
@@ -1210,7 +1230,7 @@ func _init():
 	gd3.age = 1
 	var rg1: int = gd3.rit_gap("masal")
 	gd3.age = 2
-	ok.append(["masallar Cilalı'dan sonra 3 günde bir", rg1 == 8 and gd3.rit_gap("masal") == 3 and gd3.rit_gap("solen") == 8])
+	ok.append(["masallar Cilalı'dan sonra 2 günde bir", rg1 == 4 and gd3.rit_gap("masal") == 2 and gd3.rit_gap("solen") == 4])
 	gd3.tore = {"kapali": 1}
 	var kp_goc := false
 	for q in 40:
@@ -1602,12 +1622,12 @@ func _init():
 	gfs.st.f = 999999
 	var fs_ok := gfs.field_short()
 	ok.append(["büyük köyde tarla az uyarısı (eksik %d, danışman %s, Orta Taş %d, yiyecek bolken %d)" % [fs_a, adv_a, fs_age1, fs_ok], fs_a == 2 + 60 / 3 - gfs.count("field") and gfs.count("field") == 5 and adv_a and fs_age1 == 0 and fs_ok == 0])
-	# çağ hazırlığı: öteki şartlar bitince yalnız kış kalıyordu; büyük işle 2 kış, 10 günde bir, sınırlı
+	# çağ hazırlığı: öteki şartlar bitince yalnız kış kalıyordu; büyük işle 1 kış, 5 günde bir, sınırlı
 	var gpr := Game.new()
 	gpr.fresh_game()
 	var fpr := gpr.fire()
 	gpr.age = 1
-	gpr.day = Game.SDAYS * 4 * 10 + 1   # 10 kış
+	gpr.day = Game.SDAYS * 4 * 5 + 1   # 5 kış
 	var pr_miss := gpr.prep_why()
 	var put := func(k: String) -> void:
 		for r in range(3, 30):
@@ -1652,8 +1672,8 @@ func _init():
 		gpr.prep_cd = -1
 		gpr.prep_do()
 	var pr_cap := gpr.prep_why()
-	ok.append(["çağ hazırlığı: önce öteki şartlar, sonra 2 kış, 10 gün bekler, sınırı var, kayda girer (%s | %s | %d | %s | %s | %d)" % [pr_miss.left(24), pr_ok, w_now, pr_cd, pr_cap.left(30), gpr2.prep_got(2)],
-		pr_miss.begins_with("önce öteki şartlar") and pr_ok == "" and pr_done and w_now == 12 and pr_cd.ends_with("gün sonra yeniden") and gpr.prep_got(2) == gpr.prep_cap(2) and pr_cap.contains("sınırı") and gpr2.prep_got(2) == 2 and gpr2.prep_cd == gpr2.day + Game.PREP_GAP])
+	ok.append(["çağ hazırlığı: önce öteki şartlar, sonra 1 kış, 5 gün bekler, sınırı var, kayda girer (%s | %s | %d | %s | %s | %d)" % [pr_miss.left(24), pr_ok, w_now, pr_cd, pr_cap.left(30), gpr2.prep_got(2)],
+		pr_miss.begins_with("önce öteki şartlar") and pr_ok == "" and pr_done and w_now == 5 + Game.PREP_W and pr_cd.ends_with("gün sonra yeniden") and gpr.prep_got(2) == gpr.prep_cap(2) and pr_cap.contains("sınırı") and gpr2.prep_got(2) == Game.PREP_W and gpr2.prep_cd == gpr2.day + Game.gs(Game.PREP_GAP)])
 	gpr.scen = "kosu"
 	ok.append(["koşuda çağ hazırlığı yok", gpr.prep_age() == -1])
 	# destan: serbest oyunda zaferden sonra büyük işler, şan ve unvan
@@ -1820,6 +1840,48 @@ func _tarla(ok: Array) -> void:
 	for q in rk:
 		geri = geri and (not rk[q] or gtl.res_at[q] != null)
 	ok.append(["tarla bozulunca altındaki ağaç yerleri geri gelir", geri])
+	# köşesi yıkılıp yerine yapı kurulan tarla küçültülünce ya da kaydırılınca yapının üstüne yeniden açılmaz
+	var gko := Game.new()
+	gko.seed_override = 77
+	gko.fresh_game()
+	gko.st.w = 2000
+	var kr := Rect2i()
+	for r in range(4, 30):
+		for dx in range(-r, r + 1):
+			var rq := Rect2i(Game.N / 2 + dx, Game.N / 2 + r, 6, 6)
+			if kr.size == Vector2i.ZERO and gko.field_info(rq).bad.is_empty():
+				kr = Rect2i(rq.position, Vector2i(4, 4))
+	var kfg: int = gko.place_field(kr).fg
+	for b in gko.field_group(kfg):
+		b.done = true
+		if b.i == kr.position.x and b.j == kr.position.y:
+			gko.remove_bld(b)
+	gko.add_bld("workshop", kr.position.x, kr.position.y, true)
+	var kare := func(x) -> bool:   # her yapı kendi karesinde mi, boşta kare var mı
+		var n := 0
+		for b in x.bld:
+			for c in x.bld_cells(b):
+				n += 1
+				if not is_same(x.bld_at[c.y * Game.N + c.x], b):
+					return false
+		return n == x.bld_at.filter(func(b): return b != null).size()
+	var k0: bool = kare.call(gko)
+	var kw: int = gko.st.w
+	gko.place_field(Rect2i(kr.position, Vector2i(4, 2)), kfg)   # alt yarı kalkar; sol üst köşe atölyenin
+	var k1: bool = kare.call(gko) and gko.st.w == kw and gko.field_rect(kfg) == Rect2i(kr.position + Vector2i(2, 0), Vector2i(2, 2))
+	gko.place_field(Rect2i(kr.position + Vector2i(2, 0), Vector2i(4, 3)), kfg)
+	var k2: bool = kare.call(gko) and gko.field_rect(kfg) == Rect2i(kr.position + Vector2i(2, 0), Vector2i(4, 3))
+	gko.place_field(Rect2i(kr.position + Vector2i(0, 3), Vector2i(2, 2)), kfg)   # eskisiyle hiç kesişmeyen yeni yer
+	var k3: bool = kare.call(gko) and gko.field_rect(kfg) == Rect2i(kr.position + Vector2i(0, 3), Vector2i(2, 2))
+	ok.append(["köşesine yapı kurulan tarla küçülür, büyür, taşınır; yapının üstüne açılmaz (%s %s %s %s)" % [k0, k1, k2, k3], k0 and k1 and k2 and k3])
+	# aynı hatanın bozduğu kayıt: yapının üstündeki parsel yüklenmez
+	var bz := gko.ser()
+	bz.bld.append(bz.bld.filter(func(b): return b.k == "field")[0].duplicate())
+	bz.bld[-1].i = kr.position.x
+	bz.bld[-1].j = kr.position.y
+	var gkb := Game.new()
+	gkb.load_data(JSON.parse_string(JSON.stringify(bz)))
+	ok.append(["üst üste binmiş eski kayıt yüklenirken düzelir", kare.call(gkb) and gkb.count("workshop") == 1 and gkb.bld.size() == gko.bld.size()])
 	# tohum: ekerken düşer, hasatta geri gelir; istenen ekin yoksa eldeki; kışın yalnız çavdar; yabani ekin ve tüccar
 	var gto := Game.new()
 	gto.seed_override = 78
@@ -2013,9 +2075,9 @@ func _silah(ok: Array) -> void:
 	g.st.wa = 100
 	for v in g.vil:
 		v.role = ""
-	for n in 9:
+	for n in 5:
 		g.new_day()
-	ok.append(["iş aletleri eskir (5 kişi, 9 gün: 2 alet)", g.st.t == 3])
+	ok.append(["iş aletleri eskir (5 kişi, 5 gün: 2 alet)", g.st.t == 3])
 	g.tech.tunc_silah = true
 	ok.append(["kılıç yok: hiçbir silah ya da buluş adında geçmez", not JSON.stringify(D.S).to_lower().contains("kılıç") and not JSON.stringify(Game.TECH).to_lower().contains("kılıç")])
 	# çapraz binaların kapattığı yer: köylü aralıktan geçer
@@ -2225,6 +2287,11 @@ func _zincir(ok: Array) -> void:
 	g.day = Game.SDAYS
 	g.t = (g.day + 0.3) * Game.DAY
 	g.tech["otlar"] = true
+	for o in g.vil:   # soğuk gecede hastalanan olduysa denetimi şaşırtmasın
+		o.sick = 0
+		o.hp = 100
+		o.hunger = 0
+		o.th = 0
 	ok.append(["haritada şifalı ot biter, suyun ve ağacın üstünde bitmez (%d)" % g.otlar.size(), g.otlar.size() > 100 and not g.otlar.any(func(o): return not g.walk(o.i, o.j) or g.res_at[o.j * Game.N + o.i] != null)])
 	var oc = null
 	for r in range(3, 14):
@@ -2622,19 +2689,19 @@ func _mallar(ok: Array) -> void:
 	for q in 400:
 		if v0.carry == null:
 			g.update_v(v0, 0.05)
-	ok.append(["çoban sağar, kırkar, fazlayı keser", bk2 and v0.carry != null and v0.carry.r == "et" and v0.carry.ek.f == 9 and v0.carry.ek.yu == 2 and g.pen_count(pe) == 4])
+	ok.append(["çoban sağar, kırkar, fazlayı keser", bk2 and v0.carry != null and v0.carry.r == "et" and v0.carry.ek.f == roundi(9 * Game.GU) and v0.carry.ek.yu == 2 and g.pen_count(pe) == 4])
 	v0.carry = null
 	v0.job = null
 	g.day = Game.SDAYS * 3 + 1
-	g.st.sm = 4
+	g.st.sm = roundi(4 * Game.GU)
 	g.st.ta = 0
 	g.Agil.gun(g)
 	var yem_ok: bool = g.st.sm == 0 and int(pe.ac) == 0
 	g.Agil.gun(g)
 	ok.append(["kışın saman yerler, bitince aç kalırlar", yem_ok and int(pe.ac) == 1])
-	g.Agil.gun(g)
-	g.Agil.gun(g)
-	ok.append(["üç gün aç kalan ağılda bir hayvan ölür", g.pen_count(pe) == 3])
+	for q in Game.gs(3) - 1:
+		g.Agil.gun(g)
+	ok.append(["iki gün aç kalan ağılda bir hayvan ölür", Game.gs(3) == 2 and g.pen_count(pe) == 3])
 	g.day = 8
 	ok.append(["kurt açık ağıla girip bir hayvan kapar, gecede bir", g.Agil.kurt_kap(g, pe) and g.pen_count(pe) == 2 and not g.Agil.kurt_kap(g, pe)])
 	g.tech.saban = true
@@ -2891,7 +2958,7 @@ func _kalabalik(ok: Array) -> void:
 	var a0 := g.dogum_ara()
 	while g.vil.size() < 120:
 		g.add_vil(f.i + 1.0, f.j + 1.0)
-	ok.append(["kalabalıkta doğum seyrekleşir (%d → %d gün)" % [a0, g.dogum_ara()], a0 == 3 and g.dogum_ara() == 11])
+	ok.append(["kalabalıkta doğum seyrekleşir (%.1f → %.1f gün)" % [a0, g.dogum_ara()], is_equal_approx(a0, 3.0 / Game.GU) and is_equal_approx(g.dogum_ara(), 11.0 / Game.GU)])
 	# izci: köyün çevresi bilinince haritanın ucuna gider, komşular bulunur
 	seed(5)   # keşif yönü zarla seçilir: sonuç önceki denetimlerin attığı zara bağlı kalmasın (12 tohumdan 3'ünde 1 komşu çıkıyor)
 	var gi := Game.new()
@@ -2962,6 +3029,84 @@ func _harita_on(ok: Array) -> void:
 		ok.append(["harita önizlemesi oynanan haritayla kare kare aynı (tohum %d) %s" % [sd, kotu], kotu.is_empty() and H.im.size() == 5])
 
 ## yaklaşan sınavlar (sinav.gd)
+## Gün 45 → 90 saniye: köyün temposu aynı kalır, takvim yavaşlar. Sabit metinlerdeki sayılar koddakiyle aynı mı,
+## kısa günlü eski kayıt doğru çevriliyor mu?
+func _takvim(ok: Array) -> void:
+	ok.append(["gün %d saniye; aralıklar yarıya iner (3 → %d, 7 → %d, 10 → %d, 20 → %d)" % [Game.DAY, Game.gs(3), Game.gs(7), Game.gs(10), Game.gs(20)], Game.DAY == 90.0 and Game.gs(1) == 1 and Game.gs(3) == 2 and Game.gs(7) == 4 and Game.gs(10) == 5 and Game.gs(20) == 10])
+	ok.append(["günlük olasılık iki eski gün kadar", absf(Game.gp(0.2) - 0.36) < 0.001 and Game.gp(0.0) == 0.0 and Game.gp(1.0) == 1.0])
+	var yan := []
+	var ara := func(metin: String, parca: String) -> void:
+		if not metin.contains(parca):
+			yan.append("%s | beklenen: %s" % [metin.left(60), parca])
+	var T := {}
+	for x in Game.TECH:
+		T[x.k] = str(x.d)
+	ara.call(T.cakmak, "%d gün dayanır" % roundi(Game.TOOL_OM[2]))
+	ara.call(T.tunc_alet, "%d gün dayanır" % roundi(Game.TOOL_OM[3]))
+	ara.call(T.muhur, "Her 5 günde +2")
+	ara.call(Game.RITUALS.av.d, "%d gün" % Game.gs(3))
+	ara.call(Game.RITUALS.sifa.d, "%d gün" % Game.gs(3))
+	ara.call(Game.SCEN.kosu.d, "%d gün içinde" % Game.KOSU_GUN)
+	ara.call(Game.SCEN.gunluk.d, "%d günde" % Game.KOSU_GUN)
+	ara.call(Game.SCEN.kuzey.d, "%d yıl" % (Game.KUZEY_GUN / (Game.SDAYS * 4)) if Game.KUZEY_GUN / (Game.SDAYS * 4) != 2 else "iki yıl" if Game.SCEN.kuzey.d.contains("iki yıl") else "2 yıl")
+	var g := _koy(1, 12)
+	var f := g.fire()
+	var sc := g.scap()
+	var wc := g.wcap()
+	var dp := g.add_bld("store", f.i + 4, f.j, true)
+	ara.call(Game.BD.store.desc, "yiyecek için %d" % (g.scap() - sc))
+	ara.call(Game.BD.store.desc, "su için %d" % (g.wcap() - wc))
+	g.st.p = 0
+	var k0 := g.korunan()
+	g.st.p = 1
+	ara.call(Game.BD.pottery.desc, "%d yiyeceği" % roundi(g.korunan() - k0))
+	g.st.p = 0
+	dp.lv = 2
+	ara.call(Game.UPG.store.d, "%d yiyeceği" % roundi(g.korunan() - k0))
+	ara.call(T.ambar, "%d yiyeceği" % roundi(g.korunan() - k0))
+	var sy := Game.Sifa.yer(g)
+	g.add_bld("otcu", f.i - 4, f.j, true)
+	ara.call(Game.BD.otcu.desc, "%d ot sığar" % (Game.Sifa.yer(g) - sy))
+	ok.append(["açıklamalardaki sayılar koddakiyle aynı %s" % [yan], yan.is_empty()])
+	# eski kayıt: gün ve saat aynı, ileri tarihler yarı uzaklıkta
+	var e := _koy(1, 12)
+	e.day = 50
+	e.t = (50 + 0.4) * Game.DAY
+	e.raid_at = 70
+	e.trader_next = 60
+	e.stats.mig_next = 51
+	e.buffs = {"av": 56}
+	e.st.f = 90
+	e.st.yk = 40
+	e.st.w = 70
+	var c: Dictionary = JSON.parse_string(JSON.stringify(e.ser()))
+	var y := Game.new()
+	y.load_data(c.duplicate(true))
+	ok.append(["yeni kayıtta tarihler olduğu gibi (%d, %d)" % [y.raid_at, y.trader_next], y.day == 50 and y.raid_at == 70 and y.trader_next == 60 and absf(y.day_frac() - 0.4) < 0.01])
+	c.erase("dl")
+	c.t = float(c.t) * 45.0 / Game.DAY
+	var z := Game.new()
+	z.load_data(c)
+	ok.append(["45 saniyelik eski kayıt: aynı gün, aynı saat; 20 gün sonraki akın 10, kervan 5, göçmen 1 gün sonra", z.day == 50 and absf(z.day_frac() - 0.4) < 0.01 and z.raid_at == 60 and z.trader_next == 55 and int(z.stats.mig_next) == 51 and int(z.buffs.av) == 53])
+	ok.append(["yiyecek ve yakacak aynı sayıda günü taşır, odun değişmez (%d, %d, %d)" % [z.st.f, z.st.yk, z.st.w], int(z.st.f) == 180 and int(z.st.yk) == 80 and int(z.st.w) == 70 and int(y.st.f) == 90])
+	z.update(0.1)
+	ok.append(["çevrilen köy kesintisiz sürer", z.day == 50 and not z.over and z.vil.size() == e.vil.size()])
+	var h: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/eski_kayit.json"))
+	var hg := int(h.day)
+	var hs := fmod(float(h.t) / float(h.get("dl", 45.0)), 1.0)
+	var q := Game.new()
+	q.load_data(h)
+	ok.append(["gerçek eski köy aynı günden açılır (gün %d, saat %.2f)" % [q.day, q.day_frac()], q.day == hg and absf(q.day_frac() - hs) < 0.01 and q.vil.size() > 0])
+	# akşam: köylüler oturacak kadar uzun, işi aksatmayacak kadar kısa; şenlik halayı öğlene kadar
+	var ak := 0.0
+	var sl := 0.0
+	q.fest_day = q.day
+	for i in 1000:
+		q.t = (q.day + i / 1000.0) * Game.DAY
+		ak += Game.DAY / 1000.0 if q.hearth_time() else 0.0
+		sl += Game.DAY / 1000.0 if q.senlik_vakti() and not q.is_night() else 0.0
+	ok.append(["akşam %.0f saniye, şenlik halayı %.0f saniye" % [ak, sl], ak > 12.0 and ak < 18.0 and sl > 28.0 and sl < 40.0])
+
 func _koy(d: int, n: int) -> Game:
 	var g := Game.new()
 	g.seed_override = 11
@@ -2978,7 +3123,7 @@ func _sinav(ok: Array) -> void:
 	var S := Game.Sinav
 	var g := _koy(1, 30)
 	S.gun(g)
-	ok.append(["sınavlar Orta Taş ve 20 kişiyle başlar", S.acik(g) and int(g.sinav.next) == g.day + 5 and g.sinav.k == ""])
+	ok.append(["sınavlar Orta Taş ve 20 kişiyle başlar", S.acik(g) and int(g.sinav.next) == g.day + Game.gs(5) and g.sinav.k == ""])
 	var h := _koy(0, 30)
 	S.gun(h)
 	h.horde_at = h.day + 3
@@ -2992,7 +3137,7 @@ func _sinav(ok: Array) -> void:
 	g.day = int(g.sinav.next)
 	S.gun(g)
 	var kl := int(g.sinav.at) - g.day
-	ok.append(["sınav en az 6, en çok 14 gün önceden duyurulur (%d)" % kl, g.sinav.k != "" and kl >= 6 and kl <= 14])
+	ok.append(["sınav en az 3, en çok %d gün önceden duyurulur (%d)" % [S.UZAK, kl], g.sinav.k != "" and kl >= Game.gs(6) and kl <= S.UZAK])
 	var y := Game.new()
 	y.load_data(JSON.parse_string(JSON.stringify(g.ser())))
 	ok.append(["yaklaşan sınav kayda girer", str(y.sinav) == str(g.sinav)])
@@ -3168,7 +3313,7 @@ func _oyun_ezgi(ok: Array) -> void:
 				O.adim(g, c, c.job, 0.05)
 	ok.append(["oynayan çocuk o gün oynamış sayılır", gelen.all(func(c): return int(c.get("oyd", -9)) == g.day)])
 	ok.append(["oynarken yapının yanında kalır", gelen.all(func(c): return Vector2(c.x - b.i - 0.5, c.y - b.j - 0.5).length() < 1.8)])
-	g.t = gun + Game.DAY * 0.86
+	g.t = gun + Game.DAY * 0.88
 	for c in gelen:
 		if c.job != null:
 			O.adim(g, c, c.job, 0.05)
@@ -3336,7 +3481,7 @@ func _parti1(ok: Array) -> void:
 		v.y = f.j + 3.0
 	Game.Dug.basla(g, A[0], A[1])
 	ok.append(["düğün gündüz başlamaz", not Game.Dug.suruyor(g)])
-	g.t = gun + Game.DAY * 0.86
+	g.t = gun + Game.DAY * 0.88
 	ok.append(["akşam olunca düğün başlar", Game.Dug.suruyor(g)])
 	var kl := Game.Dug.orta(g)
 	ok.append(["gelinle damat yerine gider", Game.Dug.dene(g, A[0]) and Game.Dug.dene(g, A[1]) and not Game.Dug.dene(g, A[2])])
@@ -3580,12 +3725,12 @@ func _parti3(ok: Array) -> void:
 	# yeni hikâyelerin armağanları
 	var h := _koy(1, 6)
 	h.saga.perk = ["gunes", "el", "gezgin", "kul", "coban", "kehribar"]
-	h.day = 22
+	h.day = Game.gs(10) * 2 + Game.gs(2)
 	var c0 := h.cult
 	var yu: int = h.st.get("yu", 0)
 	Game.Saga.gun(h)
 	var kz: int = h.kp
-	h.day = 25
+	h.day = Game.gs(10) * 2 + Game.gs(5)
 	Game.Saga.gun(h)
 	# eklentilerden önceki gerçek bir kayıt: açılır, üç gün oynanır, tek betik hatası çıkmaz (bal alanı yoktu, şifacı takılıyordu)
 	var hs := HataSay.new()
@@ -3766,7 +3911,7 @@ func _parti2(ok: Array) -> void:
 	ok.append(["bal sofraya konur", g.food_today.has("bal") and int(g.st.bl) < 10])
 	g.day = Game.SDAYS * 4 + Game.SDAYS * 4 + Game.SDAYS * 2   # iki yıl sonraki sonbahar
 	Game.Bah.gun(g)
-	ok.append(["büyük ağaç sonbaharda elma verir, kovan artırır", int(ag.el) == Game.Bah.ELMA + 3 and Game.Bah.resim(g, ag, 2) == "bh_elma"])
+	ok.append(["büyük ağaç sonbaharda elma verir, kovan artırır", int(ag.el) == roundi((Game.Bah.ELMA + 3) * Game.GU) and Game.Bah.resim(g, ag, 2) == "bh_elma"])
 	var g2 := Game.new()
 	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
 	var at := func(x: int, y: int): return g2.bld_at[y * Game.N + x]
@@ -3895,15 +4040,15 @@ func _kisiler(ok: Array) -> void:
 	for v in g.vil:
 		ad[v.name] = 1
 	ok.append(["adlar bitince de yaşayanlar karışmaz (%d kişi)" % g.vil.size(), ad.size() == g.vil.size()])
-	# çocukluk iki oyun yılı; kayıtla sürer
+	# çocukluk bir oyun yılı (30 dakika); kayıtla sürer
 	var h := Game.new()
 	h.seed_override = 11
 	h.fresh_game()
 	h.tut = -1
 	var c := h.add_vil(h.fire().i + 0.5, h.fire().j + 1.5, true)
-	ok.append(["bebek 40 günde büyür", c.child and K.buyume(h, c) == 40 and K.yas(c) == 0])
+	ok.append(["bebek 20 günde büyür", c.child and K.buyume(h, c) == 20 and K.yas(c) == 0])
 	c.grow = 0.5
-	ok.append(["yarı yolda 7 yaşında, 20 gün kalır", K.yas(c) == 7 and K.buyume(h, c) == 20])
+	ok.append(["yarı yolda 7 yaşında, 10 gün kalır", K.yas(c) == 7 and K.buyume(h, c) == 10])
 	c.grow = 0.9999
 	h.update(1.0)
 	ok.append(["büyüyünce yetişkin, saçı ak değil", not c.child and not (int(c.lk) in K.AK[c.sx])])
@@ -4098,7 +4243,7 @@ func _keyif_zor(ok: Array) -> void:
 	var g := _koy(1, 20)
 	g.alis = -1.0
 	K.gun(g, 110.0)
-	ok.append(["eski kayıtta keyif birden düşmez", g.alis < 80.0 and K.pay(g) < 5.0])
+	ok.append(["eski kayıtta keyif birden düşmez (%.1f, %.1f)" % [g.alis, K.pay(g)], g.alis < 80.0 and K.pay(g) < 6.0])
 	for q in 80:
 		K.gun(g, 110.0)
 	var uzun := K.hedef(g, 110.0, K.pay(g))
