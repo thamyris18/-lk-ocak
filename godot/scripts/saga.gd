@@ -148,7 +148,7 @@ const SAGA := [
 			"v": {"ambar": {"d": "Duvar şafakta yıkıldı. Su vadiyi bastı ama erzak yüksekteydi, herkes tepeye yetişti. Sular çekilince geride kapkara, yumuşacık bir toprak kaldı."}},
 			"o": [
 				{"o": "Balçığı tarlalara serelim", "fl": "toprak", "log": "Selin getirdiği kara toprağı tarlalara serdik.", "tk": {"t": "c", "c": "harvest", "n": 6, "n2": "Kara topraktan 6 hasat kaldır"}},
-				{"o": "Yeni göle balık bırakalım", "fl": "gol", "log": "Yeni göle ağlarla balık taşıdık.", "tk": {"t": "c", "c": "fish", "n": 10, "n2": "Yeni gölde 10 balık tut"}}]},
+				{"o": "Yeni göle balık bırakalım", "fl": "gol", "log": "Yeni göle ağlarla balık taşıdık.", "tk": {"t": "c", "c": "fish", "n": 30, "n2": "Yeni gölde 30 balık tut"}}]},
 		{"t": "Yeni toprak", "sc": "g_bolluk", "son": true,
 			"d": "Buz geride çıplak bir vadi bırakmıştı. Bu bahar orada ilk otlar bitti. {y} kara toprağı avucunda ufaladı: \"Kış, borcunu ödedi.\"",
 			"v": {"gol": {"t": "Yeni göl", "sc": "x_balik", "d": "Bu bahar yeni göl balıkla kaynıyor. Turnalar bile yolunu değiştirip kıyısına kondu. {y} güldü: \"Kış, borcunu ödedi.\""}},
@@ -695,11 +695,11 @@ static func is_yap(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 	if j.ph == "go":
 		if g.move(v, dt):
 			j.ph = "work"
-			v.timer = 6.0
+			v.timer = 6.0 * g.SF
 			v.face = 1 if (g.saga.site.i - g.saga.site.j) - (v.x - v.y) > 0 else -1
 		return
 	v.timer -= dt
-	v.an += dt
+	v.an += dt * g.an_k
 	if v.timer <= 0:
 		var s: Dictionary = g.saga.site
 		# yer hikâye bitene dek haritada kalır, sonda aynı yer kalıcı ize dönüşür

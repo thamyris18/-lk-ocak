@@ -1508,6 +1508,8 @@ func rig_pose(v: Dictionary) -> Array:
 				if j.ph == "work":
 					return ["bend", "", false]
 			"tasi", "okt":
+				if j.ph == "yuz":
+					return ["kneel", "", false]
 				if j.ph == "al":
 					return ["bend", "", false]
 			"kaz":
@@ -1786,7 +1788,8 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 			var u := fmod(t / 0.95, 1.0)
 			spr("kutuk1" if u >= 0.62 and u < 0.95 else "kutuk0", p + Vector2(13.5 * fd, 1.5), 1.0, v.face < 0)
 		elif v.job.type == "zin":
-			spr(ZIN_ES[v.job.k], p + Vector2(14.0 * fd, 2.0), 1.0, v.face < 0)
+			if ZIN_ES.has(v.job.k):   # kurutucu, dökümcü ve dokumacı binanın kendisinde çalışır, önünde ayrıca eşya yok
+				spr(ZIN_ES[v.job.k], p + Vector2(14.0 * fd, 2.0), 1.0, v.face < 0)
 		elif v.job.type == "heal" and v.job.get("ot", false):
 			spr("havan", p + Vector2(13.0 * fd, 1.5))
 	if _al < 0.6:   # kapıdan giriyor: başındaki işaretler görünmez

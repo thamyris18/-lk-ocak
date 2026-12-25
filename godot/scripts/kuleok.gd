@@ -101,8 +101,7 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 			if g.move(v, dt):
 				j.b.ok = int(j.b.ok) + int(j.n)
 				v.carry = null
-				if g.fx.size() < 40:
-					g.fx.append({"k": "pop", "x": v.x, "y": v.y, "r": "ok", "n": j.n, "t": -1.0})
+				g.pop(v.x, v.y, "ok", int(j.n))
 				v.job = null
 
 ## işi yarıda kalan taşıyıcının okları atölyeye sayılır

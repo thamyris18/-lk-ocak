@@ -38,7 +38,7 @@ static func otur(g, v: Dictionary) -> bool:
 	if iyi == null or not g.go_to(v, iyi.i, iyi.j):
 		return false
 	v.job = {"type": "rest", "ph": "go", "b": iyi, "n": yer}
-	v.timer = 7.0 + randf() * 5.0
+	v.timer = (7.0 + randf() * 5.0) * g.SF
 	return true
 
 ## oturma yeri (kare biriminde): ekranda kütüğün sol ve sağ yarısı

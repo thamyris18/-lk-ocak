@@ -189,9 +189,9 @@ func _ezgi(g: Game, dt: float) -> void:
 	if ezg == null:
 		ezg = _calar("Music")
 		ezg.stream = S["e_ezgi"]
-	var cal: bool = not g.ezgi.is_empty() and g.speed == 1 and main.sim_running()
+	var cal: bool = not g.ezgi.is_empty() and main.sim_running()
 	# akşam bitip herkes yatmaya giderken başlamış ezgi yarıda kesilmez, sonuna kadar biraz uzaktan gelir
-	var bitsin: bool = not cal and ezg.playing and g.is_night() and g.speed == 1 and main.sim_running() and not g.hostile_active() and g.wk() != "rain"
+	var bitsin: bool = not cal and ezg.playing and g.is_night() and main.sim_running() and not g.hostile_active() and g.wk() != "rain"
 	var gun := g.day + (1 if g.day_frac() > 0.5 else 0)
 	if cal and not ezg.playing and ezg_g != gun:
 		ezg_g = gun

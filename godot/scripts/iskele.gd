@@ -4,6 +4,10 @@
 const BOY := 2
 const HIZ := 1.15
 
+## uzun günde kayık bir kat değil yarım kat uzun kalır; günlük balık aynı
+static func _uzun(g) -> float:
+	return (g.SF + 3.0) / 4.0 if g.SF > 1.0 else 1.0
+
 static func _su(g, i: int, j: int) -> bool:
 	return g.inb(i, j) and g.is_water(i, j) and g.is_seen(i, j) and g.bld_at[j * g.N + i] == null and not g.spec_at.has(j * g.N + i)
 
@@ -132,7 +136,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 				j.a = "git"
 			return
 		"work":
-			v.an += dt
+			v.an += dt * g.an_k
 	if j.a == "tut":
 		v.timer -= dt
 		if v.timer <= 0.0 or g.hostile_active():
@@ -140,6 +144,8 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 			j.a = "don"
 			j.k = j.yol.size() - 1
 		return
+	if j.a == "git":
+		j.yl = j.get("yl", 0.0) + dt
 	if j.a == "git" and g.hostile_active():
 		j.a = "don"
 	var son: int = j.yol.size() - 1 if j.a == "git" else 0
@@ -159,12 +165,12 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 		return
 	if j.a == "git":
 		j.a = "tut"
-		v.timer = 6.0 / g.mult(v, "fish")
+		v.timer = g.emek(v, 6.0 / g.mult(v, "fish"), _uzun(g), 2.0)
 		return
 	karaya(v)
 	if j.get("ok", false):
-		g.xp_add(v, "fish")
-		v.carry = {"r": "et", "n": 8 + (2 if g.age >= 2 else 0), "k": "fish"}
+		g.xp_sefer(v, "fish", _uzun(g))
+		v.carry = {"r": "et", "n": g.yuk((8 + (2 if g.age >= 2 else 0)) * _uzun(g)), "k": "fish"}
 		g.qc_add("fish")
 		if not g.first.has("kayik"):
 			g.first.kayik = 1

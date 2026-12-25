@@ -39,13 +39,21 @@ const Ist := preload("res://scripts/istek.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
 const NMAX := 192
-const DAY := 90.0   # bir gün (sn, 1× hızda); kullanıcı isteğiyle 30 → 45 → 90 (günler çabuk geçiyordu; 2× hızda eski tempo)
-## gün uzayınca köylüler gün başına daha çok iş görür: günlük tüketim ve günde bir hesaplanan üretim bu katsayıyla ölçeklenir
-const DK := DAY / 30.0
-## Köyün temposu 45 saniyelik günde ölçülüp dengelendi. Gün uzayınca takvim yavaşlar, tempo aynı kalır:
-## GU günde bir olan ölçeksiz kazanç ve kayıpları büyütür; gs() koddaki "gün" aralıklarını (akın, göçmen, kart, kervan…) kısaltır;
-## gp() günlük olasılığı aynı sürede aynı tutar. Mevsime bağlı olanlar (yağmur, kış uyarısı, hasat) takvimde kalır.
-const GU := DAY / 45.0
+const DAY := 270.0   # bir gün (sn, 1× hızda); kullanıcı isteğiyle 30 → 45 → 90 → 270. Olağan hız 3× (gün 90 sn), 1×'te gün 4,5 dakika
+## Köyün bir günde yediği, içtiği ve ürettiği gün 90 saniyeyken ayarlandı. Günün süresi değişince bunlar DEĞİŞMEZ:
+## DK günlük tüketim katıdır; GU günde bir olan ölçeksiz kazanç ve kayıpları büyütür, gs() koddaki (45 saniyelik) "gün" aralıklarını
+## (akın, göçmen, kart, kervan…) kısaltır, gp() günlük olasılığı çevirir. Mevsime bağlı olanlar (yağmur, kış uyarısı, hasat) takvimde kalır.
+const DK := 3.0
+const GU := 2.0
+## Sefer katı: yürüyüş ve iş hızı aynı kaldığı için uzun günde köylü bu kadar kat çok sefer yapar. Günlük kazanç aynı kalsın diye ya bir
+## seferin yükü bu kadar azalır (yuk, uzun) ya da işin emeği bu kadar uzar (emek). DAY 90 olursa kat 1'dir, oyun eski düzeniyle işler.
+const SF := DAY / 90.0
+## bir seferde getirilen; n: 90 saniyelik günün yükü. Küsurat şansa kalır (ortalaması tutar), en az 1
+static func yuk(n: float) -> int:
+	return maxi(1, int(n / SF + randf()))
+## yükü 1'in altına inmeyen seferin kaç kat uzun sürmesi gerektiği
+static func uzun(n: float) -> float:
+	return maxf(1.0, SF / maxf(0.01, n))
 static func gs(n: float) -> int:
 	return maxi(1, roundi(n / GU))
 static func gp(p: float) -> float:
@@ -239,6 +247,7 @@ const TORE_GAP := 20   # gs() ile
 var tore := {}   # töre → konduğu gün (kayda girer)
 var tore_next := gs(15)
 var yuk_k := 1.0   # yüklenen kaydın günü şimdikinden kaç kat kısaydı (yalnız yüklerken)
+var tak_k := 1.0   # o kayıttan beri takvim kaç kat yavaşladı: mallar çoğalır, ileri tarihler yaklaşır
 ## Reis ve soy: kabilenin bir reisi var; ölünce kart açılır, oyuncu ardılı seçer.
 var chief := -1      # reisin köylü kimliği (kayda girer)
 var chiefs := []     # soy: [{n, sx, d0, d1, sk, tr, why}] (kayda girer)
@@ -393,7 +402,10 @@ var t := 0.0
 var day := 0
 var st := {}
 var want := {}
-var speed := 1
+const HIZLI := 3                   # olağan akış: gün 90 saniye sürer; 1× (gün 4,5 dakika) iş yaparken ve bakarken
+var speed := HIZLI                 # oyuncunun seçtiği hız: 0 durur, 1, 3 (kendiliğinden yavaşlama main.gd'de)
+var an_k := 1.0                    # hızlı akışta kol ve bacak devinimi bu katla yavaşlar (yürüyüş pervaneye dönmesin)
+var eg_t := 0.0                    # eğlence saati (an_k ile akar): hızlı akışta halay koşuya dönmesin
 var name_idx := 0
 var ad_k := {}   # bu köyde kullanılmış adlar: aynı ad tekrar etmesin (kayda girer)
 var over := false
@@ -704,7 +716,7 @@ func try_hearth(v: Dictionary) -> bool:
 			var tj0 := floori(cy + sin(a0) * r0)
 			if ring_clear(ti0, tj0) and go_to(v, ti0, tj0):
 				v.job = {"type": "hearth", "ph": "go", "n": -1, "sx": cx + cos(a0) * r0, "sy": cy + sin(a0) * r0, "a": a0, "r": r0,
-					"dir": 1.0 if randf() < 0.6 else -1.0, "pk": 0 if randf() < 0.65 else 1, "pt": 3.0 + randf() * 4.0}
+					"dir": 1.0 if randf() < 0.6 else -1.0, "pk": 0 if randf() < 0.65 else 1, "pt": (3.0 + randf() * 4.0) * SF}
 				return true
 		return false
 	if Dug.dene(self, v):
@@ -859,12 +871,12 @@ func dance_pos(j: Dictionary) -> Vector2:
 			return Vector2(f.i + 0.5, f.j + 0.5)
 		var p: Vector2 = sl[int(j.n)][0]
 		var a: float = sl[int(j.n)][1]
-		var sw := sin(t * 2.4) * 0.18
+		var sw := sin(eg_t * 2.4) * 0.18
 		return p + Vector2(-sin(a), cos(a)) * sw
 	var rr: float = _fr[ring]
 	var m: int = j.m
 	var dir := 1.0 if ring == 0 else -1.0
-	var a2: float = TAU * float(j.n) / m + dir * t * 0.75 / rr
+	var a2: float = TAU * float(j.n) / m + dir * eg_t * 0.75 / rr
 	return Vector2(f.i + 0.5 + cos(a2) * rr, f.j + 0.5 + sin(a2) * rr)
 
 func try_dance(v: Dictionary) -> bool:
@@ -906,14 +918,14 @@ func _child_play(v: Dictionary, j: Dictionary, dt: float) -> void:
 	j.pt -= dt
 	if j.pt <= 0:
 		j.pk = 1 - int(j.pk)   # oyun değiştir
-		j.pt = 3.0 + randf() * 5.0
+		j.pt = (3.0 + randf() * 5.0) * SF
 		if j.pk == 0 and randf() < 0.4:
 			j.dir = -j.dir
 	if int(j.pk) == 0:
 		var ox: float = v.x
 		var oy: float = v.y
 		# hedef noktaya önce yaklaş (oturma yerinden halkaya), sonra halkada dön
-		var na: float = j.a + j.dir * dt * 1.7 / j.r
+		var na: float = j.a + j.dir * dt * an_k * 1.7 / j.r
 		var nx: float = cx + cos(na) * j.r
 		var ny: float = cy + sin(na) * j.r
 		var ti := floori(nx)
@@ -927,9 +939,9 @@ func _child_play(v: Dictionary, j: Dictionary, dt: float) -> void:
 		var sxd: float = (v.x - v.y) - (ox - oy)
 		if absf(sxd) > 0.0005:
 			v.face = 1 if sxd > 0 else -1
-		v.an += dt
+		v.an += dt * an_k
 	else:
-		v.an += dt * 0.8
+		v.an += dt * an_k * 0.8
 		v.face = 1 if (f.i - f.j) > (v.x - v.y) else -1
 
 ## ateş başında oturanlar: mutluluk, yanındakilerle dostluk; yaşlı varsa masal (kültür)
@@ -1468,10 +1480,10 @@ func war_tick() -> void:
 				if v.job != null and v.job.type == "assault":
 					v.job = null
 		elif camp.sp and near.is_empty() and not vil.any(func(v): return v.job != null and v.job.type in ["assault", "fight"]):
-			# saldırı dağıldı: yarım gün kimse dönmezse emir düşer (kalan savunucular kampta durur, yeniden saldırılabilir)
+			# saldırı dağıldı: bir süre kimse dönmezse emir düşer (kalan savunucular kampta durur, yeniden saldırılabilir)
 			if not camp.has("bos"):
 				camp.bos = t
-			elif t - float(camp.bos) > DAY * 0.5:
+			elif t - float(camp.bos) > 45.0:
 				camp.erase("bos")
 				camp.atk = false
 				say("Kamp saldırısı dağıldı, savaşçılar köye döndü. Kampta %d akıncı kaldı; iyileşince yeniden saldır." % campers.size(), true, camp.x, camp.y)
@@ -1955,6 +1967,25 @@ func wolves_active() -> bool:
 func lvl(v: Dictionary, k: String) -> int:
 	return mini(5, int(floor(sqrt(float(v.xp.get(k, 0)) / 3.0))))
 
+## İşin süresi (sn). e: 90 saniyelik günün emeği, r: kaç kat uzayacağı. İşe giderken yolda geçen süre (job.yl) de sayılır ki
+## yol + emek birlikte r katına çıksın; yon 2: gidip yükle dönülen iş
+func emek(v: Dictionary, e: float, r := SF, yon := 1.0) -> float:
+	var y: float = v.job.get("yl", 0.0)
+	v.job.yl = 0.0
+	return e * r + (r - 1.0) * yon * y
+
+## yapı işinde ilerleme hızı: kalan emek (kal) ve yolun payı SF katına çıkar
+func insa_hizi(v: Dictionary, kal: float) -> float:
+	var y: float = v.job.get("yl", 0.0)
+	v.job.yl = 0.0
+	var e := maxf(0.05, kal / mult(v, "build"))
+	return e / (e * SF + (SF - 1.0) * y)
+
+## seferi çoğalan işte (yük azaldı) beceri günde yine eskisi kadar artar; r: bu seferin uzunluğu
+func xp_sefer(v: Dictionary, k: String, r := 1.0) -> void:
+	if randf() * SF < r:
+		xp_add(v, k)
+
 func xp_add(v: Dictionary, k: String, n := 1) -> void:
 	var before := lvl(v, k)
 	# yaşlı bir usta varsa gençler o işi daha çabuk öğrenir
@@ -2354,7 +2385,7 @@ func fresh_game() -> void:
 	_reset_p4()
 	_reset_p5()
 	_reset_p6()
-	speed = 1
+	speed = HIZLI
 	name_idx = 0
 	ad_k = {}
 	alis = -1.0
@@ -3420,10 +3451,10 @@ func amble(a: Dictionary, dt: float, spd: float) -> void:
 	var dy: float = gy - a.y
 	var l := sqrt(dx * dx + dy * dy)
 	var sp := spd * dt
-	a.an += dt
+	a.an += dt * an_k
 	# yürünen yol ekran pikseliyle: bacak karesi buna göre (ayak kaymaz; ekranda yukarı-aşağı yol kısadır)
 	if l > 0.0001:
-		a.ad = float(a.get("ad", 0.0)) + minf(l, sp) * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / l
+		a.ad = float(a.get("ad", 0.0)) + an_k * minf(l, sp) * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / l
 	if absf(dx - dy) > 0.01:
 		a.face = 1 if dx - dy > 0 else -1
 	if l <= sp:
@@ -3537,7 +3568,7 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 		var dy: float = tg.y - o.y
 		var d := sqrt(dx * dx + dy * dy)
 		if iz and d > 0.0001:
-			o.ad += minf(d, sp) * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / d
+			o.ad += an_k * minf(d, sp) * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / d
 		if absf(dx - dy) > 0.01:
 			o.face = 1 if dx - dy > 0 else -1
 		if d <= sp:
@@ -3549,7 +3580,7 @@ func step_path(o: Dictionary, dt: float, spd: float) -> bool:
 			o.x += dx / d * sp
 			o.y += dy / d * sp
 			sp = 0
-	o.an += dt
+	o.an += dt * an_k
 	return o.path.is_empty()
 
 # bu adımda herkes için aynı olan yürüme etkileri (mevsim, yağmur, tekerlek): her köylüde yeniden bakılmaz
@@ -3579,8 +3610,10 @@ func move(v: Dictionary, dt: float) -> bool:
 		sp *= 0.85
 	if v.child:
 		sp *= 0.8
-	if v.job != null and v.job.type == "flee":
-		sp *= 1.6 if v.child or old else 1.35
+	if v.job != null:
+		if v.job.type == "flee":
+			sp *= 1.6 if v.child or old else 1.35
+		v.job.yl = v.job.get("yl", 0.0) + dt   # yolda geçen süre (emek)
 	if v.sick:
 		sp *= 0.6
 	if v.carry != null:
@@ -3592,8 +3625,9 @@ func move(v: Dictionary, dt: float) -> bool:
 	if not v.path.is_empty():
 		var q := clampi(floori(v.y), 0, N - 1) * N + clampi(floori(v.x), 0, N - 1)
 		if wear[q] < 80 and tiles[q].t != "w":   # köprüde patika izi olmaz
-			wear[q] += dt
-			if wear[q] > 25 and wear[q] - dt <= 25:
+			var iz := dt / SF   # sefer çoğaldı: patika yine aynı günde belirir
+			wear[q] += iz
+			if wear[q] > 25 and wear[q] - iz <= 25:
 				cell_dirty(q % N, q / N)
 	return step_path(v, dt, sp)
 
@@ -3994,7 +4028,7 @@ func decide(v: Dictionary) -> void:
 	if not v.child and float(v.get("fat", 0.0)) >= 100.0 and not guard and not hostile_active():
 		if not Sus.otur(self, v):
 			v.job = {"type": "rest", "ph": "sit"}   # yoruldu: biraz soluklanır
-			v.timer = 6.0 + randf() * 4.0
+			v.timer = (6.0 + randf() * 4.0) * SF
 		return
 	if v.child:
 		if randf() < 0.7 and Bos.dinle(self, v):
@@ -4004,7 +4038,7 @@ func decide(v: Dictionary) -> void:
 		var f := fire()
 		if go_to(v, floori(f.i + 0.5 + (randf() - 0.5) * 5), floori(f.j + 0.5 + (randf() - 0.5) * 5)):
 			v.job = {"type": "wander", "ph": "go"}
-		v.cool = 3.0
+		v.cool = 6.0   # 3× akışta iki saniye soluklanır, durmadan koşturmaz
 		return
 	var r: String = v.role
 	if r == "shaman" and try_shaman(v):
@@ -4361,7 +4395,7 @@ func deposit(v: Dictionary) -> void:
 		food_today[c.k if c.get("k", "") != "" else "berry"] = 1
 	var n: int = c.n
 	if pack and not c.get("yig", false) and (c.r == "et" or c.r == "w" or c.r == "s" or c.r == "f" or c.r == "ta" or c.r == "wa"):
-		n += maxi(1, n / 2)
+		n += int(n * 0.45 + randf())   # sırt yükü: yarıya yakın fazla
 	if c.r == "wa":
 		water_src[c.get("k", "river")] = int(water_src.get(c.get("k", "river"), 0)) + n
 		n = mini(n, maxi(0, wcap() - st.wa))
@@ -4370,8 +4404,17 @@ func deposit(v: Dictionary) -> void:
 		Ilk.say(self, v, "f", n)
 	for ek in c.get("ek", {}):   # aynı yükle gelenler: geyiğin derisi, tarlanın samanı…
 		Yig.koy(self, ek, int(c.ek[ek]), v.x, v.y)
-	if n > 0 and fx.size() < 40:
-		fx.append({"k": "pop", "x": v.x, "y": v.y, "r": c.r, "n": n, "t": -1.0})
+	if n > 0:
+		pop(v.x, v.y, c.r, n)
+
+## depoya bırakılan malın üstündeki "+N"; aynı yere az önce gelen aynı mal tek sayıda birleşir
+func pop(x: float, y: float, r: String, n: int) -> void:
+	for e in fx:
+		if e.k == "pop" and e.r == r and t - float(e.get("g", -99.0)) < 1.5 and d2(e.x, e.y, x, y) < 2.6:
+			e.n = int(e.n) + n
+			return
+	if fx.size() < 40:
+		fx.append({"k": "pop", "x": x, "y": y, "r": r, "n": n, "t": -1.0, "g": t})
 
 const DEATHN := {"aclik": "Açlık", "susuz": "Susuzluk", "sefer": "Seferde kayıp", "soguk": "Soğuk", "hastalik": "Hastalık", "kurt": "Kurtlar", "ayi": "Ayı", "akin": "Akıncılar", "av": "Av hayvanları", "yas": "Yaşlılık", "diger": "Diğer"}
 
@@ -4555,23 +4598,25 @@ func update_v(v: Dictionary, dt: float) -> void:
 					return
 				if move(v, dt):
 					j.ph = "work"
-					v.timer = GT[nd.k] / mult(v, KIND_SKILL[nd.k]) * (era_k("gather") if nd.k == "bush" else era_k("rock") if nd.k == "rock" else 1.0)
+					j.r = uzun(CARRY[nd.k] + (Bas.cali(self) if nd.k == "bush" else 0))
+					v.timer = emek(v, GT[nd.k] / mult(v, KIND_SKILL[nd.k]) * (era_k("gather") if nd.k == "bush" else era_k("rock") if nd.k == "rock" else 1.0), j.r, 2.0)
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
-					var n := mini(nd.amt, CARRY[nd.k] + (Bas.cali(self) if nd.k == "bush" else 0))
+					var n := mini(nd.amt, yuk(CARRY[nd.k] + (Bas.cali(self) if nd.k == "bush" else 0)))
 					nd.amt -= n
 					if nd.amt <= 0:
 						nd.rg = 0
 						nd.pri = false
 					release(v)
-					xp_add(v, KIND_SKILL[nd.k])
+					xp_sefer(v, KIND_SKILL[nd.k], float(j.get("r", 1.0)))
 					if n > 0:
-						if nd.has("to"):
-							add_seed(nd.to, 1 + (1 if randf() < 0.4 else 0), " (yabanisini topladık)")
+						var tn := int(0.7 * n + randf()) if nd.has("to") else 0   # toplanan her başaktan 0,7 avuç tohum
+						if tn > 0:
+							add_seed(nd.to, tn, " (yabanisini topladık)")
 						v.carry = {"r": RK[nd.k], "n": n, "k": "berry" if nd.k == "bush" else ""}
-						if nd.k == "rock" and age >= 1 and randf() < Mad.CAKMAK:
+						if nd.k == "rock" and age >= 1 and randf() < Mad.CAKMAK * n / 2.0:
 							v.carry.ek = {"fl": 1}   # kayanın içinden çakmaktaşı çıktı
 						to_drop(v)
 					else:
@@ -4589,17 +4634,18 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if j.ph == "go":
 				if move(v, dt):
 					j.ph = "work"
+					j.hz = insa_hizi(v, Yik.emek(self, b) - float(b.get("ykp", 0.0)) if b.get("yk", false) else (BD[b.dg].work - float(b.get("dgp", 0.0)) if b.get("dg", "") != "" else (UPG[b.k].work - b.uprog if b.up and b.done else work_of(b) - b.prog)))
 			elif b.get("yk", false):
-				v.an += dt
-				if Yik.sok(self, v, b, dt):
+				v.an += dt * an_k
+				if Yik.sok(self, v, b, dt * float(j.get("hz", 1.0 / SF))):
 					v.job = null
 			elif b.get("dg", "") != "":
-				v.an += dt
-				if Yik.guc_isle(self, v, b, dt):
+				v.an += dt * an_k
+				if Yik.guc_isle(self, v, b, dt * float(j.get("hz", 1.0 / SF))):
 					v.job = null
 			elif b.up and b.done:
-				v.an += dt
-				b.uprog += dt * mult(v, "build")
+				v.an += dt * an_k
+				b.uprog += dt * float(j.get("hz", 1.0 / SF)) * mult(v, "build")
 				if b.uprog >= UPG[b.k].work:
 					b.up = false
 					b.lv = 2
@@ -4608,8 +4654,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 					v.job = null
 					jobs_changed.emit()
 			else:
-				v.an += dt
-				b.prog += dt * mult(v, "build")
+				v.an += dt * an_k
+				b.prog += dt * float(j.get("hz", 1.0 / SF)) * mult(v, "build")
 				if b.prog >= work_of(b):
 					b.done = true
 					cell_dirty(b.i, b.j)
@@ -4669,7 +4715,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if not big and Don.atar(v) and j.get("nis", 1.0) > 0.0 and dd < Don.erisim(v, d, 0.8) + (1.5 if j.has("nis") else 0.0):
 				j.nis = j.get("nis", 0.45) - dt   # nişan alır, sonra atar
 				v.path = []
-				v.an += dt
+				v.an += dt * an_k
 				v.face = 1 if (d.x - d.y) > (v.x - v.y) else -1
 				if j.nis <= 0.0:
 					Don.at(self, v, d.x, d.y)
@@ -4678,20 +4724,21 @@ func update_v(v: Dictionary, dt: float) -> void:
 				Don.yipran(self, v)
 				add_hunt_p(1.0)
 				xp_add(v, "hunt")
-				v.carry = {"r": "et", "n": roundi(8 * era_k("hunt")), "k": "meat", "ek": {"hd": 1, "b": 2}}   # geyiği sırtlar
+				var gn := roundi(8 * era_k("hunt") * (1.5 if pack else 1.0))
+				Ilk.say(self, v, "f", gn)
+				Yig.av(self, v, d.x, d.y, {"et": gn, "hd": 1, "b": 2})
 				qc_add("hunt")
 				if not first.has("hunt"):
 					first.hunt = 1
 					toast.emit("%s ilk geyiği avladı." % v.name, false)
 					gain_kp(1, "ilk av")
-				to_drop(v)
 			elif big and dd < minf(3.0, Don.erisim(v, d, 1.0)):
 				var P: Dictionary = WILDP[j.pt]
 				v.path = []
 				d.tx = null
 				d.wp = []
 				j.hit -= dt
-				v.an += dt
+				v.an += dt * an_k
 				v.face = 1 if (d.x - d.y) > (v.x - v.y) else -1
 				if j.hit <= 0:
 					j.hit = 0.9 / mult(v, "hunt")
@@ -4701,14 +4748,9 @@ func update_v(v: Dictionary, dt: float) -> void:
 					if d.hp <= 0:
 						wild.erase(d)
 						xp_add(v, "hunt", 1 if P.get("sm", false) else (2 if j.pt == "boar" else 4))
-						# avcı taşıyabildiğini alır, gerisi yerde kalır: ötekiler gelip taşır (yigin.gd)
+						# avcı yüzer, taşıyabildiğini alır; gerisi yerde kalır: ötekiler gelip taşır (yigin.gd)
 						var etn: int = roundi(P.meat * era_k("hunt")) + int(P.bonus)
-						var al := mini(etn, Yig.yuk(self, "et") + 2)
-						var tek: bool = P.h + P.b <= 2
-						v.carry = {"r": "et", "n": al, "k": "meat", "yig": true}
-						if tek:
-							v.carry.ek = {"hd": P.h, "b": P.b}
-						Yig.birak(self, d.x, d.y, {"et": etn - al} if tek else {"et": etn - al, "hd": P.h, "b": P.b})
+						Yig.av(self, v, d.x, d.y, {"et": etn, "hd": P.h, "b": P.b})
 						qc_add("hunt")
 						at_hint = Vector2(v.x, v.y)
 						if not P.get("sm", false):
@@ -4720,7 +4762,6 @@ func update_v(v: Dictionary, dt: float) -> void:
 						if not first.has("h_" + j.pt) and P.meat >= 10:
 							first["h_" + j.pt] = 1
 							gain_kp(2 if j.pt == "mammoth" else 1, "ilk " + P.name + " avı")
-						to_drop(v)
 						return
 				d.hit -= dt
 				if d.hit <= 0 and P.dmg > 0 and dd < (1.6 if j.pt == "mammoth" else 1.2):
@@ -4756,7 +4797,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if d2(w.x, w.y, v.x, v.y) < reach:
 				v.path = []
 				j.hit -= dt
-				v.an += dt
+				v.an += dt * an_k
 				v.face = 1 if (w.x - w.y) > (v.x - v.y) else -1
 				if j.hit <= 0:
 					j.hit = 0.9 / mult(v, "hunt")
@@ -4777,10 +4818,10 @@ func update_v(v: Dictionary, dt: float) -> void:
 					v.face = 1 if j.spot.wa - j.spot.wb >= 0 else -1
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
-					xp_add(v, "fish")
-					v.carry = {"r": "et", "n": (4 if age >= 1 else 3) + (1 if tech.has("sal") else 0) + (1 if j.has("isk") else 0), "k": "fish"}
+					xp_sefer(v, "fish")
+					v.carry = {"r": "et", "n": yuk((4 if age >= 1 else 3) + (1 if tech.has("sal") else 0) + (1 if j.has("isk") else 0)), "k": "fish"}
 					qc_add("fish")
 					if not first.has("fish"):
 						first.fish = 1
@@ -4790,6 +4831,13 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if j.ph == "go":
 				if move(v, dt):
 					j.leg += 1
+					j.ph = "bak"   # vardığı yerde çevresine bakınır: uzun günde de keşif gününü alır
+					v.timer = minf(20.0, emek(v, 2.0))
+			else:
+				v.timer -= dt
+				v.face = 1 if int(v.timer / 2.5) % 2 == 0 else -1
+				if v.timer <= 0:
+					j.ph = "go"
 					if j.leg >= 4 or not scout_leg(v, j.leg):
 						vlog(v, "Keşiften döndü.")
 						v.job = null
@@ -4797,10 +4845,10 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if j.ph == "go":
 				if move(v, dt):
 					j.ph = "work"
-					v.timer = 12.0
+					v.timer = 12.0 * SF
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
 					j.sp.done = true
 					cult += 5.0
@@ -4825,7 +4873,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					v.timer = 2.0 if st.wa >= 1 else 4.0
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
 					if st.wa >= 1:
 						st.wa -= 1
@@ -4853,7 +4901,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					_hearth_bond()
 			else:
 				_halka_kay(v, j, dt)
-				v.an += dt
+				v.an += dt * an_k
 				if hearth_d != day and day_frac() >= 0.94:
 					_hearth_bond()
 		"oyun":
@@ -4881,7 +4929,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				else:
 					var ff := fire()
 					v.face = 1 if (ff.i - ff.j) > (v.x - v.y) else -1   # halay: yüzü ateşe dönük
-				v.an += dt
+				v.an += dt * an_k
 		"shaman":
 			if not bld.has(j.b):
 				v.job = null
@@ -4889,10 +4937,10 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if j.ph == "go":
 				if move(v, dt):
 					j.ph = "work"
-					v.timer = (8.0 if j.rit != "" else 10.0) / mult(v, "heal")
+					v.timer = emek(v, (8.0 if j.rit != "" else 10.0) / mult(v, "heal"))
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
 					xp_add(v, "heal")
 					if j.rit != "":
@@ -4922,10 +4970,10 @@ func update_v(v: Dictionary, dt: float) -> void:
 					v.job = null
 				elif move(v, dt):
 					j.ph = "dig"
-					v.timer = 4.0
+					v.timer = 4.0 * SF
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
 					v.carry = null
 					bodies.erase(bd)
@@ -4954,13 +5002,13 @@ func update_v(v: Dictionary, dt: float) -> void:
 						say("Dere dondu: %s buzu kırıp su alıyor, uzun sürüyor. Kuyu kışın da akar." % v.name, false, v.x, v.y)
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
-					var n := water_carry()
+					var n := yuk(water_carry())
 					if j.b != null:
 						n = mini(n, j.b.wy)
 						j.b.wy -= n
-					xp_add(v, "gather")
+					xp_sefer(v, "gather")
 					if n <= 0:
 						v.job = null
 						return
@@ -4977,11 +5025,11 @@ func update_v(v: Dictionary, dt: float) -> void:
 			if j.ph == "go":
 				if move(v, dt):
 					j.ph = "dig"
-					v.timer = 3.0 / mult(v, "pottery")
+					v.timer = emek(v, 3.0 / mult(v, "pottery"))
 					v.face = 1 if j.spot.wa - j.spot.wb >= 0 else -1
 			elif j.ph == "dig":
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
 					v.carry = {"r": "clay", "n": 1, "k": "clay"}
 					if go_to(v, j.w.i, j.w.j):
@@ -4992,10 +5040,10 @@ func update_v(v: Dictionary, dt: float) -> void:
 			elif j.ph == "back":
 				if move(v, dt):
 					j.ph = "shape"
-					v.timer = 5.0 / mult(v, "pottery")
+					v.timer = emek(v, 5.0 / mult(v, "pottery"))
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
 					v.carry = null
 					if st.yk < 1:   # bu arada yakacak bitti
@@ -5022,14 +5070,15 @@ func update_v(v: Dictionary, dt: float) -> void:
 						return
 					j.ph = "work"
 					j.what = "harvest" if f.stage == "ripe" else "plant"
-					v.timer = (4.0 if j.what == "harvest" else 3.5) * GU * (0.25 + 0.75 * f.u) / mult(v, "farm")   # hasat günle büyüdü, işi de
+					v.timer = emek(v, (4.0 if j.what == "harvest" else 3.5) * GU * (0.25 + 0.75 * f.u) / mult(v, "farm"), SF, 2.0 if j.what == "harvest" else 1.0)
 					j.tt = v.timer
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if f.w * f.h > 1:
-					# çalışırken sıra boyunca ilerler: önce bir sıra, dönüşte öteki
-					var fr: float = clampf(1.0 - v.timer / maxf(0.01, float(j.get("tt", 4.0))), 0.0, 1.0) * 2.0
+					# çalışırken sıra boyunca ilerler: önce bir sıra, dönüşte öteki; uzun işte gidip gelmeyi yineler
+					var tt: float = maxf(0.01, float(j.get("tt", 4.0)))
+					var fr: float = fmod(clampf(1.0 - v.timer / tt, 0.0, 0.999) * maxf(1.0, roundf(tt / 8.0)), 1.0) * 2.0
 					var tx: float = f.i + 0.3 + (f.w - 0.6) * (fr if fr < 1.0 else 2.0 - fr)
 					var ty: float = f.j + f.h * (0.3 if fr < 1.0 else 0.7)
 					if absf(tx - v.x) > 0.02:
@@ -5086,7 +5135,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 						v.cool = 1.0
 						return
 					j.ph = "work"
-					v.timer = (6.0 if j.kind == "tool" else 7.0) / mult(v, "craft")
+					v.timer = emek(v, (6.0 if j.kind == "tool" else 7.0) / mult(v, "craft"))
 					if j.kind == "tool" and KuleOk.gerek(self) and KuleOk.yok(self) == "" and (KuleOk.acil(self) or (tool_ready() != "ok" and Don.sirada(self) == null) or randf() < 0.25):
 						j.okd = true
 					elif j.kind == "tool":
@@ -5101,7 +5150,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 							return
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
 					# malzeme iş bitince harcanır: yarıda kalan iş malzeme yakmaz
 					if j.has("okd"):
@@ -5177,11 +5226,11 @@ func update_v(v: Dictionary, dt: float) -> void:
 					go_to(v, floori(pt.x), floori(pt.y))
 				if move(v, dt) and d2(pt.x, pt.y, v.x, v.y) < 2.5:
 					j.ph = "work"
-					v.timer = 4.0 / mult(v, "heal")
+					v.timer = emek(v, 4.0 / mult(v, "heal"))
 					j.ot = st.ot > 0
 			else:
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				if v.timer <= 0:
 					Sifa.tedavi(self, v, pt)
 					v.job = null
@@ -5201,10 +5250,10 @@ func update_v(v: Dictionary, dt: float) -> void:
 				if d2(an.x, an.y, v.x, v.y) < 1:
 					v.path = []
 					j.ph = "work"
-					v.timer = 4.0 / mult(v, "herd")
+					v.timer = emek(v, 4.0 / mult(v, "herd"))
 			elif j.ph == "work":
 				v.timer -= dt
-				v.an += dt
+				v.an += dt * an_k
 				an.tx = null
 				an.wp = []
 				if v.timer <= 0:
@@ -5240,7 +5289,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				if move(v, dt):
 					j.ph = "work"
 			else:
-				v.an += dt * 0.3
+				v.an += dt * an_k * 0.3
 		"saga":
 			Saga.is_yap(self, v, j, dt)
 		"goto":
@@ -5670,6 +5719,7 @@ func new_day() -> void:
 
 func update(dt: float) -> void:
 	t += dt
+	eg_t += dt * an_k
 	# görsel: kar birikir/erir, yağmurda su birikintisi
 	if season() == 3:
 		snow = minf(1.0, snow + dt / (DAY * 1.5))
@@ -6047,7 +6097,7 @@ func ser() -> Dictionary:
 	var vv := []
 	for v in vil:
 		vv.append(vser(v))
-	return {"v": 2, "dl": DAY, "yakv": 1, "zv": 2, "fid": Orm.yaz(self), "fdl": fdl, "yig": Yig.yaz(self), "tq": tq, "alis": snappedf(alis, 0.1), "agil_gun": agil_gun, "lapa": snappedf(lapa, 0.01), "sonuk_d": sonuk_d, "n": N, "gv": gv, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx, "ad_k": ad_k.keys(),
+	return {"v": 2, "dl": DAY, "gu": GU, "yakv": 1, "zv": 2, "fid": Orm.yaz(self), "fdl": fdl, "yig": Yig.yaz(self), "tq": tq, "alis": snappedf(alis, 0.1), "agil_gun": agil_gun, "lapa": snappedf(lapa, 0.01), "sonuk_d": sonuk_d, "n": N, "gv": gv, "seed": seed, "t": t, "day": day, "st": st, "want": want, "speed": speed, "name_idx": name_idx, "ad_k": ad_k.keys(),
 		"first": first, "food_today": food_today, "food_yest": food_yest, "res": rr, "bld": bb, "vil": vv,
 		"weather": weather, "wolf_roll": wolf_roll, "herds": herds, "deer": deer.map(func(d): return [d.x, d.y, d.h]),
 		"log": elog, "auto": auto, "auto_add": auto_add, "pri": range(res.size()).filter(func(k): return res[k].pri),
@@ -6069,7 +6119,9 @@ func load_data(d: Dictionary) -> bool:
 	seed = int(d.seed)
 	N = int(d.get("n", 128))
 	gv = int(d.get("gv", 1))
-	yuk_k = DAY / maxf(1.0, float(d.get("dl", 45.0)))   # gün uzamadan önceki kayıt: aynı günün aynı saatinden sürer
+	var dl0 := maxf(1.0, float(d.get("dl", 45.0)))
+	yuk_k = DAY / dl0   # günün süresi başkayken alınan kayıt: aynı günün aynı saatinden sürer
+	tak_k = GU / float(d.get("gu", maxf(1.0, dl0 / 45.0)))   # günlük yeme içme o günden beri kaç kat arttı (45 → 90 saniyede iki kat; 270'te değişmedi)
 	t = float(d.t) * yuk_k
 	day = int(d.day)
 	st = {"w": 0, "s": 0, "f": 0, "p": 0, "h": 0, "b": 0, "fl": 0, "t": 0, "c": 0}
@@ -6219,6 +6271,8 @@ func load_data(d: Dictionary) -> bool:
 	for k in d.want:
 		want[k] = int(d.want[k])
 	speed = int(d.speed)
+	if speed > 1 or (speed == 1 and int(d.get("dl", 45)) < int(DAY)):
+		speed = HIZLI   # kısa günlü eski kayıt: 1×, 2× ve 4× yerine 3× (köyün eski temposu)
 	name_idx = int(d.name_idx)
 	first = d.first
 	food_today = d.food_today
@@ -6434,9 +6488,10 @@ func load_data(d: Dictionary) -> bool:
 	gok = d.get("gok", {}) if d.get("gok") is Dictionary else {}
 	oyku_o = int(d.get("oyku_o", 0))
 	Oyku.yukle(self, d.get("oyku"))
-	if yuk_k > 1.0:
+	if tak_k > 1.0:
 		_takvim_cevir()
 	yuk_k = 1.0
+	tak_k = 1.0
 	return true
 
 ## kısa günlü eski kayıt: önceden yazılmış ileri günler (akın, kervan, istek, hikâye…) aynı süre sonra gelsin;
@@ -6444,15 +6499,15 @@ func load_data(d: Dictionary) -> bool:
 func _takvim_cevir() -> void:
 	for k in ["f", "et", "ke", "ta", "un", "bl", "tz", "yk", "wa", "sm"]:
 		if st.has(k):
-			st[k] = roundi(int(st[k]) * yuk_k)
-	var kis := func(x) -> int: return int(x) if int(x) <= day else day + maxi(1, ceili((int(x) - day) / yuk_k))
+			st[k] = roundi(int(st[k]) * tak_k)
+	var kis := func(x) -> int: return int(x) if int(x) <= day else day + maxi(1, ceili((int(x) - day) / tak_k))
 	raid_at = kis.call(raid_at)
 	horde_at = kis.call(horde_at)
 	trader_next = kis.call(trader_next)
 	tore_next = kis.call(tore_next)
 	prep_cd = kis.call(prep_cd)
 	for k in prep:
-		prep[k] = ceili(prep[k] / yuk_k)
+		prep[k] = ceili(prep[k] / tak_k)
 	for q in [stats, saga, istek, great, sinav, arayis]:
 		for k in {"mig_next": 1, "next": 1, "agir_g": 1, "bit": 1}:
 			if q.has(k):
@@ -6787,8 +6842,14 @@ func faith_bonus() -> int:
 func hostiles() -> Array:
 	return wolves + bears + raiders + campers
 
+## köyde savunma gereken bir düşman var mı. Dağılmış baskından kampta kalan akıncılar sayılmaz:
+## yoksa kamp durdukça köy savaşta sanılır, ne ocak başı ne şenlik ne av olurdu
 func hostile_active() -> bool:
-	return hostiles().any(func(w): return not w.leave)
+	return (wolves + bears + raiders + (campers if camp != null and camp.atk else [])).any(func(w): return not w.leave)
+
+## oyuncunun bakması gereken an: düşman geldi ya da köy yanıyor (kendiliğinden yavaşlama)
+func tehlike() -> bool:
+	return not bburn.is_empty() or hostile_active()
 
 
 # ---------------- zanaat, şifa, çobanlık ----------------
@@ -7061,8 +7122,8 @@ func update_wild(dt: float) -> void:
 				var sp := minf(l - 0.8, 1.9 * dt)
 				a.x += dx / l * sp
 				a.y += dy / l * sp
-				a.an += dt
-				a.ad = float(a.get("ad", 0.0)) + sp * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / l
+				a.an += dt * an_k
+				a.ad = float(a.get("ad", 0.0)) + an_k * sp * Vector2((dx - dy) * 32.0, (dx + dy) * 16.0).length() / l
 				if absf(dx - dy) > 0.01:
 					a.face = 1 if dx - dy > 0 else -1
 			continue
@@ -7370,6 +7431,8 @@ func remove_bld(b: Dictionary) -> void:
 		while dogs.size() > dog_target():
 			dogs.pop_back()
 
+const AKIN_SN := 45.0   # akıncılar en çok bu kadar kalır (gün uzadı, akın uzamadı); akşam olunca zaten çekilirler
+
 func update_raiders(dt: float) -> void:
 	if raid_on and raiders.is_empty():
 		# üçte biri düşürülürse ya da hiçbir şey çalamadan dönerlerse püskürtülmüş sayılır
@@ -7404,7 +7467,8 @@ func update_raiders(dt: float) -> void:
 	for w in raiders.duplicate():
 		w.rt -= dt
 		w.bite -= dt
-		if late and not w.leave:
+		w.ag = float(w.get("ag", 0.0)) + dt
+		if (late or w.ag > AKIN_SN) and not w.leave:
 			w.leave = true
 			w.rt = 0.0
 			w.tgt = null
@@ -7427,7 +7491,7 @@ func update_raiders(dt: float) -> void:
 				w.rt = 0.0
 			else:
 				w.brk -= dt
-				w.an += dt
+				w.an += dt * an_k
 				if w.brk <= 0:
 					remove_bld(w.fz)
 					say("Akıncılar bir %s kırdı!" % {"fence": "çiti", "wall": "kazık duvarı", "swall": "taş duvarı"}.get(w.fz.k, "çiti"), true, w.x, w.y)
@@ -8204,7 +8268,7 @@ func _quest_pool() -> Array:
 	if count("lodge") > 0:
 		out.append({"t": "c", "c": "hunt", "n": int(qc.get("hunt", 0)) + 3 + age, "name": "%d av getir"})
 	if count("fish") > 0:
-		out.append({"t": "c", "c": "fish", "n": int(qc.get("fish", 0)) + 6 + 2 * age, "name": "%d balık tut"})
+		out.append({"t": "c", "c": "fish", "n": int(qc.get("fish", 0)) + roundi((6 + 2 * age) * SF), "name": "%d balık tut"})
 	if count("field") > 0:
 		out.append({"t": "c", "c": "harvest", "n": int(qc.get("harvest", 0)) + 3 + 2 * age, "name": "%d hasat kaldır"})
 	if count("pen") > 0:
@@ -11005,7 +11069,7 @@ func try_visit(v: Dictionary) -> bool:
 	v.job = {"type": "visit", "o": int(o.id), "ph": "go"}
 	return true
 
-func _visit_done(v: Dictionary, o: Dictionary) -> void:
+func _visit_done(v: Dictionary, o: Dictionary, r := 1.0) -> void:
 	if d2(v.x, v.y, o.x, o.y) > 9.0:
 		return
 	if o.child and o.get("pa", []).has(int(v.id)):
@@ -11016,7 +11080,8 @@ func _visit_done(v: Dictionary, o: Dictionary) -> void:
 		think(o, "es_v", 3, 1, "Eşi %s ile vakit geçirdi" % v.name)
 	else:
 		think(v, "sohbet", 2, 1, "%s ile sohbet etti" % o.name)
-	rel_add(v, o, 1)
+	if randf() * SF < r:   # uzun günde çok görüşülür (r: bu görüşme eskisinin kaç katı uzun), yakınlık günde yine aynı hızda artar
+		rel_add(v, o, 1)
 
 # ---- aile ----
 func mate_of(v: Dictionary):

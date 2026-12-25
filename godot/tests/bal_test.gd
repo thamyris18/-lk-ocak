@@ -3,7 +3,7 @@ extends SceneTree
 ## gelişim alır, tüccardan bakır/kalay alır, kartlarda ilk seçeneği seçer).
 ## godot --headless --path godot --script res://tests/bal_test.gd -- <gün> <oyun> [tohum] [zorluk] [serbest]
 
-const TUR := 45.0   # oyuncu bu kadar saniyede bir karar verir (gün uzasa da aynı sıklıkta)
+const TUR := Game.DAY * 0.5   # oyuncu günde iki kez karar verir (gün uzasa da günlük sıklık aynı)
 
 var g: Game
 var age_day := {}

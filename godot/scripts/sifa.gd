@@ -86,6 +86,10 @@ static func topla(g, v: Dictionary) -> bool:
 			return true
 	return false
 
+## bir öbekten çıkan ot
+static func _kucak(g) -> int:
+	return 3 if g.tech.has("bitki") else 2
+
 static func isle(g, v: Dictionary, dt: float) -> void:
 	var j: Dictionary = v.job
 	if j.ph == "go":
@@ -94,15 +98,20 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 				v.job = null
 				return
 			j.ph = "work"
-			v.timer = 3.0 / g.mult(v, "gather")
+			j.r = g.uzun(_kucak(g))
+			v.timer = g.emek(v, 3.0 / g.mult(v, "gather"), j.r, 2.0)
 		return
-	v.an += dt
+	v.an += dt * g.an_k
 	v.timer -= dt
 	if v.timer > 0:
 		return
-	j.o.r = g.day + g.gs(5 + randi() % 4)
-	v.carry = {"r": "ot", "n": 3 if g.tech.has("bitki") else 2, "k": "ot"}
-	g.xp_add(v, "gather")
+	var n: int = g.yuk(_kucak(g))
+	j.o.al = int(j.o.get("al", 0)) + n
+	if j.o.al >= _kucak(g):   # öbek tükendi: günler sonra yeniden çıkar
+		j.o.al = 0
+		j.o.r = g.day + g.gs(5 + randi() % 4)
+	v.carry = {"r": "ot", "n": n, "k": "ot"}
+	g.xp_sefer(v, "gather", float(j.get("r", 1.0)))
 	g.to_drop(v)
 
 # ---------------- hastalar ----------------

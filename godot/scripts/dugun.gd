@@ -53,7 +53,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 	v.x += (j.sx - v.x) * minf(1.0, dt * 3.0)
 	v.y += (j.sy - v.y) * minf(1.0, dt * 3.0)
 	v.face = 1 if j.n == 0 else -1
-	v.an += dt
+	v.an += dt * g.an_k
 	if g.dugun.ok:
 		return
 	var o = g.vil_by_id(int(g.dugun.b if j.n == 0 else g.dugun.a))

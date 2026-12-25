@@ -243,6 +243,19 @@ static func zincir(main, hs: String) -> void:
 		sec = g.vil_by_id(int(g.istek.l[0].v))
 		adim = 2
 		yak = 1.3
+	elif hs.contains("avyuz"):   # avcı avını yüzüyor, malı yığında: #demozinciravyuz
+		for q in 3:
+			var av: Dictionary = g.vil[q]
+			av.role = "hunt"
+			av.sick = 0
+			av.x = c.x + [-3.0, 2.2, 0.4][q]
+			av.y = c.y + [2.4, 3.2, -3.4][q]
+			av.job = {"type": "hunt", "yl": 20.0}
+			Game.Yig.av(g, av, av.x + 0.35, av.y + 0.1, [{"et": 10, "hd": 1, "b": 2}, {"et": 3, "hd": 1}, {"et": 60, "hd": 3, "b": 8}][q])
+			av.timer = 90.0
+		sec = g.vil[0]
+		adim = 2
+		yak = 1.9
 	elif hs.contains("arayis"):   # Gelişim › Arayışlar: #demozincirarayiskart, süren arayış …arayiskart2
 		g.age = maxi(g.age, 1)
 		g.kp = 60

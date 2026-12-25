@@ -2303,10 +2303,15 @@ func _zincir(ok: Array) -> void:
 	v.job = null
 	g.decide(v)
 	var ot_is: bool = v.job != null and v.job.type == "ot"
-	for q in 4000:
-		if g.st.ot == 0 and v.job != null:
+	for q in 8000:   # her seferde bir iki tutam: birkaç sefer
+		if g.st.ot >= 2:
+			break
+		if v.job == null and v.carry == null:
+			Game.Sifa.topla(g, v)
+		else:
 			g.update_v(v, 0.05)
-	ok.append(["otçu otu kulübeye getirir (%d)" % g.st.ot, ot_is and g.st.ot == 2])
+	ok.append(["otçu otu kulübeye getirir (%d)" % g.st.ot, ot_is and g.st.ot >= 2])
+	g.st.ot = 2
 	g.day = Game.SDAYS * 3 + 1
 	g.t = (g.day + 0.3) * Game.DAY
 	ok.append(["kışın ot toplanmaz", not Game.Sifa.topla(g, v)])
@@ -2424,7 +2429,7 @@ func _ekmek(ok: Array) -> void:
 		g.vil[q].role = ro[q]
 		g.vil[q].job = null
 		g.vil[q].fat = 0.0
-	for q in 500:
+	for q in 500 * int(Game.SF):
 		for w in 3:
 			if g.vil[w].job == null or g.vil[w].job.type != "zin":
 				g.vil[w].job = null
@@ -2661,7 +2666,7 @@ func _mallar(ok: Array) -> void:
 		var once: bool = not g.Mad.dene(g, v0)   # tek taşçı köyü taşsız bırakıp yola çıkmaz
 		g.st.s = 40
 		var md: bool = once and g.Mad.dene(g, v0)
-		kos.call(v0, 300)
+		kos.call(v0, 300 * int(Game.SF))
 		ok.append(["taşçı damardan cevher kazıp sırtlar", md and v0.carry != null and v0.carry.r == "cu" and v0.carry.n == 2 and g.st.cu == 0 and not g.Mad.gerek(g, sp)])
 		v0.carry = null
 		v0.job = null
@@ -2686,7 +2691,7 @@ func _mallar(ok: Array) -> void:
 	v0.role = "herd"
 	v0.job = null
 	var bk2: bool = g.Agil.dene(g, v0)
-	for q in 400:
+	for q in 400 * int(Game.SF):
 		if v0.carry == null:
 			g.update_v(v0, 0.05)
 	ok.append(["çoban sağar, kırkar, fazlayı keser", bk2 and v0.carry != null and v0.carry.r == "et" and v0.carry.ek.f == roundi(9 * Game.GU) and v0.carry.ek.yu == 2 and g.pen_count(pe) == 4])
@@ -2980,6 +2985,8 @@ func _kalabalik(ok: Array) -> void:
 				gi.reveal(iz.x, iz.y, 9)
 			if iz.job == null:
 				break
+			if iz.job.get("ph", "") == "bak":
+				iz.timer = 0.0   # durakta bakınmasını beklemeyelim
 			gi.update_v(iz, 0.05)
 	gi.tribe_day()
 	ok.append(["izci uzaktaki komşuları da bulur (%d keşif, %d komşu)" % [sn, gi.tribes.filter(func(tb): return tb.found).size()], sn >= 5 and gi.tribes.filter(func(tb): return tb.found).size() >= 2])
@@ -3032,7 +3039,7 @@ func _harita_on(ok: Array) -> void:
 ## Gün 45 → 90 saniye: köyün temposu aynı kalır, takvim yavaşlar. Sabit metinlerdeki sayılar koddakiyle aynı mı,
 ## kısa günlü eski kayıt doğru çevriliyor mu?
 func _takvim(ok: Array) -> void:
-	ok.append(["gün %d saniye; aralıklar yarıya iner (3 → %d, 7 → %d, 10 → %d, 20 → %d)" % [Game.DAY, Game.gs(3), Game.gs(7), Game.gs(10), Game.gs(20)], Game.DAY == 90.0 and Game.gs(1) == 1 and Game.gs(3) == 2 and Game.gs(7) == 4 and Game.gs(10) == 5 and Game.gs(20) == 10])
+	ok.append(["gün %d saniye; aralıklar yarıya iner (3 → %d, 7 → %d, 10 → %d, 20 → %d)" % [Game.DAY, Game.gs(3), Game.gs(7), Game.gs(10), Game.gs(20)], Game.DAY == 270.0 and Game.SF == 3.0 and Game.gs(1) == 1 and Game.gs(3) == 2 and Game.gs(7) == 4 and Game.gs(10) == 5 and Game.gs(20) == 10])
 	ok.append(["günlük olasılık iki eski gün kadar", absf(Game.gp(0.2) - 0.36) < 0.001 and Game.gp(0.0) == 0.0 and Game.gp(1.0) == 1.0])
 	var yan := []
 	var ara := func(metin: String, parca: String) -> void:
@@ -3083,8 +3090,26 @@ func _takvim(ok: Array) -> void:
 	var y := Game.new()
 	y.load_data(c.duplicate(true))
 	ok.append(["yeni kayıtta tarihler olduğu gibi (%d, %d)" % [y.raid_at, y.trader_next], y.day == 50 and y.raid_at == 70 and y.trader_next == 60 and absf(y.day_frac() - 0.4) < 0.01])
+	var t0: float = float(c.t)
+	# 90 saniyelik kayıt (iki kat yavaş takvim onda da vardı): yalnız saat uzar, mallar ve tarihler aynı
+	c.erase("gu")
+	c.dl = 90.0
+	c.t = t0 * 90.0 / Game.DAY
+	c.speed = 1
+	var y9 := Game.new()
+	y9.load_data(c.duplicate(true))
+	ok.append(["90 saniyelik kayıt: aynı gün, aynı saat, aynı mal ve tarihler, 3× hızla sürer", y9.day == 50 and absf(y9.day_frac() - 0.4) < 0.01 and y9.raid_at == 70 and y9.trader_next == 60 and int(y9.st.f) == 90 and y9.speed == Game.HIZLI])
+	var hz := []
+	for q9 in [[270.0, 1], [270.0, 3], [270.0, 0], [90.0, 2], [90.0, 4], [90.0, 0]]:
+		c.dl = q9[0]
+		c.speed = q9[1]
+		var gh := Game.new()
+		gh.load_data(c.duplicate(true))
+		hz.append(gh.speed)
+	ok.append(["kayıttaki hız: yeni kayıtta olduğu gibi, eskide 3× %s" % [hz], hz == [1, 3, 0, 3, 3, 0]])
+	c.speed = 1
 	c.erase("dl")
-	c.t = float(c.t) * 45.0 / Game.DAY
+	c.t = t0 * 45.0 / Game.DAY
 	var z := Game.new()
 	z.load_data(c)
 	ok.append(["45 saniyelik eski kayıt: aynı gün, aynı saat; 20 gün sonraki akın 10, kervan 5, göçmen 1 gün sonra", z.day == 50 and absf(z.day_frac() - 0.4) < 0.01 and z.raid_at == 60 and z.trader_next == 55 and int(z.stats.mig_next) == 51 and int(z.buffs.av) == 53])
@@ -3105,7 +3130,113 @@ func _takvim(ok: Array) -> void:
 		q.t = (q.day + i / 1000.0) * Game.DAY
 		ak += Game.DAY / 1000.0 if q.hearth_time() else 0.0
 		sl += Game.DAY / 1000.0 if q.senlik_vakti() and not q.is_night() else 0.0
-	ok.append(["akşam %.0f saniye, şenlik halayı %.0f saniye" % [ak, sl], ak > 12.0 and ak < 18.0 and sl > 28.0 and sl < 40.0])
+	ok.append(["akşam günün %.2f'i, şenlik halayı %.2f'i" % [ak / Game.DAY, sl / Game.DAY], ak / Game.DAY > 0.133 and ak / Game.DAY < 0.2 and sl / Game.DAY > 0.31 and sl / Game.DAY < 0.445])
+	_uzun_gun(ok)
+
+## uzun gün (270 sn): sefer çoğalır, bir seferde gelen mal azalır; günlük iş, ustalık ve akın süresi aynı kalır
+func _uzun_gun(ok: Array) -> void:
+	seed(5)
+	var top := {}
+	for n in [2.0, 4.0, 8.0, 10.0]:
+		var s0 := 0
+		for i in 3000:
+			s0 += Game.yuk(n)
+		top[n] = snappedf(s0 / 3000.0 * Game.SF, 0.1)
+	ok.append(["üç kısa sefer bir eski sefer kadar mal getirir %s" % [top], top.keys().all(func(n): return absf(top[n] - maxf(n, Game.SF)) < 0.25)])
+	var g := _koy(1, 12)
+	var v: Dictionary = g.vil[0]
+	var f := g.fire()
+	# yol + iş: üç sefer (gidiş, iş, dönüş) eski bir seferin üç katı sürmeli
+	var yol := 9.0
+	v.job = {"type": "gather", "yl": yol}
+	var isn := g.emek(v, 6.0, Game.SF, 2.0)
+	ok.append(["yakın ya da uzak: bir sefer eskisinin %.2f katı" % [(2.0 * yol + isn) / (2.0 * yol + 6.0)], absf((2.0 * yol + isn) / (2.0 * yol + 6.0) - Game.SF) < 0.01 and float(v.job.yl) == 0.0])
+	# av: malı yerde yığın olur, avcı yüzer, birkaç seferde taşınır; toplam eksilmez
+	g.wild = []
+	g.yig = []
+	g.st.et = 0
+	g.st.hd = 0
+	g.st.b = 0
+	v.role = "hunt"
+	v.x = f.i + 6.5
+	v.y = f.j + 0.5
+	v.job = {"type": "hunt", "yl": 10.0}
+	Game.Yig.av(g, v, v.x, v.y, {"et": 8, "hd": 1, "b": 2})
+	ok.append(["avcı avını yüzer (%.0f sn), malı yerde bekler" % v.timer, v.job != null and v.job.type == "tasi" and v.job.ph == "yuz" and v.timer > 5.0 and v.timer <= Game.Yig.YUZ[1] and g.yig.size() == 1 and int(g.yig[0].r.et) == 8])
+	var kz := 0
+	while (not g.yig.is_empty() or g.vil.any(func(q): return q.carry != null and q.carry.r in ["et", "hd", "b"])) and kz < 4000:
+		for q in g.vil:
+			q.food = 90.0
+			q.water = 90.0
+		g.deer = []
+		g.t = (g.day + 0.4) * Game.DAY
+		g.update(0.1)
+		kz += 1
+	ok.append(["avın malı eksilmeden depoya gelir (et %d, ham deri %d, kemik %d; %.0f sn)" % [g.st.et, g.st.hd, g.st.b, kz * 0.1], g.yig.is_empty() and int(g.st.et) + int(g.stats.get("z_kurut", 0)) >= 6 and int(g.st.hd) >= 1 and int(g.st.b) >= 2])
+	# otçu: öbek bir eski kucak kadar ot verir, sonra günlerce bekler
+	var hb := _koy(1, 6)
+	hb.tech["bitki"] = 1
+	var o := {"i": hb.fire().i + 5, "j": hb.fire().j, "k": 1, "r": 0}
+	hb.add_bld("otcu", hb.fire().i - 4, hb.fire().j, true)
+	var alinan := 0
+	var tur := 0
+	while int(o.r) <= hb.day and tur < 20:
+		tur += 1
+		var w: Dictionary = hb.vil[1]
+		w.carry = null
+		w.job = {"type": "ot", "o": o, "ph": "work", "r": Game.SF}
+		w.timer = 0.0
+		var ot0 := int(hb.st.ot)
+		Game.Sifa.isle(hb, w, 0.1)
+		alinan += int(w.carry.n) if w.carry != null else int(hb.st.ot) - ot0
+	ok.append(["şifalı ot öbeği %d seferde %d ot verip dinlenir" % [tur, alinan], alinan >= 3 and alinan <= 4 and tur >= 2 and int(o.r) > hb.day])
+	# akın: gün uzasa da akıncı köyde en çok 45 saniye kalır
+	var ga := _koy(1, 14)
+	ga.t = (ga.day + 0.35) * Game.DAY
+	ga.spawn_raid()
+	var ak0: int = ga.raiders.size()
+	var sn := 0.0
+	while not ga.raiders.is_empty() and ga.raiders.any(func(q): return not q.leave) and sn < 120.0:
+		for q in ga.vil:
+			q.hp = 100.0
+		for q in ga.raiders:
+			q.hp = 99
+		ga.update(0.1)
+		sn += 0.1
+	ok.append(["akın %.0f saniyede çekilir (%d akıncı)" % [sn, ak0], ak0 > 0 and sn > 20.0 and sn <= 47.0])
+	# dağılmış baskından kampta kalan akıncılar köyü savaşta saydırmaz
+	var gk := _koy(1, 12)
+	gk.camp = {"x": f.i + 20.0, "y": float(f.j), "atk": true, "sp": true, "camp": true}
+	gk.campers = [{"kind": "camper", "x": f.i + 20.0, "y": float(f.j), "hp": 4, "path": [], "rt": 0.5, "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null}]
+	var s1 := gk.hostile_active()
+	gk.camp.atk = false
+	ok.append(["kamptaki akıncılar yalnız baskın sürerken tehlike sayılır", s1 and not gk.hostile_active() and not gk.tehlike()])
+	# izci: her durakta çevresine bakınır, dört durak gezip döner
+	var gi := _koy(1, 8)
+	gi.t = (gi.day + 0.1) * Game.DAY
+	var iz: Dictionary = gi.vil[0]
+	var yola := gi.send_scout(iz)
+	var bak := 0
+	var enuz := 0.0
+	var onc := ""
+	var gs0 := 0
+	for q in gi.seen:
+		gs0 += q
+	var is_ := 0.0
+	while iz.job != null and iz.job.type == "scout" and is_ < 300.0:
+		iz.food = 90.0
+		iz.water = 90.0
+		gi.wolves = []
+		gi.update(0.1)
+		is_ += 0.1
+		if iz.job != null and iz.job.get("ph", "") == "bak" and onc != "bak":
+			bak += 1
+			enuz = maxf(enuz, iz.timer)
+		onc = str(iz.job.get("ph", "")) if iz.job != null else ""
+	var gs1 := 0
+	for q in gi.seen:
+		gs1 += q
+	ok.append(["izci %d durakta bakınır (en uzun %.0f sn), %.0f saniyede döner, %d kare açar" % [bak, enuz, is_, gs1 - gs0], yola and bak == 4 and enuz <= 20.0 and is_ < 300.0 and gs1 > gs0 + 150])
 
 func _koy(d: int, n: int) -> Game:
 	var g := Game.new()
@@ -3469,7 +3600,7 @@ func _parti1(ok: Array) -> void:
 		A[n].y = kt.j + 1.5
 	var ot := [Game.Sus.otur(g, A[0]), Game.Sus.otur(g, A[1]), Game.Sus.otur(g, A[2])]
 	ok.append(["kütüğe iki kişi sığar, üçüncü yerinde dinlenir", ot == [true, true, false] and A[0].job.n != A[1].job.n])
-	for q in 200:
+	for q in 200 * int(Game.SF):
 		if A[0].job != null and A[0].job.type == "rest":
 			g.update_v(A[0], 0.1)
 	ok.append(["oturan dinlenince kalkar", A[0].job == null or A[0].job.type != "rest"])
@@ -3535,11 +3666,11 @@ func _parti1(ok: Array) -> void:
 		if kz:
 			break
 	ok.append(["bir çocuk kızak kayar, ikincisi bekler", kz and not Game.Kis._kiz(g, C[4])])
-	for q in 600:
+	for q in 600 * int(Game.SF):
 		for c in C:
 			if c.job != null and c.job.type == "kis":
 				g.update_v(c, 0.1)
-	for q in 300:
+	for q in 300 * int(Game.SF):
 		if C[0].job == null and not g.kardan.is_empty() and g.kardan[0].p < 3.0:
 			Game.Kis._kar(g, C[0])
 		if C[0].job != null:
@@ -3565,7 +3696,7 @@ func _parti1(ok: Array) -> void:
 	A[3].x = C[0].x + 1.0
 	A[3].y = C[0].y
 	ok.append(["büyük çocuk ustanın yanına gider", Game.Coc._cirak(g, C[0])])
-	for q in 200:
+	for q in 200 * int(Game.SF):
 		if C[0].job != null and C[0].job.type == "yardim":
 			g.update_v(C[0], 0.1)
 	ok.append(["yanında durup iş öğrenir", int(C[0].xp.get("farm", 0)) == 1])
@@ -3854,7 +3985,7 @@ func _parti2(ok: Array) -> void:
 			var vs := g.vser(A[1])
 			kayit = g.walk(floori(vs.x), floori(vs.y))
 	ok.append(["kayık suda, kayıtta iskelede", suda and kayit])
-	ok.append(["dolu döner", A[1].carry != null and int(A[1].carry.n) >= 8 and not A[1].has("kyk") and g.walk(floori(A[1].x), floori(A[1].y))])
+	ok.append(["dolu döner", A[1].carry != null and int(A[1].carry.n) >= 4 and not A[1].has("kyk") and g.walk(floori(A[1].x), floori(A[1].y))])
 	A[1].carry = null
 	A[1].job = null
 	A[1].x = ky.x + 0.5
@@ -3990,6 +4121,7 @@ func _bostakiler(ok: Array) -> void:
 	g9.load_data(JSON.parse_string(JSON.stringify(bs2)))
 	ok.append(["boş işler kayda girmez, köy açılır", g9.vil.size() == gb.vil.size() and g9.vil.all(func(q): return q.job == null)])
 	# iş rengi: her yetişkin görünüşünün üç yönde boyalı kumaşı var, gövdeyle aynı dönme noktasında
+	Cizim.yukle()
 	var at2: Dictionary = Cizim.SP
 	var kum_ok := true
 	for cs5 in ["m", "f"]:

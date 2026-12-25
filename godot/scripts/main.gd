@@ -6,7 +6,7 @@ const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
 ## bütün boylar en küçükten başlar (yazi -1, serit 0, ui 0): isteyen Ayarlar'dan büyütür. boy: bu kuraldan önceki ayar dosyası tanınsın
-var cfg := {"boy": 1, "yazi": -1, "serit": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 0, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false}
+var cfg := {"boy": 1, "yazi": -1, "serit": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 0, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false, "yavas": true}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -29,6 +29,8 @@ var pressed := false
 var moved := false
 var down_t := 0.0        # basılı kalınan süre (sn): uzun basma için. Kare kare sayılır ki oyun bir an takılınca kısa dokunuş uzun sayılmasın
 var lp_fired := false    # bu basışta bilgi balonu açıldı
+var down_v = null        # basıldığı anda parmağın altındaki köylü: hızlı akışta parmak kalkana kadar uzaklaşır
+var down_yazi := ""      # basıldığı anda orada olanın bilgi balonu
 var last_tap_t := -1000  # çift dokunma
 var last_tap_p := Vector2.ZERO
 var z_anim := false      # yumuşak yakınlaşma: hedef zum ve sabit kalacak ekran noktası
@@ -2133,10 +2135,12 @@ func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
 	if ui != null:
 		ui.dokun_kare = -1   # bundan sonraki haberler benzetimden gelir
+	_hiz_tick(dt)
 	if sim_running():
-		var s := dt * g.speed
-		while s > 0:
-			var h := minf(s, 0.05)
+		var s := dt * akis
+		var adim := 0.05 if akis < 2.0 else 0.1   # hızlı akışta seyrek adım: kalabalık köy telefonu yormasın
+		while s > 0.0001:
+			var h := minf(s, adim)
 			g.update(h)
 			s -= h
 			if g.over:
@@ -2403,7 +2407,7 @@ func _touch_tick(dt: float) -> void:
 	if pressed and not moved and not lp_fired and touches.size() < 2 and down_t > 0.48:
 		lp_fired = true
 		if view.mode == "" and not ui.modal_open() and not foto_acik() and ui.edge_hit(down_pos) == null:
-			var txt := _peek(down_pos)
+			var txt := down_yazi
 			if txt != "":
 				moved = true   # bırakınca ayrıca dokunma sayılmasın
 				titre(12)
@@ -2413,6 +2417,27 @@ func _touch_tick(dt: float) -> void:
 		if ui.peek_t <= 0:
 			ui.hide_peek()
 
+## ekrandaki noktada kim var. Yürüyene dokunan parmak onun az önceki yerine iner (hızlı akışta iyice geride kalır):
+## son 0,3 saniyede geçtiği yol da onun sayılır. yr, dr: yürüyenin ve duranın dokunma alanı (dünya pikseli)
+func _koylu_at(p: Vector2, yr: float, dr: float) -> Variant:
+	var w := _to_world(p)
+	var best = null
+	var bd := 1.0
+	for v in g.vil:
+		if v.hidden:
+			continue
+		var q: Vector2 = view.vil_nerede(v) - Vector2(0, 14)
+		var dn := q.distance_to(w) / dr
+		if not v.path.is_empty():
+			var yon: Vector2 = Game.iso(v.path[0].x, v.path[0].y) - Game.iso(v.x, v.y)
+			var geri: float = 21.0 * maxf(1.0, akis) if sim_running() else 0.0   # yürüyüş saniyede yaklaşık 70 piksel
+			var o := q - yon.normalized() * geri
+			dn = Geometry2D.get_closest_point_to_segment(w, o, q).distance_to(w) / yr + 0.12 * q.distance_to(w) / (yr + geri)
+		if dn < bd:
+			bd = dn
+			best = v
+	return best
+
 ## uzun basınca: parmağın altındaki şeyin adı ve kısa durumu
 func _peek(p: Vector2) -> String:
 	var t := _tile_at(p)
@@ -2421,15 +2446,7 @@ func _peek(p: Vector2) -> String:
 	if not g.inb(i, j) or not g.is_seen(i, j):
 		return "Bilinmeyen yer · izci gönderip keşfet"
 	var w := _to_world(p)
-	var best = null
-	var bd := 20.0 * 20.0
-	for v in g.vil:
-		if v.hidden:
-			continue
-		var d: float = (view.vil_nerede(v) - Vector2(0, 14)).distance_squared_to(w)
-		if d < bd:
-			bd = d
-			best = v
+	var best = _koylu_at(p, 20.0, 20.0)
 	if best != null:
 		var v: Dictionary = best
 		var s := "%s · %s" % [v.name, "çocuk" if v.child else g.role_name(v.role) if v.role != "" else "boşta"]
@@ -2582,6 +2599,50 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion and e.button_mask == 0 and e.device != InputEvent.DEVICE_ID_EMULATION:
 		mouse_hover = true   # fare yalnız düğmelerin üstünde gezse de fare kipi (yazılar "parmağınla" demesin)
 
+# ---------------- hız: oyuncu 1× ya da 3× seçer; bakılması gereken anda oyun kendiliğinden 1× akar ----------------
+const TEH_SN := 1.5      # tehlike geçince hemen hızlanmasın (gerçek saniye)
+var yav := ""            # şu an neden yavaş: "" değil, "tehlike" ya da "is" (panel açık, yapı kuruluyor)
+var yav_gec := {}        # oyuncunun hız düğmesiyle geçtiği nedenler; neden bitince unutulur
+var teh_t := 0.0
+var akis := 3.0          # oyunun şimdiki akışı (yumuşak geçer)
+
+func _hiz_tick(dt: float) -> void:
+	var ned := []
+	if ui != null and g.speed > 1 and cfg.get("yavas", true):
+		teh_t = TEH_SN if g.tehlike() else maxf(0.0, teh_t - dt)
+		if teh_t > 0.0:
+			ned.append("tehlike")
+		if ui.any_sheet() or view.mode != "":
+			ned.append("is")
+	else:
+		teh_t = 0.0
+	for k in yav_gec.keys():
+		if not ned.has(k):
+			yav_gec.erase(k)
+	var y := ""
+	for k in ned:
+		if not yav_gec.has(k):
+			y = k
+			break
+	if y != yav:
+		yav = y
+		if ui != null:
+			ui.hiz_degisti()
+	var h := 1.0 if yav != "" else float(g.speed)
+	akis = move_toward(akis, h, dt * 8.0) if sim_running() else h
+	g.an_k = 1.0 / (1.0 + 0.4 * maxf(0.0, akis - 1.0))   # 3× akışta adımlar 1,7 kat hızlanır
+
+## hız düğmesi: duruyorsa sürdürür, kendiliğinden yavaşladıysa hemen eski hıza döner, yoksa 1× ile 3× arasında geçer
+func hiz_bas(son: int) -> void:
+	if g.speed == 0:
+		g.speed = son
+	elif yav != "":
+		for k in ["tehlike", "is"]:
+			yav_gec[k] = true
+		yav = ""
+	else:
+		g.speed = 1 if g.speed > 1 else Game.HIZLI
+
 ## benzetim bu karede ilerliyor mu (sesler de buna bakar: pencere, olay, fotoğraf kipinde iş sesi çıkmasın)
 func sim_running() -> bool:
 	return not g.over and g.speed > 0 and not ui.turn.visible and g.event == null and not ui.modal_open() and not foto_acik() and not ui.tut_bekle()
@@ -2630,6 +2691,11 @@ func _unhandled_input(e: InputEvent) -> void:
 				down_pos = e.position
 				down_t = 0.0
 				lp_fired = false
+				down_v = null
+				down_yazi = ""
+				if view.mode == "" and not ui.modal_open() and not foto_acik():
+					down_v = _koylu_at(e.position, 30.0, 22.0)
+					down_yazi = _peek(e.position)
 				z_anim = false
 				ui.hide_peek()
 			else:
@@ -2763,19 +2829,9 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 		if (Game.iso(m.i + 0.5, m.j + 0.5) - Vector2(0, 12)).distance_to(w) < (52.0 if m.hk in ["halka", "buz", "kamp"] else 32.0) and not g.vil.any(func(v): return not v.hidden and (view.vil_nerede(v) - Vector2(0, 14)).distance_to(w) < 14):
 			view.sel = m
 			return
-	# köylü: yürüyen köylü dokunuşa kadar yer değiştirir, onun alanı daha geniş (30 px, duranlar 22 px)
-	var best = null
-	var bd := 1.0
-	for v in g.vil:
-		if v.hidden:
-			continue
-		var q: Vector2 = view.vil_nerede(v) - Vector2(0, 14)
-		var rr: float = 30.0 if not v.path.is_empty() else 22.0
-		var dn: float = q.distance_to(w) / rr
-		if dn < bd:
-			bd = dn
-			best = v
-	if best != null:
+	# köylü: parmak indiğinde orada olan (bırakana kadar uzaklaşmış olabilir)
+	var best = down_v if pressed else _koylu_at(p, 30.0, 22.0)
+	if best != null and g.vil.has(best) and not best.hidden:
 		view.sel = best
 		return
 	if g.inb(i, j) and g.is_seen(i, j):
@@ -3196,7 +3252,7 @@ func _notification(what: int) -> void:
 			if not long_away or g.event != null:
 				g.speed = bg_speed   # olay kartı bekliyorsa dönüş özeti çıkmaz: hız geri verilir
 			elif ui != null:
-				ui.back_speed = bg_speed   # "Devam" eski hızla sürsün (4× ise 4×)
+				ui.back_speed = bg_speed   # "Devam" eski hızla sürsün
 			if ui != null:
 				ui._sync_speed()
 		if long_away and ui != null and not g.over:

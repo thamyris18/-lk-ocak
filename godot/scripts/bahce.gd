@@ -75,13 +75,13 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 			j.ph = "work"
 			v.x = j.b.i + (0.98 if j.b.k == "ari" else 0.62)   # önünde durur
 			v.y = j.b.j + 0.98
-			v.timer = 3.5 / g.mult(v, "gather")
+			v.timer = 3.5 * (g.SF if j.b.k == "ari" else 1.0) / g.mult(v, "gather")
 		return
-	v.an += dt
+	v.an += dt * g.an_k
 	v.timer -= dt
 	if v.timer > 0.0:
 		return
-	g.xp_add(v, "gather")
+	g.xp_sefer(v, "gather", g.SF if j.b.k == "ari" else 1.0)
 	if j.b.k == "ari":
 		var n := floori(float(j.b.bal))
 		j.b.bal = float(j.b.bal) - n
@@ -90,7 +90,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 			g.first.bal = 1
 			g.toast.emit("%s ilk balı aldı. Bal hem sofraya hem şifaya gider." % v.name, false)
 	else:
-		var n := mini(YUK, int(j.b.el))
+		var n := mini(g.yuk(YUK), int(j.b.el))
 		j.b.el = int(j.b.el) - n
 		v.carry = {"r": "f", "n": n, "k": "elma"}
 	g.to_drop(v)

@@ -26,7 +26,7 @@ static func _su(g, v: Dictionary) -> bool:
 		return false
 	for b in g.bld:
 		if b.k == "well" and b.done and int(b.wy) > 3 and g.d2(b.i, b.j, v.x, v.y) < 300.0 and g.go_to(v, b.i, b.j):
-			v.job = {"type": "yardim", "k": "su", "b": b, "ph": "go", "pt": 2.5}
+			v.job = {"type": "yardim", "k": "su", "b": b, "ph": "go", "pt": 2.5 * g.SF}
 			return true
 	return false
 
@@ -45,7 +45,7 @@ static func _yemis(g, v: Dictionary) -> bool:
 				iyi = n
 	if iyi == null or not g.go_to(v, iyi.i, iyi.j):
 		return false
-	v.job = {"type": "yardim", "k": "yemis", "nd": iyi, "ph": "go", "pt": 3.0}
+	v.job = {"type": "yardim", "k": "yemis", "nd": iyi, "ph": "go", "pt": 3.0 * g.SF}
 	return true
 
 static func _cirak(g, v: Dictionary) -> bool:
@@ -57,7 +57,7 @@ static func _cirak(g, v: Dictionary) -> bool:
 		var i: int = floori(o.x) + d.x
 		var j: int = floori(o.y) + d.y
 		if g.walk(i, j) and g.bld_at[j * g.N + i] == null and g.go_to(v, i, j):
-			v.job = {"type": "yardim", "k": "cirak", "o": int(o.id), "is": IS[o.job.type], "ph": "go", "pt": 8.0}
+			v.job = {"type": "yardim", "k": "cirak", "o": int(o.id), "is": IS[o.job.type], "ph": "go", "pt": 8.0 * g.SF}
 			return true
 	return false
 
@@ -69,7 +69,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 		if g.move(v, dt):
 			j.ph = "work"
 		return
-	v.an += dt
+	v.an += dt * g.an_k
 	j.pt -= dt
 	var o = g.vil_by_id(int(j.o)) if j.k == "cirak" else null
 	if j.k == "cirak":

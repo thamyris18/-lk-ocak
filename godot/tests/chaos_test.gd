@@ -4,6 +4,8 @@ extends SceneTree
 ## Değişmezleri denetler (eksi kaynak, NaN, harita dışı köylü, takılan iş). Çalıştır:
 ## godot --headless --path godot --script res://tests/chaos_test.gd [-- gün oyun_sayısı [ilk_tohum]]
 
+const ADIM := 0.1   # 3× akıştaki benzetim adımı (main.gd)
+
 var g: Game
 var bad := []
 var rng := RandomNumberGenerator.new()
@@ -42,9 +44,9 @@ func check(tag: String) -> void:
 		var key: int = v.id
 		var pos := Vector2(v.x, v.y)
 		var s0 = stuck.get(key)
-		if s0 != null and s0[1] == jt and pos.distance_to(s0[0]) < 0.05 and jt != "-":
+		if s0 != null and s0[1] == jt and pos.distance_to(s0[0]) < 0.05 and jt != "-" and not v.sick:   # hasta günlerce yatar
 			s0[2] += 1
-			if s0[2] == 2400:   # 2 oyun günü aynı yerde aynı işte
+			if s0[2] == int(2.0 * Game.DAY / (60 * ADIM)) and v.job.type != "watch":   # 2 oyun günü aynı yerde aynı işte
 				note("%s takılan köylü %s iş %s (%.1f,%.1f) rol %s" % [tag, v.name, jt, v.x, v.y, v.role])
 		else:
 			stuck[key] = [pos, jt, 0]
@@ -162,14 +164,14 @@ func play(seed: int, diff: int, mt: String, days: int) -> void:
 	g.age_free = rng.randi() % 2 == 0
 	g.mgr.on = rng.randi() % 2 == 0
 	g.tut = false
-	var steps_per_day := int(Game.DAY / 0.05)
+	var steps_per_day := int(Game.DAY / ADIM)
 	var t0 := Time.get_ticks_msec()
 	for d in days:
 		for s in steps_per_day:
-			g.update(0.05)
+			g.update(ADIM)
 			if g.event != null and rng.randf() < 0.02:
 				g.resolve_event(rng.randi() % g.event.o.size())
-			if s % 300 == 0:
+			if s % (steps_per_day / 6) == 0:   # günde altı rastgele hamle
 				act()
 			if s % 60 == 0:
 				check("t%d/%s/%s g%d" % [seed, diff, mt, g.day])

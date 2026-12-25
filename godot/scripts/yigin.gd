@@ -2,7 +2,7 @@ extends RefCounted
 ## Yerdeki yığınlar ve depo sınırları. Av, ganimet gibi mallar yerinde kalır; avcı ve boştakiler taşıyana dek depoya girmez.
 ## Yığın: Game.yig içinde {x, y, r: {mal: sayı}, d: bozulacağı gün}. Bütün işlevler `g` (Game) üstünde çalışır.
 
-const EL := {"et": 10, "f": 10, "w": 6, "hd": 3, "b": 5}   # bir köylünün bir seferde taşıdığı
+const EL := {"et": 10, "f": 10, "w": 6, "hd": 3, "b": 5}   # bir köylünün bir seferde taşıdığı (90 saniyelik günde; yuk() böler)
 const DAYAN := 4       # yerde kaç gün kalır (et 2 gün)
 ## depoda duran mallar: ocağın çevresinde 40, her depo +40, her ambar +100. Giysi, alet ve zırh köylünün üstündedir, sayılmaz.
 const MAL := {"bl": 1, "h": 1, "hd": 1, "b": 1, "fl": 1, "li": 1, "yu": 1, "km": 1, "cu": 1, "sn": 1, "bk": 1, "tn": 1, "tz": 1}
@@ -46,19 +46,19 @@ static func dolu(g) -> Array:
 
 # ---------------- yığınlar ----------------
 ## gun: yerde kaç gün kalır; yakin: birleşeceği yığının en çok uzaklığı (karesi). Uzun ömürlü (yıkıntı) ile çürüyen mal karışmaz
-static func birak(g, x: float, y: float, r: Dictionary, gun := DAYAN, yakin := 1.2) -> void:
+static func birak(g, x: float, y: float, r: Dictionary, gun := DAYAN, yakin := 1.2) -> Variant:
 	var m := {}
 	for k in r:
 		if int(r[k]) > 0:
 			m[k] = int(r[k])
 	if m.is_empty():
-		return
+		return null
 	for y0 in g.yig:
 		if g.d2(y0.x, y0.y, x, y) < yakin and y0.get("uz", false) == (gun > DAYAN):
 			for k in m:
 				y0.r[k] = int(y0.r.get(k, 0)) + m[k]
 			y0.d = maxi(y0.d, g.day + gun)
-			return
+			return y0
 	if not g.walk(floori(x), floori(y)):   # suya ya da binanın içine düşmesin
 		var p: Vector2 = g.land_near(x, y, 1.5, func() -> float: return randf())
 		x = p.x
@@ -66,6 +66,25 @@ static func birak(g, x: float, y: float, r: Dictionary, gun := DAYAN, yakin := 1
 	g.yig.append({"x": x, "y": y, "r": m, "d": g.day + gun})
 	if gun > DAYAN:
 		g.yig[-1].uz = true
+	return g.yig[-1]
+
+## Av düştü: malı yerde yığın olur; avcı yüzer, taşıyabildiğini alır, kalanı için döner (ötekiler de taşır).
+## Yüzme, avın bütün işini (iz sürme, yüzme, taşıma) uzun günde de eskisi kadar pay tutacak süreye tamamlar
+const YUZ := [6.0, 120.0]
+static func av(g, v: Dictionary, x: float, y: float, r: Dictionary) -> void:
+	var m = birak(g, x, y, r)
+	v.path = []
+	if m == null:
+		v.job = null
+		return
+	var top := 0.0
+	for k in m.r:
+		top += int(m.r[k])
+	var sefer := 0.5 + 0.5 * ceilf(top / (yuk(g, "et") + 1.0))   # kalanın yarısını başkaları taşır
+	var sn := clampf((g.SF - sefer) * 2.0 * float(v.job.get("yl", 0.0)), YUZ[0], YUZ[1]) if g.SF > 1.0 else 0.0
+	m.bad = g.t + sn + 0.5   # yüzülürken başkası gelmesin
+	v.job = {"type": "tasi", "yg": m, "ph": "yuz"}
+	v.timer = sn
 
 static func gun(g) -> void:
 	for y in g.yig:
@@ -99,7 +118,7 @@ static func dene(g, v: Dictionary, uzak := 1600.0) -> bool:
 		var top := 0
 		for k in y.r:
 			top += int(y.r[k])
-		if yolda(g, y) * 10 >= top or _al(g, y) == "" or float(y.get("bad", -1.0)) > g.t:
+		if yolda(g, y) * maxi(1, roundi(10.0 / g.SF)) >= top or _al(g, y) == "" or float(y.get("bad", -1.0)) > g.t:
 			continue
 		var d: float = g.d2(y.x, y.y, v.x, v.y)
 		if d < bd:
@@ -114,7 +133,7 @@ static func dene(g, v: Dictionary, uzak := 1600.0) -> bool:
 	return true
 
 static func yuk(g, k: String) -> int:
-	return ceili(int(EL.get(k, 5)) * (1.5 if g.pack else 1.0))
+	return ceili(int(EL.get(k, 5)) * (1.5 if g.pack else 1.0) / g.SF)
 
 static func isle(g, v: Dictionary, dt: float) -> void:
 	var y: Dictionary = v.job.yg
@@ -123,8 +142,12 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 			v.job.ph = "al"
 			v.timer = 0.8
 		return
+	if v.job.ph == "yuz" and v.role == "hunt" and g.hostile_active():
+		y.bad = -1.0
+		v.job = null   # av bekler, savunma beklemez
+		return
 	v.timer -= dt
-	v.an += dt
+	v.an += dt * g.an_k
 	if v.timer > 0:
 		return
 	var k := _al(g, y) if g.yig.any(func(o): return is_same(o, y)) else ""
@@ -136,10 +159,22 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	if y.r[k] <= 0:
 		y.r.erase(k)
 	v.carry = {"r": k, "n": n, "k": {"et": "meat", "f": "berry", "hd": "deri", "b": "kemik"}.get(k, ""), "yig": true}
-	# küçük parçalar aynı yükle gider
+	# küçük parçalar aynı yükle gider: son kırıntı için ayrıca yola çıkılmaz
 	if k == "et" and int(y.r.get("hd", 0)) == 1:
 		v.carry.ek = {"hd": 1}
 		y.r.erase("hd")
+	var kal := 0
+	for q in y.r:
+		kal += int(y.r[q])
+	if kal <= 3 and not y.get("uz", false):
+		for q in y.r.keys():
+			if q == k:
+				v.carry.n += int(y.r[q])
+			else:
+				if not v.carry.has("ek"):
+					v.carry.ek = {}
+				v.carry.ek[q] = int(v.carry.ek.get(q, 0)) + int(y.r[q])
+		y.r.clear()
 	if y.r.is_empty():
 		g.yig.erase(y)
 	g.to_drop(v)

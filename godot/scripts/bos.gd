@@ -74,7 +74,7 @@ static func _yer(g, v: Dictionary, k: String, K: Dictionary) -> Vector2i:
 static func _otur(g, v: Dictionary, k: String, i: int, j: int, n: int) -> bool:
 	if not g.go_to(v, i, j):
 		return false
-	v.job = {"type": "bos", "k": k, "i": i, "j": j, "n": n, "ph": "go", "pt": 16.0 + randf() * 14.0, "bk": 1.5 + randf() * 2.0, "tek": 0.0, "say": 1, "sira": 0}
+	v.job = {"type": "bos", "k": k, "i": i, "j": j, "n": n, "ph": "go", "pt": (16.0 + randf() * 14.0) * g.SF, "bk": 1.5 + randf() * 2.0, "tek": 0.0, "say": 1, "sira": 0}
 	return true
 
 ## boşta kalan yetişkin: yakındaki kümeye katılır ya da yenisini kurar
@@ -154,7 +154,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 	v.x += (o.x - v.x) * kk
 	v.y += (o.y - v.y) * kk
 	v.face = 1 if int(j.n) == 0 else -1
-	v.an += dt
+	v.an += dt * g.an_k
 	j.pt -= dt
 	j.bk -= dt
 	if j.say < EN_AZ[j.k]:
@@ -208,7 +208,7 @@ static func _keyif(g, v: Dictionary, j: Dictionary) -> void:
 		return
 	for q in g.vil:
 		if not is_same(q, v) and q.job != null and q.job.type == "bos" and int(q.job.i) == int(j.i) and int(q.job.j) == int(j.j):
-			g._visit_done(v, q)
+			g._visit_done(v, q, g.SF)
 			return
 
 ## şu an konuşan mı (kümede sırayla); t: görüntü saati

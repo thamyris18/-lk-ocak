@@ -34,7 +34,7 @@ static func dene(g, v: Dictionary) -> bool:
 		if dolu.has(1) != dolu.has(2):   # tahterevallide bekleyen varsa karşısına oturulur
 			n = 2 if dolu.has(1) else 1
 		if g.go_to(v, b.i, b.j):
-			v.job = {"type": "oyun", "b": b, "n": n, "ph": "go", "pt": 7.0 + randf() * 9.0, "a": randf() * TAU}
+			v.job = {"type": "oyun", "b": b, "n": n, "ph": "go", "pt": (7.0 + randf() * 9.0) * g.SF, "a": randf() * TAU}
 			return true
 	return false
 
@@ -48,7 +48,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 			j.ph = "work"
 		return
 	v.oyd = g.day   # bugün oynadı: gün başında keyfine eklenir
-	v.an += dt
+	v.an += dt * g.an_k
 	j.pt -= dt
 	if j.pt <= 0.0:
 		v.job = null

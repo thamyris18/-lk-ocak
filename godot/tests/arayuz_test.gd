@@ -2,6 +2,7 @@ extends SceneTree
 ## Telefon ekranı denetimi: taşma, en küçük yazı, dokunma alanı, sade şerit.
 ## Kayıt dosyasına dokunur: XDG_DATA_HOME=/tmp/… ile koş (gerçek kayıt varsa çalışmaz).
 const Kayit := preload("res://scripts/kayit.gd")
+const Game := preload("res://scripts/game.gd")
 var ok := []
 
 func bekle(n := 3) -> void:
@@ -104,12 +105,81 @@ func senaryo() -> void:
 	for i in 3:
 		ui.hiz_b.pressed.emit()
 		h.append(g.speed)
-	ok.append(["hız düğmesi 2, 4, 1 döner %s" % [h], h == [2, 4, 1]])
-	ui.hiz_b.pressed.emit()
+	ok.append(["hız düğmesi 1× ile 3× arasında geçer %s" % [h], h == [3, 1, 3]])
 	ui.dur_b.pressed.emit()
 	var d0: int = g.speed
 	ui.dur_b.pressed.emit()
-	ok.append(["duraklat ve kaldığı hızla sürdür", d0 == 0 and g.speed == 2])
+	ok.append(["duraklat ve kaldığı hızla sürdür", d0 == 0 and g.speed == 3])
+	# kendiliğinden yavaşlama: panel açıkken, yapı kurarken ve tehlikede 1×; bitince 3×
+	g.wolves = []
+	g.bears = []
+	g.raiders = []
+	g.bburn = []
+	var yv := func(sn := 0.1) -> String:
+		m._hiz_tick(sn)
+		return "%s %s" % [m.yav, ui.hiz_b.text]
+	var yvl := [yv.call(5.0)]
+	ui.open_sheet(ui.build_sheet)
+	yvl.append(yv.call())
+	ui.hiz_b.pressed.emit()      # oyuncu "yine de hızlı" der
+	yvl.append(yv.call())
+	ui.open_sheet(null)
+	yvl.append(yv.call())
+	ui.open_sheet(ui.jobs_sheet)
+	yvl.append(yv.call())
+	ui.open_sheet(null)
+	m.set_mode("hut")
+	yvl.append(yv.call())
+	m.set_mode("")
+	yvl.append(yv.call())
+	ok.append(["panel ve yapı kurma oyunu yavaşlatır, bitince hız geri gelir %s" % [yvl], yvl == [" 3×", "is 1×", " 3×", " 3×", "is 1×", "is 1×", " 3×"] and g.speed == 3])
+	g.wolves = [{"kind": "wolf", "x": g.fire().i + 20.0, "y": g.fire().j + 20.0, "hp": 3, "path": [], "rt": 60.0, "bite": 9.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "ad": 0.0}]
+	yvl = [yv.call()]
+	ui.hiz_b.pressed.emit()
+	yvl.append(yv.call())
+	ui.open_sheet(ui.build_sheet)   # tehlikede hızlı seçilmişken panel açılırsa panel için yine yavaşlar
+	yvl.append(yv.call())
+	ui.open_sheet(null)
+	g.wolves = []
+	yvl.append(yv.call(0.1))
+	yvl.append(yv.call(2.0))
+	g.wolves = [{"kind": "wolf", "x": g.fire().i + 20.0, "y": g.fire().j + 20.0, "hp": 3, "path": [], "rt": 60.0, "bite": 9.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "ad": 0.0}]
+	yvl.append(yv.call())
+	g.wolves = []
+	yvl.append(yv.call(0.1))
+	yvl.append(yv.call(2.0))
+	ok.append(["tehlike yavaşlatır, geçince kısa beklemeyle hızlanır %s" % [yvl], yvl == ["tehlike 1×", " 3×", "is 1×", " 3×", " 3×", "tehlike 1×", "tehlike 1×", " 3×"]])
+	m.cfg.yavas = false
+	ui.open_sheet(ui.build_sheet)
+	var ky: String = yv.call()
+	ui.open_sheet(null)
+	m.cfg.yavas = true
+	g.speed = 1
+	ui._sync_speed()
+	ui.open_sheet(ui.build_sheet)
+	var k1: String = yv.call()
+	ui.open_sheet(null)
+	yv.call()
+	g.speed = 3
+	ui._sync_speed()
+	ok.append(["ayar kapalıyken yavaşlamaz; oyuncunun seçtiği 1× olduğu gibi kalır", ky == " 3×" and k1 == " 1×"])
+	# yavaşlamayı anlatan bildirim bir kez, ilk panelde çıkar
+	await bekle()
+	g.tut = -1
+	m.ipucu_ac = true
+	m.meta.ipucu.erase("yavas")
+	ui.haber_temizle()
+	ui.open_sheet(ui.build_sheet)
+	await bekle()
+	var an1: bool = "yavaşlar" in str(ui.haber.get("msg", "")) and ui.haber_p.visible
+	ui.open_sheet(null)
+	await bekle()
+	ui.haber_temizle()
+	ui.open_sheet(ui.build_sheet)
+	await bekle()
+	ok.append(["yavaşlama bir kez anlatılır", an1 and not "yavaşlar" in str(ui.haber.get("msg", "")) and m.meta.ipucu.has("yavas")])
+	ui.open_sheet(null)
+	await bekle()
 	# 5: bildirimler tek kutuda; uyarı önce, ötekiler sayılır, aynısı ×N olur
 	ui.haber_temizle()
 	for i in 7:
@@ -537,6 +607,62 @@ func _oyku(m) -> void:
 	ok.append(["gün açıklaması: %s" % ui.acik_d.text, ui.acik_box.visible and ui.acik_t.text.begins_with("Yıl") and not ui.acik_b.visible])
 	dokun.call(Vector2(300, 300))
 	ok.append(["başka yere dokununca kapanır", not ui.acik_box.visible])
+	# 3× akışta koşan köylü: parmak az önce geçtiği yere iner, kalkana kadar o daha da uzaklaşır; yine o seçilir
+	ui.open_sheet(null)
+	m.set_mode("")
+	var ko: Dictionary = g.vil.filter(func(v): return not v.child)[0]
+	var gizli := []
+	for v in g.vil:
+		gizli.append(v.hidden)
+		v.hidden = not is_same(v, ko)
+	var hz0: int = g.speed
+	g.speed = 0   # sınama sırasında köy durur, köylüyü biz yürütürüz
+	var fk: Dictionary = g.fire()
+	ko.x = fk.i + 3.5
+	ko.y = fk.j + 3.5
+	ko.path = [Vector2(ko.x + 6.0, ko.y)]
+	m.cam.position = Game.iso(ko.x, ko.y)
+	m.cam.force_update_scroll()
+	await bekle()
+	ko.x = fk.i + 3.5
+	ko.y = fk.j + 3.5
+	ko.path = [Vector2(ko.x + 6.0, ko.y)]
+	var yn: Vector2 = (Game.iso(1.0, 0.0) - Game.iso(0.0, 0.0)).normalized()
+	var ekr := func(geri: float) -> Vector2:   # köylünün geri piksel arkasının ekrandaki yeri
+		return m.get_viewport().get_canvas_transform() * (m.view.vil_nerede(ko) - Vector2(0, 14) - yn * geri)
+	var kim := []
+	for q in [[3, 3.0, 60.0], [1, 1.0, 60.0], [1, 1.0, 40.0], [3, 3.0, 110.0], [3, 3.0, -35.0]]:
+		g.speed = q[0]
+		m.akis = q[1]
+		kim.append(is_same(m._koylu_at(ekr.call(q[2]), 30.0, 22.0), ko))
+	ok.append(["hızlı akışta koşan köylünün dokunma alanı arkasına uzar %s" % [kim], kim == [true, false, true, false, false]])
+	g.speed = 3
+	m.akis = 3.0
+	m.view.sel = null
+	var bsy: Vector2 = ekr.call(50.0)
+	var fare := func(bas: bool):
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = bas
+		e.position = bsy
+		e.global_position = bsy
+		m._unhandled_input(e)
+	fare.call(true)
+	var yz: String = m.down_yazi
+	ko.x += 3.0
+	fare.call(false)
+	ok.append(["basıldığı anda oradaki köylü seçilir, uzun basınca da onu anlatır (%s)" % yz.get_slice("\n", 0), is_same(m.view.sel, ko) and yz.begins_with(ko.name)])
+	m.view.sel = null
+	m.last_tap_t = -1000
+	fare.call(true)
+	fare.call(false)
+	ok.append(["köylünün artık olmadığı yere dokununca o seçilmez", not is_same(m.view.sel, ko)])
+	m.view.sel = null
+	ko.path = []
+	g.speed = hz0
+	for n in g.vil.size():
+		g.vil[n].hidden = gizli[n]
+	await bekle()
 	# öğretici düğmeleri: parmak boyu ve aralık; Atla sormadan kapatmaz
 	ui.open_sheet(null)
 	g.tut = 1

@@ -18,8 +18,9 @@ var lbl := {}
 var tday: Label
 var tsea: Label
 var dur_b: Button        # duraklat / sürdür
-var hiz_b: Button        # 1× 2× 4×: her dokunuşta sıradaki hız
-var son_hiz := 1         # duraklatmadan önceki hız
+var hiz_b: Button        # 1× ile 3× arasında geçer; kendiliğinden yavaşlayınca turuncu 1× yazar
+var yav_im: Control      # hız düğmesindeki "yavaşladı" işareti
+var son_hiz := Game.HIZLI   # duraklatmadan önceki hız
 var ust_rh: HBoxContainer
 const Yazi := preload("res://scripts/yazi.gd")
 var yazi_boy: RefCounted   # yazı boyu ayarı
@@ -194,14 +195,18 @@ func _ready() -> void:
 			return
 		g.speed = son_hiz if g.speed == 0 else 0
 		_sync_speed())
-	hiz_b = _button("1×")
+	hiz_b = _button("3×")
 	hiz_b.tooltip_text = "Hız"
 	hiz_b.add_theme_font_size_override("font_size", 18)
+	yav_im = Yavas.new()
+	yav_im.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	yav_im.visible = false
+	hiz_b.add_child(yav_im)
 	hiz_b.pressed.connect(func():
 		if tut_bekle():
 			_tut_next()
 			return
-		g.speed = son_hiz if g.speed == 0 else (2 if g.speed == 1 else (4 if g.speed == 2 else 1))
+		main.hiz_bas(son_hiz)
 		_sync_speed())
 	for b in [dur_b, hiz_b]:
 		b.custom_minimum_size = Vector2(50, 48)
@@ -1112,7 +1117,13 @@ func open_sheet(s) -> void:
 	mid_box.offset_left = 8 if (show and not kab_open) else 172
 	if guide_lbl != null:
 		_tut_en()
+	if mini != null:
+		_mini_gor()
 	render_jobs()
+
+## küçük harita: panel açıkken gizli (Kabile hariç); uzun kart da üstüne binmesin
+func _mini_gor() -> void:
+	mini.visible = (not any_sheet() or (kab_sheet.visible and g.tut < 0)) and not (card.visible and card.position.y < mini.position.y + mini.size.y)
 
 func _sync_speed() -> void:
 	if g.speed > 0:
@@ -1120,8 +1131,31 @@ func _sync_speed() -> void:
 	var dur: bool = g.speed == 0 or tut_bekle()
 	dur_b.set_pressed_no_signal(dur)
 	dur_b.get_child(0).queue_redraw()
-	hiz_b.text = "%d×" % son_hiz
+	var yv: bool = not dur and main.yav != ""
+	hiz_b.text = "1×" if yv else "%d×" % son_hiz
 	hiz_b.modulate.a = 0.6 if dur else 1.0
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		if yv:
+			hiz_b.add_theme_color_override(c, FIRE)
+		else:
+			hiz_b.remove_theme_color_override(c)
+	yav_im.visible = yv
+
+## oyun kendiliğinden yavaşladı ya da eski hızına döndü (main._hiz_tick)
+func hiz_degisti() -> void:
+	_sync_speed()
+	if main.yav == "is" and g.tut < 0 and main.cfg.get("ipucu", true) and main.ipucu_ac and not main.meta.ipucu.has("yavas"):
+		_ipu_okundu("yavas")
+		show_toast("Panel açıkken ve tehlike anında oyun yavaşlar, sonra kendiliğinden hızlanır.", false)
+
+## hız düğmesinin altında aşağı bakan iki küçük ok: oyun kendiliğinden yavaşladı
+class Yavas extends Control:
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var c := Vector2(size.x * 0.5, size.y - 11.0)
+		for y in [0.0, 4.0]:
+			draw_polyline(PackedVector2Array([c + Vector2(-5, y - 3.0), c + Vector2(0, y), c + Vector2(5, y - 3.0)]), FIRE, 1.6, true)
 
 ## duraklat düğmesinin resmi: çalışırken iki çubuk, dururken sürdür üçgeni
 class Dur extends Control:
@@ -1769,7 +1803,7 @@ func _refresh() -> void:
 		_sinav_yaz()
 	if kab_sheet.visible:
 		render_kab()
-	mini.visible = (not any_sheet() or (kab_sheet.visible and g.tut < 0)) and not (card.visible and card.position.y < mini.position.y + mini.size.y)   # uzun kart haritanın üstüne binmesin
+	_mini_gor()
 	if build_sheet.visible:
 		_render_build()
 	if depo_box != null and depo_box.visible:
@@ -2019,7 +2053,7 @@ func task_of(v: Dictionary) -> String:
 			"carry": task = "Kaynak taşıyor"
 			"build": task = "Söküyor" if j.b.get("yk", false) else ("Duvar güçlendiriyor" if j.b.get("dg", "") != "" else "İnşa ediyor")
 			"zin": task = Game.Zin.Z[j.k].is if j.ph == "work" else Game.Zin.Z[j.k].yol
-			"tasi": task = "Yerdeki malı taşımaya gidiyor" if j.ph == "go" else "Yükleniyor"
+			"tasi": task = "Yerdeki malı taşımaya gidiyor" if j.ph == "go" else ("Avını yüzüyor" if j.ph == "yuz" else "Yükleniyor")
 			"okt": task = "Kuleye ok taşıyor" if j.ph == "don" else "Kule için ok almaya gidiyor"
 			"dik": task = "Fidan dikiyor" if j.ph == "work" else "Fidan dikmeye gidiyor"
 			"kaz": task = Game.Mad.Y[j.sp.spk].is if j.ph == "work" else "Yatağa gidiyor: %s" % Game.SPECS[j.sp.spk].n.to_lower()
@@ -4105,8 +4139,8 @@ func _tut_done() -> bool:
 		3: return g.bld.any(func(b): return b.k == "field") and g.want.get("farm", 0) >= 1
 		4: return g.bld.any(func(b): return b.k == "odunluk")
 		5: return g.want.get("water", 0) >= 2 or g.mgr.on
-		6: return (vs != null and vs.has("hunger")) or _tut_wait(40)
-		7: return kab_seen or _tut_wait(45)
+		6: return (vs != null and vs.has("hunger")) or _tut_wait(80)
+		7: return kab_seen or _tut_wait(90)
 		8: return not g.tech.is_empty()
 		9: return g.day >= 20
 	return false
@@ -5161,7 +5195,7 @@ func _kab_show(k: String) -> void:
 func modal_open() -> bool:
 	return (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
-var back_speed := 1
+var back_speed := Game.HIZLI
 func show_back(head: String) -> void:
 	if g.event != null or acilis_acik():
 		return   # bekleyen olay penceresi açılacak ya da açılış ekranı zaten özetliyor; iki pencere üst üste binmesin
@@ -5842,6 +5876,7 @@ func render_cfg() -> void:
 	_cfg_row("Ekran kenarı okları", [], 1 if c.edges else 0, func(k): main.cfg_set("edges", k))
 	_cfg_row("Sesler", ["Kapalı", "Az", "Normal"], int(c.get("sfx", 2)), func(k): main.cfg_set("sfx", k))
 	_cfg_row("Çıkınca oyunu duraklat", [], 1 if c.pause_bg else 0, func(k): main.cfg_set("pause_bg", k))
+	_cfg_row("Panelde ve tehlikede yavaşla", [], 1 if c.get("yavas", true) else 0, func(k): main.cfg_set("yavas", k))
 	_cfg_row("Titreşim", [], 1 if c.get("titre", true) else 0, func(k): main.cfg_set("titre", k))
 	_cfg_row("Pil tasarrufu (30 kare)", [], 1 if c.get("pil", false) else 0, func(k): main.cfg_set("pil", k))
 	_cfg_row("Koyu gece", [], 1 if c.night else 0, func(k): main.cfg_set("night", k))

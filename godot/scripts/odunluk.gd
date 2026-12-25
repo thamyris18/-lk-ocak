@@ -97,11 +97,11 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	if j.ph == "go":
 		if g.move(v, dt):
 			j.ph = "work"
-			v.timer = 5.0 / g.mult(v, "wood")
+			v.timer = g.emek(v, 5.0 / g.mult(v, "wood"))
 			var dx: float = (j.b.i - j.b.j) - (j.i - j.j)
 			v.face = 1 if dx >= 0 else -1
 		return
-	v.an += dt
+	v.an += dt * g.an_k
 	v.timer -= dt
 	if v.timer > 0:
 		return
@@ -113,14 +113,13 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	var n := od * KAT
 	g.st.yk = int(g.st.yk) + n
 	g.Ilk.say(g, v, "yk", n)
-	if g.fx.size() < 40:
-		g.fx.append({"k": "pop", "x": v.x, "y": v.y, "r": "yk", "n": n, "t": -1.0})
+	g.pop(v.x, v.y, "yk", n)
 	g.xp_add(v, "wood")
 	if not g.first.has("yak"):
 		g.first.yak = 1
 		g.gain_kp(1, "ilk yakacak yarıldı")
 	if gerek(g) and not g.hearth_time() and not g.is_night():
-		v.timer = 5.0 / g.mult(v, "wood")
+		v.timer = g.emek(v, 5.0 / g.mult(v, "wood"))
 	else:
 		v.job = null
 

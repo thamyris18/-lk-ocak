@@ -4,6 +4,7 @@ extends SceneTree
 ## canlılar suyun üstünde ya da binanın içinde mi, konumlar geçerli mi, stoklar eksiye düştü mü,
 ## köylü aynı işte takılı mı. Sonunda bulunan ihlalleri türüne göre sayar. Hepsi 0 olmalı.
 
+const ADIM := 0.1   # 3× akıştaki benzetim adımı (main.gd)
 var g: Game
 var bad := {}      # tür -> sayı
 var sample := {}   # tür -> ilk örnek
@@ -107,27 +108,30 @@ func run_map(mt: String, sd: int, df: int) -> void:
 		g.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 1.5)
 	g.want = {"wood": 2, "stone": 1, "gather": 2, "water": 2, "farm": 1, "hunt": 2, "fish": 1, "potter": 1, "tool": 0, "tailor": 0, "heal": 0, "herd": 1}
 	g.assign_roles()
-	var steps := int(Game.DAY * 30 / 0.05)   # 30 gün
-	for s in steps:
-		g.update(0.05)
-		if s == 2000:
+	var gun := int(Game.DAY / ADIM)
+	for s in gun * 30:   # 30 gün
+		g.update(ADIM)
+		if s == int(gun * 1.1):
 			g.mammoth_migration()
-		if s == 4000:
+		if s == int(gun * 2.2):
 			g.spawn_bear()
-		if s == 6000 and df > 0:
+		if s == int(gun * 3.3) and df > 0:
 			g.spawn_raid()
-		if s % 10 == 0:
-			check_all(0.5)
+		if s % 5 == 0:
+			check_all(5 * ADIM)
 		if g.over:
 			break
 	print("%s/%d/%d: gün %d, köylü %d, geyik %d, yabani %d" % [mt, sd, df, g.day, g.vil.size(), g.deer.size(), g.wild.size()])
 
+## -- 0 ya da -- 1: oyunların yalnız bir yarısı (iki parça yan yana koşsun)
 func _init() -> void:
+	var yari := OS.get_cmdline_user_args()
 	var sd := 1000
 	for mt in Game.MAPS:
 		for k in 2:
 			sd += 17
-			run_map(mt, sd, 1 + k % 2)
+			if yari.is_empty() or int(yari[0]) == k:
+				run_map(mt, sd, 1 + k % 2)
 	print("---- ihlaller ----")
 	if bad.is_empty():
 		print("HİÇ YOK: OK")

@@ -44,7 +44,7 @@ static func _kar(g, v: Dictionary) -> bool:
 	if not g.go_to(v, o.i, o.j):
 		return false
 	var n := 0 if not g.vil.any(func(x): return not is_same(x, v) and x.job != null and x.job.type == "kis" and x.job.k == "kar" and is_same(x.job.o, o)) else 1
-	v.job = {"type": "kis", "k": "kar", "o": o, "n": n, "ph": "go", "pt": 14.0}
+	v.job = {"type": "kis", "k": "kar", "o": o, "n": n, "ph": "go", "pt": 14.0 * g.SF}
 	return true
 
 static func _top(g, v: Dictionary) -> bool:
@@ -52,13 +52,13 @@ static func _top(g, v: Dictionary) -> bool:
 		if x.child and not is_same(x, v) and x.job != null and x.job.type == "kis" and x.job.k == "top" and es(g, x) == null:
 			var c: Array = x.job.c
 			if g.go_to(v, floori(c[0] + 1.3), floori(c[1] - 1.3)):
-				v.job = {"type": "kis", "k": "top", "c": c, "n": 1 - int(x.job.n), "ph": "go", "pt": 16.0}
-				x.job.pt = 16.0
+				v.job = {"type": "kis", "k": "top", "c": c, "n": 1 - int(x.job.n), "ph": "go", "pt": 16.0 * g.SF}
+				x.job.pt = 16.0 * g.SF
 				return true
 	var y := _yer(g, 3.5, 7.0)
 	if y.x < 0 or not _bos(g, y.x + 1, y.y - 1) or not _bos(g, y.x - 1, y.y + 1) or not g.go_to(v, y.x, y.y):
 		return false
-	v.job = {"type": "kis", "k": "top", "c": [y.x + 0.5, y.y + 0.5], "n": 0, "ph": "go", "pt": 9.0}
+	v.job = {"type": "kis", "k": "top", "c": [y.x + 0.5, y.y + 0.5], "n": 0, "ph": "go", "pt": 9.0 * g.SF}
 	return true
 
 static func _kiz(g, v: Dictionary) -> bool:
@@ -71,7 +71,7 @@ static func _kiz(g, v: Dictionary) -> bool:
 	D.shuffle()
 	for d in D:
 		if range(1, 6).all(func(q): return _bos(g, a.x + d.x * q, a.y + d.y * q)) and g.go_to(v, a.x, a.y):
-			v.job = {"type": "kis", "k": "kiz", "a": [a.x + 0.5, a.y + 0.5], "d": [d.x, d.y], "u": 0.0, "ph": "go", "pt": 20.0}
+			v.job = {"type": "kis", "k": "kiz", "a": [a.x + 0.5, a.y + 0.5], "d": [d.x, d.y], "u": 0.0, "ph": "go", "pt": 20.0 * g.SF}
 			return true
 	return false
 
@@ -92,7 +92,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 			j.ph = "work"
 		return
 	v.oyd = g.day   # oyun yerindeki gibi: bugün oynadı
-	v.an += dt
+	v.an += dt * g.an_k
 	j.pt -= dt
 	var h: Vector2
 	match j.k:
@@ -100,7 +100,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 			var s := -0.42 if j.n == 0 else 0.42
 			h = Vector2(j.o.i + 0.5 + s, j.o.j + 0.5 - s)
 			v.face = 1 if j.n == 0 else -1
-			j.o.p = minf(3.0, j.o.p + dt / 7.0)
+			j.o.p = minf(3.0, j.o.p + dt / (7.0 * g.SF))
 			if j.o.p >= 3.0:
 				g.think(v, "kardan", 3, 2, "Kardan adam yaptı")
 				if not g.first.has("kardan"):
@@ -113,7 +113,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 			v.face = 1 if j.n == 0 else -1
 		"kiz":
 			# 0–1 kayar, 1–3.4 kızağı çekerek geri yürür
-			j.u = fmod(j.u + dt * 0.62, 3.4)
+			j.u = fmod(j.u + dt * g.an_k * 0.62, 3.4)
 			var w: float = 1.0 - pow(1.0 - j.u, 1.6) if j.u < 1.0 else 1.0 - (j.u - 1.0) / 2.4
 			h = Vector2(j.a[0] + j.d[0] * 4.6 * w, j.a[1] + j.d[1] * 4.6 * w)
 			var yon: int = 1 if j.d[0] - j.d[1] > 0 else -1

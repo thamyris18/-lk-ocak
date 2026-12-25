@@ -160,11 +160,11 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	if j.ph == "go":
 		if g.move(v, dt):
 			j.ph = "work"
-			v.timer = z.sn / g.mult(v, "craft") / hiz
+			v.timer = g.emek(v, z.sn / g.mult(v, "craft") / hiz)
 			v.face = 1 if (j.b.i - j.b.j) - (j.i - j.j) >= 0 else -1
 		return
 	j.b.sicak = g.t   # çalışan fırının dumanı (yalnız görüntü)
-	v.an += dt
+	v.an += dt * g.an_k
 	v.timer -= dt
 	if v.timer > 0:
 		return
@@ -179,14 +179,13 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	g.stats["z_" + j.k] = int(g.stats.get("z_" + j.k, 0)) + T.n   # toplam üretim
 	if j.k == "firin":
 		g.food_today["ekmek"] = 1
-	if g.fx.size() < 40:
-		g.fx.append({"k": "pop", "x": v.x, "y": v.y, "r": "ek" if j.k == "firin" else T.ver, "n": T.n, "t": -1.0})
+	g.pop(v.x, v.y, "ek" if j.k == "firin" else T.ver, int(T.n))
 	g.xp_add(v, "craft")
 	if not g.first.has("z_" + j.k):
 		g.first["z_" + j.k] = 1
 		g.gain_kp(1, z.ilk)
 	if gerek(g, j.k, j.b) and not g.hearth_time() and not g.is_night() and float(v.get("fat", 0.0)) < 100.0:
-		v.timer = z.sn / g.mult(v, "craft") / hiz
+		v.timer = g.emek(v, z.sn / g.mult(v, "craft") / hiz)
 	else:
 		v.job = null
 

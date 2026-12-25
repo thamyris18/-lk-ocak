@@ -58,9 +58,9 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 	if j.ph == "go":
 		if g.move(v, dt):
 			j.ph = "work"
-			v.timer = 4.0 / g.mult(v, "herd")
+			v.timer = g.emek(v, 4.0 / g.mult(v, "herd"))
 		return
-	v.an += dt
+	v.an += dt * g.an_k
 	v.timer -= dt
 	if v.timer > 0:
 		return
