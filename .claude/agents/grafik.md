@@ -41,5 +41,5 @@ Simge, süs, parıltı, efekt gibi küçük şeyleri kodla çizebilirsin. Çizim
 ## 6. Bitir
 
 - `CLAUDE.md`'deki ilgili satırı güncelle (yeni resim adları, bölüm numarası, deneme adresi).
-- Commit + `main`'e push (kullanıcının çalışma düzeni). Commit iletisinde model adı yazma.
+- Commit + `main`'e push (kullanıcının çalışma düzeni), ardından `bash tools/yayinla.sh` (oyunu yayınlayan tek yol; `docs/oyun` depoda durmaz). Commit iletisinde model adı yazma.
 - Kullanıcıya oyunu açık haritayla paylaş: https://thamyris18.github.io/-lk-ocak/oyun/#acik

@@ -34,4 +34,4 @@ Kısa tablo + bulgular. Her sorun için: ne (sayıyla), neden (koddaki satır/sa
 - Küçük adımlarla değiştir, her değişiklikten sonra aynı tohumlarla yeniden ölç, öncesi/sonrası tablosu ver.
 - Testler geçmeli: `tests/sim_test.gd`, `tests/fix_test.gd` (hepsi OK), `tests/inv_test.gd` ("HİÇ YOK: OK"), `tests/chaos_test.gd -- 45 6` ("0 sorun").
 - `CLAUDE.md`'de ilgili denge satırını yeni sayılar ve ölçümle güncelle.
-- Sonra web dışa aktarma (`godot --headless --path godot --export-release Web ../docs/oyun/index.html`), commit, `main`'e push. Commit iletisinde model adı yazma. Kullanıcıya oyunu açık haritayla paylaş: https://thamyris18.github.io/-lk-ocak/oyun/#acik
+- Sonra commit, `main`'e push, ardından `bash tools/yayinla.sh` (oyunu yayınlayan tek yol; `docs/oyun` depoda durmaz). Commit iletisinde model adı yazma. Kullanıcıya oyunu açık haritayla paylaş: https://thamyris18.github.io/-lk-ocak/oyun/#acik
