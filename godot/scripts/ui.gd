@@ -3852,7 +3852,7 @@ func show_yollar() -> void:
 		yol_m[1].add_child(yol_n)
 		_mbtn(yol_m[1], "Anladım", func(): yol_box.visible = false, "", "ana")
 		newg.get_parent().add_child(yol_box)
-	yol_m[3].text = "Köyün yeni bir çağa geçti. Artık uzun hedefini seçebilirsin." if g.age == 1 else "Köyünün uzun hedefi:"
+	yol_m[3].text = "Oyunu kazanmak için biri yeter." + ("" if g.age >= 4 else " Üçü de Tunç Çağı'nda tamamlanır.")
 	for c in yol_h.get_children():
 		yol_h.remove_child(c)
 		c.queue_free()

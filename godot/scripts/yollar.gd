@@ -33,4 +33,4 @@ static func yollar(g) -> Array:
 			"o": 1.0 if birl else clampf(float(up[0]) / up[1], 0.0, 1.0), "s": "Tamamlandı" if birl else (("%d gün kaldı" % bk) if bk >= 0 else "%d / %d müttefik" % [mini(up[0], up[1]), up[1]])}]
 
 static func not_yazi(g) -> String:
-	return "Biri yeter. " + ("Üçü de Tunç Çağı'nda tamamlanır; kültüre ve komşularına şimdiden başlayabilirsin." if g.age < 4 else "Hangisi köyüne uygunsa ona yüklen.")
+	return "Kültüre ve komşularına şimdiden başlayabilirsin." if g.age < 4 else "Hangisi köyüne uygunsa ona yüklen."
