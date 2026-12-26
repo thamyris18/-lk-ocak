@@ -700,8 +700,8 @@ def logo():
     Başka yazı: LOGO='Taş Devrı|Köyü' (| yeni satır)"""
     import os
     reset(77); s = bpy.context.scene
-    f = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baslik_kalin.ttf'))
-    c = bpy.data.curves.new('l', 'FONT'); c.font = f; c.body = os.environ.get('LOGO', 'Stone Age|Vıllage').replace('|', chr(10)); c.align_x = 'CENTER'; c.space_line = .92; c.size = 2; c.extrude = .12; c.offset = -.045; c.bevel_depth = .085; c.bevel_resolution = 1; c.space_character = 1.13; c.space_word = .8
+    f = bpy.data.fonts.load(os.environ.get('LOGO_YAZI') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baslik_kalin.ttf'))   # LOGO_YAZI: tools/magaza/tas_yazi.py
+    c = bpy.data.curves.new('l', 'FONT'); c.font = f; c.body = os.environ.get('LOGO', 'Stone Age|Vıllage').replace('|', chr(10)); c.align_x = 'CENTER'; c.space_line = .92; c.size = 2; c.extrude = .12; kb = float(os.environ.get('LOGO_KABART', '1')); c.offset = -.045 * kb - float(os.environ.get('LOGO_INCE', '0')); c.bevel_depth = .085 * kb; c.bevel_resolution = 1; c.space_character = 1.13; c.space_word = .8
     o = bpy.data.objects.new('l', c); s.collection.objects.link(o); bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
     o = bpy.data.objects.new('logo', me); s.collection.objects.link(o)
@@ -716,7 +716,7 @@ def logo():
         l = bpy.data.lights.new('p', 'POINT'); l.energy = e; l.color = (1, .38, .08); l.shadow_soft_size = .4; q = bpy.data.objects.new('p', l); q.location = (x, y0 - .75, .75); s.collection.objects.link(q)
     cd = bpy.data.cameras.new('c'); cd.type = 'ORTHO'; cam = bpy.data.objects.new('c', cd); s.collection.objects.link(cam); s.camera = cam
     W, H = x1 - x0 + .3, y1 - y0 + .3; cd.ortho_scale = W; cam.location = (cx, cy, 10)
-    s.render.resolution_x = 1100; s.render.resolution_y = round(1100 * H / W); s.render.resolution_percentage = 100; s.render.filepath = f'{OUT}/logo.png'; bpy.ops.render.render(write_still=True)
+    ge = int(os.environ.get('LOGO_EN', '1100')); s.render.resolution_x = ge; s.render.resolution_y = round(ge * H / W); s.render.resolution_percentage = 100; s.render.filepath = f'{OUT}/logo.png'; bpy.ops.render.render(write_still=True)
 
 def cerceve():
     """panel çerçevesi: köşeleri iple bağlı dört dal (dokuz parçalı esner; 320x214 css, 3 piksel/css). stil.gd Cerceve kullanır"""

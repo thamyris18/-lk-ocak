@@ -1,6 +1,7 @@
 # [DIL=en] duzen.py [no…]: mağaza vitrini düzeni (1920x1080). Dilin taşları t_<dil>/, oyun ekranları s_<dil>/ klasöründe
 import sys, os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
+from diller import B, YAZI
 V='/tmp/olc/vit/'; F='/home/user/-lk-ocak/godot/assets/yazi/baslik.ttf'
 L={1:('s/kur.png','Altı kişi, bir ateş ve yaklaşan ilk kış'),
    2:('tel:bh:gun','Kulübeler, tarlalar, ustalar ve yeni doğanlar'),
@@ -11,13 +12,17 @@ L={1:('s/kur.png','Altı kişi, bir ateş ve yaklaşan ilk kış'),
    7:('tel:hik:aksam','Seçimlerine göre değişen hikâyeler'),
    8:('s/buyuk.png','Küçük bir ateşten koca bir köye')}
 D=os.environ.get('DIL','tr'); EK='' if D=='tr' else '_'+D
-ALT={'en':['Six people, one fire and the first winter coming','Huts, fields, craftspeople and newborns','Follow your prey where the mammoths roam','Split the wood, fill the stores, keep the fire alive','Learn new discoveries through five ages','Stand with your village against the raiders','Stories that change with your choices','From a small fire to a great village']}
-if D!='tr': L={n:(k,ALT[D][n-1]) for n,(k,_) in L.items()}
+if D in YAZI: F=os.environ.get('YM','/tmp/olc/yazi_m')+'/'+YAZI[D]
+ARAP={'direction':'rtl','language':'ar'} if D=='ar' else {}
+if D!='tr': L={n:(k,B[D][1][n-1]) for n,(k,_) in L.items()}
 def ac(p): return Image.open(p).convert('RGB')
 def yaz(im,t,y,b=50):
-    f=ImageFont.truetype(F,b); w=f.getlength(t); g=Image.new('L',im.size); d=ImageDraw.Draw(g); x=(1920-w)/2
-    d.text((x,y+4),t,font=f,fill=255,stroke_width=5); g=g.filter(ImageFilter.GaussianBlur(5)).point(lambda v:min(255,int(v*1.5)))
-    im.paste((22,12,7),(0,0),g); ImageDraw.Draw(im).text((x,y),t,font=f,fill=(255,236,200),stroke_width=2,stroke_fill=(44,24,12))
+    f=ImageFont.truetype(F,b); w=f.getlength(t,**ARAP)
+    if w>1640: b=int(b*1640/w); f=ImageFont.truetype(F,b); w=f.getlength(t,**ARAP)      # uzun dillerde küçülür
+    y+=54-f.getmetrics()[0] if D in YAZI else 0
+    g=Image.new('L',im.size); d=ImageDraw.Draw(g); x=(1920-w)/2
+    d.text((x,y+4),t,font=f,fill=255,stroke_width=5,**ARAP); g=g.filter(ImageFilter.GaussianBlur(5)).point(lambda v:min(255,int(v*1.5)))
+    im.paste((22,12,7),(0,0),g); ImageDraw.Draw(im).text((x,y),t,font=f,fill=(255,236,200),stroke_width=2,stroke_fill=(44,24,12),**ARAP)
 def telefon(im,ek,W=1310):
     kal=20; iw=W-2*kal; ih=round(iw*9/16); H=ih+2*kal; x,y=(1920-W)//2,1080-H-28; S=3
     def m(w,h,r):
@@ -42,6 +47,8 @@ for n in map(int,sys.argv[1:] or L):
                 x,y,b=r.random()*1920,r.random()*1080,r.uniform(b0,b1); d.ellipse((x-b,y-b,x+b,y+b),fill=int(255*al))
             im.paste((250,252,255),(0,0),g.filter(ImageFilter.GaussianBlur(bl)))
     if ek: telefon(im,ek)
-    o=min(1180/t.width,(168 if ek else 215)/ (t.height)*1.0); o=min(.95,max(o,.84)) if not ek else o; t=t.resize((round(t.width*o),round(t.height*o)),Image.LANCZOS); y=10 if ek else 34
+    o=min(1180/t.width,(168 if ek else 215)/ (t.height)*1.0); o=min(.95,max(o,.84)) if not ek else o
+    if D not in ('tr','en'): o=min((1400 if ek else 1500)/t.width,(180 if ek else 225)/t.height)
+    t=t.resize((round(t.width*o),round(t.height*o)),Image.LANCZOS); y=10 if ek else 34
     im.paste(t,((1920-t.width)//2,y),t); yaz(im,alt,y+t.height-(6 if ek else 16),44 if ek else 54)
     im.save(V+f'son{EK}/{n}.jpg',quality=93,subsampling=0); print(n,'tamam')

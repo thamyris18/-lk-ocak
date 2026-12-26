@@ -1,5 +1,6 @@
 extends SceneTree
 # mag_foto.gd -- <çıktı> <ad:kayıt:günkayması:saat:di:dj:zoom:kip>...  (mağaza çekimi 1920x1080)
+# 2: EN=570 "bh:kay/b23.json:0:0.4:0.6:0.2:1.75:-"  5: EN=610 "ag:kay/b58.json:0:0.4:0:0:2:agac"  7: "hik:og1i.json:0:0.4:1:1:1.9:o_h_geyik" (kayıtlar bot köyleri: 23, 58. gün ve büyük köy)
 var m
 var OLC := Vector2i(int(OS.get_environment("EN")), int(OS.get_environment("EN")) * 9 / 16) if OS.get_environment("EN") != "" else Vector2i(764, 430)
 var a
