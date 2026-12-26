@@ -321,6 +321,7 @@ func _ready() -> void:
 		if hs.contains("nasil"):
 			ui.show_nasil.call_deferred()
 		g.age_new = -1   # deneme kurulumundaki buluşlar çağ töreni açmasın
+		g.stats.erase("yol")
 		if hs == "#demoev":
 			g.event = g.make_event("gocmen")
 		elif hs.begins_with("#democag") and hs.length() == 9:
@@ -3037,13 +3038,17 @@ func _read_text(p: String):
 			return FileAccess.get_file_as_string(q)
 	return null
 
-func backup_code() -> String:
+const PANO := 400000   # Android panosu 1 MB'tan (yaklaşık 500 bin harf) uzun metni almaz
+
+func backup_code(gecmis := true) -> String:
 	save_game()
 	# canlı köyden: son kayıt yazılamadıysa yedeğe eski hâli girmesin
 	var koy = _read_text(SAVE) if demo or g.over or g.vil.is_empty() or baslamadi() else JSON.stringify(_ser())
 	var d := {"io": 1, "save": koy, "meta": meta, "cfg": cfg, "slots": []}
 	for k in range(1, 4):
 		d.slots.append(_read_text(slot_path(k)))
+	if gecmis:
+		d.gec = Gecmis.paket()
 	var raw := JSON.stringify(d).to_utf8_buffer()
 	return BACKUP_PRE + Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_GZIP))
 
@@ -3052,7 +3057,9 @@ func backup_export() -> void:
 		ui.show_toast("Henüz yedeklenecek bir köyün yok.", false)
 		return
 	var code := backup_code()
-	DisplayServer.clipboard_set(code)
+	# uzun kod panoya sığmaz: panodaki kopya geçmiş mevsimlersiz olur, dosyada hepsi durur
+	var kisa: bool = code.length() > PANO and not Gecmis.liste().is_empty()
+	DisplayServer.clipboard_set(backup_code(false) if kisa else code)
 	var name := "ilk-ocak-yedek-gun%d.txt" % (g.day + 1)
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(code.to_utf8_buffer(), name, "text/plain")
@@ -3065,9 +3072,9 @@ func backup_export() -> void:
 		if f:
 			f.store_string(code)
 		if OS.has_feature("android"):
-			ui.show_toast("Yedek panoya kopyalandı%s. Bir mesaja ya da nota yapıştırıp sakla." % (" ve İndirilenler'e yazıldı (%s)" % name if ortak else ""), false)
+			ui.show_toast("Yedek panoya kopyalandı%s. Bir mesaja ya da nota yapıştırıp sakla." % (" ve İndirilenler'e yazıldı (%s)" % name if ortak else "") + ((" Geçmiş mevsimler yalnız dosyada." if ortak else " Geçmiş mevsimler sığmadı.") if kisa else ""), false)
 			return
-	ui.show_toast("Yedek indirildi ve panoya kopyalandı (%s). Güvenli bir yerde sakla." % name, false)
+	ui.show_toast("Yedek indirildi ve panoya kopyalandı (%s). %s" % [name, "Geçmiş mevsimler yalnız dosyada; dosyayı sakla." if kisa else "Güvenli bir yerde sakla."], false)
 
 ## kodu çözer: {"d": yedek} ya da {"hata": neden}. Hiçbir şey yazmaz
 func yedek_coz(code: String) -> Dictionary:
@@ -3104,6 +3111,9 @@ func yedek_ozet(d: Dictionary) -> String:
 		var y = _yedek_koy(sl[k - 1]) if sl.size() >= k else null
 		if y != null:
 			o.append("%d. yuva: %s%s" % [k, _koy_ozet(y), " (eldekinin yerine geçer)" if Kayit.var_mi(slot_path(k)) else ""])
+	var gc: int = d.gec.size() if d.get("gec") is Array else 0
+	if gc > 0:
+		o.append("Geçmişe dön: %d kayıt (boş yerlere eklenir, eldekiler silinmez)" % gc)
 	o.append("Miras puanı, başarımlar ve ayarlar da yedekteki gibi olur.")
 	return "\n".join(o)
 
@@ -3140,6 +3150,8 @@ func backup_restore(code: String) -> String:
 			geri_rapor.append(["%d. yuva yazılamadı (yer kalmamış olabilir), %s" % [k, elde], true])
 		else:
 			geri_rapor.append(["%d. yuva geri geldi: %s" % [k, _koy_ozet(yd)], false])
+	if d.get("gec") is Array and not d.gec.is_empty():
+		_gec_rapor(Gecmis.ekle(d.gec))
 	if typeof(d.get("meta")) == TYPE_DICTIONARY:
 		for k in meta:
 			meta[k] = d.meta.get(k, meta[k])
@@ -3171,6 +3183,18 @@ func backup_restore(code: String) -> String:
 		ui._sync_speed()
 		ui.render_jobs()
 	return ""
+
+func _gec_rapor(n: Dictionary) -> void:
+	if n.geldi > 0:
+		geri_rapor.append(["Geçmişe dön: %d kayıt geldi" % n.geldi, false])
+	elif n.vardi > 0 and n.yer + n.bozuk + n.yazilamadi == 0:
+		geri_rapor.append(["Geçmişe dön: kayıtlar zaten burada", false])
+	if n.yer > 0:
+		geri_rapor.append(["%d geçmiş kayda yer yoktu, eldekiler duruyor" % n.yer, true])
+	if n.bozuk > 0:
+		geri_rapor.append(["%d geçmiş kayıt yedekte bozuk" % n.bozuk, true])
+	if n.yazilamadi > 0:
+		geri_rapor.append(["%d geçmiş kayıt yazılamadı (yer kalmamış olabilir)" % n.yazilamadi, true])
 
 func _backup_done(code: String) -> void:
 	var cz := yedek_coz(code)

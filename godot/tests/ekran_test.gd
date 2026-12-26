@@ -435,6 +435,14 @@ func tara() -> void:
 	await bak("ilk kışımız")
 	await kaydir(ui.ilk_box, "ilk kışımız")
 	await kapat()
+	var cag0: int = g.age
+	for a in [1, 4]:
+		g.age = a
+		ui.show_yollar()
+		await bak("kazanmanın üç yolu %d" % a)
+		await kaydir(ui.yol_box, "kazanmanın üç yolu %d" % a)
+		await kapat()
+	g.age = cag0
 	for a in [1, 2, 3, 4]:
 		ui.show_age(a)
 		await bak("çağ töreni %d" % a)

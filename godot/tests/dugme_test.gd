@@ -240,6 +240,7 @@ func kos() -> void:
 			g.Ilk.bahar(g)
 			g.day = bugun
 		ui.show_ilkkis(), 10)
+	await ekranda("kazanmanın üç yolu", func(): ui.show_yollar(), 10)
 	var c0: Dictionary = g.bld.filter(func(b): return b.k == "fire")[0]
 	for bk in Game.BD:
 		await ekranda("yapı " + bk, func():

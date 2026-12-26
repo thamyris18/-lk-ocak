@@ -33,6 +33,7 @@ const Kapi := preload("res://scripts/kapi.gd")
 const Isk := preload("res://scripts/iskele.gd")
 const Sel := preload("res://scripts/sel.gd")
 const Ilk := preload("res://scripts/ilkkis.gd")
+const Yollar := preload("res://scripts/yollar.gd")
 const Sef := preload("res://scripts/sefer.gd")
 const Ara := preload("res://scripts/arayis.gd")
 const Ist := preload("res://scripts/istek.gd")
@@ -6838,6 +6839,7 @@ func research(k: String) -> bool:
 	if x.has("up"):
 		age = x.up
 		age_new = age   # arayüz çağ törenini gösterir
+		Yollar.cag(self)
 		Oyku.yaz(self, "cag", "%s başladı." % AGES[age])
 		toast.emit("Yeni çağ: %s! Yaşam biçimi: %s. %s" % [AGES[age], ERA[age].n, ERA[age].d], false)
 		if age == 1:

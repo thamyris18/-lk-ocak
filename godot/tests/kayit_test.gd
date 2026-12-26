@@ -288,6 +288,40 @@ func _gecmis() -> void:
 	ok.append(["yedeğin içi önceden söylenir", "Yenisi" in m.yedek_ozet(ys) and "3. yuva" in m.yedek_ozet(ys)])
 	var yh: String = m.backup_restore(yk2)
 	ok.append(["bozuk yuva saklanmadan söylenir: %s" % [m.geri_rapor], yh == "" and m.geri_rapor.any(func(r): return r[1] and "2. yuva" in r[0]) and Kayit.oku(m.slot_path(2)) != null])
+	# geçmiş mevsimler yedekle gider gelir; eldeki geçmiş silinmez
+	var sil := func():
+		for f in M.DOSYA:
+			Kayit.sil(M.yol(f))
+		Kayit.sil(M.DIZIN)
+	sil.call()
+	var gun0: int = m.g.day
+	for q in [[20, "y"], [25, "m"], [30, "m"], [40, "y"]]:
+		m.g.day = q[0]
+		M.yaz(m._ser(), q[1])
+	m.g.day = gun0
+	var gk: String = m.backup_code()
+	ok.append(["yedek özetinde geçmiş yazar", "4 kayıt" in m.yedek_ozet(m.yedek_coz(gk).d) and not m.yedek_coz(m.backup_code(false)).d.has("gec")])
+	var gec_gun := func(t: String) -> Array: return M.liste().filter(func(e): return e.tur == t).map(func(e): return int(e.gun))
+	sil.call()
+	var gh: String = m.backup_restore(gk)
+	ok.append(["geçmiş yeni telefona gelir: %s" % [m.geri_rapor], gh == "" and gec_gun.call("y") == [40, 20] and gec_gun.call("m") == [30, 25] and m.geri_rapor.any(func(r): return "4 kayıt geldi" in r[0])])
+	var gf: int = M.liste().filter(func(e): return e.tur == "y" and int(e.gun) == 20)[0].f
+	ok.append(["gelen geçmişe dönülür", m.gecmis_don(gf) and m.g.day == 20])
+	var gn: int = M.liste().size()
+	m.backup_restore(gk)
+	ok.append(["aynı yedek iki kez yüklenince geçmiş çoğalmaz", M.liste().size() == gn and m.geri_rapor.any(func(r): return "zaten burada" in r[0])])
+	sil.call()
+	for q in [[60, "y"], [80, "y"]]:
+		m.g.day = q[0]
+		M.yaz(m._ser(), q[1])
+	var gd: Dictionary = m.yedek_coz(gk).d
+	gd.gec[2].s = "bozuk"   # 25. gün (m)
+	gd.gec.append({"tur": "olmayan", "s": "{}"})
+	gd.gec.append(7)
+	m.backup_restore(m.BACKUP_PRE + Marshalls.raw_to_base64(JSON.stringify(gd).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP)))
+	ok.append(["yer yoksa eldeki geçmiş durur, bozuk olan söylenir: %s" % [m.geri_rapor], gec_gun.call("y") == [80, 60] and gec_gun.call("m") == [30] and m.geri_rapor.any(func(r): return "2 geçmiş kayda yer yoktu" in r[0]) and m.geri_rapor.any(func(r): return "3 geçmiş kayıt yedekte bozuk" in r[0])])
+	gd.erase("gec")
+	ok.append(["geçmişsiz eski yedek yüklenir", m.backup_restore(m.BACKUP_PRE + Marshalls.raw_to_base64(JSON.stringify(gd).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))) == "" and gec_gun.call("y") == [80, 60]])
 	# açık harita: Kaydet yok, gerçek köye dönüş var, gerçek kayıt değişmez
 	m.g.ad = "Gerçek Köy"
 	m.save_game()
@@ -320,6 +354,20 @@ func _gecmis() -> void:
 	m.ui.show_ilkkis()
 	ok.append(["kart bir kez kendiliğinden açılır", m.ui.ilk_box.visible and ig.stats.ilk.son.gor])
 	m.ui.ilk_box.visible = false
+	# kazanmanın üç yolu: ilk çağ geçişinde bir kez; senaryoda ve eski kayıtta çıkmaz
+	var Y = ig.Yollar
+	ok.append(["eski kayıtta yollar kartı kendiliğinden çıkmaz", not Y.bekliyor(ig)])
+	ig.age = 1
+	ig.scen = "kuzey"
+	Y.cag(ig)
+	ok.append(["senaryoda yollar kartı yok", not Y.bekliyor(ig) and not Y.var_mi(ig)])
+	ig.scen = ""
+	Y.cag(ig)
+	ig.load_data(JSON.parse_string(JSON.stringify(ig.ser())))
+	ok.append(["ilk çağ geçişinde kart bekler (kayıttan sonra da)", Y.bekliyor(ig) and Y.yollar(ig).size() == 3])
+	m.ui.show_yollar()
+	ok.append(["yollar kartı bir kez açılır", m.ui.yol_box.visible and m.ui.modal_open() and not Y.bekliyor(ig)])
+	m.ui.yol_box.visible = false
 	# eski kayıtta ilk yıl bilgisi yoksa kart hiç çıkmaz
 	ig.stats.erase("ilk")
 	ig.day = 20

@@ -1742,6 +1742,8 @@ func _refresh() -> void:
 		g.age_new = -1
 	elif ilkkis_ac and Game.Ilk.var_mi(g) and not g.stats.ilk.son.gor and not modal_open() and not any_sheet() and g.event == null and main.view.mode == "" and not g.hostile_active():
 		show_ilkkis()
+	elif Game.Yollar.bekliyor(g) and not modal_open() and not any_sheet() and g.event == null and main.view.mode == "" and not g.hostile_active():
+		show_yollar()
 	if main.single_mode() or main.view.cizim():
 		main._sync_ghost()   # yerleşim geçerliliği değişince "Kur/Olmaz" da güncellensin
 	var st := g.st
@@ -3673,6 +3675,8 @@ func _ready_p5(mid: VBoxContainer, kb: VBoxContainer) -> void:
 	goal_box.add_theme_constant_override("separation", 3)
 	kb.add_child(goal_box)
 	kb.move_child(goal_box, 1)
+	yol_b = _mbtn(kb, "Üç yolu karşılaştır", func(): show_yollar())
+	kb.move_child(yol_b, 2)
 	_saga_kur(kb)
 	# yeni oyun paneli
 	newg = _cerceveli([19, 13, 17, 13])
@@ -3825,6 +3829,61 @@ func show_ilkkis() -> void:
 		k.add_child(h2)
 		ilk_v.add_child(k)
 	ilk_box.visible = true
+
+var yol_box: PanelContainer
+var yol_m: Array
+var yol_h: HBoxContainer
+var yol_n: Label
+var yol_b: Button   # Kabile › Durum'daki düğme
+
+## kazanmanın üç yolu: ilk çağ geçişinde bir kez (yollar.gd), sonra Kabile › Durum'dan
+func show_yollar() -> void:
+	g.stats.yol = 1
+	if yol_box == null:
+		yol_m = _modal(560)
+		yol_box = yol_m[0]
+		yol_m[2].text = "Kazanmanın üç yolu"
+		_modal_kapat(yol_m[2], func(): yol_box.visible = false)
+		yol_h = HBoxContainer.new()
+		yol_h.add_theme_constant_override("separation", 8)
+		yol_m[1].add_child(yol_h)
+		yol_n = Stil.yazi("", 14, Color(INK, 0.85), true)
+		yol_n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		yol_m[1].add_child(yol_n)
+		_mbtn(yol_m[1], "Anladım", func(): yol_box.visible = false, "", "ana")
+		newg.get_parent().add_child(yol_box)
+	yol_m[3].text = "Köyün yeni bir çağa geçti. Artık uzun hedefini seçebilirsin." if g.age == 1 else "Köyünün uzun hedefi:"
+	for c in yol_h.get_children():
+		yol_h.remove_child(c)
+		c.queue_free()
+	for y in Game.Yollar.yollar(g):
+		var k := Stil.kutu([9, 7, 9, 8], null, true)
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		k.size_flags_stretch_ratio = 1.0
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 4)
+		k.add_child(v)
+		var r := BIcon.new()
+		r.kind = y.b
+		r.view = main.view
+		r.custom_minimum_size = Vector2(84, 62)
+		r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(r)
+		var t := Stil.yazi(y.ad, 17, FIRE)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(t)
+		var d := Stil.yazi(y.d, 14, null, true)
+		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		d.custom_minimum_size = Vector2(150, 0)
+		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.add_child(d)
+		v.add_child(Stil.cubuk(y.o, FIRE, 0, 7))
+		var s := Stil.yazi(y.s, 13, Color(INK, 0.85), true)
+		s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(s)
+		yol_h.add_child(k)
+	yol_n.text = Game.Yollar.not_yazi(g)
+	yol_box.visible = true
 
 var age_box: PanelContainer
 var age_art: Control
@@ -4375,7 +4434,8 @@ func render_goals() -> void:
 	var left := Game.GOALS.filter(func(x): return x.age > g.age).size()
 	if left > 0:
 		rows.append(["Yeni çağda %d hedef daha açılır." % left, 0, -1, ""])
-	if g.scen == "" and g.age >= 1:   # üç zafer yolu ve kalan süre
+	yol_b.visible = Game.Yollar.var_mi(g)
+	if yol_b.visible:   # üç zafer yolu ve kalan süre
 		rows.append(["Kazanmanın üç yolu", 0, -1, ""])
 		rows.append(["Taş anıtı dik" if g.age >= 4 else "Taş anıtı dik (Tunç Çağı'nda)", mini(1, g.count("anit")), 1, ""])
 		var kk := g.kultur_kalan()
@@ -5193,7 +5253,7 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (yol_box != null and yol_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := Game.HIZLI
 func show_back(head: String) -> void:
@@ -5609,7 +5669,7 @@ func _ready_d(root: Control) -> void:
 	m[2].text = "Yedekle / geri yükle"
 	_modal_kapat(m[2], func(): bak_box.visible = false)
 	m[3].text = "Uygulamayı silersen kayıtlar da silinir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir koda sığar; panoya kopyalanır ve İndirilenler klasörüne yazılır. Tarayıcıdaki köyünü buraya taşımak için orada yedek al, kodu kopyala, burada \"Panodaki koddan geri yükle\"ye bas." if OS.has_feature("android") else "Telefon tarayıcısı uzun süre girilmeyen sitelerin kayıtlarını silebilir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir dosyaya iner, aynı kod panoya da kopyalanır. Başka telefona geçerken de işe yarar."
-	m[3].text += " Geçmiş mevsimler yedeğe girmez."
+	m[3].text += " Geçmiş mevsimler de girer; köyün çok büyükse onlar yalnız dosyada olur."
 	_mbtn(m[1], "Yedek al (dosya indir)", func(): main.backup_export())
 	_mbtn(m[1], "Dosyadan geri yükle", func(): main.backup_from_file())
 	_mbtn(m[1], "Panodaki koddan geri yükle", func(): main.backup_from_clip())
@@ -5684,7 +5744,7 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [onay_box, ilk_box, oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	for p in [onay_box, ilk_box, yol_box, oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed

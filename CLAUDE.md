@@ -194,9 +194,10 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 ## Kayıt güvenliği ve ilk kış kartı (Codex raporundan 12 madde)
 - Köy silinmeden/üstüne yazılmadan önce hep `main.sakla()`: geçmişe "bırakılan köy" (`d`) yazar; yazamazsa `new_game`, `slot_load`, `gecmis_don` durur ve `ui.sakla_sor` sorar (`onayli = true` ile sürer). `basla_t`: 8 saniyeden az oynanmış köy yazılmaz. `gecmis.gd` 3 bırakılan köy tutar, dolunca aynı tohumun kopyası, yoksa en az günlü köy düşer.
 - Onay penceresi: `ui.onay(başlık, metin, evet, f, hayır)`. Yeni soru için ayrı pencere yazma.
-- Yedek: `yedek_coz` (yazmaz) → `yedek_ozet` (önce söyler) → `backup_restore` → `geri_rapor` (yuva yuva sonuç). Geçmiş mevsimler yedeğe girmez.
+- Yedek: `yedek_coz` (yazmaz) → `yedek_ozet` (önce söyler) → `backup_restore` → `geri_rapor` (yuva yuva sonuç). Geçmiş mevsimler de girer (`d.gec`; `Gecmis.paket`/`ekle`: boş yerlere eklenir, eldeki silinmez). Kod `PANO` harften uzunsa panoya geçmişsiz kopya gider (Android panosu 1 MB), dosyada hepsi durur.
 - Açık harita (`demo`): Kaydet görünmez, `demodan_don()` gerçek kayda döner. `_demo_bitir()` dışında `demo = false` yazma.
 - `ilkkis.gd`: ilk yılın gerçek anıları (`stats.ilk`), 20. günde kart; Kabile'den yeniden açılır.
+- `yollar.gd`: "Kazanmanın üç yolu" kartı; ilk çağ geçişinde çağ töreninden sonra bir kez (`stats.yol` 0 bekliyor, 1 görüldü), sonra Kabile › Durum'daki düğmeden. Senaryoda ve eski kayıtta kendiliğinden çıkmaz.
 - `kultur_kalan()`: son 10 günün hızıyla kalan gün; `stats.cgun`. Hız belli değilse yazılmaz.
 - Düğme olayında listeyi yeniden kuracaksan `call_deferred` (yoksa motor "is_inside_tree" hatası verir).
 - Üst şerit: değere dokununca `ui.acikla(k, ...)` balonu (metinler `acik_yazi`), içinde Depo/Halk düğmesi. Başka yere dokununca ya da 8 sn sonra kapanır.
