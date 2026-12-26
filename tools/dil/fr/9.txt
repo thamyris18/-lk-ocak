@@ -39,3 +39,4 @@
 3945|{1} seigle
 3946|{1} {1:lingot de cuivre|lingots de cuivre}
 3947|{1} {1:personne|personnes}
+3948|record {1} {1:habitant|habitants}

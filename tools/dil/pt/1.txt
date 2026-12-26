@@ -232,7 +232,7 @@
 234|O muro mais difícil para os invasores quebrarem. Toque quadrado por quadrado para desenhar.
 235|Torre de vigia
 236|O vigia atira de longe nas ameaças. As flechas são limitadas (30): são feitas na oficina e levadas à torre; quando acabam, a torre mostra “!”. Afasta os lobos.
-237|Monumento de pedra
+237|Monumento
 238|O legado da tribo, sua maior obra: também pede 30 lingotes de bronze (de cobre e estanho, na Fundição). Termine-o e você vence o jogo.
 239|Fosso de lobos
 240|Mata o lobo que cai nele, fere gravemente ursos e invasores. Depois é armado de novo. Cada fosso afasta um pouco os lobos (até 4).

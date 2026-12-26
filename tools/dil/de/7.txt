@@ -211,7 +211,7 @@
 3704|Lange Schatten
 3705|Feuerschein auch am Tag
 3706|Hilfe bei Rot-Grün-Schwäche
-3707|Tag {1} · {2} · höchstens {3} {3:Person|Leute}
+3707|Tag {1} · {2} · Höchststand {3} {3:Person|Leute}
 3708|{1} {1:Entdeckung|Entdeckungen} · {2} {2:Ziel|Ziele} · {3} {3:große Jagd|große Jagden} · {4} {4:Überfall|Überfälle} abgewehrt · {5} {5:Tausch|Tauschgeschäfte} · {6} {6:Neuankömmling|Neuankömmlinge}
 3709|Niemand verloren.
 3710|Verloren ({1}): {2}

@@ -211,7 +211,7 @@
 3704|Bayangan panjang
 3705|Cahaya api di siang juga
 3706|Bantuan warna merah-hijau
-3707|Hari {1} · {2} · paling banyak {3} orang
+3707|Hari {1} · {2} · terbanyak {3} orang
 3708|{1} temuan · {2} tujuan · {3} perburuan besar · {4} serbuan ditangkis · {5} tukar barang · {6} pendatang
 3709|Tanpa korban.
 3710|Korban ({1}): {2}

@@ -46,7 +46,7 @@
 3538|Antes tire um {1} com −, depois ponha um aguadeiro com +.
 3539|Feche o painel, 
 3540|· mais {1} {1:tarefa|tarefas}
-3541|{1} quer: {2}
+3541|{1}: {2}
 3542|Dar
 3543| se aproxima
 3544|Termine a lenheira
@@ -211,7 +211,7 @@
 3704|Sombras longas
 3705|Brilho do fogo também de dia
 3706|Ajuda para vermelho e verde
-3707|Dia {1} · {2} · no máximo {3} {3:pessoa|pessoas}
+3707|Dia {1} · {2} · recorde {3} {3:pessoa|pessoas}
 3708|{1} {1:descoberta|descobertas} · {2} {2:meta|metas} · {3} {3:grande caçada|grandes caçadas} · {4} {4:ataque repelido|ataques repelidos} · {5} {5:troca|trocas} · {6} {6:recém-chegado|recém-chegados}
 3709|Nenhuma perda.
 3710|Perdas ({1}): {2}

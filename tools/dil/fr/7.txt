@@ -46,7 +46,7 @@
 3538|Retire d'abord un {1} avec −, puis ajoute un porteur d'eau avec +.
 3539|Ferme le panneau, 
 3540|· encore {1} {1:tâche|tâches}
-3541|{1} veut: {2}
+3541|{1}: {2}
 3542|Donner
 3543| approche
 3544|Termine l'abri à bois
@@ -211,7 +211,7 @@
 3704|Ombres longues
 3705|Lueur du feu le jour aussi
 3706|Aide couleurs rouge-vert
-3707|Jour {1} · {2} · au plus {3} {3:personne|personnes}
+3707|Jour {1} · {2} · record {3} {3:habitant|habitants}
 3708|{1} {1:découverte|découvertes} · {2} {2:but|buts} · {3} {3:grande chasse|grandes chasses} · {4} {4:raid repoussé|raids repoussés} · {5} {5:échange|échanges} · {6} {6:arrivant|arrivants}
 3709|Aucune perte.
 3710|Pertes ({1}): {2}

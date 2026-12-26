@@ -39,3 +39,4 @@
 3945|{1} gandum hitam
 3946|{1} ingot tembaga
 3947|{1} orang
+3948|terbanyak {1} orang

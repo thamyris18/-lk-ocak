@@ -102,6 +102,7 @@ func _yol(k: String) -> Control:
 		c.alt.add_child(Stil.yuz(ui, u, 22))
 		var ul := Stil.yazi("%s · %d gün" % [u.name, Game.Ara.sure(g, k)], 13, Color(ui.INK, 0.8))
 		ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ul.set_meta("en_az", 9)
 		c.alt.add_child(Stil.sigdir(ul, 13))
 	c.d.visible = true
 	c.d.text = y.s

@@ -46,7 +46,7 @@
 3538|Najpierw odejmij jednego {1} przyciskiem −, potem dodaj nosiwodę przyciskiem +.
 3539|Zamknij panel, 
 3540|· jeszcze {1} {1:zadanie|zadania|zadań}
-3541|{1} chce: {2}
+3541|{1}: {2}
 3542|Daj
 3543| coraz bliżej
 3544|Dokończ drewutnię
@@ -211,7 +211,7 @@
 3704|Długie cienie
 3705|Blask ognia także w dzień
 3706|Pomoc przy czerwieni i zieleni
-3707|Dzień {1} · {2} · najwięcej {3} {3:osoba|osoby|osób}
+3707|Dzień {1} · {2} · rekord {3} {3:osoba|osoby|osób}
 3708|{1} {1:odkrycie|odkrycia|odkryć} · {2} {2:cel|cele|celów} · {3} {3:duża zdobycz|duże zdobycze|dużych zdobyczy} · {4} {4:odparty najazd|odparte najazdy|odpartych najazdów} · {5} {5:wymiana|wymiany|wymian} · {6} {6:przybysz|przybyszy|przybyszy}
 3709|Bez strat.
 3710|Straty ({1}): {2}

@@ -211,7 +211,7 @@
 3704|Sombras largas
 3705|Brillo del fuego también de día
 3706|Ayuda de color rojo-verde
-3707|Día {1} · {2} · máximo {3} {3:persona|personas}
+3707|Día {1} · {2} · récord {3} {3:persona|personas}
 3708|{1} {1:avance|avances} · {2} {2:objetivo|objetivos} · {3} {3:gran caza|grandes cazas} · {4} {4:asalto repelido|asaltos repelidos} · {5} {5:trueque|trueques} · {6} {6:recién llegado|recién llegados}
 3709|Sin pérdidas.
 3710|Pérdidas ({1}): {2}

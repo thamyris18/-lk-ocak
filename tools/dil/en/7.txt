@@ -212,7 +212,7 @@
 3704|Long shadows
 3705|Fire glow in daytime too
 3706|Red-green colour help
-3707|Day {1} · {2} · at most {3} {3:person|people}
+3707|Day {1} · {2} · peak {3} {3:person|people}
 3708|{1} {1:discovery|discoveries} · {2} {2:goal|goals} · {3} big {3:hunt|hunts} · {4} {4:raid|raids} repelled · {5} {5:trade|trades} · {6} {6:newcomer|newcomers}
 3709|No one lost.
 3710|Lost ({1}): {2}

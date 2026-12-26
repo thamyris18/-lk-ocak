@@ -211,7 +211,7 @@
 3704|Ombre lunghe
 3705|Bagliore del fuoco di giorno
 3706|Aiuto colori rosso-verde
-3707|Giorno {1} · {2} · al massimo {3} {3:persona|persone}
+3707|Giorno {1} · {2} · record {3} {3:persona|persone}
 3708|{1} {1:scoperta|scoperte} · {2} {2:obiettivo|obiettivi} · {3} {3:grande caccia|grandi cacce} · {4} {4:razzia respinta|razzie respinte} · {5} {5:scambio|scambi} · {6} {6:nuovo venuto|nuovi venuti}
 3709|Nessuna perdita.
 3710|Perdite ({1}): {2}
