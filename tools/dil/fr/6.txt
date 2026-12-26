@@ -585,7 +585,7 @@
 3438|Expédition en route
 3439|Expédition lointaine: 
 3440|{1} / {2} {2:gagné|gagnés}
-3441|{1} {1:jour|jours} avec le grain
+3441|{1} j. avec le grain
 3442|pour {1} {1:jour|jours}
 3443|il en faut {1}
 3444|{1} eau/jour

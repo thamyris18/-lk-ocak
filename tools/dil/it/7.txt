@@ -46,7 +46,7 @@
 3538|Prima togli 1 {1} con −, poi aggiungi un acquaiolo con +.
 3539|Chiudi il pannello, 
 3540|· {1:altro|altri} {1} {1:compito|compiti}
-3541|{1} vorrebbe: {2}
+3541|{1} vuole: {2}
 3542|Dai
 3543| in arrivo
 3544|Finisci la legnaia

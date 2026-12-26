@@ -81,7 +81,7 @@
 2932|Mehr Räuber kommen und brennen ein Gebäude nieder
 2933|Teile mehr Jäger ein (fehlt der Platz, baue eine Jagdhütte) oder einen Wächter für den Turm.
 2934|Bewaffnete Kämpfer
-2935|Teile mehr Werkzeugmacher ein: Sie machen die Waffen.
+2935|Teile mehr Handwerker ein: Sie machen die Waffen.
 2936|Baue einen Turm, von dort schießen Bogenschützen.
 2937|{1} (noch {2}): {3} Die Liste zur Vorbereitung ist oben rechts.
 2938|{1} in {2} {2:Tag|Tagen}. Es fehlt: {3}.
@@ -449,7 +449,7 @@
 3302|Jäger
 3303|Fischer
 3304|Töpfer
-3305|Werkzeugmacher
+3305|Handwerker
 3306|Schneider
 3307|Heiler
 3308|Hirte
@@ -585,7 +585,7 @@
 3438|Reise läuft
 3439|Ferne Reise: 
 3440|{1} / {2} errungen
-3441|{1} {1:Tag|Tage} mit Getreide
+3441|{1} T. mit Getreide
 3442|reicht {1} {1:Tag|Tage}
 3443|{1} nötig
 3444|{1} am Tag

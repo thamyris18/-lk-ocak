@@ -82,8 +82,11 @@ const SONDA_OLMAZ := "「『（“‘"
 static func bol(s: String) -> String:
 	var r := ""
 	var o0 := 0
-	for c in s:
-		var u := c.unicode_at(0)
+	for i in s.length():
+		var c := s[i]
+		var u := s.unicode_at(i)
+		if c == " " and o0 > 0x2E7F and i + 1 < s.length() and s.unicode_at(i + 1) > 0x2E7F:
+			continue   # iki parçadan kurulan yazıda sözcük arası boşluk kalmasın
 		if o0 > 0x2E7F and (u > 0x2E7F or u < 0x80 and c != " " and c != "\n") and not c in BASTA_OLMAZ and not char(o0) in SONDA_OLMAZ:
 			r += BOLME
 		elif u > 0x2E7F and o0 > 0x20 and o0 < 0x2E80 and not c in BASTA_OLMAZ and not char(o0) in SONDA_OLMAZ + "(+-−%":
@@ -261,7 +264,29 @@ func _get_message(src: StringName, _ctx: StringName) -> StringName:
 	var r := _cev(s, 0)
 	if izle and r[1] > 0:
 		eksik[s] = r[0]
+	if locale == "ar" and r[1] == 0:
+		return StringName(_sagdan(r[0]))
 	return StringName(bol(r[0]) if locale in BITISIK else r[0])
+
+## Latin harfli adla başlayan Arapça satır da sağdan sola dizilsin (yoksa nokta ve ad yanlış uca gider)
+static func _sagdan(s: String) -> String:
+	var L := s.split("\n")
+	for i in L.size():
+		for c in L[i]:
+			var u := c.unicode_at(0)
+			if u >= 0x0600 and u < 0x0700:
+				break
+			if u >= 0x41 and u != 0xD7 and u < 0x0250:
+				if _arap(L[i]):
+					L[i] = "\u200F" + L[i]
+				break
+	return "\n".join(L)
+
+static func _arap(s: String) -> bool:
+	for c in s:
+		if c.unicode_at(0) >= 0x0620 and c.unicode_at(0) < 0x0650:
+			return true
+	return false
 
 ## çeviri: [yazı, çevrilemeyen harf sayısı]
 func _cev(s: String, d: int) -> Array:
@@ -284,7 +309,8 @@ func _cev2(s: String, d: int) -> Array:
 	if t != s:
 		var a := s.find(t)
 		var q := _cev(t, d)
-		return [s.left(a) + q[0] + s.substr(a + t.length()), q[1]]
+		var ard := s.substr(a + t.length())
+		return [s.left(a) + (q[0].strip_edges(false) if ard.begins_with(" ") else q[0]) + ard, q[1]]
 	for on in ["• ", "· ", "— "]:   # madde imi
 		if s.begins_with(on) and s.length() > on.length() + 1:
 			var q := _cev(s.substr(on.length()), d)
@@ -292,6 +318,14 @@ func _cev2(s: String, d: int) -> Array:
 	if s.begins_with("(") and s.ends_with(")") and s.length() > 3:
 		var q := _cev(s.substr(1, s.length() - 2), d)
 		return ["(" + q[0] + ")", q[1]]
+	if s.begins_with("Gün "):   # "Gün 12: …", "Gün 12 · …": gün ayrı çevrilir, kalıba karışmasın
+		for ay in [": ", " · "]:
+			var p := s.find(ay)
+			if p > 4 and s.substr(4, p - 4).is_valid_int() and p + ay.length() < s.length():
+				var a := _cev(s.left(p), d + 1)
+				var b := _cev(s.substr(p + ay.length()), d + 1)
+				if a[1] == 0:
+					return [a[0] + _ara(ay) + b[0], b[1]]
 	var f := katla(s)
 	if kal.has(f):
 		var i: int = kal[f]

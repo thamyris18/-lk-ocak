@@ -242,7 +242,7 @@
 244|Dà posto a 2 cacciatori. Cacciano cervi e mammut e respingono le minacce.
 245|Casa di pesca
 246|Si costruisce accanto all'acqua. Dà posto a 2 pescatori.
-247|Ceramica
+247|Vasaio
 248|Si fanno vasi di argilla. Ogni vaso evita che 20 di cibo si guastino.
 249|Officina
 250|Fa attrezzi, lance, archi, mazze, fionde, scudi e frecce per la torre. Gli attrezzi velocizzano ogni lavoro; ogni combattente prende qui la sua arma.

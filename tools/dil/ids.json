@@ -823,7 +823,7 @@
 "821": "Balıkçı kulübesinin yanında boş kıyı yok",
 "822": "Çömlek fırınına yakacak gerekli",
 "823": " (Odunluk kur)",
-"824": "Çömlekçinin yakınında kil (su kıyısı) yok",
+"824": "Çömlekevinin yakınında kil (su kıyısı) yok",
 "825": "%s gerekli%s",
 "826": "Yakında keçi ya da koyun yok",
 "827": "Su alınacak yer yok",
@@ -3909,5 +3909,7 @@
 "3907": "kuzey",
 "3908": "Ufak",
 "3909": "%d kişilik kafile yeniden yola çıktı: %s.",
-"3910": "ve"
+"3910": "ve",
+"3911": "%d yaş",
+"3912": "Çömlekevi"
 }

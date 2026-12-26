@@ -1242,7 +1242,7 @@ func _is_adlari() -> void:
 		b -= 1
 	for l: Label in L:
 		var bl := b
-		while bl > 9 and f.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, bl).x > w:   # çok uzun ad yalnız kendisi küçülür
+		while bl > 8 and f.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, bl).x > w:   # çok uzun ad yalnız kendisi küçülür
 			bl -= 1
 		if l.get_theme_font_size("font_size") != bl:
 			l.add_theme_font_size_override("font_size", bl)
@@ -2464,6 +2464,7 @@ func _ready_p4(lay: Control, cv: VBoxContainer) -> void:
 		var gl2 := Stil.sigdir(Stil.yazi(e[2], 13, Color(INK, 0.7)), 13)
 		gv2.add_child(gl2)
 		gh2.add_child(gk)
+		gl2.set_meta("en_az", 9)
 		gost[e[0]] = [gn, gc, gl2]
 	kb.add_child(_hdr("Otomatik kurallar"))
 	for e in [["wood", "Odun"], ["stone", "Taş"], ["food", "Yiyecek"], ["water", "Su"], ["winter", ""]]:
@@ -5411,7 +5412,10 @@ func render_halk() -> void:
 		Stil.sig_ayar(r.ad)
 		r.ad.add_theme_color_override("font_color", FIRE if int(v.id) == g.chief else INK)
 		var alt: String = "Reis · " if int(v.id) == g.chief else ""
-		alt += "bebek" if v.child and Game.Kisi.yas(v) < 1 else "%d yaş · %s" % [Game.Kisi.yas(v), "çocuk" if v.child else _rn(v.role)]
+		if alt != "" and TranslationServer.get_locale() != "tr":   # öteki dillerde sözler uzun: reisin işi kartında yazar
+			alt += "%d yaş" % Game.Kisi.yas(v)
+		else:
+			alt += "bebek" if v.child and Game.Kisi.yas(v) < 1 else "%d yaş · %s" % [Game.Kisi.yas(v), "çocuk" if v.child else _rn(v.role)]
 		if v.sick:
 			alt += " · hasta"
 		r.alt.text = alt
@@ -6322,7 +6326,9 @@ func render_tribes() -> void:
 		h2.add_child(Stil.cubuk((tb.rel + 100) / 200.0, rc, 90, 8))
 		var rl := Stil.yazi("%s (%d)" % [g.tribe_rel_word(tb.rel), tb.rel], 14, rc.lerp(INK, 0.3))
 		rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h2.add_child(rl)
+		if TranslationServer.get_locale() != "tr":
+			rl.set_meta("en_az", 9)
+		h2.add_child(Stil.sigdir(rl, 14))
 		var bz: int = g.tribe_str()
 		var on: int = g.tribe_power(tb)
 		h2.add_child(Stil.resim(self, "ik_yay", 18))
@@ -6344,7 +6350,7 @@ func render_tribes() -> void:
 		for e in bt:
 			var b := _button(e[0])
 			b.add_theme_font_size_override("font_size", 13 if bt.size() < 4 else 11)
-			b.clip_text = true
+			Stil.dugme_sig(b, 13 if bt.size() < 4 else 11)
 			b.custom_minimum_size = Vector2(60, 44)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.size_flags_stretch_ratio = 4.0 + tr(str(e[0])).length()

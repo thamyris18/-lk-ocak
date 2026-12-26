@@ -242,7 +242,7 @@
 244|Abre lugar para 2 caçadores. Eles caçam cervos e mamutes e enfrentam as ameaças.
 245|Casa de pesca
 246|Construída junto à água. Abre lugar para 2 pescadores.
-247|Olaria
+247|Oleiro
 248|Aqui se fazem potes de argila. Cada pote evita que 20 de comida estrague.
 249|Oficina
 250|Faz ferramentas, lanças, arcos, clavas, fundas, escudos e flechas para as torres. As ferramentas aceleram todo o trabalho; cada guerreiro recebe sua arma aqui.

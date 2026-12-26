@@ -99,7 +99,7 @@ const BD := {
 	"fence": {"name": "Çit", "cost": {"w": 2, "s": 0}, "work": 1.5, "desc": "Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz."},
 	"lodge": {"name": "Av kulübesi", "cost": {"w": 20, "s": 8}, "work": 8.0, "desc": "2 avcıya yer açar. Avcılar geyik ve mamut avlar, tehlikelere karşı savaşır."},
 	"fish": {"name": "Balıkçı kulübesi", "cost": {"w": 15, "s": 4}, "work": 7.0, "desc": "Su kenarına kurulur. 2 balıkçıya yer açar."},
-	"pottery": {"name": "Çömlekçi", "cost": {"w": 15, "s": 10}, "work": 8.0, "desc": "Kilden çömlek yapılır. Her çömlek 20 yiyeceği bozulmaktan korur."},
+	"pottery": {"name": "Çömlekevi", "cost": {"w": 15, "s": 10}, "work": 8.0, "desc": "Kilden çömlek yapılır. Her çömlek 20 yiyeceği bozulmaktan korur."},
 	"workshop": {"name": "Alet atölyesi", "cost": {"w": 20, "s": 10}, "work": 8.0, "desc": "Alet, mızrak, yay, topuz, sapan, kalkan ve kule oku yapılır. Aletler bütün işleri hızlandırır; her savaşçı kendi silahını buradan alır.", "tech": "kemik"},
 	"tailor": {"name": "Dikimevi", "cost": {"w": 18, "s": 4}, "work": 7.0, "desc": "Deri, kumaş ve yünden giysi, kışlık ve zırh dikilir. Giysisiz köylüler kışın üşür, hastalanır.", "tech": "deri"},
 	"rack": {"name": "Kurutma çardağı", "cost": {"w": 12, "s": 0}, "work": 4.0, "desc": "Et ve balık burada kurutulur: 5 etten 4 kuru et. Kuru et hiç bozulmaz, kışa saklanır. Tütsüleme ile tütsühane olur.", "tech": "kurutma"},
@@ -4204,7 +4204,7 @@ func blk_reason(v: Dictionary) -> String:
 		"potter":
 			if st.yk < 1:
 				return "Çömlek fırınına yakacak gerekli" + ("" if count("odunluk") > 0 or Odun.bekliyor(self) else " (Odunluk kur)")
-			return "Çömlekçinin yakınında kil (su kıyısı) yok"
+			return "Çömlekevinin yakınında kil (su kıyısı) yok"
 		"tool", "tailor":
 			var cr := craft_ready(r)
 			if cr == "full" or cr == "ok":
@@ -8428,7 +8428,7 @@ func quest_val(q: Dictionary) -> int:
 		"spec": return specs.filter(func(sp): return sp.found).size()
 	return 0
 
-const QB := {"hut": "Kulübe", "field": "Tarla", "store": "Depo", "lodge": "Av kulübesi", "fish": "Balıkçı kulübesi", "pottery": "Çömlekçi",
+const QB := {"hut": "Kulübe", "field": "Tarla", "store": "Depo", "lodge": "Av kulübesi", "fish": "Balıkçı kulübesi", "pottery": "Çömlekevi",
 	"rack": "Kurutma çardağı", "dokum": "Döküm ocağı", "tezgah": "Dokuma tezgâhı", "forester": "Ormancı kulübesi", "trap": "Kurt çukuru", "totem": "Totem", "pen": "Ağıl", "tower": "Gözetleme kulesi",
 	"menhir": "Dikili taş", "well": "Kuyu", "grave": "Mezarlık", "shaman": "Şaman çadırı", "healer": "Şifacı kulübesi", "odunluk": "Odunluk", "otcu": "Otçu kulübesi", "ogut": "Öğütme taşı", "firin": "Fırın", "gergi": "Deri germe yeri"}
 

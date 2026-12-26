@@ -2,3 +2,5 @@
 3908|Pequeno
 3909|Um grupo de {1} {1:pessoa|pessoas} partiu de novo: {2}.
 3910|e
+3911|{1} {1:ano|anos}
+3912|Olaria

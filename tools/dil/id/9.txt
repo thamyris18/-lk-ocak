@@ -2,3 +2,5 @@
 3908|Kecil
 3909|Rombongan {1} orang berangkat lagi: {2}.
 3910|dan
+3911|umur {1}
+3912|Rumah tembikar

@@ -2,3 +2,5 @@
 3908|Pequeño
 3909|Un grupo de {1} partió de nuevo: {2}.
 3910|y
+3911|{1} {1:año|años}
+3912|Alfarería

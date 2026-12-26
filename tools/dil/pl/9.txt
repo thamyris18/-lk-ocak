@@ -1,4 +1,6 @@
 3907|północ
 3908|Mały
-3909|Grupa ({1} {1:osoba|osoby|osób}) znów wyrusza: {2}.
+3909|Drużyna ({1} {1:osoba|osoby|osób}) znów wyrusza: {2}.
 3910|i
+3911|wiek {1}
+3912|Garncarnia

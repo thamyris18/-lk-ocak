@@ -390,7 +390,7 @@
 2729|potrzeba dwojga zdrowych dorosłych
 2730|Wyrusza w ramach historii: {1}.
 2731|nie ma tam drogi
-2732|Drużyna ({1} {1:osoba|osoby|osób}) {2}wyrusza: {3}.
+2732|Drużyna ({1} {1:osoba|osoby|osób}) wyrusza: {2}.
 2733|Drużyna dotarła na miejsce: {1}.
 2734|Dalszy ciąg historii wkrótce.
 2735|Drużyna jest w drodze.
@@ -427,7 +427,7 @@
 2766|Niech zostawią jedzenie i idą
 2767|Zostawili jedzenie i wodę i poszli dalej.
 2768|Wielkie tropy
-2769|Na śniegu są ślady wielkie jak drzwi chaty. {a} jest pewne zdanie: w pobliżu są mamuty.
+2769|Na śniegu są ślady wielkie jak drzwi chaty. {a} nie ma wątpliwości, że w pobliżu jest stado mamutów.
 2770|Niech idą za nimi
 2771|Poszli tropem.
 2772|Niech trzymają się z dala

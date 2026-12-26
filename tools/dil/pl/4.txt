@@ -240,7 +240,7 @@
 2000|{1} czeka na próżno: {2}, nic z tego. Wioska ma żal.
 2001|Życzenia wioski
 2002|Mieszkaniec
-2003|{1}Czas na to: {2} {2:dzień|dni|dni}.
+2003|{1}Jeszcze {2} {2:dzień|dni|dni}.
 2004|Zbuduj: {1}
 2005|Daj · 
 2006|Nie
@@ -302,11 +302,11 @@
 2062|Pierwsze łowy.
 2063|Zaczął się mezolit.
 2064|Bora zostaje wodzem.
-2065|1. zima za nami: 9 osób, bez strat.
+2065|Zima 1 za nami: 9 osób, bez strat.
 2066|Wódz Bora umiera ze starości.
 2067|Ayla zostaje wodzem.
 2068|Mroźna zima: gotowa wioska przetrwała ją bez strat.
-2069|2. zima za nami: 17 osób, 1 strata.
+2069|Zima 2 za nami: 17 osób, 1 strata.
 2070|Zaczął się neolit.
 2071|Stary Zdrój
 2072|Próba, by zobaczyć obrazek na karcie.
@@ -481,7 +481,7 @@
 2241|{1} {1:osoba rozpaliła|osoby rozpaliły|osób rozpaliło} pierwszy ogień.
 2242|mieszkańcy 
 2243|Wioska liczy już {1} {1:osobę|osoby|osób}.
-2244|{1}. zima za nami: {2} {2:osoba|osoby|osób}{3}.
+2244|Zima {1} za nami: {2} {2:osoba|osoby|osób}{3}.
 2245|, {1} {1:strata|straty|strat}
 2246|, bez strat
 2247|Plemię rozpaliło swój pierwszy ogień.

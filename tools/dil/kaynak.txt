@@ -835,7 +835,7 @@
 821|Balıkçı kulübesinin yanında boş kıyı yok
 822|Çömlek fırınına yakacak gerekli
 823| (Odunluk kur)
-824|Çömlekçinin yakınında kil (su kıyısı) yok
+824|Çömlekevinin yakınında kil (su kıyısı) yok
 825|{1} gerekli{2}  «cr.substr(0, 1).to_upper() + cr.su; _deri_notu(cr)»
 826|Yakında keçi ya da koyun yok
 827|Su alınacak yer yok
@@ -3957,3 +3957,5 @@
 3908|Ufak
 3909|{1} kişilik kafile yeniden yola çıktı: {2}.
 3910|ve
+3911|{1} yaş
+3912|Çömlekevi

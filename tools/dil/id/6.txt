@@ -585,7 +585,7 @@
 3438|Ekspedisi di jalan
 3439|Ekspedisi jauh: 
 3440|{1} / {2} diraih
-3441|dengan biji-bijian {1} hari
+3441|+ biji: {1} hari
 3442|cukup {1} hari
 3443|perlu {1}
 3444|{1} per hari

@@ -15,7 +15,7 @@ const M := ["Arka", "Tuna", "Ulu", "Kayhan", "Bora", "Sungur", "Altay", "Toygar"
 	"Akay", "Alkan", "Altan", "Arık", "Aslan", "Atay", "Ayaz", "Barlas", "Bars", "Bayır", "Berk", "Boran", "Bozkır", "Buğra", "Çağan",
 	"Çağrı", "Çakır", "Çetin", "Çınar", "Coşkun", "Dağhan", "Doğan", "Doruk", "Duman", "Ediz", "Ege", "Eren", "Ergin", "Ersin", "Evren",
 	"Fırat", "Gökalp", "Gökay", "Göktuğ", "Günhan", "Ilgaz", "İlbey", "İlker", "İlter", "Kağan", "Kayra", "Koray", "Korkut", "Köksal", "Kutay",
-	"Kuzey", "Meriç", "Mete", "Okan", "Onat", "Orhun", "Önder", "Pamir", "Poyraz", "Rüzgar", "Sarp", "Soner", "Şahin", "Şimşek", "Taner",
+	"Kutlu", "Meriç", "Mete", "Okan", "Onat", "Orhun", "Önder", "Pamir", "Poyraz", "Rüzgar", "Sarp", "Soner", "Şahin", "Şimşek", "Taner",
 	"Taşkın", "Taylan", "Tayfun", "Toprak", "Tümer", "Turan", "Turgay", "Türker", "Uçar", "Ufuk", "Uğur", "Uluç", "Ural", "Utku", "Ülgen",
 	"Vural", "Yağız", "Yaman", "Yavuz", "Yıldırım", "Yiğit", "Yücel"]
 const F := ["Ayla", "Yaren", "Ilgın", "Gökçe", "Elçin", "Suna", "Ece", "Nehir", "Umay", "Dolun", "Çağa", "Asena", "Tomris", "Alara", "Aysu",

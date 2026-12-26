@@ -148,7 +148,7 @@
 1357|Przyjmij z wdzięcznością
 1358|Plemię {1} przyjęło nasz dar. Relacje: {2}.
 1359|Plemię {1} jest wobec nas nieufne, ale tego nie zapomni.
-1360|Trzymaliśmy się z dala, plemię: {1}.
+1360|Trzymaliśmy się z dala od plemienia {1}.
 1361|Dar plemienia {1}: 15 jedzenia, 3 skóry.
 1362|Wchodzi do nas przez ślub, z plemienia {1}.
 1363|Wesele! Z plemienia {1} dołącza do nas {2}.
@@ -190,7 +190,7 @@
 1399|Wszyscy do sieci! (dziś bez innej pracy)
 1400|Rybacy wystarczą
 1401|Znikające jedzenie
-1402|Z magazynu znika jedzenie. {1} twierdzi, że nocą był tam ktoś jeszcze: {2}.
+1402|Z magazynu znika jedzenie. {1} twierdzi, że nocą kręci się tam {2}.
 1403|Niech starsi wypytają
 1404|Odpuść
 1405|Zimowa baśń
@@ -249,7 +249,7 @@
 1458|Rybacy przynieśli 8 ryb.
 1459|Przyłapanie na chowaniu jedzenia.
 1460|{1} przyznaje się do schowania jedzenia; wróciło 10 jedzenia.
-1461|{1} nie ma z tym nic wspólnego, ale czuje wielki żal. Winne słowa: {2}.
+1461|{1} nie ma z tym nic wspólnego i czuje wielki żal, winne słowa ({2}).
 1462|Jedzenie dalej znikało.
 1463|zimowe baśnie
 1464|wędrowny mistrz

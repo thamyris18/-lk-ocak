@@ -46,7 +46,7 @@
 3538|Nimm zuerst einen {1} mit − weg, dann teile mit + einen Wasserträger ein.
 3539|Schließe die Ansicht, 
 3540|· noch {1} {1:Aufgabe|Aufgaben}
-3541|{1} wünscht sich: {2}
+3541|{1} will: {2}
 3542|Geben
 3543| naht
 3544|Holzschuppen fertigstellen

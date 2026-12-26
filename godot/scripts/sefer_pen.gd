@@ -120,13 +120,16 @@ func _kart(v: Dictionary) -> Button:
 	t.alignment = BoxContainer.ALIGNMENT_CENTER
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.add_theme_constant_override("separation", -3)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var a := Stil.yazi(v.name, 14, ui.INK)
 	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.add_child(a)
+	t.add_child(Stil.sigdir(a, 14))
 	var lv: int = g.lvl(v, "hunt")
 	var r := Stil.yazi(("av %d" % lv) if lv > 0 else (g.role_name(v.role).to_lower() if v.role != "" else "boşta"), 12, Color(ui.INK, 0.75))
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.add_child(r)
+	if TranslationServer.get_locale() != "tr":
+		r.set_meta("en_az", 9)
+	t.add_child(Stil.sigdir(r, 12))
 	h.add_child(t)
 	b.add_child(h)
 	var renk := func():

@@ -71,6 +71,6 @@ static func dugmeler(u, q: Dictionary) -> Array:
 	var r: Button = u._button("Olmaz")
 	r.pressed.connect(func(): u.istek_cevap.call_deferred(q, false))
 	for b in [e, r]:
-		b.custom_minimum_size = Vector2(0, 44)
+		b.custom_minimum_size = Vector2(52, 44)
 		b.add_theme_font_size_override("font_size", 14)
 	return [e, r]

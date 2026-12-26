@@ -283,9 +283,9 @@
 2043|Türme ohne Pfeile: {1}. 
 2044|Der Turm hat keine Pfeile mehr: 
 2045|in der Werkstatt {1:liegt|liegen} {1} {1:Pfeil|Pfeile}, jemand Freies muss sie hintragen.
-2046|teile unter Arbeiter einen Werkzeugmacher ein, der Pfeile macht.
+2046|teile unter Arbeiter einen Handwerker ein, der Pfeile macht.
 2047|für Pfeile nötig: {1}.
-2048|der Werkzeugmacher macht neue Pfeile.
+2048|der Handwerker macht neue Pfeile.
 2049|{1} / {2} {2:Pfeil|Pfeile}{3}
 2050| · {1} {1:Pfeil|Pfeile} in der Werkstatt
 2051|Gräbt Kupfererz

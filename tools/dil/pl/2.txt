@@ -144,7 +144,7 @@
 690|Zbuduj chatę łowców
 691|Osiągnij 8 mieszkańców
 692|Dokonaj pierwszego odkrycia
-693|Zgromadź 10 garnków
+693|Zbierz 10 garnków
 694|Zbuduj warsztat
 695|Zrób ubrania dla wszystkich
 696|Oswój 2 zwierzęta
@@ -300,7 +300,7 @@
 846|Zostało mało nasion ({1}): zbierz dziki jęczmień i pszenicę albo kup nasiona u kupca.
 847|Za mało pól: {2} {2:kratka|kratki|kratek} na {1} {1:osobę|osoby|osób}, potrzeba co najmniej {3}. Jedzenia może nie starczyć na zimę: wytycz nowe pole albo dotknij pola i wybierz Rozmiar.
 848|Opał na zimę nie mieści się w drewutni (potrzeba {1}, miejsca na {2}): zbuduj kolejną drewutnię.
-849|Zima za {1} {1:dzień|dni|dni}, a brakuje: {2}. Włącz regułę na zimę w panelu Plemię.
+849|Zima za {1} {1:dzień|dni|dni}, na razie brakuje ({2}): włącz regułę na zimę w panelu Plemię.
 850|W chatach nie ma już miejsca ({1}/{2}): zbuduj nową chatę albo ulepsz ją do długiego domu.
 851|Chorzy mieszkańcy: {1}. Przydziel znachora (Rozwój: Zioła lecznicze).
 852|Mało ziół leczniczych ({1}): {2} Zimą zioła nie rosną.
@@ -311,7 +311,7 @@
 857|Wszyscy jedzą kaszę: zbuduj jeszcze {1} {1:piec|piece|pieców} (dodaj też żarna i piekarza). Gdy chleba jest dość, wioska rośnie.
 858|Wszyscy jedzą kaszę i nie rodzą się dzieci: dodaj młynarza i piekarza w Zajęciach.
 859|{1} {1:mieszkaniec nie ma|mieszkańców nie ma|mieszkańców nie ma} ubrania: zbuduj chatę krawca, przydziel krawca.
-860|Zmarli czekający na pochówek: {1}. Zbuduj cmentarz.
+860|{1} {1:ciało czeka|ciała czekają|ciał czeka} na pochówek: zbuduj cmentarz.
 861|Magazyn jest pełny ({1}): zbuduj kolejny{2}, inaczej nowe dobra zostaną na ziemi.
 862| albo ulepsz go do spichlerza
 863|{1} rudy miedzi czeka: zbuduj Hutę, na miedziane groty i narzędzia potrzeba sztabek.
@@ -323,7 +323,7 @@
 869|Masz {1} wiedzy: wybierz odkrycie w panelu Rozwój.
 870|Masz {1} wiedzy: wzmocnij jedną z Tradycji na górze panelu Rozwój.
 871|Zebrało się {1} wiedzy: zmień ją w kulturę dzięki Baśniom w Rozwój › Tradycje (+{3} kultury za {2} wiedzy).
-872|Bez zajęcia: {1} {1:mieszkaniec|mieszkańców|mieszkańców}. Daj im pracę w panelu Zajęcia.
+872|{1} {1:mieszkaniec nie ma|mieszkańców nie ma|mieszkańców nie ma} zajęcia: daj im pracę w panelu Zajęcia.
 873|Zagrożenie jest blisko: możesz wezwać wszystkich do walki przyciskiem “Do broni!”.
 874|Obóz najeźdźców jest blisko, a masz mało wojowników: dodaj łowców, zbuduj mury i wieże.
 875|Wioska szykuje się na nową epokę, {1}: {2}.

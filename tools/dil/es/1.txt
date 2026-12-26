@@ -242,7 +242,7 @@
 244|Da sitio a 2 cazadores. Los cazadores cazan ciervos y mamuts y hacen frente a las amenazas.
 245|Choza de pesca
 246|Se construye junto al agua. Da sitio a 2 pescadores.
-247|Alfarería
+247|Alfarero
 248|Las vasijas se hacen de barro. Cada vasija evita que se estropeen 20 de comida.
 249|Taller
 250|Hace herramientas, lanzas, arcos, mazas, hondas, escudos y flechas de torre. Las herramientas aceleran todo el trabajo; cada combatiente recibe aquí su arma.

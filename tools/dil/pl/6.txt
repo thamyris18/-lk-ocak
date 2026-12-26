@@ -170,7 +170,7 @@
 3022|dotknij wnętrza
 3023|narysuj obszar
 3024|Zajęcia
-3025|Niech dzielą się pracą
+3025|Wioska dzieli pracę
 3026|Wioska sama dzieli teraz pracę. Ty wybierasz tylko, co ważne.
 3027|Znowu ty przydzielasz zajęcia.
 3028| Potrzeba: {1}.
@@ -585,10 +585,10 @@
 3438|Wyprawa w drodze
 3439|Daleka wyprawa: 
 3440|zdobyto {1} / {2}
-3441|z ziarnem na {1} {1:dzień|dni|dni}
+3441|{1} {1:dzień|dni|dni} z ziarnem
 3442|na {1} {1:dzień|dni|dni}
 3443|potrzeba {1}
-3444|{1} wody dziennie
+3444|{1} dziennie
 3445|ktoś od jedzenia
 3446|Jesienią dodaj ludzi do jedzenia i drewna na zimę
 3447|Gdy {1} spadnie poniżej {2}, dodaj: {3}

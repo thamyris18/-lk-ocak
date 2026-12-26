@@ -163,7 +163,7 @@
 165|Bronzebarren
 166|Waffe zerbrochen: {1}.
 167|{1} steht ohne Waffe da: {2} ist zerbrochen.
-168|{1} steht ohne Waffe da: {2} ist zerbrochen. Waffen nutzen sich ab; ein Werkzeugmacher in der Werkstatt flickt sie, bevor sie brechen.
+168|{1} steht ohne Waffe da: {2} ist zerbrochen. Waffen nutzen sich ab; ein Handwerker in der Werkstatt flickt sie, bevor sie brechen.
 169|Rüstung zerfallen.
 170|Schild zerbrochen.
 171|Rüstung geflickt.
@@ -178,9 +178,9 @@
 180|Lederrüstung
 181| · Schaden {1}
 182|{1} Kämpfer · {2} bewaffnet · {3} gerüstet · {4} mit Schild
-183|{1} {1:Waffe oder Schild bricht|Waffen oder Schilde brechen} bald: Teile unter Arbeiter einen Werkzeugmacher ein, der sie flickt.
+183|{1} {1:Waffe oder Schild bricht|Waffen oder Schilde brechen} bald: Teile unter Arbeiter einen Handwerker ein, der sie flickt.
 184|{1} Kämpfer {1:hat|haben} nur einen Stock: Baue eine Werkstatt, dort entstehen Waffen.
-185|{1} Kämpfer {1:hat|haben} keine Waffe: Teile unter Arbeiter einen Werkzeugmacher ein.
+185|{1} Kämpfer {1:hat|haben} keine Waffe: Teile unter Arbeiter einen Handwerker ein.
 186|{1} und {2} heiraten: Heute Abend ist Hochzeit am Feuer!
 187|{1} und {2} haben am Feuer geheiratet.
 188|Die Hochzeit beginnt: {1} und {2} Hand in Hand, das ganze Dorf ums Feuer.
@@ -242,7 +242,7 @@
 244|Schafft Platz für 2 Jäger. Jäger jagen Hirsche und Mammuts und wehren Gefahren ab.
 245|Fischerhütte
 246|Steht am Wasser. Schafft Platz für 2 Fischer.
-247|Töpferei
+247|Töpfer
 248|Töpfe entstehen aus Ton. Jeder Topf bewahrt 20 Nahrung vor dem Verderben.
 249|Werkstatt
 250|Macht Werkzeug, Speere, Bogen, Keulen, Schleudern, Schilde und Turmpfeile. Werkzeug beschleunigt jede Arbeit; alle Kämpfer bekommen hier ihre Waffe.
@@ -311,7 +311,7 @@
 313|Gerber
 314|Spannt und schabt Rohhäute
 315|Gräbt Ton, macht Töpfe
-316|Werkzeugmacher
+316|Handwerker
 317|Macht Werkzeug, Waffen, Schilde und Turmpfeile
 318|Schneider
 319|Näht Kleidung, Wintermäntel und Rüstungen

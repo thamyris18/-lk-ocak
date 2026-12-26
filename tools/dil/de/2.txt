@@ -611,7 +611,7 @@
 1157|, +{1} Holz
 1158|Ziel erreicht · 
 1159|Keine Pfeile mehr im Turm! 
-1160|Lass einen Werkzeugmacher neue Pfeile machen.
+1160|Lass einen Handwerker neue Pfeile machen.
 1161|Baue eine Werkstatt, dort entstehen Pfeile.
 1162|Sah unseren Rauch, kam her und schloss sich dem Stamm an.
 1163|Neu im Stamm, vom Rauch unseres Feuers gerufen: {1}.{2}
