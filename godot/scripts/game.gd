@@ -7323,6 +7323,24 @@ func _serit(w: Dictionary, p: Array) -> Array:
 		son = p[k]
 	return p
 
+## arkadaşı iteleyince yolundan kayan akıncı kıyı köşesini sudan kesmesin: suya girecekse kıyı boyunca kayar
+func _kiyida(w: Dictionary, ox: float, oy: float) -> void:
+	var i := floori(w.x)
+	var j := floori(w.y)
+	if not inb(i, j) or kuru(i, j):
+		return
+	var i0 := floori(ox)
+	var j0 := floori(oy)
+	if not inb(i0, j0) or not kuru(i0, j0):
+		return
+	if kuru(i0, j):
+		w.x = clampf(w.x, i0 + 0.02, i0 + 0.98)
+	elif kuru(i, j0):
+		w.y = clampf(w.y, j0 + 0.02, j0 + 0.98)
+	else:
+		w.x = ox
+		w.y = oy
+
 ## birbirine 0,45 kareden yakın duranlar usulca ayrılır
 func _ayril(L: Array, dt: float) -> void:
 	var n := L.size()
@@ -7613,8 +7631,11 @@ func update_raiders(dt: float) -> void:
 					raiders.erase(w)
 					continue
 				w.path = _serit(w, p)
+			var cx: float = w.x
+			var cy: float = w.y
 			if step_path(w, dt, 1.7) or w.life <= 0:
 				raiders.erase(w)
+			_kiyida(w, cx, cy)
 			continue
 		if w.fz != null:
 			if not bld.has(w.fz):
@@ -7655,7 +7676,10 @@ func update_raiders(dt: float) -> void:
 								var q = astar(floori(w.x), floori(w.y), fz.i, fz.j, 2)
 								if q != null:
 									w.path = _serit(w, q)
+		var ox: float = w.x
+		var oy: float = w.y
 		saldir_yuru(w, dt, 1.9 if w.tgt != null else 1.5)
+		_kiyida(w, ox, oy)
 		bite_check(w, 20 + (6 if age >= 3 else 0), 1.3, "akıncılar tarafından öldürüldü")
 		if over:
 			return
