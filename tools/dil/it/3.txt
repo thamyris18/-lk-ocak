@@ -1,0 +1,541 @@
+1210|Il membro più anziano della tribù vuole un banchetto per narrare le storie degli antenati.
+1211|Tieni un banchetto (20 cibo)
+1212|Non ora
+1213|Messaggero della tribù vicina
+1214|È venuto un messaggero della tribù di cui abbiamo visto il fumo. Dice che rimanderanno la razzia se facciamo un dono.
+1215|Fai un dono (15 cibo, 5 cuoio)
+1216|Rifiuta
+1217|Non abbiamo abbastanza beni; non si è potuto fare nulla.
+1218|Si ammala nell'epidemia.
+1219|Epidemia: {1} {1:abitante è malato|abitanti sono malati}.{2}
+1220| I malati sono tenuti a parte.
+1221|Le locuste {1}.
+1222|sono fuggite dal fumo; pochi danni
+1223|hanno mangiato campi e cespugli e sono ripartite
+1224|Ha ballato alla festa
+1225|Ha ballato a questa festa: {1}.
+1226|È iniziata la festa: {1}! Tutti accanto al focolare fino a mezzogiorno.
+1227|Non c'è stata nessuna festa. La tribù ci è rimasta un po' male.
+1228|La tribù ha scelto la sua via, {1}: {2}.
+1229|Ha fatto pace con {1} al banchetto.
+1230|{1} e {2} hanno fatto pace al banchetto.
+1231|Gli anziani sono intervenuti; {1} e {2} si salutano di nuovo.
+1232|Nessuno ha ascoltato gli anziani. La lite continua.
+1233|È finita a pugni con {1}.
+1234|{1} e {2} sono venuti alle mani e hanno riportato ferite!
+1235|Si unisce alla tribù tra i nuovi venuti.
+1236|{1} {1:nuovo venuto si è unito|nuovi venuti si sono uniti} alla tribù.{2}
+1237|gli stranieri hanno condiviso ciò che sanno
+1238|Gli stranieri se ne sono andati brontolando. La tribù è inquieta.
+1239|L'offerta è stata fatta. La tribù ha speranza.
+1240|Non è stata fatta nessuna offerta. Gli anziani sono arrabbiati.
+1241|Le piante curative hanno guarito {1} {1:malato|malati}.
+1242|Grande caccia: 35 carne, 4 pelle grezza, 4 osso. Ferite per {1}!
+1243|La grande caccia è riuscita: 35 carne, 4 pelle grezza, 4 osso.
+1244|le storie dei nostri antenati
+1245|Il dono è stato accettato. La razzia è rimandata di almeno {1} {1:giorno|giorni}.
+1246|Il messaggero se n'è andato in collera. Una razzia è vicina!
+1247|Il mercante non ha trovato posto vicino al focolare: lascia libera una casella lì intorno.
+1248|È arrivata la carovana di un mercante! Resta 2 giorni; toccala per scambiare.
+1249|Scambio: dati {1} {2}, avuti {3} {4}.
+1250|{1} (entro {2} {2:giorno|giorni})
+1251|Hai vinto! Completato: {1}.
+1252|L'eredità della tribù è completa.
+1253|Vittoria: {1}.
+1254|Tempo scaduto: fine di {1}.
+1255|Rocca Aquila
+1256|Fiume Rosso
+1257|Lupo Grigio
+1258|Cervo Bianco
+1259|Colle Stella
+1260|Bosco Nero
+1261|Lago Salato
+1262|Valnebbia
+1263|pacifica
+1264|Cacciatori-raccoglitori, amici degli stranieri.
+1265|mercantile
+1266|Commerciano su lunghe strade, portando rame e pelli.
+1267|bellicosa
+1268|Le loro lance sono affilate; saccheggiano i vicini deboli.
+1269|Amichevoli
+1270|Pacifiche
+1271|Tese
+1272|Ostili
+1273|Trovata una nuova tribù: {1} (a {2}).
+1274|{1:Deve passare|Devono passare} ancora {1} {1:giorno|giorni} dall'ultimo dono.
+1275|Servono 20 cibo.
+1276|Dono inviato alla tribù {1}. Relazioni: {2}.
+1277|Tanto non siamo in guerra.
+1278|Servono 30 cibo e 10 cuoio.
+1279|Pace fatta con {1}.
+1280|La Legge di pace vieta di attaccare i vicini.
+1281|Servono almeno 3 cacciatori o guardie.
+1282|I combattenti riposano ancora ({1} {1:giorno|giorni}).
+1283|Saccheggio riuscito: {1}! Portati a casa {2} cibo e {3} cuoio{4}.
+1284|, {1} rame
+1285|morte in battaglia
+1286|I guerrieri della tribù {1} ci hanno respinti. Caduti: {2}.
+1287|Serve la scoperta Vie di scambio (Età del rame).
+1288|La via di scambio è già aperta.
+1289|Costruisci prima un mercato.
+1290|Le relazioni devono essere almeno Pacifiche (10).
+1291|Servono 40 legno e 30 pietra.
+1292|È aperta una via di scambio con {1}. Ogni pochi giorni arriveranno carovane al mercato.
+1293|Siamo già alleati.
+1294|Le relazioni devono essere almeno a {1} (ora {2}). Manda doni.
+1295|Servono 40 cibo, 10 cuoio e 2 minerale di rame.
+1296|È nata un'alleanza con {1}! Non ci attaccheranno, e le altre razzie saranno più piccole.
+1297|Tre vittorie: monumento, cultura e unità
+1298|Una tribù di 120
+1299|Una tribù di 180
+1300|50.000 di cultura
+1301|Una stirpe di 10 capi
+1302|Il cinquantesimo anno
+1303|10 maestri con titolo
+1304|12 menhir
+1305|Alleanza con tutti i vicini
+1306|Abbondanza: 3000 cibo, legno e pietra
+1307|Tre anni senza morti di fame
+1308|Tutte e quattro le fasi del tempio degli avi
+1309|Tre villaggi figli
+1310|Respingi 10 razzie durante l'epopea
+1311|Gente del focolare
+1312|Tribù famosa
+1313|Grande tribù
+1314|Gente di leggenda
+1315|Nobile stirpe
+1316|Gente delle epopee
+1317|L'epopea è iniziata: {1} {1:grande opera aspetta|grandi opere aspettano} la tua tribù (Tribù › Stato).
+1318|Epopea: {1}! +{2} gloria.
+1319|Epopea: {1}.
+1320|La tribù ora è nota come “{1}”.
+1321|L'unità si è spezzata: un vicino non è più nostro alleato.
+1322|Tutti i vicini sono alleati! Se l'unità regge per un anno ({1} {1:giorno|giorni}), ottieni la vittoria dell'unità.
+1323|È nata l'unione delle tribù! Tutti i vicini si sono uniti attorno al nostro focolare. Vittoria dell'unità.
+1324|L'alleanza con {1} si è rotta.
+1325|{1} ha chiuso la via di scambio.
+1326|I nostri alleati di {1} hanno mandato un dono: 15 cibo.
+1327|È arrivata la carovana di {1} ma non abbiamo nulla da offrire (servono più di 60 legno, pietra o cibo).
+1328|rame
+1329|3 cuoio
+1330|5 cuoio
+1331|15 cibo
+1332|2 attrezzi
+1333|4 osso
+1334|È arrivata la carovana di {1}: {3} in cambio di 20 {2}.
+1335|{1}: qui vive una tribù di {2} {2:persona|persone}, {3}. Per i nostri esploratori è {4}. {5}
+1336|Porta un dono (10 cibo)
+1337|Stai alla larga
+1338|Minacciali
+1339| manda un dono
+1340|Gente della tribù {1} ha portato carne secca e pelli. Se diamo qualcosa in cambio, l'amicizia cresce.
+1341|Ricambia (8 legno)
+1342|Ringrazia
+1343|Proposta di nozze
+1344|Un membro giovane della tribù {1} vuole sposarsi al nostro focolare. Per le nozze serve un banchetto.
+1345|Accetta (10 cibo)
+1346| e i suoi mercanti
+1347|Mercanti della tribù {1} sono arrivati con bestie da soma. Portano minerale di rame e pietra.
+1348|Dai 30 cibo, prendi 2 rame{1}
+1349| e 2 stagno
+1350|Dai 6 cuoio, prendi 25 pietra
+1351|Non scambiare
+1352| chiede un tributo
+1353|Guerrieri della tribù {1} sono apparsi al confine. Vogliono 20 cibo e 5 cuoio, o saccheggeranno il villaggio.
+1354|Paga il tributo
+1355| viene in aiuto
+1356|La tribù {1} ha saputo che viviamo tempi duri. Ha portato cibo e acqua a spalla.
+1357|Accetta e ringrazia
+1358|{1} ha accettato il nostro dono. Relazioni: {2}.
+1359|{1} non si fida di noi, ma non lo dimenticherà.
+1360|Abbiamo tenuto le distanze dalla tribù {1}.
+1361|Dono della tribù {1}: 15 cibo, 3 cuoio.
+1362|Viene dalla tribù {1}, qui per le nozze.
+1363|Nozze! Dalla tribù {1} si unisce a noi {2}.
+1364|La tribù {1} si è offesa.
+1365|Presi 2 minerale di rame e 2 stagno.
+1366|Presi 2 minerale di rame.
+1367|Presi 25 pietra.
+1368|Il tributo è pagato. La tribù {1} ci lascerà in pace per un po'.
+1369|La tribù {1} è furiosa. Una razzia è vicina!
+1370|Aiuto dalla tribù {1}: 25 cibo e acqua.
+1371|Stella cadente
+1372|Nella notte una lunga luce ha diviso il cielo. I bambini hanno avuto paura, gli anziani dicono che è un segno.
+1373|Lascia che lo legga lo sciamano
+1374|Esprimi un desiderio e dormi
+1375|Alveare selvatico
+1376|I raccoglitori hanno trovato un alveare pieno di miele nel cavo di una vecchia quercia. Le api sono arrabbiate.
+1377|Prendi l'alveare col fumo
+1378|Lascia in pace le api
+1379|Cucciolo di lupo
+1380|I cacciatori hanno trovato un cucciolo di lupo che ha perso la madre. Se lo nutriamo, può legarsi a noi come un cane.
+1381|Nutri il cucciolo (5 cibo)
+1382|Lascialo nel bosco
+1383|Un'antica tomba
+1384|Chi raccoglieva pietre ha trovato nella terra una tomba antichissima. Dentro ci sono coltelli di selce e una collana di perline.
+1385|Prendi gli oggetti
+1386|Richiudila con rispetto
+1387|Un sogno
+1388|{1} racconta un sogno: un luogo nascosto ({2}). Qualcuno ha riso, qualcuno ci ha creduto.
+1389|Un abitante
+1390|lontano
+1391|Credi al sogno, segui la traccia
+1392|È solo un sogno
+1393|Sono nati due gemelli
+1394|Al nostro focolare sono nati due gemelli! Gli anziani credono che porteranno abbondanza.
+1395|Tieni un banchetto (10 cibo)
+1396|Una festa semplice
+1397|Banco di pesci
+1398|I pescatori hanno visto l'acqua ribollire: un grande banco di pesci si avvicina alla riva.
+1399|Tutti alle reti! (oggi nessun altro lavoro)
+1400|Bastano i pescatori
+1401|Cibo sparito
+1402|Dal magazzino manca del cibo. {1} dice di aver visto {2} lì vicino, di notte.
+1403|Gli anziani facciano domande
+1404|Lascia correre
+1405|Una storia d'inverno
+1406|Fuori la neve ulula. La tribù è raccolta attorno al fuoco; gli anziani vogliono narrare le cacce di un tempo.
+1407|Storie tutta la notte (10 cibo)
+1408|Vai a letto presto
+1409|Maestro errante
+1410|Un maestro della pietra venuto da lontano offre di insegnare un nuovo modo di scolpire in cambio di cuoio.
+1411|Impara (6 cuoio)
+1412|Lo straniero ferito
+1413|I boscaioli hanno trovato nel bosco uno straniero con una gamba rotta, troppo debole per parlare.
+1414|Prenditi cura di lui (10 cibo)
+1415|Lascia che vada per la sua via
+1416|Lo straniero è guarito
+1417|Lo straniero che abbiamo curato è di nuovo in piedi. Si chiama Tamar e {1}. Vorrebbe restare, ma anche partire.
+1418|viene dalla tribù {1}
+1419|viene da una tribù lontana
+1420|Resti con noi
+1421|Torni a casa con i nostri saluti
+1422|Il cervo bianco
+1423|I cacciatori hanno visto un cervo bianco come la neve. Lo sciamano dice che è lo spirito del bosco; i cacciatori guardano la sua carne.
+1424|Caccialo
+1425|Risparmialo
+1426|Il dono del cervo bianco
+1427|Il cervo bianco che abbiamo risparmiato è riapparso. I cacciatori l'hanno seguito e sono arrivati in un luogo sconosciuto.
+1428|Rendi grazie
+1429|La collera del bosco
+1430|Da quando abbiamo cacciato il cervo bianco il villaggio è inquieto. Alcuni hanno la febbre; lo sciamano dice che gli spiriti sono in collera.
+1431|Lo sciamano ci purifichi (10 cibo)
+1432|Passerà
+1433|Semi stranieri
+1434|Un viandante offre semi dai chicchi grossi, venuti dal sud, in cambio di cibo.
+1435|Prendili (10 cibo)
+1436|Bastano i nostri semi
+1437|I nuovi semi sono germogliati
+1438|I semi del viandante sono germogliati fitti nei campi. I contadini vogliono conservarli.
+1439|Conserva i semi
+1440|Manca un bambino
+1441|{1} non torna a casa anche se è sera. L'ultima volta giocava vicino al torrente.
+1442|Manda un gruppo a cercare
+1443|Aspetta il mattino
+1444|Di nuovo a casa
+1445|{1} riappare il giorno dopo, con il fango fin nei capelli e in mano una pietra nera lucente. Il suo nascondiglio era una grotta.
+1446|Un abbraccio, e mostra la pietra a tutti
+1447|Non abbiamo abbastanza beni per questo.
+1448|Lo sciamano ha letto nella stella un buon segno: la tribù ha speranza.
+1449|Presi 15 miele con i favi. Le api hanno punto {1}!
+1450|Presi 15 miele con i favi. I bambini saltano di gioia.
+1451|Il cucciolo di lupo è diventato il cane del nostro focolare.
+1452|Presi 6 selce e un attrezzo. Agli anziani non è piaciuto.
+1453|La tomba è stata richiusa e coperta di pietre.
+1454|Chi seguiva la traccia è tornato a mani vuote. Il sogno era solo un sogno.
+1455|Nascita di due gemelli.
+1456|I gemelli sono entrati nella tribù.
+1457|Le reti sono piene: {1} {1:pesce|pesci}!
+1458|I pescatori hanno portato 8 pesci.
+1459|Nascondeva del cibo.
+1460|{1} ha ammesso di aver nascosto il cibo; sono tornati 10 cibo.
+1461|{1} non aveva colpa e porta rancore a {2}.
+1462|Il cibo ha continuato a sparire.
+1463|storie d'inverno
+1464|maestro errante
+1465|Il maestro ha insegnato il nuovo modo di scolpire: sono stati fatti 3 attrezzi.
+1466|Abbiamo messo lo straniero a letto in una capanna.
+1467|Tamar
+1468|Era tra i feriti del bosco; dopo le cure si unisce alla tribù.
+1469|Tamar si unisce a noi.
+1470|Tamar torna alla tribù {1}. Ci sono grati.
+1471|Le storie di Tamar
+1472|Il cervo bianco è stato cacciato: 25 carne, 3 pelle grezza. Lo sciamano ha scosso la testa.
+1473|Il cervo bianco è scivolato nel bosco.
+1474|la via del cervo bianco
+1475|La purificazione è fatta. Gli spiriti sono di nuovo calmi.
+1476|Due abitanti si sono ammalati.
+1477|nuovi semi
+1478|Il gruppo di ricerca ha trovato {1} all'imbocco di una grotta.
+1479|chi mancava
+1480|Un fuoco è rimasto acceso tutta la notte; nessuna notizia del bambino.
+1481|la grotta scoperta dal bambino
+1482|il sapere di {1} resta alla tribù
+1483|Gli anni pesano; niente più lavori pesanti, ora insegna ai giovani.
+1484|{1} sente il peso degli anni ({2}) e lascia il suo lavoro ({3}); ora i giovani impareranno dalla sua esperienza.
+1485|{1} sente il peso degli anni ({2}) e insegnerà ai giovani.
+1486|Grande freddo
+1487|Gli uccelli sono partiti presto, il pelo degli animali si è infittito. Gli anziani dicono che arriva un inverno molto rigido: accumula legna e cibo!
+1488|Un anno secco
+1489|È caduta poca neve e le sorgenti sono deboli. Quest'estate può esserci una grande siccità: accumula acqua, scava pozzi.
+1490|Terremoto
+1491|Gli animali sono inquieti, l'acqua del pozzo è torbida. Gli anziani dicono di sentire un rombo da sotto terra.
+1492|Grande migrazione
+1493|Molte colonne di fumo si alzano all'orizzonte. Un grande gruppo viene da questa parte.
+1494|Guerra tra vicini
+1495|C'è tensione tra due tribù vicine; entrambe prendono le armi.
+1496|Eclissi di sole
+1497|Lo sciamano ha visto un segno nel cielo e dice che presto il sole sarà inghiottito.
+1498|Anno di abbondanza
+1499|L'inverno è stato mite, i branchi sono cresciuti. Questa primavera promette di essere fertile.
+1500|C'è tensione tra {1} e {2}; entrambe le tribù prendono le armi.
+1501|Segno: 
+1502|{1}: si avvicina{2}
+1503| ({1} {1:giorno|giorni})
+1504|I segni erano giusti: è arrivato un inverno di gelo. Il torrente è duro come pietra, il vento fischia tra le capanne. Quest'inverno sarà più lungo del solito ({1} {1:giorno|giorni}).
+1505|Unite i focolari: tutti al caldo insieme (meno legna, la tribù sta stretta)
+1506|Fai un'offerta agli spiriti (20 cibo, il freddo finisce prima)
+1507|Resisti
+1508|Nemmeno una nuvola in cielo. Il torrente è un filo sottile, la terra è spaccata. La siccità durerà {1} {1:giorno|giorni}; l'acqua è più preziosa che mai.
+1509|Riduci la razione d'acqua (si beve meno, la tribù è inquieta)
+1510|Tieni un rito della pioggia (15 cibo)
+1511|Aspetta
+1512|Crollo: {1}! Va ricostruito.
+1513|Ha riportato ferite nel terremoto.
+1514|La terra ha tremato! Crolli: {1}.{2} Nella crepa che si è aperta si vedono pietre lucenti.
+1515|nessun edificio
+1516| Feriti: {1}.
+1517|Cerca nella crepa
+1518|Prima cura i feriti
+1519|Calma gli spiriti (10 cibo)
+1520|Un gruppo di {1} {1:persona|persone} con la terra allagata è arrivato al nostro focolare. Ha con sé {2} di cibo. Accogliere tutti fa crescere la tribù, ma servono posto e cibo; qualcuno potrebbe avere una malattia.
+1521| Attenzione: se li accogliamo tutti, per l'inverno mancheranno {1} cibo.
+1522|Accogli tutti
+1523|Accogli solo i giovani ({1} {1:persona|persone})
+1524|Dai cibo e saluta (20)
+1525|{1} e {2} sono in guerra. Messaggeri di entrambe le tribù sono venuti al nostro focolare a chiedere aiuto. Non dimenticheranno da che parte siamo stati.
+1526|Aiuta {1} (15 cibo)
+1527|Porta la pace (25 cibo)
+1528|In pieno giorno il sole ha iniziato a oscurarsi! Gli uccelli tacciono, i cani ululano. I bambini piangono, tutti guardano lo sciamano.
+1529|Tieni un grande rito (20 cibo)
+1530|Gli anziani narrino l'antica storia
+1531|Al riparo!
+1532|I cespugli si piegano di frutti, i branchi sono ovunque. Nemmeno gli anziani hanno mai visto una primavera così. Questa abbondanza durerà {1} {1:giorno|giorni}.
+1533|Cacciatori dietro ai branchi (tanta selvaggina)
+1534|Raccoglitori nel bosco (raccolta più veloce)
+1535|Festa dell'abbondanza (10 cibo)
+1536|La tribù si è stretta attorno al focolare: si usa meno legna.
+1537|L'offerta è stata fatta. Lo sciamano dice che il freddo finirà presto.
+1538|La tribù ha stretto i denti. Legna e cibo finiranno in fretta.
+1539|La razione d'acqua è stata ridotta: tutti berranno meno.
+1540|Dopo il rito sono apparse nuvole all'orizzonte: la siccità finirà presto!
+1541|Il rito è stato fatto ma il cielo è rimasto muto.
+1542|Affrontiamo la siccità da soli. Aggiungi acquaioli.
+1543|Dalla crepa sono stati presi 12 pietra e 4 selce.
+1544|Le ferite sono state fasciate.
+1545|Lo sciamano ha calmato lo spirito della terra. La tribù è un po' più serena.
+1546|Fa parte della tribù dalla grande migrazione.
+1547| Malati: {1}!
+1548|I migranti sono ripartiti con del cibo. I vicini hanno sentito parlare bene di noi.
+1549|Abbiamo mandato via i migranti. Nessuno vuole parlarne.
+1550|{1} ha vinto con il nostro aiuto e ci è riconoscente. {2} non lo dimenticherà!
+1551|La pace è stata fatta al nostro focolare. Entrambe le tribù ci rispettano.
+1552|Le due tribù si sono sfinite a vicenda. Nessuno ce l'ha con noi, ma nessuno per questo ci ama.
+1553|Alla fine del rito il sole è tornato! La tribù crede nel suo sciamano più che mai.
+1554|Gli anziani hanno narrato come un tempo il sole fu inghiottito e poi tornò.
+1555|Nessuno ricorda bene l'antica storia; la paura si è calmata un poco.
+1556|Tutti si sono chiusi nelle capanne. Il sole è tornato ma la paura è rimasta.
+1557|I cacciatori sono dietro ai branchi: ci sarà tanta selvaggina.
+1558|I raccoglitori si sono sparsi nel bosco: la raccolta è più veloce.
+1559|La festa dell'abbondanza si è tenuta. Si è danzato attorno al focolare fino al mattino.
+1560|Questa è già la nostra legge.
+1561|È in vigore la legge opposta: {1}.
+1562|Al massimo {1} {1:legge|leggi} (di più nelle ere successive).
+1563|Ancora {1} {1:giorno|giorni} per una nuova legge.
+1564|Nuova legge: {1}. Il giuramento è stato fatto accanto al focolare; non si torna indietro.
+1572|{1}: 10% più veloce
+1573|ogni lavoro 3% più veloce
+1574|lavoro 3% più lento, buon umore
+1575|tutti sono più allegri
+1576|umore un po' basso
+1577|10% di malattie in meno
+1578|caccia 8% più veloce
+1579|nessun effetto
+1580|sangue del capo
+1581|la mano più abile
+1582|il cuore più amato
+1583|la mente più saggia
+1584|Diventa capo della tribù.
+1585|Il nuovo capo è {1}.
+1586|primo capo
+1587|{1} è a capo della tribù. L'abilità migliore del capo rafforza tutta la tribù.
+1588|nessun ritorno
+1589|Gli anziani si sono riuniti: si può stabilire una nuova legge (Tribù › Regole).
+1590|Il nostro capo {1}: {2}. La tribù sceglierà un nuovo capo.
+1591|Capo {1}: {2}.
+1592|{1} ({2}, {3} {3:anno|anni}{4}): {5}
+1593|Un nuovo capo
+1594|Il focolare è in lutto {1}. La tribù chiede a chi si inchinerà; chi non viene scelto può offendersi.
+1595|per {1}
+1596|Capo
+1597|scelta della tribù
+1598|Sperava di diventare capo e ce l'ha con {1}.
+1599|{1} è il nuovo capo della tribù. {2}.
+1600|Broncio
+1601|Tiene il broncio, non parla con nessuno
+1602|Rabbia
+1603|Non ci vede più dalla rabbia
+1604|Pianto
+1605|Piange accanto al fuoco
+1606|Fuga
+1607|Ha mollato tutto e corre nel bosco
+1608|Abbuffata
+1609|Annega i dispiaceri nel cibo
+1610|Trovare l'amore
+1611|Avere un bambino
+1612|Diventare maestro nel lavoro
+1613|Ballare a una festa
+1614|Vedere piene le scorte
+1615|Vedere una nuova capanna
+1616|molta tensione
+1617|un po' di tensione
+1618|Un lampo di ispirazione
+1619|ispirazione di {1}
+1620|Ispirazione per {1}: trovata una nuova via (+1 sapere).
+1621|Ispirazione per {1}: oggi lavora il doppio.
+1622|{1} non ne può più di niente, tiene il broncio e ha smesso di lavorare.
+1623|{1} ha un attacco di rabbia e prende a pugni le pietre.
+1624|Aggressione da parte di {1}
+1625|Minacce rabbiose da {1}.
+1626|{1} ha un attacco di rabbia e viene alle mani con {2}!
+1627|{1} ha un crollo e piange accanto al fuoco.
+1628|{1} ha mollato tutto ed è in fuga nel bosco!
+1629|{1} annega i dispiaceri nel cibo: ha mangiato {2} cibo.
+1630|Ha perso il controllo ({1})
+1631|addio alla tribù
+1632|Ha ritrovato la calma.
+1633|{1} si riprende e torna al lavoro.
+1634|Conforto da {1}
+1635|Ha consolato {1}
+1636|{1} ha portato conforto.
+1637|Ha giocato in famiglia con {1}
+1638|Ha giocato con mamma o papà
+1639|Ha passato del tempo con {1}, sua metà
+1640|Ha chiacchierato con {1}
+1641|Ora fa coppia con {1}
+1642|Ora fa coppia con {1}.
+1643|Nascita in famiglia: {1}
+1644|Nascita in famiglia: {1}.
+1645|Nuovo arrivo in famiglia: {1}
+1646|Madre: {1}, padre: {2}.
+1647|Ha imparato da {1}: {2}.
+1648|Addio della sua metà, {1}
+1649|Morte della sua metà, {1}
+1650|Addio della sua creatura, {1}
+1651|Morte della sua creatura, {1}
+1652|Addio di {1}
+1653|Morte di {1}
+1654|Padre 
+1655|Ha un sogno: {1}.
+1656|Il suo sogno è svanito
+1657|Il suo sogno si è avverato: {1}
+1658|Il suo sogno si è avverato: {1}.
+1659|Si avvera un sogno di {1}: {2}.
+1660|{1} {1:vestito|vestiti}, {2} {2:mantello|mantelli} · {3} {3:abitante|abitanti}
+1661|26 dicembre 2026
+1662|Ideazione e sviluppo
+1663|Musica e suoni
+1664|Le melodie sono state scritte per questo gioco. Registrazioni degli strumenti: Versilian Community Sample Library (pubblico dominio, CC0).
+1665|Motore di gioco
+1666|Godot Engine · Juan Linietsky, Ariel Manzur e collaboratori
+1667|Modelli 3D
+1668|Blender
+1669|Carattere dei titoli
+1670|Skranji · Font Diner. Sono state aggiunte le lettere turche.
+1671|Puoi scrivere a {1}.
+1672|Puoi scrivere all'indirizzo e-mail nei contatti dello sviluppatore, sulla pagina di Stone Age Village su Google Play.
+1673|In breve
+1674|Stone Age Village non raccoglie nessuna tua informazione personale e non invia informazioni allo sviluppatore. Il gioco non ha account, pubblicità, tracciamento o strumenti di statistica. Funziona senza connessione.
+1675|A chi si applica
+1676|Questa informativa vale per le versioni Android e browser di Stone Age Village: Tribe Sim, realizzato da {1}.
+1677|Cosa resta sul tuo dispositivo
+1678|Il salvataggio del villaggio, gli slot, le opzioni, i punti eredità e i traguardi sono conservati solo sul tuo dispositivo, nello spazio del gioco. Lo sviluppatore non può vederli.
+1679|Autorizzazioni
+1680|L'unica autorizzazione della versione Android è la vibrazione; non dà accesso ad alcuna informazione e si può disattivare nelle Opzioni del gioco. Non c'è autorizzazione per internet, posizione, fotocamera, microfono, contatti o file.
+1681|Cosa succede solo se lo chiedi tu
+1682|Se premi Salva nella modalità foto, un'immagine del tuo villaggio viene salvata nella cartella Immagini.
+1683|Se premi Crea backup, i tuoi salvataggi vengono copiati negli appunti come codice e scritti nella cartella Download. Il codice contiene solo i tuoi salvataggi e le opzioni.
+1684|Se premi Ripristina, viene letto solo il testo negli appunti in quel momento o il file che scegli.
+1685|I servizi di Google
+1686|Se il backup di Google è attivo, Android può salvare le tue partite nel tuo account Google. Lo sviluppatore non può accedere a questo backup. Puoi disattivarlo nelle impostazioni di backup del telefono.
+1687|Quando prendi il gioco da Google Play, il pagamento è gestito da Google; lo sviluppatore non vede i dati della tua carta. Se la condivisione dei dati di utilizzo e diagnostica è attiva, Google può mostrare allo sviluppatore informazioni tecniche sugli arresti anomali senza identificarti.
+1688|A questi si applicano le norme sulla privacy di Google: policies.google.com/privacy
+1689|Versione browser
+1690|La versione browser è ospitata su GitHub Pages. GitHub registra gli indirizzi IP dei visitatori per sicurezza; lo sviluppatore non vede questi registri. Il gioco non usa cookie; i salvataggi restano nello spazio del tuo browser. L'informativa di GitHub: docs.github.com (GitHub Privacy Statement)
+1691|Bambini
+1692|Il gioco non raccoglie informazioni personali da nessuno, bambini compresi. Non ha chat, pubblicità o acquisti in-app.
+1693|Conservazione e cancellazione
+1694|Lo sviluppatore non possiede nessun tuo dato, quindi non c'è nulla da cancellare. Disinstallando l'app si cancellano i salvataggi sul dispositivo; nel browser basta cancellare i dati del sito.
+1695|I file salvati nelle cartelle Immagini e Download restano a te, e puoi cancellarli tu. Puoi cancellare il backup di Google dal tuo account Google.
+1696|Sicurezza
+1697|Poiché il gioco non invia informazioni fuori dal dispositivo, i tuoi salvataggi sono protetti dalla sicurezza del tuo telefono. Se condividi il codice di backup, chi lo riceve può aprire il tuo villaggio.
+1698|Modifiche
+1699|Se questa informativa cambia, il nuovo testo e la data saranno pubblicati su questa pagina e nel gioco.
+1700|Contatti
+1701|Per domande sulla privacy: 
+1702| Se scrivi, il tuo indirizzo e-mail viene usato solo per risponderti.
+1704|docs.github.com (GitHub Privacy Statement)
+1707|Info
+1708|Crediti
+1709|Privacy
+1710|Licenze
+1711|Stone Age Village
+1712|Versione {1}
+1713|Grazie per aver giocato.
+1714|In vigore dal: 
+1715|Stone Age Village usa componenti open source. I testi delle licenze sono riportati nell'originale inglese, come le licenze richiedono.
+1716|Godot Engine (MIT)
+1717|Carattere Skranji (OFL 1.1)
+1718|Componenti usati dal motore
+1719|Testi delle licenze di questi componenti
+1720|Godot Engine
+1721|Kotlin Standard Library (Android)\n© JetBrains s.r.o. e collaboratori del linguaggio Kotlin\nLicenza: Apache-2.0
+1722|Acqua
+1723|Bacche
+1724|{1} {1:persona ha|persone hanno} superato il primo inverno.
+1725|{1} ha nutrito il fuoco più di tutti: {2} legna pronta.
+1726|{1} ha portato in tavola più di tutti: {2} cibo.
+1727|Non abbiamo perso nessuno.
+1728|Chi non ha visto la primavera: {1}.
+1729|Chi non ha visto la primavera: {1} e {2} {2:altra persona|altre persone}.
+1730|La tua decisione · {1}: “{2}”
+1731|Abbiamo iniziato in {1} e siamo arrivati a primavera in {2}.
+1732|Scavo e fondamenta
+1733|Umore di tutti +2
+1734|Gli anziani hanno scelto il luogo. Prima si scava la terra, poi si posa la prima fila di pietre.
+1735|Le pietre di fondazione sono a posto. Ora la sera tutti si riuniscono qui; ha già un nome prima di essere finito: il Tempio degli avi.
+1736|Cerchio di pietre
+1737|+6 cultura al giorno
+1738|Il muro salirà di tre file, con dentro una panca dove tutti possono sedersi.
+1739|Il cerchio è chiuso. La voce di chi parla al centro arriva fino all'ultimo bambino in fondo.
+1740|Pietre erette
+1741|Ogni lavoro 3% più veloce, +8 cultura al giorno
+1742|Dieci grandi pietre saranno trainate su slitte e innalzate dentro il muro: una pietra per ogni stirpe.
+1743|Tutte e dieci le pietre sono in piedi. Ogni stirpe conosce la sua e la tocca passando.
+1744|Pietre degli avi e altare
+1745|Un rito delle stelle ogni estate, +10 cultura al giorno
+1746|Nel mezzo si innalzeranno due pietre possenti. Con scalpelli dalla punta di bronzo vi si scolpiranno il sole e un cervo.
+1747|Due pietre possenti guardano il cielo, e tra loro arde il fuoco dell'altare. I vicini hanno visto il fumo da lontano e sono già in cammino.
+1748|Medio
+1749|Molto
+1750|Beni
+1751|Amicizia
+1752|Sapere
+1753|Bivacco
+1754|Villaggio
+1755|Riva
+1756|Manda pesce e sale.
+1757|Canneto
+1758|Fontebianca
+1759|Capotorrente
+1760|Piedimonte

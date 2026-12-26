@@ -1,0 +1,541 @@
+1210|Anggota suku yang tertua menginginkan jamuan untuk menceritakan kisah para leluhur.
+1211|Adakan jamuan (20 makanan)
+1212|Jangan sekarang
+1213|Utusan suku tetangga
+1214|Seorang utusan datang dari suku yang asapnya kita lihat. Katanya mereka akan menunda serbuan kalau kita memberi hadiah.
+1215|Beri hadiah (15 makanan, 5 kulit)
+1216|Tolak
+1217|Barang kita tidak cukup untuk ini; tak ada yang bisa dilakukan.
+1218|Jatuh sakit karena wabah.
+1219|Wabah: {1} warga sakit.{2}
+1220| Yang sakit dipisahkan.
+1221|Belalang {1}.
+1222|lari dari asap; kerusakan kecil
+1223|melahap ladang dan semak lalu pergi
+1224|Menari di pesta
+1225|Menari di acara: {1}.
+1226|{1} dimulai! Semua berada di dekat perapian sampai tengah hari.
+1227|Tak ada pesta. Suku sedikit kecewa.
+1228|Suku memilih jalannya, {1}: {2}.
+1229|Berbaikan dengan {1} di jamuan.
+1230|{1} dan {2} berbaikan di jamuan.
+1231|Para tetua turun tangan; {1} dan {2} kembali saling menyapa.
+1232|Tak ada yang mendengarkan tetua. Pertengkaran berlanjut.
+1233|Baku hantam dengan {1}.
+1234|{1} dan {2} berkelahi dan saling melukai!
+1235|Bergabung dengan suku sebagai pendatang.
+1236|{1} pendatang bergabung dengan suku.{2}
+1237|orang asing itu berbagi ilmu
+1238|Orang asing itu pergi sambil menggerutu. Suku merasa gelisah.
+1239|Persembahan sudah diberikan. Suku penuh harapan.
+1240|Tak ada persembahan. Para tetua marah.
+1241|Tanaman penyembuh menyembuhkan {1} warga yang sakit.
+1242|Perburuan besar: 35 daging, 4 kulit mentah, 4 tulang. {1} terluka!
+1243|Perburuan besar berhasil: 35 daging, 4 kulit mentah, 4 tulang.
+1244|kisah para leluhur kita
+1245|Hadiah diterima. Serbuan ditunda sedikitnya {1} hari.
+1246|Utusan itu pergi dengan marah. Serbuan sudah dekat!
+1247|Pedagang tidak menemukan tempat singgah di dekat perapian: kosongkan satu petak di sekitarnya.
+1248|Kafilah pedagang tiba! Mereka tinggal 2 hari; ketuk untuk bertukar barang.
+1249|Tukar barang: memberi {1} {2}, mendapat {3} {4}.
+1250|{1} (dalam {2} hari)
+1251|Kamu menang! {1} selesai.
+1252|Warisan suku telah lengkap.
+1253|{1} dimenangkan.
+1254|Waktu habis: {1} berakhir.
+1255|Batu Elang
+1256|Sungai Merah
+1257|Serigala Kelabu
+1258|Rusa Putih
+1259|Bukit Bintang
+1260|Hutan Hitam
+1261|Danau Garam
+1262|Lembah Kabut
+1263|suka damai
+1264|Pemburu-pengumpul, ramah pada orang asing.
+1265|pedagang
+1266|Mereka berdagang lewat jalan panjang, membawa tembaga dan kulit.
+1267|suka perang
+1268|Tombak mereka tajam; mereka menjarah tetangga yang lemah.
+1269|Bersahabat
+1270|Damai
+1271|Tegang
+1272|Bermusuhan
+1273|Suku baru ditemukan: {1} (di sebelah {2}).
+1274|Harus lewat {1} hari sejak hadiah terakhir.
+1275|Perlu 20 makanan.
+1276|Hadiah dikirim ke suku {1}. Hubungan: {2}.
+1277|Kita memang tidak sedang berperang.
+1278|Perlu 30 makanan dan 10 kulit.
+1279|Berdamai dengan {1}.
+1280|Adat damai melarang menyerang tetangga.
+1281|Perlu sedikitnya 3 pemburu atau penjaga.
+1282|Para pejuang masih beristirahat ({1} hari).
+1283|{1} dijarah! {2} makanan dan {3} kulit{4} dibawa pulang.
+1284|, {1} tembaga
+1285|gugur dalam perang
+1286|Prajurit {1} memukul mundur kita. Yang gugur: {2}.
+1287|Perlu temuan Jalur dagang (Zaman Tembaga).
+1288|Jalur dagang sudah terbuka.
+1289|Bangun pasar dulu.
+1290|Hubungan harus sedikitnya Damai (10).
+1291|Perlu 40 kayu dan 30 batu.
+1292|Jalur dagang dengan {1} terbuka. Kafilah akan datang ke pasar tiap beberapa hari.
+1293|Kita sudah bersekutu.
+1294|Hubungan harus sedikitnya {1} (kini {2}). Kirim hadiah.
+1295|Perlu 40 makanan, 10 kulit, dan 2 bijih tembaga.
+1296|Aliansi dengan {1} terjalin! Mereka tak akan menyerbu kita, dan serbuan lain mengecil.
+1297|Tiga kemenangan: monumen, budaya, dan persatuan
+1298|Suku berisi 120 orang
+1299|Suku berisi 180 orang
+1300|50.000 budaya
+1301|Garis 10 kepala suku
+1302|Tahun kelima puluh
+1303|10 ahli bergelar
+1304|12 batu tegak
+1305|Semua tetangga jadi sekutu
+1306|Kelimpahan: 3000 makanan, kayu, dan batu
+1307|Tiga tahun tanpa yang mati kelaparan
+1308|Keempat tahap kuil leluhur
+1309|Tiga desa anak
+1310|Tangkis 10 serbuan selama epos
+1311|Orang perapian
+1312|Suku ternama
+1313|Suku besar
+1314|Orang legenda
+1315|Garis mulia
+1316|Orang epos
+1317|Epos dimulai: {1} karya agung menanti sukumu (Suku › Status).
+1318|Epos: {1}! +{2} pamor.
+1319|Epos: {1}.
+1320|Suku kini dikenal sebagai "{1}".
+1321|Persatuan retak: seorang tetangga bukan lagi sekutu.
+1322|Semua tetangga jadi sekutu! Kalau persatuan bertahan setahun ({1} hari), kamu meraih kemenangan Persatuan.
+1323|Persatuan suku-suku terbentuk! Semua tetangga bersatu di sekeliling perapian kita. Kemenangan persatuan.
+1324|Aliansi dengan {1} putus.
+1325|{1} menutup jalur dagang.
+1326|Sekutu kita {1} mengirim hadiah: 15 makanan.
+1327|Kafilah {1} datang tapi kita tak punya barang lebih (perlu lebih dari 60 kayu, batu, atau makanan).
+1328|tembaga
+1329|3 kulit
+1330|5 kulit
+1331|15 makanan
+1332|2 alat
+1333|4 tulang
+1334|Kafilah {1} datang: {3} ditukar dengan 20 {2}.
+1335|{1} tinggal sebuah suku berisi {2} orang: {3}. Kata pengintai kita, sifat mereka {4}. {5}
+1336|Bawa hadiah (10 makanan)
+1337|Jaga jarak
+1338|Ancam mereka
+1339| mengirim hadiah
+1340|Orang-orang dari suku {1} membawa daging kering dan kulit bulu. Kalau kita memberi balasan, persahabatan tumbuh.
+1341|Beri balasan (8 kayu)
+1342|Ucapkan terima kasih
+1343|Sebuah lamaran
+1344|Seorang pemuda atau pemudi dari suku {1} ingin menikah ke perapian kita. Pernikahan perlu jamuan.
+1345|Terima (10 makanan)
+1346| mengirim pedagang
+1347|Pedagang suku {1} datang dengan hewan beban. Mereka membawa bijih tembaga dan batu.
+1348|Beri 30 makanan, dapat 2 tembaga{1}
+1349| dan 2 timah
+1350|Beri 6 kulit, dapat 25 batu
+1351|Jangan bertukar
+1352| menuntut upeti
+1353|Prajurit {1} muncul di perbatasan. Mereka meminta 20 makanan dan 5 kulit, kalau tidak desa akan dijarah.
+1354|Bayar upeti
+1355| datang membantu
+1356|Suku {1} mendengar kita sedang mengalami masa sulit. Mereka memikul makanan dan air untuk kita.
+1357|Terima dengan syukur
+1358|{1} menerima hadiah kita. Hubungan: {2}.
+1359|{1} waspada terhadap kita, tapi mereka tak akan melupakan ini.
+1360|Kita menjaga jarak dari {1}.
+1361|Hadiah dari {1}: 15 makanan, 3 kulit.
+1362|Datang dari suku {1} lewat pernikahan.
+1363|Ada pernikahan! {2} dari suku {1} bergabung dengan kita.
+1364|{1} tersinggung.
+1365|Mendapat 2 bijih tembaga dan 2 timah.
+1366|Mendapat 2 bijih tembaga.
+1367|Mendapat 25 batu.
+1368|Upeti sudah dibayar. {1} tidak akan mengganggu kita untuk sementara.
+1369|{1} murka. Serbuan sudah dekat!
+1370|Bantuan dari {1}: 25 makanan dan air.
+1371|Bintang jatuh
+1372|Malam hari seberkas cahaya panjang membelah langit. Anak-anak takut, para tetua bilang itu pertanda.
+1373|Biar dukun membacanya
+1374|Ucapkan harapan lalu tidur
+1375|Sarang lebah liar
+1376|Para pengumpul menemukan sarang penuh madu di lubang pohon ek tua. Lebah-lebahnya marah.
+1377|Ambil sarangnya dengan asap
+1378|Jangan ganggu lebahnya
+1379|Anak serigala
+1380|Para pemburu menemukan anak serigala yang kehilangan induknya. Kalau diberi makan, ia mungkin jadi akrab dengan kita seperti anjing.
+1381|Beri makan (5 makanan)
+1382|Tinggalkan di hutan
+1383|Makam tua
+1384|Orang-orang yang mengumpulkan batu menemukan makam yang sangat tua di dalam tanah. Di dalamnya ada pisau batu api dan seuntai manik-manik.
+1385|Ambil barangnya
+1386|Tutup dengan hormat
+1387|Sebuah mimpi
+1388|{1} bercerita tentang tempat tersembunyi di {2} yang dilihat dalam mimpi. Ada yang tertawa, ada yang percaya.
+1389|Seorang warga
+1390|tempat jauh
+1391|Percaya mimpi itu, ikuti jejaknya
+1392|Hanya mimpi
+1393|Bayi kembar lahir
+1394|Bayi kembar lahir di perapian kita! Para tetua percaya ini akan membawa kelimpahan.
+1395|Adakan jamuan (10 makanan)
+1396|Rayakan sederhana saja
+1397|Kawanan ikan
+1398|Para nelayan melihat air bergolak: kawanan ikan besar mendekati tepi.
+1399|Semua ke jala! (tak ada kerja lain hari ini)
+1400|Nelayan saja cukup
+1401|Makanan hilang
+1402|Ada makanan hilang dari gudang. {1} mengaku melihat {2} di dekatnya pada malam hari.
+1403|Biar tetua menanyai mereka
+1404|Biarkan saja
+1405|Dongeng musim dingin
+1406|Salju menderu di luar. Suku berkumpul mengelilingi api; para tetua ingin bercerita tentang perburuan lama.
+1407|Dongeng semalaman (10 makanan)
+1408|Tidur lebih awal
+1409|Ahli pengembara
+1410|Seorang ahli batu dari jauh menawarkan cara baru memahat dengan imbalan kulit.
+1411|Pelajari (6 kulit)
+1412|Orang asing yang terluka
+1413|Para penebang menemukan orang asing dengan kaki patah di hutan, terlalu lemah untuk bicara.
+1414|Rawat dia (10 makanan)
+1415|Biarkan dia pergi
+1416|Orang asing itu sudah pulih
+1417|Orang asing yang kita rawat sudah bisa berdiri. Namanya Tamar, dan ia {1}. Ia ingin tinggal, tapi juga ingin pergi.
+1418|berasal dari suku {1}
+1419|berasal dari suku yang jauh
+1420|Biarkan bergabung
+1421|Biarkan pulang membawa salam kita
+1422|Rusa putih
+1423|Para pemburu melihat rusa seputih salju. Kata dukun itu roh hutan; para pemburu memandangi dagingnya.
+1424|Buru rusa itu
+1425|Biarkan hidup
+1426|Hadiah rusa putih
+1427|Rusa putih yang kita biarkan hidup muncul lagi. Para pemburu mengikutinya dan sampai di tempat yang tak dikenal.
+1428|Ucapkan syukur
+1429|Kemarahan hutan
+1430|Sejak kita memburu rusa putih, desa jadi gelisah. Beberapa orang demam; kata dukun para roh marah.
+1431|Biar dukun menyucikan kita (10 makanan)
+1432|Nanti juga berlalu
+1433|Benih asing
+1434|Seorang pengelana menawarkan benih berbulir besar dari selatan dengan imbalan makanan.
+1435|Ambil (10 makanan)
+1436|Benih kita sudah cukup
+1437|Benih baru sudah bertunas
+1438|Benih si pengelana bertunas lebat di ladang. Para petani ingin menyimpan benih ini.
+1439|Simpan benihnya
+1440|Anak yang hilang
+1441|{1} belum pulang padahal sudah petang. Anak itu terakhir terlihat bermain di dekat sungai.
+1442|Kirim rombongan pencari
+1443|Tunggu sampai pagi
+1444|Anak itu kembali
+1445|{1} muncul keesokan harinya, berlumur lumpur, menggenggam batu hitam berkilau. Anak itu bersembunyi di sebuah gua.
+1446|Peluk dia dan pamerkan batunya
+1447|Barang kita tidak cukup untuk ini.
+1448|Dukun membaca bintang itu sebagai pertanda baik: suku penuh harapan.
+1449|Mendapat 15 madu dan sarangnya. Disengat lebah: {1}!
+1450|Mendapat 15 madu dan sarangnya. Anak-anak melompat kegirangan.
+1451|Anak serigala itu menjadi anjing perapian kita.
+1452|Mendapat 6 batu api dan satu alat. Para tetua tidak suka.
+1453|Makam ditutup dan batu diletakkan di atasnya.
+1454|Para pencari jejak pulang dengan tangan kosong. Mimpi itu hanya mimpi.
+1455|Lahir sebagai anak kembar.
+1456|Si kembar bergabung dengan suku.
+1457|Jala penuh: {1} ikan!
+1458|Para nelayan membawa 8 ikan.
+1459|Ketahuan menyembunyikan makanan.
+1460|{1} mengaku menyembunyikan makanan; 10 makanan kembali.
+1461|{1} ternyata tidak bersalah dan sangat sakit hati pada {2}.
+1462|Makanan terus menghilang.
+1463|dongeng musim dingin
+1464|ahli pengembara
+1465|Sang ahli mengajarkan cara baru memahat: 3 alat dibuat.
+1466|Kita membaringkan orang asing itu di sebuah pondok.
+1467|Tamar
+1468|Ditemukan terluka dan bergabung dengan suku setelah pulih.
+1469|Tamar bergabung dengan kita.
+1470|Tamar kembali ke suku {1}. Mereka berterima kasih kepada kita.
+1471|Cerita Tamar
+1472|Rusa putih diburu: 25 daging, 3 kulit mentah. Dukun menggelengkan kepala.
+1473|Rusa putih menyelinap ke dalam hutan.
+1474|jalan rusa putih
+1475|Penyucian sudah dilakukan. Para roh kembali tenang.
+1476|Dua warga jatuh sakit.
+1477|benih baru
+1478|Rombongan pencari menemukan {1} di mulut gua.
+1479|anak itu
+1480|Api menyala semalaman; tak ada kabar tentang anak itu.
+1481|gua yang ditemukan anak itu
+1482|ilmu {1} tetap tinggal di suku
+1483|Sudah tua; tidak lagi kerja berat dan mengajari yang muda.
+1484|{1} sudah tua ({2}) dan berhenti sebagai {3}; kini yang muda akan belajar dari sang ahli tua.
+1485|{1} sudah tua ({2}) dan akan mengajari yang muda.
+1486|Dingin besar
+1487|Burung-burung pergi lebih awal, bulu hewan menebal. Kata para tetua, musim dingin yang sangat ganas akan datang: simpan kayu dan makanan!
+1488|Tahun kering
+1489|Salju turun sedikit dan mata air mengecil. Mungkin akan ada kemarau besar di musim panas ini: simpan air, gali sumur.
+1490|Gempa bumi
+1491|Hewan-hewan gelisah, air sumur jadi keruh. Kata para tetua, terdengar gemuruh dari bawah tanah.
+1492|Migrasi besar
+1493|Banyak tiang asap naik di cakrawala. Rombongan besar datang ke arah sini.
+1494|Tetangga berperang
+1495|Ada ketegangan di antara dua suku tetangga; keduanya mengangkat senjata.
+1496|Gerhana matahari
+1497|Dukun melihat pertanda di langit dan berkata matahari akan segera ditelan.
+1498|Tahun kelimpahan
+1499|Musim dingin tidak berat, kawanan bertambah. Musim semi ini tampaknya akan subur.
+1500|Ada ketegangan antara {1} dan {2}; kedua suku mengangkat senjata.
+1501|Pertanda:
+1502|{1} makin dekat{2}
+1503| ({1} hari)
+1504|Pertandanya benar: musim dingin yang membekukan telah tiba. Sungai sekeras batu, angin bersiul di antara pondok. Musim dingin ini lebih panjang dari biasanya ({1} hari).
+1505|Satukan perapian: semua berhangat bersama (kayu bakar hemat, suku berdesakan)
+1506|Beri persembahan untuk roh (20 makanan, dingin cepat berakhir)
+1507|Bertahanlah
+1508|Tak ada awan di langit. Sungai menyusut jadi garis tipis, tanah retak. Kemarau akan berlangsung {1} hari; air lebih berharga dari sebelumnya.
+1509|Kurangi jatah air (minum lebih sedikit, suku gelisah)
+1510|Adakan ritual hujan (15 makanan)
+1511|Tunggu
+1512|{1} runtuh! Harus dibangun lagi.
+1513|Terluka dalam gempa bumi.
+1514|Tanah berguncang! Yang runtuh: {1}.{2} Batu-batu berkilau terlihat di celah yang terbuka.
+1515|tak ada bangunan
+1516| Terluka: {1}.
+1517|Periksa celahnya
+1518|Rawat yang terluka dulu
+1519|Tenangkan para roh (10 makanan)
+1520|Rombongan {1} orang yang kampung halamannya terendam banjir datang ke perapian kita. Mereka membawa {2} makanan. Menerima semuanya membuat suku tumbuh tapi perlu tempat dan makanan; beberapa dari mereka mungkin sakit.
+1521| Hati-hati: kalau kita terima semuanya, kita akan kekurangan {1} makanan untuk musim dingin.
+1522|Terima semuanya
+1523|Terima yang muda saja ({1} orang)
+1524|Beri makanan, lepas pergi (20)
+1525|{1} dan {2} berperang. Utusan kedua suku datang ke perapian kita meminta bantuan. Mereka tak akan lupa pihak mana yang kita bela.
+1526|Bantu {1} (15 makanan)
+1527|Jadi juru damai (25 makanan)
+1528|Di tengah hari matahari mulai gelap! Burung-burung terdiam, anjing melolong. Anak-anak menangis, semua memandang dukun.
+1529|Adakan ritual besar (20 makanan)
+1530|Biar tetua menceritakan kisah lama
+1531|Sembunyi!
+1532|Semak merunduk penuh buah, kawanan ada di mana-mana. Para tetua pun belum pernah melihat musim semi seperti ini. Kelimpahan ini akan berlangsung {1} hari.
+1533|Pemburu mengejar kawanan (buruan melimpah)
+1534|Pengumpul ke hutan (mengumpulkan lebih cepat)
+1535|Pesta kelimpahan (10 makanan)
+1536|Suku berkumpul mengelilingi perapian: kayu bakar lebih hemat.
+1537|Persembahan sudah diberikan. Kata dukun, dingin akan cepat berakhir.
+1538|Suku menggertakkan gigi. Kayu bakar dan makanan akan cepat habis.
+1539|Jatah air dikurangi: semua akan minum lebih sedikit.
+1540|Setelah ritual, awan muncul di cakrawala: kemarau akan cepat berakhir!
+1541|Ritual sudah diadakan tapi langit tetap diam.
+1542|Kita menghadapi kemarau sendirian. Tambah pembawa air.
+1543|12 batu dan 4 batu api diambil dari celah.
+1544|Luka-luka sudah dibalut.
+1545|Dukun menenangkan roh bumi. Suku sedikit lega.
+1546|Bergabung dengan suku saat migrasi besar.
+1547| {1} sakit!
+1548|Para pendatang dilepas dengan bekal makanan. Para tetangga mendengar hal baik tentang kita.
+1549|Kita menolak para pendatang. Tak ada yang mau membicarakannya.
+1550|{1} menang berkat bantuan kita dan berterima kasih. {2} tak akan melupakan ini!
+1551|Perdamaian terjalin di perapian kita. Kedua suku menghormati kita.
+1552|Kedua suku saling menguras tenaga. Tak ada yang marah pada kita, tapi tak ada pula yang senang.
+1553|Di akhir ritual matahari kembali! Suku makin percaya pada dukunnya.
+1554|Para tetua bercerita bahwa matahari dulu pernah ditelan lalu kembali.
+1555|Tak ada yang benar-benar ingat kisah lama itu; rasa takut sedikit berkurang.
+1556|Semua mengurung diri di pondok. Matahari kembali tapi rasa takut tertinggal.
+1557|Para pemburu mengejar kawanan: buruan akan melimpah.
+1558|Para pengumpul menyebar di hutan: mengumpulkan lebih cepat.
+1559|Pesta kelimpahan diadakan. Mereka menari mengelilingi perapian sampai pagi.
+1560|Ini sudah jadi adat kita.
+1561|Adat yang berlawanan sedang berlaku: {1}.
+1562|Paling banyak {1} adat (lebih banyak di zaman berikutnya).
+1563|{1} hari lagi untuk adat baru.
+1564|Adat baru: {1}. Sumpah diucapkan di dekat perapian; tak bisa ditarik kembali.
+1572|{1} 10% lebih cepat
+1573|semua pekerjaan 3% lebih cepat
+1574|kerja 3% lebih lambat, hati riang
+1575|semua lebih ceria
+1576|semangat sedikit rendah
+1577|penyakit 10% berkurang
+1578|berburu 8% lebih cepat
+1579|tanpa pengaruh
+1580|anak kepala suku
+1581|yang paling terampil
+1582|yang paling disayangi
+1583|yang paling bijak
+1584|Menjadi kepala suku.
+1585|{1} menjadi kepala suku.
+1586|kepala suku pertama
+1587|{1} adalah kepala suku. Keterampilan terbaik kepala suku menguatkan seluruh suku.
+1588|tak pernah kembali
+1589|Para tetua berkumpul: adat baru bisa ditetapkan (Suku › Aturan).
+1590|{1}, kepala suku kita: {2}. Suku akan memilih kepala suku baru.
+1591|Kepala suku {1}: {2}.
+1592|{1} ({2}, umur {3}{4}): {5}
+1593|Kepala suku baru
+1594|Perapian berduka {1}. Suku bertanya kepada siapa mereka akan tunduk; yang tak terpilih mungkin tersinggung.
+1595|untuk {1}
+1596|Kepala suku
+1597|dipilih oleh suku
+1598|Tak terpilih jadi kepala suku dan kesal pada {1}.
+1599|{1} adalah kepala suku yang baru. {2}.
+1600|Merajuk
+1601|Merajuk, tak mau bicara
+1602|Amarah
+1603|Gelap mata karena marah
+1604|Menangis
+1605|Menangis di dekat api
+1606|Lari pergi
+1607|Meninggalkan semuanya dan lari ke hutan
+1608|Makan berlebihan
+1609|Melarikan duka ke makanan
+1610|Menemukan pasangan
+1611|Punya anak
+1612|Menjadi ahli dalam pekerjaan
+1613|Menari di sebuah pesta
+1614|Melihat gudang penuh
+1615|Melihat pondok baru dibangun
+1616|sangat tegang
+1617|sedikit tegang
+1618|Mendapat ilham
+1619|Ilham {1}
+1620|Ilham datang kepada {1}: cara baru ditemukan (+1 ilmu).
+1621|Ilham datang kepada {1}, yang hari ini bekerja dua kali lipat.
+1622|{1} muak dengan segalanya, merajuk, dan berhenti bekerja.
+1623|{1} mengamuk dan memukuli batu.
+1624|Diserang oleh {1}
+1625|Diancam {1} yang sedang marah.
+1626|{1} mengamuk dan berkelahi dengan {2}!
+1627|{1} tak kuat lagi dan menangis di dekat api.
+1628|{1} meninggalkan semuanya dan lari ke hutan!
+1629|{1} melarikan duka ke makanan: menghabiskan {2} makanan.
+1630|Hilang kendali ({1})
+1631|meninggalkan suku
+1632|Kembali tenang.
+1633|{1} kembali tenang dan bekerja lagi.
+1634|Dihibur oleh {1}
+1635|Menghibur {1}
+1636|{1} datang dan menghiburnya.
+1637|Bermain dengan anaknya {1}
+1638|Bermain dengan ibu atau ayahnya
+1639|Meluangkan waktu dengan pasangannya {1}
+1640|Mengobrol dengan {1}
+1641|Berpasangan dengan {1}
+1642|Berpasangan dengan {1}.
+1643|Anaknya {1} lahir
+1644|Anaknya {1} lahir.
+1645|Adiknya {1} lahir
+1646|Ibu: {1}, ayah: {2}.
+1647|Belajar {2} dari {1}.
+1648|Pasangannya {1} pergi
+1649|Pasangannya {1} meninggal
+1650|Anaknya {1} pergi
+1651|Anaknya {1} meninggal
+1652|{1} pergi
+1653|{1} meninggal
+1654|Ayah
+1655|Punya mimpi: {1}.
+1656|Mimpinya memudar
+1657|Mimpinya terwujud: {1}
+1658|Mimpinya terwujud: {1}.
+1659|Mimpi {1} terwujud: {2}.
+1660|{1} pakaian, {2} mantel · {3} warga
+1661|26 Desember 2026
+1662|Desain dan pengembangan
+1663|Musik dan suara
+1664|Lagu-lagunya dibuat untuk permainan ini. Rekaman alat musik: Versilian Community Sample Library (domain publik, CC0).
+1665|Mesin permainan
+1666|Godot Engine · Juan Linietsky, Ariel Manzur, dan para kontributor
+1667|Pemodelan 3D
+1668|Blender
+1669|Huruf judul
+1670|Skranji · Font Diner. Huruf Turki ditambahkan.
+1671|Kamu bisa menulis ke {1}.
+1672|Kamu bisa menulis ke alamat email di detail kontak pengembang pada halaman Stone Age Village di Google Play.
+1673|Singkatnya
+1674|Stone Age Village tidak mengumpulkan informasi pribadi darimu dan tidak mengirim informasi apa pun ke pengembang. Permainan ini tidak punya akun, iklan, pelacakan, atau alat statistik. Permainan ini berjalan tanpa internet.
+1675|Untuk siapa
+1676|Kebijakan ini berlaku untuk versi Android dan peramban dari Stone Age Village: Tribe Sim, dibuat oleh {1}.
+1677|Yang disimpan di perangkatmu
+1678|Simpanan desa, slot simpanan, setelan, poin warisan, dan pencapaianmu hanya disimpan di perangkatmu sendiri, di ruang milik permainan. Pengembang tidak bisa melihatnya.
+1679|Izin
+1680|Satu-satunya izin versi Android adalah getaran; izin ini tidak memberi akses ke informasi apa pun dan bisa dimatikan di Setelan permainan. Tidak ada izin untuk internet, lokasi, kamera, mikrofon, kontak, atau berkas.
+1681|Yang terjadi hanya bila kamu minta
+1682|Kalau kamu menekan Simpan di mode foto, gambar desamu disimpan ke folder Gambar.
+1683|Kalau kamu menekan Cadangkan, simpananmu disalin ke papan klip sebagai kode dan ditulis ke folder Unduhan. Kode itu hanya berisi simpanan dan setelan permainanmu.
+1684|Kalau kamu menekan Pulihkan, hanya teks di papan klip saat itu atau berkas yang kamu pilih yang dibaca.
+1685|Layanan Google
+1686|Kalau pencadangan Google aktif, Android mungkin mencadangkan simpanan permainanmu ke akun Google milikmu. Pengembang tidak bisa mengakses cadangan ini. Kamu bisa mematikannya di setelan pencadangan ponselmu.
+1687|Saat kamu mendapatkan permainan dari Google Play, Google yang mengurus pembayaran; pengembang tidak melihat detail kartumu. Kalau berbagi data penggunaan dan diagnostik aktif, Google mungkin menunjukkan informasi teknis tentang gangguan kepada pengembang tanpa mengungkap identitasmu.
+1688|Hal ini diatur dalam kebijakan privasi Google: policies.google.com/privacy
+1689|Versi peramban
+1690|Versi peramban ditempatkan di GitHub Pages. GitHub mencatat alamat IP pengunjung demi keamanan; pengembang tidak melihat catatan ini. Permainan ini tidak memakai cookie; simpananmu tetap di penyimpanan peramban sendiri. Kebijakan GitHub: docs.github.com (GitHub Privacy Statement)
+1691|Anak-anak
+1692|Permainan ini tidak mengumpulkan informasi pribadi dari siapa pun, termasuk anak-anak. Tidak ada obrolan, iklan, atau pembelian dalam aplikasi.
+1693|Penyimpanan dan penghapusan
+1694|Karena pengembang tidak menyimpan datamu, tak ada yang perlu dihapus. Mencopot aplikasi akan menghapus simpanan di perangkatmu; di peramban, cukup hapus data situsnya.
+1695|Berkas yang kamu simpan ke folder Gambar dan Unduhan tetap milikmu, dan bisa kamu hapus sendiri. Cadangan Google bisa kamu hapus dari akun Google-mu.
+1696|Keamanan
+1697|Karena permainan tidak mengirim informasi ke luar perangkatmu, simpananmu dilindungi oleh keamanan ponselmu sendiri. Kalau kamu membagikan kode cadanganmu, siapa pun yang menerimanya bisa membuka desamu.
+1698|Perubahan
+1699|Kalau kebijakan ini berubah, teks baru dan tanggalnya akan diterbitkan di halaman ini dan di dalam permainan.
+1700|Kontak
+1701|Untuk pertanyaan tentang privasi:
+1702| Kalau kamu menulis, alamat emailmu hanya dipakai untuk membalasmu.
+1704|docs.github.com (GitHub Privacy Statement)
+1707|Tentang
+1708|Pembuat
+1709|Privasi
+1710|Lisensi
+1711|Stone Age Village
+1712|Versi {1}
+1713|Terima kasih sudah bermain.
+1714|Tanggal berlaku:
+1715|Stone Age Village memakai komponen sumber terbuka. Teks lisensi diberikan dalam bahasa Inggris aslinya, seperti yang disyaratkan lisensinya.
+1716|Godot Engine (MIT)
+1717|Huruf Skranji (OFL 1.1)
+1718|Komponen yang dipakai mesin
+1719|Teks lisensi komponen ini
+1720|Godot Engine
+1721|Kotlin Standard Library (Android)\n© JetBrains s.r.o. dan para kontributor Kotlin Programming Language\nLisensi: Apache-2.0
+1722|Air
+1723|Beri
+1724|{1} orang selamat dari musim dingin pertama.
+1725|{1} paling banyak memberi makan api: {2} kayu bakar disiapkan.
+1726|{1} paling banyak membawa makanan: {2} makanan.
+1727|Kita tidak kehilangan siapa pun.
+1728|Yang tak sempat melihat musim semi: {1}.
+1729|Yang tak sempat melihat musim semi: {1} dan {2} lainnya.
+1730|Keputusanmu · {1}: “{2}”
+1731|Kita mulai dengan {1} orang dan sampai di musim semi dengan {2}.
+1732|Penggalian dan fondasi
+1733|Semangat semua +2
+1734|Para tetua memilih tempatnya. Pertama tanah digali, lalu baris batu pertama dipasang.
+1735|Batu-batu fondasi sudah terpasang. Kini semua berkumpul di sini setiap petang; belum selesai pun sudah punya nama: Kuil leluhur.
+1736|Lingkaran batu
+1737|+6 budaya per hari
+1738|Dindingnya akan naik tiga baris, dengan bangku di dalam tempat semua orang duduk.
+1739|Lingkarannya sudah tertutup. Suara orang yang bicara di dalam terdengar sampai ke anak di paling belakang.
+1740|Batu-batu tegak
+1741|Semua kerja 3% lebih cepat, +8 budaya per hari
+1742|Sepuluh batu besar akan ditarik dengan kereta luncur dan ditegakkan di dalam dinding: satu batu untuk setiap garis keluarga.
+1743|Kesepuluh batu sudah berdiri. Setiap keluarga mengenal batunya sendiri dan menyentuhnya saat lewat.
+1744|Batu leluhur dan altar
+1745|Upacara Bintang tiap musim panas, +10 budaya per hari
+1746|Dua batu raksasa akan ditegakkan di tengah. Matahari dan rusa akan dipahat di atasnya dengan pahat berujung perunggu.
+1747|Dua batu raksasa menatap langit, dengan api altar menyala di antaranya. Para tetangga melihat asapnya dari jauh dan sudah dalam perjalanan.
+1748|Sedang
+1749|Banyak
+1750|Barang
+1751|Persahabatan
+1752|Ilmu
+1753|Kemah
+1754|Desa
+1755|Tepi air
+1756|Mengirim ikan dan garam.
+1757|Tepi Gelagah
+1758|Mata Air Putih
+1759|Hulu Sungai
+1760|Kaki gunung

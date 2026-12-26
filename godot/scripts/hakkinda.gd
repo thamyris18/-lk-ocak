@@ -45,22 +45,30 @@ static func gizlilik() -> Array:
 		["İletişim", ["Gizlilikle ilgili soruların için " + iletisim() + " Yazarsan e-posta adresin yalnız sana yanıt vermek için kullanılır."]],
 	]
 
-## docs/gizlilik.html
-static func html() -> String:
+## docs/gizlilik.html: Türkçesi, altında İngilizcesi
+static func _bolum(c) -> String:
 	var s := ""
 	for b in gizlilik():
-		s += "<h2>%s</h2>\n" % b[0].xml_escape()
+		s += "<h2>%s</h2>\n" % str(c._get_message(b[0], &"") if c != null else b[0]).xml_escape()
 		for p in b[1]:
-			var t: String = p.xml_escape()
+			var t: String = str(c._get_message(p, &"") if c != null else p).xml_escape()
 			t = t.replace("policies.google.com/privacy", "<a href=\"https://policies.google.com/privacy\">policies.google.com/privacy</a>")
 			t = t.replace("docs.github.com (GitHub Privacy Statement)", "<a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\">GitHub Privacy Statement</a>")
 			s += "<p>%s</p>\n" % t
+	return s
+
+static func html() -> String:
+	var c = load("res://scripts/ceviri.gd").new()
+	c.yukle("en")
+	c.locale = "en"
+	var s := _bolum(null)
+	var en := _bolum(c)
 	return """<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stone Age Village Gizlilik Politikası</title>
+<title>Stone Age Village: Privacy Policy · Gizlilik Politikası</title>
 <style>
 :root{color-scheme:light dark;--zemin:#faf5ec;--yazi:#2f261d;--soluk:#6d5d4c;--vurgu:#97500f}
 @media (prefers-color-scheme:dark){:root{--zemin:#1e1812;--yazi:#efe4d2;--soluk:#b9a88f;--vurgu:#f0a850}}
@@ -76,11 +84,15 @@ a{color:var(--vurgu)}
 <body>
 <main>
 <h1>Stone Age Village Gizlilik Politikası</h1>
-<p class="tarih">Geçerlilik tarihi: %s</p>
+<p class="tarih">Geçerlilik tarihi: %s · <a href="#en">English</a></p>
+%s</main>
+<main lang="en" id="en">
+<h1>Stone Age Village Privacy Policy</h1>
+<p class="tarih">Effective date: %s</p>
 %s</main>
 </body>
 </html>
-""" % [TARIH, s]
+""" % [TARIH, s, c._get_message(TARIH, &""), en]
 
 # ---------------- pencere ----------------
 var ui

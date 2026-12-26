@@ -1,0 +1,663 @@
+547|trabaja un 15% más lento, pero con buen humor
+548|Alegre
+549|siempre un poco más feliz
+550|Irritable
+551|difícil de contentar
+552|Resistente
+553|aguanta las enfermedades
+554|Manos sanadoras
+555|cura antes a los enfermos
+556|Llega a 15 habitantes
+557|Llega al Mesolítico
+558|Guarda 200 de comida
+559|Logra 3 grandes cazas
+560|Construye 6 chozas
+561|Logra 5 avances
+562|Provisiones de sobra
+563|+40 comida, +30 madera
+564|Un grupo mayor
+565|+2 aldeanos
+566|Sabiduría
+567|+4 saber
+568|Manos hábiles
+569|Útiles de hueso y 4 herramientas listas
+570|Paleolítico
+571|Madera
+572|Hueso
+573|Sílex
+574|Bronce
+575|jabalí
+576|rinoceronte lanudo
+577|cabra
+578|buey
+579|caballo salvaje
+580|bisonte estepario
+581|reno
+582|ciervo gigante
+583|liebre
+584|íbice
+585|Juego libre
+586|Construye a tu ritmo. Ganas al levantar el monumento de piedra, al reunir 30 000 de cultura en la Edad del Bronce o al mantener un año la alianza con todos los vecinos.
+587|Valle pacífico
+588|Una partida tranquila: sin asaltos ni osos, pocos lobos. Construye como quieras. Objetivo: llegar a 30 habitantes.
+589|Norte duro
+590|Todos los inviernos son duros, el comienzo es pobre. Objetivo: sobrevivir 2 años con al menos 8 personas.
+591|Ruta de mamuts
+592|Pasan grandes manadas. Objetivo: 12 grandes cazas (como mamut, bisonte o jabalí).
+593|Exilio
+594|Empiezas con 3 personas y sin choza; los asaltos llegan pronto. Objetivo: repeler 3 asaltos.
+595|Reto diario
+596|El mismo mapa y el mismo objetivo para todos hoy; cambia cada día. Objetivo: cumplir el objetivo del día en 20 días.
+597|Carrera
+598|Llega al Neolítico en 20 días. Al ganar recibes puntos de legado, que te dan ventaja en las próximas carreras.
+599|mineral de cobre
+600|vasijas
+601|semilla de cebada
+602|semilla de trigo
+603|semilla de lenteja
+604|semilla de centeno
+605|semilla de lino
+606|semilla de algodón
+607|lana
+608|abrigos
+609|hierbas curativas
+610|grano
+611|piel cruda
+612|carne cruda
+613|carne seca
+614|tela
+615|Primer invierno
+616|Sobrevive al primer invierno
+617|Defensa firme
+618|Repele un asalto
+619|Como una roca
+620|Repele 5 asaltos
+621|Caza del mamut
+622|Caza un mamut
+623|Caza del oso
+624|Mata un oso cavernario
+625|Banda acorazada
+626|Guarda 3 armaduras
+627|Aldea asentada
+628|3 casas largas
+629|Paso veloz
+630|Gana una carrera
+631|Tribu del día
+632|Completa un reto diario
+633|Tribu numerosa
+634|Llega a 30 habitantes
+635|Sonido de cobre
+636|Llega a la Edad del Cobre
+637|As del bronce
+638|Llega a la Edad del Bronce
+639|Contra toda tormenta
+640|Supera 5 grandes sucesos
+641|A punto cada año
+642|Supera con todo listo 5 malos tiempos
+643|Siete generaciones
+644|Conoce a 7 líderes
+645|Musa
+646|25 momentos de inspiración
+647|Sueños cumplidos
+648|Cumple los sueños de 25 aldeanos
+649|Guardia de la ley
+650|Fija 4 leyes
+651|Saber escuchar
+652|Cumple los deseos de 20 aldeanos
+653|Bajo las estrellas
+654|Termina el templo ancestral
+655|Nuevas hogueras
+656|Haz crecer una aldea hija hasta el nivel Aldea
+657|El largo camino
+658|Trae de vuelta 10 caravanas
+659|Manos curiosas
+660|Termina 10 búsquedas
+661|Legado
+662|Completa el monumento de piedra
+663|Algo que contar
+664|Completa una cadena de historias
+665|Generación de leyenda
+666|Completa 4 cadenas de historias en una partida
+667|Mercaderes amigos
+668|Haz 10 trueques
+669|Acoge a 10 recién llegados
+670|Años duros
+671|Sobrevive 2 años en Difícil
+672|Sin pérdidas
+673|Pasa 2 años sin una muerte
+674|Meta a meta
+675|Completa todos los objetivos
+676|As del escenario
+677|Gana un escenario
+678|Leyenda
+679|Gana todos los escenarios
+680|Pacífica
+681|Difícil
+682|Sin asaltos ni osos, pocos lobos, pocas enfermedades. Para construir con calma.
+683|Equilibrada: las amenazas crecen con la aldea.
+684|Los asaltos llegan pronto y con fuerza, hay más lobos y enfermedades. Tras el primer año la aldea come y quema más, y crece más despacio.
+685|Construye la segunda choza
+686|Construye una leñera (la madera sin partir no arde)
+687|Prepara un campo
+688|Construye un almacén
+689|Cava un pozo
+690|Construye una choza de caza
+691|Llega a 8 habitantes
+692|Logra el primer avance
+693|Guarda 10 vasijas
+694|Construye un taller
+695|Haz ropa para todos
+696|Amansa 2 animales
+697|Levanta un tótem
+698|Guarda 300 de comida
+699|Llega a 22 habitantes
+700|Sobrevive 3 años
+701|Llega a 40 habitantes
+702|Aprende las puntas de bronce
+703|Cae la tarde: los aldeanos se reúnen junto al fuego.
+704|{1} contó un viejo cuento junto al fuego.
+705|Progreso:
+706|Necesita {1} de madera, {2} de piedra
+707|{1}, en mejora: {2}.
+708|Las vasijas se llenaron de lluvia: +{1} de agua.
+709|Queda poca agua ({1}, se gastan {2} al día). Asigna un aguador{3}.
+710| o cava un pozo
+711|¡No queda agua! La tribu tiene sed. Asigna un aguador{1}.
+712|, cava un pozo
+713|Hallazgo: ¡{1}! {2}
+714|ruinas antiguas
+715|Salió a explorar.
+716|las paredes ya están pintadas
+717|hace falta un aldeano sin tarea (o un recolector)
+718|{1} va camino de la cueva
+719|no se halló camino a la cueva
+720|Unos saqueadores acamparon hacia el {1}. Puedes atacar con cazadores y dispersarlos.
+721|este
+722|noreste
+723|noroeste
+724|oeste
+725|suroeste
+726|sur
+727|sureste
+728|¡Cazadores y guardias marchan al campamento saqueador!
+729|Los combatientes volvieron a tu llamada.
+730|Pasó el peligro, todos vuelven al trabajo.
+731|¡{1} cayó en el foso!
+732|Un lobo
+733|Oso
+734|Un saqueador
+735|Un animal
+736|¡En el campamento {1} {1:saqueador tomó|saqueadores tomaron} las armas!
+737|¡El campamento saqueador fue dispersado! Botín: 30 de comida, 6 de cuero, 3 de sílex.
+738|campamento saqueador dispersado
+739|El ataque al campamento se deshizo, los combatientes volvieron a la aldea. {1:Queda|Quedan} {1} {1:saqueador|saqueadores} en el campamento; ataca de nuevo cuando tu gente sane.
+740|murió en el campamento saqueador
+741|¡GRAN ASALTO! {1:Viene|Vienen} {1} {1:guerrero|guerreros} con su líder. Si cae el líder, los demás huyen.
+742|Cazamos demasiado: los animales tienen miedo, las manadas menguarán. Da otra tarea a los cazadores por un tiempo.
+743|alta, quedan menos animales
+744|baja
+745|Una manada de ciervos huyó de los cazadores y se fue muy lejos.
+746|La lluvia apagó el fuego.
+747|¡Cayó un rayo, arde el bosque! Si el fuego se acerca a la aldea, los aldeanos correrán a apagarlo.
+748|¡Arde un edificio: {1}! ¡Hay que apagarlo!
+749|El campo ardió, la cosecha se hizo ceniza.
+750|¡Reducido a cenizas: {1}!
+751|Una manada de {1} {1:mamut|mamuts} migra y pasará cerca de la aldea: ¡una gran ocasión para cazar!
+752|no hay carpa del chamán
+753|asigna antes un chamán (+ Persona)
+754|el chamán está con otro ritual
+755|se puede repetir en {1} {1:día|días}
+756|se abre en la próxima edad
+757|en invierno no sirve rezar por lluvia
+758|no hay nadie enfermo
+759|{1} saber
+760|Celebró: {1}.
+761|{1} rezó por la lluvia; el cielo se oscureció.
+762|{1} lanzó un conjuro de caza: los cazadores van rápido durante {2} {2:día|días}.
+763|Sanó en el rito de curación.
+764|{1} celebró un rito de curación.
+765|ceremonia para honrar a los ancestros
+766|{1} celebró una ceremonia para honrar a los ancestros.
+767|Gran banquete: toda la tribu rodea la hoguera. {1}
+768|Se repartió pan con miel, y también vinieron los vecinos.
+769|También se invitó a los vecinos.
+770|{1} contó los cuentos de invierno; los niños los aprendieron de memoria (+{2} de cultura).
+771|levantamiento de la piedra
+772|{1} dirigió el rito de la piedra. Las piedras seguirán en pie durante siglos.
+773|La cultura de la tribu ya es leyenda: ¡{1} de cultura! Victoria cultural.
+774|Hizo amistad con {1}.
+775|{1} y {2} hicieron amistad.
+776|Se enfadó con {1}.
+777|{1} y {2} se enfadaron.
+778|Discutió con {1}.
+779|{1} alcanzó el nivel {3} en {2}.
+780|Alcanzó el nivel {2} en {1}.
+781|Ganó el título “{1}”.
+782|¡{1} ahora es {2}! Aún más rápido en su trabajo.
+783|el nuevo as de la tribu
+784|sin habilidades aún
+785|muy feliz
+786|muy infeliz
+787|En obras: {1}. El puesto se abre al terminar.
+788|Para más puestos de {1}, construye: {2}.
+789|No hay aldeanos libres. Quita antes a alguien de otra tarea.
+790|Solo {1} está libre; tiene demasiada edad para el trabajo pesado.
+791|Quienes están libres son ancianos, no pueden hacer trabajo pesado.
+792| Quita a alguien de otra tarea.
+793|Estuvo entre quienes encendieron el primer fuego de la tribu.
+794|Conocía el camino que trajo a la tribu hasta aquí.
+795|Cebada
+796|Aguanta la sequía. Crece silvestre en la naturaleza.
+797|Trigo
+798|El cultivo más rico; crece despacio y cansa mucho la tierra. Raro en la naturaleza.
+799|Lentejas
+800|Dan poco, pero fortalecen la tierra. Raras en la naturaleza.
+801|Centeno
+802|Se puede sembrar y crece también en invierno, no se hiela. El mercader tiene las semillas.
+803|Lino
+804|Poca comida, 2 de fibra por cada 4 casillas: con Tejido se vuelve ropa. El mercader tiene las semillas.
+805|Algodón
+806|No da comida; 6 de fibra por cada 4 casillas. Se siembra solo en primavera y verano, crece bien junto al agua o cerca de un pozo. El mercader tiene las semillas en la Edad del Cobre.
+807|Semilla nueva: {1}{2}. Elígela en Cultivo, en la ficha del campo.
+808|Aquí no cabe un campo.
+809|no se puede construir
+810|no se puede cultivar
+811|Arrastra una esquina hacia fuera para agrandar, hacia dentro para reducir.
+812|Necesita {1} de madera, tienes {2}.
+813|El campo es ahora más pequeño{1}.
+814|, {1} de madera en el suelo
+815|¡{1} huye del peligro!
+816|Almacén lleno, construye otro
+817|No hay árboles que talar cerca
+818|No hay rocas que romper cerca
+819|No hay arbustos con bayas cerca
+820|No hay caza cerca
+821|No hay orilla libre junto a la choza de pesca
+822|El horno de la alfarería necesita leña
+823| (construye una leñera)
+824|No hay barro (orilla del agua) cerca de la alfarería
+825|{1}: hace falta{2}
+826|No hay cabras ni ovejas cerca
+827|No hay de dónde sacar agua
+828|No hay sitio para plantar ni árboles que talar en la zona
+829|Queda poca madera por partir
+830|No quedan hierbas curativas cerca
+831|No quedan semillas: recoge plantas silvestres o compra al mercader
+832|No hay campo que sembrar o cosechar
+833|Viene un gran frío: guarda leña y comida, cose abrigos.
+834|Viene un año seco: guarda agua, cava pozos, haz vasijas.
+835|La tierra puede temblar: ten listos a los constructores.
+836|Viene una gran migración: aparta sitio y comida.
+837|Dos vecinos irán a la guerra: piensa de qué lado te pondrás.
+838|Hay una señal en el cielo: aparta algo de comida, el chamán pedirá un ritual.
+839|Viene una primavera fértil: prepara cazadores y recolectores.
+840|Se acerca un gran suceso.
+841|Historia: {1}. Toca el lugar marcado en morado o envía gente desde Tribu › Estado.
+842|La comida durará {1} {1:día|días}: añade recolectores, cazadores o agricultores en Oficios.
+843|Queda poca agua: asigna un aguador{1}.
+844| o aprende a cavar pozos en Progreso
+845|La comida del invierno no cabrá en el almacén ({1} hacen falta, caben {2}): construye un almacén o mejóralo a granero.
+846|Quedan pocas semillas ({1}): recoge cebada y trigo silvestres o compra semillas al mercader.
+847|Muy pocos campos: {2} {2:casilla|casillas} de campo para {1} {1:persona|personas}, hacen falta al menos {3}. La comida quizá no dure todo el invierno: prepara otro campo o toca uno y elige Tamaño.
+848|La leña de un invierno no cabe en la leñera ({1} hacen falta, caben {2}): construye otra leñera.
+849|El invierno llega en {1} {1:día|días} y no hay bastante {2}: activa la regla de invierno en el panel Tribu.
+850|No queda sitio en las chozas ({1}/{2}): construye otra choza o mejórala a casa larga.
+851|Aldeanos enfermos: {1}. Asigna un sanador (Progreso: Hierbas curativas).
+852|Pocas hierbas curativas ({1}): {2} En invierno no crecen.
+853|asigna un herborista.
+854|construye una Herboristería, las hierbas curan siempre a los enfermos.
+855|{1} {1:piel cruda espera|pieles crudas esperan}: construye una Curtiduría, la ropa necesita cuero curtido.
+856|Tienes {1} de grano: construye {2}. El pan alimenta una vez y media más que las gachas.
+857|Todos comen gachas: construye {1} {1:horno|hornos} más (y añade una piedra de moler y un panadero). Con pan suficiente la aldea crece.
+858|Todos comen gachas y no nacen bebés: añade un molinero y un panadero en Oficios.
+859|{1} {1:aldeano no tiene|aldeanos no tienen} ropa: construye una sastrería, asigna un sastre.
+860|{1} {1:muerto espera|muertos esperan} entierro: construye un cementerio.
+861|El almacén está lleno ({1}): construye otro{2}, o los bienes nuevos quedarán en el suelo.
+862| o mejóralo a granero
+863|{1} de mineral de cobre a la espera: construye una Fundición, las puntas y herramientas de cobre necesitan lingotes.
+864|{1} de fibra a la espera: construye un Telar, la ropa necesita tela.
+865|Tienes {1} de carne cruda y se echa a perder pronto: construye un Secadero.
+866|Para la próxima edad solo faltan inviernos: gana {2} {2:invierno|inviernos} con {1} en Progreso › Tradiciones ({3}).
+867|{1} quiere algo que tienes: {2}. Dáselo en Tribu › Estado.
+868|Tus maestros tienen una idea: elige un camino en Progreso › Búsquedas para una mejora pequeña pero duradera.
+869|Tienes {1} de saber: aprende un avance en el panel Progreso.
+870|Tienes {1} de saber: refuerza una de las Tradiciones en lo alto del panel Progreso.
+871|Se ha acumulado {1} de saber: conviértelo en cultura con Cuentos en Progreso › Tradiciones (+{3} de cultura por {2} de saber).
+872|{1} {1:aldeano está|aldeanos están} sin tarea: dales trabajo en el panel Oficios.
+873|El peligro está cerca: puedes llamar a todos a la lucha con “¡Alarma!”.
+874|Hay un campamento saqueador cerca, pero tienes pocos combatientes: añade cazadores, construye muros y torres.
+875|La aldea se prepara para la próxima edad ({1}): {2}.
+876|El monumento de piedra es el legado de la tribu: guarda 200 de madera, 500 de piedra y 30 lingotes de bronce (ahora {1} {1:lingote|lingotes}).
+877|Aprende Rutas de comercio en Progreso: las caravanas y alianzas son el camino del final de la partida.
+878|Construye un Mercado: abre rutas de comercio con los vecinos.
+879|Abre una ruta de comercio con {1} (Tribu › Vecinos).
+880|Una alianza con {1} necesita una relación de {2} (ahora {3}): envía regalos.
+881|La tribu {1} está lista para una alianza: Tribu › Vecinos › Alianza.
+882|La tierra de alrededor aún es desconocida: envía a un aldeano a explorar.
+883|Epopeya ({1}): {2} · {3}/{4}.
+884|Todo va bien. Los próximos objetivos están en lo alto de este panel.
+885|Hambre
+886|Sed
+887|En expedición
+888|Frío
+889|Enfermedad
+890|Lobos
+891|Saqueadores
+892|Animales de caza
+893|Vejez
+894|Otras
+895|hambre
+896|frío
+897|enfermedad
+898|oso
+899|saqueador
+900|vejez
+901|por
+902|Entregamos al fuego a {1}.
+903|No hay dónde enterrar a los muertos. Construye un cementerio: un cuerpo sin enterrar trae enfermedad e inquietud.
+904|Perdió a {1}, su gran amistad. Siente mucha pena.
+905|{1}{2} {3}. La tribu está de luto.
+906|Terminado: {1}.
+907|Se asignó un guardia a la torre.
+908|un hachero para la Leñera
+909|un herborista para la Herboristería
+910|un molinero para la Piedra de moler
+911|un panadero para el Horno
+912|un curtidor para la Curtiduría
+913|un guardabosques para la Choza forestal
+914|un secador para el Secadero
+915|un fundidor para la Fundición
+916|un tejedor para el Telar
+917|un pastor para el Corral
+918|Nuevo puesto: {1}.
+919|{1} ya tiene edad para trabajar.
+920|Creció y empezó a trabajar.
+921| (recogida en la naturaleza)
+922|Terminado: {1} ({2}).
+923|{1} sufrió una herida y dejó la caza.
+924|{1} cazó el primer ciervo.
+925|primera caza
+926|¡{1} logró una presa: {2}!{3}
+927| Se llevarán a casa {1} de carne, {2} de piel cruda y {3} de hueso.
+928|Cazó esta presa: {1}.
+929| (caza)
+930| le quitó la vida
+931|Con heridas graves, dejó la lucha.
+932|{1} tiene heridas graves y se retira. Los heridos no luchan hasta sanar.
+933|{1} pescó el primer pez.
+934|Volvió de explorar.
+935|Pintó escenas de caza en la pared de la cueva.
+936|{1} adornó con pinturas la pared de la cueva. Dará cultura cada día.
+937|{1} apagó el fuego.
+938|Apagó un fuego.
+939|Enterró a {1}.
+940|{1} descansa en paz. La tribu siente algo de alivio.
+941|El arroyo se heló: {1} rompe el hielo para sacar agua y tarda mucho. Un pozo da agua también en invierno.
+942|{1} trae agua {2}.
+943|La primera vasija está hecha: evita que se estropeen {1} de comida.
+944|La tierra de un campo está cansada. Déjala descansar desde su ficha.
+945|Primera cosecha: {1} {2}.{3}
+946| El grano se come en gachas; si lo mueles y horneas pan, alimenta más.
+947|primera herramienta hecha
+948|Se cosió la primera armadura de cuero. Con ella, cazadores y guardias reciben menos heridas.
+949|primer abrigo cosido
+950|primera ropa cosida
+951|{1} amansó un bisonte: ahora un buey tira del arado y las cosechas crecerán.
+952|{1} amansó un animal: {2}.
+953|primer animal amansado
+954|Faltan 5 días para el invierno.
+955|{1} comida
+956|{1} leña
+957|mañana
+958|en {1} {1:día|días}
+959|¡El invierno llega {1} y te falta {2}! {3}
+960|Añade recolectores, cazadores o leñadores.
+961|Se acabó: {1}.
+962|Ha llegado el invierno. La hoguera necesita {1} de leña al día.
+963|Empieza: {1}.
+964|Preparativos de invierno: hacen falta {1} de comida y {2} de leña hasta la primavera.
+965|La comida del invierno no cabe en el almacén ({1} hacen falta, caben {2}): construye un almacén o mejóralo a granero.
+966|Los cultivos sin cosechar se helaron.
+967|Un campo de tierra cansada quedó en descanso.
+968|El campo en descanso está listo para sembrar de nuevo.
+969|No hay bastante comida: ¡{1} {1:persona pasó|personas pasaron} hambre!
+970|Se acabó la comida. ¡La tribu tiene hambre!
+971|No queda leña: no se cocina, y la comida cruda trae más enfermedades.{1}
+972|No queda leña, la hoguera se apagó. ¡La tribu pasa frío!{1}
+973|{1} de carne cruda se echó a perder.{2}
+974| Asigna un secador para secar la carne.
+975| Construye un Secadero.
+976| Progreso: Secar comida.
+977|{1} de comida se estropeó.{2}
+978| ¡Haz vasijas!
+979| Hacen falta más vasijas.
+980|{1} {1:aldeano no tiene|aldeanos no tienen} ropa y {1:puede|pueden} enfermar por el frío.{2}
+981| Cose ropa en la Sastrería.
+982| Progreso: Ropa de piel.
+983|{1} sanó sin ayuda.
+984|La enfermedad pasó.
+985|murió de enfermedad
+986|Enfermó.
+987|El agua del arroyo puede traer enfermedades. La del pozo es limpia.{1}
+988| Progreso: Cavar pozos.
+989|{1} enfermó.{2}
+990| Construye una Choza sanadora.
+991| Progreso: Hierbas curativas.
+992|la población llegó a {1}
+993|otro año superado
+994|Se habían acabado las semillas: los ancianos recogieron 4 puñados de cebada silvestre.
+995|Muy pocos campos: {2} {2:casilla|casillas} de campo para {1} {1:persona|personas}. Si este año no {3:se prepara|se preparan} {3} {3:casilla|casillas} más, la comida quizá no dure todo el invierno.
+996|honrar a los ancestros
+997|registros sellados
+998|los ancianos transmiten su saber
+999|La caravana del mercader siguió su camino.
+1000|Los exploradores avisan: ¡un gran ejército saqueador llegará en {1} {1:día|días}! Prepara cazadores, armas y torres.{2}
+1001| La lista de preparativos está arriba a la derecha.
+1002|¡{1:Queda|Quedan} {1} {1:día|días} para el gran asalto!
+1003|Los guerreros de {1} se han puesto en marcha. ¡Mañana puede haber un asalto!
+1004|Se vio a lo lejos el humo de una tribu extraña. ¡Mañana puede haber un asalto!
+1005|murió de frío
+1006|murió de hambre
+1007|murió de sed
+1008|murió de vejez
+1009|Nació un bebé: {1}
+1010|{1} y {2} tuvieron un bebé: {3}
+1011|Nació junto a la hoguera.
+1012|Para que nazcan más bebés hace falta una choza.
+1013|Estamos en paz con todos los vecinos; no hubo asalto.
+1014|Empezó a llover: los campos crecen rápido, los aldeanos caminan despacio.
+1015|¡Sequía! Los arbustos no dan bayas, los campos crecen despacio.
+1016|¡Invierno duro! Se gastan más leña y comida, los lobos tienen hambre.
+1017|¡{1} {1:lobo se acerca|lobos se acercan} aullando a la aldea!{2}
+1018| Los cazadores salen a defender, quienes están lejos vuelven a casa.
+1019| Los aldeanos se refugiarán junto al fuego y en las chozas.
+1020|Los lobos no pueden acercarse al fuego ni cruzar cercas.
+1021|cayó ante los lobos
+1022|Fuera del mapa.
+1023|Este lugar aún no está explorado.
+1024|No se puede construir en el agua.
+1025|No se puede construir en una colina rocosa.
+1026|Aquí ya hay un edificio.
+1027|Aquí hay un árbol: tálalo antes.
+1028|Aquí hay una roca: rómpela antes.
+1029|Aquí hay un arbusto: recógelo antes.
+1030|Este sitio está ocupado.
+1031|Este es un lugar especial: no se puede construir encima.
+1032|Este es un lugar de nuestra historia: no se puede construir encima.
+1033|Demasiado cerca de la tierra de la tribu vecina.
+1034|La choza de pesca se construye junto al agua.
+1035|Aquí no se puede construir.
+1036|Faltan materiales.
+1037|Nuestra tribu
+1038|Ahora se llama {1} (antes {2}).
+1039|Tras la lluvia salió un arcoíris sobre la aldea.
+1040|Una noche de invierno, luces verdes bailaron en el cielo y la nieve brilló en muchos colores.
+1041|+{1} saber: {2}
+1042|Gran desbroce
+1043|Se despeja una ladera con árboles y se prepara para cultivar.
+1044|En busca de mineral
+1045|Los maestros buscan en las montañas vetas de piedra verde.
+1046|Se construye un gran horno para fundir cobre y estaño.
+1047|{1} madera, {2} piedra, {3} comida, {4} saber
+1048|esta edad no tiene preparación
+1049|esta partida no tiene condiciones de edad
+1050|la condición de inviernos está cumplida
+1051|antes las otras condiciones:
+1052|se alcanzó el límite de preparación de esta edad ({1} {1:invierno|inviernos})
+1053|otra vez en {1} {1:día|días}
+1054|faltan materiales o saber
+1055|{2}, {3} {3:invierno|inviernos} más cerca gracias a: {1}.
+1056|Avances de esta edad
+1057|Sobrevive inviernos
+1058|Población
+1059|Levanta un tótem (la gran obra de esta edad)
+1060|Cultura
+1061|2 menhires (la gran obra de esta edad)
+1062|Casillas de campo
+1063|4 casas largas (la gran obra de esta edad)
+1064|2 talleres (la gran obra de esta edad)
+1065|Antes
+1066|Antes:
+1067|Antes {1} {1:avance|avances} de esta edad ({2}/{3})
+1068|Hacen falta {1} de mineral de cobre ({2}/{3}, del mercader)
+1069|Hacen falta {1} de estaño ({2}/{3}, del mercader o de expediciones)
+1070|La aldea aún no está lista
+1071|Nueva edad: ¡{1}! Modo de vida: {2}. {3}
+1072|El clima se calienta: han aparecido manadas de cabras, ovejas y jabalíes.
+1073|¡Tu tribu llegó a la Edad del Cobre! Lo siguiente son la Edad del Bronce y el monumento de piedra.
+1074|¡El bronce se funde en los hornos! Tu tribu llegó a la Edad del Bronce.
+1075|Aprendido: {1}. {2}
+1076|Los ancianos hablan del camino de la tribu. Mañana elegirás una fe.
+1077|sílex o hueso
+1078|lingotes de bronce, sílex o hueso
+1079| (tienes piel cruda: {1})
+1080|Construye una Curtiduría
+1081|asigna un curtidor
+1082| (la traen los cazadores)
+1083|{1} a la espera: hace falta {2}{3}.
+1084|Los animales que huyeron por el exceso de caza no volvieron esta primavera.
+1085|Mamuts, rinocerontes lanudos, renos y ciervos gigantes se fueron al norte. La Edad de Hielo ha terminado.
+1086|Sufrió heridas graves.
+1087|¡Un oso cavernario ronda la aldea! La gente cercana corre, los cazadores pueden detenerlo.
+1088|primer oso avistado
+1089|cayó ante un oso cavernario
+1090|¡Asalto de la tribu {1}!
+1091|¡Asalto!
+1092|{1} {1:guerrero extraño ataca|guerreros extraños atacan} la aldea.{2}
+1093| Los cazadores salen a defender.
+1094| Los aldeanos se refugiarán en las chozas.
+1095|¡Los saqueadores robaron {1} de comida y {2} de madera!
+1096|¡Asalto repelido!
+1097|Los saqueadores robaron y se fueron. Hacen falta más cazadores, torres y muros.
+1098|gran asalto repelido
+1099|¡El gran asalto fue repelido! El nombre de la tribu corre por todas partes.
+1100|El gran asalto fue repelido.
+1101|primer asalto repelido
+1102|¡Los saqueadores derribaron {1}!
+1103|una cerca
+1104|una empalizada
+1105|una muralla
+1106|cayó ante los saqueadores
+1107|Mató a un oso cavernario.
+1108|Derribó a un saqueador.
+1109|Mató a un lobo.
+1110|¡{1} mató al oso cavernario!
+1111|Perros
+1112|primera caza del oso
+1113|¡Ha caído el líder saqueador!
+1114|¡Los saqueadores están vencidos y huyen!
+1115|{1} mató a un lobo.
+1116|Un perro
+1117|primer lobo abatido
+1118|Llegó un perro a la choza de caza.
+1119|El campo se quitó. Se recuperó {1} de madera.
+1120|Derribado: {1}.{2}
+1121| Se recuperó la mitad de los materiales.
+1122| Se recuperaron los materiales.
+1123|No se puede mover aquí.
+1124|En traslado: {1}; los aldeanos lo levantarán de nuevo en el otro sitio.
+1125|No hay sitio para este oficio.
+1126|Nuevo oficio de {1}: {2}.
+1127|No se puede ir ahí.
+1128|{1} va hacia allí.
+1129|No hay camino hasta ahí.
+1130|Equilibrio
+1131|Comida
+1132|Obras
+1133|Defensa
+1134|Regla automática: un aldeano recibió el oficio {1}.
+1135|la aldea pasa apuros, hay pocas amenazas
+1136|alto
+1137|Llega a {1} habitantes
+1138|Agranda los campos a {1} {1:casilla|casillas}
+1139| (vez {1})
+1140|Mejora una choza a casa larga
+1141|Mejora un almacén a granero
+1142|Guarda {1} {2}
+1143|Trae {1} {1:presa|presas} a casa
+1144|Pesca {1} {1:pez|peces}
+1145|Recoge {1} {1:cosecha|cosechas}
+1146|Amansa {1} {1:animal|animales}
+1147|Celebra {1} {1:ritual|rituales}
+1148|Sube la cultura a {1}
+1149|Logra un nuevo avance
+1150|Descubre un nuevo lugar especial
+1151|Pasa el invierno sin ninguna muerte
+1152|Campos:
+1153|Se acabó el tiempo: {1}. La tribu eligió otro objetivo.
+1154|Objetivo perdido: {1}.
+1155|, la tribu lo celebra
+1156|, +{1} comida
+1157|, +{1} madera
+1158|objetivo cumplido ·
+1159|¡No quedan flechas en la torre!
+1160|Que un artesano haga flechas nuevas.
+1161|Construye un Taller, allí se hacen las flechas.
+1162|Vio el humo de nuestro fuego, vino y se unió a la tribu.
+1163|Vieron el humo de nuestro fuego y se unen a la tribu: {1}.{2}
+1164| ¡Alguien viene con una enfermedad!
+1165|Epidemia
+1166|Una tos de las tierras vecinas ha llegado a nuestra hoguera. {1} {1:aldeano enfermó|aldeanos enfermaron} y se extiende.
+1167|Llevar a los enfermos a una carpa aparte (no se extiende, la tribu se entristece)
+1168|Que el chamán rece (10 de comida)
+1169|No hacer nada
+1170|Nube de langostas
+1171|El cielo se ha oscurecido: una nube de langostas cae sobre los campos.
+1172|Ahuyentarlas con humo (10 de madera)
+1173|Esperar a que pase
+1174|Fiesta de la cosecha
+1175|Fiesta de primavera
+1176|La cosecha está dentro, el invierno llama a la puerta.
+1177|La nieve se ha derretido, las manadas han vuelto.
+1178|La tribu quiere bailar alrededor de la hoguera. El trabajo se detiene hasta el mediodía; llegan felicidad, amistad y cultura.
+1179|Hacer la fiesta ({1} de comida)
+1180|Este año no
+1181|El camino de la tribu
+1182|Los ancianos preguntan a qué espíritu seguiremos. Esta elección es para siempre.
+1183|Pelea
+1184|{1} y {2} se han peleado otra vez. La aldea se parte en dos; cada cual toma partido.
+1185|Hacer las paces: un banquete (8 de comida)
+1186|Que hablen los ancianos
+1187|No meterse
+1188|Familia migrante
+1189|Una familia de {1} ha llegado a nuestra hoguera. Trae {2} de comida.{3}{4} Puede que alguien tenga una enfermedad.
+1190| No hay sitio en las chozas para todos, habrá apreturas.
+1191| Cuidado: nuestra comida no durará todo el invierno.
+1192|Aceptar
+1193|Dar comida y despedirlos (10)
+1194|Extraños con hambre
+1195|Unos extraños que pasaron un invierno duro piden comida. A cambio ofrecen compartir lo que saben.
+1196|Dar comida (20)
+1197|Ofrenda a los espíritus
+1198|Con el invierno cerca, los ancianos quieren una ofrenda para los espíritus. La tribu la espera.
+1199|Hacer la ofrenda (15 de comida)
+1200|No hacerla
+1201|Planta curativa
+1202|Un recolector dice que vio plantas curativas en un valle lejano. Traerlas lleva un día.
+1203|Enviar al recolector
+1204|Dejarlo
+1205|Gran caza
+1206|Los cazadores vieron una gran manada a lo lejos. Seguirla trae mucha carne, pero es peligroso.
+1207|Ir de caza
+1208|No arriesgarse
+1209|Voces del pasado

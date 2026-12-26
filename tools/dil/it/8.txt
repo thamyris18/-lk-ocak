@@ -1,0 +1,95 @@
+3812|cuoio
+3813|miele
+3814|fibra
+3815|farina
+3816|frecce
+3817|sale
+3818|stagno
+3819|Lingua
+3820|bebè
+3821|gratis
+3822|notte
+3823|è scesa la notte
+3824|Niente
+3825|niente
+3826| (tribù)
+3827|{1}/{2} {2:livello|livelli}
+3828|{1} cibo basta
+3829|Dai {1} {2}, prendi {3} {4}
+3830|{1} grano e farina
+3831|{1} e {2} ora fanno coppia.
+3832|malattia
+3833|pericoloso
+3834|pericolo
+3835|timido
+3836|basta
+3837|manca
+3838|fatto
+3839|serve
+3840|ignoto
+3841|in piedi: 
+3842| (fatto)
+3843|fatto
+3844| (in costruzione)
+3845|a riposo
+3846|Crisi: 
+3847|Pianta selvatica: 
+3848|pieno: 
+3849| (riparazione)
+3850|boscaiolo
+3851|essiccatore
+3852|acquaiolo
+3853|lupi
+3854|Semi: 
+3855|Racconti: 
+3856|Obiettivo: 
+3857|Obiettivi:
+3858|Madre 
+3859|madre
+3860|evento
+3861|Storia
+3862|storia
+3863|in viaggio
+3864| in viaggio
+3865| da trovare
+3866| (semi)
+3867|Stirpe: 
+3868|bolle
+3869|Media {1}
+3870|Licenza: 
+3871|così così
+3872|felice
+3873|infelice
+3874|in tensione
+3875|in pace
+3876|età adulta
+3877|caccia
+3878|caccia e pesca
+3879|salute
+3880| da togliere
+3881|raccolta
+3882|latte
+3883|amicizia
+3884|fratello/sorella
+3885|coniuge
+3886|carovana
+3887|spedizione
+3888|prima volta: {1}
+3889|prima caccia: {1}
+3890|agnello
+3891|volpe
+3892|castoro
+3893|con erbe
+3894|con miele
+3895|senza erbe
+3896|Casa
+3897|{1} {1:bue|buoi}
+3898|Costo
+3899|{1} {1:contadino|contadini}
+3900|{1} {1:seme|semi}
+3901|n. {1}
+3902|Che bello rivederti
+3903|Skranji · Font Diner. Aggiunte le lettere turche e polacche.
+3904|Caratteri per le altre lingue
+3905|Noto Sans (Google, Adobe) e Underdog (Sergey Steblina, Jovanny Lemonad)
+3906|Caratteri (OFL 1.1)

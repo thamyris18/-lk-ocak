@@ -1,0 +1,512 @@
+2340|Male diese Nacht an die Wände: Gewinne 50 Kultur
+2341|Das Junge lief los und schmiegte sich an seine Mutter. Die alte Löwin sah den Trupp lange an. Niemand rührte sich. Dann wandte sie den Kopf und ging in ihren Bau. {u} flüsterte: “Sie kannte uns.”
+2342|Ihr jedes Jahr etwas geben
+2343|Wir versprachen, Schwarzer Klaue jedes Jahr einen Anteil zu lassen.
+2344|Der versprochene Anteil: Bring 3 Wild heim
+2345|Diese Nacht an die Wände malen
+2346|Wir malten die Nacht, in der wir der Löwin begegneten, an die Wände.
+2347|Gewinne 50 Kultur für die Wandbilder
+2348|Die stille Wächterin
+2349|Im Winter kam das erste Wolfsrudel dem Dorf nahe. Aus dem Dunkel erhob sich das alte Brüllen, und die Wölfe stoben davon. Schwarze Klaue streift nun an unserer Grenze.
+2350|Das Fell von Schwarzer Klaue
+2351|Das große schwarze Fell hängt nun in der Jagdhütte. Die Jungen gehen nicht jagen, ohne es zu berühren. {u} ließ die Löwenjungen eigenhändig hinter dem Berg frei.
+2352|Etwas Fleisch ins Dunkel legen
+2353|Schwarze Klaue wurde zur stillen Wächterin unserer Grenze. Wölfe kommen seltener.
+2354|Singt das Lied der Jäger
+2355|Das Fell von Schwarzer Klaue gibt den Jägern Kraft.
+2356|Handabdrücke
+2357|Die Hände an der Wand
+2358|Beim Spielen fand {c} eine Höhlung zwischen den Felsen. Ihre Wand ist voll von Hunderten roter Handabdrücke. Der kleinen Hand ganz unten fehlt der kleine Finger. {y} hörte das und versteckte eine Hand: Auch dort fehlt einer.
+2359|Mit einer Fackel hinein
+2360|Wir brachen auf, um die Höhle voller Handabdrücke zu finden.
+2361|Schicke einen Trupp zur Höhle der Hände
+2362|Den Ort der Alten nicht stören
+2363|Wir legten Steine an den Eingang der Höhle und ließen die Alten ruhen.
+2364|Was die Farbe erzählt
+2365|Im Fackelschein fügten sich die Bilder zusammen: erst ein Dorf, dann ein steigender Fluss, fliehende Menschen und zuletzt ein Stein, auf den ein Keim gemalt ist. {y} legte zitternd eine Hand auf den kleinen Abdruck. Sie passte genau.
+2366|Den Stein mit dem Keim suchen
+2367|Wir brachen auf, um den Stein mit dem Keim zu finden.
+2368|Schicke einen Trupp zum Keimstein
+2369|Erst unsere Hände dazusetzen
+2370|Wir setzten unsere eigenen Handabdrücke neben die alten.
+2371|Gewinne 40 Kultur für die Handabdrücke
+2372|Unter dem Stein
+2373|Unter dem Keimstein lag ein Topf, mit Ton verschlossen und voller Samen. Auf dem Ton ist noch ein kleiner Handabdruck. Wer ihn versteckte, wollte, dass er eines Tages gefunden wird.
+2374|Als unsere Farbe trocken war, rief {c}: Die alten Hände zeigen alle in dieselbe Richtung! Dort stand ein Stein, auf den ein Keim gemalt war, und darunter ein mit Ton verschlossener Topf. Er war voller Samen.
+2375|Die Samen auf unser Feld säen
+2376|Wir säten die Samen der Alten auf unser Feld.
+2377|Bring 3 Ernten mit den Samen der Alten ein
+2378|Die Hälfte den Nachbarn geben
+2379|Wir teilten die Samen der Alten mit den Nachbarn.
+2380|Lege 100 Nahrung für das Samenfest zurück
+2381|Der fehlende Finger
+2382|Endlich erzählte {y} die Geschichte: “In der Nacht, als der Fluss über die Ufer trat, trug mich meine Mutter auf dem Rücken aus dieser Höhle. In jener Nacht verlor ich meinen Finger. Sie sagte immer: Lass eine Spur zurück, dann findest du den Weg heim.” Am Feuer sprach niemand ein Wort.
+2383|Die Höhle neu bemalen
+2384|Wir frischten die verblassten Handabdrücke mit Ocker auf.
+2385|Lieder vom Ocker: Gewinne 60 Kultur
+2386|Der Mutter einen Stein setzen
+2387|Wir errichteten den Stein der Mütter am Eingang der Höhle.
+2388|Lege 90 Stein für den Stein der Mütter zurück
+2389|Neue Hände
+2390|Das ganze Dorf versammelte sich in der Höhle. Von Alt bis Jung tauchten alle eine Hand in Farbe und drückten sie an die Wand. {y} ging als Letztes und setzte einen Abdruck neben den der Mutter.
+2391|Das ganze Dorf versammelte sich in der Höhle, und auch die Nachbarn kamen, denen wir Samen gaben. Alle drückten eine Hand an die Wand; nun sind dort die Hände dreier Herdfeuer. {y} setzte einen Abdruck neben den der Mutter.
+2392|Auch jedes Neugeborene soll das tun
+2393|Die Hand jedes Neugeborenen wird an die Höhlenwand gedrückt. Niemand wird vergessen.
+2394|Der Weg des Schattens
+2395|{c} legte jeden Morgen einen Kiesel an den Schatten des Menhirs. Über das Jahr zogen die Kiesel dieselbe Kurve und kamen zurück. Der Schamane war begeistert: “Hat die Sonne einen Weg, dann hat sie auch ein Zuhause.”
+2396|Der Sonne ein Steinhaus bauen
+2397|Wir beschlossen, der Sonne einen Steinkreis zu bauen.
+2398|Stecke den Platz des Kreises mit Pfählen ab
+2399|Steine nützen auf dem Feld mehr
+2400|Wir gaben den Kreis auf und brachten die Steine auf die Felder.
+2401|Welcher Stein?
+2402|Die Pfähle stehen, die Seile sind gespannt. Nun brauchen wir Stein. In der Nähe gibt es viel grauen Fels. Doch {y} erinnert sich aus Kindertagen an blaue Steine an einem fernen Hang, die klingen, wenn man sie anschlägt.
+2403|Der graue Fels hier genügt
+2404|Wir wählten die grauen Felsen für den Kreis.
+2405|Lege 220 Stein für den Kreis zurück
+2406|Die klingenden blauen Steine suchen
+2407|Wir brachen auf, um die blauen Steine am fernen Hang zu finden.
+2408|Schicke einen Trupp zum Blausteinhang
+2409|Die wandernden Steine
+2410|Selbst der kleinste Stein wiegt mehr als zehn Menschen. Die Meister wollen Schlitten und gefettete Stämme. Die Jungen wollen Schulter an Schulter ziehen; sie haben sogar ein Lied dafür gemacht.
+2411|Schlitten und Rollen bauen
+2412|Wir bewegten die Steine auf Schlitten.
+2413|Lege 240 Stein für die Rampe zurück
+2414|Alle zusammen ziehen
+2415|Wir zogen die Steine singend, Schulter an Schulter.
+2416|Lieder vom Steineziehen: Gewinne 80 Kultur
+2417|Neugierige Nachbarn
+2418|Von fernen Herdfeuern kamen Leute, als sie hörten, dass die Steine wandern. Manche brachten Seile, manche Nahrung. Jemand fragte: “Die Sonne geht für uns alle auf. Könnte ein Stein unserer sein?”
+2419|Der Kreis gehört allen
+2420|Jeder Nachbar setzte einen Stein in den Kreis.
+2421|Halte 2 Rituale im Kreis ab
+2422|Dieser Kreis gehört uns
+2423|Wir errichteten den Kreis nur für unser eigenes Volk.
+2424|Erstes Licht
+2425|Am längsten Tag des Jahres warteten alle im Dunkeln. Die Sonne ging genau zwischen zwei Steinen auf, und ihr Licht fiel auf den Altar in der Mitte. {c} flüsterte: “Sie ist nach Hause gekommen.”
+2426|Am längsten Tag des Jahres warteten alle im Dunkeln. Die Sonne ging genau zwischen zwei Steinen auf; einer nach dem anderen klangen die blauen Steine, als sie warm wurden. {c} flüsterte: “Sie ist nach Hause gekommen.”
+2427|Grüßt die Sonne
+2428|Der Steinkreis ist vollendet. Er gibt jeden Tag Kultur.
+2429|Dem Lied der Steine lauschen
+2430|Der klingende Steinkreis ist vollendet. Er gibt jeden Tag viel Kultur.
+2431|Das schmelzende Eis
+2432|Kaltes Wasser im Hochsommer
+2433|Mitten im Sommer fließt der Bach eiskalt und trüb. Die Wasserträger sagen, er steigt jeden Tag um einen Finger. {y} blickte zum Berg: “Der große Winter schmilzt.”
+2434|Zur Quelle gehen
+2435|Wir brachen auf, um die Quelle des kalten Wassers zu finden.
+2436|Schicke einen Trupp zur Eiswand
+2437|Der Bach kennt seinen Weg
+2438|Wir überließen das steigende Wasser sich selbst.
+2439|Der See hinter dem Eis
+2440|Am Ende des Tals steht eine riesige Wand aus Eis. Dahinter hat sich ein See gestaut, dessen Ende man nicht sieht, und die Wand bekommt Risse. Eines Tages bricht sie, und all das Wasser stürzt ins Tal.
+2441|Dem Wasser einen Weg graben
+2442|Wir gruben einen Kanal, um das Wasser vom Dorf wegzulenken.
+2443|Lege 240 Holz zum Stützen des Kanals zurück
+2444|Die Vorräte nach oben bringen
+2445|Wir brachten die Vorräte in ein neues Lagerhaus auf der Höhe.
+2446|Baue ein neues Lagerhaus
+2447|Das Knacken
+2448|Nachts kam vom Berg ein Grollen wie Donner, doch es gab keine Wolken. Die Eiswand hat sich bewegt. Die Zeit wird knapp, das Dorf hat Angst.
+2449|Alle an die Arbeit
+2450|Wir arbeiteten Tag und Nacht.
+2451|Lege 240 Stein für den Damm zurück
+2452|Den Geist des Berges besänftigen
+2453|Wir hielten Zeremonien für den Geist des Berges ab.
+2454|Halte 2 Rituale für den Berg ab
+2455|Das Wasser kommt
+2456|Im Morgengrauen brach die Wand. Das Wasser kam wie ein brauner Berg, bog in unseren Kanal und toste am Dorf vorbei. Niemand trug auch nur einen Kratzer davon. Nun liegt ein neuer See im Tal.
+2457|Im Morgengrauen brach die Wand. Das Wasser füllte das Tal, doch die Vorräte lagen hoch, und alle erreichten den Hügel. Als das Wasser wich, blieb weiche, pechschwarze Erde zurück.
+2458|Den Schlamm auf die Felder tragen
+2459|Wir verteilten die schwarze Erde der Flut auf den Feldern.
+2460|Bring 6 Ernten aus der schwarzen Erde ein
+2461|Fische in den neuen See setzen
+2462|Wir trugen Fische in Netzen zum neuen See.
+2463|Fange 30 Fische im neuen See
+2464|Neue Erde
+2465|Das Eis hatte ein kahles Tal hinterlassen. In diesem Frühling wuchs dort das erste Gras. {y} zerrieb die schwarze Erde in der Hand: “Der Winter hat seine Schuld bezahlt.”
+2466|Der neue See
+2467|In diesem Frühling wimmelt der neue See von Fischen. Selbst die Kraniche änderten ihren Weg und landeten an seinem Ufer. {y} lachte: “Der Winter hat seine Schuld bezahlt.”
+2468|Dankt der Erde
+2469|Die schwarze Erde hat unsere Felder fruchtbar gemacht.
+2470|Dankt dem Wasser
+2471|Der See, den das Eis hinterließ, ist voller Fische.
+2472|Der stille Hirte
+2473|Die Flöte auf dem Bergrücken
+2474|In der Dämmerung klang Flötenspiel über den Bergrücken. Jemand Junges mit zwanzig Ziegen blieb vor dem Dorf stehen. Wir fragten nach Namen und Heimat. Es kam keine Antwort, nur Musik.
+2475|Ans Feuer einladen
+2476|Wir luden den Hirten, der nicht spricht, an unser Feuer ein.
+2477|Lege 90 Nahrung für Hirte und Herde zurück
+2478|Der stille Hirte ging vor dem Morgen; die Melodie blieb im Dorf.
+2479|Sprechende Melodien
+2480|Seit Tagen kein einziges Wort, doch {c} fiel auf: Jede Melodie sagt etwas. Eine heißt Wasser, eine Wolf, eine Mutter. Letzte Nacht erklang bis zum Morgen dieselbe: Wolf, Wolf, Mutter.
+2481|Zum Herkunftsort des Hirten gehen
+2482|Wir schickten einen Trupp dorthin, wo der stille Hirte herkam.
+2483|Schicke einen Trupp hinter den Bergrücken
+2484|Die Sprache der Melodien lernen
+2485|Die Kinder lernten die Melodien des Hirten, eine nach der anderen.
+2486|Gewinne 70 Kultur beim Lernen der Melodien
+2487|Der Name ist Alaz
+2488|Wir fragten mit den Melodien, die wir gelernt hatten, und die Antwort kam als Musik. Der Name ist Alaz. Wölfe hatten das Gehege überfallen; die Mutter sagte “Rette die Herde” und schickte ihr Kind fort. Drei Tage Marsch, ohne sich umzusehen.
+2489|Das zerstörte Gehege
+2490|Der Trupp fand hinter dem Bergrücken ein zerstörtes Gehege, am Tor hing eine zerbrochene Flöte: die Flöte der Mutter. Bei ihrem Anblick flossen beim Hirten zum ersten Mal Tränen. In die Flöte war ein Name geschnitzt: Alaz.
+2491|Hier ein Gehege für die Herde bauen
+2492|Wir machten im Dorf Platz für die Ziegen von Alaz.
+2493|Baue ein Gehege für die Herde von Alaz
+2494|Lege 150 Holz für das Gehege zurück
+2495|Die Wölfe verfolgen
+2496|Wir jagten die Wölfe, die Alaz überfallen hatten.
+2497|Schaffe 5 Jagden, um die Wölfe abzuschneiden
+2498|Nacht der Wölfe
+2499|Die Wölfe nahmen Witterung auf und kamen. Alaz trat vor den Zaun und spielte jene Melodie. Die Ziegen reihten sich lautlos auf. Die Wölfe lauschten lange, dann drehten sie um und gingen. Niemand wagte zu atmen.
+2500|Die Melodie den Kindern beibringen
+2501|Alaz brachte den Kindern die Wolfsmelodie bei.
+2502|Die Wolfsmelodie: Gewinne 90 Kultur
+2503|Jede Nacht am Feuer lauschen
+2504|Nachts machten wir am Gehege ein Feuer und lauschten Alaz.
+2505|Lege 170 Holz für das Feuer am Gehege zurück
+2506|Das erste Wort
+2507|Eines Morgens blies {c} verkehrt herum in die Flöte. Das ganze Dorf lachte über den Ton. Auch Alaz lachte und sprach die ersten Worte, die wir je hörten: “So nicht. Schau.”
+2508|Bleib und werde unser Hirte
+2509|Alaz
+2510|Kam mit einer Herde und wurde Hirte des Dorfes.
+2511|Alaz blieb im Dorf. Unsere Herden ziehen nun zum Klang der Flöte.
+2512|Der Weg ist dein, die Tür bleibt offen
+2513|Alaz zog mit der Herde weiter und kommt in jeder Jahreszeit vorbei, um Wolle und Käse zu bringen.
+2514|Die grüne Flamme
+2515|{c} warf einen Stein ins Feuer, und die Flamme wurde grün. Am Morgen lag in der Asche ein sonnenfarbener Tropfen, groß wie ein Finger: Kupfer! Und glänzender als das des Händlers.
+2516|Wo hast du diesen Stein gefunden?
+2517|Wir brachen auf, um herauszufinden, woher der Stein der grünen Flamme kam.
+2518|Schicke einen Trupp zum Grünsteinhang
+2519|Der Tropfen genügt uns
+2520|Wir jagten der grünen Flamme nicht nach; den Kupfertropfen behielten wir.
+2521|Der Bauch des Berges
+2522|Am Hang läuft eine armdicke grüne Ader in den Berg hinab. Drinnen ist es eng und dunkel. {u} sieht die Lehrlinge an und überlegt.
+2523|Mit Stützen in die Tiefe graben
+2524|Wir trieben einen Stollen mit Holzstützen in den Berg.
+2525|Lege 320 Holz für die Stollenstützen zurück
+2526|Geduldig oben sammeln
+2527|Wir bauten die Ader ohne Eile von oben ab.
+2528|Trage 320 Stein fort, um den Hang freizulegen
+2529|Der fremde Schmelzer
+2530|Aus einem fernen Land kam ein alter Schmelzer namens Daru, die Hände voller Brandnarben. “Euer Stein ist gut, euer Ofen ist schlecht”, sagte Daru. “Gebt mir den Winter über zu essen, dann lehre ich euch, was ich weiß.”
+2531|Der Einsturz
+2532|Im Stollen krachte es, und zwei Lehrlinge waren eingeschlossen. In dem Moment kam ein alter Schmelzer namens Daru vorbei, warf den Korb hin und rannte zum Graben. Die Lehrlinge sind gerettet; Daru möchte bleiben und lehren.
+2533|Unser Tisch steht den Winter offen
+2534|Daru blieb den ganzen Winter an unserem Herdfeuer.
+2535|Was Daru lehrte: Gewinne 150 Kultur
+2536|Wer arbeitet, isst: Trag Steine mit uns
+2537|Daru arbeitete mit uns, Schulter an Schulter.
+2538|Lege 340 Stein für den neuen Ofen zurück
+2539|Das Geheimnis des Meisters
+2540|Daru ist krank geworden. {u} sitzt am Lager. Der alte Meister flüsterte ein letztes Geheimnis: den Weg der Luft, die in den Ofen geblasen wird. “Behaltet es, und ihr werdet reich. Teilt es, und man wird sich an euch erinnern.”
+2541|Es alle Nachbarn lehren
+2542|Wir teilten Darus Geheimnis mit allen Nachbarn.
+2543|Halte 3 Rituale zum Andenken an Daru ab
+2544|Das Geheimnis bleibt bei uns
+2545|Wir behielten Darus Geheimnis für uns.
+2546|Lege 360 Holz für den großen Ofen zurück
+2547|Darus Ofen
+2548|Der Frühling kam, und Darus Ofen wurde zum ersten Mal angezündet. Die Flamme wurde grün, dann weiß. Die Lehrlinge verstummten, als das Kupfer in die Form lief. Im Lehm des Ofens ist noch der Handabdruck des Meisters.
+2549|Gebt der ersten Axt einen Namen
+2550|Darus Geheimnis blieb bei uns. Alle Handwerker arbeiten etwas schneller.
+2551|Die Nachbarn, die Daru lehrte, schicken uns ab und zu Kupfer.
+2552|Das große Wasser
+2553|Die rauschende Muschel
+2554|Zum Abschied schenkte der Händler {c} eine kleine Muschel. Hält man sie ans Ohr, rauscht darin Wasser, das nie aufhört. “Von dort, wo der Fluss endet”, sagte der Händler. Dass der Fluss endet, hatte noch niemand gehört.
+2555|Dieses Wasser ansehen
+2556|Wir beschlossen nachzusehen, wo der Fluss endet.
+2557|Lege 300 Holz für das große Floß zurück
+2558|Die Muschel ist ein Spielzeug
+2559|Wir ließen den Kindern die Muschel und brachen nicht auf.
+2560|Wer soll gehen?
+2561|Das Floß liegt bereit am Ufer, am Mast ein gestreiftes Tuch. Die Jungen machen sich schon bereit. Die Meister sagen, ohne jemanden, der die Strömung kennt, sei es Wahnsinn.
+2562|Die Jungen sollen gehen
+2563|Wir schickten die Jungen zum großen Wasser.
+2564|Lege 220 Nahrung für die Fahrt zurück
+2565|Die Meister sollen gehen
+2566|Wir schickten erfahrene Meister zum großen Wasser.
+2567|Der Aufbruch
+2568|Der Proviant ist auf dem Floß. Das ganze Dorf will die Reisenden zum Wasser begleiten. {y} strich allen Ocker auf die Stirn, damit das Wasser sie erkennt.
+2569|Alle zusammen verabschieden
+2570|Das ganze Dorf verabschiedete die Reisenden.
+2571|Bring die Reisenden zum Floß
+2572|Still im Morgengrauen aufbrechen
+2573|Die Reisenden brachen still im Morgengrauen auf.
+2574|Keine Nachricht
+2575|Vierzehn Tage sind vergangen, und der Fluss bringt nur kahle Äste. Die Kinder der Reisenden gehen jeden Abend ans Ufer. Das Dorf will die Hoffnung nicht verlieren.
+2576|Jede Nacht am Ufer Feuer machen
+2577|Wir machten Feuer am Ufer, damit sie den Weg zurück finden.
+2578|Lieder vom Ufer: Gewinne 120 Kultur
+2579|Die Geister anrufen
+2580|Wir hielten Rituale für die Reisenden ab.
+2581|Halte 3 Rituale für die Reisenden ab
+2582|Die das Meer sahen
+2583|Am späten Nachmittag tauchte das Floß auf, alle waren an Bord! Ihre Gesichter waren weiß vom Salz. Sie erzählten von Wasser, das den Himmel berührt, und von Fischen, größer als eine Hütte. Niemand glaubte ihnen, alle hörten zu.
+2584|Am späten Nachmittag tauchte das Floß auf, alle waren an Bord! Die Jungen, die gegangen waren, kamen verändert zurück. Sie erzählten von Wasser, das den Himmel berührt, und von Fischen, größer als eine Hütte. Niemand glaubte ihnen, alle hörten zu.
+2585|Erzählt es jeden Winter
+2586|Die das Meer sahen, erzählen jeden Tag etwas Neues. Unsere Kultur wächst.
+2587|Allen eine Muschel schenken
+2588|Alle tragen eine Muschel. Das Dorf ist fröhlicher.
+2589|Der Sonnenstein
+2590|Der leere Karren
+2591|Auf der Wiese steht der Karren eines Händlers. Die Ladung ist da, aber kein Ochse und kein Mensch. Unter dem Rad kam ein honigfarbener Stein hervor; darin schläft eine Fliege mit offenen Flügeln.
+2592|Den Besitzer suchen
+2593|Wir brachen auf, um den Besitzer des leeren Karrens zu finden.
+2594|Schicke einen Trupp zum leeren Karren
+2595|Ladung nehmen und heimgehen
+2596|Wir nahmen die Ladung des verlassenen Karrens. Stolz war darauf niemand.
+2597|Zwei Spuren
+2598|Zwei Spuren führen vom Karren weg. Die eine sind laufende Füße, in den Wald. Die andere sind die schweren Schritte von zehn Männern, den Hügel hinauf. {u} befühlte den Boden: Beide sind drei Tage alt.
+2599|Der Spur in den Wald folgen
+2600|Wir folgten den Fußspuren, die in den Wald flohen.
+2601|Bring 4 Wild heim, während ihr den Wald absucht
+2602|Den Hügel von fern beobachten
+2603|Tagelang beobachteten wir die Leute auf dem Hügel von fern.
+2604|Lege 220 Holz für die Wachfeuer zurück
+2605|Der Händler im Baum
+2606|Oben in einer Eiche fanden wir den Händler Miro, hungrig und wütend. “Sie rauben alle aus, die Sonnensteine tragen”, sagte er, dann wurde seine Stimme leise: “Sie haben meine Tochter.”
+2607|Das Lager auf dem Hügel
+2608|Auf dem Hügel ist ein Lager von Banditen: zehn Männer, und in einer Ecke ein Mädchen mit gefesselten Händen. Auf dem Rückweg trafen wir seinen Vater Miro. “Sie wollen unseren Sonnenstein”, sagte er. “Sie haben meine Tochter.”
+2609|Das Mädchen freikaufen
+2610|Wir verhandelten mit den Banditen um Miros Tochter.
+2611|Lege 260 Nahrung als Lösegeld zurück
+2612|Nachts das Lager überfallen
+2613|Wir überfielen nachts das Lager der Banditen.
+2614|Schicke einen Trupp zum Banditenlager
+2615|Licht in der Hand
+2616|Das Mädchen ist im Dorf in Sicherheit. Es öffnete die Hand: Darin lag ein Sonnenstein, groß wie eine Faust. “Deshalb waren sie hinter uns her”, sagte es. “Nach Stürmen wird er am Nordufer angespült. Hätten wir einen Karren, würden wir wieder hinfahren.”
+2617|Wir überfielen das Lager lautlos; die Banditen ließen die Waffen fallen und flohen. Das Mädchen öffnete die Hand: ein Sonnenstein, groß wie eine Faust. “Den haben sie nie gefunden”, lachte es. “Hätten wir einen Karren, würden wir wieder ans Ufer fahren.”
+2618|Wir flicken den Karren, umsonst
+2619|Wir flickten Miros Karren umsonst.
+2620|Lege 260 Holz für Miros Karren zurück
+2621|Wir flicken ihn für einen Anteil
+2622|Wir flickten den Karren und verlangten einen Anteil an den Sonnensteinen.
+2623|Der Weg der Sonnensteine
+2624|Der Karren fuhr wieder los. Vor der Abreise stellte Miro am Dorfeingang einen Pfahl auf und band einen Sonnenstein an die Spitze. “Jeder Händler, der das sieht, weiß Bescheid”, sagte er. “Hier leben gute Menschen.”
+2625|Der Karren fuhr wieder los. Miro zählte unseren Anteil ab und ging, ohne uns die Hand zu geben. Doch seine Tochter blickte zurück und warf den Kindern den letzten Stein aus ihrer Hand zu.
+2626|Gute Reise
+2627|Händler kennen den Pfahl mit dem Sonnenstein. Sie kommen öfter ins Dorf.
+2628|Die Steine über die Türen hängen
+2629|Über den Türen leuchten Sonnensteine. Sie geben jeden Tag Kultur.
+2630|Der erwachende Berg
+2631|Der warme Bach
+2632|Seit Tagen fließt der Bach warm, und Fische treiben oben. Nachts glüht der Gipfel des fernen Berges rot. {y} kennt einen alten Spruch: “Wenn der Berg erwacht, wird der Himmel dunkel, und die Felder verstummen.”
+2633|Späher zum Berg schicken
+2634|Wir schickten Späher zum erwachenden Berg.
+2635|Schicke einen Trupp an den Fuß des Berges
+2636|Berge kümmern sich nicht um uns
+2637|Wir ließen den Berg in Ruhe. Wochenlang schliefen wir mit dem Geruch von Asche.
+2638|Der Atem des Berges
+2639|Am Hang brennt der Boden unter den Füßen, und aus den Rissen kommt Rauch, der nach faulen Eiern riecht. {u} legte ein Ohr an den Berg. “Drinnen bewegt sich etwas. Wir haben wenig Zeit.”
+2640|Dächer stützen und bleiben
+2641|Wir stützten die Dächer gegen den Ascheregen.
+2642|Lege 420 Holz zum Stützen der Dächer zurück
+2643|Kinder und Alte weit fortbringen
+2644|Wir brachten die Kinder und die Alten in ein Tal ohne Asche.
+2645|Lege 380 Nahrung für die Menschen im Tal zurück
+2646|Schwarzer Schnee
+2647|Am Mittag wurde der Himmel dunkel. Asche fiel wie Schnee, die Dächer ächzten, aber hielten. {c} pustete auf eine Handvoll davon: “Es ist Schnee, aber trocken.” Niemand lachte. Die Felder liegen unter einer grauen Decke.
+2648|Am Mittag wurde der Himmel dunkel, und Asche fiel wie Schnee. Nur die Starken blieben im Dorf; Tag und Nacht räumten sie die Dächer frei. Die Kinder blicken von fern herüber und fragen: “Steht unser Zuhause noch?” Die Felder sind grau.
+2649|Die Felder von Asche befreien
+2650|Tagelang schaufelten wir Asche von den Feldern.
+2651|Rette 5 Ernten unter der Asche
+2652|Steine setzen, um Ruhe bitten
+2653|Wir errichteten Steine mit Blick zum Berg und baten ihn um Ruhe.
+2654|Lege 380 Stein für die Steine am Berg zurück
+2655|Die Menschen in der Asche
+2656|Von den Herdfeuern am Fuß des Berges kommen Menschen, das Haar weiß von Asche. Unter ihnen sind Freunde und manche, mit denen wir einst kämpften. Sie kommen nicht herein; sie warten am Rand des Dorfes.
+2657|Hier ist Platz für alle
+2658|Wir nahmen alle auf, die vor der Asche flohen.
+2659|Baue 2 Hütten für die Menschen aus der Asche
+2660|Mit Proviant weiterschicken
+2661|Wir gaben denen, die vor der Asche flohen, Proviant und ließen sie weiterziehen.
+2662|Denen, die gingen: Gewinne 150 Kultur
+2663|Schwarze Erde
+2664|Der Regen mischte die Asche unter die Erde. Die erste Saat wuchs nicht knie-, sondern hüfthoch. Der Berg schweigt, auf dem Gipfel liegt wieder Schnee. {y} nahm eine Handvoll Erde und lachte: “Er hat uns ebenso genährt wie verbrannt.”
+2665|Dem Berg danken
+2666|Der Berg schweigt. In der Erde, die seine Asche lockerte, geht die Feldarbeit schneller.
+2667|Unser Tisch steht allen offen
+2668|Floh vor der Asche des Berges und blieb im Dorf.
+2669|Die Menschen aus der Asche gehören jetzt zu uns. Die schwarze Erde ernährt uns alle.
+2670|schickt alle 5 Tage ein Geschenk
+2671|Jäger 6% schneller
+2672|Wölfe kommen 25% seltener
+2673|+3 Kultur am Tag
+2674|Der klingende Steinkreis
+2675|+5 Kultur am Tag
+2676|Schwarze Erde
+2677|Feldarbeit 6% schneller
+2678|Der See aus Eis
+2679|Fischer 10% schneller
+2680|Darus Geheimnis
+2681|Darus Lehrlinge
+2682|schickt alle 8 Tage Kupfer und Leder
+2683|+6 Kultur am Tag
+2684|Muscheln
+2685|Stimmung aller +2
+2686|Höhle der Hände
+2687|+1 Wissen alle 5 Tage
+2688|Die Flöte von Alaz
+2689|Hirten 15% schneller, Wölfe 15% seltener
+2690|Der Weg von Alaz
+2691|bringt alle 5 Tage Wolle und Nahrung
+2692|Der Sonnensteinpfahl
+2693|die Karawane des Händlers kommt öfter
+2694|Sonnensteine
+2695|+4 Kultur am Tag
+2696|Die Asche des Berges
+2697|Feldarbeit 10% schneller
+2698|Das erloschene Feuer
+2699|Krallenspuren
+2700|Bau von Schwarzer Klaue
+2701|Der abgesteckte Platz
+2702|Blausteinhang
+2703|Die Eiswand
+2704|Grünsteinader
+2705|Das große Floß
+2706|Die Höhle der Hände
+2707|Der Keimstein
+2708|Miros Karren
+2709|Das Banditenlager
+2710|Der rauchende Hang
+2711|Tochterdorf
+2712|Das älteste Mitglied
+2713|Ein kleines Kind
+2714|Unsere Meisterhand
+2715|Ein Geschenk vom Schwesterfeuer: +{1} {2}.
+2716|die Handabdrücke in der Höhle
+2717|Alaz kam mit der Herde vorbei: +3 Wolle, +12 Nahrung.
+2718|Darus Lehrlinge lassen grüßen: +1 Kupfer, +4 Leder.
+2719|Das ganze Dorf half bei der Aufgabe der Geschichte: Die Arbeit ist halbiert.
+2720|{1} · Kapitel {2}/{3}
+2721|Kam vom Schwesterfeuer.
+2722|Mit Liedern und Bildern erinnern: Gewinne {1} Kultur
+2723|Lege 80 Nahrung für die gemeinsame Tafel zurück
+2724|Geschichte: {1}.
+2725|Der Trupp ist umgekehrt. Am Morgen bricht er wieder auf, wenn die Gefahr vorbei ist.
+2726|Aufgabe der Geschichte erledigt: {1}.
+2727|kein Ziel
+2728|der Trupp ist unterwegs
+2729|braucht zwei gesunde Erwachsene
+2730|Für die Geschichte aufgebrochen: {1}.
+2731|kein Weg dorthin
+2732|Ein Trupp ({1} {1:Person|Personen}) bricht {2}auf: {3}.
+2733|Der Trupp ist da: {1}.
+2734|Die Geschichte geht bald weiter.
+2735|Der Trupp ist unterwegs.
+2736|Höchstens {1} {1:Erwachsener geht|Erwachsene gehen}; nach der Ankunft geht es zurück.
+2737|Das Herdfeuer von Umays Leuten. Ihr Rauch kann unseren sehen.
+2738|Zwei grüne Augen leuchten im Dunkel. Besser vorbeigehen und Abstand halten.
+2739|Das Haus der Sonne. Am längsten Tag des Jahres geht sie genau zwischen zwei Steinen auf.
+2740|Das letzte Eis des großen Winters. Davor liegt ein kleiner See.
+2741|Von hier kommt der Stein der grünen Flamme.
+2742|Das Floß, das das Meer sah. Kinder spielen darauf.
+2743|Die Hände des ganzen Dorfes sind an seiner Wand. Jedes Neugeborene wird hierher gebracht.
+2744|Ein Pfahl mit einem Sonnenstein an der Spitze. Ferne Händler finden damit den Weg.
+2745|Der Boden ist noch warm. Der Berg schläft.
+2746|Ein Ort aus unserer Geschichte.
+2747|Unbekannte Lande
+2748|Lande, in denen noch niemand war. Neue Orte, neue Menschen, neues Wissen.
+2749|Der eisige Norden
+2750|Heimat der großen Herden. Bringt viel Haut, Knochen und Dörrfleisch, ist aber gefährlich.
+2751|Hinter den Bergen
+2752|Feuerstein, Kupfer, später Zinn. Der Weg ist steil, der Stein schwer.
+2753|Der warme Süden
+2754|Samen, Heilkräuter und Honig. Ein langer, aber sicherer Weg.
+2755|Salz und Muscheln. Was die Heimkehrer erzählen, lässt die Kultur wachsen.
+2756|Die Schneebrücke
+2757|Vor ihnen liegt eine tiefe Spalte, darüber nur eine dünne Schneebrücke. {a} sagt: “Sie hält, wenn wir einzeln gehen.”
+2758|Einzeln hinüber
+2759|Die Brücke hielt, sie nahmen den kurzen Weg.
+2760|Außen herum (+1 Tag)
+2761|Sie gehen um die Spalte herum.
+2762|Fremde Person am Weg
+2763|{a} fand im Gebüsch einen Fremden mit gebrochenem Fuß, seit Tagen ohne Essen. Niemand kennt seine Sprache.
+2764|Den Fremden heimtragen (+1 Tag)
+2765|Sie trugen den Fremden und zogen weiter.
+2766|Nahrung dalassen, weiterziehen
+2767|Sie ließen Nahrung und Wasser da und zogen weiter.
+2768|Große Spuren
+2769|Im Schnee sind Fußspuren, groß wie eine Hüttentür. {a} ist sicher, dass eine Mammutherde nah ist.
+2770|Hinterher
+2771|Sie folgten den Spuren.
+2772|Abstand halten
+2773|Mit dem Wind im Rücken zogen sie in weitem Bogen vorbei.
+2774|Ein Feuer in der Ferne
+2775|Nachts sahen sie am Hang gegenüber ein Feuer. Die Leute darum singen. {a} möchte zu ihnen.
+2776|Ans Feuer setzen
+2777|Am Feuer der Fremden lernten sie Neues.
+2778|Still vorbeiziehen
+2779|Sie löschten ihr Feuer und zogen still im Dunkeln vorbei.
+2780|Der breite Fluss
+2781|Ein breiter, schneller Fluss versperrte ihnen den Weg. Es gibt keine Furt, und das andere Ufer ist kaum zu sehen.
+2782|Ein Floß bauen (+1 Tag)
+2783|Sie banden Stämme zusammen und setzten über.
+2784|Hinüberschwimmen
+2785|Sie gingen ins Wasser, und alle erreichten die andere Seite.
+2786|Die bemalte Höhle
+2787|Auf der Flucht vor einem Sturm kamen sie in eine Höhle, deren Wände voller Handabdrücke sind. Die ältesten sind älter als unsere Ahnen.
+2788|Eigene Hände dazusetzen
+2789|Sie hinterließen die Handabdrücke unseres Stammes an der Wand.
+2790|Die Bilder genau ansehen
+2791|Sie prägten sich die Jagdbilder an der Wand ein.
+2792|Das Tal der Bienen
+2793|Die Felswände sind voller Bienennester, Honig tropft herab. {a} sammelt schon Gras, um Rauch zu machen.
+2794|Den Honig nehmen
+2795|Der Rauch half, und die Gefäße füllten sich mit Honig.
+2796|Ringsum Kräuter sammeln
+2797|Sie sammelten Heilkräuter, ohne die Bienen zu stören.
+2798|Das weichende Wasser
+2799|Das große Wasser zog sich plötzlich zurück und ließ glänzende Muscheln im Sand. {a} fragt, warum das Wasser fortging.
+2800|Schnell Muscheln sammeln
+2801|Sie sammelten die Arme voll Muscheln, bevor das Wasser wiederkam.
+2802|Von oben zusehen
+2803|Sie stiegen auf den Hügel; bald kam das Wasser wie ein Berg zurück.
+2804|Müde Reisende
+2805|Ihre Füße sind wund. {a} sagt: “Genug, kehren wir um”, doch die anderen wollen das Ende des Weges sehen.
+2806|Bis zum Ende gehen
+2807|Sie rasteten eine Nacht und zogen weiter.
+2808|Mit dem umkehren, was da ist (wenig Last, wenig Gefahr)
+2809|Sie beschlossen, früher heimzukehren.
+2810|Der endlose Sturm
+2811|Ein Sturm ist aufgezogen, und niemand sieht etwas. Der halbe Proviant ist nass. {a} fand eine Höhlung im Fels.
+2812|Den Sturm abwarten (+1 Tag)
+2813|Sie warten in der Höhlung, bis der Sturm vorbei ist.
+2814|Ohne Halt weitergehen
+2815|Sie gingen durch den Sturm.
+2816|eine Reise ist schon unterwegs
+2817|braucht die {1}
+2818|braucht {1} Nahrung
+2819|mindestens 2 Leute müssen im Dorf bleiben
+2820|braucht mindestens 2 Leute
+2821|Auf eine Reise gegangen: {1}.
+2822|{1} {1:Person bricht|Personen brechen} auf: {2}. Zurück in {3} {3:Tag|Tagen}.
+2823|{1} · Nachricht von unterwegs
+2824|ferne Reise
+2825| Sie kehren in {1} {1:Tag|Tagen} zurück.
+2826|Am Feuer eines fernen Stammes lernten sie Neues (+{1} Wissen).
+2827|Sie brachten {1} Handvoll {2} mit.
+2828|Sie schenkten allen Muscheln (+{1} Kultur).
+2829|Auf dem Rücken: {1}.
+2830|Kam mit den Heimkehrern einer fernen Reise zum Stamm.
+2831|{1} {1:Person|Personen}, die sie unterwegs trafen, {1:kam|kamen} mit.
+2832|Sie bereisten ferne Lande und kamen heil zurück.
+2833|Von einer Reise zurück: {1}.
+2834|Die Reisenden sind zurück: {1}. {2}
+2835|Die Reisenden sind zurück
+2836|Willkommen daheim!
+2837|Die Reisenden sind zurück.
+2838|In der Ferne sahen sie Rauch und zeichneten das Dorf ein, Stamm {1}.
+2839|Sie erzählten von jedem Ort, an dem sie waren (+4 Wissen).
+2840|Sie fanden einen neuen Ort und zeichneten ihn ein: {1}.
+2841|Unterwegs trafen sie auf einen Bären; {1} kam nicht zurück.
+2842|Auf dem Heimweg stellten sie Wölfe: Die halbe Last blieb zurück, alle sind verletzt.
+2843|Schicke Reisende in ferne Lande: Du wählst Ziel und Leute, und von unterwegs kommen Nachrichten.
+2844|Eine Reise läuft, {1}: {2}. Zurück in {3} {3:Tag|Tagen}.
+2845|Ferne Reise
+2846|Wer geht mit (2–{1} {1:Person|Personen})
+2847|{1} Dauer: {2} {2:Tag|Tage}.
+2848|Jagd {1}
+2849|Höchstens {1} {1:Person kann|Personen können} gehen.
+2850|wähle mindestens 2 Leute
+2851|Wähle, wer aufbricht.

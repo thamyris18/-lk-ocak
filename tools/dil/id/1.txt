@@ -1,0 +1,544 @@
+0|Di akhir Zaman Es, enam orang menyalakan api pertama mereka. Pimpin mereka menuju Zaman Perunggu.
+1|Mulai dengan panduan
+2|Aku pilih sendiri
+3|Perapian masih menyala. Sukumu menantimu.
+4|Lanjutkan
+5|Suku baru
+6|Simpanan
+7|Setelan
+8|Cadangan
+9|{1}Hari {2} · {3}
+10|{1} hari
+11|musim dingin
+12|Hari {1}: {2}
+13|Kandang penuh: gembala menyembelih {1} yang berlebih. Daging dan kulitnya masuk ke gudang.
+14|Pakan di kandang habis: hewan lapar dan tidak memberi susu. Jerami didapat dari sisa panen biji-bijian.
+15|{1} mati kelaparan.
+16|{1} baru lahir di kandang.
+17|anak kambing
+18|Di kandang, seekor
+19|Serigala masuk ke kandang dan memangsa {1}! Pagari kandang atau bangun menara.
+20|{1} kambing, {2} domba{3}
+21|, seekor lembu
+22|{1} · {2} jerami · {3}
+23|hewan-hewan lapar!
+24|perawatan hari ini selesai
+25|menunggu gembala
+26|Pasir dalam tanah liat
+27|kerja tembikar {1}% lebih cepat
+28|Pasir halus akan dicampur ke tanah liat supaya tembikar tidak retak di api.
+29|Kail tulang
+30|nelayan {1}% lebih cepat
+31|Tulang tipis akan diruncingkan di kedua ujungnya lalu diikat ke tali.
+32|Membaca jejak
+33|pemburu {1}% lebih cepat
+34|Jejak mana yang baru, hewan mana yang terluka: anak-anak muda akan diajari di hutan.
+35|Keranjang punggung
+36|pengumpul {1}% lebih cepat
+37|Keranjang dari ranting dedalu akan dianyam supaya kedua tangan bebas.
+38|Gagang kapak berlubang
+39|penebang {1}% lebih cepat
+40|Mata kapak akan ditanam ke dalam gagang, tidak lagi diikat dengan kulit.
+41|Membelah batu dengan baji
+42|pemecah batu {1}% lebih cepat
+43|Baji kering dipukul ke celah lalu dibasahi: kayu yang mengembang membelah batu.
+44|Memilih benih besar
+45|kerja ladang {1}% lebih cepat
+46|Setiap panen, bulir terbesar akan disisihkan, dan hanya itu yang ditabur.
+47|Jerami dalam lumpur
+48|membangun {1}% lebih cepat
+49|Lumpur dinding yang diuleni dengan jerami tidak retak saat kering.
+50|Siulan gembala
+51|gembala {1}% lebih cepat
+52|Kawanan akan belajar arti setiap siulan: belok, berhenti, kemari.
+53|Mengasah batu
+54|kerajinan {1}% lebih cepat
+55|Alat yang sudah dipahat akan digosok halus dengan pasir basah.
+56|Salep getah pinus
+57|penyakit {1}% berkurang
+58|Getah pinus, abu, dan herba akan direbus bersama.
+59|Asap untuk daging
+60|pembusukan {1}% berkurang
+61|Makanan yang disimpan di asap perapian lebih lama busuk.
+62|Bara di bawah abu
+63|kayu bakar musim dingin {1}% lebih hemat
+64|Bara yang ditutup abu pada malam hari tetap hidup sampai pagi.
+65|Rak gantung
+66|ruang gudang {1}% lebih luas
+67|Rak gantung akan diikat ke langit-langit gudang.
+68|Jalan pintas
+69|semua berjalan {1}% lebih cepat
+70|Tanda akan diukir di pohon supaya semua tahu jalan terpendek.
+71|Lagu baru
+72|semangat semua +{1}
+73|Malam hari, lagu baru akan dicoba di dekat api.
+74|Pewarna akar
+75|+{1} budaya tiap 5 hari
+76|Warna merah dibuat dari akar, warna kuning dari kulit kayu.
+77|Terbuka di Zaman Batu Tengah
+78|selesaikan dulu ikhtiar ini
+79|perlu {1} ilmu
+80|perlu {1} {2}
+81|tidak ada orang dewasa di desa
+82|Mulai mengerjakan: {1}.
+83|{1} mulai bekerja: {2}. Butuh {3} hari.
+84|{1} meneruskan pekerjaan yang belum selesai: {2}.
+85|. {1} bekerja lebih baik dari harapan
+86|. Di tengah jalan muncul ide lain: {1}, {2}
+87|Menemukan cara baru
+88|{1}: mengajari desa hal baru.
+89|Ikhtiar selesai. {1}.
+90|{1} menunjukkan cara baru kepada desa: {2}.
+91|Para ahli mengusulkan tiga jalan, pilih satu. Mereka mengerjakannya tanpa meninggalkan tugasnya; hasilnya kecil tapi menetap.
+92|{1} hari lagi. Hasil akhirnya: {2}.
+93|Mulai
+94|{1} · {2} hari
+95|Semua jalan
+96|{1}/{2} tingkat
+100|Pohon apel berbuah untuk pertama kalinya: pengumpul akan memetiknya.
+101|{1} mengambil madu pertama. Madu dipakai untuk makanan dan pengobatan.
+102|{1} madu di sarang · {2} di gudang{3}
+103| · {1} per hari
+104| · lebah bekerja di musim semi dan panas
+105|{1}: cukup umur untuk berbuah dalam {2} hari.
+106|Bibit pohon
+107|Pohon muda
+108|{1} apel di dahan
+109|Memberi {1} apel tiap musim gugur{2}
+110|; {1} lagi bila ada sarang lebah di dekatnya
+111|Sebuah keluarga tanpa rumah berkelana di lembah. Kalau ada pondok kosong, mereka akan datang ke api kita.
+112|Keluarga yang melihat asap kita
+113|{1} melihat asap api kita dan kini di depan pintu. Mereka membawa {2} makanan dan siap bekerja.
+114|Sepasang suami istri dan anaknya
+115|Sepasang suami istri muda
+116|Sambut mereka di dekat api
+117|Beri makanan, lepas pergi (5)
+118|Tolak mereka
+119|Kita memberi keluarga itu makanan dan melepas mereka pergi. Suku bangga karenanya.
+120|Kita menolak keluarga itu.
+121|Kita tak punya makanan untuk diberikan, keluarga itu pergi dengan tangan kosong.
+122| dan anak mereka {1}
+123|{1} dan {2}
+124|Melihat asap api kita dan datang bersama keluarga.
+125|{1} bergabung dengan kita.
+126|Keluarga pertama yang melihat asap kita sudah datang: {1}.
+127|Mendengar kita selamat dari musim dingin pertama, lalu datang.
+128|Kabar bahwa kita selamat dari musim dingin sudah menyebar: {1} datang membawa bekal dan bergabung dengan suku.
+129|Mengobrol
+130|Bermain tulang lempar
+131|Meraut kayu
+132|Duduk beristirahat
+133|Mendongeng untuk anak-anak
+134|Mendengar dongeng dari tetua
+135|Mendongeng untuk anak-anak
+136|Mendengarkan dongeng
+137|Membantu mengangkut air
+138|Membantu memetik beri
+139|Belajar bekerja di sisi {1}
+140|Menjadi murid {1}.
+141|Tombak ujung tulang
+142|Tombak ujung batu api
+143|Tombak ujung tembaga
+144|Tombak ujung perunggu
+145|Tombak
+146|Bertarung dari dekat; +1 serangan terhadap mamut, badak, bison, dan beruang. Bisa dibawa dengan perisai.
+147|Busur, panah tulang
+148|Busur, panah batu api
+149|Busur, panah tembaga
+150|Busur, panah perunggu
+151|Busur
+152|Menyerang dari jauh; terbaik untuk berburu dan menara. Perlu dua tangan, tanpa perisai.
+153|Gada batu
+154|Gada batu api
+155|Gada tembaga
+156|Gada perunggu
+157|Gada
+158|+1 serangan terhadap penyerbu; harus mendekat. Bisa dibawa dengan perisai.
+159|Umban
+160|Melempar batu dari jauh; lemah tapi murah: hanya 1 kulit.
+161|Tongkat runcing
+162|batu
+163|batu api
+164|ingot tembaga
+165|ingot perunggu
+166|Senjata patah: {1}.
+167|{1} kini tanpa senjata: {2} patah.
+168|{1} kini tanpa senjata: {2} patah. Senjata bisa aus; pembuat alat di bengkel memperbaikinya sebelum patah.
+169|Zirah hancur.
+170|Perisai pecah.
+171|Zirah diperbaiki.
+172|Senjata diperbaiki: {1}.
+173|Perisai diperbaiki.
+174|Senjata pertama keluar dari bengkel: {1}. Setiap pemburu dan penjaga membawa senjatanya sendiri; kamu bisa memilihnya di "Senjata" pada kartu warga.
+175|Perisai kulit
+176|Mendapat senjata baru: {1}.
+177| (kondisi {1})
+178|, perisai ({1})
+179|zirah sisik tembaga
+180|zirah kulit
+181| · serangan {1}
+182|{1} pejuang · {2} bersenjata · {3} berzirah · {4} berperisai
+183|{1} senjata atau perisai hampir rusak: tugaskan pembuat alat di Pekerja untuk memperbaikinya.
+184|{1} pejuang hanya punya tongkat: bangun Bengkel alat, senjata dibuat di sana.
+185|{1} pejuang tanpa senjata: tugaskan pembuat alat di Pekerja.
+186|{1} dan {2} akan menikah: pernikahannya malam ini di dekat api!
+187|{1} dan {2} menikah di dekat api.
+188|Pernikahan dimulai: {1} dan {2} bergandengan tangan, seluruh desa mengelilingi api.
+189|{1} meniup seruling di dekat api, {2} mengiringi dengan gendang.
+190|Untuk pertama kalinya seruling dan gendang dimainkan di dekat api.
+191|Musim semi
+192|Musim panas
+193|Musim gugur
+194|Musim dingin
+195|Pondok
+196|Rumah untuk 3 orang: keluarga pindah bersama. Yang tak punya rumah tidur di dekat perapian.
+197|Ladang
+198|Kamu menentukan ukurannya: makin besar, makin banyak makanan. 4 petak perlu 10 kayu. Tak ada tanam di musim dingin.
+199|Sumur
+200|Air bersih: pembawa air tak perlu ke sungai, dan airnya tidak membawa penyakit. Memberi 90 air per hari (45 saat kemarau). Mengairi ladang di dekatnya.
+201|Gudang
+202|Tempat untuk setiap barang terbatas. Satu gudang menambah ruang untuk 240 kayu, batu, dan makanan, 40 barang lain (kulit, tulang, ingot…) dan 90 air. Kalau penuh, bangun lagi.
+203|Gubuk kayu
+204|Kayu dibelah dan ditumpuk di sini: 1 kayu jadi 2 kayu bakar. Kayu biasa tidak menyala: perapian memasak setiap hari dan menghangatkan desa di musim dingin. Bangun sebelum musim dingin pertama.
+205|Jalan
+206|Warga berjalan lebih cepat di jalan. Ketuk petak demi petak untuk menggambar.
+207|Jembatan
+208|Orang bisa menyeberangi sungai, kedua tepinya dicari sendiri (sampai 8 petak). Serigala dan penyerbu juga bisa lewat.
+209|Taman main
+210|Siang hari anak-anak bermain ayunan dan jungkat-jungkit di sini serta melompati batang kayu. Anak yang bermain lebih bahagia.
+211|Gerbang
+212|Terbuka saat warga mendekat, tetap tertutup bagi serigala dan penyerbu. Dengan gerbang, warga lewat sini dan tidak memanjat tembok.
+213|Tanggul
+214|Melindungi tiga petak di sekitarnya dari banjir musim semi. Bangun di tepi sungai; orang bisa berjalan di atasnya.
+215|Dermaga
+216|Nelayan di ujungnya menangkap lebih banyak ikan. Setelah rakit dikuasai, perahu ditambat di sini: nelayan berlayar dan pulang dengan muatan penuh.
+217|Sarang lebah
+218|Memberi madu di musim semi dan panas; lebih banyak bila dekat bunga, ladang, atau pohon apel. Madu dipakai untuk makanan, pengobatan, dan jamuan.
+219|Pohon apel
+220|Tumbuh dalam setahun, lalu berbuah apel tiap musim gugur. Sarang lebah di dekatnya menambah hasil.
+221|Obor
+222|Menerangi sekitarnya di malam hari. Desa yang dihias lebih ceria: setiap jenis hiasan menambah sedikit.
+223|Petak bunga
+224|Bunga yang dilingkari batu. Di bawah salju saat musim dingin, mekar lagi di musim semi.
+225|Bangku kayu
+226|Warga yang lelah duduk berdampingan di sini dan melepas penat.
+227|Panji suku
+228|Panji kulit bergambar matahari dari oker.
+229|Tiang tanduk
+230|Tengkorak bison, bulu, dan manik-manik: jimat keberuntungan para pemburu.
+231|Pagar pancang
+232|Sulit dirusak penyerbu; warga bisa lewat, serigala tidak. Ketuk petak demi petak untuk menggambar.
+233|Tembok batu
+234|Tembok yang paling sulit dirusak penyerbu. Ketuk petak demi petak untuk menggambar.
+235|Menara jaga
+236|Penjaga memanah ancaman dari jauh. Panahnya terbatas (30): dibuat di bengkel lalu diantar ke menara; kalau habis, menara menampilkan "!". Menjauhkan serigala.
+237|Monumen batu
+238|Warisan suku, karya terbesarnya: juga perlu 30 ingot perunggu (dari tembaga dan timah di Peleburan). Selesaikan dan kamu memenangkan permainan.
+239|Lubang jebak
+240|Membunuh serigala yang menginjaknya, melukai parah beruang dan penyerbu. Lalu dipasang lagi. Setiap lubang sedikit menjauhkan serigala (sampai 4).
+241|Pagar
+242|Menahan serigala, warga bisa lewat. Ketuk petak demi petak untuk menggambar.
+243|Pondok pemburu
+244|Memberi tempat untuk 2 pemburu. Pemburu memburu rusa dan mamut serta melawan ancaman.
+245|Pondok nelayan
+246|Dibangun di tepi air. Memberi tempat untuk 2 nelayan.
+247|Penembikar
+248|Tembikar dibuat dari tanah liat. Setiap tembikar menjaga 20 makanan agar tidak busuk.
+249|Bengkel alat
+250|Membuat alat, tombak, busur, gada, umban, perisai, dan panah menara. Alat mempercepat semua pekerjaan; setiap pejuang mendapat senjatanya di sini.
+251|Rumah jahit
+252|Pakaian, mantel, dan zirah dijahit dari kulit, kain, dan wol. Warga tanpa pakaian kedinginan dan jatuh sakit di musim dingin.
+253|Rak pengering
+254|Daging dan ikan dikeringkan di sini: 5 daging jadi 4 daging kering. Daging kering tak pernah busuk dan awet untuk musim dingin. Dengan Pengasapan, rak ini jadi rumah asap.
+255|Pondok tabib
+256|Orang sakit beristirahat di sini (4 tempat tidur). Tabib pasti menyembuhkan mereka dengan tanaman obat; tanpa itu, pengobatan berhasil separuhnya.
+257|Batu giling
+258|Biji-bijian menjadi tepung di sini. Tungku mengubah tepung menjadi roti.
+259|Tungku
+260|Roti dipanggang dari tepung: 4 tepung dan 1 kayu bakar jadi 6 makanan. Satu setengah kali lebih mengenyangkan daripada bubur.
+261|Rak samak
+262|Kulit mentah hasil buruan direntang dan dikerok di sini. Pakaian, zirah, perisai, dan busur perlu kulit yang sudah disamak, bukan kulit mentah.
+263|Pondok peramu
+264|Peramu membawa tanaman obat dari peta ke sini dan mengeringkannya (muat 80). Tabib merawat yang sakit dan terluka dengannya. Tak ada tanaman obat tumbuh di musim dingin: kumpulkan sebelumnya.
+265|Totem
+266|Hormat kepada leluhur: memberi kebahagiaan dan ilmu.
+267|Kandang
+268|Gembala menjinakkan kambing dan domba, memerah susu dan mencukur bulunya tiap hari, serta menyembelih yang berlebih. Perlu jerami di musim dingin (sisa panen biji-bijian). Pagari agar serigala tak masuk.
+269|Pondok rimbawan
+270|Rimbawan menanam bibit pohon di area yang ditandai (9×9 petak) dan menebang yang sudah besar: kayu tak pernah habis. Penebang tidak masuk ke sana.
+271|Peleburan
+272|Bijih dilebur di sini: 1 bijih tembaga dan 2 kayu bakar jadi 3 ingot tembaga; di Zaman Perunggu, perunggu dengan timah. Ujung, alat, dan zirah dari tembaga dan perunggu perlu ingot.
+273|Alat tenun
+274|Serat rami dan kapas menjadi kain di sini (2 serat per kain). Penjahit membuat pakaian dari kain; kulit disisakan untuk para pejuang.
+275|Pemakaman
+276|Orang mati dimakamkan di sini: masa duka lebih singkat dan penyakit tidak menyebar.
+277|Tenda dukun
+278|Dukun mengadakan ritual dan upacara (hujan, berburu, penyembuhan, leluhur; nanti juga jamuan, dongeng, dan upacara batu) serta menciptakan budaya.
+279|Batu tegak
+280|Kebanggaan suku: memberi budaya dan sedikit kebahagiaan setiap hari.
+281|Pasar
+282|Membuka jalur dagang dengan tetangga yang bersahabat: kafilah membawa barang secara teratur. Atur jalur dan aliansi di Tetangga pada panel Suku.
+283|Perapian
+284|Jantung suku.
+285|Penebang
+286|Menebang pohon
+287|Pemecah batu
+288|Memecah batu; membawa tembaga, obsidian, dan garam dari endapan yang dikenal
+289|Pengumpul
+290|Memetik beri dari semak
+291|Pembawa air
+292|Mengambil air dari sungai atau sumur
+293|Petani
+294|Menanam dan memanen ladang
+295|Pemburu
+296|Berburu rusa, melawan serigala
+297|Nelayan
+298|Menangkap ikan dari pondok di tepi air
+299|Pembelah kayu
+300|Membelah kayu, menumpuk kayu bakar untuk musim dingin
+301|Rimbawan
+302|Menanam bibit dan menebang pohon di area yang ditandai
+303|Penggiling
+304|Mengubah biji jadi tepung
+305|Pembuat roti
+306|Memanggang roti dari tepung
+307|Pengering
+308|Mengeringkan daging, ikan
+309|Penenun
+310|Menenun kain dari serat
+311|Pelebur
+312|Melebur bijih jadi ingot
+313|Penyamak
+314|Merentang dan mengerok kulit mentah
+315|Menggali tanah liat, membuat tembikar
+316|Pembuat alat
+317|Membuat alat, senjata, perisai, dan panah menara
+318|Penjahit
+319|Menjahit pakaian, mantel, dan zirah
+320|Peramu
+321|Mencari dan mengeringkan tanaman obat
+322|Tabib
+323|Merawat yang sakit dan terluka dengan tanaman obat
+324|Gembala
+325|Menjinakkan, memerah, mencukur, dan menyembelih hewan
+326|Dukun
+327|Mengadakan ritual, menciptakan budaya
+328|Penjaga
+329|Berjaga di menara dan memanah
+330|Kayu
+331|Batu
+332|Mengumpul
+333|Bertani
+334|Berburu
+335|Memancing
+336|Tembikar
+337|Membangun
+338|Kerajinan
+339|Pengobatan
+340|Beternak
+341|Hujan
+342|Kemarau
+343|Musim dingin ganas
+344|Alat tulang
+345|Membuka Bengkel alat: alat mempercepat semua pekerjaan, dan pejuang mendapat tombak berujung tulang.
+346|Pakaian kulit
+347|Membuka Rak samak dan Rumah jahit: kulit mentah disamak lalu dijahit jadi pakaian. Pakaian melindungi dari dinginnya musim dingin. Bengkel bisa membuat umban.
+348|Mengeringkan makanan
+349|Membuka Rak pengering: daging dan ikan dikeringkan, dan daging kering tak pernah busuk.
+350|Tanaman obat
+351|Membuka Pondok tabib dan Pondok peramu: tanaman obat dikumpulkan dan menyembuhkan orang sakit.
+352|Menggali sumur
+353|Membuka Sumur: air bersih yang dekat; ladang di sekitarnya terairi.
+354|Roh leluhur
+355|Membuka Totem dan Tenda dukun. Keesokan harinya suku memilih kepercayaan.
+356|Menjinakkan anjing
+357|Seekor anjing datang ke setiap pondok pemburu; anjing bertarung bersama pemburu.
+358|Zaman Batu Tengah
+359|Zaman baru: batu api, menjinakkan hewan, busur dan panah. Suku mulai menetap: ikan sepertiga lebih banyak, ladang sedikit lebih baik.
+360|Alat batu api
+361|Alat yang lebih baik: kecepatan kerja +30%, tahan 15 hari. Bengkel membuat gada batu untuk melawan penyerbu.
+362|Menjinakkan hewan
+363|Membuka Kandang: kambing dan domba. Juga Sarang lebah: madu.
+364|Busur dan panah
+365|Bengkel membuat busur (2 kayu, 1 kulit, 1 tulang): pemburu dan penjaga menyerang dari jauh. Membuka Menara jaga.
+366|Seni
+367|Membuka Batu tegak. Budaya terkumpul; suku yang mencapai 30.000 budaya di Zaman Perunggu menang.
+368|Pagar pancang
+369|Membuka Pagar pancang dan Jembatan; pagar juga jauh lebih sulit dirusak penyerbu.
+370|Roti
+371|Membuka Batu giling dan Tungku: biji-bijian menjadi tepung, tepung menjadi roti. Roti satu setengah kali lebih mengenyangkan daripada bubur (4 biji-bijian jadi 6 makanan).
+372|Pengasapan
+373|Rak pengering bisa menjadi Rumah asap: daging dan ikan kering di asap dua kali lebih cepat, tanpa susut.
+374|Rakit
+375|Nelayan pergi ke air dalam dengan rakit: ikan seperempat lebih banyak. Desa yang punya dermaga mendapat perahu.
+376|Keahlian mata panah
+377|Bengkel memasang ujung batu api (dari batu) pada tombak, panah, dan gada: +1 serangan, 1,5 kali lebih awet. Pemburu 15% lebih cepat.
+378|Ilmu tanaman
+379|Orang tahu tanaman mana berguna untuk apa: kematian karena sakit 35% berkurang, dan setiap rumpun tanaman obat memberi 3, bukan 2.
+380|Penanggalan musim
+381|Bulan dan bintang memberi tahu kapan menanam: tanaman tumbuh 10% lebih cepat, panen 10% lebih besar.
+382|Zaman Batu Muda
+383|Zaman baru: bajak dan tenun. Suku beralih ke bertani dan beternak: ladang memberi hasil penuh, mengumpulkan dan berburu melambat.
+384|Bajak
+385|Ladang dibajak: panen naik seperempat. Kalau gembala menjinakkan bison untuk kandang, lembu menarik bajak dan tambahannya lebih dari separuh.
+386|Menenun
+387|Membuka Alat tenun: serat rami dan kapas menjadi kain, dan pakaian dijahit darinya. Tanpa kain, pakaian hanya perlu 1 kulit, bukan 2.
+388|Zirah kulit
+389|Penjahit membuat zirah dari kulit sisa pakaian. Pemburu dan penjaga yang memakainya hanya terkena separuh serangan.
+390|Mantel bulu
+391|Penjahit membuat mantel hangat (2 wol atau 3 kulit): pemakainya tidak kedinginan bahkan di musim dingin ganas dan tidak diperlambat salju.
+392|Bengkel merentang kulit di atas rangka kayu (2 kayu, 2 kulit): pejuang bertombak dan bergada terkena 25% lebih sedikit serangan.
+393|Hidup menetap
+394|Pondok bisa ditingkatkan jadi rumah panjang (untuk 5 orang).
+395|Lumbung
+396|Gudang bisa ditingkatkan jadi lumbung: masing-masing menjaga 50 makanan agar tidak busuk.
+397|Pemupukan
+398|Tanah ladang di dekat kandang makin subur setiap hari.
+399|Zaman Tembaga
+400|Perlu 6 bijih tembaga (dari pedagang atau urat tembaga). Membuka Peleburan. Tambang dan dagang: batu lebih cepat pecah, pedagang datang dua kali lebih sering.
+401|Hewan beban
+402|Dengan hewan di kandang, pengangkut berjalan 30% lebih cepat dan membawa setengah kali lebih banyak.
+403|Ujung tembaga
+404|Perlu 3 bijih tembaga. Bengkel memasang ujung tembaga pada tombak, panah, dan gada (1 ingot tembaga): +1 serangan lagi, dan lebih awet.
+405|Zirah sisik tembaga
+406|Perlu 3 bijih tembaga. Penjahit memasang sisik tembaga pada zirah (1 ingot tembaga): pemakainya hanya terkena sepertiga serangan.
+407|Jalur dagang
+408|Membuka Pasar. Jalur dagang (kafilah) dan aliansi dengan tetangga yang bersahabat; di Zaman Perunggu, aliansi setahun dengan semua tetangga membawa kemenangan persatuan.
+409|Zaman Perunggu
+410|Perlu 6 tembaga dan 6 timah (timah didapat dari pedagang, tetangga pedagang, dan ekspedisi). Tembaga dilebur dengan timah: zaman para perajin dan prajurit; semua pekerjaan 10% lebih cepat.
+411|Alat perunggu
+412|Perlu 2 tembaga, 2 timah. Alat dibuat dari perunggu: kerja lebih cepat, tahan 25 hari.
+413|Ujung perunggu
+414|Perlu 2 tembaga, 3 timah. Bengkel membuat ujung tombak, panah, dan gada dari perunggu: +1 serangan lagi, paling awet.
+415|Roda dan gerobak
+416|Warga yang membawa beban berjalan 20% lebih cepat.
+417|Cap dan tanda
+418|+2 ilmu tiap 5 hari; setiap tukar barang dengan pedagang bisa dilakukan sekali lagi.
+419|Pemburu-pengumpul
+420|Mengumpulkan 25% lebih cepat, daging 25% lebih banyak; ladang ditumbuhi biji-bijian liar dan hasilnya sedikit.
+421|Penetap pertama
+422|Mengumpulkan 10% lebih cepat, daging 25% lebih banyak, ikan sepertiga lebih banyak; ladang sedikit lebih baik.
+423|Petani dan gembala
+424|Ladang memberi hasil penuh; kandang dan bajak memberi makan desa. Hasil lebih dari mengumpulkan dan berburu berakhir.
+425|Penambang dan pedagang
+426|Batu pecah sepertiga lebih cepat, pedagang datang dua kali lebih sering; ladang memberi hasil penuh.
+427|Perajin dan prajurit
+428|Semua pekerjaan 10% lebih cepat, batu cepat pecah, pedagang sering datang dan membawa timah.
+429|Rumah panjang
+430|untuk 5 orang
+431|menjaga 50 makanan tetap awet
+432|Rumah asap
+433|mengeringkan dua kali lebih cepat, daging tak susut; 1 kayu bakar per 5 daging
+434|Penebang Ulung
+435|Ahli Batu
+436|Pengumpul Bijak
+437|Petani Ulung
+438|Pemburu Ulung
+439|Nelayan Ulung
+440|Penembikar Ulung
+441|Pembangun Ulung
+442|Perajin Ulung
+443|Tabib Bijak
+444|Gembala Ulung
+445|Mengumpulkan
+446|mengumpulkan {1}% lebih cepat
+447|berburu dan memancing {1}% lebih cepat
+448|tanam dan panen {1}% lebih cepat
+449|Keahlian bangunan
+450|bangunan, kayu, dan batu {1}% lebih cepat
+451|Ilmu pengobatan
+452|Tradisi perapian
+453|kayu bakar musim dingin dan pembusukan {1}% berkurang
+454|Jatah pemburu
+455|Berburu dan memancing 15% lebih cepat; yang lain sedikit merajuk
+456|Pemburu mendapat bagian terbesar: berburu dan memancing 15% lebih cepat, pengatur kerja menahan satu pemburu lagi; yang tidak berburu sedikit merajuk.
+457|Periuk bersama
+458|Tekanan separuh di masa sulit; berburu 8% lebih lambat
+459|Setiap suap dibagi rata: di masa sulit tekanan menumpuk separuh lebih lambat; berburu dan memancing 8% lebih lambat.
+460|Hormat pada tetua
+461|Tetua hidup lama dan mengajar, tapi kerjanya lambat
+462|Tetua dirawat: kematian karena usia tua 25% berkurang, para ahli mengajar setiap hari; tetua bekerja lebih lambat.
+463|Semua bekerja
+464|Tetua bekerja seperti yang muda, tapi umurnya lebih pendek
+465|Tetua bekerja secepat yang muda; kematian karena usia tua 20% bertambah.
+466|Serahkan pada bumi
+467|Pemakaman memberi budaya dan damai; perlu tempat pemakaman
+468|Setiap pemakaman memberi lebih banyak budaya dan damai; jenazah yang tak dimakamkan lebih menyakitkan.
+469|Bakar jenazah
+470|Tak perlu pemakaman, tak ada penyakit; tanpa budaya
+471|Jenazah dibakar di tempat mereka berada (8 kayu bakar): tak perlu pemakaman (untuk zaman berikutnya pun tidak), tak ada penyakit; tanpa budaya.
+472|Pintu terbuka
+473|Pendatang sering datang; risiko penyakit dua kali lipat
+474|Pendatang tiba lebih sering dan dalam rombongan lebih besar; kemungkinan ada yang sakit dua kali lipat.
+475|Perapian tertutup
+476|Tanpa pendatang; penyakit 30% berkurang, lebih banyak bayi
+477|Tanpa pendatang (juga tanpa kartu pendatang atau migrasi besar); penyakit 30% berkurang, bayi lebih sering lahir.
+478|Makan bersama
+479|Tekanan 40% berkurang; makanan terpakai 5% lebih banyak
+480|Semua makan enak: makanan terpakai 5% lebih banyak, tekanan menumpuk 40% lebih lambat.
+481|Hemat
+482|Makanan terpakai 10% lebih sedikit; semangat turun
+483|Orang makan sedikit: makanan terpakai 10% lebih sedikit, semangat rendah.
+484|Adat prajurit
+485|Serangan +1 lebih kuat; tetangga menjauh
+486|Serangan +1 lebih kuat; tetangga waspada terhadap kita, hubungan tetap 10 lebih rendah.
+487|Adat damai
+488|Tetangga ramah, serbuan jarang; serangan −1
+489|Hubungan dengan tetangga tetap 20 lebih tinggi; serbuan lebih jarang (jedanya 1,5 kali) dan 1 orang lebih kecil; kita tak bisa menyerang tetangga, serangan −1.
+490|tingkat puncak
+491|tingkat berikutnya di zaman berikutnya
+492|Tradisi menguat: {1}, tingkat {2} ({3}).
+493|Doa hujan
+494|Mengakhiri kemarau, membawa hujan.
+495|Mantra berburu
+496|Pemburu 30% lebih cepat selama 2 hari.
+497|Upacara penyembuhan
+498|Menyembuhkan satu orang sakit, penyakit berkurang 2 hari.
+499|Hormati leluhur
+500|Suku bahagia, ilmu dan budaya datang.
+501|Jamuan
+502|Suku berkumpul: +20 budaya, kebahagiaan, +5 hubungan dengan tetangga.
+503|Dongeng
+504|Tetua menceritakan yang mereka tahu: setiap ilmu menjadi 5 budaya (+40 untuk 8 ilmu). Setelah Zaman Batu Muda, bisa diadakan tiap 2 hari dan menceritakan sepertiga ilmu yang tersimpan (sampai 40) sekaligus.
+505|Upacara batu
+506|Batu-batu besar ditegakkan: +40 budaya, +1 ilmu.
+507|Roh Beruang
+508|pemburu kuat dan cepat, bertani sedikit lemah
+509|Ibu Bumi
+510|panen melimpah, sering ada kelahiran, berburu sedikit lemah
+511|Roh Elang
+512|penjaga memanah jauh, bangunan cepat selesai, musim dingin lebih dingin
+513|Lembah sejuk
+514|Seimbang: hutan, batu, sungai.
+515|Tepi danau
+516|Banyak air dan ikan; tanah lebih sempit.
+517|Dataran tinggi
+518|Banyak batu; sedikit pohon dan air.
+519|Hutan lebat
+520|Banyak kayu dan beri; sedikit batu.
+521|Stepa dingin
+522|Sedikit pohon dan beri; musim dingin ganas.
+523|Gua
+524|Gua dalam di tebing batu. Kalau dindingnya dilukis, gua ini memberi budaya setiap hari.
+525|Reruntuhan tua
+526|Batu-batu runtuh dari permukiman yang sangat tua. Menemukannya memberi ilmu.
+527|Lubang oker
+528|Tanah cat merah: sedikit budaya setiap hari, pesta lebih meriah.
+529|Mata air garam
+530|Pemecah batu pergi mengumpulkan garam. Dengan garam di gudang, makanan busuk separuh lebih lambat.
+531|Endapan obsidian
+532|Batu kaca hitam: setelah Zaman Batu Tengah, pemecah batu pergi menggali dan membawa 5 batu api setiap kali.
+533|Urat tembaga
+534|Batu berurat hijau: setelah Zaman Batu Muda, pemecah batu pergi menggali dan membawa 2 bijih setiap kali.
+535|Mengangkut air
+536|Mengumpulkan makanan
+537|Menebang kayu
+538|Memecah batu
+539|Rendah
+540|Normal
+541|Tinggi
+542|Berani
+543|lebih jarang terluka saat bertarung, tidak lari saat terluka
+544|Rajin
+545|bekerja 15% lebih cepat
+546|Malas

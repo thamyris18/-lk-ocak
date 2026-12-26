@@ -1,0 +1,663 @@
+547|arbeitet 15% langsamer, ist aber guter Dinge
+548|Fröhlich
+549|immer etwas glücklicher
+550|Mürrisch
+551|schwer zufrieden
+552|Zäh
+553|wird selten krank
+554|Heilende Hände
+555|heilt Kranke schneller
+556|Wachse auf 15 Bewohner
+557|Erreiche die Mittelsteinzeit
+558|Lagere 200 Nahrung
+559|Schaffe 3 große Jagden
+560|Baue 6 Hütten
+561|Mache 5 Entdeckungen
+562|Volle Vorräte
+563|+40 Nahrung, +30 Holz
+564|Große Gruppe
+565|+2 Bewohner
+566|Weise
+567|+4 Wissen
+568|Geschickte Hände
+569|Knochenwerkzeug und 4 Werkzeuge
+570|Altsteinzeit
+571|Holz
+572|Knochen
+573|Feuerstein
+574|Bronze
+575|Wildschwein
+576|Wollnashorn
+577|Ziege
+578|Ochse
+579|Wildpferd
+580|Steppenbison
+581|Rentier
+582|Riesenhirsch
+583|Hase
+584|Steinbock
+585|Freies Spiel
+586|Baue, wie es dir gefällt. Du gewinnst mit dem Steindenkmal, mit 30.000 Kultur in der Bronzezeit oder mit einem Jahr Bündnis mit allen Nachbarn.
+587|Friedliches Tal
+588|Ein ruhiges Spiel: keine Überfälle oder Bären, wenige Wölfe. Baue nach Lust und Laune. Ziel: 30 Bewohner.
+589|Rauer Norden
+590|Jeder Winter ist streng, der Anfang karg. Ziel: Überstehe 2 Jahre mit mindestens 8 Bewohnern.
+591|Zug der Mammuts
+592|Große Herden ziehen vorbei. Ziel: 12 große Jagden (etwa Mammut, Bison, Wildschwein).
+593|Verbannung
+594|Du beginnst mit 3 Menschen und ohne Hütte; Überfälle kommen früh. Ziel: Wehre 3 Überfälle ab.
+595|Tagesaufgabe
+596|Heute für alle dieselbe Karte und dasselbe Ziel; jeden Tag wechselt es. Ziel: Schaffe das Tagesziel in 20 Tagen.
+597|Zeitenlauf
+598|Erreiche die Jungsteinzeit in 20 Tagen. Ein Sieg bringt Erbepunkte, die dir in späteren Läufen helfen.
+599|Kupfererz
+600|Töpfe
+601|Gerstensamen
+602|Weizensamen
+603|Linsensamen
+604|Roggensamen
+605|Flachssamen
+606|Baumwollsamen
+607|Wolle
+608|Wintermäntel
+609|Heilkräuter
+610|Getreide
+611|Rohhaut
+612|Rohfleisch
+613|Dörrfleisch
+614|Stoff
+615|Erster Winter
+616|Überstehe den ersten Winter
+617|Verteidiger
+618|Wehre einen Überfall ab
+619|Wie eine Festung
+620|Wehre 5 Überfälle ab
+621|Mammutjäger
+622|Erlege ein Mammut
+623|Bärenjäger
+624|Töte einen Höhlenbären
+625|Gerüstete Schar
+626|Lagere 3 Rüstungen
+627|Sesshaftes Dorf
+628|3 Langhäuser
+629|Zeitenläufer
+630|Gewinne einen Zeitenlauf
+631|Stamm des Tages
+632|Schaffe eine Tagesaufgabe
+633|Großer Stamm
+634|Wachse auf 30 Bewohner
+635|Klang des Kupfers
+636|Erreiche die Kupferzeit
+637|Bronzemeister
+638|Erreiche die Bronzezeit
+639|Jedem Sturm getrotzt
+640|Überstehe 5 große Ereignisse
+641|Bereit für jedes Jahr
+642|Überstehe 5 Notzeiten voll vorbereitet
+643|Sieben Generationen
+644|Erlebe 7 Häuptlinge
+645|Muse
+646|25 Momente der Eingebung
+647|Träume werden wahr
+648|Erfülle die Träume von 25 Bewohnern
+649|Hüter der Gesetze
+650|Erlasse 4 Gesetze
+651|Ein offenes Ohr
+652|Erfülle 20 Wünsche von Bewohnern
+653|Unter den Sternen
+654|Vollende den Ahnentempel
+655|Neue Herdfeuer
+656|Lass ein Tochterdorf zur Stufe Dorf wachsen
+657|Der lange Weg
+658|Bring 10 Karawanen heim
+659|Neugierige Hände
+660|Beende 10 Vorhaben
+661|Vermächtnis
+662|Vollende das Steindenkmal
+663|Etwas zu erzählen
+664|Vollende eine Geschichte
+665|Zeit der Legenden
+666|Vollende 4 Geschichten in einem Spiel
+667|Freund der Händler
+668|Tausche 10-mal
+669|Nimm 10 Neue auf
+670|Harte Jahre
+671|Überstehe 2 Jahre auf Schwer
+672|Ohne Verlust
+673|2 Jahre ohne einen Todesfall
+674|Zieljäger
+675|Schaffe alle Ziele
+676|Szenario-Meister
+677|Gewinne ein Szenario
+678|Legende
+679|Gewinne alle Szenarien
+680|Friedlich
+681|Schwer
+682|Keine Überfälle oder Bären, wenige Wölfe, wenig Krankheit. Zum ruhigen Bauen.
+683|Ausgewogen: Gefahren wachsen mit dem Dorf.
+684|Überfälle kommen früh und zahlreich, Wölfe und Krankheit sind häufiger. Nach dem ersten Jahr isst und verheizt das Dorf mehr und wächst langsamer.
+685|Baue die zweite Hütte
+686|Baue einen Holzschuppen (rohes Holz brennt nicht)
+687|Lege ein Feld an
+688|Baue ein Lagerhaus
+689|Grabe einen Brunnen
+690|Baue eine Jagdhütte
+691|Wachse auf 8 Bewohner
+692|Mache die erste Entdeckung
+693|Lagere 10 Töpfe
+694|Baue eine Werkstatt
+695|Mache Kleidung für alle
+696|Zähme 2 Tiere
+697|Errichte ein Totem
+698|Lagere 300 Nahrung
+699|Wachse auf 22 Bewohner
+700|Überstehe 3 Jahre
+701|Wachse auf 40 Bewohner
+702|Lerne Bronzespitzen
+703|Es wird Abend: Das Dorf versammelt sich am Feuer.
+704|{1} erzählte am Feuer eine alte Sage.
+705|Fortschritt: 
+706|Braucht {1} Holz, {2} Stein
+707|Ausbau von {1}: {2}.
+708|Regen hat die Töpfe gefüllt: +{1} Wasser.
+709|Das Wasser wird knapp ({1}, {2} am Tag verbraucht). Teile einen Wasserträger ein{3}.
+710| oder grabe einen Brunnen
+711|Kein Wasser mehr! Der Stamm hat Durst. Teile einen Wasserträger ein{1}.
+712|, grabe einen Brunnen
+713|Fund: {1} entdeckt! {2}
+714|alte Ruinen
+715|Auf Erkundung gegangen.
+716|die Wände sind schon bemalt
+717|braucht freie Bewohner (oder Sammler)
+718|{1} ist auf dem Weg zur Höhle
+719|kein Weg zur Höhle gefunden
+720|Räuber haben ein Lager aufgeschlagen, Richtung {1}. Du kannst es mit Jägern angreifen und zerstreuen.
+721|Osten
+722|Nordosten
+723|Nordwesten
+724|Westen
+725|Südwesten
+726|Süden
+727|Südosten
+728|Jäger und Wächter ziehen zum Räuberlager!
+729|Die Kämpfer wurden zurückgerufen.
+730|Die Gefahr ist vorbei, alle arbeiten wieder.
+731|{1} ist in die Wolfsgrube gefallen!
+732|Ein Wolf
+733|Bär
+734|Ein Räuber
+735|Ein Tier
+736|Im Lager {1:greift|greifen} {1} Räuber zu den Waffen!
+737|Das Räuberlager ist zerstreut! Beute: 30 Nahrung, 6 Leder, 3 Feuerstein.
+738|Räuberlager zerstreut
+739|Der Angriff auf das Lager brach ab, die Kämpfer sind zurück im Dorf. Im Lager {1:ist|sind} noch {1} Räuber; greif wieder an, wenn deine Leute geheilt sind.
+740|starb im Räuberlager
+741|GROSSER ÜBERFALL! {1} Krieger {1:kommt|kommen} mit ihrem Anführer. Fällt der Anführer, fliehen die anderen.
+742|Wir haben zu viel gejagt: Die Tiere sind verschreckt, die Herden werden kleiner. Gib den Jägern eine Weile andere Arbeit.
+743|hoch, Tiere werden weniger
+744|niedrig
+745|Ein Hirschrudel floh vor den Jägern und zog weit weg.
+746|Der Regen hat das Feuer gelöscht.
+747|Der Blitz hat eingeschlagen, der Wald brennt! Kommt das Feuer dem Dorf nahe, eilen die Bewohner zum Löschen.
+748|{1} brennt! Löscht das Feuer!
+749|Das Feld ist verbrannt, die Ernte ist Asche.
+750|{1} ist zu Asche verbrannt!
+751|Eine Herde von {1} {1:Mammut|Mammuts} zieht nahe am Dorf vorbei: eine große Chance für die Jagd!
+752|kein Schamanenzelt
+753|erst Schamanen einteilen (+ Arbeiter)
+754|der Schamane hält gerade ein anderes Ritual
+755|wieder möglich in {1} {1:Tag|Tagen}
+756|ab dem nächsten Zeitalter
+757|im Winter wirkt kein Regengebet
+758|niemand ist krank
+759|{1} Wissen
+760|Abgehalten: {1}.
+761|{1} betete um Regen; der Himmel wurde dunkel.
+762|{1} wirkte einen Jagdzauber: Jäger sind {2} {2:Tag|Tage} lang schnell.
+763|Bei der Heilzeremonie gesund geworden.
+764|{1} hielt eine Heilzeremonie ab.
+765|Zeremonie zu Ehren der Ahnen
+766|{1} hielt eine Zeremonie zu Ehren der Ahnen ab.
+767|Großes Festmahl: Der ganze Stamm sitzt ums Herdfeuer. {1}
+768|Honigbrot wurde geteilt, auch die Nachbarn kamen.
+769|Auch die Nachbarn waren geladen.
+770|{1} erzählte die Wintersagen; die Kinder lernten sie auswendig (+{2} Kultur).
+771|Zeremonie der Steine
+772|{1} leitete die Steinzeremonie. Die Steine werden Jahrhunderte stehen.
+773|Die Kultur des Stammes ist Legende: {1} Kultur! Kultursieg.
+774|Freundschaft geschlossen mit {1}.
+775|{1} und {2} sind Freunde geworden.
+776|Zerstritten mit {1}.
+777|{1} und {2} haben sich zerstritten.
+778|Streit gehabt mit {1}.
+779|{1} erreicht Stufe {3}: {2}.
+780|Stufe {2} erreicht: {1}.
+781|Titel “{1}” verdient.
+782|Neuer Titel für {1}: {2}! Die Arbeit geht nun noch schneller.
+783|neue Meisterhand im Stamm
+784|noch kein Können
+785|sehr glücklich
+786|sehr unglücklich
+787|{1} im Bau: Danach öffnet sich die Arbeit.
+788|Für mehr Arbeit ({1}) baue: {2}.
+789|Keine freien Bewohner. Zieh erst jemanden von anderer Arbeit ab.
+790|Nur {1} ist frei; zu alt für schwere Arbeit.
+791|Alle Freien sind alt, schwere Arbeit schaffen sie nicht.
+792| Zieh jemanden von anderer Arbeit ab.
+793|War dabei, als das erste Feuer des Stammes brannte.
+794|Kannte den Weg, der den Stamm hierher führte.
+795|Gerste
+796|Hält Dürre aus. Wächst wild in der Natur.
+797|Weizen
+798|Die reichste Frucht; wächst langsam und laugt den Boden stark aus. Wild selten.
+799|Linsen
+800|Geben wenig, stärken aber den Boden. Wild selten.
+801|Roggen
+802|Lässt sich auch im Winter säen und wächst dann, erfriert nicht. Samen hat der Händler.
+803|Flachs
+804|Wenig Nahrung, 2 Fasern je 4 Kacheln: wird mit Weben zu Kleidung. Samen hat der Händler.
+805|Baumwolle
+806|Gibt keine Nahrung; 6 Fasern je 4 Kacheln. Aussaat nur im Frühling und Sommer, gedeiht am Wasser oder nahe am Brunnen. Samen hat der Händler in der Kupferzeit.
+807|Neue Samen: {1}{2}. Wähle sie auf der Feldkarte unter Anbau.
+808|Hier geht kein Feld.
+809|hier nicht bebaubar
+810|kein Feld möglich
+811|Ecke nach außen ziehen vergrößert, nach innen verkleinert.
+812|Braucht {1} Holz, du hast {2}.
+813|Das Feld wurde verkleinert{1}.
+814|, {1} Holz blieb liegen
+815|{1} läuft vor der Gefahr davon!
+816|Lager voll, baue noch ein Lagerhaus
+817|Keine Bäume zum Fällen nah
+818|Keine Felsen in der Nähe
+819|Keine Beerenbüsche nah
+820|Kein Wild in der Nähe
+821|Kein freies Ufer nahe der Fischerhütte
+822|Der Töpferofen braucht Brennholz
+823| (baue einen Holzschuppen)
+824|Kein Ton (Wasserrand) nahe der Töpferei
+825|{1} nötig{2}
+826|Keine Ziegen oder Schafe in der Nähe
+827|Keine Stelle zum Wasserholen
+828|Kein Platz zum Pflanzen und kein Baum zum Fällen im Gebiet
+829|Kaum noch Holz zum Spalten
+830|Keine Heilkräuter mehr in der Nähe
+831|Keine Samen mehr: Sammle Wildpflanzen oder kaufe beim Händler
+832|Kein Feld zum Säen oder Ernten
+833|Große Kälte kommt: Lagere Brennholz und Nahrung, nähe Wintermäntel.
+834|Ein trockenes Jahr kommt: Lagere Wasser, grabe Brunnen, mache Töpfe.
+835|Die Erde könnte beben: Halte Bauleute bereit.
+836|Eine große Wanderung kommt: Halte Platz und Nahrung bereit.
+837|Zwei Nachbarn ziehen in den Krieg: Überlege, wem du beistehst.
+838|Ein Zeichen steht am Himmel: Lege etwas Nahrung zurück, der Schamane wird um ein Ritual bitten.
+839|Ein fruchtbarer Frühling kommt: Halte Jäger und Sammler bereit.
+840|Ein großes Ereignis naht.
+841|Geschichte: {1}. Tippe auf den violett markierten Ort oder schicke Leute unter Stamm › Status.
+842|Die Nahrung reicht {1} {1:Tag|Tage}: Gib unter Arbeiter Sammler, Jäger oder Bauern dazu.
+843|Das Wasser wird knapp: Teile einen Wasserträger ein{1}.
+844| oder lerne Brunnenbau im Fortschritt
+845|Die Winternahrung passt nicht ins Lager ({1} nötig, Platz für {2}): Baue ein Lagerhaus oder baue eins zum Kornhaus aus.
+846|Kaum noch Samen ({1}): Sammle wilde Gerste und wilden Weizen oder kaufe Samen beim Händler.
+847|Zu wenig Feld: {2} {2:Kachel|Kacheln} für {1} {1:Bewohner|Bewohner}, mindestens {3} nötig. Die Nahrung reicht vielleicht nicht über den Winter: Lege ein neues Feld an oder tippe ein Feld an und wähle Größe.
+848|Das Brennholz für den Winter passt nicht in den Schuppen ({1} nötig, Platz für {2}): Baue noch einen Holzschuppen.
+849|In {1} {1:Tag|Tagen} ist Winter, und es fehlt: {2}. Schalte unter Stamm die Winterregel ein.
+850|Kein Platz mehr in den Hütten ({1}/{2}): Baue eine neue Hütte oder baue eine zum Langhaus aus.
+851|Kranke Bewohner: {1}. Teile einen Heiler ein (Fortschritt: Heilkräuter).
+852|Wenig Heilkräuter ({1}): {2} Im Winter wachsen keine Kräuter.
+853|Teile einen Kräutersammler ein.
+854|Baue eine Kräuterhütte, Kräuter heilen die Kranken sicher.
+855|{1} {1:Rohhaut wartet|Rohhäute warten}: Baue ein Gerbgestell, Kleidung braucht fertiges Leder.
+856|Du hast {1} Getreide: Baue {2}. Brot sättigt anderthalbmal so gut wie Brei.
+857|Alle essen Brei: Baue noch {1} {1:Backofen|Backöfen} (und dazu Mahlstein und Bäcker). Mit genug Brot wächst das Dorf.
+858|Alle essen Brei, und es kommen keine Babys: Teile unter Arbeiter Müller und Bäcker ein.
+859|{1} Bewohner {1:hat|haben} keine Kleidung: Baue eine Schneiderei, teile einen Schneider ein.
+860|{1} {1:Toter wartet|Tote warten} auf das Begräbnis: Baue einen Friedhof.
+861|Das Lager ist voll ({1}): Baue noch ein Lagerhaus{2}, sonst bleiben neue Waren am Boden liegen.
+862| oder baue eins zum Kornhaus aus
+863|{1} Kupfererz wartet: Baue eine Schmelze, Kupferspitzen und Werkzeug brauchen Barren.
+864|{1} {1:Faser wartet|Fasern warten}: Baue einen Webstuhl, Kleidung braucht Stoff.
+865|Du hast {1} Rohfleisch, und es verdirbt schnell: Baue ein Dörrgestell.
+866|Zum nächsten Zeitalter fehlen nur noch Winter: Gewinne {2} {2:Winter|Winter} mit {1} unter Fortschritt › Bräuche ({3}).
+867|{1} wünscht sich etwas, das du hast: {2}. Gib es unter Stamm › Status.
+868|Deine Meister haben eine Idee: Wähle unter Fortschritt › Vorhaben einen Weg für einen kleinen, aber bleibenden Gewinn.
+869|Du hast {1} Wissen: Lerne im Fortschritt eine Entdeckung.
+870|Du hast {1} Wissen: Stärke einen der Bräuche oben im Fortschritt.
+871|{1} Wissen hat sich angesammelt: Mach daraus Kultur, mit Sagen unter Fortschritt › Bräuche (+{3} Kultur für {2} Wissen).
+872|{1} Bewohner {1:ist|sind} ohne Arbeit: Gib ihnen unter Arbeiter etwas zu tun.
+873|Gefahr ist nah: Mit “Zu den Waffen!” rufst du alle zum Kampf.
+874|Ein Räuberlager ist nah, aber du hast wenige Kämpfer: Mehr Jäger, Mauern und Türme helfen.
+875|Das Dorf bereitet sich vor auf die {1}: {2}.
+876|Das Steindenkmal ist das Vermächtnis des Stammes: Lagere 200 Holz, 500 Stein und 30 Bronzebarren (jetzt {1} {1:Barren|Barren}).
+877|Lerne im Fortschritt Handelswege: Karawanen und Bündnisse sind der Weg des späten Spiels.
+878|Baue einen Markt: Er öffnet Handelswege zu den Nachbarn.
+879|Öffne einen Handelsweg mit {1} (Stamm › Nachbarn).
+880|Ein Bündnis mit {1} braucht Beziehung {2} (jetzt {3}): Schicke Geschenke.
+881|{1} ist bereit für ein Bündnis: Stamm › Nachbarn › Bündnis.
+882|Das Land ringsum ist noch unbekannt: Schicke jemanden auf Erkundung.
+883|Epos ({1}): {2} · {3}/{4}.
+884|Alles steht gut. Die nächsten Ziele findest du oben in dieser Ansicht.
+885|Hunger
+886|Durst
+887|Auf Reise verschollen
+888|Kälte
+889|Krankheit
+890|Wölfe
+891|Räuber
+892|Wildtiere
+893|Alter
+894|Anderes
+895|Hunger
+896|Kälte
+897|Krankheit
+898|Bär
+899|Räuber
+900|Alter
+901|von
+902|{1} wurde dem Feuer übergeben.
+903|Es gibt keinen Ort, um die Toten zu begraben. Baue einen Friedhof: Unbegrabene bringen Krankheit und Unruhe.
+904|Eine Freundschaft verloren: {1}. Sehr traurig.
+905|{1}{2} {3}. Der Stamm trauert.
+906|Fertig: {1}.
+907|Für den Turm wurde ein Wächter eingeteilt.
+908|Holzschuppen: Holzspalter
+909|Kräuterhütte: Kräutersammler
+910|Mahlstein: Müller
+911|Backofen: Bäcker
+912|Gerbgestell: Gerber
+913|Försterhütte: Förster
+914|Dörrgestell: Fleischdörrer
+915|Schmelze: Schmelzer
+916|Webstuhl: Weber
+917|Gehege: Hirte
+918|{1} eingeteilt.
+919|{1} ist erwachsen und kann jetzt arbeiten.
+920|Erwachsen geworden und mit der Arbeit begonnen.
+921| (wild gesammelt)
+922|{1} ist fertig ({2}).
+923|{1} wurde verletzt und brach die Jagd ab.
+924|{1} hat den ersten Hirsch erlegt.
+925|erste Jagd
+926|{1} hat Beute gemacht: {2}!{3}
+927| {1} Fleisch, {2} Rohhaut und {3} Knochen werden heimgetragen.
+928|Beute gemacht: {1}.
+929| gejagt
+930| zum Opfer gefallen
+931|Schwer verletzt aus dem Kampf gezogen.
+932|{1} ist schwer verletzt und zieht sich zurück. Verletzte kämpfen erst wieder, wenn sie geheilt sind.
+933|{1} hat den ersten Fisch gefangen.
+934|Von der Erkundung zurück.
+935|Jagdbilder an die Höhlenwand gemalt.
+936|{1} hat die Höhlenwand mit Bildern geschmückt. Nun kommt jeden Tag Kultur.
+937|{1} hat das Feuer gelöscht.
+938|Ein Feuer gelöscht.
+939|{1} begraben.
+940|{1} ruht nun in der Erde. Der Stamm ist etwas erleichtert.
+941|Der Bach ist zugefroren: {1} hackt für Wasser das Eis auf, das dauert lange. Ein Brunnen fließt auch im Winter.
+942|{1} holt Wasser {2}.
+943|Der erste Topf ist fertig: {1} Nahrung bleibt vor dem Verderben bewahrt.
+944|Der Boden eines Feldes ist müde. Lass es über seine Karte ruhen.
+945|Erste Ernte: {1} {2}.{3}
+946| Getreide wird als Brei gegessen; gemahlen und zu Brot gebacken sättigt es mehr.
+947|erstes Werkzeug gemacht
+948|Die erste Lederrüstung ist genäht. Gerüstete Jäger und Wächter werden seltener verletzt.
+949|erster Wintermantel genäht
+950|erste Kleidung genäht
+951|{1} hat einen Bison gezähmt: Nun zieht ein Ochse den Pflug, und die Ernten wachsen.
+952|{1} hat ein Tier gezähmt: {2}.
+953|erstes Tier gezähmt
+954|5 Tage bis zum Winter. 
+955|{1} Nahrung
+956|{1} Brennholz
+957|morgen
+958|in {1} {1:Tag|Tagen}
+959|Der Winter kommt {1}, und es fehlt: {2}! {3}
+960|Teile mehr Sammler, Jäger oder Holzfäller ein.
+961|Vorbei: {1}.
+962|Der Winter ist da. Das Herdfeuer braucht {1} Brennholz am Tag.
+963|Der {1} beginnt.
+964|Vorbereitung auf den Winter: Bis zum Frühling sind {1} Nahrung und {2} Brennholz nötig.
+965|Die Winternahrung passt nicht ins Lager ({1} nötig, Platz für {2}): Baue ein Lagerhaus oder baue eins zum Kornhaus aus.
+966|Was nicht geerntet war, ist erfroren.
+967|Ein Feld mit müdem Boden darf nun ruhen.
+968|Das ruhende Feld ist wieder bereit für die Saat.
+969|Zu wenig Nahrung: {1} {1:Bewohner blieb|Bewohner blieben} hungrig!
+970|Die Nahrung ist aufgebraucht. Der Stamm hungert!
+971|Kein Brennholz mehr: Es wird nicht gekocht, und rohes Essen macht öfter krank.{1}
+972|Kein Brennholz mehr, das Herdfeuer ist erloschen. Der Stamm friert!{1}
+973|{1} Rohfleisch ist verdorben.{2}
+974| Teile einen Fleischdörrer ein, der das Fleisch trocknet.
+975| Baue ein Dörrgestell.
+976| Fortschritt: Dörren.
+977|{1} Nahrung ist verdorben.{2}
+978| Mach Töpfe!
+979| Es braucht mehr Töpfe.
+980|{1} Bewohner {1:hat|haben} keine Kleidung und {1:kann|können} durch die Kälte krank werden.{2}
+981| Nähe Kleidung in der Schneiderei.
+982| Fortschritt: Lederkleidung.
+983|{1} ist ohne Hilfe gesund geworden.
+984|Die Krankheit ist vorbei.
+985|starb an Krankheit
+986|Krank geworden.
+987|Bachwasser kann krank machen. Brunnenwasser ist sauber.{1}
+988| Fortschritt: Brunnenbau.
+989|{1} ist krank geworden.{2}
+990| Baue eine Heilerhütte.
+991| Fortschritt: Heilkräuter.
+992|{1} Bewohner erreicht
+993|noch ein Jahr überstanden
+994|Die Samen waren aus: Die Alten haben 4 Handvoll wilde Gerste gesammelt.
+995|Zu wenig Feld: {2} {2:Kachel|Kacheln} für {1} {1:Bewohner|Bewohner}. Kommen dieses Jahr nicht noch {3} {3:Kachel|Kacheln} dazu, reicht die Nahrung vielleicht nicht über den Winter.
+996|Ahnen geehrt
+997|gesiegelte Zeichen
+998|die Alten geben ihr Wissen weiter
+999|Die Karawane des Händlers ist weitergezogen.
+1000|Späher melden: In {1} {1:Tag|Tagen} ist ein großes Räuberheer da! Halte Jäger, Waffen und Türme bereit.{2}
+1001| Die Liste zur Vorbereitung ist oben rechts.
+1002|Noch {1} {1:Tag|Tage} bis zum großen Überfall!
+1003|Krieger sind aufgebrochen, Stamm {1}. Morgen droht ein Überfall!
+1004|In der Ferne stieg der Rauch eines fremden Stammes auf. Morgen droht ein Überfall!
+1005|ist erfroren
+1006|ist verhungert
+1007|ist verdurstet
+1008|starb an Altersschwäche
+1009|Ein Baby ist geboren: {1}
+1010|{1} und {2} haben ein Baby: {3}
+1011|Am Herdfeuer geboren.
+1012|Für Babys braucht es eine Hütte.
+1013|Mit allen Nachbarn ist Frieden; kein Überfall kam.
+1014|Es regnet: Felder wachsen schnell, Bewohner gehen langsam.
+1015|Dürre! Büsche tragen keine Früchte, Felder wachsen langsam.
+1016|Strenger Winter! Mehr Brennholz und Nahrung werden verbraucht, die Wölfe sind hungrig.
+1017|{1} {1:Wolf heult und nähert|Wölfe heulen und nähern} sich dem Dorf!{2}
+1018| Jäger rücken zur Abwehr aus, wer weit weg ist, kommt heim.
+1019| Die Bewohner suchen am Feuer und in den Hütten Schutz.
+1020|Wölfe kommen nicht ans Feuer und nicht über Zäune.
+1021|wurde von Wölfen getötet
+1022|Außerhalb der Karte.
+1023|Dieser Ort ist noch unerforscht.
+1024|Auf Wasser kann man nicht bauen.
+1025|Auf Felshügeln kann man nicht bauen.
+1026|Hier steht schon ein Gebäude.
+1027|Hier steht ein Baum: erst fällen.
+1028|Hier liegt ein Fels: erst abbauen.
+1029|Hier steht ein Busch: erst abernten.
+1030|Hier ist schon besetzt.
+1031|Dies ist ein besonderer Ort: Hier darf nichts gebaut werden.
+1032|Dies ist ein Ort unserer Geschichte: Hier darf nichts gebaut werden.
+1033|Zu nah am Land des Nachbarstammes.
+1034|Die Fischerhütte muss am Wasser stehen.
+1035|Hier kann man nicht bauen.
+1036|Nicht genug Material.
+1037|Unser Stamm
+1038|Heißt jetzt {1} (früher {2}).
+1039|Nach dem Regen stand ein Regenbogen über dem Dorf.
+1040|In einer Winternacht tanzten grüne Lichter am Himmel, und der Schnee leuchtete in vielen Farben.
+1041|+{1} Wissen: {2}
+1042|Große Rodung
+1043|Ein bewaldeter Hang wird gerodet und für die Saat bereitet.
+1044|Suche nach Erz
+1045|Meister suchen in den Bergen nach Adern mit grünem Stein.
+1046|Ein großer Ofen wird gebaut, um Kupfer und Zinn zu schmelzen.
+1047|{1} Holz, {2} Stein, {3} Nahrung, {4} Wissen
+1048|keine Vorbereitung in dieser Zeit
+1049|keine Zeitalter-Bedingungen in diesem Spiel
+1050|die Winterbedingung ist erfüllt
+1051|erst andere Bedingungen: 
+1052|die Vorbereitung für dieses Zeitalter ist ausgeschöpft ({1} {1:Winter|Winter})
+1053|wieder in {1} {1:Tag|Tagen}
+1054|braucht genug Material und Wissen
+1055|Geschafft: {1}. {3} {3:Winter|Winter} weniger bis zur {2}.
+1056|Entdeckungen dieser Zeit
+1057|Winter überstehen
+1058|Bewohner
+1059|Ein Totem (das große Werk dieser Zeit)
+1060|Kultur
+1061|2 Menhire (das große Werk dieser Zeit)
+1062|Feldkacheln
+1063|4 Langhäuser (das große Werk dieser Zeit)
+1064|2 Werkstätten (das große Werk dieser Zeit)
+1065|Erst 
+1066|Erst: 
+1067|Erst {1} {1:Entdeckung|Entdeckungen} dieser Zeit ({2}/{3})
+1068|{1} Kupfererz nötig ({2}/{3}, vom Händler)
+1069|{1} Zinn nötig ({2}/{3}, vom Händler oder von Reisen)
+1070|Das Dorf ist noch nicht bereit
+1071|Neues Zeitalter: {1}! Lebensweise: {2}. {3}
+1072|Das Klima wird milder: Herden von Ziegen, Schafen und Wildschweinen sind da.
+1073|Dein Stamm hat die Kupferzeit erreicht! Als Nächstes kommen die Bronzezeit und das Steindenkmal.
+1074|In den Öfen schmilzt Bronze! Dein Stamm hat die Bronzezeit erreicht.
+1075|{1} gelernt. {2}
+1076|Die Alten sprechen über den Weg des Stammes. Morgen wählst du einen Glauben.
+1077|Feuerstein oder Knochen
+1078|Bronzebarren, Feuerstein oder Knochen
+1079| (Rohhaut ist da: {1})
+1080|Baue ein Gerbgestell
+1081|teile einen Gerber ein
+1082| (bringen die Jäger)
+1083|{1} wartet: {2} nötig{3}.
+1084|Die durch zu viel Jagd verscheuchten Tiere sind dieses Frühjahr nicht zurückgekommen.
+1085|Mammuts, Wollnashörner, Rentiere und Riesenhirsche sind nach Norden gezogen. Die Eiszeit ist vorbei.
+1086|Schwer verletzt worden.
+1087|Ein Höhlenbär streift ums Dorf! Wer nahe ist, läuft davon, Jäger können ihn aufhalten.
+1088|ersten Bären gesehen
+1089|wurde von einem Höhlenbären getötet
+1090|Überfall vom Stamm {1}! 
+1091|Überfall! 
+1092|{1} {1:fremder Krieger greift|fremde Krieger greifen} das Dorf an.{2}
+1093| Jäger rücken zur Abwehr aus.
+1094| Die Bewohner suchen in den Hütten Schutz.
+1095|Räuber haben {1} Nahrung und {2} Holz gestohlen!
+1096|Der Überfall ist abgewehrt!
+1097|Die Räuber haben geplündert und sind fort. Es braucht mehr Jäger, Türme und Mauern.
+1098|großen Überfall abgewehrt
+1099|Der große Überfall ist abgewehrt! Der Name des Stammes ist weithin bekannt.
+1100|Der große Überfall ist abgewehrt.
+1101|ersten Überfall abgewehrt
+1102|Räuber haben {1} eingerissen!
+1103|einen Zaun
+1104|eine Palisade
+1105|eine Steinmauer
+1106|wurde von Räubern getötet
+1107|Einen Höhlenbären erlegt.
+1108|Einen Räuber niedergestreckt.
+1109|Einen Wolf getötet.
+1110|{1} hat den Höhlenbären erlegt!
+1111|Das Hunderudel
+1112|erste Bärenjagd
+1113|Der Räuberanführer ist gefallen!
+1114|Die Räuber sind geschlagen und laufen davon!
+1115|{1} hat einen Wolf getötet.
+1116|Ein Hund
+1117|ersten Wolf getötet
+1118|Ein Hund kam zur Jagdhütte.
+1119|Das Feld wurde entfernt. {1} Holz kam zurück.
+1120|Abgerissen: {1}.{2}
+1121| Die Hälfte des Materials kam zurück.
+1122| Das Material kam zurück.
+1123|Geht hier nicht hin.
+1124|{1} zieht um; die Bewohner bauen es am neuen Ort wieder auf.
+1125|Kein Platz für diese Arbeit.
+1126|Neue Arbeit für {1}: {2}.
+1127|Dorthin geht es nicht.
+1128|{1} ist auf dem Weg dorthin.
+1129|Dorthin führt kein Weg.
+1130|Ausgewogen
+1131|Nahrung
+1132|Bauen
+1133|Abwehr
+1134|Automatische Regel: Eine freie Person bekam die Arbeit {1}.
+1135|das Dorf hat es schwer, Gefahren sind selten
+1136|hoch
+1137|Wachse auf {1} Bewohner
+1138|Vergrößere die Felder auf {1} {1:Kachel|Kacheln}
+1139| ({1}. Mal)
+1140|Baue eine Hütte zum Langhaus aus
+1141|Baue ein Lagerhaus zum Kornhaus aus
+1142|Lagere {1} {2}
+1143|Bring {1} Wild heim
+1144|Fange {1} {1:Fisch|Fische}
+1145|Bring {1} {1:Ernte|Ernten} ein
+1146|Zähme {1} {1:Tier|Tiere}
+1147|Halte {1} {1:Ritual|Rituale} ab
+1148|Steigere die Kultur auf {1}
+1149|Mache eine neue Entdeckung
+1150|Finde einen neuen besonderen Ort
+1151|Komm ohne Todesfall durch den Winter
+1152|Felder:
+1153|Die Zeit ist um: {1}. Der Stamm hat ein neues Ziel gewählt.
+1154|Ziel verfehlt: {1}.
+1155|, der Stamm jubelt
+1156|, +{1} Nahrung
+1157|, +{1} Holz
+1158|Ziel erreicht · 
+1159|Keine Pfeile mehr im Turm! 
+1160|Lass einen Werkzeugmacher neue Pfeile machen.
+1161|Baue eine Werkstatt, dort entstehen Pfeile.
+1162|Sah unseren Rauch, kam her und schloss sich dem Stamm an.
+1163|Neu im Stamm, vom Rauch unseres Feuers gerufen: {1}.{2}
+1164| Jemand ist krank!
+1165|Seuche
+1166|Ein Husten aus den Nachbarländern hat unser Herdfeuer erreicht. {1} Bewohner {1:ist|sind} krank, und es breitet sich aus.
+1167|Kranke in ein eigenes Zelt bringen (keine Ansteckung, der Stamm trauert)
+1168|Den Schamanen beten lassen (10 Nahrung)
+1169|Nichts tun
+1170|Heuschreckenschwarm
+1171|Der Himmel ist dunkel: Ein Heuschreckenschwarm fällt über die Felder her.
+1172|Mit Rauch vertreiben (10 Holz)
+1173|Warten, bis er weiterzieht
+1174|Erntefest
+1175|Frühlingsfest
+1176|Die Ernte ist drin, der Winter steht vor der Tür. 
+1177|Der Schnee ist geschmolzen, die Herden sind zurück. 
+1178|Der Stamm möchte ums Herdfeuer tanzen. Bis Mittag ruht die Arbeit; Freude, Freundschaft und Kultur kommen.
+1179|Das Fest feiern ({1} Nahrung)
+1180|Dieses Jahr nicht
+1181|Der Weg des Stammes
+1182|Die Alten fragen, welchem Geist wir folgen. Diese Wahl gilt für immer.
+1183|Streit
+1184|{1} und {2} haben wieder gestritten. Das Dorf spaltet sich; alle ergreifen Partei.
+1185|Frieden stiften: ein Festmahl geben (8 Nahrung)
+1186|Die Alten reden lassen
+1187|Heraushalten
+1188|Familie auf Wanderung
+1189|Eine Familie ist an unser Herdfeuer gekommen, {1} {1:Person|Personen}. Sie haben {2} Nahrung dabei.{3}{4} Vielleicht sind einige krank.
+1190| In den Hütten ist nicht genug Platz, es wird eng.
+1191| Vorsicht: Unsere Nahrung reicht nicht über den Winter.
+1192|Aufnehmen
+1193|Nahrung geben, verabschieden (10)
+1194|Hungrige Fremde
+1195|Ein paar Fremde, die einen harten Winter hatten, bitten um Nahrung. Dafür wollen sie ihr Wissen teilen.
+1196|Nahrung geben (20)
+1197|Opfer für die Geister
+1198|Der Winter ist nah, und die Alten wünschen sich ein Opfer für die Geister. Der Stamm erwartet es.
+1199|Das Opfer bringen (15 Nahrung)
+1200|Nein
+1201|Heilpflanze
+1202|Aus einem fernen Tal werden Heilpflanzen gemeldet, von einem unserer Sammler. Sie zu holen dauert einen Tag.
+1203|Den Sammler schicken
+1204|Lass gut sein
+1205|Große Jagd
+1206|Die Jäger sahen in der Ferne eine große Herde. Ihr zu folgen bringt viel Fleisch, ist aber gefährlich.
+1207|Auf zur Jagd
+1208|Nichts wagen
+1209|Geschichten der Alten

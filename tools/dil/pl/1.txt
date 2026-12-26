@@ -1,0 +1,544 @@
+0|U schyłku epoki lodowej sześć osób rozpala swój pierwszy ogień. Poprowadź je do epoki brązu.
+1|Zacznij od samouczka
+2|Wybiorę po swojemu
+3|Ognisko wciąż płonie. Twoje plemię czeka na ciebie.
+4|Graj dalej
+5|Nowe plemię
+6|Zapisy
+7|Opcje
+8|Kopia
+9|{1}Dzień {2} · {3}
+10|{1} {1:dzień|dni|dni}
+11|zima
+12|Dzień {1}: {2}
+13|Zagroda jest pełna: pasterz ubija nadwyżkę ({1}). Mięso i skóra idą do magazynu.
+14|W zagrodzie skończyła się pasza: zwierzęta są głodne i nie dają mleka. Słoma zostaje po żniwach.
+15|Śmierć z głodu: {1}.
+16|W zagrodzie przychodzi na świat młode: {1}.
+17|koźlę
+18|w zagrodzie
+19|Wilk wszedł do zagrody i porwał zwierzę ({1})! Ogrodź zagrodę albo postaw wieżę.
+20|{1} {1:koza|kozy|kóz}, {2} {2:owca|owce|owiec}{3}
+21|, wół
+22|{1} · słoma: {2} · {3}
+23|zwierzęta są głodne!
+24|dziś już zadbane
+25|czeka na pasterza
+26|Piasek w glinie
+27|garncarstwo szybsze o {1}%
+28|Do gliny doda się drobny piasek, żeby garnki nie pękały w ogniu.
+29|Kościany haczyk
+30|rybacy szybsi o {1}%
+31|Cienką kość zaostrzy się z obu stron i przywiąże do żyłki.
+32|Czytanie tropów
+33|łowcy szybsi o {1}%
+34|Który trop jest świeży, które zwierzę ranne: młodzi zobaczą to w lesie.
+35|Kosz na plecy
+36|zbieracze szybsi o {1}%
+37|Z wierzbowych witek powstanie kosz, który zostawia obie ręce wolne.
+38|Topór z oprawą
+39|drwale szybsi o {1}%
+40|Ostrze topora osadzi się w trzonku, zamiast wiązać je rzemieniem.
+41|Łupanie skał klinem
+42|kamieniarze szybsi o {1}%
+43|Suchy klin wbija się w szczelinę i moczy: pęczniejące drewno rozsadza kamień.
+44|Dobór ziaren
+45|praca na polu szybsza o {1}%
+46|Przy każdych żniwach odłoży się największe kłosy i tylko z nich będzie siew.
+47|Słoma w błocie
+48|budowa szybsza o {1}%
+49|Błoto na ściany ugniecione ze słomą nie pęka, gdy schnie.
+50|Gwizd pasterza
+51|pasterze szybsi o {1}%
+52|Stado nauczy się, co znaczy każdy gwizd: skręć, stój, chodź.
+53|Gładki kamień
+54|rzemiosło szybsze o {1}%
+55|Wyciosane narzędzie wygładzi się mokrym piaskiem.
+56|Maść z żywicy
+57|choroby rzadsze o {1}%
+58|Sosnowa żywica, popiół i zioła zagotują się razem.
+59|Dym do mięsa
+60|o {1}% mniej psucia
+61|Jedzenie trzymane w dymie ogniska psuje się później.
+62|Żar pod popiołem
+63|o {1}% mniej opału zimą
+64|Żar przykryty na noc popiołem tli się do rana.
+65|Wiszące półki
+66|o {1}% więcej miejsca
+67|Pod stropami magazynów zawisną półki.
+68|Skróty
+69|wszyscy chodzą szybciej o {1}%
+70|Na drzewach pojawią się znaki, żeby każdy znał najkrótszą drogę.
+71|Nowe melodie
+72|nastrój wszystkich +{1}
+73|Wieczorami przy ogniu zabrzmi nowa melodia.
+74|Barwniki
+75|+{1} kultury co 5 dni
+76|Z korzeni powstanie czerwony barwnik, z kory żółty.
+77|Dostępne w mezolicie
+78|najpierw dokończ obecny pomysł
+79|potrzeba {1} wiedzy
+80|potrzeba: {2} ({1})
+81|w wiosce nie ma dorosłych
+82|Prace ruszają: {1}.
+83|{1} zaczyna pracę: {2}. Potrwa to {3} {3:dzień|dni|dni}.
+84|{1} przejmuje niedokończoną pracę: {2}.
+85|. {1} radzi sobie lepiej, niż liczyliśmy
+86|. Przy okazji jest jeszcze jeden pomysł: {1}, {2}
+87|Znaleziony nowy sposób
+88|{1}: wioska umie coś nowego.
+89|Pomysł gotowy. {1}.
+90|{1} pokazuje wiosce nowy sposób: {2}.
+91|Mistrzowie podsuwają trzy pomysły, wybierz jeden. Pracują nad nim, nie porzucając swoich zajęć; zysk jest mały, ale trwały.
+92|{1:Został|Zostały|Zostało} {1} {1:dzień|dni|dni}. Na koniec: {2}.
+93|Zacznij
+94|{1} · {2} {2:dzień|dni|dni}
+95|Wszystkie
+96|{1}/{2} {2:poziom|poziomy|poziomów}
+100|Jabłoń ma pierwsze owoce: zbieracze je zerwą.
+101|{1} wybiera pierwszy miód. Miód trafia i na stół, i do leczenia.
+102|{1} miodu w ulu · {2} w magazynie{3}
+103| · {1} dziennie
+104| · pszczoły pracują wiosną i latem
+105|{1}: zacznie owocować za {2} {2:dzień|dni|dni}.
+106|Sadzonka
+107|Młode drzewo
+108|{1} {1:jabłko|jabłka|jabłek} na gałęziach
+109|Każdej jesieni daje {1} {1:jabłko|jabłka|jabłek}{2}
+110|; o {1} więcej, gdy blisko stoi ul
+111|Po dolinie błąka się rodzina bez domu. Gdyby któraś chata stała pusta, przyszliby do naszego ognia.
+112|Rodzina, która widziała dym
+113|Dym naszego ognia przywiódł do nas gości: {1}. Mają ze sobą {2} jedzenia i są gotowi do pracy.
+114|para z dziećmi
+115|młoda para
+116|Zaproś do ognia
+117|Daj jedzenie i pożegnaj (5)
+118|Odpraw ich
+119|Daliśmy rodzinie jedzenie i pożegnaliśmy ją. Plemię jest z tego dumne.
+120|Odprawiliśmy rodzinę.
+121|Nie mieliśmy nic do jedzenia, rodzina odeszła z pustymi rękami.
+122| i dziecko {1}
+123|{1} i {2}
+124|Przybywa z rodziną do dymu naszego ognia.
+125|Witamy wśród nas: {1}.
+126|Przybyła pierwsza rodzina, która zobaczyła nasz dym: {1}.
+127|Przybywa na wieść, że przetrwaliśmy pierwszą zimę.
+128|Rozeszła się wieść, że przetrwaliśmy zimę; z zapasami dołącza do plemienia: {1}.
+129|Rozmawia
+130|Gra w kostki z kości
+131|Struga drewno
+132|Siedzi i odpoczywa
+133|Opowiada dzieciom baśń
+134|Baśń od starszych
+135|Baśń opowiedziana dzieciom
+136|Słucha baśni
+137|Pomoc przy noszeniu wody
+138|Pomoc przy zbieraniu jagód
+139|Nauka fachu, uczy {1}
+140|Zaczyna naukę fachu, uczy {1}.
+141|Włócznia z kości
+142|Włócznia z krzemienia
+143|Włócznia z miedzi
+144|Włócznia z brązu
+145|Włócznia
+146|Walczy z bliska; +1 obrażeń mamutom, nosorożcom, żubrom i niedźwiedziom. Można nosić z tarczą.
+147|Łuk, strzały z kości
+148|Łuk, strzały z krzemienia
+149|Łuk, strzały z miedzi
+150|Łuk, strzały z brązu
+151|Łuk
+152|Trafia z daleka; najlepszy do polowań i na wieże. Zajmuje obie ręce, bez tarczy.
+153|Maczuga z kamienia
+154|Maczuga z krzemienia
+155|Maczuga z miedzi
+156|Maczuga z brązu
+157|Maczuga
+158|+1 obrażeń najeźdźcom; trzeba podejść blisko. Można nosić z tarczą.
+159|Proca
+160|Miota kamieniami z daleka; słaba, ale tania: tylko 1 skóra.
+161|Opalony kij
+162|kamień
+163|krzemień
+164|sztabka miedzi
+165|sztabka brązu
+166|Broń pękła: {1}.
+167|{1} nie ma już broni: pękła ({2}).
+168|{1} nie ma już broni: pękła ({2}). Broń się zużywa; narzędziarz w warsztacie naprawia ją, zanim pęknie.
+169|Zbroja się rozpadła.
+170|Tarcza pękła.
+171|Zbroja naprawiona.
+172|Broń naprawiona: {1}.
+173|Tarcza naprawiona.
+174|Z warsztatu wyszła pierwsza broń: {1}. Każdy łowca i strażnik nosi własną; wybierzesz ją w polu “Broń” na karcie mieszkańca.
+175|Skórzana tarcza
+176|Ma nową broń: {1}.
+177| (stan {1})
+178|, tarcza ({1})
+179|zbroja z miedzianych łusek
+180|skórzana zbroja
+181| · obrażenia {1}
+182|{1} {1:wojownik|wojownicy|wojowników} · z bronią {2} · w zbroi {3} · z tarczą {4}
+183|{1} {1:broń lub tarcza zaraz pęknie|bronie lub tarcze zaraz pękną|broni lub tarcz zaraz pęknie}: przydziel narzędziarza w Zajęciach, by je naprawić.
+184|{1} {1:wojownik ma|wojownicy mają|wojowników ma} tylko kij: zbuduj Warsztat, tam powstaje broń.
+185|{1} {1:wojownik nie ma|wojownicy nie mają|wojowników nie ma} broni: przydziel narzędziarza w Zajęciach.
+186|{1} i {2} biorą ślub: wesele dziś wieczorem przy ogniu!
+187|{1} i {2} wzięli ślub przy ogniu.
+188|Wesele się zaczęło: {1} i {2} trzymają się za ręce, wioska stoi wokół ognia.
+189|{1} gra przy ogniu na flecie, {2} wtóruje na bębnie.
+190|Przy ogniu po raz pierwszy zabrzmiały flet i bęben.
+191|Wiosna
+192|Lato
+193|Jesień
+194|Zima
+195|Chata
+196|Dom dla 3 osób: rodziny wprowadzają się razem. Kto nie ma domu, śpi przy ognisku.
+197|Pole
+198|Rozmiar rysujesz ty: im większe, tym więcej jedzenia. 4 kratki kosztują 10 drewna. Zimą nie ma siewu.
+199|Studnia
+200|Czysta woda: nosiwoda nie musi chodzić do strumienia i nikt nie choruje. Daje 90 wody dziennie (45 w czasie suszy). Nawadnia pobliskie pola.
+201|Magazyn
+202|Miejsce na każde dobro jest ograniczone. Jeden magazyn mieści o 240 więcej drewna, kamienia i jedzenia, o 40 innych dóbr (skóra, kości, sztabki…) i o 90 wody. Gdy się zapełni, zbuduj kolejny.
+203|Drewutnia
+204|Tu rąbie się i układa drewno: 1 drewno daje 2 opału. Nierąbane drewno się nie pali: na ognisku gotuje się codziennie, a zimą ogrzewa ono wioskę. Zbuduj ją przed pierwszą zimą.
+205|Ścieżka
+206|Po ścieżkach mieszkańcy chodzą szybciej. Rysuj, dotykając kratki po kratce.
+207|Most
+208|Pozwala przejść przez strumień i sam znajduje oba brzegi (do 8 kratek). Wilki i najeźdźcy też mogą po nim przejść.
+209|Plac zabaw
+210|Za dnia dzieci huśtają się tu i skaczą po pniach. Dzieci, które się bawią, są szczęśliwsze.
+211|Brama
+212|Otwiera się przed mieszkańcami, dla wilków i najeźdźców jest zamknięta. Gdy jest brama, mieszkańcy przechodzą nią, a nie przez mur.
+213|Wał ziemny
+214|Chroni trzy kratki wokół siebie przed wiosenną powodzią. Buduj go na brzegu rzeki; można po nim chodzić.
+215|Pomost
+216|Rybak na jego końcu łowi więcej ryb. Gdy znacie tratwy, cumuje przy nim łódź: rybak wypływa i wraca z pełnym ładunkiem.
+217|Ul
+218|Daje miód wiosną i latem; więcej, gdy blisko są kwiaty, pola lub jabłonie. Miód trafia na stół, do leczenia i na uczty.
+219|Jabłoń
+220|Rośnie rok, potem każdej jesieni daje jabłka. Ul w pobliżu zwiększa plon.
+221|Pochodnia
+222|Oświetla nocą okolicę. Ozdobiona wioska jest weselsza: każdy nowy rodzaj trochę dodaje.
+223|Klomb
+224|Kwiaty otoczone kamieniami. Zimą pod śniegiem, wiosną znów kwitną.
+225|Ława z pnia
+226|Zmęczeni mieszkańcy siadają tu obok siebie i łapią oddech.
+227|Chorągiew
+228|Skórzana chorągiew ze znakiem słońca malowanym ochrą.
+229|Słup z rogami
+230|Czaszka żubra, pióra i paciorki: talizman łowców.
+231|Palisada
+232|Najeźdźcom trudno ją zniszczyć; mieszkańcy przechodzą, wilki nie. Rysuj, dotykając kratki po kratce.
+233|Kamienny mur
+234|Mur, który najeźdźcom najtrudniej zburzyć. Rysuj, dotykając kratki po kratce.
+235|Wieża strażnicza
+236|Strażnik strzela stąd z daleka. Strzał jest ograniczona liczba (30): robi się je w warsztacie i nosi do wieży; gdy się skończą, wieża pokazuje “!”. Odstrasza wilki.
+237|Kamienny pomnik
+238|Dziedzictwo plemienia, jego największe dzieło: potrzeba też 30 sztabek brązu (z miedzi i cyny w Hucie). Ukończ go, a wygrasz grę.
+239|Wilczy dół
+240|Zabija wilka, który w niego wpadnie, ciężko rani niedźwiedzie i najeźdźców. Potem zastawia się go na nowo. Każdy dół trochę odstrasza wilki (do 4).
+241|Płot
+242|Zatrzymuje wilki, mieszkańcy przechodzą. Rysuj, dotykając kratki po kratce.
+243|Chata łowców
+244|Daje miejsce dla 2 łowców. Łowcy polują na jelenie i mamuty i odpierają zagrożenia.
+245|Chata rybaków
+246|Buduje się ją nad wodą. Daje miejsce dla 2 rybaków.
+247|Garncarz
+248|Z gliny powstają garnki. Każdy garnek chroni 20 jedzenia przed zepsuciem.
+249|Warsztat
+250|Powstają tu narzędzia, włócznie, łuki, maczugi, proce, tarcze i strzały do wież. Narzędzia przyspieszają każdą pracę; wojownicy biorą stąd broń.
+251|Chata krawca
+252|Z tkanin, skór i wełny szyje się tu ubrania, kożuchy i zbroje. Mieszkańcy bez ubrań zimą marzną i chorują.
+253|Suszarnia
+254|Suszy się tu mięso i ryby: z 5 mięsa są 4 suszonego. Suszone mięso nigdy się nie psuje i zostaje na zimę. Dzięki Wędzeniu zmienia się w wędzarnię.
+255|Chata znachora
+256|Tu odpoczywają chorzy (4 łóżka). Znachor z ziołami leczniczymi zawsze ich wyleczy; bez ziół leczenie udaje się w połowie przypadków.
+257|Żarna
+258|Ziarno zmienia się tu w mąkę. Z mąki w piecu powstaje chleb.
+259|Piec
+260|Z mąki piecze się chleb: 4 mąki i 1 opału dają 6 jedzenia. Syci półtora raza lepiej niż kasza.
+261|Garbarnia
+262|Surowe skóry z polowań naciąga się tu i skrobie. Na ubrania, zbroje, tarcze i łuki potrzeba skóry wyprawionej, nie surowej.
+263|Chata zielarza
+264|Zielarze znoszą tu zioła lecznicze z mapy i je suszą (mieści 80). Znachor leczy nimi chorych i rannych. Zimą zioła nie rosną: zbieraj wcześniej.
+265|Totem
+266|Szacunek dla przodków: daje szczęście i wiedzę.
+267|Zagroda
+268|Pasterz oswaja kozy i owce, codziennie je doi i strzyże, a nadwyżkę ubija. Zimą potrzeba słomy (zostaje po żniwach). Ogrodź ją, żeby nie weszły wilki.
+269|Chata leśnika
+270|Leśnicy sadzą drzewka na zaznaczonym terenie (9×9 kratek) i ścinają wyrośnięte: drewna nigdy nie zabraknie. Drwale tam nie wchodzą.
+271|Huta
+272|Tu wytapia się rudę: 1 ruda miedzi i 2 opału dają 3 sztabki miedzi; w epoce brązu, z cyną, także brąz. Na groty, narzędzia i zbroje z miedzi i brązu potrzeba sztabek.
+273|Krosno
+274|Z włókna lnu i bawełny powstaje tu tkanina (2 włókna na tkaninę). Krawiec szyje ubrania z tkanin, a skóra zostaje dla wojowników.
+275|Cmentarz
+276|Tu chowa się zmarłych: żałoba trwa krócej i nie szerzą się choroby.
+277|Namiot szamana
+278|Szaman odprawia rytuały i obrzędy (deszcz, łowy, leczenie, przodkowie; później też uczta, opowieści i obrzęd kamieni) i tworzy kulturę.
+279|Menhir
+280|Duma plemienia: każdego dnia daje kulturę i trochę szczęścia.
+281|Targ
+282|Otwiera szlaki handlowe z przyjaznymi sąsiadami: karawany regularnie przywożą dobra. Szlaki i sojusze ustalisz w panelu Plemię, w części Sąsiedzi.
+283|Ognisko
+284|Serce plemienia.
+285|Drwal
+286|Ścina drzewa
+287|Kamieniarz
+288|Kruszy skały; ze znanych złóż przynosi miedź, obsydian i sól
+289|Zbieracz
+290|Zbiera jagody z krzewów
+291|Nosiwoda
+292|Nosi wodę ze strumienia lub studni
+293|Rolnik
+294|Obsiewa pola i zbiera plony
+295|Łowca
+296|Poluje na jelenie, walczy z wilkami
+297|Rybak
+298|Łowi ryby z chaty nad wodą
+299|Rębacz
+300|Rąbie drewno, układa opał na zimę
+301|Leśnik
+302|Sadzi i ścina drzewa na zaznaczonym terenie
+303|Młynarz
+304|Miele ziarno na mąkę
+305|Piekarz
+306|Piecze chleb z mąki
+307|Suszarz
+308|Suszy mięso i ryby
+309|Tkacz
+310|Tka tkaniny z włókna
+311|Hutnik
+312|Wytapia sztabki z rudy
+313|Garbarz
+314|Naciąga i skrobie surowe skóry
+315|Kopie glinę, lepi garnki
+316|Narzędziarz
+317|Robi narzędzia, broń, tarcze i strzały do wież
+318|Krawiec
+319|Szyje ubrania, kożuchy i zbroje
+320|Zielarz
+321|Zbiera i suszy zioła lecznicze
+322|Znachor
+323|Leczy ziołami chorych i rannych
+324|Pasterz
+325|Oswaja, doi, strzyże i ubija zwierzęta
+326|Szaman
+327|Odprawia rytuały, tworzy kulturę
+328|Strażnik
+329|Czuwa na wieży i strzela z łuku
+330|Drewno
+331|Kamień
+332|Zbieranie
+333|Rolnictwo
+334|Łowy
+335|Rybołówstwo
+336|Garnki
+337|Budowa
+338|Rzemiosło
+339|Leczenie
+340|Pasterstwo
+341|Deszcz
+342|Susza
+343|Sroga zima
+344|Kościane narzędzia
+345|Odblokowuje Warsztat: narzędzia przyspieszają każdą pracę, a wojownicy dostają włócznie z kościanym grotem.
+346|Skórzane ubrania
+347|Odblokowuje Garbarnię i Chatę krawca: surowe skóry się garbuje i szyje z nich ubrania. Ubrania chronią przed zimowym chłodem. Warsztat może robić proce.
+348|Suszenie jedzenia
+349|Odblokowuje Suszarnię: suszy się mięso i ryby, a suszone mięso nigdy się nie psuje.
+350|Zioła lecznicze
+351|Odblokowuje Chatę znachora i Chatę zielarza: zebrane zioła leczą chorych.
+352|Kopanie studni
+353|Odblokowuje Studnię: czysta woda jest blisko, a pobliskie pola są nawadniane.
+354|Duch przodków
+355|Odblokowuje Totem i Namiot szamana. Następnego dnia plemię wybiera wiarę.
+356|Oswajanie psów
+357|W każdej chacie łowców pojawia się pies; psy walczą u boku łowców.
+358|Mezolit
+359|Nowa epoka: krzemień, oswajanie zwierząt, łuk i strzały. Plemię zaczyna się osiedlać: o jedną trzecią więcej ryb, nieco lepsze pola.
+360|Krzemienne narzędzia
+361|Lepsze narzędzia: praca szybsza o 30%, starczają na 15 dni. Warsztat robi kamienne maczugi na najeźdźców.
+362|Oswajanie zwierząt
+363|Odblokowuje Zagrodę: kozy i owce. A także Ul: miód.
+364|Łuk i strzały
+365|Warsztat robi łuki (2 drewna, 1 skóra, 1 kość): łowcy i strażnicy trafiają z daleka. Odblokowuje Wieżę strażniczą.
+366|Sztuka
+367|Odblokowuje Menhir. Kultura się gromadzi; plemię, które w epoce brązu osiągnie 30 000 kultury, wygrywa.
+368|Palisada
+369|Odblokowuje Palisadę i Most; najeźdźcom znacznie trudniej też niszczyć płoty.
+370|Chleb
+371|Odblokowuje Żarna i Piec: z ziarna jest mąka, z mąki chleb. Chleb syci półtora raza lepiej niż kasza (4 ziarna dają 6 jedzenia).
+372|Wędzenie
+373|Suszarnia może stać się Wędzarnią: w dymie mięso i ryby schną dwa razy szybciej i bez strat.
+374|Tratwa
+375|Rybacy wypływają tratwami na głęboką wodę: o jedną czwartą więcej ryb. Wioski z pomostem dostają łódź.
+376|Mistrzowskie groty
+377|Warsztat osadza krzemienne groty (ze skał) na włóczniach, strzałach i maczugach: +1 obrażeń, starczają na 1,5 raza dłużej. Łowcy szybsi o 15%.
+378|Znajomość ziół
+379|Ludzie wiedzą, które zioło na co pomaga: o 35% mniej zgonów od chorób, a każda kępa daje 3 zioła zamiast 2.
+380|Kalendarz pór roku
+381|Księżyc i gwiazdy mówią, kiedy siać: uprawy rosną o 10% szybciej, plony są o 10% większe.
+382|Neolit
+383|Nowa epoka: pług i tkactwo. Plemię zwraca się ku uprawie i hodowli: pola dają pełny plon, a zbieranie i łowy zwalniają.
+384|Pług
+385|Pola się orze: plony rosną o jedną czwartą. Jeśli pasterz oswoi żubra do zagrody, pług ciągnie wół, a premia przekracza połowę.
+386|Tkactwo
+387|Odblokowuje Krosno: z włókna lnu i bawełny powstaje tkanina, a z niej ubrania. Bez tkaniny ubranie wymaga 1 skóry zamiast 2.
+388|Skórzana zbroja
+389|Krawcy szyją zbroje ze skóry, która zostaje po ubraniach. Łowcy i strażnicy w zbroi tracą o połowę mniej zdrowia.
+390|Kożuch
+391|Krawiec szyje ciepłe kożuchy (2 wełny lub 3 skóry): kto je nosi, nie marznie nawet srogą zimą i nie grzęźnie w śniegu.
+392|Warsztat naciąga skórę na drewnianą ramę (2 drewna, 2 skóry): wojownicy z włócznią i maczugą dostają o 25% mniej obrażeń.
+393|Osiadłe życie
+394|Chaty można ulepszyć do długich domów (dla 5 osób).
+395|Spichlerz
+396|Magazyny można ulepszyć do spichlerzy: każdy chroni 50 jedzenia przed zepsuciem.
+397|Nawożenie
+398|Ziemia na polach blisko zagrody z każdym dniem staje się żyźniejsza.
+399|Epoka miedzi
+400|Potrzeba 6 rudy miedzi (od kupca lub z żyły miedzi). Odblokowuje Hutę. Górnictwo i handel: kamień kruszy się szybciej, kupiec przychodzi dwa razy częściej.
+401|Zwierzęta juczne
+402|Gdy w zagrodzie są zwierzęta, tragarze chodzą o 30% szybciej i niosą o połowę więcej.
+403|Miedziane groty
+404|Potrzeba 3 rudy miedzi. Warsztat osadza miedziane groty na włóczniach, strzałach i maczugach (1 sztabka miedzi): kolejne +1 obrażeń i większa trwałość.
+405|Zbroja z łusek
+406|Potrzeba 3 rudy miedzi. Krawiec naszywa na zbroję miedziane łuski (1 sztabka miedzi): kto ją nosi, dostaje tylko jedną trzecią obrażeń.
+407|Szlaki handlowe
+408|Odblokowuje Targ. Szlaki handlowe (karawany) i sojusze z przyjaznymi sąsiadami; w epoce brązu roczny sojusz ze wszystkimi sąsiadami daje zwycięstwo jedności.
+409|Epoka brązu
+410|Potrzeba 6 miedzi i 6 cyny (cyna pochodzi od kupców, handlującego sąsiada i z wypraw). Miedź wytapia się z cyną: to epoka rzemieślników i wojowników; każda praca szybsza o 10%.
+411|Narzędzia z brązu
+412|Potrzeba 2 miedzi, 2 cyny. Narzędzia robi się z brązu: szybsza praca, starczają na 25 dni.
+413|Groty z brązu
+414|Potrzeba 2 miedzi, 3 cyny. Warsztat robi z brązu groty włóczni, strzał i maczug: kolejne +1 obrażeń, najtrwalsze.
+415|Koło i wóz
+416|Mieszkańcy z ładunkiem chodzą o 20% szybciej.
+417|Pieczęcie i znaki
+418|+2 wiedzy co 5 dni; każdą wymianę z kupcami można powtórzyć o raz więcej.
+419|Łowcy-zbieracze
+420|Zbieranie szybsze o 25%, o 25% więcej mięsa; na polach rośnie dzikie ziarno i daje mało.
+421|Pierwsi osadnicy
+422|Zbieranie szybsze o 10%, o 25% więcej mięsa, o jedną trzecią więcej ryb; nieco lepsze pola.
+423|Rolnicy i pasterze
+424|Pola dają pełny plon; zagroda i pług żywią wioskę. Kończy się dodatkowa obfitość ze zbierania i łowów.
+425|Górnicy i kupcy
+426|Kamień kruszy się o jedną trzecią szybciej, kupiec przychodzi dwa razy częściej; pola dają pełny plon.
+427|Rzemieślnicy i wojownicy
+428|Każda praca szybsza o 10%, kamień szybko się kruszy, kupiec często przychodzi i przynosi cynę.
+429|Długi dom
+430|dla 5 osób
+431|chroni 50 jedzenia przed zepsuciem
+432|Wędzarnia
+433|suszy dwa razy szybciej, mięso się nie marnuje; 1 opału na 5 mięsa
+434|Mistrz topora
+435|Mistrz kamienia
+436|Mądry zbieracz
+437|Mistrz uprawy
+438|Mistrz łowów
+439|Mistrz połowów
+440|Mistrz gliny
+441|Mistrz budowy
+442|Mistrz rzemiosła
+443|Mądry znachor
+444|Mistrz stad
+445|Zbieractwo
+446|zbieranie szybsze o {1}%
+447|łowy i połowy szybsze o {1}%
+448|siew i żniwa szybsze o {1}%
+449|Sztuka budowania
+450|budowa, drewno i kamień szybciej o {1}%
+451|Sztuka leczenia
+452|Tradycja ogniska
+453|o {1}% mniej opału zimą i psucia jedzenia
+454|Udział łowcy
+455|Łowy i połowy szybsze o 15%; reszta trochę się dąsa
+456|Łowca bierze największą część: łowy i połowy szybsze o 15%, zarządca zostawia o jednego łowcę więcej; kto nie poluje, trochę się dąsa.
+457|Wspólny kocioł
+458|O połowę mniej napięcia w trudnych czasach; łowy wolniejsze o 8%
+459|Każdy kęs dzieli się po równo: w trudnych czasach napięcie rośnie o połowę wolniej; łowy i połowy wolniejsze o 8%.
+460|Szacunek dla starszych
+461|Starsi żyją długo i uczą, ale pracują wolno
+462|O starszych się dba: o 25% mniej zgonów ze starości, mistrzowie uczą codziennie; starsi pracują wolniej.
+463|Wszyscy pracują
+464|Starsi pracują jak młodzi, ale żyją krócej
+465|Starsi pracują tak szybko jak młodzi; o 20% więcej zgonów ze starości.
+466|Oddaj ziemi
+467|Pochówki dają kulturę i spokój; potrzebny cmentarz
+468|Każdy pochówek daje więcej kultury i spokoju; niepochowane ciało boli bardziej.
+469|Spal zmarłych
+470|Bez cmentarza i bez chorób; brak kultury
+471|Zmarłych pali się tam, gdzie leżą (8 opału): cmentarz jest zbędny (nawet do następnej epoki), nie ma chorób; nie ma też kultury.
+472|Otwarte drzwi
+473|Przybysze często przychodzą; dwa razy większe ryzyko chorób
+474|Przybysze przychodzą częściej i w większych grupach; dwa razy większe ryzyko, że ktoś z nich jest chory.
+475|Zamknięte ognisko
+476|Bez przybyszy; o 30% mniej chorób, więcej dzieci
+477|Bez przybyszy (nie ma też kart przybyszy ani wielkiej wędrówki); o 30% mniej chorób, dzieci rodzą się częściej.
+478|Wspólny stół
+479|O 40% mniej napięcia; zużycie jedzenia +5%
+480|Wszyscy jedzą do syta: zużycie jedzenia rośnie o 5%, napięcie narasta o 40% wolniej.
+481|Umiar
+482|Zużycie jedzenia o 10% niższe; nastrój spada
+483|Ludzie jedzą mało: zużycie jedzenia spada o 10%, nastroje są słabe.
+484|Prawo wojownika
+485|Ciosy silniejsze o +1; sąsiedzi chłodnieją
+486|Ciosy silniejsze o +1; sąsiedzi są wobec nas nieufni, relacje są niższe o 10.
+487|Prawo pokoju
+488|Przyjaźni sąsiedzi, rzadkie najazdy; obrażenia −1
+489|Relacje z sąsiadami są wyższe o 20; najazdy są rzadsze (1,5 raza dłuższy odstęp) i mniejsze o 1; nie możemy atakować sąsiadów, obrażenia −1.
+490|najwyższy poziom
+491|kolejny poziom w następnej epoce
+492|Tradycja się umocniła: {1}, poziom {2} ({3}).
+493|Modlitwa o deszcz
+494|Kończy suszę, sprowadza deszcz.
+495|Zaklęcie łowów
+496|Łowcy szybsi o 30% przez 2 dni.
+497|Obrzęd leczenia
+498|Leczy jedną chorą osobę, przez 2 dni mniej chorób.
+499|Cześć przodkom
+500|Plemię jest szczęśliwe, przybywa wiedzy i kultury.
+501|Uczta
+502|Plemię się zbiera: +20 kultury, szczęście, +5 do relacji z sąsiadami.
+503|Baśnie
+504|Starsi opowiadają, co wiedzą: każda wiedza zmienia się w 5 kultury (+40 za 8 wiedzy). Od neolitu można to robić co 2 dni i naraz opowiada się jedną trzecią zebranej wiedzy (do 40).
+505|Obrzęd kamieni
+506|Stawia się wielkie głazy: +40 kultury, +1 wiedzy.
+507|Duch niedźwiedzia
+508|łowcy silni i szybcy, uprawa trochę słabsza
+509|Matka Ziemia
+510|bogate plony, częste narodziny, łowy trochę słabsze
+511|Duch orła
+512|strażnicy strzelają daleko, budowy kończą się szybko, zimy są chłodniejsze
+513|Łagodna dolina
+514|Równowaga: las, skały, strumień.
+515|Brzeg jeziora
+516|Dużo wody i ryb; mniej ziemi.
+517|Wyżyna
+518|Dużo kamienia; mało drzew i wody.
+519|Gęsty las
+520|Dużo drewna i jagód; mało kamienia.
+521|Zimny step
+522|Mało drzew i jagód; srogie zimy.
+523|Jaskinia
+524|Głęboka jaskinia w skale. Jeśli jej ściany są pomalowane, codziennie daje kulturę.
+525|Stare ruiny
+526|Zwalone kamienie bardzo dawnej osady. Ich odkrycie dało wiedzę.
+527|Złoże ochry
+528|Czerwona ziemia do malowania: codziennie trochę kultury, wspanialsze święta.
+529|Słone źródło
+530|Kamieniarz chodzi tam po sól. Gdy w magazynie jest sól, jedzenie psuje się o połowę wolniej.
+531|Złoże obsydianu
+532|Czarny szklisty kamień: od mezolitu kopie go kamieniarz i za każdym razem przynosi 5 krzemienia.
+533|Żyła miedzi
+534|Skały z zielonymi żyłami: od neolitu kopie tam kamieniarz i za każdym razem przynosi 2 rudy.
+535|Noszenie wody
+536|Zdobywanie jedzenia
+537|Ścinanie drzew
+538|Kruszenie skał
+539|Mało
+540|Normalnie
+541|Dużo
+542|Odwaga
+543|mniej ran w walce, nie ucieka po zranieniu
+544|Pracowitość
+545|pracuje o 15% szybciej
+546|Lenistwo

@@ -1,0 +1,639 @@
+2852|{1} {1:personne|personnes} · {2} vivres · danger: {3}{4}
+2853|\nDépart impossible: {1}.
+2854|L'expédition ne peut pas partir: 
+2855|Il y a beaucoup de neige dans les montagnes: la rivière débordera dans {1} {1:jour|jours}. {2}
+2856|{1} {1:bâtiment sur la rive sera|bâtiments sur la rive seront} sous l'eau; bâtis une digue sous Bâtir › Défense.
+2857|Nous n'avons pas de bâtiment sur la rive, le village est à l'abri.
+2858|La rivière déborde demain ! {1} {1:bâtiment n'a|bâtiments n'ont} pas de digue.
+2859|La rivière a débordé ! Les rives sont sous l'eau pour deux jours.
+2860|L'eau s'est retirée. Un limon noir reste sur la rive: les champs y donneront plus cette année.
+2861|la récolte de {1} {1:parcelle est perdue|parcelles est perdue}
+2862|{1} vivres mouillés
+2863|{1} {1:maison inondée|maisons inondées}
+2864|{1} bois pour les réparations
+2865|Crue: {1}.
+2866|les digues ont retenu la crue
+2867|Les digues ont tenu ! {1} {1:bâtiment est resté|bâtiments sont restés} au sec.
+2868|La rivière a débordé, les digues ont gardé le village au sec.
+2869|Protège de la crue trois cases autour d'elle{1}
+2870| ({1} {1:case basse|cases basses})
+2871|: mais ce lieu est déjà en hauteur, bâtis près de la rivière
+2872|Sauge
+2873|Millepertuis
+2874|{1} a pansé sa blessure {2}.
+2875|Pas d'herbes de soin: {1} n'a pas guéri cette fois. {2}
+2876|Nomme un herboriste.
+2877|Bâtis une Hutte aux herbes.
+2878|{1} a soigné {2} {3}.
+2879|{1} lui a rendu la santé.
+2880|{1} / {2} {2:herbe|herbes}
+2881|Hiver rude
+2882|Les oiseaux sont partis tôt, le poil des bêtes est épais. Les anciens attendent un hiver très rude.
+2883|Le gel s'est installé, le ruisseau est pris. Cet hiver, le foyer demande deux fois plus de bûches.
+2884|Grande sécheresse
+2885|Il est tombé peu de neige, les sources coulent à peine. On attend une grande sécheresse cet été.
+2886|Pas un nuage au ciel, le ruisseau n'est qu'un fil. La sécheresse durera tout l'été.
+2887|Les marchands disent qu'une maladie court dans les villages voisins. Elle viendra aussi chez nous.
+2888|La maladie est au village. La nuit, la toux va de hutte en hutte.
+2889|L'année des souris
+2890|Les souris se sont multipliées dans les champs. En automne, elles descendront vers les greniers.
+2891|Des nuées de souris sont entrées dans les réserves. On les entend ronger toute la nuit.
+2892|Grand raid
+2893|Allumer de grands feux: pertes réduites de moitié
+2894|Apporter l'eau des voisins: pertes réduites de moitié
+2895|Isoler les malades et bien les nourrir: pertes réduites de moitié
+2896|Refaire le sol des réserves: pertes réduites de moitié
+2897|aujourd'hui
+2898|Un tiers du bois et des bûches est mouillé
+2899|Ajoute des bûcherons. Le bois en réserve compte double comme bûches.
+2900|Vivres d'hiver
+2901|Un tiers des vivres gèle
+2902|Ajoute des fermiers, pêcheurs ou chasseurs; si la place manque, bâtis une réserve.
+2903|Habits d'hiver
+2904|Ceux qui n'ont pas d'habits tombent malades
+2905|Fais coudre des manteaux dans la Hutte du tailleur.
+2906|La moitié de l'eau sèche
+2907|Ajoute des porteurs d'eau. Pots et réserves comptent comme récipients d'eau.
+2908|L'eau trouble du ruisseau rend malade
+2909|Creuse un puits.
+2910|Champs arrosés
+2911|La moitié des champs sans eau sèche
+2912|Creuse un puits à côté des champs ou ouvre un champ au bord de l'eau.
+2913|Plus de gens tombent malades
+2914|Bâtis une Hutte de soins.
+2915|Herbes de soin
+2916|Ajoute des herboristes; si la place manque, bâtis une Hutte aux herbes.
+2917|Lits libres
+2918|La maladie court dans les huttes trop pleines
+2919|Bâtis des huttes ou transforme-les en maisons longues.
+2920|Les souris mangent le grain laissé à l'air
+2921|Ajoute des potiers.
+2922|Les souris entrent dans les réserves au sol
+2923|Touche une réserve et transforme-la en grenier.
+2924|Les vivres entassés moisissent
+2925|Bâtis une réserve.
+2926|Chiens
+2927|Personne pour chasser les souris
+2928|Chaque hutte de chasse élève un chien.
+2929|Les vivres crus se font ronger
+2930|Ajoute des sécheurs: la viande séchée pend hors d'atteinte.
+2931|Combattants
+2932|Il vient plus de pillards, et ils brûlent un bâtiment
+2933|Ajoute des chasseurs (bâtis une hutte de chasse si la place manque) ou un garde pour la tour.
+2934|Combattants armés
+2935|Ajoute des outilleurs: ils font les armes.
+2936|Bâtis une tour, les archers tirent de là-haut.
+2937|{1} ({2} restants): {3} La liste est en haut à droite.
+2938|{1} dans {2} {2:jour|jours}. Il manque: {3}.
+2939|Prêt: {1}.
+2940|Il manque: {1} ({2}/{3}). {4}.
+2941|\nLe village ne s'en remet pas pendant {1} {1:jour|jours}, aucun bébé ne naît.
+2942|: nous étions prêts
+2943|Fêtons cela près du foyer (meilleure humeur)
+2944|Tirons-en une leçon (+{1} savoir)
+2945|Tenons bon
+2946|{1}: le village était prêt et l'a passé sans perte.
+2947|{1}: rien n'a pu briser le village. On a chanté près du foyer jusqu'au matin.
+2948|{1}: passé sans perte
+2949|Nous n'avons pas assez de biens pour cela: il ne reste qu'à tenir bon.
+2950|{1} bois et bûches mouillés
+2951|{1} vivres gelés
+2952|{1} {1:personne malade de plus|personnes malades de plus}
+2953|{1} d'eau perdue par la sécheresse
+2954|{1} {1:champ a séché|champs ont séché}
+2955|{1} vivres perdus
+2956|{1} {1:personne malade|personnes malades}
+2957|Les pillards ont mis le feu: {1} brûle ! Vite, éteignez !
+2958|Malade pendant les temps durs.
+2959|Progrès
+2960|Découvertes
+2961|Recherches
+2962|Traditions
+2963|Apprendre
+2964|Améliorer
+2965|Raconter
+2966|Le savoir devient culture
+2967|Le chamane prépare les contes: +{2} culture pour {1} savoir.
+2968|Préparation de l'âge
+2969|Le faire
+2970|Préparation de l'âge: 
+2971|Savoir: {1} · {2}
+2972|Choisis une découverte
+2973|Touche les cartes à gauche. Les vertes sont apprises, celles au bord brillant sont possibles maintenant. Les lignes montrent ce qu'il faut d'abord; la grande carte à la fin de chaque âge mène au suivant.
+2974|Apprise
+2975|Possible maintenant
+2976|Pas assez de savoir ({1}/{2})
+2977|Il manque une condition
+2978|Aux âges suivants
+2979|\n\nIl faut d'abord: {1}{2}
+2980| (apprise)
+2981|\nAu moins {1} {1:découverte|découvertes} de cet âge ({2}/{3})
+2982|\n\nPour entrer dans l'âge:
+2983|\nLe village est prêt, toutes les conditions sont remplies.
+2984|\nPrêt: 
+2985|Le village
+2986| · {1} cuivre
+2987| · {1} étain
+2988|Apprendre · {1} savoir{2}
+2989|Les Traditions s'ouvrent au Mésolithique.
+2990|Chaque niveau renforce ce travail pour toujours. La limite de niveau est de {1} et monte avec les âges.
+2991|Préparation de l'âge · {1}/{2} {2:hiver gagné|hivers gagnés}
+2992|{2} {2:hiver|hivers} de moins à attendre ({1})
+2993|+{1} culture · une fois tous les {2} {2:jour|jours}
+2994|Âge suivant
+2996|Nouvel âge atteint
+2997|Abri, réserves, forêt, bûches, eau et chemins.
+2998|Gibier, poisson, pain, bêtes, fruits et miel.
+2999|Pots, outils, cuir, tissu, minerai, soins et échanges.
+3000|Foi
+3001|Culture, bonheur et héritage de la tribu.
+3002|Contre les loups, les pillards et les crues.
+3003|Décor
+3004|Embellit le village et égaie un peu les villageois.
+3005|Zones
+3006|Trace des zones sur la carte: les villageois les suivent.
+3007|a grandi, c'est maintenant
+3008|Règle automatique
+3009|a été laissé au repos
+3010|n'a plus d'arme
+3011|est de nouveau prêt à semer
+3012|Pause / reprise
+3013|Vitesse
+3014|Menu
+3015|Annuler
+3016|Bâtir
+3017|{1}: apprends “{2}” sous Progrès.
+3018|{1}: il faut {2}.
+3019|on n'y coupe pas d'arbres
+3020|ici d'abord
+3021|Effacer une zone
+3022|touche l'intérieur
+3023|trace une zone
+3024|Métiers
+3025|Qu'ils se partagent le travail
+3026|Le village se partage maintenant le travail tout seul. Tu choisis seulement la priorité.
+3027|C'est de nouveau toi qui donnes les métiers.
+3028| Il faut: {1}.
+3029|Priorité des libres
+3030|Quel travail les villageois sans métier font-ils d'abord ?
+3031|Points de savoir; on les gagne avec les premières fois, la croissance du village, chaque nouvelle année et les totems.
+3032|Bâtir
+3033|La tribu s'est dispersée
+3034|Fonder une nouvelle tribu
+3035|Revenir à la saison d'avant
+3037| La découverte qu'il te faut est écrite sous les bâtiments pâles.
+3038|Le jeu ralentit quand un panneau est ouvert et en cas de danger, puis reprend sa vitesse tout seul.
+3039|Le partage automatique est coupé: c'est toi qui donnes les métiers.
+3040|Donne à chaque métier les gens qu'il faut et en laisse quelques-uns libres (pour bâtir).
+3041|Plus de gens aux vivres: champs, pêche, chasse, cueillette.
+3042|Plus de villageois libres (pour bâtir), de bois et de pierre.
+3043|Plus de chasseurs, des gardes pour les tours.
+3044|{1}/{2} {2:place|places}
+3045|Cacher les métiers fermés
+3046|{1} {1:métier s'ouvre|métiers s'ouvrent} avec leur bâtiment
+3047|Libres: {1}
+3048| Se coupe si tu changes les métiers à la main.
+3049|Traditions · limite de niveau {1} (monte avec les âges)
+3050|Actuel: 
+3051|Pas encore prise
+3052|\nNiveau suivant: {1} savoir, {2} {3}
+3053| · {1} {1:découverte apprise|découvertes apprises}
+3054| · âge actuel{1}\nMode de vie: {2}. {3}
+3055| · passé
+3056|Apprendre · {1}
+3057|terminé
+3058|appris
+3059|repoussé
+3060|a rejoint la tribu
+3061|Nouvel âge
+3062|{1}\n{2} {2:graine|graines}
+3063|{1} ({2} {2:graine|graines})
+3064|{1} {1:case|cases}
+3065|~{1} par récolte, ~{2} {3} par an
+3066|~{1} par récolte, ~{2} {2:fibre|fibres} par an
+3067|SEC: pousse lentement, il faut un puits ou le bord de l'eau
+3068|ouverture {1} %
+3069|{1} {2} à récolter
+3070|récolte en attente
+3071|semis: {1} %
+3072|hiver: semailles au printemps
+3073|PAS DE GRAINES: cueille des plants sauvages ou achète au marchand
+3074|semailles en attente
+3075|nomme des fermiers pour semer
+3076|terre {1} %{2}
+3077|, arrosée
+3078|Fini
+3079|case par case
+3080|Jour {1} · {2}
+3081|Jour {1}
+3082|Aux armes: OUI
+3083|Aux armes !
+3084|GRAND RAID !
+3085|Raid !
+3086|Grand raid dans {1} {1:jour|jours}
+3087|Un ours est proche !
+3088|Les loups sont là !
+3089|{1}, c'est proche
+3090|La rivière a débordé
+3091|Crue dans {1} {1:jour|jours}
+3092|hiver dans {1} {1:jour|jours}
+3093|printemps dans {1} {1:jour|jours}
+3094|{1} a vécu {2} {2:jour|jours}.
+3095|Bâtiments et foyer
+3096|Matériaux
+3097|Minerai
+3098|Porté par les villageois
+3099|La réserve est pleine, plus rien n'y tient: bâtis-en une nouvelle.
+3100|Vivres {1}/{2}
+3101|Les vivres du village. On en mange {1} par jour; avec grain et farine, il y en a pour {2} {2:jour|jours}.
+3102|Les vivres du village. On en mange {1} par jour; il y en a pour {2} {2:jour|jours}.
+3103|Bientôt fini
+3104|: nomme des cueilleurs, chasseurs ou fermiers.
+3105|Les villageois la boivent. Il en part {1} par jour, les porteurs d'eau la rapportent.
+3106|: nomme des porteurs d'eau, bâtis un puits si c'est loin.
+3107|Les récipients sont pleins. Réserves et pots ajoutent de la place.
+3108|Bois {1}/{2}
+3109|Sert à bâtir et se fend en bûches. Les bûcherons coupent les arbres.
+3110|Ça baisse
+3111|: nomme des bûcherons.
+3112|Bûches {1}/{2}
+3113|Bûches {1}
+3114|Nourrissent le foyer et chauffent le village en hiver. {1} {1:brûle|brûlent} aujourd'hui, il en faut {2} jusqu'à la fin de l'hiver.
+3115|Bâtis un abri à bois: on y fend le bois en bûches.
+3116|: coupe du bois, nomme un fendeur.
+3117|L'abri à bois est plein.
+3118|{1}/{2} {2:pierre|pierres}
+3119|Pour les bâtiments et les outils. Les carriers cassent les rochers.
+3120|: nomme des carriers.
+3121|Villageois {1}, lits {2}
+3122|{1} {1:adulte|adultes}, {2} {2:enfant|enfants}. {3} {3:personne est libre|personnes sont libres}.
+3123|Il n'y a plus de place: bâtis des huttes et le village grandira.
+3124|Humeur {1}/100
+3125|Les villageois heureux travaillent vite, les autres lentement. {1}
+3126|Basse: des villageois malheureux pourraient partir.
+3127|An {1}, jour {2}
+3128|{1}: encore {2} {2:jour|jours}
+3129|Temps clair
+3130|Hiver dans {1} {1:jour|jours}.
+3131|Printemps dans {1} {1:jour|jours}.
+3132|Trop peu pour l'hiver: {1}.
+3133|Gens
+3134|Comment c'est fait ?
+3135|Vivres prêts
+3136|Armure de cuivre
+3137|{1} · place pour {2} de chaque (bois, pierre, vivres, grain), {3} de chaque autre bien.\n{4}
+3138|{1} {1:réserve|réserves}, {2} {2:grenier|greniers}
+3139|{1} {1:grenier|greniers}
+3140|{1} {1:réserve|réserves}
+3141|PLEIN: {1}. Les nouveaux biens restent au sol: bâtis une autre réserve{2}.
+3142|Quand un bien est plein, le surplus reste au sol; bâtis une autre réserve pour faire de la place.
+3143|Attend
+3144|Coupe du bois
+3145|Casse la pierre
+3146|Cueille des baies
+3147|Récolte
+3148|Sème des graines
+3149|Va au champ
+3150|Porte des biens
+3151|Démonte
+3152|Renforce le mur
+3153|Bâtit
+3154|Va chercher des biens
+3155|Dépouille sa prise
+3156|Charge
+3157|Porte des flèches à la tour
+3158|Va chercher des flèches
+3159|Plante un arbre
+3160|Va planter un arbre
+3161|Va au gisement: {1}
+3162|Soigne les bêtes de l'enclos
+3163|Fend du bois
+3164|Va à l'abri à bois
+3165|Cueille des herbes de soin ({1})
+3166|Va chercher des herbes de soin
+3167|Travaille au temple des ancêtres
+3168|Va au temple des ancêtres
+3169|Se repose
+3170|Se promène
+3171|Va rejoindre des amis
+3172|Cherche où s'asseoir
+3173|Chasse le cerf
+3174|Chasse: {1}
+3175|Combat un ours
+3176|Combat les pillards
+3177|Combat au camp des pillards
+3178|Combat un loup
+3179|Marche vers le camp des pillards
+3180|Fuit le danger
+3181|Fait des flèches de tour
+3182|Bouclier
+3183|en réparation
+3184|en fabrication
+3185|Fait des outils
+3186|Répare une armure
+3187|Coud un manteau d'hiver
+3188|Coud une armure
+3189|Coud des habits
+3190|Donne des herbes aux malades
+3191|Panse la blessure avec des herbes
+3192|Veille les malades (sans herbes)
+3193|Apprivoise une bête
+3194|Se cache
+3195|Va là où tu l'envoies
+3196|Veille dans la tour
+3197|Pêche
+3198|Fait des pots
+3199|Porte de l'eau
+3200|Danse à la fête
+3201|Près du feu
+3202|Va près du feu
+3203|Mène un rituel
+3204|Brûle de l'encens, honore les ancêtres
+3205|Enterre un mort
+3206|Éteint le feu
+3207|En voyage pour l'histoire: {1}
+3208|Explore des lieux inconnus
+3209|Peint sur le mur de la grotte
+3210|Va à la grotte
+3211|Fatigue, reprend son souffle
+3212|Va voir {1}
+3213|Va voir quelqu'un
+3214| (plein d'élan !)
+3215|{1}{2}{3}{4} · {5} {5:an|ans}
+3216| · Chef
+3217|{1} · enfant · {2} {2:an|ans}
+3218|{1} · bébé
+3219| · grand âge
+3220|{1} · adulte dans {2} {2:jour|jours} · {3} ({4})
+3221|{1} · {2} · meilleur talent: {3}
+3222|En panne: {1} · {2}
+3223| · santé {1}
+3224| · a faim ({1}/3)
+3225| · malade
+3226| · sans habits, a froid
+3227|“{1}” Encore {2} {2:jour|jours}.
+3228| Les murs sont peints: +2 culture chaque jour.
+3229| Les murs sont encore nus.
+3230| (Aucun carrier pour l'instant.)
+3231|Camp de pillards
+3232|Les raids partent d'ici ({1}, à {2} {2:case|cases} du village). Quand tu attaques, le camp prend les armes: attends-toi à {3} {3:défenseur|défenseurs}. Si tu le disperses, tu as du butin et les raids cessent longtemps. Tes combattants: {4}.
+3233| {1} seulement {1:a une arme|ont une arme}: on ne disperse pas un camp avec des bâtons, fais d'abord faire des armes à l'atelier.
+3234| · ATTAQUE EN COURS (reste {1} {1:défenseur|défenseurs})
+3235|Arbre
+3236|Buisson à baies
+3237|reste {1} bois
+3238|{1}, repousse dans environ {2} {2:jour|jours}{3}
+3239|Brûlé
+3240|Coupé
+3241| (un forestier accélère)
+3242|reste {1} {1:pierre|pierres}
+3243|reste {1} · cueillir donne aussi des graines
+3244|{1} {1:baie|baies} · repoussent
+3245| · priorité
+3246|À démonter{1}{2}{3}
+3247|: attend un villageois libre
+3248| · restera au sol: 
+3249|En renforcement: {1} · {2}{3}
+3250|attend un villageois libre
+3251|En amélioration: {1} · {2} %
+3252|En déplacement
+3253|En construction
+3254|Habitants ({1}/{2}): 
+3255|{1} {1:place|places}, vide
+3256| · peut devenir maison longue avec la Vie sédentaire
+3257| · peut devenir maison longue (5 places)
+3258|Place dans tout le village: bois, pierre, vivres {1}; autres biens {2} · {3}{4}
+3259|il y a de la place
+3260| · protège 50 vivres
+3261|En construction: {1} %{2}
+3262|{1} {1:pot|pots} · {2} vivres protégés
+3263|{1} {1:outil|outils} ({2} {2:adulte|adultes}) · {3}: durent {4} {4:jour|jours} · travail {5} % plus rapide
+3264| · ensuite: {1}{2} ({3}): {4}{5}
+3265|, {1} {1:pièce|pièces} en tout
+3266| · {1} {1:flèche de tour prête|flèches de tour prêtes}
+3267| · {1} {1:pièce|pièces} en réserve
+3268| · habits 
+3269|, manteaux d'hiver 
+3270| · {1} {1:armure|armures} ({2} {2:combattant|combattants})
+3271|La barque est amarrée: le pêcheur sort du printemps à l'automne.
+3272|Un pêcheur travaille au bout. La découverte Radeau apporte une barque.
+3273| · pas de pêcheur: nommes-en un dans Métiers
+3274|{1} {1:malade|malades}, {2} / {3} au lit ici · {4} {4:guérisseur|guérisseurs} · {5}{6}
+3275|: sans herbes, un soin sur deux réussit
+3276|{1} · {2} {2:forestier|forestiers}
+3277|{1} · {2} {2:herboriste|herboristes}{3}
+3278| · aucune herbe ne pousse en hiver
+3279| · chaque soin prend 1 herbe
+3280|{1} / {2} {2:bûche|bûches} · il en faut {3} jusqu'à la fin de l'hiver · {4} · 1 bois = {5} {5:bûche|bûches}
+3281|{1} {1:personne fend|personnes fendent}
+3282|le stock suffit
+3283|peu de bois à fendre
+3284|attend un fendeur
+3285|{1} · gardes: {2} · portée 6 cases
+3286|Plus de flèches ! 
+3287|L'héritage de la tribu est accompli. Bonheur +6.
+3288|Reste {1} d'eau dans le puits · se remplit de {2} par jour\nNe rend pas malade, arrose les champs voisins
+3289|{1} {1:bûche|bûches} dans le tas · {2} {2:brûle|brûlent} aujourd'hui\nil en faut {3} jusqu'à la fin de l'hiver{4}
+3290|: bâtis un abri à bois
+3291|Bonheur +{1} · donne du savoir tous les {2} {2:jour|jours}
+3292|carrier
+3293|fendeur
+3294|herboriste
+3295|meunier
+3296|boulanger
+3297|forestier
+3298|tisserand
+3299|fondeur
+3300|cueilleur
+3301|fermier
+3302|chasseur
+3303|pêcheur
+3304|potier
+3305|outilleur
+3306|tailleur
+3307|guérisseur
+3308|berger
+3309|garde
+3310|chamane
+3311|{1} bois
+3312|{1} {1:pierre|pierres}
+3313|{1} {1:lingot|lingots} de bronze
+3314|Tribu
+3315|Détails
+3316|Règles automatiques
+3317|Événements
+3318|Nommer le village
+3319|Touche un événement au bord orange pour y déplacer la carte.
+3320|Attaquer !
+3321|Tu confirmes ?
+3322|Tous aux armes
+3323|Améliorer
+3324|{1} choisira son arme.
+3325|L'atelier fera pour {1}: {2} ({3}). {4}
+3326|Libre choix
+3327|Libre
+3328|Journal
+3329|Ne plus suivre
+3330|Suivre
+3331|Envoyer
+3332|Donner un métier
+3333|Arme ›
+3334|Explorer
+3335|Tous les lieux où tu peux aller sont connus.
+3336|Peindre le mur
+3337|Groupe en route
+3338|Envoyer le groupe
+3339|Rappeler
+3340|Aux armes: actif
+3341|Priorité
+3342|Rendre prioritaire
+3343|Ceux d'à côté aussi
+3344|{1} {1:élément a|éléments ont} maintenant la priorité.
+3345|Rien d'autre autour.
+3346|D'abord ceci
+3347|Garder finalement
+3348|{1} reste en place.
+3349|cette pièce
+3350|{1} {1:pièce reliée|pièces reliées}
+3351|Pas assez de matériaux: {1} par pièce.
+3352|{1} {1:pièce va|pièces vont} devenir: {2}.
+3353|Il y avait assez de matériaux pour {1} {1:pièce|pièces} (sur {2}), qui {1:va|vont} devenir: {3}.
+3354|Renforcer ›
+3355|Ne plus renforcer
+3356|Améliorer: {1}
+3357|{1} ({2} bois, {3} {3:pierre|pierres}): {4}
+3358|Désormais nous semons ceci, {1}. {2}
+3359|Semis ›
+3360|Taille
+3361|Laisser reposer
+3362|Cérémonies ›
+3363|Le chamane prépare {1}: {2}
+3364|+ Métier
+3365|Déplacer
+3366|Annuler
+3367|Graines
+3368|Épopée
+3369|Scénario
+3370|Saison
+3371|Provisions d'hiver
+3372|Pertes
+3373|Réserve
+3374|Habits
+3375|Santé
+3376|Âges
+3377|Guerre
+3378|Bêtes
+3379|Danger
+3380|Les morts
+3381|Pression de chasse
+3382|Difficulté
+3383|Humeur
+3384|Maisons
+3385|TROP PEU DE PLACE
+3386|feu
+3387|raid
+3388|Saison: {1} · {2}
+3389|Vivres: {1}{2}{3} · {4} mangés par jour · pour {5} {5:jour|jours}
+3390|{1} {1:viande crue|viandes crues}
+3391|{1} {1:viande séchée|viandes séchées}
+3392| + {1} grain et farine
+3393|Provisions d'hiver: {1} vivres {2} · {3} {3:bûche|bûches} {4}
+3394|prêt
+3395|: fends {1} bois pour cela
+3396|il en manque (tu as {1})
+3397|, l'abri à bois est en construction
+3398|, bâtis un abri à bois
+3399|Pertes: ~{1} vivres par jour · pots et sel les protègent, la viande séchée ne se gâte jamais
+3400|Réserve: {1} · il en faut {2} pour l'hiver, TROP PEU DE PLACE: bâtis une réserve ou un grenier
+3401|Réserve: {1} (bois, pierre, vivres, grain) · autres biens {2}{3}
+3402| · pas de place pour: 
+3403|Eau: {1} / {2} · {3} par jour · {4} {4:puits|puits}{5}
+3404| · le ruisseau gèle en hiver
+3405|Habits: {1} · Outils: {2} ({3})
+3406|Santé: {1} {1:malade|malades} · {2} {2:a|ont} froid · {3} {3:herbe|herbes} de soin
+3407|Matériaux: peau brute {1} · cuir {2} · tissu {3} · laine {4} · os {5} · silex {6}{7}
+3408| · cuivre {1} · bronze {2}
+3409|Guerre: {1}{2}
+3410| · bêtes de somme au travail
+3411|Bêtes: {1} en enclos{2} · {3} paille · {4} {4:chien|chiens}{5}
+3412| ({1} {1:bœuf|bœufs})
+3413| (affamées, ne combattent pas)
+3414|Maisons: {1} {1:personne a|personnes ont} un toit · {2} {2:dort|dorment} près du foyer
+3415|Flèches de tour: {1}
+3416|aucune tour
+3417|{1} {1:tour|tours} avec {2} {2:flèche|flèches} · {3} à l'atelier{4}
+3418| · {1} {1:tour n'en a|tours n'en ont} plus !
+3419|Danger: {1}
+3420|Progrès: {1} · {2} savoir · {3} {3:découverte|découvertes}
+3421|Culture: {1} / {2} (victoire de la culture à l'âge du bronze) · Foi: {3}
+3422|pas encore choisie (Progrès: Esprit des ancêtres)
+3423|Les morts: {1} sans tombe · {2} {2:cimetière|cimetières}
+3424|Camp de pillards: {1}{2} · {3} {3:fosse|fosses}
+3425|côté {1} (touche-le pour l'attaquer)
+3426| · grand raid dans {1} {1:jour|jours}
+3427|Pression de chasse: {1} · {2} {2:hutte forestière|huttes forestières}{3}
+3428| · au feu !
+3429|Difficulté: {1} · danger: {2}
+3430|Épopée: {1} · gloire {2}/{3} · {4}/{5} {5:grand ouvrage|grands ouvrages}
+3431|Scénario: {1} · {2} ({3}/{4}){5}{6}
+3432| · gagné
+3433| · temps écoulé
+3434| · encore {1} {1:jour|jours}
+3435|Carte: {1} · {2} % explorée
+3436| · il y a des lieux cachés
+3437|Préparer une expédition lointaine
+3438|Expédition en route
+3439|Expédition lointaine: 
+3440|{1} / {2} {2:gagné|gagnés}
+3441|avec le grain, {1} {1:jour|jours}
+3442|pour {1} {1:jour|jours}
+3443|il en faut {1}
+3444|{1} d'eau par jour
+3445|métiers des vivres
+3446|En automne, ajouter des gens aux vivres et au bois pour l'hiver
+3447|Si {1} passe sous {2}, ajouter: {3}
+3448|Renommer le village
+3449|Pas encore d'événements.
+3450| ont lié amitié.
+3451| voit son rêve se réaliser: 
+3452|{1} {1:amitié nouvelle|amitiés nouvelles}: {2}{3}.
+3453| et {1} {1:autre paire|autres paires}
+3454|{1} {1:personne voit son rêve se réaliser|personnes voient leur rêve se réaliser} ({2}): {3}{4}.
+3455| et {1} {1:autre personne|autres personnes}
+3456|Carte
+3457|Six personnes, un feu. Glisse la carte, écarte les doigts pour approcher. Le temps démarre avec toi.
+3458|Pour grandir, il faut des huttes. Touche Bâtir en bas à droite, choisis Hutte et pose-la près du foyer.
+3459|Les villageois bâtissent la hutte eux-mêmes. Ouvre Métiers et ajoute un carrier avec +.
+3460|Ouvre un champ pour les vivres (Bâtir, puis Champ). Quand il est prêt, nomme un fermier dans Métiers.
+3461|Le bois brut ne brûle pas dans le foyer. Bâtis un Abri à bois: le fendeur change le bois en bûches.
+3462|Un seul porteur d'eau ne suffit pas. Dans Métiers, retire un {1} avec − et ajoute un porteur d'eau avec +.
+3463|Touche un villageois: tu vois ce qu'il fait et tu peux changer son métier.
+3464|En hiver, vivres et bûches baissent et les loups viennent. Ouvre Tribu et regarde ce qui manque.
+3465|Les buts rapportent des points de savoir. Apprends ta première découverte dans Progrès: les Herbes de soin aident contre la maladie.
+3466|Dernière étape: survis au premier hiver ! Garde vivres et bûches, termine les huttes.
+3467|Bâtis une hutte dans Bâtir.
+3468|Ajoute un carrier dans Métiers.
+3469|Ouvre un champ dans Bâtir.
+3470|Bâtis un abri à bois dans Bâtir.
+3471|Ajoute un porteur d'eau (Métiers).
+3472|touche un villageois.
+3473|Ouvre Tribu.
+3474|Ouvre Progrès.
+3475|Astuce · 
+3476|Ouvre Bâtir
+3477|Comment c'est fait
+3478|Quels biens se font où. Un bâtiment en rouge n'est pas dans le village; la découverte d'une ligne pâle n'est pas apprise.
+3479| · Progrès: 
+3480| restants
+3481|jours
+3482|Chaque ligne prête réduit les pertes. Il vient moins de pillards dans un village préparé.
+3483|Chaque ligne manquante a un prix. Si les trois sont prêtes, le village passe sans perte et gagne une récompense.
+3484|Tâches
+3485|Commencer
+3486|Passer
+3487|Fermer le guide ?
+3488|Plus tard, tu verras comment tout se fait sous Menu › Comment c'est fait. Les buts sont dans le panneau Tribu.
+3489|Garder le guide
+3490|Buts
+3491|Comparer les trois voies
+3492|Guide

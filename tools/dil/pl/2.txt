@@ -1,0 +1,663 @@
+547|pracuje o 15% wolniej, ale w dobrym humorze
+548|Pogoda ducha
+549|zawsze trochę weselej
+550|Zrzędliwość
+551|trudno dogodzić
+552|Twardość
+553|odporność na choroby
+554|Lecznicze dłonie
+555|szybciej leczy chorych
+556|Osiągnij 15 mieszkańców
+557|Dotrzyj do mezolitu
+558|Zgromadź 200 jedzenia
+559|Upoluj 3 duże zwierzęta
+560|Zbuduj 6 chat
+561|Dokonaj 5 odkryć
+562|Obfite zapasy
+563|+40 jedzenia, +30 drewna
+564|Większa grupa
+565|+2 mieszkańców
+566|Mądrość
+567|+4 wiedzy
+568|Zręczne dłonie
+569|Kościane narzędzia i 4 gotowe sztuki
+570|Paleolit
+571|Drewno
+572|Kość
+573|Krzemień
+574|Brąz
+575|dzik
+576|nosorożec włochaty
+577|koza
+578|wół
+579|dziki koń
+580|żubr stepowy
+581|renifer
+582|jeleń olbrzymi
+583|zając
+584|koziorożec
+585|Wolna gra
+586|Buduj we własnym tempie. Wygrasz, gdy postawisz kamienny pomnik, zbierzesz 30 000 kultury w epoce brązu albo przez rok utrzymasz sojusz ze wszystkimi sąsiadami.
+587|Spokojna dolina
+588|Spokojna gra: bez najazdów i niedźwiedzi, mało wilków. Buduj, jak chcesz. Cel: osiągnij 30 mieszkańców.
+589|Sroga północ
+590|Każda zima jest sroga, a początek skromny. Cel: przetrwaj 2 lata z co najmniej 8 osobami.
+591|Wędrówka mamutów
+592|Przechodzą wielkie stada. Cel: 12 dużych zdobyczy (np. mamut, żubr, dzik).
+593|Wygnanie
+594|Zaczynasz z 3 osobami i bez chaty; najazdy przychodzą wcześnie. Cel: odeprzyj 3 najazdy.
+595|Wyzwanie dnia
+596|Dziś dla wszystkich ta sama mapa i ten sam cel; zmienia się codziennie. Cel: wykonaj cel dnia w 20 dni.
+597|Wyścig epok
+598|Dotrzyj do neolitu w ciągu 20 dni. Zwycięstwo daje punkty dziedzictwa, które pomagają w kolejnych wyścigach.
+599|rudy miedzi
+600|garnki
+601|ziarna jęczmienia
+602|ziarna pszenicy
+603|ziarna soczewicy
+604|ziarna żyta
+605|nasiona lnu
+606|nasiona bawełny
+607|wełna
+608|kożuchy
+609|zioła lecznicze
+610|ziarno
+611|surowe skóry
+612|surowe mięso
+613|suszone mięso
+614|tkaniny
+615|Pierwsza zima
+616|Przetrwaj pierwszą zimę
+617|Obrona wioski
+618|Odeprzyj najazd
+619|Jak twierdza
+620|Odeprzyj 5 najazdów
+621|Pogromca mamutów
+622|Upoluj mamuta
+623|Na niedźwiedzia
+624|Zabij niedźwiedzia jaskiniowego
+625|Zbrojna drużyna
+626|Zgromadź 3 zbroje
+627|Osiadła wioska
+628|3 długie domy
+629|Pęd przez epoki
+630|Wygraj wyścig epok
+631|Plemię dnia
+632|Ukończ wyzwanie dnia
+633|Liczne plemię
+634|Osiągnij 30 mieszkańców
+635|Dźwięk miedzi
+636|Dotrzyj do epoki miedzi
+637|Mistrzostwo brązu
+638|Dotrzyj do epoki brązu
+639|Na przekór burzom
+640|Przetrwaj 5 wielkich wydarzeń
+641|Gotowi na każdy rok
+642|Przejdź 5 trudnych czasów w pełnej gotowości
+643|Siedem pokoleń
+644|Doczekaj 7 wodzów
+645|Muza
+646|25 chwil natchnienia
+647|Spełnione marzenia
+648|Spełnij marzenia 25 mieszkańców
+649|Strażnik praw
+650|Ustanów 4 prawa
+651|Uważne ucho
+652|Spełnij 20 życzeń mieszkańców
+653|Pod gwiazdami
+654|Ukończ świątynię przodków
+655|Nowe ogniska
+656|Rozwiń osadę do poziomu Wioska
+657|Długa droga
+658|Sprowadź z powrotem 10 karawan
+659|Ciekawskie ręce
+660|Ukończ 10 pomysłów
+661|Dziedzictwo
+662|Ukończ kamienny pomnik
+663|Jest co opowiadać
+664|Ukończ cykl historii
+665|Pokolenie legend
+666|Ukończ 4 cykle historii w jednej grze
+667|Przyjaźń z kupcami
+668|Dokonaj 10 wymian
+669|Przyjmij 10 przybyszy
+670|Trudne lata
+671|Przetrwaj 2 lata na trudnym
+672|Bez strat
+673|Przeżyj 2 lata bez śmierci
+674|Łowca celów
+675|Ukończ wszystkie cele
+676|Mistrz scenariuszy
+677|Wygraj scenariusz
+678|Legenda
+679|Wygraj wszystkie scenariusze
+680|Spokojnie
+681|Trudno
+682|Bez najazdów i niedźwiedzi, mało wilków i chorób. Do spokojnego budowania.
+683|Równowaga: zagrożenia rosną wraz z wioską.
+684|Najazdy są wczesne i liczne, wilki i choroby częstsze. Po pierwszym roku wioska je i pali więcej, a rośnie wolniej.
+685|Zbuduj drugą chatę
+686|Zbuduj drewutnię (nierąbane drewno się nie pali)
+687|Wytycz pole
+688|Zbuduj magazyn
+689|Wykop studnię
+690|Zbuduj chatę łowców
+691|Osiągnij 8 mieszkańców
+692|Dokonaj pierwszego odkrycia
+693|Zgromadź 10 garnków
+694|Zbuduj warsztat
+695|Zrób ubrania dla wszystkich
+696|Oswój 2 zwierzęta
+697|Postaw totem
+698|Zgromadź 300 jedzenia
+699|Osiągnij 22 mieszkańców
+700|Przetrwaj 3 lata
+701|Osiągnij 40 mieszkańców
+702|Odkryj groty z brązu
+703|Zapada wieczór: mieszkańcy zbierają się przy ogniu.
+704|{1} opowiada przy ogniu starą baśń.
+705|Rozwój:
+706|Potrzeba {1} drewna, {2} kamienia
+707|Ulepszanie, {1}: {2}.
+708|Garnki napełniły się deszczówką: +{1} wody.
+709|Kończy się woda ({1}, dzienne zużycie {2}). Przydziel nosiwodę{3}.
+710| albo wykop studnię
+711|Nie ma wody! Plemię jest spragnione. Przydziel nosiwodę{1}.
+712|, wykop studnię
+713|Znalezisko: {1}! {2}
+714|stare ruiny
+715|Wyrusza na zwiady.
+716|ściany są już pomalowane
+717|potrzebny ktoś wolny (albo zbieracz)
+718|{1} wyrusza do jaskini
+719|nie ma drogi do jaskini
+720|Najeźdźcy rozbili obóz (kierunek: {1}). Możesz zaatakować go z łowcami i rozbić.
+721|wschód
+722|północny wschód
+723|północny zachód
+724|zachód
+725|południowy zachód
+726|południe
+727|południowy wschód
+728|Łowcy i strażnicy maszerują na obóz najeźdźców!
+729|Wojownicy zostali odwołani.
+730|Zagrożenie minęło, wszyscy wracają do pracy.
+731|{1} wpada do wilczego dołu!
+732|Wilk
+733|Niedźwiedź
+734|Najeźdźca
+735|Zwierzę
+736|W obozie {1} {1:najeźdźca chwyta|najeźdźców chwyta|najeźdźców chwyta} za broń!
+737|Obóz najeźdźców rozbity! Łupy: 30 jedzenia, 6 skóry, 3 krzemienia.
+738|obóz najeźdźców rozbity
+739|Atak na obóz się załamał, wojownicy wrócili do wioski. W obozie {1:został|zostało|zostało} {1} {1:najeźdźca|najeźdźców|najeźdźców}; zaatakuj znowu, gdy twoi ludzie wyzdrowieją.
+740|ginie w obozie najeźdźców
+741|WIELKI NAJAZD! Nadchodzi {1} {1:wojownik|wojowników|wojowników} ze swoim wodzem. Jeśli wódz padnie, reszta ucieknie.
+742|Polowaliśmy za dużo: zwierzęta są spłoszone, stada zmaleją. Daj łowcom na jakiś czas inne zajęcie.
+743|duże, zwierząt ubywa
+744|małe
+745|Stado jeleni uciekło przed łowcami i odeszło daleko.
+746|Deszcz ugasił pożar.
+747|Uderzył piorun, las płonie! Jeśli ogień zbliży się do wioski, mieszkańcy pobiegną go gasić.
+748|Pożar: {1}! Gaście!
+749|Pole spłonęło, plony obróciły się w popiół.
+750|Spalone na popiół: {1}!
+751|Wędruje stado ({1} {1:mamut|mamuty|mamutów}) i przejdzie blisko wioski: wielka szansa na łowy!
+752|brak namiotu szamana
+753|najpierw przydziel szamana (+ Robotnik)
+754|szaman jest zajęty innym rytuałem
+755|znowu możliwe za {1} {1:dzień|dni|dni}
+756|dostępne w następnej epoce
+757|modlitwa o deszcz nie działa zimą
+758|nikt nie choruje
+759|{1} wiedzy
+760|Odprawia: {1}.
+761|{1} modli się o deszcz; niebo ciemnieje.
+762|{1} rzuca zaklęcie łowów: łowcy są szybcy przez {2} {2:dzień|dni|dni}.
+763|Zdrowieje podczas obrzędu leczenia.
+764|{1} odprawia obrzęd leczenia.
+765|obrzęd ku czci przodków
+766|{1} odprawia obrzęd ku czci przodków.
+767|Wielka uczta: całe plemię siedzi wokół ogniska. {1}
+768|Podzielono się miodowym chlebem, przyszli też sąsiedzi.
+769|Zaproszono też sąsiadów.
+770|{1} opowiada zimowe baśnie; dzieci uczą się ich na pamięć (+{2} kultury).
+771|obrzęd stawiania kamieni
+772|{1} prowadzi obrzęd stawiania kamieni. Głazy będą stać przez wieki.
+773|Kultura plemienia stała się legendą: {1} kultury! Zwycięstwo kultury.
+774|Nowa przyjaźń: {1}.
+775|{1} i {2}: nowa przyjaźń.
+776|Zerwana przyjaźń: {1}.
+777|{1} i {2} już ze sobą nie rozmawiają.
+778|Sprzeczka: {1}.
+779|{1} ma już poziom {3} (dziedzina: {2}).
+780|{1}: osiągnięty poziom {2}.
+781|Zyskuje tytuł “{1}”.
+782|{1} ma nowy tytuł: {2}! Pracuje teraz jeszcze szybciej.
+783|nowy mistrz plemienia
+784|jeszcze bez umiejętności
+785|świetny nastrój
+786|fatalny nastrój
+787|{1} w budowie: praca ruszy, gdy budynek stanie.
+788|Więcej miejsc pracy ({1}) da nowy budynek: {2}.
+789|Nikt nie jest wolny. Najpierw zdejmij kogoś z innego zajęcia.
+790|Nikt inny nie jest wolny, tylko {1}; to nie wiek na ciężką pracę.
+791|Wszyscy wolni są już starzy, nie dadzą rady ciężkiej pracy.
+792| Zdejmij kogoś z innego zajęcia.
+793|Jest wśród tych, którzy rozpalili pierwszy ogień plemienia.
+794|Zna drogę, która przywiodła tu plemię.
+795|Jęczmień
+796|Znosi suszę. Rośnie dziko w naturze.
+797|Pszenica
+798|Najbogatszy plon; rośnie wolno i mocno męczy ziemię. Dziko rzadka.
+799|Soczewica
+800|Daje mało, ale wzmacnia ziemię. Dziko rzadka.
+801|Żyto
+802|Można je siać i rośnie także zimą, nie marznie. Ziarna ma kupiec.
+803|Len
+804|Mało jedzenia, 2 włókna z 4 kratek: dzięki Tkactwu będą z niego ubrania. Nasiona ma kupiec.
+805|Bawełna
+806|Nie daje jedzenia; 6 włókna z 4 kratek. Sieje się ją tylko wiosną i latem, dobrze rośnie nad wodą lub przy studni. W epoce miedzi nasiona ma kupiec.
+807|Nowe nasiona: {1}{2}. Wybierzesz je w polu Uprawa na karcie pola.
+808|Tu nie zmieści się pole.
+809|nie da się budować
+810|tu nie będzie pola
+811|Przeciągnij róg na zewnątrz, by powiększyć, do środka, by zmniejszyć.
+812|Potrzeba {1} drewna, masz {2}.
+813|Pole jest teraz mniejsze{1}.
+814|, na ziemi leży {1} drewna
+815|{1} ucieka przed zagrożeniem!
+816|Magazyn pełny, zbuduj kolejny
+817|Brak drzew w pobliżu
+818|Brak skał w pobliżu
+819|Brak krzewów w pobliżu
+820|Brak zwierzyny w pobliżu
+821|Brak wolnego brzegu przy chacie rybaków
+822|Piec garncarski potrzebuje opału
+823| (zbuduj drewutnię)
+824|Brak gliny (brzegu) w pobliżu garncarza
+825|Potrzeba: {1}{2}
+826|Brak kóz i owiec w pobliżu
+827|Nie ma skąd brać wody
+828|Na terenie nie ma gdzie sadzić ani czego ścinać
+829|Mało drewna do rąbania
+830|Brak ziół leczniczych w pobliżu
+831|Brak nasion: zbierz dzikie rośliny albo kup u kupca
+832|Brak pola do siewu lub żniw
+833|Idzie wielki mróz: zgromadź opał i jedzenie, uszyj kożuchy.
+834|Idzie suchy rok: zgromadź wodę, kop studnie, rób garnki.
+835|Ziemia może zadrżeć: miej w gotowości budowniczych.
+836|Idzie wielka wędrówka: przygotuj miejsce i jedzenie.
+837|Dwóch sąsiadów ruszy na wojnę: pomyśl, po czyjej staniesz stronie.
+838|Na niebie jest znak: odłóż trochę jedzenia, szaman poprosi o rytuał.
+839|Idzie żyzna wiosna: przygotuj łowców i zbieraczy.
+840|Zbliża się wielkie wydarzenie.
+841|Historia: {1}. Dotknij miejsca zaznaczonego na fioletowo albo wyślij ludzi w Plemię › Stan.
+842|Jedzenia starczy na {1} {1:dzień|dni|dni}: dodaj zbieraczy, łowców lub rolników w Zajęciach.
+843|Kończy się woda: przydziel nosiwodę{1}.
+844| albo odkryj kopanie studni w Rozwoju
+845|Jedzenie na zimę nie mieści się w magazynie (potrzeba {1}, miejsca na {2}): zbuduj magazyn albo ulepsz go do spichlerza.
+846|Zostało mało nasion ({1}): zbierz dziki jęczmień i pszenicę albo kup nasiona u kupca.
+847|Za mało pól: {2} {2:kratka|kratki|kratek} na {1} {1:osobę|osoby|osób}, potrzeba co najmniej {3}. Jedzenia może nie starczyć na zimę: wytycz nowe pole albo dotknij pola i wybierz Rozmiar.
+848|Opał na zimę nie mieści się w drewutni (potrzeba {1}, miejsca na {2}): zbuduj kolejną drewutnię.
+849|Zima za {1} {1:dzień|dni|dni}, a brakuje: {2}. Włącz regułę na zimę w panelu Plemię.
+850|W chatach nie ma już miejsca ({1}/{2}): zbuduj nową chatę albo ulepsz ją do długiego domu.
+851|Chorzy mieszkańcy: {1}. Przydziel znachora (Rozwój: Zioła lecznicze).
+852|Mało ziół leczniczych ({1}): {2} Zimą zioła nie rosną.
+853|przydziel zielarza.
+854|zbuduj Chatę zielarza, zioła na pewno wyleczą chorych.
+855|{1} {1:surowa skóra czeka|surowe skóry czekają|surowych skór czeka}: zbuduj Garbarnię, ubrania wymagają wyprawionej skóry.
+856|Masz {1} ziarna: zbuduj {2}. Chleb syci półtora raza lepiej niż kasza.
+857|Wszyscy jedzą kaszę: zbuduj jeszcze {1} {1:piec|piece|pieców} (dodaj też żarna i piekarza). Gdy chleba jest dość, wioska rośnie.
+858|Wszyscy jedzą kaszę i nie rodzą się dzieci: dodaj młynarza i piekarza w Zajęciach.
+859|{1} {1:mieszkaniec nie ma|mieszkańców nie ma|mieszkańców nie ma} ubrania: zbuduj chatę krawca, przydziel krawca.
+860|Zmarli czekający na pochówek: {1}. Zbuduj cmentarz.
+861|Magazyn jest pełny ({1}): zbuduj kolejny{2}, inaczej nowe dobra zostaną na ziemi.
+862| albo ulepsz go do spichlerza
+863|{1} rudy miedzi czeka: zbuduj Hutę, na miedziane groty i narzędzia potrzeba sztabek.
+864|{1} włókna czeka: zbuduj Krosno, na ubrania potrzeba tkanin.
+865|Masz {1} surowego mięsa, a szybko się psuje: zbuduj Suszarnię.
+866|Do następnej epoki brakuje tylko zim: zyskaj {2} {2:zimę|zimy|zim} w Rozwój › Tradycje, {1} ({3}).
+867|{1} prosi o coś, co masz: {2}. Daj to w Plemię › Stan.
+868|Twoi mistrzowie mają pomysł: wybierz jeden w Rozwój › Pomysły, zysk jest mały, ale trwały.
+869|Masz {1} wiedzy: wybierz odkrycie w panelu Rozwój.
+870|Masz {1} wiedzy: wzmocnij jedną z Tradycji na górze panelu Rozwój.
+871|Zebrało się {1} wiedzy: zmień ją w kulturę dzięki Baśniom w Rozwój › Tradycje (+{3} kultury za {2} wiedzy).
+872|Bez zajęcia: {1} {1:mieszkaniec|mieszkańców|mieszkańców}. Daj im pracę w panelu Zajęcia.
+873|Zagrożenie jest blisko: możesz wezwać wszystkich do walki przyciskiem “Do broni!”.
+874|Obóz najeźdźców jest blisko, a masz mało wojowników: dodaj łowców, zbuduj mury i wieże.
+875|Wioska szykuje się na nową epokę, {1}: {2}.
+876|Kamienny pomnik to dziedzictwo plemienia: zgromadź 200 drewna, 500 kamienia i 30 sztabek brązu (teraz {1} {1:sztabka|sztabki|sztabek}).
+877|Odkryj Szlaki handlowe w Rozwoju: karawany i sojusze to droga na później.
+878|Zbuduj Targ: otwiera szlaki handlowe z sąsiadami.
+879|Otwórz szlak handlowy, sąsiad: {1} (Plemię › Sąsiedzi).
+880|Sojusz z plemieniem {1} wymaga relacji {2} (teraz {3}): wyślij dary.
+881|Plemię {1} jest gotowe na sojusz: Plemię › Sąsiedzi › Sojusz.
+882|Okolica jest wciąż nieznana: wyślij kogoś na zwiady.
+883|Epos ({1}): {2} · {3}/{4}.
+884|Wszystko w porządku. Kolejne cele są na górze tego panelu.
+885|Głód
+886|Pragnienie
+887|Zaginięcie na wyprawie
+888|Zimno
+889|Choroba
+890|Wilki
+891|Najeźdźcy
+892|Dzika zwierzyna
+893|Starość
+894|Inne
+895|głód
+896|zimno
+897|choroba
+898|niedźwiedź
+899|najeźdźca
+900|starość
+901|przez
+902|Ogień przyjmuje ciało: {1}.
+903|Nie ma gdzie pochować zmarłych. Zbuduj cmentarz: niepochowane ciało sprowadza choroby i niepokój.
+904|Śmierć w gronie przyjaciół: {1}. Wielki smutek.
+905|{1}{2} {3}. Plemię jest w żałobie.
+906|Gotowe: {1}.
+907|Do wieży przydzielono strażnika.
+908|Drewutnia: rębacz
+909|Chata zielarza: zielarz
+910|Żarna: młynarz
+911|Piec: piekarz
+912|Garbarnia: garbarz
+913|Chata leśnika: leśnik
+914|Suszarnia: suszarz
+915|Huta: hutnik
+916|Krosno: tkacz
+917|Zagroda: pasterz
+918|Przydzielono: {1}.
+919|{1} ma już dość lat i może pracować.
+920|Dorasta i zaczyna pracować.
+921| (zebrane w dziczy)
+922|Gotowe: {1} ({2}).
+923|{1} przerywa polowanie z powodu rany.
+924|{1} ma pierwszego jelenia.
+925|pierwsze łowy
+926|{1} ma zdobycz: {2}!{3}
+927| Do domu trafi {1} mięsa, {2} surowej skóry i {3} kości.
+928|Udane łowy: {1}.
+929| (polowanie)
+930| (śmiertelny atak)
+931|Ciężkie rany, koniec walki.
+932|{1} wycofuje się z ciężkimi ranami. Ranni nie walczą, dopóki nie wyzdrowieją.
+933|{1} łowi pierwszą rybę.
+934|Wraca ze zwiadów.
+935|Maluje sceny łowów na ścianie jaskini.
+936|{1} zdobi ścianę jaskini malunkami. Codziennie przybędzie kultury.
+937|{1} gasi pożar.
+938|Gasi pożar.
+939|Pochówek: {1}.
+940|{1} spoczywa w ziemi. Plemieniu trochę lżej.
+941|Strumień zamarzł: {1} rozbija lód, by nabrać wody, a to długo trwa. Studnia działa też zimą.
+942|{1} przynosi wodę {2}.
+943|Pierwszy garnek gotowy: {1} jedzenia się nie zepsuje.
+944|Ziemia na jednym polu jest zmęczona. Daj jej odpocząć na karcie pola.
+945|Pierwsze zbiory: {2} ({1}).{3}
+946| Ziarno je się jako kaszę; zmiel je i upiecz chleb, a nasyci bardziej.
+947|pierwsze narzędzie gotowe
+948|Uszyto pierwszą skórzaną zbroję. Łowcy i strażnicy w zbroi odnoszą mniej ran.
+949|uszyty pierwszy kożuch
+950|uszyte pierwsze ubranie
+951|{1} oswaja żubra: teraz pług ciągnie wół i plony wzrosną.
+952|{1} oswaja zwierzę: {2}.
+953|oswojone pierwsze zwierzę
+954|5 dni do zimy.
+955|{1} jedzenia
+956|{1} opału
+957|jutro
+958|za {1} {1:dzień|dni|dni}
+959|Zima nadejdzie {1}, a brakuje: {2}! {3}
+960|Dodaj zbieraczy, łowców lub drwali.
+961|Koniec: {1}.
+962|Przyszła zima. Ognisko potrzebuje {1} opału dziennie.
+963|{1} się zaczyna.
+964|Przygotowania do zimy: do wiosny potrzeba {1} jedzenia i {2} opału.
+965|Jedzenie na zimę nie mieści się w magazynie (potrzeba {1}, miejsca na {2}): zbuduj magazyn albo ulepsz go do spichlerza.
+966|Niezebrane plony zmarzły.
+967|Pole ze zmęczoną ziemią odpoczywa.
+968|Wypoczęte pole jest znów gotowe do siewu.
+969|Za mało jedzenia: {1} {1:osoba jest głodna|osoby są głodne|osób jest głodnych}!
+970|Jedzenie się skończyło. Plemię głoduje!
+971|Nie ma opału: nie da się gotować, a surowe jedzenie częściej szkodzi.{1}
+972|Nie ma opału, ognisko zgasło. Plemię marznie!{1}
+973|Zepsuło się {1} surowego mięsa.{2}
+974| Przydziel suszarza, by suszył mięso.
+975| Zbuduj Suszarnię.
+976| Rozwój: Suszenie jedzenia.
+977|Zepsuło się {1} jedzenia.{2}
+978| Rób garnki!
+979| Potrzeba więcej garnków.
+980|{1} {1:mieszkaniec nie ma ubrania i może|mieszkańców nie ma ubrań i może|mieszkańców nie ma ubrań i może} zachorować z zimna.{2}
+981| Szyj ubrania w Chacie krawca.
+982| Rozwój: Skórzane ubrania.
+983|{1} zdrowieje bez pomocy.
+984|Choroba minęła.
+985|umiera na chorobę
+986|Początek choroby.
+987|Woda ze strumienia może nieść choroby. Woda ze studni jest czysta.{1}
+988| Rozwój: Kopanie studni.
+989|{1} choruje.{2}
+990| Zbuduj Chatę znachora.
+991| Rozwój: Zioła lecznicze.
+992|liczba mieszkańców: {1}
+993|kolejny rok za nami
+994|Skończyły się nasiona: starsi zebrali 4 garście dzikiego jęczmienia.
+995|Za mało pól: {2} {2:kratka|kratki|kratek} na {1} {1:osobę|osoby|osób}. Jeśli w tym roku nie przybędzie jeszcze {3} {3:kratka|kratki|kratek}, jedzenia może nie starczyć na zimę.
+996|cześć przodkom
+997|zapisy z pieczęcią
+998|starsi przekazują swoją wiedzę
+999|Karawana kupca ruszyła dalej.
+1000|Zwiadowcy donoszą: w ciągu {1} {1:dnia|dni|dni} dotrze tu wielka armia najeźdźców! Przygotuj łowców, broń i wieże.{2}
+1001| Lista przygotowań jest w prawym górnym rogu.
+1002|{1} {1:dzień|dni|dni} do wielkiego najazdu!
+1003|Wojownicy plemienia {1} wyruszyli. Jutro może być najazd!
+1004|W oddali widać dym obcego plemienia. Jutro może być najazd!
+1005|zamarza na śmierć
+1006|umiera z głodu
+1007|umiera z pragnienia
+1008|umiera ze starości
+1009|Urodziło się dziecko: {1}
+1010|{1} i {2} mają dziecko: {3}
+1011|Przychodzi na świat przy ognisku.
+1012|Aby rodziły się dzieci, potrzeba chaty.
+1013|Żyjemy w pokoju ze wszystkimi sąsiadami; najazd nie nadszedł.
+1014|Zaczął padać deszcz: pola rosną szybko, mieszkańcy chodzą wolno.
+1015|Susza! Krzewy nie dają owoców, pola rosną wolno.
+1016|Sroga zima! Idzie więcej opału i jedzenia, wilki są głodne.
+1017|{1} {1:wilk wyje i zbliża|wilki wyją i zbliżają|wilków wyje i zbliża} się do wioski!{2}
+1018| Łowcy ruszają do obrony, ci z daleka wracają do domu.
+1019| Mieszkańcy schronią się przy ogniu i w chatach.
+1020|Wilki nie podejdą do ognia ani nie przejdą przez płot.
+1021|ginie od wilków
+1022|Poza mapą.
+1023|To miejsce nie jest jeszcze odkryte.
+1024|Nie można budować na wodzie.
+1025|Nie można budować na skalistym wzgórzu.
+1026|Tu już stoi budynek.
+1027|Rośnie tu drzewo: najpierw je zetnij.
+1028|Leży tu skała: najpierw ją rozkrusz.
+1029|Rośnie tu krzew: najpierw zbierz owoce.
+1030|To miejsce jest zajęte.
+1031|To szczególne miejsce: nie można tu nic zbudować.
+1032|To miejsce z naszej historii: nie można tu nic zbudować.
+1033|Za blisko ziemi sąsiedniego plemienia.
+1034|Chata rybaków musi stać nad wodą.
+1035|Tu nie można budować.
+1036|Za mało zasobów.
+1037|Nasze plemię
+1038|Nosi teraz imię {1} (dawniej {2}).
+1039|Po deszczu nad wioską pojawiła się tęcza.
+1040|W zimową noc na niebie zatańczyły zielone światła, a śnieg mienił się wieloma barwami.
+1041|+{1} wiedzy: {2}
+1042|Wielki karczunek
+1043|Zalesione zbocze zostanie oczyszczone i gotowe pod uprawę.
+1044|Szukanie rudy
+1045|Mistrzowie szukają w górach żył zielonego kamienia.
+1046|Powstaje wielki piec do wytopu miedzi i cyny.
+1047|{1} drewna, {2} kamienia, {3} jedzenia, {4} wiedzy
+1048|brak przygotowań w tej epoce
+1049|w tej grze epoki nie mają warunków
+1050|warunek zim spełniony
+1051|najpierw inne warunki:
+1052|limit przygotowań w tej epoce osiągnięty ({1} {1:zima|zimy|zim})
+1053|znowu za {1} {1:dzień|dni|dni}
+1054|potrzeba dość materiałów i wiedzy
+1055|Gotowe, {1}: {2} bliżej o {3} {3:zimę|zimy|zim}.
+1056|Odkrycia tej epoki
+1057|Przetrwaj zimy
+1058|Mieszkańcy
+1059|Postaw totem (wielkie dzieło tej epoki)
+1060|Kultura
+1061|2 menhiry (wielkie dzieło tej epoki)
+1062|Kratki pól
+1063|4 długie domy (wielkie dzieło tej epoki)
+1064|2 warsztaty (wielkie dzieło tej epoki)
+1065|Najpierw
+1066|Najpierw:
+1067|Najpierw {1} {1:odkrycie|odkrycia|odkryć} tej epoki ({2}/{3})
+1068|Potrzeba {1} rudy miedzi ({2}/{3}, od kupca)
+1069|Potrzeba {1} cyny ({2}/{3}, od kupca lub z wypraw)
+1070|Wioska nie jest jeszcze gotowa
+1071|Nowa epoka: {1}! Sposób życia: {2}. {3}
+1072|Klimat się ociepla: pojawiły się stada kóz, owiec i dzików.
+1073|Twoje plemię dotarło do epoki miedzi! Przed wami epoka brązu i kamienny pomnik.
+1074|W piecach topi się brąz! Twoje plemię dotarło do epoki brązu.
+1075|Nowe odkrycie, {1}. {2}
+1076|Starsi rozmawiają o drodze plemienia. Jutro wybierzesz wiarę.
+1077|krzemień lub kość
+1078|sztabki brązu, krzemień lub kość
+1079| (są surowe skóry: {1})
+1080|Zbuduj Garbarnię
+1081|przydziel garbarza
+1082| (przynoszą łowcy)
+1083|{1} czeka, potrzeba: {2}{3}.
+1084|Zwierzęta spłoszone nadmiernymi łowami nie wróciły tej wiosny.
+1085|Mamuty, nosorożce włochate, renifery i jelenie olbrzymie odeszły na północ. Epoka lodowa się skończyła.
+1086|Ciężka rana.
+1087|W pobliżu wioski krąży niedźwiedź jaskiniowy! Ludzie w okolicy uciekają, łowcy mogą go powstrzymać.
+1088|pierwszy niedźwiedź
+1089|ginie od niedźwiedzia jaskiniowego
+1090|Najazd! Plemię: {1}.
+1091|Najazd!
+1092|{1} {1:obcy wojownik atakuje|obcych wojowników atakuje|obcych wojowników atakuje} wioskę.{2}
+1093| Łowcy ruszają do obrony.
+1094| Mieszkańcy schronią się w chatach.
+1095|Najeźdźcy ukradli {1} jedzenia i {2} drewna!
+1096|Najazd odparty!
+1097|Najeźdźcy złupili wioskę i odeszli. Potrzeba więcej łowców, wież i murów.
+1098|wielki najazd odparty
+1099|Wielki najazd odparty! Imię plemienia rozeszło się szeroko.
+1100|Wielki najazd odparty.
+1101|pierwszy najazd odparty
+1102|Najeźdźcy zniszczyli {1}!
+1103|płot
+1104|palisadę
+1105|kamienny mur
+1106|ginie z rąk najeźdźców
+1107|Zabija niedźwiedzia jaskiniowego.
+1108|Powala najeźdźcę.
+1109|Zabija wilka.
+1110|Niedźwiedź jaskiniowy pokonany, zasługa: {1}!
+1111|Psy
+1112|pierwsze łowy na niedźwiedzia
+1113|Wódz najeźdźców padł!
+1114|Najeźdźcy są pokonani i uciekają!
+1115|Wilk pokonany, zasługa: {1}.
+1116|Pies
+1117|pierwszy zabity wilk
+1118|Do chaty łowców przyszedł pies.
+1119|Pole usunięte. Odzyskano {1} drewna.
+1120|Rozebrano: {1}.{2}
+1121| Odzyskano połowę materiałów.
+1122| Odzyskano materiały.
+1123|Nie można tu przenieść.
+1124|Przenosiny: {1}; mieszkańcy zbudują to na nowym miejscu.
+1125|Brak miejsca na to zajęcie.
+1126|{1} ma nowe zajęcie: {2}.
+1127|Nie można tam pójść.
+1128|{1} już tam idzie.
+1129|Nie ma tam drogi.
+1130|Równowaga
+1131|Jedzenie
+1132|Budowa
+1133|Obrona
+1134|Automatyczna reguła: ktoś dostał zajęcie ({1}).
+1135|wiosce jest ciężko, zagrożenia są rzadkie
+1136|duże
+1137|Osiągnij {1} {1:mieszkańca|mieszkańców|mieszkańców}
+1138|Powiększ pola do {1} {1:kratki|kratek|kratek}
+1139| ({1}. raz)
+1140|Ulepsz chatę do długiego domu
+1141|Ulepsz magazyn do spichlerza
+1142|Zgromadź {1}, {2}
+1143|Przynieś {1} {1:zdobycz|zdobycze|zdobyczy} z łowów
+1144|Złów {1} {1:rybę|ryby|ryb}
+1145|Zbierz plony {1} {1:raz|razy|razy}
+1146|Oswój {1} {1:zwierzę|zwierzęta|zwierząt}
+1147|Odpraw {1} {1:rytuał|rytuały|rytuałów}
+1148|Podnieś kulturę do {1}
+1149|Dokonaj nowego odkrycia
+1150|Znajdź nowe szczególne miejsce
+1151|Przeżyj zimę bez śmierci
+1152|Pola:
+1153|Czas minął: {1}. Plemię wybrało nowy cel.
+1154|Cel przepadł: {1}.
+1155|, plemię się raduje
+1156|, +{1} jedzenia
+1157|, +{1} drewna
+1158|cel osiągnięty ·
+1159|W wieży nie ma już strzał!
+1160|Niech narzędziarz zrobi nowe strzały.
+1161|Zbuduj Warsztat, tam robi się strzały.
+1162|Przychodzi do dymu naszego ognia i dołącza do plemienia.
+1163|Dym naszego ognia przywiódł do plemienia nowych ludzi: {1}.{2}
+1164| Ktoś z nich jest chory!
+1165|Zaraza
+1166|Kaszel z sąsiednich ziem dotarł do naszego ogniska. {1} {1:mieszkaniec choruje|mieszkańców choruje|mieszkańców choruje} i zaraza się szerzy.
+1167|Przenieś chorych do osobnego namiotu (nie zaraża, plemię jest smutne)
+1168|Niech szaman się modli (10 jedzenia)
+1169|Nic nie rób
+1170|Chmara szarańczy
+1171|Niebo pociemniało: na pola spada chmara szarańczy.
+1172|Przepędź ją dymem (10 drewna)
+1173|Poczekaj, aż minie
+1174|Święto plonów
+1175|Święto wiosny
+1176|Plony zebrane, zima stoi u drzwi.
+1177|Śnieg stopniał, stada wróciły.
+1178|Plemię chce tańczyć wokół ogniska. Praca ustaje do południa; przybędzie szczęścia, przyjaźni i kultury.
+1179|Urządź święto ({1} jedzenia)
+1180|Nie w tym roku
+1181|Droga plemienia
+1182|Starsi pytają, za którym duchem pójdziemy. Ten wybór jest na zawsze.
+1183|Kłótnia
+1184|{1} i {2} znów się kłócą. Wioska dzieli się na dwoje; każdy staje po czyjejś stronie.
+1185|Pogódź ich: wydaj ucztę (8 jedzenia)
+1186|Niech mówią starsi
+1187|Nie mieszaj się
+1188|Rodzina wędrowców
+1189|Do naszego ogniska przyszła rodzina ({1} {1:osoba|osoby|osób}). Ma ze sobą {2} jedzenia.{3}{4} Ktoś z nich może być chory.
+1190| W chatach nie starczy miejsca, będzie ciasno.
+1191| Uwaga: naszego jedzenia nie starczy na zimę.
+1192|Przyjmij
+1193|Daj jedzenie i pożegnaj (10)
+1194|Głodni obcy
+1195|Kilkoro obcych po ciężkiej zimie prosi o jedzenie. W zamian chcą podzielić się tym, co wiedzą.
+1196|Daj jedzenie (20)
+1197|Ofiara dla duchów
+1198|Zima blisko, starsi chcą złożyć ofiarę duchom. Plemię na to czeka.
+1199|Złóż ofiarę (15 jedzenia)
+1200|Nie składaj
+1201|Lecznicza roślina
+1202|Zbieracz mówi, że w dalekiej dolinie rosną lecznicze rośliny. Wyprawa po nie zajmie dzień.
+1203|Wyślij zbieracza
+1204|Daj spokój
+1205|Wielkie łowy
+1206|Łowcy widzieli w oddali wielkie stado. Pogoń za nim da dużo mięsa, ale jest niebezpieczna.
+1207|Ruszajcie na łowy
+1208|Nie ryzykuj
+1209|Stary bajarz

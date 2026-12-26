@@ -1,0 +1,639 @@
+2852|{1} {1:persona|personas} · {2} comida · peligro: {3}{4}
+2853|\nNo puede salir: {1}.
+2854|La expedición no puede salir: 
+2855|Hay mucha nieve en las montañas: el río se desbordará en {1} {1:día|días}. {2}
+2856|{1} {1:edificio|edificios} de la orilla {1:quedará|quedarán} bajo el agua; construye un dique en Construir › Defensa.
+2857|No tenemos edificios en la orilla, la aldea está a salvo.
+2858|¡El río se desborda mañana! {1} {1:edificio no tiene|edificios no tienen} dique.
+2859|¡El río se ha desbordado! Las orillas estarán dos días bajo el agua.
+2860|El agua se retiró. En la orilla quedó limo oscuro: los campos de allí darán más este año.
+2861|se perdió la cosecha de {1} {1:parcela|parcelas}
+2862|se mojó {1} de comida
+2863|{1:se inundó|se inundaron} {1} {1:hogar|hogares}
+2864|se gastó {1} de madera en arreglos
+2865|Crecida: {1}.
+2866|los diques frenaron la crecida
+2867|¡Los diques aguantaron! {1} {1:edificio siguió seco|edificios siguieron secos}.
+2868|El río se desbordó, los diques mantuvieron seca la aldea.
+2869|Protege de las crecidas tres casillas a su alrededor{1}
+2870| ({1} {1:casilla baja|casillas bajas})
+2871|: pero este lugar ya es alto, construye cerca del río
+2872|Salvia
+2873|Hipérico
+2874|{1} se vendó las heridas {2}.
+2875|Sin hierbas curativas: {1} no sanó esta vez. {2}
+2876|Asigna un herborista.
+2877|Construye una Herboristería.
+2878|{1} curó a {2} {3}.
+2879|Recibió la cura de {1}.
+2880|{1} / {2} {2:hierba|hierbas}
+2881|Invierno duro
+2882|Los pájaros se fueron pronto, el pelaje de los animales es espeso. Los ancianos esperan un invierno muy duro.
+2883|Llegó la helada, el arroyo está helado. Este invierno la hoguera necesita el doble de leña.
+2884|Gran sequía
+2885|Cayó poca nieve, los manantiales van flojos. Se espera una gran sequía este verano.
+2886|Ni una nube en el cielo, el arroyo es un hilo. La sequía durará todo el verano.
+2887|Los mercaderes dicen que una enfermedad se extiende por las aldeas vecinas. También llegará aquí.
+2888|La enfermedad llegó a la aldea. De noche la tos pasa de choza en choza.
+2889|Año de ratones
+2890|Los ratones se han multiplicado en los campos. En otoño bajarán a los graneros.
+2891|Nubes de ratones han entrado en los almacenes. Se les oye roer toda la noche.
+2892|Gran asalto
+2893|Encender grandes fuegos: la mitad de pérdidas
+2894|Traer agua de los vecinos: la mitad de pérdidas
+2895|Apartar y alimentar bien a los enfermos: la mitad de pérdidas
+2896|Renovar el suelo de los almacenes: la mitad de pérdidas
+2897|hoy
+2898|Se moja un tercio de la madera y la leña
+2899|Añade leñadores. La madera guardada cuenta el doble como leña.
+2900|Comida de invierno
+2901|Se hiela un tercio de la comida
+2902|Añade agricultores, pescadores o cazadores; si no cabe, construye un almacén.
+2903|Ropa de invierno
+2904|Quien no tiene ropa enferma
+2905|Encarga abrigos en la Sastrería.
+2906|Se seca la mitad del agua
+2907|Añade aguadores. Las vasijas y los almacenes sirven para guardar agua.
+2908|El agua turbia del arroyo enferma
+2909|Cava un pozo.
+2910|Campos con riego
+2911|Se seca la mitad de los campos sin riego
+2912|Cava un pozo junto a los campos o abre un campo junto al agua.
+2913|Enferma más gente
+2914|Construye una Choza sanadora.
+2915|Hierbas curativas
+2916|Añade herboristas; si no hay puesto, construye una Herboristería.
+2917|Camas libres
+2918|En chozas llenas la enfermedad se extiende
+2919|Construye chozas o mejóralas a casa larga.
+2920|Los ratones comen el grano mal guardado
+2921|Añade alfareros.
+2922|Entran ratones en los almacenes a ras de suelo
+2923|Toca un almacén y mejóralo a granero.
+2924|La comida amontonada se enmohece
+2925|Construye un almacén.
+2926|Perros
+2927|No hay quien persiga a los ratones
+2928|Cada choza de caza cría un perro.
+2929|Los ratones roen la comida cruda
+2930|Añade secadores: la carne seca cuelga fuera de su alcance.
+2931|Combatientes
+2932|Vienen más saqueadores y queman un edificio
+2933|Añade cazadores (construye una choza de caza si no hay puesto) o un guardia para la torre.
+2934|Combatientes con armas
+2935|Añade artesanos: ellos hacen las armas.
+2936|Construye una torre, los arqueros disparan desde ella.
+2937|{1} ({2:queda|quedan} {2}): {3} La lista de preparativos está arriba a la derecha.
+2938|{1} en {2} {2:día|días}. Falta: {3}.
+2939|Listo: {1}.
+2940|Falta: {1} ({2}/{3}). {4}.
+2941|\nLa aldea no se recupera durante {1} {1:día|días}, no nacen bebés.
+2942|: todo estaba listo
+2943|Celebrarlo junto a la hoguera (mejor ánimo)
+2944|Aprender de esto (+{1} de saber)
+2945|Aguantar firmes
+2946|{1}: la aldea estaba lista y lo superó sin pérdidas.
+2947|{1}: la aldea no se rindió. Cantaron junto a la hoguera hasta la mañana.
+2948|superado sin pérdidas: {1}
+2949|No tenemos bastantes bienes para esto: solo queda aguantar.
+2950|se mojó {1} de madera y leña
+2951|se heló {1} de comida
+2952|{1} {1:persona enfermó|personas enfermaron}
+2953|se secó {1} de agua
+2954|{1} {1:campo se secó|campos se secaron}
+2955|se perdió {1} de comida
+2956|{1} {1:persona enferma|personas enfermas}
+2957|¡Los saqueadores prendieron fuego, arde un edificio: {1}! ¡Hay que apagarlo!
+2958|Enfermó en los malos tiempos.
+2959|Progreso
+2960|Avances
+2961|Búsquedas
+2962|Tradiciones
+2963|Aprender
+2964|Mejorar
+2965|Contar
+2966|El saber se vuelve cultura
+2967|El chamán prepara los cuentos: +{2} de cultura por {1} de saber.
+2968|Preparación de edad
+2969|Hacer
+2970|Preparación de edad: 
+2971|Saber: {1} · {2}
+2972|Elige un avance
+2973|Toca las tarjetas de la izquierda. Las verdes ya están aprendidas, las de borde brillante se pueden aprender ahora. Las líneas muestran qué hace falta antes; la tarjeta grande al final de cada edad lleva a la siguiente.
+2974|Aprendido
+2975|Disponible ahora
+2976|Falta saber ({1}/{2})
+2977|Falta una condición
+2978|En otras edades
+2979|\n\nHace falta antes: {1}{2}
+2980| (aprendido)
+2981|\nAl menos {1} {1:avance|avances} de esta edad ({2}/{3})
+2982|\n\nPara entrar en la edad:
+2983|\nLa aldea está lista, se cumplen todas las condiciones.
+2984|\nListo: 
+2985|La aldea aún
+2986| · {1} cobre
+2987| · {1} estaño
+2988|Aprender · {1} saber{2}
+2989|Las Tradiciones se abren en el Mesolítico.
+2990|Cada nivel refuerza ese trabajo para siempre. El límite de nivel es ahora {1} y sube con las edades.
+2991|Preparación de edad · {1}/{2} {2:invierno ganado|inviernos ganados}
+2992|{1}: {2} {2:invierno|inviernos} más cerca
+2993|+{1} cultura · una vez cada {2} {2:día|días}
+2994|Próxima edad
+2996|Nueva edad alcanzada
+2997|Refugio, almacén, bosque, leña, agua y caminos.
+2998|Caza, pescado, pan, animales, fruta y miel.
+2999|Vasijas, herramientas, cuero, tela, mineral, curación y comercio.
+3000|Fe
+3001|Cultura, felicidad y el legado de la tribu.
+3002|Contra lobos, saqueadores y crecidas.
+3003|Adornos
+3004|Embellece la aldea y alegra un poco a los aldeanos.
+3005|Zonas
+3006|Dibuja zonas en el mapa: los aldeanos trabajan según ellas.
+3007|ya tiene edad para
+3008|Regla automática
+3009|quedó en descanso
+3010|se queda sin arma
+3011|listo para sembrar de nuevo
+3012|Pausar / seguir
+3013|Velocidad
+3014|Menú
+3015|Cancelar
+3016|Construir
+3017|{1}: aprende “{2}” en Progreso.
+3018|{1}: necesita {2}.
+3019|no se talan árboles
+3020|aquí primero
+3021|Borrar zona
+3022|toca dentro
+3023|dibuja una zona
+3024|Oficios
+3025|Reparto automático
+3026|Ahora la aldea se reparte el trabajo. Tú solo eliges la prioridad.
+3027|Vuelves a repartir tú los oficios.
+3028| Necesita: {1}.
+3029|Prioridad de los libres
+3030|¿Qué trabajo deben hacer primero los aldeanos sin oficio?
+3031|Puntos de saber; se ganan al hacer algo por primera vez, al crecer la población, con cada año nuevo y con los tótems.
+3032|Construir
+3033|La tribu se ha dispersado
+3034|Fundar otra tribu
+3035|Volver a la estación anterior
+3037| El avance que necesitas aparece bajo cada edificio apagado.
+3038|El juego va más lento con un panel abierto y en peligro, y luego se acelera solo.
+3039|Reparto automático apagado: vuelves a repartir tú los oficios.
+3040|Da a cada oficio la gente que necesita y deja a alguien libre (para construir).
+3041|Más gente para la comida: campos, pesca, caza, recolección.
+3042|Más aldeanos libres (para construir), y madera y piedra.
+3043|Más cazadores y guardias para las torres.
+3044|{1}/{2} {2:puesto|puestos}
+3045|Ocultar oficios cerrados
+3046|{1} {1:oficio se abre|oficios se abren} al construir su edificio
+3047|Libres: {1}
+3048| Se apaga si cambias oficios a mano.
+3049|Tradiciones · límite de nivel {1} (sube con las edades)
+3050|Ahora: 
+3051|Aún sin aprender
+3052|\nPróximo nivel: {1} de saber, {2} de {3}
+3053| · {1} {1:avance aprendido|avances aprendidos}
+3054| · edad actual{1}\nModo de vida: {2}. {3}
+3055| · superada
+3056|Aprender · {1}
+3057|completado
+3058|aprendido
+3059|repelido
+3060|en la tribu
+3061|Nueva edad
+3062|{1}\n{2} {2:semilla|semillas}
+3063|{1} ({2} {2:semilla|semillas})
+3064|{1} {1:casilla|casillas}
+3065|~{1} por cosecha, ~{2} {3} al año
+3066|~{1} por cosecha, ~{2} fibra al año
+3067|SECO: crece despacio, necesita un pozo o estar junto al agua
+3068|en preparación {1}%
+3069|{1} {2} por cosechar
+3070|espera la cosecha
+3071|cultivo al {1}%
+3072|invierno: se siembra en primavera
+3073|SIN SEMILLAS: recoge plantas silvestres o compra al mercader
+3074|espera la siembra
+3075|asigna agricultores para sembrar
+3076|tierra {1}%{2}
+3077|, con riego
+3078|Listo
+3079|toca seguido
+3080|Día {1} · {2}
+3081|Día {1}
+3082|Alarma: SÍ
+3083|¡Alarma!
+3084|¡GRAN ASALTO!
+3085|¡Asalto!
+3086|Gran asalto en {1} {1:día|días}
+3087|¡Oso cerca!
+3088|¡Hay lobos aquí!
+3089|Cerca: {1}
+3090|El río se ha desbordado
+3091|Crecida en {1} {1:día|días}
+3092|invierno en {1} {1:día|días}
+3093|primavera en {1} {1:día|días}
+3094|{1} vivió {2} {2:día|días}.
+3095|Edificios y hoguera
+3096|Materiales
+3097|Mineral
+3098|Lo que llevan encima
+3099|El almacén está lleno, no cabe más: construye otro.
+3100|Comida {1}/{2}
+3101|La comida de la aldea. Se comen {1} al día; con grano y harina dura {2} {2:día|días}.
+3102|La comida de la aldea. Se comen {1} al día; dura {2} {2:día|días}.
+3103|Queda poco
+3104|: asigna recolectores, cazadores o agricultores.
+3105|La beben los aldeanos. Se gastan {1} al día, la traen los aguadores.
+3106|: asigna aguadores, construye un pozo si está lejos.
+3107|No cabe más agua. Los almacenes y las vasijas dan más espacio.
+3108|Madera {1}/{2}
+3109|Sirve para construir y se parte para hacer leña. Los leñadores talan árboles.
+3110|Va bajando
+3111|: asigna leñadores.
+3112|Leña {1}/{2}
+3113|Leña {1}
+3114|Alimenta la hoguera y calienta la aldea en invierno. Hoy arden {1}, hacen falta {2} hasta que acabe el invierno.
+3115|Construye una leñera: allí la madera se parte en leña.
+3116|: tala madera, asigna un hachero.
+3117|La leñera está llena.
+3118|Piedra {1}/{2}
+3119|Para edificios y herramientas. Los canteros rompen rocas.
+3120|: asigna canteros.
+3121|Aldeanos {1}, camas {2}
+3122|{1} {1:adulto|adultos}, {2} {2:niño|niños}. {3} {3:persona|personas} sin tarea.
+3123|No queda sitio: construye chozas y la aldea crecerá.
+3124|Ánimo {1}/100
+3125|Los aldeanos felices trabajan rápido, los infelices despacio. {1}
+3126|Bajo: los aldeanos infelices pueden irse.
+3127|Año {1}, día {2}
+3128|{1}: {2} {2:día|días} más
+3129|Cielo despejado
+3130|Invierno en {1} {1:día|días}.
+3131|Primavera en {1} {1:día|días}.
+3132|No alcanza para el invierno: {1}.
+3133|Gente
+3134|¿Cómo se hace?
+3135|Comida lista
+3136|Armadura de cobre
+3137|{1} · caben {2} de madera, piedra, comida y grano cada uno, {3} de cada uno de los demás bienes.\n{4}
+3138|{1} {1:almacén|almacenes}, {2} {2:granero|graneros}
+3139|{1} {1:granero|graneros}
+3140|{1} {1:almacén|almacenes}
+3141|LLENO: {1}. Lo nuevo se queda en el suelo: construye otro almacén{2}.
+3142|Cuando un bien está lleno, lo que sobra se queda en el suelo; construye otro almacén para hacer sitio.
+3143|En espera
+3144|Talando árboles
+3145|Rompiendo piedra
+3146|Recogiendo bayas
+3147|Cosechando
+3148|Sembrando
+3149|Va al campo
+3150|Llevando bienes
+3151|Desmontando
+3152|Reforzando el muro
+3153|Construyendo
+3154|Va a recoger bienes
+3155|Desollando la presa
+3156|Cargando
+3157|Llevando flechas a la torre
+3158|Va por flechas de torre
+3159|Plantando un brote
+3160|Va a plantar un brote
+3161|Va al yacimiento: {1}
+3162|Cuidando a los animales del corral
+3163|Partiendo madera
+3164|Va a la leñera
+3165|Recogiendo hierbas curativas ({1})
+3166|Va a buscar hierbas curativas
+3167|Trabajando en el templo ancestral
+3168|Va al templo ancestral
+3169|Descansando
+3170|Dando un paseo
+3171|Va a ver a sus amistades
+3172|Buscando dónde sentarse
+3173|Cazando ciervos
+3174|De caza: {1}
+3175|Luchando con un oso
+3176|Luchando con saqueadores
+3177|Luchando en el campamento saqueador
+3178|Luchando con un lobo
+3179|Marchando al campamento saqueador
+3180|Huyendo del peligro
+3181|Haciendo flechas de torre
+3182|Escudo
+3183|reparando
+3184|haciendo
+3185|Haciendo útiles
+3186|Arreglando armadura
+3187|Cosiendo un abrigo
+3188|Cosiendo armadura
+3189|Cosiendo ropa
+3190|Dando hierbas a un enfermo
+3191|Vendando la herida con hierbas
+3192|Cuidando a un enfermo (sin hierbas)
+3193|Amansando un animal
+3194|A cubierto
+3195|Va adonde le enviaste
+3196|De guardia en la torre
+3197|Pescando
+3198|Haciendo vasijas
+3199|Llevando agua
+3200|Bailando en la fiesta
+3201|Descansa junto al fuego
+3202|Va al fuego
+3203|Celebrando un ritual
+3204|Quemando incienso, honrando a los ancestros
+3205|Enterrando a los muertos
+3206|Apagando el fuego
+3207|En un viaje de la historia: {1}
+3208|Explorando lugares desconocidos
+3209|Pintando la pared de la cueva
+3210|Va a la cueva
+3211|Cansancio, toma aliento
+3212|Va a ver a {1}
+3213|Va a ver a alguien
+3214| (¡inspiración!)
+3215|{1}{2}{3}{4} · {5} años
+3216| · Líder
+3217|{1} · niñez · {2} {2:año|años}
+3218|{1} · bebé
+3219| · vejez
+3220|{1} · crece en {2} {2:día|días} · {3} ({4})
+3221|{1} · {2} · mejor en: {3}
+3222|En apuros: {1} · {2}
+3223| · salud {1}
+3224| · hambre ({1}/3)
+3225| · enfermedad
+3226| · sin ropa, pasa frío
+3227|“{1}” {2:Queda|Quedan} {2} {2:día|días}.
+3228| Las paredes están pintadas: +2 de cultura cada día.
+3229| Las paredes siguen vacías.
+3230| (Ahora no hay canteros.)
+3231|Campamento saqueador
+3232|Los asaltos vienen de aquí ({1}, a {2} {2:casilla|casillas} de la aldea). Si atacas, el campamento toma las armas: espera {3} {3:defensor|defensores}. Si lo dispersas consigues botín, y los asaltos paran mucho tiempo. Tus combatientes: {4}.
+3233| Solo {1} {1:lleva|llevan} armas: no se dispersa un campamento con palos, encarga antes armas en el taller.
+3234| · ATAQUE EN MARCHA ({1:queda|quedan} {1} {1:defensor|defensores})
+3235|Árbol
+3236|Arbusto de bayas
+3237|{1:queda|quedan} {1} de madera
+3238|{1}, vuelve a crecer en unos {2} {2:día|días}{3}
+3239|Quemado
+3240|Talado
+3241| (un guardabosques lo acelera)
+3242|{1:queda|quedan} {1} de piedra
+3243|{1:queda|quedan} {1} · al recoger también da semillas
+3244|{1} {1:baya|bayas} · vuelve a crecer
+3245| · prioridad
+3246|Se va a derribar{1}{2}{3}
+3247|: espera a alguien sin tarea
+3248| · quedará en el suelo: 
+3249|En refuerzo: {1} · {2}{3}
+3250|espera a alguien sin tarea
+3251|En mejora: {1} · {2}%
+3252|En traslado
+3253|En obras
+3254|Viven aquí ({1}/{2}): 
+3255|Caben {1}, sin nadie
+3256| · se puede mejorar a casa larga con Vida asentada
+3257| · se puede mejorar a casa larga (para 5)
+3258|Espacio en toda la aldea: madera, piedra, comida {1}; otros bienes {2} · {3}{4}
+3259|hay sitio
+3260| · evita que se estropeen 50 de comida
+3261|En obras: {1}%{2}
+3262|{1} {1:vasija|vasijas} · {2} de comida a salvo
+3263|{1} {1:herramienta|herramientas} ({2} {2:adulto|adultos}) · {3}: {4:dura|duran} {4} {4:día|días} · trabajo un {5}% más rápido
+3264| · siguiente: {1}{2} ({3}): {4}{5}
+3265|, {1} {1:pieza|piezas} en total
+3266| · {1} {1:flecha|flechas} de torre {1:lista|listas}
+3267| · {1} {1:pieza|piezas} de reserva
+3268| · ropa 
+3269|, abrigos 
+3270| · {1} {1:armadura|armaduras} ({2} {2:combatiente|combatientes})
+3271|El bote está amarrado: el pescador sale de primavera a otoño.
+3272|En su extremo trabaja un pescador. El avance Balsa trae un bote.
+3273| · sin pescador: asigna uno en Oficios
+3274|{1} {1:enfermo|enfermos}, {2} / {3} en cama aquí · {4} {4:sanador|sanadores} · {5}{6}
+3275|: sin hierbas la cura funciona la mitad de las veces
+3276|{1} · {2} {2:guardabosques|guardabosques}
+3277|{1} · {2} {2:herborista|herboristas}{3}
+3278| · en invierno no crecen hierbas
+3279| · cada cura gasta 1 hierba
+3280|{1} / {2} de leña · hacen falta {3} hasta que acabe el invierno · {4} · 1 de madera = {5} de leña
+3281|{1} {1:persona partiendo|personas partiendo}
+3282|la reserva basta
+3283|poca madera por partir
+3284|espera a un hachero
+3285|{1} · guardias: {2} · alcance 6 casillas
+3286|¡Sin flechas! 
+3287|El legado de la tribu está completo. Felicidad +6.
+3288|{1:queda|quedan} {1} de agua en el pozo · recupera {2} al día\nNo trae enfermedades, riega los campos cercanos
+3289|{1} de leña en la pila · hoy arden {2}\nhacen falta {3} hasta que acabe el invierno{4}
+3290|: construye una leñera
+3291|Felicidad +{1} · da saber cada {2} {2:día|días}
+3292|cantero
+3293|hachero
+3294|herborista
+3295|molinero
+3296|panadero
+3297|guardabosques
+3298|tejedor
+3299|fundidor
+3300|recolector
+3301|agricultor
+3302|cazador
+3303|pescador
+3304|alfarero
+3305|artesano
+3306|sastre
+3307|sanador
+3308|pastor
+3309|guardia
+3310|chamán
+3311|{1} madera
+3312|{1} piedra
+3313|{1} {1:lingote|lingotes} de bronce
+3314|Tribu
+3315|Detalles
+3316|Reglas automáticas
+3317|Sucesos
+3318|Nombrar la aldea
+3319|Toca un suceso con borde naranja para llevar el mapa allí.
+3320|¡Atacar!
+3321|¿Lo confirmas?
+3322|Todos a las armas
+3323|Mejorar
+3324|{1} elegirá su propia arma.
+3325|En el taller harán para {1}: {2} ({3}). {4}
+3326|Que elija
+3327|Sin tarea
+3328|Diario
+3329|Dejar de seguir
+3330|Seguir
+3331|Enviar
+3332|Dar oficio
+3333|Arma ›
+3334|Explorar
+3335|Ya conoces todos los lugares adonde puedes ir.
+3336|Pintar la pared
+3337|Grupo en camino
+3338|Enviar al grupo
+3339|Llamar
+3340|Alarma activa
+3341|Prioridad
+3342|Dar prioridad
+3343|También los de cerca
+3344|{1} {1:recurso tiene|recursos tienen} prioridad ahora.
+3345|No hay otros cerca.
+3346|Hacer primero
+3347|No derribar
+3348|{1} se queda donde está.
+3349|esta pieza
+3350|{1} {1:pieza unida|piezas unidas}
+3351|Faltan materiales: {1} por pieza.
+3352|{1} {1:pieza pasará|piezas pasarán} a ser: {2}.
+3353|Los materiales alcanzaron para {1} {1:pieza|piezas} (de {2}), {1:pasará|pasarán} a ser: {3}.
+3354|Reforzar ›
+3355|Dejar de reforzar
+3356|Mejorar: {1}
+3357|{1} ({2} madera, {3} piedra): {4}
+3358|Desde ahora sembramos {1}. {2}
+3359|Cultivo ›
+3360|Tamaño
+3361|Descanso
+3362|Ceremonias ›
+3363|El chamán prepara {1}: {2}
+3364|+ Persona
+3365|Mover
+3366|Cancelar
+3367|Semillas
+3368|Epopeya
+3369|Escenario
+3370|Estación
+3371|Provisiones de invierno
+3372|Se estropea
+3373|Almacén
+3374|Ropa
+3375|Salud
+3376|Edades
+3377|Guerra
+3378|Animales
+3379|Peligro
+3380|Los muertos
+3381|Exceso de caza
+3382|Dificultad
+3383|Ánimo
+3384|Hogares
+3385|NO CABE
+3386|incendio
+3387|asalto
+3388|Estación: {1} · {2}
+3389|Comida: {1}{2}{3} · se comen {4} al día · dura {5} {5:día|días}
+3390|{1} carne cruda
+3391|{1} carne seca
+3392| + {1} grano y harina
+3393|Provisiones de invierno: {1} de comida {2} · {3} de leña {4}
+3394|listo
+3395|: parte {1} de madera para eso
+3396|falta (tienes {1})
+3397|, la leñera está en obras
+3398|, construye una leñera
+3399|Se estropea: ~{1} de comida al día · las vasijas y la sal la protegen, la carne seca nunca se estropea
+3400|Almacén: {1} · hacen falta {2} para el invierno, NO CABE: construye un almacén o un granero
+3401|Almacén: {1} (madera, piedra, comida, grano) · otros bienes {2}{3}
+3402| · sin sitio para: 
+3403|Agua: {1} / {2} · se beben {3} al día · {4} {4:pozo|pozos}{5}
+3404| · el arroyo se hiela en invierno
+3405|Ropa: {1} · Herramientas: {2} ({3})
+3406|Salud: {1} {1:enfermo|enfermos} · {2} con frío · {3} {3:hierba curativa|hierbas curativas}
+3407|Materiales: piel cruda {1} · cuero {2} · tela {3} · lana {4} · hueso {5} · sílex {6}{7}
+3408| · cobre {1} · bronce {2}
+3409|Guerra: {1}{2}
+3410| · animales de carga en marcha
+3411|Animales: {1} en corrales{2} · {3} de paja · {4} {4:perro|perros}{5}
+3412| ({1} {1:buey|bueyes})
+3413| (con hambre, no luchan)
+3414|Hogares: {1} {1:persona tiene|personas tienen} hogar · {2} {2:duerme|duermen} junto a la hoguera
+3415|Flechas de torre: {1}
+3416|sin torres
+3417|{1} {1:torre|torres} con {2} {2:flecha|flechas} · {3} en el taller{4}
+3418| · ¡{1} {1:torre|torres} sin flechas!
+3419|Peligro: {1}
+3420|Progreso: {1} · {2} de saber · {3} {3:avance|avances}
+3421|Cultura: {1} / {2} (victoria cultural en la Edad del Bronce) · Fe: {3}
+3422|aún sin elegir (Progreso: Espíritu de los ancestros)
+3423|Los muertos: {1} sin enterrar · {2} {2:cementerio|cementerios}
+3424|Campamento saqueador: {1}{2} · {3} {3:foso|fosos}
+3425|hacia el {1} (tócalo para atacar)
+3426| · gran asalto en {1} {1:día|días}
+3427|Exceso de caza: {1} · {2} {2:choza forestal|chozas forestales}{3}
+3428| · ¡incendio!
+3429|Dificultad: {1} · peligro: {2}
+3430|Epopeya: {1} · gloria {2}/{3} · {4}/{5} {5:gran obra|grandes obras}
+3431|Escenario: {1} · {2} ({3}/{4}){5}{6}
+3432| · ganado
+3433| · se acabó el tiempo
+3434| · {1:queda|quedan} {1} {1:día|días}
+3435|Mapa: {1} · {2}% explorado
+3436| · hay lugares ocultos
+3437|Preparar una expedición lejana
+3438|Expedición en camino
+3439|Expedición lejana: 
+3440|{1} / {2} {1:logrado|logrados}
+3441|con grano {1} {1:día|días}
+3442|dura {1} {1:día|días}
+3443|{1:hace|hacen} falta {1}
+3444|{1} de agua al día
+3445|gente para la comida
+3446|En otoño, más gente para la comida y la madera
+3447|Si {1} baja de {2}, añade: {3}
+3448|Renombrar la aldea
+3449|Aún no hay sucesos.
+3450| hicieron amistad.
+3451| cumplió su sueño: 
+3452|{1} {1:amistad nueva|amistades nuevas}: {2}{3}.
+3453| y {1} {1:pareja|parejas} más
+3454|{1:Se cumplió el sueño|Se cumplieron los sueños} de {1} {1:persona|personas} ({2}): {3}{4}.
+3455| y {1} {1:persona|personas} más
+3456|Mapa
+3457|Seis personas, un fuego. Arrastra el mapa, acerca con dos dedos. El tiempo empieza cuando tú quieras.
+3458|Para crecer hacen falta chozas. Toca Construir abajo a la derecha, elige Choza y ponla cerca de la hoguera.
+3459|Los aldeanos construyen la choza por su cuenta. Abre Oficios y añade un cantero con +.
+3460|Prepara un campo para tener comida (Construir, luego Campo). Cuando esté listo, asigna un agricultor en Oficios.
+3461|La madera sin partir no arde en la hoguera. Construye una Leñera: el hachero convierte la madera en leña.
+3462|Un aguador no basta. En Oficios quita un {1} con − y añade un aguador con +.
+3463|Toca a un aldeano: verás qué hace y podrás cambiar su oficio.
+3464|En invierno la comida y la leña escasean y vienen lobos. Abre Tribu y mira qué falta.
+3465|Los objetivos dan puntos de saber. Aprende tu primer avance en Progreso: Hierbas curativas ayuda contra las enfermedades.
+3466|Último paso: ¡sobrevive al primer invierno! Guarda comida y leña, termina las chozas.
+3467|Haz una choza en Construir.
+3468|Añade un cantero en Oficios.
+3469|Haz un campo en Construir.
+3470|Haz una leñera en Construir.
+3471|Añade un aguador en Oficios.
+3472|toca a un aldeano.
+3473|Abre Tribu.
+3474|Abre Progreso.
+3475|Consejo · 
+3476|Abrir Construir
+3477|Cómo se hace
+3478|Qué bienes se hacen y dónde. Un edificio en rojo no está en la aldea; el avance de una fila apagada no está aprendido.
+3479| · Progreso: 
+3480| restantes
+3481|días
+3482|Cada línea lista reduce las pérdidas. A una aldea preparada vienen menos saqueadores.
+3483|Cada línea que falta tiene un precio. Si las tres están listas, la aldea lo supera sin pérdidas y gana una recompensa.
+3484|Tareas
+3485|Empezar
+3486|Saltar
+3487|¿Cerrar el tutorial?
+3488|Más tarde verás cómo se hace todo en Menú › Cómo se hace. Los objetivos están en el panel Tribu.
+3489|Seguir el tutorial
+3490|Objetivos
+3491|Comparar los tres caminos
+3492|Tutorial

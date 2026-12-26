@@ -1,0 +1,579 @@
+1761|Schickt Stein und Kupfer, später Zinn.
+1762|Weißfels
+1763|Hanghof
+1764|Kupferberg
+1765|Waldland
+1766|Schickt Holz, Leder und Honig.
+1767|Kiefernau
+1768|Eichenhain
+1769|Dunkelwald
+1770|Weite Ebene
+1771|Schickt Wolle und Stoff.
+1772|Neustatt
+1773|Weitfeld
+1774|Wiesenau
+1775|{k}: leeres Kornhaus
+1776|Mäuse haben das Kornhaus geleert, in {k} fehlt es an allem. {a} lief zwei Tage bis hierher, ganz blass: “Etwas Getreide bis zur Ernte würde reichen.”
+1777|{k}: Krankheit
+1778|In den Hütten von {k} geht ein Husten um, und die Heilkräuter sind aus. {a} wartet vor der Tür unserer Kräutersammler.
+1779|{k}: Sturm
+1780|Ein Sturm hat in der Nacht die Dächer von {k} fortgerissen. {a}: “Die Kinder schlafen im Freien. Wir brauchen Pfähle und Stein.”
+1781|{k}: stumpfe Äxte
+1782|{a} kam mit einer zerbrochenen Axt. Bei {k} gibt es keinen guten Stein, und die Arbeit stockt.
+1783|{k}: eine Hochzeit
+1784|{a} kam bester Laune: {k} feiert die erste Hochzeit und hofft auf etwas für die Tafel vom alten Herdfeuer.
+1785|{k}: kalte Nächte
+1786|{a} setzte sich zitternd ans Herdfeuer. Die Jagd ist dieses Jahr mager, in {k} fehlen Felle.
+1787|es gibt keinen freien, flachen Platz von 5×5: fälle Bäume oder schaffe Platz
+1788|es fehlt: {1}
+1789|der Tempel ist fertig
+1790|die Arbeit läuft
+1791|beginnt in der {1}
+1792|wähle erst einen Ort
+1793|der Ort ist nicht mehr frei
+1794|Das Gemeinwerk beginnt: {1}. Freie Bewohner gehen zum Tempel.
+1795|Das Dorf hat begonnen, gemeinsam einen Ahnentempel zu bauen.
+1796|du hast angehalten
+1797|erst muss die Gefahr vorbei sein
+1798|zu wenig Nahrung für die gemeinsamen Mahlzeiten
+1799|Ahnentempel: {1} fertig.
+1800|Ahnentempel · {1}/{2}
+1801|{1}\n+{2} Kultur. {3}.
+1802|Wie schön!
+1803|\nAls Nächstes: {1} ({2}).
+1804|Nächste Stufe beginnen
+1805|Ruhen wir etwas
+1806|Ahnentempel: {1} fertig! +{2} Kultur. {3}.
+1807|Bindung +{1}
+1808|Beziehung +{1}
+1809|{1} Kultur
+1810|kein Ziel
+1811|dorthin ist schon eine Karawane unterwegs
+1812|höchstens {1} {1:Karawane|Karawanen} zugleich
+1813|schließe erst Frieden
+1814|dem Dorf bliebe kein Getreide
+1815|{1} {1:Bewohner muss|Bewohner müssen} frei sein
+1816|Mit einer Karawane aufgebrochen, Ziel: {1}.
+1817|Eine Karawane bricht auf nach {1}: {2} {2:Person|Personen}, {3} {4}. Zurück in {5} {5:Tag|Tagen}.
+1818|Die Karawane ist zurück: {1} gibt es nicht mehr.
+1819|die Geschichten der Karawane
+1820|Die Karawane nach {1} ist zurück: {2}.
+1821| Banditen nahmen unterwegs die halbe Ladung.
+1822|Die Karawane nach {1} wartet diesmal: {2}.
+1823|höchstens {1} {1:Tochterdorf|Tochterdörfer}
+1824|das Dorf braucht {1} Bewohner (jetzt {2})
+1825|das zuletzt gegründete Dorf muss erst Weiler werden
+1826|im Winter zieht niemand um
+1827|{1} {1:junge Person muss|junge Leute müssen} frei sein (jetzt {2})
+1828|{1} {1:Mensch zog|Menschen zogen} aus und {1:entzündete|entzündeten} das Herdfeuer von {2}. Es führt sie {3}.
+1829|{1} {1:Mensch bricht|Menschen brechen} auf: {2} wird gegründet! +150 Kultur.
+1830|{1} ist gekränkt und schickt keine Waren mehr. Eine Karawane würde versöhnen.
+1831|{1} hat sich vom alten Herdfeuer abgewandt.
+1832|Wir sind mit {1} versöhnt, von dort kommen wieder Waren.
+1833|{1} ist gewachsen, neue Stufe: {2}! +{3} Kultur.{4}
+1834| Bei Überfällen kommt von dort Hilfe.
+1835|{1} ist gewachsen, neue Stufe: {2}.
+1836|Eine Karawane aus {1} ist da: {2}.
+1837|Gemeinwerk
+1838|Freie Hände
+1839|Das Kornhaus ist voll, das Dorf ist groß. Abends am Herdfeuer sagten die Alten alle dasselbe: Was könnten so viele Hände nicht gemeinsam schaffen? Ein Tempel für die Ahnen, Karawanen zu den Nachbarn, ein neues Herdfeuer in der Ferne…\nWähle eine Aufgabe unter Stamm › Gemeinwerk.
+1840|Mal sehen, was es gibt
+1841|Später
+1842|Ahnentempel
+1843|Sternenzeremonie
+1844|Die kürzeste Nacht des Jahres. Genau zwischen den beiden mächtigen Steinen wird die Sonne aufgehen. Das ganze Dorf ist bereit, und vielleicht kommen auch die Nachbarn vorbei.
+1845|Auch die Nachbarn einladen (120 Nahrung)
+1846|Nur unter uns (30 Nahrung)
+1847|{1} · unser Tochterdorf
+1848|Schicken ({1})
+1849|Die Hälfte schicken ({1})
+1850|Diesmal nicht
+1851|Für die Tafel gab es keine Nahrung; die Zeremonie verlief still.
+1852|Die Sonne ging zwischen den beiden Steinen auf. +{1} Kultur{2}.
+1853|, Beziehung zu allen Nachbarn +12
+1854|Am Ahnentempel fand eine Sternenzeremonie statt.
+1855|wird das nicht vergessen (Bindung +14)
+1856|bedankt sich (Bindung +4)
+1857|{1} kommt allein zurecht (Bindung −14).
+1858|Den Alten gefällt dieser Ort. Erste Stufe: {1} ({2}). Freie Bewohner machen die Arbeit.
+1859|{1}. {2} Kostet {3} {3:Bewohner|Bewohner} und {4}.
+1860|{1} {1:Person arbeitet|Leute arbeiten}.
+1861|Steht still: {1}.
+1862|Das Gemeinwerk des Dorfes. Jeden Sommer findet hier eine Sternenzeremonie statt.
+1863|{1}/{2} {2:Stufe|Stufen} fertig. Als Nächstes: {3} ({4}).{5}
+1864|{1} · {2} {2:Bewohner|Bewohner} · Bindung {3}.{4}
+1865| Ist gekränkt: Schicke eine Karawane.
+1866| Schickt in {1} {1:Tag|Tagen}: {2}.
+1867|{1} Bewohner {1:ist|sind} frei: Unter Stamm › Gemeinwerk {2}.
+1868|den Ahnentempel beginnen
+1869|die nächste Stufe des Tempels beginnen
+1870|Das Dorf ist voll: Schicke Familien unter Stamm › Gemeinwerk los, ein neues Dorf zu gründen.
+1871|{1} Getreide liegt im Kornhaus: Schicke unter Stamm › Gemeinwerk eine Karawane zu einem Nachbarn.
+1872|{1} {1:Person|Leute} bei der Arbeit
+1873|{1}/{2} {2:Stufe|Stufen}
+1874|Das Gemeinwerk des Dorfes ist vollendet. Jeden Sommer gibt es eine Sternenzeremonie; wenn du magst, kommen auch die Nachbarn.
+1875|Wenn fertig: {1}, +{2} Kultur.
+1876|Weiter
+1877|Pause
+1878|Ort wählen
+1879|Stufe beginnen
+1880|Auf Karte zeigen
+1881|Karawane
+1882|{1} {1:Karawane|Karawanen} zurück
+1883|Unterwegs nach {1}: {2} {2:Person|Personen}, {3} {4} · {5}
+1884|auf dem Rückweg
+1885|zurück in {1} {1:Tag|Tagen}
+1886|Letzte Fahrt
+1887|Bringt übrige Waren zu einem Nachbarn und etwas anderes zurück. Noch kein Nachbar entdeckt: Schicke Späher in die Ecken der Karte.
+1888|Zu wem
+1889|Last
+1890|Getreide
+1891|Wie viel
+1892|Dafür
+1893|Bringt: {1}.
+1894|{1} {1:freier Bewohner geht|freie Bewohner gehen}, es dauert {2} {2:Tag|Tage}. Gefahr eines Raubes unterwegs: {3}%.
+1895|Losschicken
+1896|Nach Rückkehr wieder los
+1897|Tochterdörfer
+1898|{1} · {2} · {3} {3:Bewohner|Bewohner}
+1899|Bindung
+1900|Ist gekränkt: Schicke eine Karawane zur Versöhnung.
+1901|In {1} {1:Tag|Tagen}: {2}.
+1902|Zeigen
+1903|{1} {1:junge Person zieht|junge Leute ziehen} aus und {1:entzündet|entzünden} ein neues Herdfeuer. Wächst das Dorf, schickt es Waren, hilft bei Überfällen und bittet dich manchmal um Beistand.
+1904|Wohin? Tippe einen Ort an, um ihn auf der Karte zu sehen.
+1905|Brennholz
+1906|Rohes Holz brennt im Herdfeuer nicht. Im Holzschuppen spaltet es ein Holzspalter: 1 Holz gibt 2 Brennholz. Kochen und Heizen im Winter brauchen Brennholz.
+1907|Leder und Kleidung
+1908|Rohhaut kommt von der Jagd. Erst wird sie am Gerbgestell bearbeitet, dann in der Schneiderei vernäht. Bewohner ohne Kleidung frieren im Winter.
+1909|Dörrfleisch
+1910|Rohes Fleisch und Fisch verderben schnell. Am Gestell getrocknet, verderben sie nie und halten über den Winter.
+1911|Wildkräuter
+1912|Trockenkräuter
+1913|Der Kräutersammler sammelt und trocknet Kräuter, damit heilt der Heiler die Kranken sicher. Im Winter wachsen keine Kräuter: Sammle vorher.
+1914|Werkzeug und Waffen
+1915|Knochen, Holz
+1916|Werkzeug
+1917|Werkzeug beschleunigt jede Arbeit, und Verschlissenes wird ersetzt. Auch Jäger und Wächter bekommen ihre Waffen aus der Werkstatt.
+1918|Getreide kommt vom Feld, wird am Mahlstein zu Mehl und im Backofen zu Brot. 4 Getreide geben 6 Nahrung. Beide Gebäude sind nötig.
+1919|Stroh
+1920|Milch, Fleisch
+1921|Der Hirte bringt Ziegen und Schafe ins Gehege, melkt und schert sie täglich. Im Winter fressen sie Stroh, das von der Getreideernte bleibt. Zieh einen Zaun darum.
+1922|Turmpfeile
+1923|Holz, Knochen
+1924|Die Pfeile der Turmwache sind begrenzt. Sie entstehen in der Werkstatt und werden zum Turm gebracht. Ein Turm ohne Pfeile zeigt “!”.
+1925|Wintermantel
+1926|Wolle oder Leder
+1927|Der Schneider näht Wintermäntel aus 2 Wolle oder 3 Leder. Wer einen trägt, friert auch im strengen Winter nicht und kommt im Schnee gut voran.
+1928|Stoff
+1929|Flachs, Baumwolle
+1930|Säe Flachs oder Baumwolle (Samen vom Händler). Aus den Fasern wird am Webstuhl Stoff und in der Schneiderei Kleidung; das Leder bleibt für die Kämpfer.
+1931|Ochsenpflug
+1932|Bison
+1933|Viel Getreide
+1934|Der Pflug bringt mehr Ernte. Ist im Gehege Platz, zähmt der Hirte einen Bison; zieht ein Ochse den Pflug, verdoppelt sich der Vorteil.
+1935|Kupfer
+1936|Kupferspitze
+1937|Steinhauer graben Erz an bekannten Fundstellen, auch der Händler verkauft es. Die Schmelze macht aus 1 Erz und 2 Brennholz 3 Barren; Spitzen und Rüstungen brauchen Barren.
+1938|Handel
+1939|Nachbarn
+1940|Baue zuerst einen Markt. Öffne dann unter Stamm › Nachbarn einen Handelsweg zu einem befreundeten Dorf: Karawanen bringen regelmäßig Waren.
+1941|Kupfererz
+1942|Bronzespitze
+1943|Die Schmelze verbindet Kupfer und Zinn. Zinn kommt vom Händler, von einem handelsfreudigen Nachbarn und von Reisen.
+1944|Waren am Boden
+1945|Wild, Ruinen
+1946|Haufen
+1947|Waren liegen in Haufen am Boden, bis freie Bewohner und Jäger sie ins Lager tragen. Ist das Lager voll, bleiben sie liegen, und Fleisch verdirbt in zwei Tagen: Baue noch ein Lagerhaus.
+1948|Ein Steg führt vom Ufer ins Wasser: Tippe ein Ufer ohne Felsen am offenen Wasser an.
+1949|{1} fuhr mit dem Boot hinaus und kam voll beladen zurück.
+1950|Es war ein langer Tag, alle haben Hunger. Decken wir heute Abend eine große Tafel.
+1951|Abends stand am Herdfeuer eine große Tafel.
+1952|In den Hütten ist es schlammig. Legen wir den Boden mit Stämmen aus.
+1953|Die Hütten haben nun einen Boden aus Stämmen.
+1954|Der Wind hat die Dächer zerrissen. Wir brauchen neue Zweige.
+1955|Die Dächer sind erneuert und nun dicht.
+1956|Der Regen wäscht den Fuß der Wände aus. Legen wir Steine davor.
+1957|Der Fuß der Wände ist nun mit Stein verkleidet.
+1958|Die Nächte sind so dunkel. Zünden wir auch vor den Türen Feuer an.
+1959|In jener Nacht brannte vor jeder Tür ein Feuer.
+1960|Auf trockenem Gras schlafen wir kalt. Legt uns Häute unter.
+1961|Die Kinder schlafen jetzt auf Häuten.
+1962|Wir sind das Wassertragen leid. Jedes Heim sollte einen Krug haben.
+1963|Jedes Heim hat einen Wasserkrug bekommen.
+1964|Bei Kälte schmerzen meine Knie. Kochen wir ein paar Kräuter.
+1965|Für die Alten wurden Kräuter gekocht.
+1966|Wer weit geht, kommt hungrig heim. Geben wir Dörrfleisch mit.
+1967|Für alle, die unterwegs sind, ist Dörrfleisch gepackt.
+1968|Die Jungen möchten Ketten aus Knochen auffädeln.
+1969|Alle tragen eine neue Kette.
+1970|Der Brotduft lässt uns nicht schlafen. Backt auch für uns kleine Brote.
+1971|Die Kinder reichten die warmen Brote von Hand zu Hand.
+1972|Im Stock ist Honig, und wir haben ihn noch nicht gekostet.
+1973|Die Kinder hatten Honig an Händen und Gesichtern.
+1974|Der Boden ist im Winter so kalt. Füllen wir die Betten mit Wolle.
+1975|Die Betten sind mit Wolle gefüllt.
+1976|Durch die Tür zieht der Wind. Hängen wir einen Vorhang aus Stoff auf.
+1977|In den Türen hängen nun Vorhänge aus Stoff.
+1978|Hängen wir Kupferglöckchen an die Türen, damit wir hören, wer kommt und geht.
+1979|Von den Türen klingen Glöckchen.
+1980|Wir können nirgends toben und stehen immer im Weg. Baut uns einen Spielplatz.
+1981|Nachts sehen wir den Weg nicht. Stellen wir im Dorf eine Fackel auf.
+1982|Das Dorf ist nur Staub und Erde. Legen wir ein Blumenbeet an, das uns aufheitert.
+1983|Unterwegs kann man nirgends ausruhen. Stellen wir eine Holzbank auf.
+1984|Wer von weit her kommt, soll wissen, wem dieses Dorf gehört. Hissen wir ein Banner.
+1985|Alle sollen sehen, wie gut wir jagen. Stellen wir am Dorfeingang einen Hörnerpfahl auf.
+1986|Wir haben unsere Ahnen vergessen. Errichten wir ihnen ein Totem.
+1987|Die Schlange am Brunnen endet nie. Graben wir noch einen Brunnen.
+1988|Wir schlafen dicht an dicht. Bauen wir eine neue Hütte.
+1989|{1} hat einen Wunsch: {2}. Tippe auf die Blase über dem Kopf.
+1990|muss erst gebaut werden
+1991|noch {1} {2} nötig
+1992|Bewohner
+1993|Mein Wunsch ging in Erfüllung
+1994|Wunsch erfüllt: {1}.
+1995|{1} Der Wunsch von {2} ist erfüllt, und das Dorf freut sich. +1 Wissen.
+1996|{1} ist bereit.
+1997|Mein Wunsch blieb ungehört
+1998|Wunsch nicht erfüllt: {1}.
+1999|{1} senkte den Blick: diesmal nicht.
+2000|{1} wartete vergeblich: {2} kam nicht. Das Dorf nimmt es übel.
+2001|Wünsche des Dorfes
+2002|Bewohner
+2003|{1}Noch {2} {2:Tag|Tage}.
+2004|Baue: {1}
+2005|Geben · 
+2006|Nein
+2007|Bewohner
+2008|Hütten
+2009|Entdeckungen
+2010|Überfälle abgewehrt
+2011|Unser erster Winter
+2012|Jahr {1}, {2} · {3}
+2013|schmerzliche Erinnerungen
+2014|schöne Erinnerungen
+2015|{1} {1:Art|Arten} von Nahrung
+2016|nur eine Art von Nahrung
+2017|Erntezeit
+2018|jüngste Ereignisse
+2019|Orte des Glaubens
+2020|Schmuck
+2021|erloschenes Feuer
+2022|die unbegrabenen Toten
+2023|Betrübt: {1}.
+2024|Erfreut: {1}.
+2025|Stimmung: im Schnitt {1}
+2026| Das Dorf ist gute Tage gewohnt (−{1}): Etwas Neues würde es aufmuntern.
+2027|Fels
+2028|Vorschlagen
+2029|Kamille
+2030|Klein
+2031|Lang
+2032|Blond
+2033|Dunkel
+2034|Weiß
+2035|Jung
+2036|Einen Schneemann gebaut
+2037|Die Kinder haben einen Schneemann gebaut.
+2038|Hier ist schon eine Brücke.
+2039|Eine Brücke führt über Wasser: Tippe eine schmale Stelle des Bachs an.
+2040|Hier nützt keine Brücke: Beide Seiten sind schon zu Fuß verbunden.
+2041|Hier ist das Wasser zu breit: Eine Brücke reicht höchstens {1} {1:Kachel|Kacheln} weit, und beide Enden brauchen ein Ufer ohne Felsen.
+2042|In der Werkstatt ist das erste Bündel Turmpfeile fertig. Der Wächter oder jemand Freies trägt es zum Turm.
+2043|Türme ohne Pfeile: {1}. 
+2044|Der Turm hat keine Pfeile mehr: 
+2045|in der Werkstatt {1:liegt|liegen} {1} {1:Pfeil|Pfeile}, jemand Freies muss sie hintragen.
+2046|teile unter Arbeiter einen Werkzeugmacher ein, der Pfeile macht.
+2047|für Pfeile nötig: {1}.
+2048|der Werkzeugmacher macht neue Pfeile.
+2049|{1} / {2} {2:Pfeil|Pfeile}{3}
+2050| · {1} {1:Pfeil|Pfeile} in der Werkstatt
+2051|Gräbt Kupfererz
+2052|Bricht Obsidian ab
+2053|Sammelt Salz
+2054|{1} bringt die erste Last von der Fundstelle: {2}.
+2055|Drücke noch einmal Zurück, um zu beenden. Das Spiel wird gespeichert.
+2056|Offene Karte: kein Nebel, das Spiel wird nicht gespeichert.
+2057|Dein gespeichertes Dorf ließ sich nicht öffnen. Die Datei wurde behalten, nicht gelöscht. Du kannst mit einem anderen Spielstand oder einer Sicherung weitermachen.
+2058|Das letzte Speichern brach ab; dein Dorf wurde aus dem Spielstand davor geöffnet.
+2059|Probe
+2060|Roter Fels
+2061|Die erste Hütte.
+2062|Die erste Jagd.
+2063|Die Mittelsteinzeit beginnt.
+2064|Bora ist nun Häuptling.
+2065|Winter 1 liegt hinter uns: 9 Bewohner, kein Verlust.
+2066|Häuptling Bora starb an Altersschwäche.
+2067|Ayla ist nun Häuptling.
+2068|Eisiger Winter: Das Dorf war bereit und kam ohne Verlust hindurch.
+2069|Winter 2 liegt hinter uns: 17 Bewohner, 1 Verlust.
+2070|Die Jungsteinzeit beginnt.
+2071|Alte Quelle
+2072|Eine Probe, um das Bild auf der Karte zu sehen.
+2073|OK
+2074|Alter Vater
+2075|Ein Mammut erlegt.
+2076|Ziel für heute: 
+2077|ernährt ~{1} {1:Person|Personen} · ~{2} {3} im Jahr
+2078|Kleidung für ~{1} {1:Person|Personen} im Jahr\n~{2} Fasern je Ernte, ~{3} im Jahr
+2079| · ~{1} Nahrung im Jahr
+2080| (wenn bewässert)
+2081|Feld {1}×{2} · {3}\nKosten: {4} Holz, {5} {5:Samen|Samen} · {6} {6:Bauer|Bauern}
+2082|Feld {1}×{2} · {3}\n{4} {4:Kachel|Kacheln} weg, {5} Holz bleibt liegen{6}
+2083| · Kosten {1} Holz
+2084|{1} {1:Baum/Busch|Bäume/Büsche}
+2085|{1} {1:Fels|Felsen}
+2086|\nZieh an einer Ecke: nach außen größer, nach innen kleiner.
+2087|\nZieh an einer Ecke für die Größe, innen zum Verschieben.
+2088|\nWenig Samen: {1} ({2}). Nur ein Teil wird gesät, die Ernte gibt mehr Samen.
+2089|Bauen
+2090|Zieh an den Ecken des Gebiets, innen zum Verschieben.
+2091|Bleibt nun doch stehen: {1}
+2092|Im Gebiet wird nichts abgerissen.
+2093|Wird abgerissen: {1}{2}\n{3}
+2094|\nDu bekommst zurück: 
+2095|Die Bewohner bauen es ab und tragen das Material vom Boden weg.
+2096|Im Gebiet ist nichts zum Abreißen.\n
+2097|Entfernen
+2098|Abreißen
+2099|{1} Gebäude {1:bleibt|bleiben} stehen.
+2100|{1} Gebäude {1:wird|werden} abgerissen: Freie Bewohner kommen.
+2101|{1}: Tippe eine Ecke des Gebiets an, dann die gegenüber
+2102|Schonzone (kein Baum wird gefällt)
+2103|Sammelzone (hierhin gehen Sammler zuerst)
+2104|Tippe in die Zone, um sie zu löschen
+2105|Tippe ein Mauerstück an: Es wird zum Tor
+2106|Tippe auf den Wasserrand
+2107|Blau wird überflutet, Grün bleibt trocken
+2108|{1}: Kachel für Kachel antippen
+2109|Tippe auf das Ziel
+2110|Tippe auf den neuen Ort
+2111|Tippe auf eine schmale Stelle im Bach
+2112|Für den Pfad Kachel für Kachel antippen
+2113|Tippe eine Kachel am Wasser an
+2114|Für den Zaun Kachel für Kachel antippen
+2115|{1}: Tippe auf eine Kachel
+2116| Tippe Kachel für Kachel an, um zu zeichnen.
+2117|Mit dem Finger ziehen, dann Bauen
+2118|Zieh das Gebäude an den neuen Ort, dann Bauen
+2119|Zieh es an den Wasserrand, dann Bauen
+2120|klicken
+2121|Speichern
+2122|Schließen
+2123|Dorfkarte
+2124|Teilen
+2125|Dorfkarte heruntergeladen.
+2126|Foto heruntergeladen.
+2127|Foto gespeichert im Ordner {1}.
+2128|Pictures
+2129|Bilder
+2130|Kamera (DCIM)
+2131|Das Foto ließ sich nicht speichern: Das Telefon hat das Schreiben in den Ordner nicht erlaubt. Mach stattdessen ein Bildschirmfoto.
+2132|Unbekanntes Land · schicke einen Späher
+2133|Kind
+2134|frei
+2135|\nKommt nicht weiter: 
+2136|\nHungrig
+2137|Stamm {1} · {2} · {3} {3:Bewohner|Bewohner}\nBeziehung: {4} · antippen für die Stammesansicht
+2138|Räuberlager · gefährlich\nAntippen: angreifen oder zu den Waffen rufen
+2139|Wandernder Händler · antippen zum Tauschen
+2140|Hirsch\nLiebste Beute der Jäger: gibt Fleisch und Haut
+2141|Hund\nBewacht das Dorf, bellt Wölfe an
+2142|Wolf\nGefährlich: greift Bewohner an. Jäger und Türme schützen
+2143|Bär\nSehr gefährlich: Rufe die Jäger zusammen
+2144|Räuberanführer
+2145|Räuber\nWill das Dorf plündern: Zu den Waffen!
+2146|{1}\nZahm: im Gehege
+2147|{1}\nEin Hirte kann es ins Gehege bringen und zähmen
+2148|scheu, läuft vor dir davon
+2149|braucht 2 Jäger
+2150|{1} Fleisch
+2151|{1}\nWird abgerissen
+2152|{1}\nWird verstärkt: {2}
+2153|{1}\nWird ausgebaut
+2154|{1}\nIm Bau: {2}%
+2155|\nWasser heute übrig: {1} / {2}
+2156|\nBrennholz: {1} / {2}
+2157|\nHeilkräuter: 
+2158|Heilkraut: {1}\nKräutersammler sammeln es, der Heiler gibt es den Kranken
+2159|Baum\n{1} Holz
+2160|Baumstumpf\nWächst mit der Zeit nach
+2161|Fels\n{1} Stein
+2162|Wildpflanze: {1}\n{2} übrig · Sammeln bringt auch Samen
+2163|Beerenbusch\n{1} {1:Beere|Beeren}
+2164|Fluss\nWasserträger schöpfen Wasser, Fischer fangen Fische
+2165|See\nWasserträger schöpfen Wasser, Fischer fangen Fische
+2166|Furt\nHier kommt man zu Fuß über den Fluss
+2167|Felshügel\nLangsam zu gehen, nicht bebaubar, viele Felsen
+2168|Wiese\nFreies Land, gut zum Bauen
+2169|Zone gelöscht.
+2170|Hier ist keine Zone.
+2171|Tippe nun die Ecke gegenüber an
+2172|{1} gezeichnet ({2}×{3}).
+2173|Schonzone
+2174|Sammelzone
+2175|Kein Material mehr, Zeichnen beendet.
+2176|Eine neue Version des Spiels ist geladen: Schließe die Seite und öffne sie neu.
+2177|Das Spiel ließ sich nicht speichern! Vielleicht ist der Speicher deines Telefons voll. Der letzte gute Spielstand bleibt erhalten.
+2178|Leer
+2179|Beschädigt
+2180|{1}Tag {2} · {3} {3:Bewohner|Bewohner} · {4} · {5}
+2181|Dein altes Dorf, das sich nicht öffnen ließ, ist gerettet: Spielstände, Platz {1}.
+2182|Du hast noch kein Dorf zum Sichern.
+2183|Die Sicherung liegt in der Zwischenablage{1}. Füge sie in eine Nachricht oder Notiz ein, um sie zu behalten.
+2184| und unter Downloads ({1})
+2185| Frühere Jahreszeiten sind nur in der Datei.
+2186| Frühere Jahreszeiten passten nicht hinein.
+2187|Die Sicherung wurde heruntergeladen und in die Zwischenablage kopiert ({1}). {2}
+2188|Frühere Jahreszeiten sind nur in der Datei; bewahre die Datei auf.
+2189|Bewahre sie an einem sicheren Ort auf.
+2190|Das ist keine Sicherung dieses Spiels.
+2191|Der Sicherungscode ist beschädigt oder unvollständig.
+2192|{1}Tag {2}, {3} {3:Bewohner|Bewohner}
+2193|Dorf in der Sicherung: {1}.{2}
+2194| Dein jetziges Dorf bleibt unter Spielstände › Zeitreise erhalten.
+2195|Platz {1}: {2}{3}
+2196| (ersetzt den jetzigen)
+2197|Zeitreise: {1} {1:Spielstand|Spielstände} (kommen auf freie Plätze, nichts wird gelöscht)
+2198|Auch Erbepunkte, Erfolge und Einstellungen werden wie in der Sicherung sein.
+2199|Der Spielstand in der Sicherung ließ sich nicht lesen.
+2200|Dein jetziges Dorf ließ sich nicht ablegen, vielleicht ist der Speicher deines Telefons voll. Nichts wurde geändert.
+2201|Das Dorf ist zurück: {1}
+2202|Die Sicherung ließ sich nicht schreiben: Vielleicht ist der Speicher deines Telefons voll.
+2203|der jetzige bleibt
+2204|bleibt leer
+2205|Platz {1} war nicht in der Sicherung, {2}
+2206|Platz {1} ist in der Sicherung beschädigt, {2}
+2207|Platz {1} ließ sich nicht schreiben (vielleicht Speicher voll), {2}
+2208|Platz {1} ist zurück: {2}
+2209|Zeitreise: {1} {1:Spielstand|Spielstände} zurückgeholt
+2210|Zeitreise: Die Spielstände sind schon da
+2211|Kein Platz für {1} {1:früheren Spielstand|frühere Spielstände}, die jetzigen bleiben
+2212|{1} {1:früherer Spielstand ist|frühere Spielstände sind} in der Sicherung beschädigt
+2213|{1} {1:früherer Spielstand ließ|frühere Spielstände ließen} sich nicht schreiben (vielleicht Speicher voll)
+2214|Sicherung einspielen
+2215|Einspielen
+2216|Sicherungsdatei
+2217|Öffne die Datei, kopiere den Code darin und tippe dann auf “Aus Code in der Zwischenablage”.
+2218|Willkommen zurück!
+2219|Erfolg errungen: {1} · {2}
+2220|erstes Brennholz gespalten
+2221|Teile einen Holzspalter ein, der das Holz spaltet.
+2222|Sobald der Holzschuppen fertig ist, wird Holz gespalten: Lass jemanden zum Bauen frei.
+2223|Rohes Holz brennt nicht: Baue sofort einen Holzschuppen.
+2224|Der Holzschuppen ist noch nicht fertig: Danach wird Holz gespalten. Lass jemanden zum Bauen frei.
+2225|Kein Holzschuppen: Rohes Holz brennt nicht. Baue unter Bauen › Dorf einen Holzschuppen und lass einen Holzspalter Brennholz machen.
+2226|Wenig Brennholz: {1} nötig, du hast {2}. Sammle noch {3} Holz.
+2227|erster Setzling gepflanzt
+2228|{1} {1:großer Baum|große Bäume} · {2} {2:Setzling|Setzlinge} · {3} {3:Stumpf|Stümpfe}. Der Förster pflanzt und fällt im markierten Gebiet; ein Setzling wird in {4} {4:Tag|Tagen} zum Baum
+2229|Grauer Adler
+2230|Himmelsfluss
+2231|Schwarze Eiche
+2232|Steinfeuer
+2233|Große Platane
+2234|Gelbes Tal
+2235|Wildgans
+2236|Nordlicht
+2237|Bunter Berg
+2238|Wanderkranich
+2239|Siebenschilf
+2240|Heller Hügel
+2241|{1} {1:Mensch entzündete|Menschen entzündeten} das erste Feuer.
+2242|Bewohner 
+2243|Das Dorf zählt {1} {1:Bewohner|Bewohner}.
+2244|Winter {1} liegt hinter uns: {2} {2:Bewohner|Bewohner}{3}.
+2245|, {1} {1:Verlust|Verluste}
+2246|, kein Verlust
+2247|Der Stamm entzündete sein erstes Feuer.
+2248|Häuptling {1} ist tot.
+2249|{1}, {2} {2:Bewohner|Bewohner}. Von hier an wird die Geschichte Tag für Tag geschrieben.
+2250|Jahr {1}, {2}
+2251|{1} · {2} {2:Tag|Tage}\n
+2252|\n\nStone Age Village
+2253|Geschichte kopieren
+2254|Die Geschichte des Dorfes wurde in die Zwischenablage kopiert.
+2255|{1}: die Geschichte des Dorfes
+2256|Geschichte des Dorfes
+2257|Nur große Momente
+2258|Auch kleine Momente
+2259|Jahr {1}
+2260|{1} {1:Moment|Momente} seit der Gründung.
+2261|Namen eingeben
+2262|Das verlorene Feuer
+2263|Eine halbe Kette
+2264|Am Wasser wurde eine entzweigerissene Kette gefunden. {y} verstummte bei ihrem Anblick und erzählte dann: In den Eisjahren zerfiel der Stamm in zwei Hälften, und die andere zog hinter die Berge.
+2265|Folgen wir ihren Spuren
+2266|Wir beschlossen, die andere Hälfte der Kette zu suchen.
+2267|Schicke einen Trupp auf die alte Spur
+2268|Lassen wir Altes ruhen
+2269|Wir vergruben die halbe Kette und folgten ihrer Spur nicht.
+2270|Ein kaltes Herdfeuer
+2271|Der Trupp fand ein erloschenes Herdfeuer, die Steine gelegt wie bei uns. Unter der Asche liegt Spielzeug; Fußspuren führen zum Berg. Wie rufen wir sie?
+2272|Großen Rauch auf dem Hügel machen
+2273|Tagelang ließen wir auf dem Hügel ein Rauchfeuer brennen.
+2274|Bring 120 Holz für den Rauch
+2275|Zeichen an den Felsen lassen
+2276|Wir malten das Zeichen unseres Herdfeuers auf die Felsen am Weg.
+2277|Gewinne 40 Kultur für die Zeichen
+2278|Antwort aus der Ferne
+2279|Am Horizont stieg dünner Rauch auf. Zwei Tage später kamen drei müde Wanderer, einer trug die andere Hälfte der Kette. Ihre Winter waren hart, ihre Kinder hungern.
+2280|Neben unseren Zeichen an den Felsen stehen neue! Zwei Tage später kamen drei müde Wanderer, einer trug die andere Hälfte der Kette. Ihre Winter waren hart, ihre Kinder hungern.
+2281|Ihnen Vorräte mitgeben
+2282|Wir schickten unseren hungrigen Verwandten Vorräte.
+2283|Bring die Vorräte zum Schwesterfeuer
+2284|Erst wollen wir sie sehen
+2285|Wir wollten das Schwesterfeuer mit eigenen Augen sehen.
+2286|Schicke einen Trupp zum Schwesterfeuer
+2287|Das Schwesterfeuer
+2288|Umay, die unsere Verwandten führt, ließ den Trupp an ihrem Feuer Platz nehmen. Sie sagte nur wenig: “Wir sind wenige geworden. Entweder kommen wir an euer Feuer, oder zwei Feuer brennen nebeneinander. Entscheidet ihr.”
+2289|Kommt, lasst uns ein Feuer sein
+2290|Wir luden Umays Leute an unser Herdfeuer ein.
+2291|Baue Hütten für die Verwandten
+2292|Zwei Feuer, eine Familie
+2293|Wir beschlossen, dass zwei Feuer nebeneinander brennen sollen.
+2294|Bring 4 Wild für das Fest der Verwandten heim
+2295|Die Kette ist ganz
+2296|Umay und ihre Leute schulterten ihre Habe und kamen. {y} fädelte die beiden halben Ketten auf eine Schnur. Zum ersten Mal seit den Eisjahren sitzt die ganze Familie um ein Feuer.
+2297|Beim Fest saßen die Menschen beider Feuer Seite an Seite. {y} fädelte die beiden halben Ketten auf eine Schnur. Umay gab ihr Wort: In guten wie in schlechten Tagen wird unser Rauch euren Rauch sehen.
+2298|Nähren wir das Feuer zusammen
+2299|Umays Leute gehören jetzt zu uns. Die Kette ist ganz.
+2300|Das Schwesterfeuer brennt weiter auf der Karte; ab und zu kommen Geschenke.
+2301|Schwarze Klaue
+2302|Die Stimme der Nacht
+2303|Seit drei Nächten kommt dasselbe Brüllen aus dem Dunkel. Heute Morgen waren zwischen den Hütten Krallenspuren, größer als eine Hand. Die Kinder gaben dem Tier den Namen Schwarze Klaue.
+2304|Der Spur nachgehen
+2305|Wir beschlossen, Schwarze Klaue aufzuspüren.
+2306|Schicke einen Trupp zu den Krallenspuren
+2307|Feuer schüren und abwarten
+2308|Nachts schürten wir die Feuer und hielten Wache.
+2309|Lege 130 Holz für die Nachtfeuer zurück
+2310|Zwei grüne Augen
+2311|Sie sahen Schwarze Klaue: eine alte Höhlenlöwin mit zerrissenem Ohr, die Fleisch in ihren Bau trug. Von drinnen kamen dünne Stimmchen; sie hat Junge.
+2312|Eine Falle stellen und Schluss
+2313|Wir beschlossen, Schwarze Klaue eine Falle zu stellen.
+2314|Grabe 2 Wolfsgruben
+2315|Lege 140 Holz für die Falle zurück
+2316|Fleisch vors Dorf legen
+2317|Wir legten vor dem Dorf einen Anteil für Schwarze Klaue hin.
+2318|Bring 3 Wild als Anteil der Löwin heim
+2319|Die leere Grube
+2320|Sie ging um die Gruben herum und trat in keine. Der älteste Jäger nickte: “Sie kennt uns besser als wir sie. Wir müssen sie zu ihrem Bau treiben.”
+2321|Mit Feuer vertreiben
+2322|Wir trieben Schwarze Klaue mit Feuer in die Berge.
+2323|Schicke die Jäger zum Eingang des Baus
+2324|Geduldig beobachten
+2325|Tagelang lagen wir auf der Lauer.
+2326|Das verletzte Junge
+2327|Schwarze Klaue nahm das Fleisch und ging, dem Dorf kam sie nicht nahe. Heute fanden die Sammler eines ihrer Jungen, zwischen Felsen eingeklemmt. Es schreit; seine Mutter kann nicht weit sein.
+2328|Befreien und zum Bau bringen
+2329|Wir retteten das verletzte Junge.
+2330|Bring das Junge zum Bau
+2331|Erst verbinden, dann zurückbringen
+2332|Wir pflegten das Junge im Dorf gesund.
+2333|Am Eingang des Baus
+2334|Die alte Löwin steht am Eingang ihres Baus. Hinter ihr sind die Jungen, sie flieht nicht. {u} hob den Speer und blickte in die Runde. Die Entscheidung liegt bei dir.
+2335|Die Jagd beenden
+2336|Am Eingang des Baus brüllte Schwarze Klaue ein letztes Mal.
+2337|Übung für die Jäger: Bring 4 Wild heim
+2338|Die Speere senken
+2339|Im letzten Augenblick senkten wir die Speere und verschonten Schwarze Klaue.

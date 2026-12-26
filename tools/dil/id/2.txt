@@ -1,0 +1,663 @@
+547|bekerja 15% lebih lambat tapi riang
+548|Ceria
+549|selalu sedikit lebih bahagia
+550|Pemarah
+551|sulit disenangkan
+552|Tangguh
+553|kebal penyakit
+554|Tangan penyembuh
+555|lebih cepat menyembuhkan
+556|Capai 15 penduduk
+557|Capai Zaman Batu Tengah
+558|Simpan 200 makanan
+559|Lakukan 3 perburuan besar
+560|Bangun 6 pondok
+561|Buat 5 temuan
+562|Bekal melimpah
+563|+40 makanan, +30 kayu
+564|Rombongan besar
+565|+2 warga
+566|Bijak
+567|+4 ilmu
+568|Tangan terampil
+569|Alat tulang dan 4 alat siap
+570|Zaman Batu Tua
+571|Kayu
+572|Tulang
+573|Batu api
+574|Perunggu
+575|babi hutan
+576|badak berbulu
+577|kambing
+578|lembu
+579|kuda liar
+580|bison stepa
+581|rusa kutub
+582|rusa raksasa
+583|kelinci
+584|kambing gunung
+585|Main bebas
+586|Membangunlah sesukamu. Kamu menang dengan mendirikan monumen batu, mengumpulkan 30.000 budaya di Zaman Perunggu, atau menjaga aliansi dengan semua tetangga selama setahun.
+587|Lembah damai
+588|Permainan tenang: tanpa serbuan atau beruang, sedikit serigala. Bangun sesukamu. Tujuan: capai 30 penduduk.
+589|Utara yang ganas
+590|Setiap musim dingin ganas, awalnya serba kurang. Tujuan: bertahan 2 tahun dengan sedikitnya 8 orang.
+591|Migrasi mamut
+592|Kawanan besar sedang lewat. Tujuan: 12 perburuan besar (seperti mamut, bison, babi hutan).
+593|Terbuang
+594|Kamu mulai dengan 3 orang tanpa pondok; serbuan datang lebih awal. Tujuan: tangkis 3 serbuan.
+595|Tantangan harian
+596|Hari ini peta dan tujuannya sama untuk semua orang; berganti setiap hari. Tujuan: selesaikan tujuan hari ini dalam 20 hari.
+597|Lomba zaman
+598|Capai Zaman Batu Muda dalam 20 hari. Kemenangan memberi poin warisan yang membantumu di lomba berikutnya.
+599|bijih tembaga
+600|tembikar
+601|benih jelai
+602|benih gandum
+603|benih lentil
+604|benih gandum hitam
+605|benih rami
+606|benih kapas
+607|wol
+608|mantel
+609|tanaman obat
+610|biji-bijian
+611|kulit mentah
+612|daging mentah
+613|daging kering
+614|kain
+615|Musim dingin pertama
+616|Lewati musim dingin pertama
+617|Pembela
+618|Tangkis satu serbuan
+619|Bagai benteng
+620|Tangkis 5 serbuan
+621|Pemburu mamut
+622|Buru seekor mamut
+623|Pemburu beruang
+624|Bunuh seekor beruang gua
+625|Barisan berzirah
+626|Simpan 3 zirah
+627|Desa menetap
+628|3 rumah panjang
+629|Pelomba zaman
+630|Menangkan lomba zaman
+631|Suku hari ini
+632|Selesaikan tantangan harian
+633|Suku yang ramai
+634|Capai 30 penduduk
+635|Bunyi tembaga
+636|Capai Zaman Tembaga
+637|Ahli perunggu
+638|Capai Zaman Perunggu
+639|Lolos dari segala badai
+640|Lewati 5 peristiwa besar
+641|Siap untuk tahun apa pun
+642|Lewati 5 masa sulit dengan persiapan penuh
+643|Tujuh generasi
+644|Saksikan 7 kepala suku
+645|Sumber ilham
+646|25 kali mendapat ilham
+647|Mimpi jadi nyata
+648|Wujudkan mimpi 25 warga
+649|Penjaga adat
+650|Tetapkan 4 adat
+651|Pendengar yang baik
+652|Penuhi 20 keinginan warga
+653|Di bawah bintang
+654|Selesaikan kuil leluhur
+655|Perapian baru
+656|Besarkan desa anak hingga tingkat Desa
+657|Jalan panjang
+658|Pulangkan 10 kafilah
+659|Tangan ingin tahu
+660|Selesaikan 10 ikhtiar
+661|Warisan
+662|Selesaikan monumen batu
+663|Kisah untuk diceritakan
+664|Selesaikan satu rangkaian kisah
+665|Generasi legenda
+666|Selesaikan 4 rangkaian kisah dalam satu permainan
+667|Sahabat pedagang
+668|Lakukan 10 tukar barang
+669|Terima 10 pendatang
+670|Tahun-tahun sulit
+671|Bertahan 2 tahun di Sulit
+672|Tanpa korban
+673|2 tahun tanpa kematian
+674|Pemburu tujuan
+675|Selesaikan semua tujuan
+676|Ahli skenario
+677|Menangkan satu skenario
+678|Legenda
+679|Menangkan semua skenario
+680|Damai
+681|Sulit
+682|Tanpa serbuan atau beruang, sedikit serigala, sedikit penyakit. Untuk membangun dengan santai.
+683|Seimbang: ancaman tumbuh bersama desa.
+684|Serbuan datang lebih awal dan ramai, serigala dan penyakit lebih sering. Setelah tahun pertama desa makan dan membakar lebih banyak, dan tumbuh lebih lambat.
+685|Bangun pondok kedua
+686|Bangun gubuk kayu (kayu biasa tidak menyala)
+687|Buka sebuah ladang
+688|Bangun gudang
+689|Gali sumur
+690|Bangun pondok pemburu
+691|Capai 8 penduduk
+692|Buat temuan pertama
+693|Simpan 10 tembikar
+694|Bangun bengkel alat
+695|Buat pakaian untuk semua
+696|Jinakkan 2 hewan
+697|Dirikan totem
+698|Simpan 300 makanan
+699|Capai 22 penduduk
+700|Bertahan 3 tahun
+701|Capai 40 penduduk
+702|Pelajari ujung perunggu
+703|Malam tiba: warga berkumpul di dekat api.
+704|{1} menceritakan dongeng lama di dekat api.
+705|Kemajuan:
+706|Perlu {1} kayu, {2} batu
+707|{1} sedang ditingkatkan: {2}.
+708|Tembikar terisi air hujan: +{1} air.
+709|Air menipis ({1}, terpakai {2} per hari). Tugaskan pembawa air{3}.
+710| atau gali sumur
+711|Air habis! Suku kehausan. Tugaskan pembawa air{1}.
+712|, gali sumur
+713|Penemuan: {1} ditemukan! {2}
+714|reruntuhan tua
+715|Pergi menjelajah.
+716|dindingnya sudah dilukis
+717|perlu warga yang menganggur (atau pengumpul)
+718|{1} berangkat ke gua
+719|jalan ke gua tidak ditemukan
+720|Penyerbu mendirikan kemah di sebelah {1}. Kamu bisa menyerang dengan pemburu dan membubarkannya.
+721|timur
+722|timur laut
+723|barat laut
+724|barat
+725|barat daya
+726|selatan
+727|tenggara
+728|Pemburu dan penjaga bergerak ke kemah penyerbu!
+729|Para pejuang dipanggil kembali.
+730|Bahaya sudah lewat, semua kembali bekerja.
+731|{1} jatuh ke lubang jebak!
+732|Seekor serigala
+733|Beruang
+734|Seorang penyerbu
+735|Seekor hewan
+736|Di kemah, {1} penyerbu mengangkat senjata!
+737|Kemah penyerbu bubar! Rampasan: 30 makanan, 6 kulit, 3 batu api.
+738|kemah penyerbu bubar
+739|Serangan ke kemah terhenti, para pejuang kembali ke desa. Masih ada {1} penyerbu di kemah; serang lagi setelah orangmu pulih.
+740|gugur di kemah penyerbu
+741|SERBUAN BESAR! {1} prajurit datang bersama pemimpinnya. Kalau pemimpinnya jatuh, yang lain lari.
+742|Kita terlalu banyak berburu: hewan ketakutan, kawanan akan menyusut. Beri pemburu pekerjaan lain sementara waktu.
+743|tinggi, hewan makin sedikit
+744|rendah
+745|Sekawanan rusa lari dari pemburu dan pindah jauh.
+746|Hujan memadamkan api.
+747|Petir menyambar, hutan terbakar! Kalau api mendekati desa, warga akan berlari memadamkannya.
+748|{1} terbakar! Padamkan!
+749|Ladang terbakar, tanaman jadi abu.
+750|{1} habis terbakar jadi abu!
+751|Kawanan {1} mamut bermigrasi dan akan lewat dekat desa: kesempatan bagus untuk berburu!
+752|tak ada tenda dukun
+753|tugaskan dukun dulu (+ Pekerja)
+754|dukun sibuk dengan ritual lain
+755|bisa diadakan lagi dalam {1} hari
+756|terbuka di zaman berikutnya
+757|doa hujan tidak manjur di musim dingin
+758|tak ada yang sakit
+759|{1} ilmu
+760|Dilaksanakan: {1}.
+761|{1} berdoa minta hujan; langit pun gelap.
+762|{1} membaca mantra berburu: pemburu cepat selama {2} hari.
+763|Sembuh di upacara penyembuhan.
+764|{1} mengadakan upacara penyembuhan.
+765|upacara menghormati leluhur
+766|{1} mengadakan upacara menghormati leluhur.
+767|Jamuan besar: seluruh suku mengelilingi perapian. {1}
+768|Roti madu dibagikan, dan tetangga pun datang.
+769|Tetangga juga diundang.
+770|{1} menceritakan dongeng musim dingin; anak-anak menghafalnya (+{2} budaya).
+771|upacara menegakkan batu
+772|{1} memimpin upacara menegakkan batu. Batu-batu itu akan berdiri berabad-abad.
+773|Budaya suku telah jadi legenda: {1} budaya! Kemenangan budaya.
+774|Bersahabat dengan {1}.
+775|{1} dan {2} menjadi sahabat.
+776|Berselisih dengan {1}.
+777|{1} dan {2} saling bermusuhan.
+778|Bertengkar dengan {1}.
+779|{1} mencapai tingkat {3} dalam {2}.
+780|Mencapai tingkat {2} dalam {1}.
+781|Meraih gelar "{1}".
+782|{1} kini bergelar {2}! Makin cepat dalam pekerjaan ini.
+783|ahli baru suku
+784|belum ada keterampilan
+785|sangat bahagia
+786|sangat sedih
+787|{1} sedang dibangun: pekerjaannya terbuka setelah selesai.
+788|Untuk tambahan {1}, bangun: {2}.
+789|Tak ada warga yang bebas. Tarik dulu seseorang dari pekerjaan lain.
+790|Hanya {1} yang menganggur; terlalu tua untuk kerja berat.
+791|Semua yang menganggur sudah tua, mereka tak sanggup kerja berat.
+792| Tarik seseorang dari pekerjaan lain.
+793|Termasuk yang menyalakan api pertama suku.
+794|Tahu jalan yang membawa suku ke sini.
+795|Jelai
+796|Tahan kemarau. Tumbuh liar di alam.
+797|Gandum
+798|Hasil paling melimpah; tumbuh lambat dan sangat menguras tanah. Jarang di alam liar.
+799|Lentil
+800|Hasilnya sedikit tapi menyuburkan tanah. Jarang di alam liar.
+801|Gandum hitam
+802|Bisa ditanam dan tumbuh di musim dingin juga, tidak membeku. Benihnya ada pada pedagang.
+803|Rami
+804|Sedikit makanan, 2 serat per 4 petak: jadi pakaian dengan Menenun. Benihnya ada pada pedagang.
+805|Kapas
+806|Tidak memberi makanan; 6 serat per 4 petak. Hanya ditanam di musim semi dan panas, tumbuh baik di dekat air atau sumur. Benihnya ada pada pedagang di Zaman Tembaga.
+807|Benih baru: {1}{2}. Pilih di Tanaman pada kartu ladang.
+808|Ladang tak bisa dibuka di sini.
+809|tak bisa dibangun
+810|tak bisa dibuat ladang
+811|Seret sudut ke luar untuk memperluas, ke dalam untuk mengecilkan.
+812|Perlu {1} kayu, kamu punya {2}.
+813|Ladang diperkecil{1}.
+814|, {1} kayu tertinggal di tanah
+815|{1} lari dari bahaya!
+816|Gudang penuh, bangun gudang lagi
+817|Tak ada pohon untuk ditebang
+818|Tak ada batu untuk dipecah
+819|Tak ada semak beri di dekat sini
+820|Tak ada buruan di dekat sini
+821|Tak ada tepi air kosong di dekat pondok nelayan
+822|Tungku tembikar perlu kayu bakar
+823| (bangun gubuk kayu)
+824|Tak ada tanah liat (tepi air) di dekat penembikar
+825|{1} diperlukan{2}
+826|Tak ada kambing atau domba di dekat sini
+827|Tak ada tempat mengambil air
+828|Tak ada tempat menanam dan pohon untuk ditebang di area ini
+829|Kayu untuk dibelah tinggal sedikit
+830|Tak ada tanaman obat lagi di dekat sini
+831|Benih habis: kumpulkan tanaman liar atau beli dari pedagang
+832|Tak ada ladang untuk ditanam atau dipanen
+833|Hawa dingin besar akan datang: simpan kayu bakar dan makanan, jahit mantel.
+834|Tahun kering akan datang: simpan air, gali sumur, buat tembikar.
+835|Tanah mungkin berguncang: siapkan pembangun.
+836|Migrasi besar akan datang: sisihkan tempat dan makanan.
+837|Dua tetangga akan berperang: pikirkan pihak mana yang akan kamu bela.
+838|Ada pertanda di langit: sisihkan sedikit makanan, dukun akan meminta ritual.
+839|Musim semi yang subur akan datang: siapkan pemburu dan pengumpul.
+840|Peristiwa besar makin dekat.
+841|Kisah: {1}. Ketuk tempat bertanda ungu atau kirim orang dari Suku › Status.
+842|Makanan cukup untuk {1} hari: tambah pengumpul, pemburu, atau petani di Pekerja.
+843|Air menipis: tugaskan pembawa air{1}.
+844| atau pelajari menggali sumur di Kemajuan
+845|Makanan musim dingin tak muat di gudang (perlu {1}, muat {2}): bangun gudang atau tingkatkan jadi lumbung.
+846|Benih tinggal sedikit ({1}): kumpulkan jelai dan gandum liar atau beli benih dari pedagang.
+847|Ladang terlalu sedikit: {2} petak ladang untuk {1} orang, perlu sedikitnya {3}. Makanan mungkin tak cukup sampai musim dingin usai: buka ladang baru atau ketuk ladang dan pilih Ukuran.
+848|Kayu bakar semusim dingin tak muat di gubuk kayu (perlu {1}, muat {2}): bangun gubuk kayu lagi.
+849|Musim dingin datang dalam {1} hari dan {2} belum cukup: nyalakan aturan musim dingin di panel Suku.
+850|Pondok sudah penuh ({1}/{2}): bangun pondok baru atau tingkatkan jadi rumah panjang.
+851|Warga sakit: {1}. Tugaskan tabib (Kemajuan: Tanaman obat).
+852|Tanaman obat tinggal sedikit ({1}): {2} Tak ada tanaman obat tumbuh di musim dingin.
+853|tugaskan peramu.
+854|bangun Pondok peramu, tanaman obat pasti menyembuhkan yang sakit.
+855|{1} kulit mentah menunggu: bangun Rak samak, pakaian perlu kulit yang sudah disamak.
+856|Kamu punya {1} biji-bijian: bangun {2}. Roti satu setengah kali lebih mengenyangkan daripada bubur.
+857|Semua makan bubur: bangun {1} tungku lagi (tambah batu giling dan pembuat roti). Dengan roti yang cukup, desa tumbuh.
+858|Semua makan bubur dan tak ada bayi lahir: tambah penggiling dan pembuat roti di Pekerja.
+859|{1} warga tak punya pakaian: bangun rumah jahit, tugaskan penjahit.
+860|{1} jenazah menunggu dimakamkan: bangun pemakaman.
+861|Gudang penuh ({1}): bangun gudang lagi{2}, kalau tidak barang baru tertinggal di tanah.
+862| atau tingkatkan jadi lumbung
+863|{1} bijih tembaga menunggu: bangun Peleburan, ujung dan alat tembaga perlu ingot.
+864|{1} serat menunggu: bangun Alat tenun, pakaian perlu kain.
+865|Kamu punya {1} daging mentah yang cepat busuk: bangun Rak pengering.
+866|Tinggal musim dingin yang kurang untuk zaman berikutnya: dapatkan {2} musim dingin dengan {1} di Kemajuan › Tradisi ({3}).
+867|{1} menginginkan sesuatu yang kamu punya: {2}. Berikan di Suku › Status.
+868|Para ahli punya ide: pilih jalan di Kemajuan › Ikhtiar untuk hasil kecil yang menetap.
+869|Kamu punya {1} ilmu: pelajari temuan di panel Kemajuan.
+870|Kamu punya {1} ilmu: perkuat salah satu Tradisi di atas panel Kemajuan.
+871|{1} ilmu sudah terkumpul: jadikan budaya lewat Dongeng di Kemajuan › Tradisi (+{3} budaya untuk {2} ilmu).
+872|{1} warga menganggur: beri mereka pekerjaan di panel Pekerja.
+873|Bahaya mendekat: kamu bisa memanggil semua untuk bertarung dengan "Angkat senjata!".
+874|Ada kemah penyerbu di dekat sini tapi pejuangmu sedikit: tambah pemburu, bangun tembok dan menara.
+875|Desa bersiap menuju {1}: {2}.
+876|Monumen batu adalah warisan suku: simpan 200 kayu, 500 batu, dan 30 ingot perunggu (kini {1} ingot).
+877|Pelajari Jalur dagang di Kemajuan: kafilah dan aliansi adalah jalan di akhir permainan.
+878|Bangun Pasar: membuka jalur dagang dengan tetangga.
+879|Buka jalur dagang dengan {1} (Suku › Tetangga).
+880|Aliansi dengan {1} perlu hubungan {2} (kini {3}): kirim hadiah.
+881|{1} siap beraliansi: Suku › Tetangga › Aliansi.
+882|Tanah di sekitar masih belum dikenal: kirim warga untuk menjelajah.
+883|Epos ({1}): {2} · {3}/{4}.
+884|Semua baik-baik saja. Tujuan berikutnya ada di atas panel ini.
+885|Kelaparan
+886|Kehausan
+887|Hilang saat ekspedisi
+888|Kedinginan
+889|Penyakit
+890|Serigala
+891|Penyerbu
+892|Hewan buruan
+893|Usia tua
+894|Lainnya
+895|kelaparan
+896|kedinginan
+897|penyakit
+898|beruang
+899|penyerbu
+900|usia tua
+901|oleh
+902|{1} diserahkan kepada api.
+903|Tak ada tempat untuk memakamkan orang mati. Bangun pemakaman: jenazah yang tak dimakamkan membawa penyakit dan keresahan.
+904|Kehilangan sahabat, {1}. Sangat sedih.
+905|{1}{2}: {3}. Suku sedang berduka.
+906|Selesai: {1}.
+907|Seorang penjaga ditugaskan ke menara.
+908|Gubuk kayu: pembelah kayu
+909|Pondok peramu: peramu
+910|Batu giling: penggiling
+911|Tungku: pembuat roti
+912|Rak samak: penyamak
+913|Pondok rimbawan: rimbawan
+914|Rak pengering: pengering
+915|Peleburan: pelebur
+916|Alat tenun: penenun
+917|Kandang: gembala
+918|{1} ditugaskan.
+919|{1} sudah dewasa dan kini bisa bekerja.
+920|Sudah dewasa dan mulai bekerja.
+921| (dikumpulkan dari alam liar)
+922|{1} selesai ({2}).
+923|{1} terluka dan meninggalkan perburuan.
+924|{1} berhasil memburu rusa pertama.
+925|buruan pertama
+926|{1} berhasil memburu {2}!{3}
+927| {1} daging, {2} kulit mentah, dan {3} tulang akan dibawa pulang.
+928|Berhasil memburu {1}.
+929| diburu
+930| membunuhnya
+931|Luka parah, ditarik dari pertarungan.
+932|{1} luka parah dan mundur. Yang terluka tidak bertarung sampai pulih.
+933|{1} menangkap ikan pertama.
+934|Kembali dari penjelajahan.
+935|Melukis adegan berburu di dinding gua.
+936|{1} menghias dinding gua dengan lukisan. Budaya akan datang setiap hari.
+937|{1} memadamkan api.
+938|Memadamkan kebakaran.
+939|Memakamkan {1}.
+940|{1} telah dimakamkan. Suku sedikit lega.
+941|Sungai membeku: {1} memecah es untuk mengambil air, dan itu lama. Sumur tetap mengalir di musim dingin.
+942|{1} membawa air {2}.
+943|Tembikar pertama jadi: {1} makanan terjaga dari pembusukan.
+944|Tanah sebuah ladang sudah lelah. Istirahatkan lewat kartunya.
+945|Panen pertama: {1} {2}.{3}
+946| Biji-bijian dimakan sebagai bubur; giling lalu panggang jadi roti dan akan lebih mengenyangkan.
+947|alat pertama dibuat
+948|Zirah kulit pertama sudah dijahit. Pemburu dan penjaga berzirah lebih jarang terluka.
+949|mantel pertama dijahit
+950|pakaian pertama dijahit
+951|{1} menjinakkan bison: kini lembu menarik bajak dan panen akan naik.
+952|{1} menjinakkan hewan: {2}.
+953|hewan pertama dijinakkan
+954|5 hari lagi musim dingin.
+955|{1} makanan
+956|{1} kayu bakar
+957|besok
+958|dalam {1} hari
+959|Musim dingin datang {1} dan kamu kekurangan {2}! {3}
+960|Tambah pengumpul, pemburu, atau penebang.
+961|{1} berakhir.
+962|Musim dingin tiba. Perapian perlu {1} kayu bakar per hari.
+963|{1} telah dimulai.
+964|Bersiap untuk musim dingin: perlu {1} makanan dan {2} kayu bakar sampai musim semi.
+965|Makanan musim dingin tak muat di gudang (perlu {1}, muat {2}): bangun gudang atau tingkatkan jadi lumbung.
+966|Tanaman yang belum dipanen membeku.
+967|Ladang yang tanahnya lelah diistirahatkan.
+968|Ladang yang beristirahat siap ditanami lagi.
+969|Makanan tak cukup: {1} orang kelaparan!
+970|Makanan habis. Suku kelaparan!
+971|Kayu bakar habis: tak bisa memasak, dan makanan mentah membawa lebih banyak penyakit.{1}
+972|Kayu bakar habis, perapian padam. Suku kedinginan!{1}
+973|{1} daging mentah membusuk.{2}
+974| Tugaskan pengering untuk mengeringkan daging.
+975| Bangun Rak pengering.
+976| Kemajuan: Mengeringkan makanan.
+977|{1} makanan membusuk.{2}
+978| Buat tembikar!
+979| Perlu lebih banyak tembikar.
+980|{1} warga tak punya pakaian dan bisa sakit karena dingin.{2}
+981| Jahit pakaian di Rumah jahit.
+982| Kemajuan: Pakaian kulit.
+983|{1} sembuh tanpa bantuan.
+984|Penyakitnya sudah hilang.
+985|meninggal karena sakit
+986|Jatuh sakit.
+987|Air sungai bisa membawa penyakit. Air sumur bersih.{1}
+988| Kemajuan: Menggali sumur.
+989|{1} jatuh sakit.{2}
+990| Bangun Pondok tabib.
+991| Kemajuan: Tanaman obat.
+992|penduduk mencapai {1}
+993|setahun lagi terlewati
+994|Benih sudah habis: para tetua mengumpulkan 4 genggam jelai liar.
+995|Ladang terlalu sedikit: {2} petak ladang untuk {1} orang. Kalau {3} petak lagi tidak dibuka tahun ini, makanan mungkin tak cukup sampai musim dingin usai.
+996|menghormati leluhur
+997|catatan bercap
+998|para tetua mewariskan ilmunya
+999|Kafilah pedagang melanjutkan perjalanan.
+1000|Pengintai membawa kabar: pasukan penyerbu besar akan tiba dalam {1} hari! Siapkan pemburu, senjata, dan menara.{2}
+1001| Daftar persiapan ada di kanan atas.
+1002|{1} hari lagi serbuan besar!
+1003|Para prajurit {1} sudah berangkat. Besok mungkin ada serbuan!
+1004|Asap suku asing terlihat di kejauhan. Besok mungkin ada serbuan!
+1005|meninggal kedinginan
+1006|meninggal kelaparan
+1007|meninggal kehausan
+1008|meninggal karena usia tua
+1009|Seorang bayi lahir: {1}
+1010|{1} dan {2} mendapat bayi: {3}
+1011|Lahir di dekat perapian.
+1012|Kelahiran baru perlu pondok.
+1013|Kita berdamai dengan semua tetangga; tak ada serbuan datang.
+1014|Hujan mulai turun: ladang tumbuh cepat, warga berjalan lambat.
+1015|Kemarau! Semak tidak berbuah, ladang tumbuh lambat.
+1016|Musim dingin ganas! Kayu bakar dan makanan lebih banyak terpakai, serigala kelaparan.
+1017|{1} serigala melolong dan mendekati desa!{2}
+1018| Pemburu keluar untuk bertahan, yang jauh pulang.
+1019| Warga akan berlindung di dekat api dan di pondok.
+1020|Serigala tak bisa mendekati api atau melewati pagar.
+1021|tewas dimangsa serigala
+1022|Di luar peta.
+1023|Tempat ini belum dijelajahi.
+1024|Tak bisa membangun di air.
+1025|Tak bisa membangun di bukit berbatu.
+1026|Sudah ada bangunan di sini.
+1027|Ada pohon di sini: tebang dulu.
+1028|Ada batu di sini: pecahkan dulu.
+1029|Ada semak di sini: petik dulu.
+1030|Tempat ini terisi.
+1031|Ini tempat istimewa: tak ada yang bisa dibangun di atasnya.
+1032|Ini tempat dari kisah kita: tak ada yang bisa dibangun di atasnya.
+1033|Terlalu dekat dengan tanah suku tetangga.
+1034|Pondok nelayan harus dibangun di tepi air.
+1035|Tak bisa membangun di sini.
+1036|Bahan tidak cukup.
+1037|Suku kita
+1038|Kini bernama {1} (dulu {2}).
+1039|Setelah hujan, pelangi muncul di atas desa.
+1040|Pada malam musim dingin, cahaya hijau menari di langit dan salju berkilau dalam banyak warna.
+1041|+{1} ilmu: {2}
+1042|Pembukaan ladang besar
+1043|Lereng berhutan dibuka dan disiapkan untuk ditanami.
+1044|Pencarian bijih
+1045|Para ahli mencari urat batu hijau di pegunungan.
+1046|Tanur besar dibangun untuk melebur tembaga dan timah.
+1047|{1} kayu, {2} batu, {3} makanan, {4} ilmu
+1048|tak ada persiapan di zaman ini
+1049|tak ada syarat zaman di permainan ini
+1050|syarat musim dingin terpenuhi
+1051|syarat lain dulu:
+1052|batas persiapan zaman ini sudah tercapai ({1} musim dingin)
+1053|lagi dalam {1} hari
+1054|perlu bahan dan ilmu yang cukup
+1055|{1} selesai: {3} musim dingin lebih sedikit menuju {2}.
+1056|Temuan zaman ini
+1057|Lewati musim dingin
+1058|Penduduk
+1059|Dirikan totem (karya agung zaman ini)
+1060|Budaya
+1061|2 batu tegak (karya agung zaman ini)
+1062|Petak ladang
+1063|4 rumah panjang (karya agung zaman ini)
+1064|2 bengkel alat (karya agung zaman ini)
+1065|Dulu
+1066|Dulu:
+1067|Dulu {1} temuan zaman ini ({2}/{3})
+1068|Perlu {1} bijih tembaga ({2}/{3}, dari pedagang)
+1069|Perlu {1} timah ({2}/{3}, dari pedagang atau ekspedisi)
+1070|Desa belum siap
+1071|Zaman baru: {1}! Cara hidup: {2}. {3}
+1072|Iklim menghangat: kawanan kambing, domba, dan babi hutan bermunculan.
+1073|Sukumu mencapai Zaman Tembaga! Berikutnya Zaman Perunggu dan monumen batu.
+1074|Perunggu meleleh di tanur! Sukumu mencapai Zaman Perunggu.
+1075|{1} dipelajari. {2}
+1076|Para tetua membicarakan jalan suku. Besok kamu akan memilih kepercayaan.
+1077|batu api atau tulang
+1078|ingot perunggu, batu api, atau tulang
+1079| (kamu punya kulit mentah: {1})
+1080|Bangun Rak samak
+1081|tugaskan penyamak
+1082| (dibawa oleh pemburu)
+1083|{1} menunggu: {2} diperlukan{3}.
+1084|Hewan yang takut karena terlalu banyak diburu tidak kembali di musim semi ini.
+1085|Mamut, badak berbulu, rusa kutub, dan rusa raksasa pindah ke utara. Zaman Es berakhir.
+1086|Luka parah.
+1087|Beruang gua berkeliaran di dekat desa! Orang di sekitarnya berlari, pemburu bisa menghentikannya.
+1088|beruang pertama terlihat
+1089|tewas diserang beruang gua
+1090|Serbuan dari suku {1}!
+1091|Serbuan!
+1092|{1} prajurit asing menyerang desa.{2}
+1093| Pemburu keluar untuk bertahan.
+1094| Warga akan berlindung di pondok.
+1095|Penyerbu mencuri {1} makanan dan {2} kayu!
+1096|Serbuan berhasil ditangkis!
+1097|Penyerbu menjarah lalu pergi. Perlu lebih banyak pemburu, menara, dan tembok.
+1098|serbuan besar ditangkis
+1099|Serbuan besar berhasil ditangkis! Nama suku tersebar ke mana-mana.
+1100|Serbuan besar berhasil ditangkis.
+1101|serbuan pertama ditangkis
+1102|Penyerbu merobohkan {1}!
+1103|pagar
+1104|pagar pancang
+1105|tembok batu
+1106|tewas dibunuh penyerbu
+1107|Membunuh beruang gua.
+1108|Merobohkan seorang penyerbu.
+1109|Membunuh seekor serigala.
+1110|{1} membunuh beruang gua!
+1111|Anjing
+1112|perburuan beruang pertama
+1113|Pemimpin penyerbu jatuh!
+1114|Penyerbu kalah dan melarikan diri!
+1115|{1} membunuh seekor serigala.
+1116|Seekor anjing
+1117|serigala pertama terbunuh
+1118|Seekor anjing datang ke pondok pemburu.
+1119|Ladang dihapus. {1} kayu didapat kembali.
+1120|{1} dibongkar.{2}
+1121| Separuh bahannya didapat kembali.
+1122| Bahannya didapat kembali.
+1123|Tak bisa dipindah ke sini.
+1124|{1} sedang dipindah; warga akan membangunnya lagi di tempat baru.
+1125|Tak ada tempat untuk pekerjaan ini.
+1126|Pekerjaan baru untuk {1}: {2}.
+1127|Tak bisa ke sana.
+1128|{1} sedang menuju ke sana.
+1129|Tak ada jalan ke sana.
+1130|Seimbang
+1131|Makanan
+1132|Bangunan
+1133|Pertahanan
+1134|Aturan otomatis: seorang warga diberi pekerjaan {1}.
+1135|desa sedang kesulitan, ancaman jarang
+1136|tinggi
+1137|Capai {1} penduduk
+1138|Perluas ladang jadi {1} petak
+1139| (ke-{1})
+1140|Tingkatkan pondok jadi rumah panjang
+1141|Tingkatkan gudang jadi lumbung
+1142|Simpan {1} {2}
+1143|Bawa pulang {1} buruan
+1144|Tangkap {1} ikan
+1145|Kumpulkan {1} panen
+1146|Jinakkan {1} hewan
+1147|Adakan {1} ritual
+1148|Naikkan budaya ke {1}
+1149|Buat temuan baru
+1150|Temukan tempat istimewa baru
+1151|Lewati musim dingin tanpa kematian
+1152|Ladang:
+1153|Waktu habis: {1}. Suku memilih tujuan baru.
+1154|Tujuan terlewat: {1}.
+1155|, suku bergembira
+1156|, +{1} makanan
+1157|, +{1} kayu
+1158|tujuan selesai ·
+1159|Panah di menara habis!
+1160|Minta pembuat alat membuat panah baru.
+1161|Bangun Bengkel alat, panah dibuat di sana.
+1162|Melihat asap api kita, datang, dan bergabung dengan suku.
+1163|{1} melihat asap api kita, datang, dan bergabung dengan suku.{2}
+1164| Ada yang sakit!
+1165|Wabah
+1166|Batuk dari tanah tetangga sampai ke perapian kita. {1} warga jatuh sakit dan penyakitnya menyebar.
+1167|Pindahkan yang sakit ke tenda terpisah (tak menyebar, suku sedih)
+1168|Minta dukun berdoa (10 makanan)
+1169|Jangan lakukan apa-apa
+1170|Kawanan belalang
+1171|Langit menggelap: kawanan belalang turun ke ladang.
+1172|Usir dengan asap (10 kayu)
+1173|Tunggu sampai lewat
+1174|Pesta panen
+1175|Pesta musim semi
+1176|Panen sudah masuk, musim dingin di ambang pintu.
+1177|Salju sudah mencair, kawanan kembali.
+1178|Suku ingin menari mengelilingi perapian. Pekerjaan berhenti sampai tengah hari; kebahagiaan, persahabatan, dan budaya datang.
+1179|Adakan pesta ({1} makanan)
+1180|Jangan tahun ini
+1181|Jalan suku
+1182|Para tetua bertanya roh mana yang akan kita ikuti. Pilihan ini tetap selamanya.
+1183|Pertengkaran
+1184|{1} dan {2} bertengkar lagi. Desa terbelah dua; semua orang memihak.
+1185|Damaikan: adakan jamuan (8 makanan)
+1186|Biarkan tetua bicara
+1187|Jangan ikut campur
+1188|Keluarga pendatang
+1189|Sebuah keluarga berisi {1} orang datang ke perapian kita. Mereka membawa {2} makanan.{3}{4} Beberapa dari mereka mungkin sakit.
+1190| Tempat di pondok tidak cukup, akan berdesakan.
+1191| Hati-hati: makanan kita tak akan cukup sampai musim dingin usai.
+1192|Terima
+1193|Beri makanan, lepas pergi (10)
+1194|Orang asing yang lapar
+1195|Beberapa orang asing yang melewati musim dingin berat meminta makanan. Sebagai balasan, mereka mau berbagi ilmu.
+1196|Beri makanan (20)
+1197|Persembahan untuk roh
+1198|Musim dingin sudah dekat, para tetua ingin ada persembahan untuk roh. Suku menantikannya.
+1199|Beri persembahan (15 makanan)
+1200|Jangan
+1201|Tanaman penyembuh
+1202|Seorang pengumpul melihat tanaman penyembuh di lembah yang jauh. Mengambilnya perlu sehari.
+1203|Kirim pengumpul itu
+1204|Tak usah
+1205|Perburuan besar
+1206|Para pemburu melihat kawanan besar di kejauhan. Mengejarnya membawa banyak daging tapi berbahaya.
+1207|Pergi berburu
+1208|Jangan ambil risiko
+1209|Pendongeng tua

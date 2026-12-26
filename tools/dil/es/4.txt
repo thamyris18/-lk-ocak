@@ -1,0 +1,579 @@
+1761|Envía piedra y cobre, más tarde estaño.
+1762|Peñablanca
+1763|Laderas
+1764|Cerrocobre
+1765|Entre bosques
+1766|Envía madera, cuero y miel.
+1767|Pinar
+1768|Robledal
+1769|Selvanegra
+1770|Llano abierto
+1771|Envía lana y tela.
+1772|Villanueva
+1773|Llanogrande
+1774|Pradera
+1775|{k}: granero vacío
+1776|Los ratones han vaciado el granero de {k}. {a} caminó dos días hasta aquí, con la cara pálida: “Nos bastaría grano hasta la cosecha.”
+1777|{k}: enfermedad
+1778|Ha empezado una tos en las chozas de {k} y ya no les quedan hierbas curativas. {a} espera a la puerta de nuestros herboristas.
+1779|{k}: tormenta
+1780|Una tormenta se llevó de noche los tejados de {k}. {a}: “Los niños duermen al raso. Necesitamos postes y piedra.”
+1781|{k}: hachas sin filo
+1782|{a} vino con un hacha rota. Cerca de {k} no hay buena piedra, y el trabajo va despacio.
+1783|{k}: una boda
+1784|{a} vino con mucha alegría: {k} celebra su primera boda y espera algo para la mesa de su vieja hoguera.
+1785|{k}: noches frías
+1786|{a} se sentó tiritando junto a la hoguera. Este año hay poca caza en {k} y no alcanzan las pieles.
+1787|no hay un sitio llano y vacío de 5×5: tala árboles o haz sitio
+1788|falta: {1}
+1789|el templo está terminado
+1790|el trabajo sigue en marcha
+1791|empieza en: {1}
+1792|elige antes un lugar
+1793|ese lugar ya no está libre
+1794|Empieza la obra común: {1}. Los aldeanos sin tarea van al templo.
+1795|La aldea empezó a construir entre todos un templo ancestral.
+1796|la detuviste tú
+1797|antes debe pasar el peligro
+1798|poca comida para las comidas comunes
+1799|Templo ancestral: {1}, terminado.
+1800|Templo ancestral · {1}/{2}
+1801|{1}\n+{2} cultura. {3}.
+1802|¡Qué hermoso!
+1803|\nSiguiente: {1} ({2}).
+1804|Empezar la próxima etapa
+1805|Descansemos un poco
+1806|Templo ancestral: ¡{1}, terminado! +{2} cultura. {3}.
+1807|vínculo +{1}
+1808|relación +{1}
+1809|{1} cultura
+1810|no hay adónde ir
+1811|ya hay una caravana en camino hacia allí
+1812|como máximo {1} {1:caravana|caravanas} a la vez
+1813|haz antes las paces
+1814|no quedaría grano para la aldea
+1815|{1} {1:persona debe|personas deben} estar sin tarea
+1816|Partió con una caravana hacia {1}.
+1817|Una caravana partió hacia {1}: {2} {2:persona|personas}, {3} {4}. Vuelve en {5} {5:día|días}.
+1818|La caravana ha vuelto: {1} ya no está allí.
+1819|las historias de la caravana
+1820|Volvió la caravana de {1}: {2}.
+1821| Unos bandidos se llevaron la mitad de la carga por el camino.
+1822|La caravana hacia {1} espera esta vez: {2}.
+1823|como máximo {1} {1:aldea hija|aldeas hijas}
+1824|la aldea debe tener {1} {1:persona|personas} (ahora {2})
+1825|la última aldea fundada debe ser antes un Campamento
+1826|nadie se muda en invierno
+1827|{1} {1:adulto joven debe|adultos jóvenes deben} estar sin tarea (ahora {2})
+1828|{1} {1:persona partió y encendió|personas partieron y encendieron} la hoguera de {2}. Las guía {3}.
+1829|{1} {1:persona parte|personas parten}: ¡nace {2}! +150 cultura.
+1830|{1} se ofendió con nuestra aldea y ya no envía bienes. Una caravana lo arreglaría.
+1831|{1} se enfadó con su vieja hoguera.
+1832|Hicimos las paces con {1}, volverá a enviar bienes.
+1833|¡{1} ha crecido y ya es {2}! +{3} cultura.{4}
+1834| Vendrán a ayudar en los asaltos.
+1835|{1} creció y ya es {2}.
+1836|Llegó una caravana de {1}: {2}.
+1837|Obra común
+1838|Manos libres
+1839|El granero está lleno, la aldea rebosa de gente. Al anochecer, junto a la hoguera, todos los ancianos dijeron lo mismo: ¿qué no podrían hacer juntas tantas manos? Un templo para los ancestros, caravanas para los vecinos, una hoguera nueva muy lejos…\nElige una tarea en Tribu › Obra común.
+1840|Veamos qué hay
+1841|Lo miro luego
+1842|Templo ancestral
+1843|Rito estelar
+1844|La noche más corta del año. El sol saldrá justo entre las dos piedras enormes. Toda la aldea está lista, y quizá también vengan los vecinos.
+1845|Invitar también a los vecinos (120 de comida)
+1846|Solo entre nosotros (30 de comida)
+1847|{1} · nuestra aldea hija
+1848|Enviarlo ({1})
+1849|Enviar la mitad ({1})
+1850|Esta vez no
+1851|No había comida para la mesa; la ceremonia pasó en silencio.
+1852|El sol salió entre las dos piedras. +{1} cultura{2}.
+1853|, relación con todos los vecinos +12
+1854|Se celebró un Rito estelar en el templo ancestral.
+1855|no olvidará esto (vínculo +14)
+1856|dio las gracias (vínculo +4)
+1857|{1} se las arreglará por su cuenta (vínculo −14).
+1858|A los ancianos les gusta este lugar. Primera etapa: {1} ({2}). El trabajo lo hacen los aldeanos sin tarea.
+1859|{1}. {2} Cuesta {3} {3:persona|personas} y {4}.
+1860|{1} {1:persona trabaja|personas trabajan} aquí.
+1861|En pausa: {1}.
+1862|La obra común de la aldea. Cada verano se celebra aquí un Rito estelar.
+1863|{1}/{2} {2:etapa hecha|etapas hechas}. Siguiente: {3} ({4}).{5}
+1864|{1} · {2} {2:persona|personas} · vínculo {3}.{4}
+1865| Se ofendió: envía una caravana.
+1866| Envía {2} en {1} {1:día|días}.
+1867|{1} {1:persona está|personas están} sin tarea: en Tribu › Obra común, {2}.
+1868|empieza el templo ancestral
+1869|empieza la próxima etapa del templo
+1870|La aldea rebosa de gente: envía familias a fundar otra aldea en Tribu › Obra común.
+1871|{1} de grano se amontona en el granero: envía una caravana a un vecino en Tribu › Obra común.
+1872|{1} {1:persona trabaja|personas trabajan}
+1873|{1}/{2} {2:etapa|etapas}
+1874|La obra común de la aldea está terminada. Cada verano se celebra un Rito estelar; si quieres, también pueden venir los vecinos.
+1875|Al terminar: {1}, +{2} cultura.
+1876|Seguir
+1877|Pausa
+1878|Elegir lugar
+1879|Empezar la etapa
+1880|Ver en el mapa
+1881|Caravana
+1882|{1} {1:caravana volvió|caravanas volvieron}
+1883|De camino a {1}: {2} {2:persona|personas}, {3} {4} · {5}
+1884|volviendo
+1885|vuelve en {1} {1:día|días}
+1886|Que sea el último viaje
+1887|Lleva a un vecino lo que nos sobra y trae algo a cambio. Aún no conocemos vecinos: envía exploradores a las esquinas del mapa.
+1888|A quién
+1889|Carga
+1890|Grano
+1891|Cuánto
+1892|A cambio
+1893|Trae: {1}.
+1894|{1:Va|Van} {1} {1:aldeano|aldeanos} sin tarea, tarda {2} {2:día|días}. Riesgo de robo en el camino: {3}%.
+1895|Enviar
+1896|Volver a salir al regresar
+1897|Aldeas hijas
+1898|{1} · {2} · {3} {3:persona|personas}
+1899|Vínculo
+1900|Se ofendió: envía una caravana para hacer las paces.
+1901|En {1} {1:día|días}: {2}.
+1902|Ver
+1903|{1} {1:adulto joven parte y enciende|adultos jóvenes parten y encienden} otra hoguera. Al crecer, la aldea envía bienes, ayuda en los asaltos y a veces pide tu apoyo.
+1904|¿Adónde? Toca uno para ver el lugar en el mapa.
+1905|Leña
+1906|La madera sin partir no arde en la hoguera. En la leñera la parte un hachero: 1 de madera da 2 de leña. Cocinar y calentarse en invierno requiere leña.
+1907|Cuero y ropa
+1908|La piel cruda viene de la caza. Primero se trabaja en la Curtiduría, luego se cose en la Sastrería. En invierno, los aldeanos sin ropa pasan frío.
+1909|Carne seca
+1910|La carne y el pescado crudos se echan a perder pronto. Secados en el secadero nunca se estropean y duran todo el invierno.
+1911|Hierba silvestre
+1912|Hierba seca
+1913|El herborista recoge y seca hierbas, y con ellas el sanador cura siempre a los enfermos. En invierno no crecen hierbas: recoge antes.
+1914|Útiles y armas
+1915|Hueso, madera
+1916|Útil
+1917|Las herramientas aceleran todo el trabajo, y se hacen nuevas cuando se gastan. Cazadores y guardias también reciben sus armas del taller.
+1918|El grano viene del campo, se vuelve harina en la Piedra de moler y pan en el Horno. 4 de grano dan 6 de comida. Hacen falta los dos edificios.
+1919|Paja
+1920|Leche, carne
+1921|El pastor lleva cabras y ovejas al corral, las ordeña y esquila cada día. En invierno comen paja, que queda de la cosecha de grano. Ponle una cerca alrededor.
+1922|Flechas de torre
+1923|Madera, hueso
+1924|Las flechas del guardia de la torre son limitadas. Se hacen en el taller y se llevan a la torre. Una torre sin flechas muestra “!”.
+1925|Abrigo
+1926|Lana o cuero
+1927|El sastre cose abrigos con 2 de lana o 3 de cuero. Quien lo lleva no pasa frío ni en un invierno duro y la nieve no frena su paso.
+1928|Tela
+1929|Lino, algodón
+1930|Siembra lino o algodón (semillas del mercader). La fibra se vuelve tela en el Telar y ropa en la Sastrería; el cuero queda para los combatientes.
+1931|Arado de buey
+1932|Bisonte
+1933|Mucho grano
+1934|El arado aumenta las cosechas. Si hay sitio en el corral, el pastor amansa un bisonte; cuando un buey tira del arado, la mejora se duplica.
+1935|Cobre
+1936|Punta de cobre
+1937|Los canteros sacan mineral de los yacimientos conocidos, y el mercader también lo vende. La Fundición hace 3 lingotes con 1 de mineral y 2 de leña; las puntas y armaduras necesitan lingotes.
+1938|Trueque
+1939|Vecinos
+1940|Construye antes un Mercado. Luego abre una ruta de comercio con una aldea amiga en Tribu › Vecinos: las caravanas traen bienes con regularidad.
+1941|Mineral de cobre
+1942|Punta de bronce
+1943|La Fundición funde juntos cobre y estaño. El estaño viene del mercader, de un vecino comerciante y de las expediciones.
+1944|Bienes en el suelo
+1945|Caza, ruinas
+1946|Montón
+1947|Los bienes quedan amontonados en el suelo hasta que aldeanos sin tarea y cazadores los llevan al almacén. Si el almacén está lleno, esperan, y la carne se echa a perder en dos días: construye otro almacén.
+1948|El muelle va de la orilla hacia el agua: toca una orilla sin rocas frente a aguas abiertas.
+1949|{1} salió en bote y volvió con la carga completa.
+1950|Ha sido un día largo, todos tienen hambre. Pongamos una gran mesa esta noche.
+1951|Al anochecer se puso una gran mesa junto a la hoguera.
+1952|Las chozas se llenan de barro por dentro. Pongamos troncos en el suelo.
+1953|Se puso suelo de troncos en las chozas.
+1954|El viento rompió los tejados. Necesitamos ramas nuevas.
+1955|Se renovaron los tejados y ya no gotean.
+1956|La lluvia se lleva el pie de las paredes. Reforcémoslo con piedras.
+1957|El pie de las paredes se reforzó con piedra.
+1958|Las noches son muy oscuras. Encendamos fuegos también ante las puertas.
+1959|Esa noche ardió un fuego ante cada puerta.
+1960|Pasamos frío durmiendo sobre hierba seca. Pon pieles debajo.
+1961|Ahora los niños duermen sobre pieles.
+1962|Estamos hartos de cargar agua. Cada casa debería tener un cántaro.
+1963|Cada casa recibió un cántaro para el agua.
+1964|Me duelen las rodillas con el frío. Hirvamos unas hierbas.
+1965|Se hirvieron hierbas para los ancianos.
+1966|Quienes van lejos vuelven con hambre. Démosles carne seca para llevar.
+1967|Se preparó carne seca para quienes salen de camino.
+1968|Los jóvenes quieren hacer collares de hueso.
+1969|Todos llevan un collar nuevo.
+1970|El olor a pan no nos deja dormir. Hornea unos panecillos también para nosotros.
+1971|Los niños se pasaron los panecillos calientes de mano en mano.
+1972|Hay miel en la colmena y aún no la hemos probado.
+1973|Los niños acabaron con miel en las manos y la cara.
+1974|El suelo está muy frío en invierno. Llenemos las camas de lana.
+1975|Las camas se llenaron de lana.
+1976|El viento entra por la puerta. Colguemos una cortina de tela.
+1977|Se colgaron cortinas de tela en las puertas.
+1978|Colguemos campanillas de cobre en las puertas para oír quién entra y sale.
+1979|Se oyen campanillas en las puertas.
+1980|No tenemos dónde correr y siempre estorbamos. Haznos un lugar para jugar.
+1981|De noche no vemos el camino. Pongamos una antorcha en la aldea.
+1982|La aldea es todo polvo y barro. Hagamos un jardín que nos alegre.
+1983|No hay dónde descansar por el camino. Pongamos un banco de tronco.
+1984|Quienes vienen de lejos deben saber de quién es esta aldea. Levantemos un estandarte.
+1985|Que todos vean lo bien que cazamos. Pongamos un poste astado a la entrada de la aldea.
+1986|Hemos olvidado a nuestros ancestros. Levantemos un tótem para ellos.
+1987|La cola del pozo no se acaba nunca. Cavemos otro pozo.
+1988|Dormimos unos encima de otros. Construyamos otra choza.
+1989|{1} tiene un deseo: {2}. Toca la burbuja sobre su cabeza.
+1990|hay que construirlo antes
+1991|{1:falta|faltan} {1} {2}
+1992|aldeano
+1993|Mi deseo se cumplió
+1994|Su deseo se cumplió: {1}.
+1995|{1} El deseo de {2} se cumplió y la aldea se alegra. +1 de saber.
+1996|{1}: listo.
+1997|Nadie atendió mi deseo
+1998|Su deseo no se cumplió: {1}.
+1999|{1} bajó la mirada: esta vez no.
+2000|{1} esperó en vano: {2} no llegó. La aldea lo lamenta.
+2001|Los deseos de la aldea
+2002|Aldeano
+2003|{1}{2:Queda|Quedan} {2} {2:día|días}.
+2004|Construir: {1}
+2005|Dar ·
+2006|No
+2007|personas
+2008|chozas
+2009|avances
+2010|asaltos repelidos
+2011|Nuestro primer invierno
+2012|Año {1}, {2} · {3}
+2013|recuerdos dolorosos
+2014|buenos recuerdos
+2015|{1} tipos de comida
+2016|un solo tipo de comida
+2017|tiempo de cosecha
+2018|sucesos recientes
+2019|lugares de fe
+2020|adornos
+2021|una hoguera apagada
+2022|los muertos sin enterrar
+2023|Lo que entristece: {1}.
+2024|Lo que alegra: {1}.
+2025|Ánimo: media {1}
+2026| La aldea se ha acostumbrado a los días buenos (−{1}): algo nuevo la alegraría.
+2027|Roca
+2028|Sugerir
+2029|Manzanilla
+2030|Peque
+2031|Gran
+2032|Trigo
+2033|Noche
+2034|Nieve
+2035|Joven
+2036|Hizo un muñeco de nieve
+2037|Los niños hicieron un muñeco de nieve.
+2038|Aquí ya hay un puente.
+2039|Un puente se construye sobre el agua: toca una parte estrecha del arroyo.
+2040|Aquí no sirve un puente: los dos lados ya se conectan a pie.
+2041|Aquí el agua es demasiado ancha: un puente llega como máximo a {1} {1:casilla|casillas}, y los dos extremos necesitan una orilla sin rocas.
+2042|En el taller se ató el primer haz de flechas de torre. El guardia o un aldeano sin tarea lo llevará a la torre.
+2043|Torres sin flechas: {1}.
+2044|La torre no tiene flechas:
+2045|hay {1} {1:flecha|flechas} en el taller, alguien sin tarea debe llevarlas.
+2046|asigna un artesano en Oficios para hacer flechas.
+2047|para las flechas hace falta: {1}.
+2048|el artesano hará flechas nuevas.
+2049|{1} / {2} {2:flecha|flechas}{3}
+2050| · {1} {1:flecha|flechas} en el taller
+2051|Cavando mineral de cobre
+2052|Arrancando obsidiana
+2053|Recogiendo sal
+2054|{1} trae la primera carga del yacimiento: {2}.
+2055|Pulsa atrás otra vez para salir. La partida se está guardando.
+2056|Mapa abierto: sin niebla, la partida no se guarda.
+2057|No se pudo abrir tu aldea guardada. Su archivo se conservó, no se borró. Puedes seguir desde una ranura o una copia.
+2058|La última partida se cortó al guardar; tu aldea se abrió desde la anterior.
+2059|Prueba
+2060|Roca Roja
+2061|La primera choza.
+2062|La primera caza.
+2063|Ha comenzado el Mesolítico.
+2064|Bora lidera la tribu.
+2065|El invierno 1 quedó atrás: 9 personas, sin pérdidas.
+2066|Bora, líder de la tribu, murió de vejez.
+2067|Ayla lidera la tribu.
+2068|Invierno helado: la aldea estaba lista y lo superó sin pérdidas.
+2069|El invierno 2 quedó atrás: 17 personas, 1 pérdida.
+2070|Ha comenzado el Neolítico.
+2071|Fuente Vieja
+2072|Una prueba para ver la imagen de la tarjeta.
+2073|OK
+2074|Abuelo Sabio
+2075|Cazó un mamut.
+2076|Objetivo de hoy:
+2077|alimenta a ~{1} {1:persona|personas} · ~{2} {3} al año
+2078|ropa para ~{1} {1:persona|personas} al año\n~{2} de fibra por cosecha, ~{3} al año
+2079| · ~{1} comida al año
+2080| (si se riega)
+2081|Campo {1}×{2} · {3}\nCoste: {4} madera, {5} {5:semilla|semillas} · {6} {6:agricultor|agricultores}
+2082|Campo {1}×{2} · {3}\n{4} {4:casilla menos|casillas menos}, {5} de madera en el suelo{6}
+2083| · coste {1} madera
+2084|{1} {1:árbol/arbusto|árboles/arbustos}
+2085|{1} {1:roca|rocas}
+2086|\nArrastra una esquina: hacia fuera agranda, hacia dentro reduce.
+2087|\nArrastra una esquina para cambiar el tamaño, el interior para mover.
+2088|\nPocas semillas de {1} ({2}): solo se siembra una parte, la cosecha da más semillas.
+2089|Construir
+2090|Arrastra las esquinas de la zona, o el interior para moverla.
+2091|Al final no se derriba: {1}
+2092|En la zona no se está derribando nada.
+2093|Se va a derribar: {1}{2}\n{3}
+2094|\nRecuperas:
+2095|Los aldeanos lo desmontan y recogen los materiales del suelo.
+2096|No hay edificios que derribar en la zona.\n
+2097|Quitar
+2098|Derribar
+2099|{1} {1:edificio se queda|edificios se quedan}.
+2100|Se {1:derribará|derribarán} {1} {1:edificio|edificios}: irán aldeanos sin tarea.
+2101|{1}: toca una esquina de la zona y luego la opuesta
+2102|Zona sin tala (no se talan árboles)
+2103|Zona de recogida (los recolectores van aquí primero)
+2104|Toca dentro de la zona para borrarla
+2105|Toca un tramo de muro: se vuelve portón
+2106|Toca la orilla del agua
+2107|Lo azul quedará bajo el agua, lo verde seco
+2108|{1}: toca casilla tras casilla
+2109|Toca adónde ir
+2110|Toca el nuevo lugar
+2111|Toca una parte estrecha del arroyo
+2112|Toca casilla tras casilla: sendero
+2113|Toca una casilla junto al agua
+2114|Toca casilla tras casilla: cerca
+2115|{1}: toca una casilla
+2116| Toca casilla tras casilla para dibujar.
+2117|Arrastra con el dedo, luego Construir
+2118|arrastra el edificio a su nuevo lugar, luego Construir
+2119|Arrástralo a la orilla del agua, luego Construir
+2120|haz clic
+2121|Guardar
+2122|Cerrar
+2123|Tarjeta
+2124|Compartir
+2125|Tarjeta de la aldea descargada.
+2126|Foto descargada.
+2127|Foto guardada en la carpeta {1}.
+2128|Pictures
+2129|Imágenes
+2130|Cámara (DCIM)
+2131|No se pudo guardar la foto: el teléfono no permitió escribir en la carpeta. Puedes hacer una captura de pantalla.
+2132|Tierra desconocida · envía un explorador
+2133|niñez
+2134|sin tarea
+2135|\nEn apuros:
+2136|\nCon hambre
+2137|Tribu {1} · {2} · {3} {3:persona|personas}\nRelación: {4} · toca para abrir el panel Tribu
+2138|Campamento saqueador · peligroso\nToca: ataca o llama a las armas
+2139|Mercader errante · toca para hacer trueques
+2140|Ciervo\nLa presa favorita de los cazadores: da carne y piel
+2141|Perro\nCuida la aldea, ladra a los lobos
+2142|Lobo\nPeligroso: ataca a los aldeanos. Protegen cazadores y torres
+2143|Oso\nMuy peligroso: reúne a los cazadores
+2144|Líder saqueador
+2145|Saqueador\nViene a robar la aldea: ¡Alarma!
+2146|{1}\nManso: en el corral
+2147|{1}\nUn pastor puede llevarlo al corral y amansarlo
+2148|asustadizo, huye si te acercas
+2149|hacen falta 2 cazadores
+2150|{1} carne
+2151|{1}\nSe va a derribar
+2152|{1}\nEn refuerzo: {2}
+2153|{1}\nEn mejora
+2154|{1}\nEn obras: {2}%
+2155|\nAgua que queda hoy: {1} / {2}
+2156|\nLeña: {1} / {2}
+2157|\nHierbas curativas:
+2158|Hierba curativa: {1}\nLa recogen los herboristas, el sanador la da a los enfermos
+2159|Árbol\n{1} madera
+2160|Tocón\nVuelve a crecer con el tiempo
+2161|Roca\n{1} piedra
+2162|Cultivo silvestre: {1}\n{2:queda|quedan} {2} · al recoger también da semillas
+2163|Arbusto de bayas\n{1} {1:baya|bayas}
+2164|Río\nLos aguadores sacan agua, los pescadores pescan
+2165|Lago\nLos aguadores sacan agua, los pescadores pescan
+2166|Vado\nUn lugar donde se puede cruzar el río a pie
+2167|Colina rocosa\nSe camina despacio, no se construye, mucha roca
+2168|Pradera\nTierra libre, buena para construir
+2169|Zona borrada.
+2170|Aquí no hay ninguna zona.
+2171|Ahora toca la esquina opuesta
+2172|{1}: zona dibujada ({2}×{3}).
+2173|Zona sin tala
+2174|Zona de recogida
+2175|Sin materiales, el dibujo se detuvo.
+2176|Se descargó una nueva versión del juego: cierra la página y ábrela otra vez para usarla.
+2177|¡No se pudo guardar la partida! Quizá tu teléfono no tenga espacio. Se conserva la última partida buena.
+2178|Vacía
+2179|Partida dañada
+2180|{1}Día {2} · {3} {3:persona|personas} · {4} · {5}
+2181|Se rescató tu vieja aldea que no se abría: Partidas, ranura {1}.
+2182|Aún no tienes una aldea que copiar.
+2183|La copia se llevó al portapapeles{1}. Pégala en un mensaje o una nota para guardarla.
+2184| y se escribió en Descargas ({1})
+2185| Las estaciones pasadas están solo en el archivo.
+2186| Las estaciones pasadas no cupieron.
+2187|La copia se descargó y se llevó al portapapeles ({1}). {2}
+2188|Las estaciones pasadas están solo en el archivo; guarda el archivo.
+2189|Guárdala en un lugar seguro.
+2190|Esto no es una copia de este juego.
+2191|El código de la copia está dañado o incompleto.
+2192|{1}día {2}, {3} {3:persona|personas}
+2193|Aldea de la copia: {1}.{2}
+2194| Tu aldea actual se conserva en Partidas › Volver al pasado.
+2195|Ranura {1}: {2}{3}
+2196| (sustituye a la actual)
+2197|Volver al pasado: {1} {1:partida|partidas} (se añaden en sitios vacíos, no se borra nada)
+2198|Los puntos de legado, los logros y los ajustes también quedarán como en la copia.
+2199|No se pudo leer la partida de la copia.
+2200|No se pudo guardar tu aldea actual, quizá tu teléfono no tenga espacio. No se cambió nada.
+2201|La aldea ha vuelto: {1}
+2202|No se pudo escribir la copia: quizá tu teléfono no tenga espacio.
+2203|la actual se queda
+2204|quedó vacía
+2205|La ranura {1} no estaba en la copia, {2}
+2206|La ranura {1} está dañada en la copia, {2}
+2207|No se pudo escribir la ranura {1} (quizá falte espacio), {2}
+2208|La ranura {1} ha vuelto: {2}
+2209|Volver al pasado: {1} {1:partida recuperada|partidas recuperadas}
+2210|Volver al pasado: las partidas ya están aquí
+2211|No hay sitio para {1} {1:partida pasada|partidas pasadas}, las actuales se quedan
+2212|{1} {1:partida pasada está dañada|partidas pasadas están dañadas} en la copia
+2213|No se {1:pudo|pudieron} escribir {1} {1:partida pasada|partidas pasadas} (quizá falte espacio)
+2214|Restaurar la copia
+2215|Restaurar
+2216|Archivo de copia
+2217|Abre el archivo, copia el código que contiene y pulsa “Restaurar con el código del portapapeles”.
+2218|¡Qué alegría verte!
+2219|Logro conseguido: {1} · {2}
+2220|primera leña partida
+2221|Asigna un hachero para partir la madera.
+2222|La madera se partirá cuando la leñera esté terminada: deja libre a un constructor.
+2223|La madera sin partir no arde: construye una leñera enseguida.
+2224|La leñera no está lista: la madera se partirá cuando esté terminada. Deja a un constructor sin tarea.
+2225|No hay leñera: la madera sin partir no arde. Construye una leñera en Construir › Aldea y que un hachero convierta la madera en leña.
+2226|Poca leña: hacen falta {1}, tienes {2}. Reúne {3} de madera más.
+2227|primer brote plantado
+2228|{1} {1:árbol crecido|árboles crecidos} · {2} {2:brote|brotes} · {3} {3:tocón|tocones}. El guardabosques planta y tala en la zona marcada; un brote se hace árbol en {4} {4:día|días}
+2229|Águila Gris
+2230|Río Celeste
+2231|Roble Negro
+2232|Hogar de Piedra
+2233|Gran Árbol
+2234|Valle Amarillo
+2235|Ganso Salvaje
+2236|Luz del Norte
+2237|Monte Pinto
+2238|Grulla Errante
+2239|Siete Juncos
+2240|Colina Clara
+2241|{1} {1:persona encendió|personas encendieron} el primer fuego.
+2242|población
+2243|La aldea llegó a {1} {1:persona|personas}.
+2244|El invierno {1} quedó atrás: {2} {2:persona|personas}{3}.
+2245|, {1} {1:pérdida|pérdidas}
+2246|, sin pérdidas
+2247|La tribu encendió su primer fuego.
+2248|Murió {1}, líder de la tribu.
+2249|{1}, {2} {2:persona|personas}. Desde aquí, la historia se escribe día a día.
+2250|Año {1}, {2}
+2251|{1} · {2} {2:día|días}\n
+2252|\n\nStone Age Village
+2253|Copiar la historia
+2254|La historia de la aldea se copió al portapapeles.
+2255|{1}: la historia de la aldea
+2256|La historia de la aldea
+2257|Solo grandes momentos
+2258|También los pequeños
+2259|Año {1}
+2260|{1} {1:momento|momentos} desde la fundación.
+2261|Escribe un nombre
+2262|La hoguera perdida
+2263|Medio collar
+2264|Junto al agua apareció un collar partido por la mitad. {y} calló al verlo y luego contó el relato: en los años de hielo la tribu se partió en dos, y la otra mitad se fue más allá de las montañas.
+2265|Sigamos sus huellas
+2266|Decidimos buscar a la otra mitad del collar roto.
+2267|Envía un grupo a la vieja senda
+2268|Que el pasado siga siendo pasado
+2269|Enterramos el medio collar y no seguimos su rastro.
+2270|Una hoguera fría
+2271|El grupo halló una hoguera apagada, con las piedras puestas como las nuestras. Bajo la ceniza hay juguetes de niños; las huellas llevan a la montaña. ¿Cómo los llamaremos?
+2272|Levantar gran humo en la colina
+2273|Durante días quemamos un fuego de humo en la colina.
+2274|Lleva 120 de madera para el humo
+2275|Dejar signos en las rocas
+2276|Pintamos el signo de nuestra hoguera en las rocas del camino.
+2277|Gana 40 de cultura para los signos
+2278|Una respuesta de lejos
+2279|Un humo fino subió en el horizonte. Dos días después llegaron tres viajeros agotados; uno llevaba la otra mitad del collar. Sus inviernos han sido duros, sus niños tienen hambre.
+2280|¡Junto a nuestros signos de las rocas hay otros nuevos! Dos días después llegaron tres viajeros agotados; uno llevaba la otra mitad del collar. Sus inviernos han sido duros, sus niños tienen hambre.
+2281|Darles provisiones
+2282|Enviamos provisiones a nuestros parientes con hambre.
+2283|Lleva las provisiones a la hoguera hermana
+2284|Verlos antes
+2285|Quisimos ver la hoguera hermana con nuestros propios ojos.
+2286|Envía un grupo a la hoguera hermana
+2287|La hoguera hermana
+2288|Umay, que guía a nuestros parientes, sentó al grupo junto a su fuego. Habló poco: “Quedamos pocos. O nos unimos en una sola hoguera, o arden dos, una junto a otra. Decide tú.”
+2289|Seamos una sola hoguera
+2290|Invitamos a la gente de Umay a nuestra hoguera.
+2291|Construye chozas para los parientes
+2292|Dos hogueras, una familia
+2293|Decidimos que dos hogueras ardieran una junto a otra.
+2294|Trae 4 presas para el banquete de la hermandad
+2295|El collar está completo
+2296|Umay y su gente se echaron sus cosas al hombro y vinieron. {y} unió los dos medios collares en un solo cordón. Por primera vez desde los años de hielo, toda la familia rodea un mismo fuego.
+2297|En el banquete, la gente de las dos hogueras se sentó codo con codo. {y} unió los dos medios collares en un solo cordón. Umay dio su palabra: en días buenos y malos, su humo y el nuestro se verán.
+2298|Alimentemos juntos el fuego
+2299|La gente de Umay se unió a la tribu. El collar está completo.
+2300|La hoguera hermana sigue ardiendo en el mapa; de vez en cuando envía regalos.
+2301|Garra Negra
+2302|La voz de la noche
+2303|Tres noches lleva saliendo de la oscuridad el mismo rugido. Esta mañana había entre las chozas marcas de garras más grandes que una mano. Los niños la llamaron Garra Negra.
+2304|Sigamos el rastro
+2305|Decidimos seguir el rastro de Garra Negra.
+2306|Envía un grupo a las marcas de garras
+2307|Avivar los fuegos y esperar
+2308|Avivamos los fuegos por la noche e hicimos guardia.
+2309|Aparta 130 de madera para los fuegos de la noche
+2310|Dos ojos verdes
+2311|Vieron a Garra Negra: una vieja leona de las cavernas con una oreja rota, que llevaba carne a su guarida. De dentro salían vocecitas finas; tiene cachorros.
+2312|Poner una trampa y acabar con esto
+2313|Decidimos poner una trampa a Garra Negra.
+2314|Cava 2 fosos trampa
+2315|Aparta 140 de madera para la trampa
+2316|Dejar carne fuera de la aldea
+2317|Apartamos fuera de la aldea una parte para Garra Negra.
+2318|Trae 3 presas para la parte de la leona
+2319|El foso vacío
+2320|Rodeó los fosos, pero no pisó ninguno. El cazador más viejo asintió: “Nos conoce mejor que nosotros mismos. Hay que empujarla hasta su guarida.”
+2321|Ahuyentarla con fuego
+2322|Llevamos a Garra Negra hacia la montaña con fuego.
+2323|Envía a los cazadores a la boca de la guarida
+2324|Vigilar con paciencia
+2325|Pasamos días al acecho.
+2326|El cachorro herido
+2327|Garra Negra tomó la carne y se fue, y no se acercó a la aldea. Hoy los recolectores hallaron a uno de sus cachorros atrapado entre las rocas. Llora; su madre no puede estar lejos.
+2328|Liberarlo y llevarlo a la guarida
+2329|Rescatamos al cachorro herido.
+2330|Lleva el cachorro a la guarida
+2331|Curar antes su herida, luego devolverlo
+2332|Curamos al cachorro en la aldea.
+2333|En la boca de la guarida
+2334|La vieja leona se alzó en la boca de la guarida. Detrás están sus cachorros y no huye. {u} levantó una lanza y miró a todos. La decisión es tuya.
+2335|Terminar la caza
+2336|Garra Negra rugió por última vez en la boca de la guarida.
+2337|Que los cazadores ganen destreza: trae 4 presas
+2338|Bajar las lanzas
+2339|En el último momento bajamos las lanzas y perdonamos a Garra Negra.

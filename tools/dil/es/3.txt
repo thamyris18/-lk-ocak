@@ -1,0 +1,541 @@
+1210|La persona más anciana de la tribu quiere un banquete para contar las historias de los ancestros.
+1211|Hacer un banquete (20 de comida)
+1212|Ahora no
+1213|Emisario de la tribu vecina
+1214|Ha venido un emisario de la tribu cuyo humo vimos. Dice que aplazarán el asalto si les damos un regalo.
+1215|Dar un regalo (15 de comida, 5 de cuero)
+1216|Negarse
+1217|No tenemos bastantes bienes para esto; no se pudo hacer nada.
+1218|Enfermó en la epidemia.
+1219|Epidemia: {1} {1:aldeano enfermo|aldeanos enfermos}.{2}
+1220| Los enfermos están aparte.
+1221|Las langostas {1}.
+1222|huyeron del humo; poco daño
+1223|se comieron campos y arbustos y siguieron su camino
+1224|Bailó en la fiesta
+1225|Bailó en esta celebración: {1}.
+1226|¡Empieza ya: {1}! Todos están junto a la hoguera hasta el mediodía.
+1227|No hubo fiesta. La tribu está algo disgustada.
+1228|La tribu eligió su camino, {1}: {2}.
+1229|Hizo las paces con {1} en el banquete.
+1230|{1} y {2} hicieron las paces en el banquete.
+1231|Intervinieron los ancianos; {1} y {2} vuelven a saludarse.
+1232|Nadie escuchó a los ancianos. La pelea continúa.
+1233|Llegó a las manos con {1}.
+1234|¡{1} y {2} llegaron a las manos y acabaron con heridas!
+1235|Llegó de fuera y se unió a la tribu.
+1236|{1} {1:recién llegado se unió|recién llegados se unieron} a la tribu.{2}
+1237|los extraños compartieron lo que saben
+1238|Los extraños se fueron refunfuñando. La tribu está inquieta.
+1239|Se hizo la ofrenda. La tribu tiene esperanza.
+1240|No hubo ofrenda. Los ancianos están enfadados.
+1241|Las plantas curativas sanaron a {1} {1:aldeano enfermo|aldeanos enfermos}.
+1242|Gran caza: 35 de carne, 4 de piel cruda, 4 de hueso. ¡{1} volvió con una herida!
+1243|La gran caza salió bien: 35 de carne, 4 de piel cruda, 4 de hueso.
+1244|las historias de nuestros ancestros
+1245|El regalo fue aceptado. El asalto se aplaza al menos {1} {1:día|días}.
+1246|El emisario se fue con enfado. ¡Se acerca un asalto!
+1247|El mercader no halló dónde parar cerca de la hoguera: deja una casilla libre a su alrededor.
+1248|¡Ha llegado la caravana de un mercader! Se queda 2 días; tócala para hacer trueques.
+1249|Trueque: {1} {2} por {3} {4}.
+1250|{1} (en {2} {2:día|días})
+1251|¡Has ganado! Completado: {1}.
+1252|El legado de la tribu está completo.
+1253|Victoria: {1}.
+1254|Se acabó el tiempo: {1} ha terminado.
+1255|Roca Águila
+1256|Río Rojo
+1257|Lobo Gris
+1258|Ciervo Blanco
+1259|Monte Estrella
+1260|Bosque Negro
+1261|Lago Salado
+1262|Valle Brumoso
+1263|pacífica
+1264|Cazadores-recolectores, amables con los extraños.
+1265|comerciante
+1266|Comercian por largos caminos y llevan cobre y pieles.
+1267|guerrera
+1268|Sus lanzas son afiladas; saquean a los vecinos débiles.
+1269|Amistosa
+1270|Pacífica
+1271|Tensa
+1272|Hostil
+1273|Hallada una nueva tribu: {1} (hacia el {2}).
+1274|Deben pasar {1} {1:día|días} desde el último regalo.
+1275|Hacen falta 20 de comida.
+1276|Se envió un regalo a la tribu {1}. Relación: {2}.
+1277|No estamos en guerra.
+1278|Hacen falta 30 de comida y 10 de cuero.
+1279|Se hizo la paz con {1}.
+1280|La Ley de paz prohíbe atacar a los vecinos.
+1281|Hacen falta al menos 3 cazadores o guardias.
+1282|Los combatientes aún descansan ({1} {1:día|días}).
+1283|¡Saqueo logrado en {1}! {2} de comida y {3} de cuero{4} llegaron a casa.
+1284|, {1} de cobre
+1285|murió en combate
+1286|Los guerreros de {1} nos rechazaron. Cayeron: {2}.
+1287|Hace falta el avance Rutas de comercio (Edad del Cobre).
+1288|La ruta de comercio ya está abierta.
+1289|Construye antes un mercado.
+1290|La relación debe ser al menos Pacífica (10).
+1291|Hacen falta 40 de madera y 30 de piedra.
+1292|Se abrió una ruta de comercio con {1}. Vendrán caravanas al mercado cada pocos días.
+1293|Ya tenemos una alianza.
+1294|La relación debe ser al menos {1} (ahora {2}). Envía regalos.
+1295|Hacen falta 40 de comida, 10 de cuero y 2 de mineral de cobre.
+1296|¡Se formó una alianza con {1}! No nos asaltarán, y los demás asaltos serán menores.
+1297|Tres victorias: monumento, cultura y unidad
+1298|Una tribu de 120
+1299|Una tribu de 180
+1300|50 000 de cultura
+1301|Un linaje de 10 líderes
+1302|El año cincuenta
+1303|10 ases con título
+1304|12 menhires
+1305|Todos los vecinos, aliados
+1306|Abundancia: 3000 de comida, madera y piedra
+1307|Tres años sin nadie muerto de hambre
+1308|Las cuatro etapas del templo ancestral
+1309|Tres aldeas hijas
+1310|Repeler 10 asaltos durante la epopeya
+1311|Gente de la hoguera
+1312|Tribu famosa
+1313|Gran tribu
+1314|Gente de leyenda
+1315|Noble linaje
+1316|Gente de epopeya
+1317|La epopeya ha comenzado: {1} {1:gran obra espera|grandes obras esperan} a tu tribu (Tribu › Estado).
+1318|Epopeya: ¡{1}! +{2} de gloria.
+1319|Epopeya: {1}.
+1320|Ahora la tribu es conocida como “{1}”.
+1321|La unidad se rompió: un vecino ya no es aliado.
+1322|¡Todos los vecinos son aliados! Si la unidad dura un año ({1} {1:día|días}), logras la victoria por unidad.
+1323|¡Ha nacido la unión de tribus! Todos los vecinos se han unido en torno a nuestra hoguera. Victoria por unidad.
+1324|La alianza con {1} se rompió.
+1325|{1} cerró la ruta de comercio.
+1326|Regalo de nuestro aliado {1}: 15 de comida.
+1327|Llegó la caravana de {1}, pero no nos sobra nada (hacen falta más de 60 de madera, piedra o comida).
+1328|cobre
+1329|3 cuero
+1330|5 cuero
+1331|15 comida
+1332|2 herramientas
+1333|4 hueso
+1334|Llegó la caravana de {1}: {3} a cambio de 20 {2}.
+1335|{1}: allí vive una tribu de {2} {2:persona|personas}, {3}. Según nuestros exploradores, es {4}. {5}
+1336|Llevar un regalo (10 de comida)
+1337|Mantenerse lejos
+1338|Amenazarles
+1339| envió un regalo
+1340|Gente de la tribu {1} trajo carne seca y pieles. Si les damos algo a cambio, crece la amistad.
+1341|Dar algo a cambio (8 de madera)
+1342|Dar las gracias
+1343|Propuesta de boda
+1344|Una persona joven de la tribu {1} desea casarse en nuestra hoguera. La boda necesita un banquete.
+1345|Aceptar (10 de comida)
+1346| (mercaderes)
+1347|Han venido mercaderes de la tribu {1} con animales de carga. Traen mineral de cobre y piedra.
+1348|Dar 30 de comida, recibir 2 de cobre{1}
+1349| y 2 de estaño
+1350|Dar 6 de cuero, recibir 25 de piedra
+1351|No hacer trueque
+1352| exige tributo
+1353|Han aparecido guerreros de {1} en la frontera. Quieren 20 de comida y 5 de cuero, o saquearán la aldea.
+1354|Pagar el tributo
+1355| vino a ayudar
+1356|La tribu {1} supo que pasamos malos tiempos. Trajo comida y agua a la espalda.
+1357|Aceptar con gratitud
+1358|{1} aceptó nuestro regalo. Relación: {2}.
+1359|{1} desconfía de nuestra tribu, pero no olvidará esto.
+1360|Guardamos las distancias con {1}.
+1361|Regalo de {1}: 15 de comida, 3 de cuero.
+1362|Vino por matrimonio de la tribu {1}.
+1363|¡Hay boda! Se une a la aldea, desde la tribu {1}: {2}.
+1364|La tribu {1} se ofendió.
+1365|Recibimos 2 de mineral de cobre y 2 de estaño.
+1366|Recibimos 2 de mineral de cobre.
+1367|Recibimos 25 de piedra.
+1368|Se pagó el tributo. {1} nos dejará en paz por un tiempo.
+1369|{1} está que arde de furia. ¡Se acerca un asalto!
+1370|Ayuda de {1}: 25 de comida y agua.
+1371|Estrella fugaz
+1372|Por la noche una larga luz partió el cielo. Los niños se asustaron, los ancianos dicen que es una señal.
+1373|Que el chamán la interprete
+1374|Pedir un deseo y dormir
+1375|Colmena salvaje
+1376|Los recolectores hallaron una colmena llena de miel en el hueco de un viejo roble. Las abejas están furiosas.
+1377|Tomar la colmena con humo
+1378|Dejar en paz a las abejas
+1379|Lobezno
+1380|Los cazadores hallaron un lobezno que perdió a su madre. Si le damos comida, quizá se encariñe con la aldea como un perro.
+1381|Alimentarlo (5 de comida)
+1382|Dejarlo en el bosque
+1383|Una tumba antigua
+1384|Quienes recogían piedras hallaron una tumba muy antigua en la tierra. Dentro hay cuchillos de sílex y un collar de cuentas.
+1385|Tomar los objetos
+1386|Cerrarla con respeto
+1387|Un sueño
+1388|{1} cuenta que vio en sueños un lugar escondido hacia el {2}. Hubo quien se rio y hubo quien lo creyó.
+1389|Un aldeano
+1390|horizonte lejano
+1391|Creer en el sueño y seguir la pista
+1392|Es solo un sueño
+1393|Nacieron gemelos
+1394|¡Nacieron gemelos junto a nuestra hoguera! Los ancianos creen que traerán abundancia.
+1395|Hacer un banquete (10 de comida)
+1396|Una celebración sencilla
+1397|Banco de peces
+1398|Los pescadores vieron hervir el agua: un gran banco de peces se acerca a la orilla.
+1399|¡Todos a las redes! (hoy no hay otro trabajo)
+1400|Bastan los pescadores
+1401|Falta comida
+1402|Falta comida en el almacén. {1} afirma que por la noche vio cerca a {2}.
+1403|Que pregunten los ancianos
+1404|Dejarlo pasar
+1405|Un cuento de invierno
+1406|Fuera aúlla la nieve. La tribu se ha reunido alrededor del fuego; los ancianos quieren contar viejas cacerías.
+1407|Cuentos toda la noche (10 de comida)
+1408|Acostarse temprano
+1409|Maestro errante
+1410|Un maestro de la piedra venido de lejos ofrece enseñar otra forma de tallar a cambio de cuero.
+1411|Aprenderla (6 de cuero)
+1412|La persona herida
+1413|Los leñadores hallaron en el bosque a una persona extraña con una pierna rota, sin fuerzas para hablar.
+1414|Cuidarla (10 de comida)
+1415|Que siga su camino
+1416|La persona herida sanó
+1417|La persona que cuidamos ya está en pie. Dice que se llama Tamar y que {1}. Quisiera quedarse, y también marcharse.
+1418|viene de la tribu {1}
+1419|viene de una tribu lejana
+1420|Que se quede en la aldea
+1421|Que vuelva a casa con nuestros saludos
+1422|El ciervo blanco
+1423|Los cazadores vieron un ciervo blanco como la nieve. El chamán dice que es el espíritu del bosque; los cazadores miran su carne.
+1424|Cazarlo
+1425|Perdonarlo
+1426|El regalo del ciervo blanco
+1427|El ciervo blanco que perdonamos ha vuelto a aparecer. Los cazadores lo siguieron y llegaron a un lugar desconocido.
+1428|Dar gracias
+1429|La ira del bosque
+1430|Desde que cazamos al ciervo blanco, la aldea está inquieta. Hay varias personas con fiebre; el chamán dice que los espíritus están furiosos.
+1431|Que el chamán nos purifique (10 de comida)
+1432|Ya pasará
+1433|Semillas de fuera
+1434|Un viajero ofrece semillas de grano grande del sur a cambio de comida.
+1435|Tomarlas (10 de comida)
+1436|Nos basta con las nuestras
+1437|Brotaron las semillas nuevas
+1438|Las semillas del viajero han brotado con fuerza en los campos. Los agricultores quieren guardar esta semilla.
+1439|Guardar la semilla
+1440|Criatura perdida
+1441|{1} no ha vuelto a casa y ya anochece. La última vez jugaba junto al arroyo.
+1442|Enviar un grupo de búsqueda
+1443|Esperar a la mañana
+1444|Ya está en casa
+1445|{1} apareció al día siguiente, con barro hasta las orejas y una piedra negra brillante en la mano. Se había escondido en una cueva.
+1446|Dar un abrazo y enseñar la piedra
+1447|No tenemos bastantes bienes para esto.
+1448|El chamán vio en la estrella una buena señal: la tribu tiene esperanza.
+1449|Conseguimos 15 de miel con su panal. ¡Las abejas picaron a {1}!
+1450|Conseguimos 15 de miel con su panal. Los niños saltan de alegría.
+1451|El lobezno ya es el perro de nuestra hoguera.
+1452|Conseguimos 6 de sílex y una herramienta. A los ancianos no les gustó.
+1453|Se cerró la tumba y se pusieron piedras encima.
+1454|Quienes siguieron la pista volvieron con las manos vacías. El sueño era solo un sueño.
+1455|Nació con su gemelo.
+1456|Los gemelos se unieron a la tribu.
+1457|Las redes están llenas: ¡{1} {1:pez|peces}!
+1458|Los pescadores trajeron 8 peces.
+1459|La tribu descubrió que escondía comida.
+1460|{1} admitió que escondía la comida; volvieron 10 de comida.
+1461|{1} no tenía culpa y le duele mucho lo que hizo {2}.
+1462|La comida siguió desapareciendo.
+1463|cuentos de invierno
+1464|maestro errante
+1465|El maestro enseñó la nueva forma de tallar: se hicieron 3 herramientas.
+1466|Acostamos a la persona herida en una choza.
+1467|Tamar
+1468|Llegó con heridas y al sanar se unió a la tribu.
+1469|Tamar se quedó en la aldea.
+1470|Tamar volvió con la tribu {1}. Nos lo agradecen.
+1471|Las historias de Tamar
+1472|El ciervo blanco fue cazado: 25 de carne, 3 de piel cruda. El chamán negó con la cabeza.
+1473|El ciervo blanco se deslizó hacia el bosque.
+1474|la senda del ciervo blanco
+1475|Se hizo la purificación. Los espíritus vuelven a estar en calma.
+1476|Dos aldeanos enfermaron.
+1477|semillas nuevas
+1478|El grupo de búsqueda halló a {1} en la boca de una cueva.
+1479|la criatura
+1480|Ardió un fuego toda la noche; ni rastro de la criatura.
+1481|la cueva hallada por casualidad
+1482|el saber de {1} queda en la tribu
+1483|Llegó a la vejez; ya no hace trabajo pesado y enseña a los jóvenes.
+1484|{1} llegó a la vejez ({2}) y deja su oficio de {3}; ahora los jóvenes aprenderán de su experiencia.
+1485|{1} llegó a la vejez ({2}) y enseñará a los jóvenes.
+1486|Gran frío
+1487|Los pájaros se fueron pronto, el pelaje de los animales es más espeso. Los ancianos dicen que viene un invierno muy duro: ¡guarda madera y comida!
+1488|Año seco
+1489|Cayó poca nieve y los manantiales van flojos. Puede haber una gran sequía este verano: guarda agua, cava pozos.
+1490|Terremoto
+1491|Los animales están inquietos, el agua del pozo está turbia. Los ancianos dicen que oyen un rumor bajo la tierra.
+1492|Gran migración
+1493|Muchas columnas de humo suben en el horizonte. Un grupo grande viene hacia aquí.
+1494|Vecinos en guerra
+1495|Hay tensión entre dos tribus vecinas; ambas toman las armas.
+1496|Eclipse de sol
+1497|El chamán vio una señal en el cielo y dice que pronto algo se tragará el sol.
+1498|Año de abundancia
+1499|El invierno fue suave, las manadas han crecido. Esta primavera promete ser fértil.
+1500|Hay tensión entre {1} y {2}; ambas tribus toman las armas.
+1501|Señal:
+1502|Se acerca: {1}{2}
+1503| ({1} {1:día|días})
+1504|Las señales eran ciertas: ha llegado un invierno helado. El arroyo está duro como la piedra, el viento silba entre las chozas. Este invierno será más largo de lo normal ({1} {1:día|días}).
+1505|Juntar las hogueras: todos se calientan juntos (menos leña, la tribu va apretada)
+1506|Hacer una ofrenda a los espíritus (20 de comida, el frío acaba antes)
+1507|Aguantar
+1508|Ni una nube en el cielo. El arroyo se ha quedado en un hilo, la tierra está agrietada. La sequía durará {1} {1:día|días}; el agua vale más que nunca.
+1509|Recortar la ración de agua (se bebe menos, la tribu se inquieta)
+1510|Celebrar un ritual de lluvia (15 de comida)
+1511|Esperar
+1512|¡Derrumbe: {1}! Hay que reconstruir.
+1513|Sufrió heridas en el terremoto.
+1514|¡Tembló la tierra! Derrumbes: {1}.{2} En la grieta que se abrió se ven piedras brillantes.
+1515|ningún edificio
+1516| Con heridas: {1}.
+1517|Buscar en la grieta
+1518|Atender antes a los heridos
+1519|Calmar a los espíritus (10 de comida)
+1520|Un grupo de {1} {1:persona|personas}, cuya tierra quedó bajo el agua, ha llegado a nuestra hoguera. Trae {2} de comida. Acoger a todos hace crecer la tribu, pero exige sitio y comida; puede que alguien tenga una enfermedad.
+1521| Cuidado: si acogemos a todos, nos faltarán {1} de comida para el invierno.
+1522|Acoger a todos
+1523|Acoger solo a los jóvenes ({1} {1:persona|personas})
+1524|Dar comida y despedirlos (20)
+1525|{1} y {2} están en guerra. Emisarios de las dos tribus han venido a nuestra hoguera a pedir ayuda. No olvidarán de qué lado nos pusimos.
+1526|Ayudar a {1} (15 de comida)
+1527|Poner paz (25 de comida)
+1528|¡En pleno día el sol empezó a oscurecerse! Los pájaros callaron, los perros aúllan. Los niños lloran, todos miran al chamán.
+1529|Celebrar un gran ritual (20 de comida)
+1530|Que los ancianos cuenten la vieja historia
+1531|¡A esconderse!
+1532|Los arbustos se doblan de fruta, hay manadas por todas partes. Ni los ancianos han visto una primavera así. Esta abundancia durará {1} {1:día|días}.
+1533|Cazadores tras las manadas (mucha caza)
+1534|Recolectores al bosque (recolección más rápida)
+1535|Fiesta de la abundancia (10 de comida)
+1536|La tribu se reunió alrededor de la hoguera: se gasta menos leña.
+1537|Se hizo la ofrenda. El chamán dice que el frío acabará pronto.
+1538|La tribu apretó los dientes. La leña y la comida se irán rápido.
+1539|Se recortó la ración de agua: todos beberán menos.
+1540|Tras el ritual aparecieron nubes en el horizonte: ¡la sequía acabará antes!
+1541|Se celebró el ritual, pero el cielo siguió callado.
+1542|Hacemos frente a la sequía sin ayuda. Añade más aguadores.
+1543|Se sacaron 12 de piedra y 4 de sílex de la grieta.
+1544|Se vendaron las heridas.
+1545|El chamán calmó al espíritu de la tierra. La tribu siente algo de alivio.
+1546|Se unió a la tribu en la gran migración.
+1547| ¡{1} con enfermedad!
+1548|Despedimos a los migrantes con comida. Los vecinos oyeron hablar bien de nuestra tribu.
+1549|Rechazamos a los migrantes. Nadie quiere hablar de ello.
+1550|{1} ganó con nuestra ayuda y nos lo agradece. ¡{2} no olvidará esto!
+1551|Se hizo la paz junto a nuestra hoguera. Las dos tribus nos respetan.
+1552|Las dos tribus se desgastaron entre sí. Nadie se enfadó con nuestra tribu, pero tampoco nadie nos quiere por ello.
+1553|¡Al final del ritual volvió el sol! La tribu cree en su chamán más que nunca.
+1554|Los ancianos contaron que una vez algo se tragó el sol y luego volvió.
+1555|Nadie recuerda bien la vieja historia; el miedo bajó un poco.
+1556|Todos se encerraron en las chozas. El sol volvió, pero el miedo se quedó.
+1557|Los cazadores van tras las manadas: habrá mucha caza.
+1558|Los recolectores se repartieron por el bosque: la recolección va más rápida.
+1559|Se hizo la fiesta de la abundancia. Bailaron alrededor de la hoguera hasta la mañana.
+1560|Esta ya es nuestra ley.
+1561|Rige la ley contraria: {1}.
+1562|Como máximo {1} {1:ley|leyes} (más en edades futuras).
+1563|{1:Falta|Faltan} {1} {1:día|días} para otra ley.
+1564|Nueva ley: {1}. Se juró junto a la hoguera; no se puede deshacer.
+1572|{1} un 10% más rápido
+1573|todo el trabajo un 3% más rápido
+1574|trabajo un 3% más lento, buen humor
+1575|todos con más alegría
+1576|el ánimo está algo bajo
+1577|10% menos de enfermedades
+1578|caza un 8% más rápida
+1579|sin efecto
+1580|de la sangre del líder
+1581|la persona más hábil
+1582|la persona más querida
+1583|la persona más sabia
+1584|Ahora lidera la tribu.
+1585|{1} lidera la tribu.
+1586|primer líder
+1587|{1} lidera la tribu. La mejor habilidad del líder fortalece a toda la tribu.
+1588|no volvió nunca
+1589|Los ancianos se han reunido: se puede fijar una nueva ley (Tribu › Reglas).
+1590|{1}, que nos guiaba, {2}. La tribu elegirá un nuevo líder.
+1591|Líder {1} {2}.
+1592|{1} ({2}, {3} años{4}): {5}
+1593|Un nuevo líder
+1594|La hoguera está de luto {1}. La tribu pregunta ante quién se inclinará; quienes no salgan pueden ofenderse.
+1595|por {1}
+1596|Líder
+1597|por elección de la tribu
+1598|Perdió la elección de líder y guarda rencor a {1}.
+1599|{1} es el nuevo líder de la tribu. {2}.
+1600|Enfurruñarse
+1601|Con enfado, no habla con nadie
+1602|Furia
+1603|Con una furia ciega
+1604|Llanto
+1605|Llorando junto al fuego
+1606|Huida
+1607|Lo dejó todo y corrió al bosque
+1608|Atracón
+1609|Ahogando las penas en comida
+1610|Encontrar pareja
+1611|Tener un bebé
+1612|Dominar su oficio
+1613|Bailar en una fiesta
+1614|Ver llenos los almacenes
+1615|Ver una choza nueva
+1616|mucha tensión
+1617|algo de tensión
+1618|Le llegó la inspiración
+1619|inspiración de {1}
+1620|A {1} le llegó la inspiración: halló una manera nueva (+1 de saber).
+1621|A {1} le llegó la inspiración: hoy trabaja el doble.
+1622|{1} no puede más, se enfurruña y deja de trabajar.
+1623|{1} estalló de furia y golpeó las piedras.
+1624|Sufrió un ataque de {1}
+1625|Recibió una amenaza furiosa de {1}.
+1626|¡{1} estalló de furia y se peleó con {2}!
+1627|{1} se vino abajo y llora junto al fuego.
+1628|¡{1} lo dejó todo y corrió al bosque!
+1629|{1} ahogó las penas en comida: se comió {2} de comida.
+1630|Perdió el control ({1})
+1631|dejó la tribu
+1632|Volvió en sí.
+1633|{1} se calmó y volvió al trabajo.
+1634|{1} le dio consuelo
+1635|Consoló a {1}
+1636|{1} se acercó y le dio consuelo.
+1637|Jugó en familia con {1}
+1638|Jugó con su madre o su padre
+1639|Pasó un rato con su pareja, {1}
+1640|Charló con {1}
+1641|Ahora es pareja de {1}
+1642|Ahora es pareja de {1}.
+1643|Tuvo un bebé: {1}
+1644|Tuvo un bebé: {1}.
+1645|Nuevo bebé en casa: {1}
+1646|Madre: {1}, padre: {2}.
+1647|Aprendió {2} con {1}.
+1648|Su pareja, {1}, se marchó
+1649|Su pareja, {1}, murió
+1650|{1}, de su familia, se marchó
+1651|{1}, de su familia, murió
+1652|{1} se marchó
+1653|{1} murió
+1654|Padre
+1655|Tiene un sueño: {1}.
+1656|Su sueño se desvaneció
+1657|Su sueño se cumplió: {1}
+1658|Su sueño se cumplió: {1}.
+1659|El sueño de {1} se cumplió: {2}.
+1660|{1} ropa, {2} {2:abrigo|abrigos} · {3} {3:aldeano|aldeanos}
+1661|26 de diciembre de 2026
+1662|Diseño y desarrollo
+1663|Música y sonidos
+1664|Las melodías se escribieron para este juego. Grabaciones de instrumentos: Versilian Community Sample Library (dominio público, CC0).
+1665|Motor del juego
+1666|Godot Engine · Juan Linietsky, Ariel Manzur y colaboradores
+1667|Modelado 3D
+1668|Blender
+1669|Letra de títulos
+1670|Skranji · Font Diner. Se añadieron letras turcas.
+1671|Puedes escribir a {1}.
+1672|Puedes escribir al correo electrónico que figura en los datos de contacto del desarrollador, en la página de Stone Age Village en Google Play.
+1673|En resumen
+1674|Stone Age Village no recopila información personal tuya ni envía información al desarrollador. El juego no tiene cuentas, anuncios, rastreo ni herramientas de estadística. Funciona sin conexión.
+1675|A quién se aplica
+1676|Esta política se aplica a las versiones de Android y de navegador de Stone Age Village: Tribe Sim, hecho por {1}.
+1677|Qué se guarda en tu dispositivo
+1678|La partida de tu aldea, las ranuras, los ajustes, los puntos de legado y los logros se guardan solo en tu propio dispositivo, en el espacio del juego. El desarrollador no puede verlos.
+1679|Permisos
+1680|El único permiso de la versión de Android es la vibración; no da acceso a ninguna información y se puede desactivar en los Ajustes del juego. No hay permiso de internet, ubicación, cámara, micrófono, contactos ni archivos.
+1681|Qué ocurre solo cuando tú lo pides
+1682|Si pulsas Guardar en el modo foto, se guarda una imagen de tu aldea en la carpeta Imágenes.
+1683|Si pulsas Crear copia, tus partidas se copian al portapapeles como un código y se escriben en la carpeta Descargas. El código contiene solo tus partidas y ajustes.
+1684|Si pulsas Restaurar, solo se lee el texto que haya en ese momento en el portapapeles o el archivo que elijas.
+1685|Servicios de Google
+1686|Si la copia de seguridad de Google está activada, Android puede guardar tus partidas en tu propia cuenta de Google. El desarrollador no puede acceder a esa copia. Puedes desactivarla en los ajustes de copia de seguridad de tu teléfono.
+1687|Cuando consigues el juego en Google Play, Google gestiona el pago; el desarrollador no ve los datos de tu tarjeta. Si compartes datos de uso y diagnóstico, Google puede mostrar al desarrollador información técnica sobre fallos sin identificarte.
+1688|Esto se rige por la política de privacidad de Google: policies.google.com/privacy
+1689|Versión de navegador
+1690|La versión de navegador está alojada en GitHub Pages. GitHub registra las direcciones IP de los visitantes por seguridad; el desarrollador no ve esos registros. El juego no usa cookies; tus partidas quedan en el almacenamiento del propio navegador. Política de GitHub: docs.github.com (GitHub Privacy Statement)
+1691|Niños
+1692|El juego no recopila información personal de nadie, tampoco de los niños. No tiene chat, anuncios ni compras dentro de la aplicación.
+1693|Conservación y borrado
+1694|Como el desarrollador no tiene datos tuyos, no hay nada que borrar. Al desinstalar la aplicación se borran las partidas de tu dispositivo; en el navegador basta con borrar los datos del sitio.
+1695|Los archivos que guardaste en las carpetas Imágenes y Descargas se quedan contigo y puedes borrarlos tú. Puedes borrar la copia de Google desde tu cuenta de Google.
+1696|Seguridad
+1697|Como el juego no envía información fuera de tu dispositivo, tus partidas están protegidas por la seguridad de tu propio teléfono. Si compartes el código de tu copia, quien lo reciba podrá abrir tu aldea.
+1698|Cambios
+1699|Si esta política cambia, el nuevo texto y su fecha se publicarán en esta página y en el juego.
+1700|Contacto
+1701|Para preguntas sobre privacidad:
+1702| Si escribes, tu dirección de correo se usa solo para responderte.
+1704|docs.github.com (GitHub Privacy Statement)
+1707|Info
+1708|Créditos
+1709|Privacidad
+1710|Licencias
+1711|Stone Age Village
+1712|Versión {1}
+1713|Gracias por jugar.
+1714|En vigor desde:
+1715|Stone Age Village usa componentes de código abierto. Los textos de las licencias se muestran en su original inglés, como exigen las licencias.
+1716|Godot Engine (MIT)
+1717|Letra Skranji (OFL 1.1)
+1718|Componentes que usa el motor
+1719|Textos de licencia de estos componentes
+1720|Godot Engine
+1721|Kotlin Standard Library (Android)\n© JetBrains s.r.o. y colaboradores de Kotlin Programming Language\nLicencia: Apache-2.0
+1722|Agua
+1723|Bayas
+1724|{1} {1:persona superó|personas superaron} el primer invierno.
+1725|{1} alimentó el fuego más que nadie: preparó {2} de leña.
+1726|{1} trajo a la mesa más que nadie: {2} de comida.
+1727|No perdimos a nadie.
+1728|No llegaron a ver la primavera: {1}.
+1729|No llegaron a ver la primavera: {1} y {2} más.
+1730|Tu decisión · {1}: “{2}”
+1731|Empezamos siendo {1} {1:persona|personas} y llegamos a la primavera siendo {2}.
+1732|Excavación y cimientos
+1733|Ánimo de todos +2
+1734|Los ancianos eligieron el lugar. Primero se cavará la tierra, luego se pondrá la primera fila de piedras.
+1735|Las piedras de los cimientos están en su sitio. Ahora todos se reúnen aquí al anochecer; ya tiene nombre antes de estar terminado: el Templo ancestral.
+1736|Anillo de piedra
+1737|+6 cultura al día
+1738|El muro subirá tres filas, con un banco por dentro para que todos se sienten.
+1739|El anillo está cerrado. La voz de quien habla dentro llega hasta el niño del fondo.
+1740|Menhires
+1741|Todo el trabajo un 3% más rápido, +8 cultura al día
+1742|Se arrastrarán diez grandes piedras en trineo y se levantarán dentro del muro: una piedra por cada linaje.
+1743|Las diez piedras están en pie. Cada linaje conoce su piedra y la toca al pasar.
+1744|Piedras ancestrales y altar
+1745|Un Rito estelar cada verano, +10 cultura al día
+1746|En el centro se levantarán dos piedras enormes. En ellas se tallarán el sol y un ciervo con cinceles de punta de bronce.
+1747|Dos piedras enormes miran al cielo, con el fuego del altar ardiendo entre ellas. Los vecinos vieron el humo desde lejos y ya vienen de camino.
+1748|Medio
+1749|Mucho
+1750|Bienes
+1751|Amistad
+1752|Saber
+1753|Campamento
+1754|Aldea
+1755|Ribera
+1756|Envía pescado y sal.
+1757|Juncal
+1758|Fuenteblanca
+1759|Arroyoalto
+1760|Piedemonte

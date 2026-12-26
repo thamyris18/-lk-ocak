@@ -1,0 +1,541 @@
+1210|Das älteste Mitglied des Stammes wünscht sich ein Festmahl, um die Geschichten der Ahnen zu erzählen.
+1211|Ein Festmahl geben (20 Nahrung)
+1212|Nicht jetzt
+1213|Bote des Nachbarstammes
+1214|Ein Bote ist da, von dem Stamm, dessen Rauch wir sahen. Er sagt, sie verschieben den Überfall, wenn wir ein Geschenk geben.
+1215|Ein Geschenk geben (15 Nahrung, 5 Leder)
+1216|Ablehnen
+1217|Dafür haben wir nicht genug Waren; es ließ sich nichts tun.
+1218|In der Seuche krank geworden.
+1219|Seuche: {1} Bewohner {1:ist|sind} krank.{2}
+1220| Die Kranken bleiben für sich.
+1221|Die Heuschrecken {1}.
+1222|flohen vor dem Rauch; wenig Schaden
+1223|fraßen Felder und Büsche kahl und zogen weiter
+1224|Auf dem Fest getanzt
+1225|Beim {1} getanzt.
+1226|Das {1} beginnt! Bis Mittag sind alle am Herdfeuer.
+1227|Es gab kein Fest. Der Stamm ist etwas enttäuscht.
+1228|Der Stamm hat seinen Weg gewählt, {1}: {2}.
+1229|Beim Festmahl versöhnt mit {1}.
+1230|{1} und {2} haben sich beim Festmahl versöhnt.
+1231|Die Alten griffen ein; {1} und {2} grüßen sich wieder.
+1232|Niemand hörte auf die Alten. Der Streit geht weiter.
+1233|Mit {1} geprügelt.
+1234|{1} und {2} haben sich geprügelt und verletzt!
+1235|Kam neu in den Stamm.
+1236|{1} {1:Neuer kam|Neue kamen} zum Stamm.{2}
+1237|die Fremden teilten ihr Wissen
+1238|Die Fremden gingen murrend fort. Der Stamm ist unruhig.
+1239|Das Opfer ist gebracht. Der Stamm schöpft Hoffnung.
+1240|Es gab kein Opfer. Die Alten sind verärgert.
+1241|Die Heilpflanzen haben {1} {1:Kranken|Kranke} geheilt.
+1242|Große Jagd: 35 Fleisch, 4 Rohhaut, 4 Knochen. {1} wurde verletzt!
+1243|Die große Jagd ist geglückt: 35 Fleisch, 4 Rohhaut, 4 Knochen.
+1244|die Geschichten unserer Ahnen
+1245|Das Geschenk ist angenommen. Der Überfall ist um mindestens {1} {1:Tag|Tage} verschoben.
+1246|Der Bote ging im Zorn. Ein Überfall ist nah!
+1247|Der Händler fand keinen Platz am Herdfeuer: Lass ringsum eine Kachel frei.
+1248|Die Karawane eines Händlers ist da! Sie bleibt 2 Tage; tippe sie an, um zu tauschen.
+1249|Tausch: {1} {2} gegeben, {3} {4} bekommen.
+1250|{1} (in {2} {2:Tag|Tagen})
+1251|Gewonnen! {1} ist geschafft.
+1252|Das Vermächtnis des Stammes ist vollendet.
+1253|Gewonnen: {1}.
+1254|Die Zeit ist um: {1} ist zu Ende.
+1255|Adlerfels
+1256|Roter Fluss
+1257|Grauer Wolf
+1258|Weißer Hirsch
+1259|Sternhügel
+1260|Schwarzer Wald
+1261|Salzsee
+1262|Nebeltal
+1263|friedlich
+1264|Jäger und Sammler, freundlich zu Fremden.
+1265|handelsfreudig
+1266|Sie handeln über weite Wege und tragen Kupfer und Häute.
+1267|kriegerisch
+1268|Ihre Speere sind scharf; sie plündern schwache Nachbarn.
+1269|Befreundet
+1270|Friedlich
+1271|Angespannt
+1272|Feindlich
+1273|Ein neuer Stamm ist entdeckt: {1} (im {2}).
+1274|Seit dem letzten Geschenk {1:muss|müssen} erst {1} {1:Tag|Tage} vergehen.
+1275|Braucht 20 Nahrung.
+1276|Ein Geschenk ging an den Stamm {1}. Beziehung: {2}.
+1277|Wir sind gar nicht im Krieg.
+1278|Braucht 30 Nahrung und 10 Leder.
+1279|Frieden geschlossen mit {1}.
+1280|Das Friedensgesetz verbietet, Nachbarn anzugreifen.
+1281|Braucht mindestens 3 Jäger oder Wächter.
+1282|Die Kämpfer ruhen noch ({1} {1:Tag|Tage}).
+1283|{1} geplündert! {2} Nahrung und {3} Leder{4} heimgebracht.
+1284|, {1} Kupfer
+1285|fiel im Kampf
+1286|Die Krieger haben uns zurückgeschlagen, Stamm {1}. Gefallen: {2}.
+1287|Braucht die Entdeckung Handelswege (Kupferzeit).
+1288|Der Handelsweg ist schon offen.
+1289|Baue erst einen Markt.
+1290|Die Beziehung muss mindestens Friedlich sein (10).
+1291|Braucht 40 Holz und 30 Stein.
+1292|Ein Handelsweg mit {1} ist offen. Alle paar Tage kommen Karawanen zum Markt.
+1293|Wir sind schon Verbündete.
+1294|Die Beziehung muss mindestens {1} sein (jetzt {2}). Schicke Geschenke.
+1295|Braucht 40 Nahrung, 10 Leder und 2 Kupfererz.
+1296|Bündnis geschlossen mit {1}! Von dort kommen keine Überfälle mehr, und andere werden kleiner.
+1297|Drei Siege: Denkmal, Kultur und Einheit
+1298|Ein Stamm von 120
+1299|Ein Stamm von 180
+1300|50.000 Kultur
+1301|Eine Linie von 10 Häuptlingen
+1302|Das fünfzigste Jahr
+1303|10 Meister mit Titel
+1304|12 Menhire
+1305|Alle Nachbarn verbündet
+1306|Überfluss: 3000 Nahrung, Holz und Stein
+1307|Drei Jahre ohne Hungertod
+1308|Alle vier Stufen des Ahnentempels
+1309|Drei Tochterdörfer
+1310|Im Epos 10 Überfälle abwehren
+1311|Volk des Feuers
+1312|Berühmter Stamm
+1313|Großer Stamm
+1314|Volk der Legende
+1315|Edles Geschlecht
+1316|Volk der Epen
+1317|Das Epos beginnt: {1} {1:großes Werk wartet|große Werke warten} auf deinen Stamm (Stamm › Status).
+1318|Epos: {1}! +{2} Ruhm.
+1319|Epos: {1}.
+1320|Der Stamm heißt nun “{1}”.
+1321|Die Einheit ist zerbrochen: Ein Nachbar ist kein Verbündeter mehr.
+1322|Alle Nachbarn sind Verbündete! Hält die Einheit ein Jahr ({1} {1:Tag|Tage}), gewinnst du den Einheitssieg.
+1323|Der Bund der Stämme ist geschlossen! Alle Nachbarn sind um unser Herdfeuer vereint. Einheitssieg.
+1324|Das Bündnis mit {1} ist zerbrochen.
+1325|{1} hat den Handelsweg geschlossen.
+1326|Geschenk von unserem Verbündeten {1}: 15 Nahrung.
+1327|Die Karawane ist da ({1}), aber wir haben nichts übrig (braucht über 60 Holz, Stein oder Nahrung).
+1328|Kupfer
+1329|3 Leder
+1330|5 Leder
+1331|15 Nahrung
+1332|2 Werkzeuge
+1333|4 Knochen
+1334|Die Karawane ist da ({1}): {3} im Tausch für 20 {2}.
+1335|Richtung {1} lebt ein Stamm von {2} {2:Mensch|Menschen}: {3}. Unsere Späher nennen ihn {4}. {5}
+1336|Ein Geschenk bringen (10 Nahrung)
+1337|Abstand halten
+1338|Ihnen drohen
+1339| schickt ein Geschenk
+1340|Leute vom Stamm {1} haben Dörrfleisch und Felle gebracht. Geben wir etwas zurück, wächst die Freundschaft.
+1341|Etwas zurückgeben (8 Holz)
+1342|Danke sagen
+1343|Ein Heiratsantrag
+1344|Aus dem Stamm {1} möchte jemand Junges in unser Dorf einheiraten. Zur Hochzeit gehört ein Festmahl.
+1345|Annehmen (10 Nahrung)
+1346| schickt Händler
+1347|Händler vom Stamm {1} sind mit Lasttieren gekommen. Sie bringen Kupfererz und Stein.
+1348|Gib 30 Nahrung, nimm 2 Kupfer{1}
+1349| und 2 Zinn
+1350|Gib 6 Leder, nimm 25 Stein
+1351|Nicht tauschen
+1352| fordert Tribut
+1353|An der Grenze stehen Krieger, Stamm {1}. Sie wollen 20 Nahrung und 5 Leder, sonst plündern sie das Dorf.
+1354|Den Tribut zahlen
+1355| kommt zu Hilfe
+1356|Der Stamm {1} hörte, dass wir harte Zeiten erleben. Auf dem Rücken brachten sie Nahrung und Wasser.
+1357|Dankbar annehmen
+1358|{1} hat unser Geschenk angenommen. Beziehung: {2}.
+1359|{1} traut uns noch nicht, wird das aber nicht vergessen.
+1360|Wir halten Abstand zu {1}.
+1361|Geschenk von {1}: 15 Nahrung, 3 Leder.
+1362|Kam durch Heirat vom Stamm {1}.
+1363|Eine Hochzeit! {2} vom Stamm {1} gehört jetzt zu uns.
+1364|{1} ist gekränkt.
+1365|2 Kupfererz und 2 Zinn bekommen.
+1366|2 Kupfererz bekommen.
+1367|25 Stein bekommen.
+1368|Der Tribut ist gezahlt. {1} lässt uns eine Weile in Ruhe.
+1369|{1} ist außer sich vor Wut. Ein Überfall ist nah!
+1370|Hilfe von {1}: 25 Nahrung und Wasser.
+1371|Sternschnuppe
+1372|In der Nacht zerschnitt ein langes Licht den Himmel. Die Kinder fürchten sich, die Alten sagen, es sei ein Zeichen.
+1373|Den Schamanen deuten lassen
+1374|Etwas wünschen und schlafen
+1375|Wildes Bienennest
+1376|Die Sammler fanden im hohlen Stamm einer alten Eiche ein Nest voller Honig. Die Bienen sind wütend.
+1377|Das Nest mit Rauch holen
+1378|Die Bienen in Ruhe lassen
+1379|Wolfsjunges
+1380|Die Jäger fanden ein Wolfsjunges, das seine Mutter verlor. Gefüttert wird es uns vielleicht treu wie ein Hund.
+1381|Das Junge füttern (5 Nahrung)
+1382|Im Wald lassen
+1383|Ein altes Grab
+1384|Beim Steinesammeln kam ein uraltes Grab zum Vorschein. Darin liegen Feuersteinmesser und eine Perlenkette.
+1385|Die Sachen nehmen
+1386|Ehrfürchtig schließen
+1387|Ein Traum
+1388|{1} erzählt von einem verborgenen Ort im {2}, im Traum gesehen. Manche lachten, manche glaubten es.
+1389|Jemand aus dem Dorf
+1390|fernen Land
+1391|Dem Traum glauben, der Spur folgen
+1392|Nur ein Traum
+1393|Zwillinge sind da
+1394|An unserem Herdfeuer sind Zwillinge geboren! Die Alten glauben, das bringt Überfluss.
+1395|Ein Festmahl geben (10 Nahrung)
+1396|Eine schlichte Feier
+1397|Fischschwarm
+1398|Die Fischer sahen das Wasser brodeln: Ein großer Fischschwarm kommt ans Ufer.
+1399|Alle an die Netze! (heute keine andere Arbeit)
+1400|Die Fischer genügen
+1401|Fehlende Nahrung
+1402|Im Lagerhaus fehlt Nahrung. {1} will dort nachts {2} gesehen haben.
+1403|Die Alten nachfragen lassen
+1404|Lass es gut sein
+1405|Eine Wintersage
+1406|Draußen heult der Schnee. Der Stamm sitzt ums Feuer; die Alten möchten von früheren Jagden erzählen.
+1407|Sagen die ganze Nacht (10 Nahrung)
+1408|Früh schlafen gehen
+1409|Wandernder Meister
+1410|Ein Steinmeister von weit her will uns für Leder eine neue Art des Behauens beibringen.
+1411|Lernen (6 Leder)
+1412|Der verletzte Fremde
+1413|Die Holzfäller fanden im Wald einen Fremden mit gebrochenem Bein, zu schwach zum Sprechen.
+1414|Gesund pflegen (10 Nahrung)
+1415|Weiterziehen lassen
+1416|Der Gast ist genesen
+1417|Unser Gast, den wir pflegten, ist wieder auf den Beinen. Tamar, so der Name, {1}. Bleiben wäre schön, heimgehen aber auch.
+1418|kommt vom Stamm {1}
+1419|kommt von einem fernen Stamm
+1420|Bei uns aufnehmen
+1421|Mit unseren Grüßen heimgehen lassen
+1422|Der weiße Hirsch
+1423|Die Jäger sahen einen schneeweißen Hirsch. Der Schamane sagt, er sei der Geist des Waldes; die Jäger denken an sein Fleisch.
+1424|Jagt ihn
+1425|Verschont ihn
+1426|Das Geschenk des Hirsches
+1427|Der weiße Hirsch, den wir verschonten, ist wieder erschienen. Die Jäger folgten ihm und kamen an einen unbekannten Ort.
+1428|Danken
+1429|Der Zorn des Waldes
+1430|Seit wir den weißen Hirsch jagten, ist das Dorf unruhig. Einige haben Fieber; der Schamane sagt, die Geister zürnen.
+1431|Den Schamanen reinigen lassen (10 Nahrung)
+1432|Das vergeht
+1433|Fremde Samen
+1434|Ein Reisender bietet für Nahrung großkörnige Samen aus dem Süden an.
+1435|Nimm sie (10 Nahrung)
+1436|Unsere Samen genügen
+1437|Die neuen Samen keimen
+1438|Die Samen des Reisenden sind auf den Feldern dicht aufgegangen. Die Bauern möchten sie behalten.
+1439|Die Samen behalten
+1440|Das vermisste Kind
+1441|{1} ist noch nicht heimgekommen, obwohl es Abend ist. Zuletzt sah man das Kind am Bach spielen.
+1442|Einen Suchtrupp schicken
+1443|Auf den Morgen warten
+1444|Das Kind ist zurück
+1445|{1} tauchte am nächsten Tag auf, voller Schlamm, einen glänzenden schwarzen Stein in der Hand. Das Kind hatte sich in einer Höhle versteckt.
+1446|Umarmen und den Stein herumzeigen
+1447|Dafür haben wir nicht genug Waren.
+1448|Der Schamane deutete den Stern als gutes Zeichen: Der Stamm schöpft Hoffnung.
+1449|15 Honig und Waben geholt. Von Bienen gestochen: {1}!
+1450|15 Honig und Waben geholt. Die Kinder hüpfen vor Freude.
+1451|Aus dem Wolfsjungen wurde der Hund unseres Herdfeuers.
+1452|6 Feuerstein und ein Werkzeug genommen. Den Alten gefiel das nicht.
+1453|Das Grab ist geschlossen und mit Steinen bedeckt.
+1454|Die Spurensucher kamen mit leeren Händen zurück. Der Traum war nur ein Traum.
+1455|Als Zwilling geboren.
+1456|Die Zwillinge gehören nun zum Stamm.
+1457|Die Netze sind voll: {1} Fisch!
+1458|Die Fischer brachten 8 Fisch.
+1459|Beim Verstecken von Nahrung ertappt.
+1460|{1} gab zu, die Nahrung versteckt zu haben; 10 Nahrung kamen zurück.
+1461|{1} ist unschuldig und tief gekränkt über {2}.
+1462|Es verschwand weiter Nahrung.
+1463|Wintersagen
+1464|wandernder Meister
+1465|Der Meister lehrte die neue Art des Behauens: 3 Werkzeuge sind entstanden.
+1466|Wir haben den Fremden in einer Hütte gebettet.
+1467|Tamar
+1468|Wurde verletzt gefunden, genas und schloss sich dem Stamm an.
+1469|Tamar gehört jetzt zu uns.
+1470|Tamar ging zurück zum Stamm {1}. Dort ist man uns dankbar.
+1471|Tamars Geschichten
+1472|Der weiße Hirsch ist erlegt: 25 Fleisch, 3 Rohhaut. Der Schamane schüttelte den Kopf.
+1473|Der weiße Hirsch glitt in den Wald davon.
+1474|der Weg des weißen Hirsches
+1475|Die Reinigung ist vollzogen. Die Geister sind wieder ruhig.
+1476|Zwei Bewohner sind krank geworden.
+1477|neue Samen
+1478|Der Suchtrupp fand {1} am Eingang einer Höhle.
+1479|das Kind
+1480|Die ganze Nacht brannte ein Feuer; vom Kind keine Spur.
+1481|die Höhle, die das Kind fand
+1482|das Wissen von {1} bleibt dem Stamm
+1483|Alt geworden; keine schwere Arbeit mehr, lehrt nun die Jungen.
+1484|{1} ist alt geworden ({2}) und legt die Arbeit nieder ({3}); nun lernen die Jungen vom alten Können.
+1485|{1} ist alt geworden ({2}) und lehrt nun die Jungen.
+1486|Große Kälte
+1487|Die Vögel zogen früh fort, das Fell der Tiere ist dichter. Die Alten sagen, ein sehr strenger Winter kommt: Lagere Holz und Nahrung!
+1488|Ein trockenes Jahr
+1489|Es fiel wenig Schnee, und die Quellen sind schwach. Diesen Sommer droht große Dürre: Lagere Wasser, grabe Brunnen.
+1490|Erdbeben
+1491|Die Tiere sind unruhig, das Brunnenwasser ist trüb. Die Alten hören ein Grollen unter der Erde.
+1492|Große Wanderung
+1493|Am Horizont steigen viele Rauchsäulen auf. Eine große Gruppe kommt hierher.
+1494|Nachbarn im Krieg
+1495|Zwischen zwei Nachbarstämmen herrscht Spannung; beide greifen zu den Waffen.
+1496|Sonnenfinsternis
+1497|Der Schamane sah ein Zeichen am Himmel und sagt, die Sonne werde bald verschlungen.
+1498|Jahr der Fülle
+1499|Der Winter war mild, die Herden sind gewachsen. Dieser Frühling verspricht fruchtbar zu werden.
+1500|Zwischen {1} und {2} herrscht Spannung; beide Stämme greifen zu den Waffen.
+1501|Zeichen: 
+1502|{1} naht{2}
+1503| ({1} {1:Tag|Tage})
+1504|Die Zeichen stimmten: Ein eisiger Winter ist da. Der Bach ist hart wie Stein, der Wind pfeift zwischen den Hütten. Dieser Winter dauert länger als sonst ({1} {1:Tag|Tage}).
+1505|Zusammenrücken: Alle wärmen sich gemeinsam (weniger Brennholz, der Stamm hat es eng)
+1506|Den Geistern opfern (20 Nahrung, die Kälte endet früh)
+1507|Durchhalten
+1508|Keine Wolke am Himmel. Der Bach ist nur noch ein dünner Strich, die Erde rissig. Die Dürre dauert {1} {1:Tag|Tage}; Wasser ist kostbarer denn je.
+1509|Wasser einteilen (weniger getrunken, der Stamm murrt)
+1510|Ein Regenritual abhalten (15 Nahrung)
+1511|Warten
+1512|{1} ist eingestürzt! Das muss neu gebaut werden.
+1513|Beim Erdbeben verletzt.
+1514|Die Erde hat gebebt! Eingestürzt: {1}.{2} In dem Riss, der sich auftat, glänzen Steine.
+1515|kein Gebäude
+1516| Verletzt: {1}.
+1517|Den Riss durchsuchen
+1518|Erst die Verletzten versorgen
+1519|Die Geister besänftigen (10 Nahrung)
+1520|Eine Gruppe, deren Heimat überflutet wurde, ist an unser Herdfeuer gekommen: {1} {1:Person|Personen}. Sie haben {2} Nahrung dabei. Nehmen wir alle auf, wächst der Stamm, braucht aber Platz und Nahrung; einige sind vielleicht krank.
+1521| Vorsicht: Nehmen wir alle auf, fehlen uns im Winter {1} Nahrung.
+1522|Alle aufnehmen
+1523|Nur die Jungen aufnehmen ({1} {1:Person|Personen})
+1524|Nahrung geben, verabschieden (20)
+1525|{1} und {2} führen Krieg. Boten beider Stämme sind an unser Herdfeuer gekommen und bitten um Hilfe. Sie werden nicht vergessen, wem wir beistanden.
+1526|Hilf {1} (15 Nahrung)
+1527|Frieden stiften (25 Nahrung)
+1528|Mitten am Tag wird die Sonne dunkel! Die Vögel sind verstummt, die Hunde heulen. Kinder weinen, alle blicken auf den Schamanen.
+1529|Ein großes Ritual abhalten (20 Nahrung)
+1530|Die Alten die alte Geschichte erzählen lassen
+1531|Versteckt euch!
+1532|Die Büsche biegen sich vor Früchten, überall sind Herden. Nicht einmal die Alten haben so einen Frühling gesehen. Diese Fülle dauert {1} {1:Tag|Tage}.
+1533|Jäger zu den Herden (reichlich Wild)
+1534|Sammler in den Wald (schnelleres Sammeln)
+1535|Fest der Fülle (10 Nahrung)
+1536|Der Stamm rückt ums Herdfeuer zusammen: Es braucht weniger Brennholz.
+1537|Das Opfer ist gebracht. Der Schamane sagt, die Kälte werde früh weichen.
+1538|Der Stamm beißt die Zähne zusammen. Brennholz und Nahrung schwinden schnell.
+1539|Das Wasser wird eingeteilt: Alle trinken weniger.
+1540|Nach dem Ritual zeigten sich Wolken am Horizont: Die Dürre endet früh!
+1541|Das Ritual wurde abgehalten, doch der Himmel blieb stumm.
+1542|Der Dürre stehen wir allein gegenüber. Teile mehr Wasserträger ein.
+1543|12 Stein und 4 Feuerstein kamen aus dem Riss.
+1544|Die Wunden sind verbunden.
+1545|Der Schamane hat den Geist der Erde besänftigt. Der Stamm ist etwas erleichtert.
+1546|Kam mit der großen Wanderung zum Stamm.
+1547| {1} {1:ist|sind} krank!
+1548|Die Wandernden zogen mit Nahrung weiter. Die Nachbarn hörten Gutes über uns.
+1549|Wir haben die Wandernden abgewiesen. Niemand möchte darüber reden.
+1550|{1} hat mit unserer Hilfe gesiegt und ist uns dankbar. {2} wird das nicht vergessen!
+1551|An unserem Herdfeuer wurde Frieden geschlossen. Beide Stämme achten uns.
+1552|Die beiden Stämme haben sich gegenseitig aufgerieben. Niemand zürnt uns, aber beliebt macht uns das auch nicht.
+1553|Am Ende des Rituals kam die Sonne zurück! Der Stamm glaubt mehr denn je an seinen Schamanen.
+1554|Die Alten erzählten, wie die Sonne schon einmal verschlungen wurde und wiederkam.
+1555|Niemand weiß die alte Geschichte noch genau; die Angst ließ ein wenig nach.
+1556|Alle schlossen sich in den Hütten ein. Die Sonne kam zurück, doch die Angst blieb.
+1557|Die Jäger folgen den Herden: Es wird reichlich Wild geben.
+1558|Die Sammler schwärmen in den Wald aus: Das Sammeln geht schneller.
+1559|Das Fest der Fülle ist gefeiert. Bis zum Morgen tanzten alle ums Herdfeuer.
+1560|Das ist schon unser Gesetz.
+1561|Das Gegengesetz gilt bereits: {1}.
+1562|Höchstens {1} {1:Gesetz|Gesetze} (mehr in späteren Zeitaltern).
+1563|Noch {1} {1:Tag|Tage} bis zu einem neuen Gesetz.
+1564|Neues Gesetz: {1}. Am Herdfeuer wurde ein Eid geschworen; er lässt sich nicht zurücknehmen.
+1572|{1} 10% schneller
+1573|jede Arbeit 3% schneller
+1574|Arbeit 3% langsamer, gute Laune
+1575|alle sind fröhlicher
+1576|die Stimmung ist etwas gedrückt
+1577|10% weniger Krankheit
+1578|Jagd 8% schneller
+1579|keine Wirkung
+1580|Kind des Häuptlings
+1581|am geschicktesten
+1582|am beliebtesten
+1583|am weisesten
+1584|Wurde Häuptling des Stammes.
+1585|{1} ist nun Häuptling.
+1586|erster Häuptling
+1587|{1} ist Häuptling des Stammes. Das beste Können des Häuptlings stärkt den ganzen Stamm.
+1588|kehrte nie zurück
+1589|Die Alten sind versammelt: Ein neues Gesetz ist möglich (Stamm › Regeln).
+1590|Unser Häuptling {1} {2}. Der Stamm wählt einen neuen.
+1591|Häuptling {1} {2}.
+1592|{1} ({2}, {3} {3:Jahr|Jahre}{4}): {5}
+1593|Ein neuer Häuptling
+1594|Am Herdfeuer herrscht Trauer {1}. Der Stamm fragt, wem er folgen soll; wer nicht gewählt wird, könnte gekränkt sein.
+1595|um {1}
+1596|Häuptling
+1597|vom Stamm gewählt
+1598|Nicht zum Häuptling gewählt, grollt {1}.
+1599|{1} ist der neue Häuptling des Stammes. {2}.
+1600|Schmollen
+1601|Schmollt, redet mit niemandem
+1602|Wut
+1603|Blind vor Wut
+1604|Weinen
+1605|Weint am Feuer
+1606|Weglaufen
+1607|Ließ alles fallen und lief in den Wald
+1608|Kummeressen
+1609|Isst gegen den Kummer an
+1610|Die große Liebe finden
+1611|Ein Kind bekommen
+1612|Meisterlich arbeiten können
+1613|Auf einem Fest tanzen
+1614|Volle Lager sehen
+1615|Eine neue Hütte sehen
+1616|sehr angespannt
+1617|etwas angespannt
+1618|Von Eingebung erfüllt
+1619|Eingebung von {1}
+1620|Eine Eingebung für {1}: Ein neuer Weg ist gefunden (+1 Wissen).
+1621|Eine Eingebung für {1}: heute doppelte Arbeit.
+1622|{1} hat alles satt, schmollt und arbeitet nicht mehr.
+1623|{1} geriet in Wut und schlug auf die Steine ein.
+1624|Von {1} angegriffen
+1625|Von {1} im Zorn bedroht.
+1626|{1} geriet in Wut und prügelte sich mit {2}!
+1627|{1} ist zusammengebrochen und weint am Feuer.
+1628|{1} ließ alles fallen und lief in den Wald!
+1629|{1} aß gegen den Kummer an: {2} Nahrung weg.
+1630|Die Fassung verloren ({1})
+1631|verließ den Stamm
+1632|Wieder zu sich gekommen.
+1633|{1} hat sich gefangen und arbeitet wieder.
+1634|Von {1} getröstet
+1635|{1} getröstet
+1636|{1} kam und spendete Trost.
+1637|Mit dem eigenen Kind gespielt: {1}
+1638|Mit Mutter oder Vater gespielt
+1639|Zeit zu zweit mit {1} verbracht
+1640|Mit {1} geplaudert
+1641|Ein Paar geworden mit {1}
+1642|Ein Paar geworden mit {1}.
+1643|Kind geboren: {1}
+1644|Kind geboren: {1}.
+1645|Geschwisterchen geboren: {1}
+1646|Mutter: {1}, Vater: {2}.
+1647|Von {1} gelernt: {2}.
+1648|Allein geblieben: {1} ging fort
+1649|Verwitwet: {1} ist tot
+1650|Kind fortgegangen: {1}
+1651|Kind gestorben: {1}
+1652|{1} ging fort
+1653|{1} ist tot
+1654|Vater 
+1655|Hat einen Traum: {1}.
+1656|Der Traum ist verblasst
+1657|Traum erfüllt: {1}
+1658|Traum erfüllt: {1}.
+1659|Traum von {1} erfüllt: {2}.
+1660|{1} Kleidung, {2} {2:Wintermantel|Wintermäntel} · {3} {3:Bewohner|Bewohner}
+1661|26. Dezember 2026
+1662|Gestaltung und Entwicklung
+1663|Musik und Klänge
+1664|Die Melodien wurden für dieses Spiel geschrieben. Instrumentenaufnahmen: Versilian Community Sample Library (gemeinfrei, CC0).
+1665|Spiel-Engine
+1666|Godot Engine · Juan Linietsky, Ariel Manzur und Mitwirkende
+1667|3D-Modelle
+1668|Blender
+1669|Titelschrift
+1670|Skranji · Font Diner. Türkische Buchstaben wurden ergänzt.
+1671|Du kannst an {1} schreiben.
+1672|Du kannst an die E-Mail-Adresse schreiben, die auf der Google-Play-Seite von Stone Age Village in den Kontaktdaten des Entwicklers steht.
+1673|Kurz gesagt
+1674|Stone Age Village sammelt keine persönlichen Daten von dir und sendet keine Daten an den Entwickler. Im Spiel gibt es keine Konten, keine Werbung, keine Nachverfolgung und keine Statistikwerkzeuge. Es funktioniert offline.
+1675|Für wen sie gilt
+1676|Diese Erklärung gilt für die Android- und die Browserversion von Stone Age Village: Tribe Sim, entwickelt von {1}.
+1677|Was auf deinem Gerät gespeichert wird
+1678|Dein Dorf, die Speicherplätze, Einstellungen, Erbepunkte und Erfolge werden nur auf deinem eigenen Gerät gespeichert, im Bereich des Spiels. Der Entwickler kann sie nicht sehen.
+1679|Berechtigungen
+1680|Die einzige Berechtigung der Android-Version ist Vibration; sie gibt keinen Zugriff auf Daten und lässt sich in den Optionen des Spiels ausschalten. Es gibt keine Berechtigung für Internet, Standort, Kamera, Mikrofon, Kontakte oder Dateien.
+1681|Was nur auf deinen Wunsch geschieht
+1682|Wenn du im Fotomodus auf Speichern tippst, wird ein Bild deines Dorfes im Ordner Bilder gespeichert.
+1683|Wenn du auf Sichern tippst, werden deine Spielstände als Code in die Zwischenablage kopiert und in den Ordner Downloads geschrieben. Der Code enthält nur deine Spielstände und Einstellungen.
+1684|Wenn du auf Wiederherstellen tippst, wird nur der Text gelesen, der in diesem Moment in der Zwischenablage liegt, oder die Datei, die du auswählst.
+1685|Dienste von Google
+1686|Ist die Google-Sicherung eingeschaltet, kann Android deine Spielstände in deinem eigenen Google-Konto sichern. Der Entwickler hat keinen Zugriff auf diese Sicherung. Du kannst sie in den Sicherungseinstellungen deines Telefons ausschalten.
+1687|Wenn du das Spiel bei Google Play holst, wickelt Google die Zahlung ab; der Entwickler sieht deine Kartendaten nicht. Ist das Teilen von Nutzungs- und Diagnosedaten eingeschaltet, kann Google dem Entwickler technische Angaben zu Abstürzen zeigen, ohne dass du erkennbar bist.
+1688|Dafür gilt die Datenschutzerklärung von Google: policies.google.com/privacy
+1689|Browserversion
+1690|Die Browserversion liegt auf GitHub Pages. GitHub protokolliert zur Sicherheit die IP-Adressen der Besucher; der Entwickler sieht diese Protokolle nicht. Das Spiel verwendet keine Cookies; deine Spielstände bleiben im Speicher des Browsers. Erklärung von GitHub: docs.github.com (GitHub Privacy Statement)
+1691|Kinder
+1692|Das Spiel sammelt von niemandem persönliche Daten, auch nicht von Kindern. Es enthält keinen Chat, keine Werbung und keine In-App-Käufe.
+1693|Aufbewahrung und Löschung
+1694|Da der Entwickler keine Daten von dir hat, gibt es nichts zu löschen. Wenn du die App deinstallierst, werden die Spielstände auf deinem Gerät gelöscht; im Browser genügt es, die Websitedaten zu löschen.
+1695|Dateien, die du in den Ordnern Bilder und Downloads gespeichert hast, bleiben bei dir, und du kannst sie selbst löschen. Die Google-Sicherung kannst du in deinem Google-Konto löschen.
+1696|Sicherheit
+1697|Da das Spiel keine Daten von deinem Gerät sendet, schützt die Sicherheit deines Telefons deine Spielstände. Wenn du deinen Sicherungscode weitergibst, kann der Empfänger dein Dorf öffnen.
+1698|Änderungen
+1699|Ändert sich diese Erklärung, werden der neue Text und sein Datum auf dieser Seite und im Spiel veröffentlicht.
+1700|Kontakt
+1701|Fragen zum Datenschutz: 
+1702| Wenn du schreibst, wird deine E-Mail-Adresse nur für die Antwort verwendet.
+1704|docs.github.com (GitHub Privacy Statement)
+1707|Info
+1708|Mitwirkende
+1709|Datenschutz
+1710|Lizenzen
+1711|Stone Age Village
+1712|Version {1}
+1713|Danke fürs Spielen.
+1714|Gültig ab: 
+1715|Stone Age Village verwendet Open-Source-Komponenten. Die Lizenztexte stehen im englischen Original, wie es die Lizenzen verlangen.
+1716|Godot Engine (MIT)
+1717|Schriftart Skranji (OFL 1.1)
+1718|Von der Engine genutzte Komponenten
+1719|Lizenztexte dieser Komponenten
+1720|Godot Engine
+1721|Kotlin Standard Library (Android)\n© JetBrains s.r.o. and Kotlin Programming Language contributors\nLizenz: Apache-2.0
+1722|Wasser
+1723|Beeren
+1724|{1} {1:Mensch hat|Menschen haben} den ersten Winter überstanden.
+1725|{1} hat das Feuer am meisten genährt: {2} Brennholz gemacht.
+1726|{1} hat am meisten auf den Tisch gebracht: {2} Nahrung.
+1727|Wir haben niemanden verloren.
+1728|Den Frühling nicht erlebt: {1}.
+1729|Den Frühling nicht erlebt: {1} und {2} weitere.
+1730|Deine Entscheidung · {1}: “{2}”
+1731|Wir begannen mit {1} {1:Mensch|Menschen} und zählen im Frühling {2}.
+1732|Grube und Fundament
+1733|Stimmung aller +2
+1734|Die Alten haben den Ort gewählt. Zuerst wird die Erde ausgehoben, dann die erste Steinreihe gelegt.
+1735|Die Grundsteine liegen. Abends treffen sich hier nun alle; noch ehe er fertig ist, hat er einen Namen: der Ahnentempel.
+1736|Steinring
+1737|+6 Kultur am Tag
+1738|Die Mauer wächst drei Reihen hoch, innen mit einer Bank, auf der alle sitzen können.
+1739|Der Ring ist geschlossen. Spricht jemand darin, hört es auch das Kind ganz hinten.
+1740|Stehende Steine
+1741|Jede Arbeit 3% schneller, +8 Kultur am Tag
+1742|Zehn große Steine werden auf Schlitten herangezogen und in der Mauer aufgerichtet: ein Stein für jede Familie.
+1743|Alle zehn Steine stehen. Jede Familie kennt ihren Stein und berührt ihn im Vorbeigehen.
+1744|Ahnensteine und Altar
+1745|Jeden Sommer eine Sternenzeremonie, +10 Kultur am Tag
+1746|In der Mitte werden zwei mächtige Steine aufgerichtet. Mit Bronzemeißeln werden die Sonne und ein Hirsch hineingehauen.
+1747|Zwei mächtige Steine blicken zum Himmel, dazwischen brennt das Altarfeuer. Die Nachbarn sahen den Rauch von Weitem und sind schon unterwegs.
+1748|Mittel
+1749|Viel
+1750|Waren
+1751|Freundschaft
+1752|Wissen
+1753|Weiler
+1754|Dorf
+1755|Am Wasser
+1756|Schickt Fisch und Salz.
+1757|Schilfufer
+1758|Weißquell
+1759|Bachkopf
+1760|Bergfuß

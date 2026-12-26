@@ -1,0 +1,663 @@
+547|travaille 15 % plus lentement, mais de bonne humeur
+548|Allègre
+549|toujours un peu plus de joie
+550|Maussade
+551|difficile à contenter
+552|Robuste
+553|résiste aux maladies
+554|Mains de soin
+555|guérit plus vite les malades
+556|Atteins 15 habitants
+557|Atteins le Mésolithique
+558|Garde 200 vivres en réserve
+559|Fais 3 grandes chasses
+560|Bâtis 6 huttes
+561|Fais 5 découvertes
+562|Belles provisions
+563|+40 vivres, +30 bois
+564|Un groupe plus grand
+565|+2 villageois
+566|Sagesse
+567|+4 savoir
+568|Mains habiles
+569|Outils en os et 4 outils prêts
+570|Paléolithique
+571|Bois
+572|Os
+573|Silex
+574|Bronze
+575|sanglier
+576|rhinocéros laineux
+577|chèvre
+578|bœuf
+579|cheval sauvage
+580|bison des steppes
+581|renne
+582|cerf géant
+583|lièvre
+584|bouquetin
+585|Jeu libre
+586|Bâtis à ton rythme. Tu gagnes en dressant le monument de pierre, en réunissant 30 000 culture à l'âge du bronze, ou en gardant un an l'alliance avec tous les voisins.
+587|Vallée paisible
+588|Une partie calme: ni raids ni ours, peu de loups. Bâtis comme il te plaît. But: atteindre 30 habitants.
+589|Nord rude
+590|Tous les hivers sont rudes, le départ est maigre. But: tenir 2 ans avec au moins 8 personnes.
+591|La marche des mammouths
+592|De grands troupeaux passent. But: 12 grandes chasses (mammouth, bison, sanglier…).
+593|Exil
+594|Tu commences avec 3 personnes et sans hutte; les raids viennent tôt. But: repousser 3 raids.
+595|Défi du jour
+596|La même carte et le même but pour tous aujourd'hui; tout change chaque jour. But: atteindre le but du jour en 20 jours.
+597|Course des âges
+598|Atteins le Néolithique en 20 jours. Gagner rapporte des points d'héritage qui t'aident dans les courses suivantes.
+599|minerai de cuivre
+600|pots
+601|graine d'orge
+602|graine de blé
+603|graine de lentille
+604|graine de seigle
+605|graine de lin
+606|graine de coton
+607|laine
+608|manteaux d'hiver
+609|herbes de soin
+610|grain
+611|peau brute
+612|viande crue
+613|viande séchée
+614|tissu
+615|Premier hiver
+616|Survis au premier hiver
+617|Défense
+618|Repousse un raid
+619|Une forteresse
+620|Repousse 5 raids
+621|Chasse au mammouth
+622|Abats un mammouth
+623|Chasse à l'ours
+624|Tue un ours des cavernes
+625|Bande en armure
+626|Garde 3 armures en réserve
+627|Village installé
+628|3 maisons longues
+629|Coureur des âges
+630|Gagne une course des âges
+631|Tribu du jour
+632|Réussis un défi du jour
+633|Tribu nombreuse
+634|Atteins 30 habitants
+635|Le son du cuivre
+636|Atteins l'âge du cuivre
+637|Maître du bronze
+638|Atteins l'âge du bronze
+639|À l'épreuve des tempêtes
+640|Traverse 5 grands événements
+641|Prêts chaque année
+642|Traverse 5 temps durs avec tout de prêt
+643|Sept générations
+644|Vois passer 7 chefs
+645|Muse
+646|25 moments d'inspiration
+647|Des rêves qui se réalisent
+648|Réalise les rêves de 25 villageois
+649|Gardien de la loi
+650|Pose 4 lois
+651|Bonne oreille
+652|Réalise 20 souhaits de villageois
+653|Sous les étoiles
+654|Termine le temple des ancêtres
+655|Nouveaux foyers
+656|Fais grandir un village fille jusqu'au rang de Village
+657|La longue route
+658|Fais revenir 10 caravanes
+659|Mains curieuses
+660|Termine 10 recherches
+661|Héritage
+662|Termine le monument de pierre
+663|Une histoire à raconter
+664|Termine une suite d'histoires
+665|Génération de légende
+666|Termine 4 suites d'histoires dans une partie
+667|Ami des marchands
+668|Fais 10 échanges
+669|Accepte 10 arrivants
+670|Années dures
+671|Survis 2 ans en Difficile
+672|Sans perte
+673|Passe 2 ans sans un mort
+674|Chasseur de buts
+675|Atteins tous les buts
+676|Maître des scénarios
+677|Gagne un scénario
+678|Légende
+679|Gagne tous les scénarios
+680|Paisible
+681|Difficile
+682|Ni raids ni ours, peu de loups, peu de maladies. Pour bâtir tranquillement.
+683|Équilibré: les menaces grandissent avec le village.
+684|Les raids viennent tôt et en nombre, loups et maladies sont plus fréquents. Après la première année, le village mange et brûle plus, et grandit moins vite.
+685|Bâtis la deuxième hutte
+686|Bâtis un abri à bois (le bois brut ne brûle pas)
+687|Ouvre un champ
+688|Bâtis une réserve
+689|Creuse un puits
+690|Bâtis une hutte de chasse
+691|Atteins 8 habitants
+692|Fais la première découverte
+693|Garde 10 pots en réserve
+694|Bâtis un atelier d'outils
+695|Fais des habits pour tous
+696|Apprivoise 2 bêtes
+697|Dresse un totem
+698|Garde 300 vivres en réserve
+699|Atteins 22 habitants
+700|Survis 3 ans
+701|Atteins 40 habitants
+702|Apprends les pointes de bronze
+703|Le soir tombe: les villageois se rassemblent près du feu.
+704|{1} a raconté un vieux conte près du feu.
+705|Progrès: 
+706|Il faut {1} bois, {2} {2:pierre|pierres}
+707|Amélioration en cours, {1}: {2}.
+708|Les pots se sont remplis de pluie: +{1} eau.
+709|L'eau baisse ({1}, {2} par jour). Nomme un porteur d'eau{3}.
+710| ou creuse un puits
+711|Plus d'eau ! La tribu a soif. Nomme un porteur d'eau{1}.
+712|, creuse un puits
+713|Trouvaille: {1} ! {2}
+714|vieilles ruines
+715|Part explorer.
+716|les murs sont déjà peints
+717|il faut un villageois libre (ou un cueilleur)
+718|{1} part pour la grotte
+719|aucun chemin vers la grotte
+720|Des pillards ont dressé un camp côté {1}. Tu peux l'attaquer avec des chasseurs et le disperser.
+721|est
+722|nord-est
+723|nord-ouest
+724|ouest
+725|sud-ouest
+726|sud
+727|sud-est
+728|Chasseurs et gardes marchent sur le camp des pillards !
+729|Les combattants ont été rappelés.
+730|Le danger est passé, chacun retourne au travail.
+731|{1} tombe dans la fosse à loups !
+732|Un loup
+733|Ours
+734|Un pillard
+735|Une bête
+736|Au camp, {1} {1:pillard a pris|pillards ont pris} les armes !
+737|Le camp des pillards est dispersé ! Butin: 30 vivres, 6 cuirs, 3 silex.
+738|camp des pillards dispersé
+739|L'attaque du camp a échoué, les combattants sont rentrés au village. Il reste {1} {1:pillard|pillards} au camp; attaque de nouveau quand tes gens seront guéris.
+740|a péri dans le camp des pillards
+741|GRAND RAID ! {1} {1:guerrier arrive|guerriers arrivent} avec leur chef. Si le chef tombe, les autres fuient.
+742|Nous avons trop chassé: les bêtes ont peur, les troupeaux vont diminuer. Donne un autre travail aux chasseurs pendant un temps.
+743|forte, le gibier diminue
+744|faible
+745|Un troupeau de cerfs a fui les chasseurs et s'est éloigné.
+746|La pluie a éteint l'incendie.
+747|La foudre est tombée, la forêt brûle ! Si le feu approche du village, les villageois courront l'éteindre.
+748|Au feu: {1} ! Vite, éteignez !
+749|Le champ a brûlé, la récolte n'est plus que cendre.
+750|Réduit en cendres: {1} !
+751|Un troupeau de {1} {1:mammouth|mammouths} migre et passera près du village: une belle occasion de chasse !
+752|pas de tente du chamane
+753|nomme d'abord un chamane (+ Métier)
+754|le chamane est pris par un autre rituel
+755|possible de nouveau dans {1} {1:jour|jours}
+756|s'ouvre à l'âge suivant
+757|une prière de pluie ne marche pas en hiver
+758|personne n'est malade
+759|{1} savoir
+760|A mené: {1}.
+761|{1} a prié pour la pluie; le ciel s'est assombri.
+762|{1} a jeté un sort de chasse: les chasseurs sont rapides pendant {2} {2:jour|jours}.
+763|A guéri lors de la cérémonie de soin.
+764|{1} a mené une cérémonie de soin.
+765|cérémonie des ancêtres
+766|{1} a mené une cérémonie pour honorer les ancêtres.
+767|Grand festin: toute la tribu est autour du foyer. {1}
+768|On a partagé du pain au miel, et les voisins sont venus aussi.
+769|Les voisins étaient invités aussi.
+770|{1} a raconté les contes d'hiver; les enfants les savent par cœur (+{2} culture).
+771|cérémonie de la pierre dressée
+772|{1} a mené la cérémonie de la pierre dressée. Les pierres tiendront des siècles.
+773|La culture de la tribu est devenue légende: {1} culture ! Victoire de la culture.
+774|Amitié nouvelle avec {1}.
+775|{1} et {2}: une amitié est née.
+776|Est en froid avec {1}.
+777|{1} et {2} sont en froid.
+778|Dispute avec {1}.
+779|{1} atteint le niveau {3}: {2}.
+780|Niveau {2} atteint: {1}.
+781|A reçu le titre “{1}”.
+782|{1} porte un nouveau titre: {2} ! Son travail va encore plus vite.
+783|nouveau maître dans la tribu
+784|aucun talent pour l'instant
+785|aux anges
+786|très triste
+787|En construction, {1}: le métier s'ouvre à la fin des travaux.
+788|Pour plus de postes ({1}), bâtis: {2}.
+789|Aucun villageois libre. Retire d'abord quelqu'un d'un autre métier.
+790|{1} est la seule personne libre; son âge interdit les gros travaux.
+791|Seuls des anciens sont libres, ils ne peuvent pas faire de gros travaux.
+792| Retire quelqu'un d'un autre métier.
+793|A allumé avec les autres le premier feu de la tribu.
+794|Connaissait le chemin qui a mené la tribu ici.
+795|Orge
+796|Résiste à la sécheresse. Pousse à l'état sauvage.
+797|Blé
+798|Le plus riche; pousse lentement et fatigue beaucoup la terre. Rare à l'état sauvage.
+799|Lentilles
+800|Donnent peu mais renforcent la terre. Rares à l'état sauvage.
+801|Seigle
+802|Se sème et pousse aussi en hiver, ne gèle pas. Le marchand en a les graines.
+803|Lin
+804|Peu de vivres, 2 fibres pour 4 cases: devient habits avec le Tissage. Le marchand en a les graines.
+805|Coton
+806|Ne donne pas de vivres; 6 fibres pour 4 cases. Se sème seulement au printemps et en été, pousse bien près de l'eau ou d'un puits. Le marchand en a les graines à l'âge du cuivre.
+807|Nouvelle graine: {1}{2}. Choisis-la sous Semis sur la fiche du champ.
+808|Pas de champ possible ici.
+809|impossible de bâtir ici
+810|pas de champ possible
+811|Tire un coin vers l'extérieur pour agrandir, vers l'intérieur pour réduire.
+812|Il faut {1} bois, tu en as {2}.
+813|Le champ a rétréci{1}.
+814|, {1} bois laissé au sol
+815|{1} fuit le danger !
+816|Réserve pleine, bâtis-en une autre
+817|Aucun arbre à couper tout près
+818|Aucun rocher à casser tout près
+819|Aucun buisson à baies tout près
+820|Aucun gibier tout près
+821|Aucune rive libre près de la hutte de pêche
+822|Le four à pots manque de bûches
+823| (bâtis un abri à bois)
+824|Pas d'argile (bord de l'eau) près de la poterie
+825|Il manque: {1}{2}
+826|Ni chèvre ni mouton tout près
+827|Nulle part où puiser de l'eau
+828|Ni place pour planter ni arbre à couper dans la zone
+829|Peu de bois à fendre
+830|Plus d'herbes de soin tout près
+831|Plus de graines: cueille des plants sauvages ou achète au marchand
+832|Aucun champ à semer ou à récolter
+833|Un grand froid arrive: garde bûches et vivres, couds des manteaux d'hiver.
+834|Une année sèche arrive: garde de l'eau, creuse des puits, fais des pots.
+835|La terre peut trembler: garde des bâtisseurs prêts.
+836|Une grande migration arrive: prévois de la place et des vivres.
+837|Deux voisins vont se faire la guerre: pense au camp que tu choisiras.
+838|Il y a un signe dans le ciel: mets des vivres de côté, le chamane demandera un rituel.
+839|Un printemps fertile arrive: prépare chasseurs et cueilleurs.
+840|Un grand événement approche.
+841|Histoire: {1}. Touche le lieu marqué en violet ou envoie des gens depuis Tribu › État.
+842|Vivres pour {1} {1:jour|jours}: ajoute des cueilleurs, chasseurs ou fermiers dans Métiers.
+843|L'eau baisse: nomme un porteur d'eau{1}.
+844| ou apprends à creuser un puits dans Progrès
+845|Les vivres d'hiver ne tiennent pas en réserve (il en faut {1}, place pour {2}): bâtis une réserve ou transforme-la en grenier.
+846|Peu de graines ({1}): cueille de l'orge et du blé sauvages ou achète des graines au marchand.
+847|Trop peu de champs: {2} {2:case|cases} pour {1} {1:personne|personnes}, il en faut au moins {3}. Les vivres risquent de ne pas passer l'hiver: ouvre un nouveau champ ou touche un champ et choisis Taille.
+848|Les bûches d'un hiver ne tiennent pas dans l'abri à bois (il en faut {1}, place pour {2}): bâtis un autre abri à bois.
+849|L'hiver arrive dans {1} {1:jour|jours} et la réserve est trop faible ({2}): active la règle d'hiver dans le panneau Tribu.
+850|Plus de place dans les huttes ({1}/{2}): bâtis une hutte ou transforme-la en maison longue.
+851|Villageois malades: {1}. Nomme un guérisseur (Progrès: Herbes de soin).
+852|Peu d'herbes de soin ({1}): {2} Aucune herbe ne pousse en hiver.
+853|nomme un herboriste.
+854|bâtis une Hutte aux herbes, les herbes guérissent à coup sûr.
+855|{1} {1:peau brute attend|peaux brutes attendent}: bâtis un Cadre à tanner, les habits demandent du cuir fini.
+856|Tu as {1} {1:grain|grains}: bâtis {2}. Le pain nourrit une fois et demie mieux que la bouillie.
+857|Tout le monde mange de la bouillie: bâtis encore {1} {1:four|fours} (ajoute aussi une meule et un boulanger). Avec assez de pain, le village grandit.
+858|Tout le monde mange de la bouillie et aucun bébé ne naît: ajoute un meunier et un boulanger dans Métiers.
+859|{1} {1:villageois n'a pas|villageois n'ont pas} d'habits: bâtis une hutte du tailleur, nomme un tailleur.
+860|{1} {1:mort attend|morts attendent} une tombe: bâtis un cimetière.
+861|La réserve est pleine ({1}): bâtis une autre réserve{2}, sinon les nouveaux biens restent au sol.
+862| ou transforme-la en grenier
+863|{1} {1:minerai de cuivre attend|minerais de cuivre attendent}: bâtis une Fonderie, pointes et outils de cuivre demandent des lingots.
+864|{1} {1:fibre attend|fibres attendent}: bâtis un Métier à tisser, les habits demandent du tissu.
+865|Tu as {1} {1:viande crue|viandes crues} et ça se gâte vite: bâtis un Séchoir.
+866|Il ne manque que des hivers pour l'âge suivant: gagne {2} {2:hiver|hivers} avec {1} sous Progrès › Traditions ({3}).
+867|{1} veut quelque chose que tu as: {2}. Donne-le sous Tribu › État.
+868|Tes maîtres ont une idée: choisis une voie sous Progrès › Recherches pour un gain petit mais durable.
+869|Tu as {1} savoir: apprends une découverte dans le panneau Progrès.
+870|Tu as {1} savoir: renforce une des Traditions en haut du panneau Progrès.
+871|{1} savoir accumulé: change-le en culture avec les Contes sous Progrès › Traditions (+{3} culture pour {2} savoir).
+872|{1} {1:villageois est libre|villageois sont libres}: donne-leur du travail dans le panneau Métiers.
+873|Le danger est proche: tu peux appeler tout le monde au combat avec “Aux armes !”.
+874|Un camp de pillards est proche mais tu as peu de combattants: ajoute des chasseurs, bâtis murs et tours.
+875|Le village se prépare ({1}): {2}.
+876|Le monument de pierre est l'héritage de la tribu: réunis 200 bois, 500 pierres et 30 lingots de bronze (tu as {1} {1:lingot|lingots}).
+877|Apprends les Routes d'échange dans Progrès: caravanes et alliances sont la voie de la fin de partie.
+878|Bâtis un Marché: il ouvre des routes d'échange avec les voisins.
+879|Ouvre une route d'échange avec {1} (Tribu › Voisins).
+880|Une alliance avec {1} demande des relations de {2} (tu as {3}): envoie des cadeaux.
+881|{1} veut bien d'une alliance: Tribu › Voisins › Alliance.
+882|Les terres autour sont encore inconnues: envoie un villageois explorer.
+883|Épopée ({1}): {2} · {3}/{4}.
+884|Tout va bien. Les prochains buts sont en haut de ce panneau.
+885|Faim
+886|Soif
+887|Disparus en expédition
+888|Froid
+889|Maladie
+890|Loups
+891|Pillards
+892|Gibier
+893|Vieillesse
+894|Autre
+895|faim
+896|froid
+897|maladie
+898|ours
+899|pillard
+900|vieillesse
+901|par
+902|Le feu a emporté {1}.
+903|Il n'y a pas d'endroit où enterrer les morts. Bâtis un cimetière: un corps sans tombe apporte maladie et trouble.
+904|Adieu à un être cher, {1}. Très triste.
+905|{1}{2} {3}. La tribu est en deuil.
+906|Terminé: {1}.
+907|Un garde a été nommé à la tour.
+908|Abri à bois: un fendeur
+909|Hutte aux herbes: un herboriste
+910|Meule: un meunier
+911|Four: un boulanger
+912|Cadre à tanner: un tanneur
+913|Hutte forestière: un forestier
+914|Séchoir: un sécheur
+915|Fonderie: un fondeur
+916|Métier à tisser: un tisserand
+917|Enclos: un berger
+918|{1}, c'est réglé.
+919|{1} a grandi et peut travailler.
+920|A grandi et commence à travailler.
+921| (cueillie à l'état sauvage)
+922|Terminé: {1} ({2}).
+923|{1} a pris une blessure et quitte la chasse.
+924|{1} a abattu le premier cerf.
+925|première chasse
+926|{1} a abattu une bête, {2} !{3}
+927| {1} {1:viande|viandes}, {2} {2:peau brute|peaux brutes} et {3} os seront portés au village.
+928|Bête abattue: {1}.
+929| (chasse)
+930| (mort à la chasse)
+931|Blessure grave, quitte le combat.
+932|{1} a une blessure grave et recule. Les blessés ne combattent pas avant de guérir.
+933|{1} a pris le premier poisson.
+934|Retour d'exploration.
+935|A peint des scènes de chasse sur le mur de la grotte.
+936|{1} a couvert de peintures le mur de la grotte. De la culture viendra chaque jour.
+937|{1} a éteint le feu.
+938|A éteint un incendie.
+939|A mis {1} en terre.
+940|{1} repose en terre. La tribu est un peu apaisée.
+941|Le ruisseau est gelé: {1} casse la glace pour puiser l'eau, et c'est long. Un puits coule aussi en hiver.
+942|{1} rapporte de l'eau {2}.
+943|Le premier pot est fait: {1} vivres protégés.
+944|La terre d'un champ est fatiguée. Laisse-la reposer depuis sa fiche.
+945|Première récolte: {1} {2}.{3}
+946| Le grain se mange en bouillie; mouds-le et cuis du pain, il nourrira mieux.
+947|premier outil fait
+948|La première armure de cuir est cousue. Chasseurs et gardes en armure sont moins blessés.
+949|premier manteau d'hiver cousu
+950|premiers habits cousus
+951|{1} a apprivoisé un bison: désormais un bœuf tire la charrue et les récoltes vont monter.
+952|{1} a apprivoisé une bête: {2}.
+953|première bête apprivoisée
+954|L'hiver est dans 5 jours. 
+955|{1} vivres
+956|{1} {1:bûche|bûches}
+957|demain
+958|dans {1} {1:jour|jours}
+959|L'hiver arrive {1} et la réserve est trop faible, {2} ! {3}
+960|Ajoute des cueilleurs, chasseurs ou bûcherons.
+961|C'est fini: {1}.
+962|L'hiver est là. Le foyer demande {1} {1:bûche|bûches} par jour.
+963|Nouvelle saison: {1}.
+964|Avant l'hiver: il faut {1} vivres et {2} {2:bûche|bûches} jusqu'au printemps.
+965|Les vivres d'hiver ne tiennent pas en réserve (il en faut {1}, place pour {2}): bâtis une réserve ou transforme-la en grenier.
+966|Les plants non récoltés ont gelé.
+967|Un champ à la terre fatiguée a été laissé au repos.
+968|Le champ au repos est prêt pour de nouvelles semailles.
+969|Pas assez de vivres: {1} {1:personne a|personnes ont} eu faim !
+970|Il n'y a plus de vivres. La tribu a faim !
+971|Plus de bûches: rien ne cuit, et manger cru rend plus souvent malade.{1}
+972|Plus de bûches, le foyer s'est éteint. La tribu gèle !{1}
+973|{1} {1:viande crue s'est gâtée|viandes crues se sont gâtées}.{2}
+974| Nomme un sécheur pour sécher la viande.
+975| Bâtis un Séchoir.
+976| Progrès: Séchage des vivres.
+977|{1} vivres gâtés.{2}
+978| Fais des pots !
+979| Il faut plus de pots.
+980|{1} {1:villageois n'a pas d'habits et risque|villageois n'ont pas d'habits et risquent} de tomber malade à cause du froid.{2}
+981| Couds des habits dans la Hutte du tailleur.
+982| Progrès: Habits de peau.
+983|{1} a guéri sans aide.
+984|La maladie est passée.
+985|a succombé à la maladie
+986|Tombe malade.
+987|L'eau du ruisseau peut rendre malade. L'eau du puits est pure.{1}
+988| Progrès: Creuser un puits.
+989|{1} tombe malade.{2}
+990| Bâtis une Hutte de soins.
+991| Progrès: Herbes de soin.
+992|le village compte {1} {1:habitant|habitants}
+993|encore une année de passée
+994|Il n'y avait plus de graines: les anciens ont cueilli 4 poignées d'orge sauvage.
+995|Trop peu de champs: {2} {2:case|cases} pour {1} {1:personne|personnes}. Sans {3} {3:case|cases} de plus cette année, les vivres risquent de ne pas passer l'hiver.
+996|honneur aux ancêtres
+997|mémoire des sceaux
+998|les anciens transmettent leur savoir
+999|La caravane du marchand est repartie.
+1000|Les éclaireurs l'annoncent: une grande armée de pillards sera là d'ici {1} {1:jour|jours} ! Prépare chasseurs, armes et tours.{2}
+1001| La liste des préparatifs est en haut à droite.
+1002|Grand raid dans {1} {1:jour|jours} !
+1003|Des guerriers sont en route: {1}. Un raid est possible demain !
+1004|On a vu au loin la fumée d'une tribu étrangère. Un raid est possible demain !
+1005|a péri de froid
+1006|a péri de faim
+1007|a péri de soif
+1008|a succombé au grand âge
+1009|Un bébé est né: {1}
+1010|{1} et {2} ont eu un bébé: {3}
+1011|A vu le jour près du foyer.
+1012|Pour d'autres naissances, il faut une hutte.
+1013|Nous sommes en paix avec tous les voisins; aucun raid n'est venu.
+1014|La pluie est là: les champs poussent vite, les villageois marchent lentement.
+1015|Sécheresse ! Les buissons ne donnent rien, les champs poussent lentement.
+1016|Hiver rude ! On use plus de bûches et de vivres, les loups ont faim.
+1017|{1} {1:loup hurle et approche|loups hurlent et approchent} du village !{2}
+1018| Les chasseurs partent le défendre, ceux qui sont loin rentrent.
+1019| Les villageois s'abriteront près du feu et dans les huttes.
+1020|Les loups n'approchent pas du feu et ne passent pas les clôtures.
+1021|a péri face aux loups
+1022|Hors de la carte.
+1023|Ce lieu n'est pas encore exploré.
+1024|On ne bâtit pas sur l'eau.
+1025|On ne bâtit pas sur une colline rocheuse.
+1026|Il y a déjà un bâtiment ici.
+1027|Il y a un arbre ici: coupe-le d'abord.
+1028|Il y a un rocher ici: casse-le d'abord.
+1029|Il y a un buisson ici: cueille-le d'abord.
+1030|Ce lieu est pris.
+1031|C'est un lieu particulier: on ne peut rien y bâtir.
+1032|C'est un lieu de notre histoire: on ne peut rien y bâtir.
+1033|Trop près des terres de la tribu voisine.
+1034|La hutte de pêche se bâtit au bord de l'eau.
+1035|Impossible de bâtir ici.
+1036|Pas assez de biens.
+1037|Notre tribu
+1038|Porte désormais le nom {1} (avant: {2}).
+1039|Après la pluie, un arc-en-ciel s'est levé sur le village.
+1040|Une nuit d'hiver, des lueurs vertes ont dansé dans le ciel et la neige a brillé de mille couleurs.
+1041|+{1} savoir: {2}
+1042|Grand défrichage
+1043|On défriche une pente boisée pour la préparer aux semailles.
+1044|Quête du minerai
+1045|Les maîtres cherchent dans les montagnes des veines aux pierres vertes.
+1046|On bâtit un grand four pour fondre cuivre et étain.
+1047|{1} bois, {2} {2:pierre|pierres}, {3} vivres, {4} savoir
+1048|aucun préparatif à cet âge
+1049|pas de conditions d'âge dans cette partie
+1050|condition d'hiver remplie
+1051|d'abord les autres conditions: 
+1052|limite de préparatifs atteinte pour cet âge ({1} {1:hiver|hivers})
+1053|de nouveau dans {1} {1:jour|jours}
+1054|pas assez de matériaux ou de savoir
+1055|{1}, c'est fait: {3} {3:hiver|hivers} de moins à attendre ({2}).
+1056|Découvertes de cet âge
+1057|Hivers passés
+1058|Population
+1059|Dresser un totem (grand ouvrage de cet âge)
+1060|Culture
+1061|2 menhirs (grand ouvrage de cet âge)
+1062|Cases de champ
+1063|4 maisons longues (grand ouvrage de cet âge)
+1064|2 ateliers d'outils (grand ouvrage de cet âge)
+1065|D'abord 
+1066|D'abord: 
+1067|D'abord {1} {1:découverte|découvertes} de cet âge ({2}/{3})
+1068|Il faut {1} {1:minerai|minerais} de cuivre ({2}/{3}, chez le marchand)
+1069|Il faut {1} étain ({2}/{3}, chez le marchand ou en expédition)
+1070|Le village n'est pas encore prêt
+1071|Nouvel âge: {1} ! Mode de vie: {2}. {3}
+1072|Le climat se réchauffe: des troupeaux de chèvres, de moutons et de sangliers sont apparus.
+1073|Ta tribu a atteint l'âge du cuivre ! Viennent ensuite l'âge du bronze et le monument de pierre.
+1074|Le bronze fond dans les fours ! Ta tribu a atteint l'âge du bronze.
+1075|Découverte: {1}. {2}
+1076|Les anciens parlent de la voie de la tribu. Demain, tu choisiras une foi.
+1077|silex ou os
+1078|lingots de bronze, silex ou os
+1079| (tu as des peaux brutes: {1})
+1080|Bâtis un Cadre à tanner
+1081|nomme un tanneur
+1082| (rapportées par les chasseurs)
+1083|Travail en attente, {1}: il manque {2}{3}.
+1084|Les bêtes effrayées par trop de chasse ne sont pas revenues ce printemps.
+1085|Mammouths, rhinocéros laineux, rennes et cerfs géants sont partis vers le nord. L'âge de glace est fini.
+1086|A reçu une blessure grave.
+1087|Un ours des cavernes rôde près du village ! Ceux qui sont tout près fuient, les chasseurs peuvent l'arrêter.
+1088|premier ours aperçu
+1089|a péri face à un ours des cavernes
+1090|Raid de la tribu {1} ! 
+1091|Raid ! 
+1092|{1} {1:guerrier étranger attaque|guerriers étrangers attaquent} le village.{2}
+1093| Les chasseurs partent le défendre.
+1094| Les villageois s'abriteront dans les huttes.
+1095|Les pillards ont volé {1} vivres et {2} bois !
+1096|Le raid est repoussé !
+1097|Les pillards ont pris leur butin et sont partis. Il faut plus de chasseurs, de tours et de murs.
+1098|grand raid repoussé
+1099|Le grand raid est repoussé ! Le nom de la tribu est connu au loin.
+1100|Le grand raid est repoussé.
+1101|premier raid repoussé
+1102|Les pillards ont abattu {1} !
+1103|une clôture
+1104|une palissade
+1105|un mur de pierre
+1106|a péri face aux pillards
+1107|A tué un ours des cavernes.
+1108|A abattu un pillard.
+1109|A tué un loup.
+1110|Ours des cavernes abattu par {1} !
+1111|les chiens
+1112|première chasse à l'ours
+1113|Le chef des pillards est tombé !
+1114|Les pillards sont battus et s'enfuient !
+1115|Loup abattu par {1}.
+1116|un chien
+1117|premier loup tué
+1118|Un chien est venu à la hutte de chasse.
+1119|Le champ a été enlevé. {1} bois récupéré.
+1120|Démonté: {1}.{2}
+1121| La moitié des matériaux est récupérée.
+1122| Les matériaux sont récupérés.
+1123|Impossible de déplacer ici.
+1124|{1} change de place; les villageois le rebâtiront au nouvel endroit.
+1125|Pas de place pour ce métier.
+1126|Nouveau métier pour {1}: {2}.
+1127|Impossible d'aller là.
+1128|{1} est en route.
+1129|Aucun chemin n'y mène.
+1130|Équilibre
+1131|Vivres
+1132|Bâtir
+1133|Défense
+1134|Règle automatique: un villageois a reçu le métier {1}.
+1135|le village peine, les menaces sont rares
+1136|forte
+1137|Atteins {1} {1:habitant|habitants}
+1138|Agrandis les champs à {1} {1:case|cases}
+1139| ({1}e fois)
+1140|Change une hutte en maison longue
+1141|Change une réserve en grenier
+1142|Garde {1} {2} en réserve
+1143|Rapporte {1} {1:bête|bêtes} de la chasse
+1144|Pêche {1} {1:poisson|poissons}
+1145|Rentre {1} {1:récolte|récoltes}
+1146|Apprivoise {1} {1:bête|bêtes}
+1147|Mène {1} {1:rituel|rituels}
+1148|Atteins {1} culture
+1149|Fais une nouvelle découverte
+1150|Trouve un nouveau lieu particulier
+1151|Passe l'hiver sans un mort
+1152|Champs:
+1153|Le temps est écoulé: {1}. La tribu a choisi un nouveau but.
+1154|But manqué: {1}.
+1155|, la tribu se réjouit
+1156|, +{1} vivres
+1157|, +{1} bois
+1158|but atteint · 
+1159|Plus de flèches dans la tour ! 
+1160|Demande de nouvelles flèches à un outilleur.
+1161|Bâtis un Atelier d'outils, on y fait les flèches.
+1162|A vu la fumée de notre feu et a rejoint la tribu.
+1163|La fumée de notre feu a amené du monde dans la tribu: {1}.{2}
+1164| Quelqu'un est malade !
+1165|Épidémie
+1166|Une toux venue des terres voisines a gagné notre foyer. {1} {1:villageois est malade|villageois sont malades} et cela se répand.
+1167|Mettre les malades à part dans une tente (rien ne se répand, la tribu est triste)
+1168|Faire prier le chamane (10 vivres)
+1169|Ne rien faire
+1170|Nuée de sauterelles
+1171|Le ciel s'est assombri: une nuée de sauterelles s'abat sur les champs.
+1172|Les chasser avec de la fumée (10 bois)
+1173|Attendre que ça passe
+1174|Fête de la récolte
+1175|Fête du printemps
+1176|La récolte est rentrée, l'hiver est à la porte. 
+1177|La neige a fondu, les troupeaux sont revenus. 
+1178|La tribu veut danser autour du foyer. Le travail s'arrête jusqu'à midi; bonheur, amitié et culture arrivent.
+1179|Faire la fête ({1} vivres)
+1180|Pas cette année
+1181|La voie de la tribu
+1182|Les anciens demandent quel esprit nous suivrons. Ce choix est définitif.
+1183|Querelle
+1184|Nouvelle dispute entre {1} et {2}. Le village se coupe en deux; chacun choisit son camp.
+1185|Faire la paix: offrir un festin (8 vivres)
+1186|Laisser parler les anciens
+1187|Ne pas s'en mêler
+1188|Famille en route
+1189|Une famille de {1} est arrivée à notre foyer. Elle apporte {2} vivres.{3}{4} Certains sont peut-être malades.
+1190| Il n'y a pas assez de place dans les huttes, on sera à l'étroit.
+1191| Attention: nos vivres ne dureront pas l'hiver.
+1192|Accepter
+1193|Donner des vivres et saluer (10)
+1194|Des étrangers affamés
+1195|Quelques étrangers sortis d'un hiver dur demandent à manger. En échange, ils offrent de partager ce qu'ils savent.
+1196|Donner des vivres (20)
+1197|Offrande aux esprits
+1198|L'hiver est proche, les anciens veulent une offrande aux esprits. La tribu l'attend.
+1199|Faire l'offrande (15 vivres)
+1200|Non
+1201|Plante qui soigne
+1202|Un cueilleur dit avoir vu des plantes qui soignent dans une vallée lointaine. Aller les chercher prend un jour.
+1203|Envoyer le cueilleur
+1204|Tant pis
+1205|Grande chasse
+1206|Les chasseurs ont vu un grand troupeau au loin. Le suivre rapporte beaucoup de viande mais c'est dangereux.
+1207|Partir en chasse
+1208|Ne pas risquer
+1209|Le vieux conteur

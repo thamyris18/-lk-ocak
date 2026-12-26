@@ -1,0 +1,318 @@
+3493|Nome da aldeia
+3494|Nome da aldeia: 
+3495|Cancelar
+3496|Pintar esta cena
+3497|Começar a primavera
+3498|Três formas de vencer
+3499|Entendi
+3500|Um deles basta para vencer o jogo.
+3501| Os três se completam na Idade do Bronze.
+3502|Entrar na nova era
+3503|{1} {1:pessoa|pessoas}, {2} {2:inverno|invernos}. Nova vida: {3}. {4}
+3504|Mais {1} {1:novidade|novidades} em Progresso. 
+3505|Agora são possíveis trocas e alianças com os vizinhos.
+3506|Metas finais: o monumento de pedra, {1} de cultura ou um ano de união com todos os vizinhos.
+3507|Outro mapa
+3508|no seu ritmo
+3509|calmo, sem ataques
+3510|invernos sempre duros
+3511|12 grandes caçadas
+3512|3 pessoas, 3 ataques
+3513|mesmo mapa para todos
+3514|nova era em 20 dias
+3515|abre com {1} {1:meta|metas}
+3516|Os cenários apagados se abrem quando você cumpre metas (agora {1}).
+3517| Menos doenças.
+3518| Sua aldeia atual fica em Jogos.
+3519|Hoje ({1}): {2}, em {3} {3:dia|dias}.{4}\nDificuldade Normal. Sua aldeia atual fica em Jogos.
+3520| Seu recorde: {1} {1:dia|dias}.
+3521|Pontos de legado: {1} (em uso {2}) · valem só para esta partida
+3522|O tutorial acabou. Agora a tribo é sua! As metas estão no painel Tribo.
+3523|Muito bem!
+3524|coletor
+3525|pedreiro
+3526|agricultor
+3527|rachador
+3528|Um aguadeiro não basta. Abra Ofícios e ponha mais um com +.
+3529|Escolha {1}: {2}.
+3530|Cabana
+3531|Escolha Roça: a menor custa {1}, as maiores custam mais.
+3532|A roça está pronta. Agora ponha um agricultor em Ofícios.
+3533|A roça está sendo aberta. Quando ficar pronta, ponha um agricultor em Ofícios.
+3534|Toque em + na linha Pedreiro.
+3535|Toque em + na linha Agricultor.
+3536|A roça está sendo aberta. Quando ficar pronta, + aparece na linha Agricultor.
+3537|Toque em + na linha Aguadeiro.
+3538|Antes tire um {1} com −, depois ponha um aguadeiro com +.
+3539|Feche o painel, 
+3540|· mais {1} {1:tarefa|tarefas}
+3541|{1} quer: {2}
+3542|Dar
+3543| se aproxima
+3544|Termine a lenheira
+3545|Construa uma lenheira
+3546|+2 de saber
+3547|História: {1}
+3548|Epopeia: {1}
+3549|+{1} de glória
+3550|+{1} de saber
+3551|+1 de saber
+3552|Livro da história
+3553|O grupo não pode partir: {1}.
+3554|Dias calmos por enquanto
+3555|As histórias começam no Mesolítico
+3556|Ganhos: 
+3557|Você vai ver aqui quando algo novo acontecer na aldeia.
+3558|Nenhuma história escrita ainda.
+3559|Epopeia: {1} · glória {2}/{3}
+3560|Metas da aldeia
+3561|Metas que mudam (vem outra quando uma se cumpre)
+3562|quando o inverno acabar
+3563|{1} {1:meta cumprida|metas cumpridas}
+3564|Mais {1} {1:meta se abre|metas se abrem} na nova era.
+3565|Erga o monumento de pedra
+3566|Erga o monumento de pedra (na Idade do Bronze)
+3567|Leve a cultura a {1}{2}{3}
+3568| (vale na Idade do Bronze)
+3569| · {1} {1:dia|dias} neste ritmo
+3570|Vitória da União completa
+3571|Todos os vizinhos na aliança · {1:falta|faltam} {1} {1:dia|dias} se ela durar
+3572|Alie-se a todos os vizinhos e mantenha isso por um ano
+3573|Lugares achados
+3574|{1} · a {2}
+3575|Suas paredes estão pintadas: dá cultura todo dia.
+3577|Que bom ver você
+3578|Continuar
+3579|Mercador
+3580|O mercador está aqui: troque
+3581|O que devo fazer agora?
+3582|Explorar
+3583|Conquistas
+3584|Para {1}, cumpra {2} {2:meta|metas} no total (agora {3}).
+3585|Situação
+3586|Vizinhos
+3587|Regras
+3588|Feitos
+3589|A aldeia agora se chama {1}.
+3590|Novo nome para {1}
+3591|Alguém na aldeia já tem esse nome.
+3592|Começar aqui
+3593|Mudar para cá
+3594|Outro lugar
+3595|Enviar caravana
+3596|Renomear
+3597|Novo nome da aldeia
+3598|Todos
+3599|Criança
+3600|Adulto
+3601|Ancião
+3602|Doente
+3603|{1} e mais {2} {2:pessoa|pessoas}
+3604|Ninguém neste grupo.
+3605|{1} {1:pessoa|pessoas} · {2} {2:lugar|lugares} em cabanas · {3} {3:mulher|mulheres}, {4} {4:homem|homens}
+3606|Chefe · 
+3607|{1} {1:ano|anos} · {2}
+3608|Dia {1} · {2} · {3}
+3609|{1} {1:aldeão|aldeões} · comida para {2} {2:dia|dias} · perigo: {3}
+3610|Meta do cenário: {1} ({2}/{3})
+3611|Últimos eventos:
+3612|· Dia {1}: {2}
+3613|Grande evento · 
+3614|O legado da tribo
+3615|Você venceu: {1}!
+3616|O tempo acabou: {1}
+3617|A aldeia viveu {1} {1:dia|dias} (ano {2}) · {3}
+3618|População {1} (máximo {2}) · {3}
+3619|{1} {1:meta|metas} · {2} {2:descoberta|descobertas} · {3} {3:grande caçada|grandes caçadas} · {4} de cultura{5}
+3620| (vitória da cultura)
+3621| (vitória da União)
+3622|{1} {1:ataque repelido|ataques repelidos} · {2} {2:troca|trocas} · {3} {3:recém-chegado|recém-chegados} · {4} {4:perda|perdas}
+3623|A epopeia começou: {1} {1:grande obra espera|grandes obras esperam} por você. Cada uma traz glória e eleva o título da tribo. Todas estão em Tribo › Situação.
+3624|Você pode continuar jogando com esta aldeia, se quiser.
+3625|\nPontos de legado: +{1} ({2} no total). Você pode escolher uma vantagem na próxima partida.
+3626|\nA meta de hoje foi cumprida em {1} {1:dia|dias}. Seu recorde: {2} {2:dia|dias}.
+3627|Não há mercador agora.
+3628|Fica mais {1} {1:dia|dias}. Aqui há minério de cobre e novas sementes.
+3629|Trocar
+3630|você tem {1}
+3631|sementes · 
+3632|{1:resta|restam} {1}
+3633|Falha ao restaurar
+3634|Parte da cópia voltou
+3635|Cópia restaurada
+3636|Os ajustes e as conquistas voltaram; não havia aldeia na cópia.
+3637|Não foi possível guardar sua aldeia atual
+3638|{1} · dia {2} · {3} {3:pessoa|pessoas}\nTalvez falte espaço no celular. Se você continuar, esta aldeia não poderá ser aberta de novo.
+3639|Seguir assim mesmo
+3640|Não foi possível abrir este jogo.
+3641|Cópia
+3642|Estatísticas
+3643|Modo foto
+3644|Fazer cópia / restaurar
+3645|Se você desinstalar o app, os jogos também serão apagados. Faça uma cópia de vez em quando: sua aldeia, os espaços, os pontos de legado e as conquistas cabem em um só código; ele é copiado para a área de transferência e gravado na pasta Downloads. Para trazer sua aldeia do navegador para cá, faça a cópia lá, copie o código e toque aqui em “Restaurar do código copiado”.
+3646|Navegadores de celular podem apagar os jogos de sites que você não abre há muito tempo. Faça uma cópia de vez em quando: sua aldeia, os espaços, os pontos de legado e as conquistas são baixados em um só arquivo, e o mesmo código é copiado para a área de transferência. Também ajuda quando você troca de celular.
+3647| As estações passadas estão incluídas; se sua aldeia for muito grande, elas ficam só no arquivo.
+3648|Fazer cópia (baixar arquivo)
+3649|Restaurar do arquivo
+3650|Restaurar do código copiado
+3651|Todos às armas! O trabalho parou, os aldeões estão lutando.
+3652|Os aldeões voltaram ao trabalho; só os caçadores lutam.
+3653|{1} · {2} {2:ano|anos}{3}
+3654|par {1}
+3655|pai
+3656|filhos 
+3657|Família: {1}
+3658|Por dentro: {1}{2}
+3659| · crise: 
+3660|Sonho: {1}
+3661|No pensamento: 
+3662|Amizades: {1}
+3663|Amizades: nenhuma ainda
+3664|Sem falar com: {1} (perto, trabalha mais devagar)
+3665|Trabalha agora perto de uma amizade: 10% mais rápido.
+3666|O diário ainda está vazio.
+3667|Teste: nada do que você faz aqui é salvo.
+3668|Sua aldeia é salva sozinha. Os espaços servem para aldeias separadas.
+3669|Voltar à minha aldeia salva
+3670|Começar um novo jogo salvo
+3671|Abrir
+3672|Espaço {1} aberto.
+3673|Salvo no espaço {1}.
+3674|A tribo se dispersou: não há aldeia para salvar.
+3675|Não foi possível salvar! Talvez falte espaço no celular.
+3676|Gravar no espaço {1}?
+3677|A aldeia do espaço será apagada: {1}\nNo lugar dela fica: {2} · dia {3} · {4} {4:pessoa|pessoas}
+3678|Gravar
+3679|Voltar no tempo
+3680|Salvo sozinho no começo de cada estação. Se você voltar, sua aldeia atual também fica guardada aqui.
+3681|Salvo sozinho no começo de cada estação. O primeiro registro é feito quando a estação muda pela primeira vez.
+3682|Aldeia deixada
+3683|Início: {1}
+3684|{1} · {2}ano {3}, dia {4} · {5} {5:pessoa|pessoas}
+3685|Voltar
+3686|{1}: volta feita.
+3687|Interface
+3688|Grande
+3689|Texto
+3690|Muito grande
+3691|Barra info
+3692|Só mensagens importantes
+3693|Música
+3694|Não
+3695|Setas na borda da tela
+3696|Sons
+3697|Pausar ao sair do jogo
+3698|Lento em painéis e no perigo
+3699|Vibração
+3700|Poupar bateria (30 quadros)
+3701|Noites escuras
+3702|Efeitos visuais
+3703|Dicas
+3704|Sombras longas
+3705|Brilho do fogo também de dia
+3706|Ajuda para vermelho e verde
+3707|Dia {1} · {2} · no máximo {3} {3:pessoa|pessoas}
+3708|{1} {1:descoberta|descobertas} · {2} {2:meta|metas} · {3} {3:grande caçada|grandes caçadas} · {4} {4:ataque repelido|ataques repelidos} · {5} {5:troca|trocas} · {6} {6:recém-chegado|recém-chegados}
+3709|Nenhuma perda.
+3710|Perdas ({1}): {2}
+3711|antes dos registros
+3712| (máximo {1})
+3713|O gráfico aparece depois de alguns dias.
+3714|{1} · {2} {2:pessoa|pessoas} · a {3}
+3715|Aliança
+3716|Relações
+3717|nós {1}, eles {2}
+3718|Rota de troca aberta: caravana em {1} {1:dia|dias}
+3719|Presente: 20 de comida
+3720|Paz: 30 de comida, 10 de couro
+3721|Rota de troca
+3722|Aliança
+3723|{1} {1:tribo ainda não achada|tribos ainda não achadas}: mande batedores ou uma expedição aos cantos do mapa.
+3724|Os ataques vêm do vizinho mais hostil; se todos forem amigos, só vem o grande ataque.
+3725|\nRota de troca: um mercado + 40 de madeira, 30 de pedra. Aliança: relações {1}+, 40 de comida, 10 de couro, 2 de minério de cobre. União: {2}/{3} {3:aliado|aliados}{4}.
+3726| ({1} {1:dia|dias} até a vitória da União)
+3727| (vitória da União quando todos ficam um ano na aliança na Idade do Bronze)
+3728|Toque de novo para atacar a tribo {1}. Se perdermos, morrem um ou dois guerreiros.
+3729|Idades: {1} {1:criança|crianças} · {2} {2:adulto|adultos} · {3} {3:ancião|anciãos}{4}
+3730| · mais idade: {1} ({2})
+3731|Chefe e linhagem
+3732|Chefe: {1}, {2} {2:ano|anos}{3} · {4}
+3733|A tribo está sem chefe: vai ser feita uma nova escolha.
+3734|A chefia está em expedição ou ainda sem escolha.
+3735|{1} (desde o dia {2})
+3736|{1} (dias {2}–{3})
+3737|Leis
+3738|Fixar esta lei (é para sempre)
+3739|já cabe uma nova lei
+3740|{1} {1:dia|dias} até uma nova lei
+3741|De cada par escolhe-se uma, e uma lei não pode ser desfeita. Fixadas {1} / {2} · {3}.
+3742|um novo lugar se abre na próxima era
+3743| · nossa lei
+3744|Nossa lei (desde o dia {1}).
+3745|Vire o celular de lado
+3746|Stone Age Village se joga na horizontal.
+3747|O depósito está cheio: sem espaço para {1}. Construa um novo depósito{2}.
+3748|Cercas, muros
+3749|Construções
+3750|Marcados
+3751|{1}: vai ser desmontado, aldeões livres virão.
+3752|{1}: desmonte feito, os materiais estão no chão.
+3753|{1} {1:outro|outros}
+3754|Reforço pronto: {1}.
+3755|Erga o monumento de pedra: {1} de madeira, {2} de pedra, {3} {3:lingote|lingotes} de bronze.
+3756|Erguido
+3757|Você já pode erguê-lo
+3758|Abre na Idade do Bronze
+3759|Junte {1} de cultura: faça cerimônias, construa totens e menires.
+3760|Completo
+3761|\n{1} {1:dia|dias} neste ritmo
+3762|União
+3763|Alie-se a todos os vizinhos e mantenha isso por um ano.
+3764|{1:falta|faltam} {1} {1:dia|dias}
+3765|{1} / {2} {2:aliado|aliados}
+3766|Você já pode começar pela cultura e pelos vizinhos.
+3767|Siga o que combina com sua aldeia.
+3768|Moendo grãos
+3769|Indo para a pedra de moer
+3770|primeira farinha moída
+3771|Assando pão
+3772|Indo para o forno
+3773|primeiro pão assado
+3774|Secando carne e peixe
+3775|Indo para o secadouro
+3776|primeira carne-seca
+3777|Fundindo minério
+3778|Indo para a fundição
+3779|primeiro lingote
+3780|Tecendo pano
+3781|Indo para o tear
+3782|primeiro tecido feito
+3783|Esticando e raspando pele crua
+3784|Indo para o curtume
+3785|primeiro couro feito
+3786|O forno precisa de lenha
+3787|Sem farinha: construa uma pedra de moer
+3788|A fundição precisa de lenha
+3789|guardado para a descoberta {1} ({2}/{3})
+3790|à espera de grãos (vêm da colheita)
+3791|à espera de lenha
+3792|à espera de farinha
+3793|à espera de pele crua (vem da caça)
+3794|à espera de carne e peixe
+3795|à espera de minério de cobre (de uma jazida ou do mercador)
+3796|à espera de fibra (roça de linho ou algodão)
+3797|farinha bastante
+3798|comida bastante, grãos guardados
+3799|a lenha é guardada para a fogueira
+3800|couro bastante
+3801|a carne de hoje é guardada para a mesa
+3802|carne-seca bastante
+3803|lingotes bastantes
+3804|tecido bastante
+3805|à espera de alguém
+3806|{1} de grãos · {2} / {3} de farinha · {4}
+3807|{1} de farinha · 4 de farinha + 1 de lenha = 6 de comida · {2}
+3808|{1} de carne crua e peixe · {2} de carne-seca (nunca estraga) · {3}
+3809|{1} de minério de cobre, {2} de estanho · {3} {3:lingote|lingotes} de cobre, {4} de bronze · {5}
+3810|{1} de fibra · {2} de tecido · {3}
+3811|{1} de pele crua · {2} de couro · {3}

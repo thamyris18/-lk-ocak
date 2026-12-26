@@ -1,0 +1,544 @@
+0|No fim da Era do Gelo, seis pessoas acendem sua primeira fogueira. Leve-as até a Idade do Bronze.
+1|Começar com o tutorial
+2|Eu escolho
+3|A fogueira ainda está acesa. Sua tribo espera por você.
+4|Continuar
+5|Nova tribo
+6|Jogos
+7|Ajustes
+8|Cópia
+9|{1}Dia {2} · {3}
+10|{1} {1:dia|dias}
+11|inverno
+12|Dia {1}: {2}
+13|O curral está cheio: o pastor abateu um animal que sobrava ({1}). A carne e a pele vão para o depósito.
+14|Acabou a palha do curral: os animais têm fome e não dão leite. A palha sobra da colheita de grãos.
+15|{1} morreu de fome.
+16|Nasceu no curral: {1}.
+17|cabrito
+18|No curral: 
+19|Um lobo entrou no curral e levou um animal: {1}! Cerque o curral ou construa uma torre.
+20|{1} {1:cabra|cabras}, {2} {2:ovelha|ovelhas}{3}
+21|, um boi
+22|{1} · {2} de palha · {3}
+23|os animais têm fome!
+24|cuidados de hoje feitos
+25|esperando o pastor
+26|Areia na argila
+27|cerâmica {1}% mais rápida
+28|Areia fina vai ser misturada à argila para os potes não racharem no fogo.
+29|Anzol de osso
+30|pesca {1}% mais rápida
+31|Um osso fino vai ser afiado nas duas pontas e preso à linha.
+32|Ler pegadas
+33|caça {1}% mais rápida
+34|Qual pegada é fresca, qual animal está ferido: os jovens vão aprender na floresta.
+35|Cesto nas costas
+36|coleta {1}% mais rápida
+37|Vai ser trançado um cesto de varas de salgueiro que deixa as duas mãos livres.
+38|Cabo com encaixe
+39|corte de madeira {1}% mais rápido
+40|A lâmina do machado vai ser encaixada no cabo, em vez de amarrada com couro.
+41|Rachar pedra com cunha
+42|corte de pedra {1}% mais rápido
+43|Uma cunha seca entra na fenda e é molhada: a madeira incha e racha a pedra.
+44|Escolher sementes boas
+45|trabalho na roça {1}% mais rápido
+46|A cada colheita as maiores espigas vão ser separadas, e só elas vão ser semeadas.
+47|Palha no barro
+48|construção {1}% mais rápida
+49|Barro de parede amassado com palha não racha ao secar.
+50|Assobio do pastor
+51|pastoreio {1}% mais rápido
+52|O rebanho vai aprender o que cada assobio quer dizer: vire, pare, venha.
+53|Polir a pedra
+54|ofícios {1}% mais rápidos
+55|A ferramenta talhada vai ser alisada com areia molhada.
+56|Pomada de resina
+57|{1}% menos doenças
+58|Resina de pinheiro, cinza e ervas vão ser fervidas juntas.
+59|Fumaça na carne
+60|{1}% menos comida estragada
+61|A comida guardada na fumaça da fogueira demora mais a estragar.
+62|Brasa sob a cinza
+63|{1}% menos lenha no inverno
+64|A brasa coberta de cinza à noite fica viva até de manhã.
+65|Prateleiras suspensas
+66|{1}% mais espaço
+67|Prateleiras suspensas vão ser amarradas ao teto dos depósitos.
+68|Atalhos
+69|todos andam {1}% mais rápido
+70|Marcas vão ser talhadas nas árvores para todos saberem o caminho mais curto.
+71|Novas melodias
+72|humor de todos +{1}
+73|À noite, uma melodia nova vai ser tocada junto ao fogo.
+74|Tinta de raiz
+75|+{1} de cultura a cada 5 dias
+76|O vermelho vai sair das raízes, e o amarelo, das cascas.
+77|Abre no Mesolítico
+78|termine antes a busca atual
+79|falta saber: {1}
+80|é preciso {1} de {2}
+81|não há adultos na aldeia
+82|Trabalho começado: {1}.
+83|{1} começou a trabalhar: {2}. Leva {3} {3:dia|dias}.
+84|{1} assume o trabalho inacabado: {2}.
+85|. {1} foi além do esperado
+86|. No caminho surgiu outra ideia: {1}, {2}
+87|Achou um novo jeito de fazer
+88|{1}: ensinou algo novo à aldeia.
+89|A busca terminou. {1}.
+90|{1} mostrou à aldeia um novo jeito: {2}.
+91|Os mestres propõem três caminhos, escolha um. Eles trabalham nisso sem largar o próprio ofício; o ganho é pequeno, mas dura para sempre.
+92|{1:Falta|Faltam} {1} {1:dia|dias}. No fim: {2}.
+93|Iniciar
+94|{1} · {2} {2:dia|dias}
+95|Todos os caminhos
+96|{1}/{2} {2:nível|níveis}  
+100|A macieira deu os primeiros frutos: os coletores vão colhê-los.
+101|{1} colheu o primeiro mel. O mel vai para a mesa e para a cura.
+102|{1} de mel na colmeia · {2} no depósito{3}
+103| · {1} por dia
+104| · as abelhas trabalham na primavera e no verão
+105|{1}: dá frutos daqui a {2} {2:dia|dias}.
+106|Muda
+107|Árvore jovem
+108|{1} {1:maçã|maçãs} nos galhos
+109|Dá {1} {1:maçã|maçãs} a cada outono{2}
+110|; mais {1} com uma colmeia por perto
+111|Uma família sem lar vaga pelo vale. Se tivéssemos uma cabana vazia, ela viria para a nossa fogueira.
+112|A família que viu a fumaça
+113|{1} viu a fumaça da nossa fogueira e está à nossa porta. Traz comida ({2}) e muita vontade de trabalhar.
+114|Um casal com filhos
+115|Um jovem casal
+116|Receber junto ao fogo
+117|Dar comida e se despedir (5)
+118|Mandar embora
+119|Demos comida à família e nos despedimos. A tribo sente orgulho.
+120|Mandamos a família embora.
+121|Não tínhamos comida para dar, a família partiu de mãos vazias.
+122| com a criança {1}
+123|{1} e {2}
+124|Viu a fumaça da nossa fogueira e veio com a família.
+125|{1} se juntou a nós.
+126|Chegou a primeira família que viu nossa fumaça: {1}.
+127|Soube que passamos o primeiro inverno e veio.
+128|Correu a notícia de que passamos o inverno: {1} trouxe mantimentos e entrou na tribo.
+129|Conversando
+130|Jogando ossinhos
+131|Talhando madeira
+132|Descansando um pouco
+133|Contando um conto às crianças
+134|Ouviu um conto dos anciãos
+135|Contou um conto às crianças
+136|Ouvindo um conto
+137|Ajudou carregando água
+138|Ajudou colhendo frutinhas
+139|Aprendeu o ofício com {1}
+140|Virou aprendiz de {1}.
+141|Lança com ponta de osso
+142|Lança com ponta de sílex
+143|Lança com ponta de cobre
+144|Lança com ponta de bronze
+145|Lança
+146|Luta de perto; +1 de dano contra mamute, rinoceronte, bisão e urso. Pode ser usada com escudo.
+147|Arco com flechas de osso
+148|Arco com flechas de sílex
+149|Arco com flechas de cobre
+150|Arco com flechas de bronze
+151|Arco
+152|Acerta de longe; o melhor para a caça e as torres. Ocupa as duas mãos, sem escudo.
+153|Clava de pedra
+154|Clava de sílex
+155|Clava de cobre
+156|Clava de bronze
+157|Clava
+158|+1 de dano contra invasores; é preciso chegar perto. Pode ser usada com escudo.
+159|Funda
+160|Atira pedras de longe; fraca, mas barata: só 1 couro.
+161|Vara de ponta queimada
+162|pedra
+163|sílex
+164|lingote de cobre
+165|lingote de bronze
+166|A arma quebrou: {1}.
+167|{1} ficou sem arma: quebrou ({2}).
+168|{1} ficou sem arma: quebrou ({2}). As armas se gastam; um ferramenteiro na oficina conserta as gastas antes que quebrem.
+169|A armadura se desfez.
+170|O escudo quebrou.
+171|A armadura foi consertada.
+172|Arma consertada: {1}.
+173|O escudo foi consertado.
+174|A primeira arma saiu da oficina: {1}. Cada caçador e cada vigia leva a sua; você pode escolhê-la em “Arma” no cartão do aldeão.
+175|Escudo de couro
+176|Recebeu uma arma nova: {1}.
+177| (estado {1})
+178|, escudo ({1})
+179|armadura de escamas de cobre
+180|armadura de couro
+181| · dano {1}
+182|{1} {1:guerreiro|guerreiros} · {2} com arma · {3} com armadura · {4} com escudo
+183|{1} {1:arma ou escudo está|armas ou escudos estão} para quebrar: ponha um ferramenteiro em Ofícios para consertar.
+184|{1} {1:guerreiro só tem|guerreiros só têm} uma vara: construa uma Oficina, lá se fazem as armas.
+185|{1} {1:guerreiro está|guerreiros estão} sem arma: ponha um ferramenteiro em Ofícios.
+186|{1} e {2} vão se casar: a festa é hoje à noite, junto ao fogo!
+187|{1} e {2} se casaram junto ao fogo.
+188|O casamento começou: {1} e {2} de mãos dadas, a aldeia em volta do fogo.
+189|{1} toca flauta junto ao fogo, {2} acompanha no tambor.
+190|Flauta e tambor soaram junto ao fogo pela primeira vez.
+191|Primavera
+192|Verão
+193|Outono
+194|Inverno
+195|Cabana
+196|Lar para 3: as famílias moram juntas. Quem não tem casa dorme junto à fogueira.
+197|Roça
+198|Você desenha o tamanho: quanto maior, mais comida. 4 quadrados custam 10 de madeira. Não se semeia no inverno.
+199|Poço
+200|Água limpa: dispensa o riacho e não causa doença. Dá 90 de água por dia (45 na seca). Rega as roças próximas.
+201|Depósito
+202|O espaço para cada bem é limitado. Um depósito abre espaço para 240 de madeira, pedra e comida, 40 dos outros bens (couro, osso, lingotes…) e 90 de água. Quando encher, construa outro.
+203|Lenheira
+204|Aqui a madeira é rachada e empilhada: 1 de madeira dá 2 de lenha. Madeira inteira não queima: a fogueira cozinha todo dia e aquece a aldeia no inverno. Construa antes do primeiro inverno.
+205|Trilha
+206|Os aldeões andam mais rápido nas trilhas. Toque quadrado por quadrado para desenhar.
+207|Ponte
+208|Permite atravessar o riacho e acha as duas margens sozinha (até 8 quadrados). Lobos e invasores também passam por ela.
+209|Parquinho
+210|De dia as crianças brincam no balanço e na gangorra e pulam nos troncos. Criança que brinca é mais feliz.
+211|Portão
+212|Abre quando os aldeões chegam, fica fechado para lobos e invasores. Com um portão, os aldeões passam por ele em vez de pular o muro.
+213|Dique
+214|Protege da cheia da primavera os três quadrados em volta. Construa na margem do rio; dá para andar por cima.
+215|Píer
+216|Na ponta dele se pesca mais. Quando a tribo conhece a jangada, um barco fica amarrado ali: o pescador sai e volta carregado.
+217|Colmeia
+218|Dá mel na primavera e no verão; mais com flores, roças ou macieiras por perto. O mel vai para a mesa, a cura e os banquetes.
+219|Macieira
+220|Cresce em um ano e depois dá maçãs todo outono. Uma colmeia por perto aumenta a colheita.
+221|Tocha
+222|Ilumina em volta à noite. Uma aldeia enfeitada é mais alegre: cada enfeite diferente ajuda um pouco.
+223|Canteiro
+224|Flores cercadas de pedras. Sob a neve no inverno, floridas de novo na primavera.
+225|Banco de tora
+226|Aqui quem está sem fôlego senta lado a lado e descansa.
+227|Estandarte
+228|Uma bandeira de pele com um sol pintado em ocre.
+229|Poste de chifres
+230|Crânio de bisão, penas e contas: o amuleto dos caçadores.
+231|Paliçada
+232|Difícil para os invasores quebrarem; os aldeões passam, os lobos não. Toque quadrado por quadrado para desenhar.
+233|Muro de pedra
+234|O muro mais difícil para os invasores quebrarem. Toque quadrado por quadrado para desenhar.
+235|Torre de vigia
+236|O vigia atira de longe nas ameaças. As flechas são limitadas (30): são feitas na oficina e levadas à torre; quando acabam, a torre mostra “!”. Afasta os lobos.
+237|Monumento de pedra
+238|O legado da tribo, sua maior obra: também pede 30 lingotes de bronze (de cobre e estanho, na Fundição). Termine-o e você vence o jogo.
+239|Fosso de lobos
+240|Mata o lobo que cai nele, fere gravemente ursos e invasores. Depois é armado de novo. Cada fosso afasta um pouco os lobos (até 4).
+241|Cerca
+242|Barra os lobos, os aldeões passam. Toque quadrado por quadrado para desenhar.
+243|Casa de caça
+244|Abre lugar para 2 caçadores. Eles caçam cervos e mamutes e enfrentam as ameaças.
+245|Casa de pesca
+246|Construída junto à água. Abre lugar para 2 pescadores.
+247|Olaria
+248|Aqui se fazem potes de argila. Cada pote evita que 20 de comida estrague.
+249|Oficina
+250|Faz ferramentas, lanças, arcos, clavas, fundas, escudos e flechas para as torres. As ferramentas aceleram todo o trabalho; cada guerreiro recebe sua arma aqui.
+251|Casa de costura
+252|Roupas, agasalhos e armaduras são costurados com couro, tecido e lã. No inverno, aldeões sem roupa passam frio e adoecem.
+253|Secadouro
+254|Aqui se secam carne e peixe: 5 de carne dão 4 de carne-seca. A carne-seca nunca estraga e dura o inverno. Com a Defumação, vira defumadouro.
+255|Casa de cura
+256|Os doentes descansam aqui (4 leitos). Com ervas curativas, o curandeiro sempre cura; sem ervas, o cuidado só funciona metade das vezes.
+257|Pedra de moer
+258|Aqui os grãos viram farinha. O forno transforma a farinha em pão.
+259|Forno
+260|O pão é feito de farinha: 4 de farinha e 1 de lenha dão 6 de comida. Alimenta uma vez e meia mais que o mingau.
+261|Curtume
+262|Aqui as peles cruas da caça são esticadas e raspadas. Roupas, armaduras, escudos e arcos pedem couro pronto, não pele crua.
+263|Casa de ervas
+264|Os herboristas trazem ervas curativas do mapa e as secam aqui (cabem 80). O curandeiro trata doentes e feridos com elas. No inverno não crescem ervas: colha antes.
+265|Totem
+266|Respeito pelos ancestrais: dá alegria e saber.
+267|Curral
+268|O pastor amansa cabras e ovelhas, ordenha e tosquia todo dia e abate as que sobram. Precisa de palha no inverno (sobra da colheita de grãos). Cerque-o contra os lobos.
+269|Casa do mateiro
+270|Os mateiros plantam mudas na área marcada (9×9 quadrados) e cortam as crescidas: a madeira nunca acaba. Os lenhadores não entram ali.
+271|Fundição
+272|Aqui o minério é derretido: 1 de minério de cobre e 2 de lenha dão 3 lingotes de cobre; na Idade do Bronze, bronze com estanho. Pontas, ferramentas e armaduras de cobre e bronze pedem lingotes.
+273|Tear
+274|A fibra de linho e algodão vira tecido aqui (2 de fibra por tecido). A roupa é costurada de tecido; o couro fica para os guerreiros.
+275|Cemitério
+276|Os mortos são enterrados aqui: o luto é mais curto e nenhuma doença se espalha.
+277|Tenda do xamã
+278|O xamã conduz rituais e cerimônias (chuva, caça, cura, ancestrais; depois também banquete, contos e cerimônia das pedras) e cria cultura.
+279|Menir
+280|O orgulho da tribo: dá cultura e um pouco de alegria todo dia.
+281|Mercado
+282|Abre rotas de troca com vizinhos amigos: caravanas trazem bens com frequência. Crie rotas e alianças em Vizinhos, no painel Tribo.
+283|Fogueira
+284|O coração da tribo.
+285|Lenhador
+286|Corta árvores
+287|Pedreiro
+288|Quebra rochas; traz cobre, obsidiana e sal das jazidas conhecidas
+289|Coletor
+290|Colhe frutinhas dos arbustos
+291|Aguadeiro
+292|Traz água do riacho ou do poço
+293|Agricultor
+294|Semeia e colhe as roças
+295|Caçador
+296|Caça cervos, enfrenta lobos
+297|Pescador
+298|Pesca a partir da casa junto à água
+299|Rachador
+300|Racha madeira e empilha lenha para o inverno
+301|Mateiro
+302|Planta mudas e corta árvores na área marcada
+303|Moleiro
+304|Transforma grãos em farinha
+305|Padeiro
+306|Faz pão com farinha
+307|Charqueador
+308|Seca carne e peixe
+309|Tecelão
+310|Tece pano com fibra
+311|Fundidor
+312|Funde minério em lingotes
+313|Curtidor
+314|Estica e raspa peles cruas
+315|Cava argila, faz potes
+316|Ferramenteiro
+317|Faz ferramentas, armas, escudos e flechas para as torres
+318|Costureiro
+319|Costura roupas, agasalhos e armaduras
+320|Herborista
+321|Colhe e seca ervas curativas
+322|Curandeiro
+323|Trata doentes e feridos com ervas
+324|Pastor
+325|Amansa, ordenha, tosquia e abate animais
+326|Xamã
+327|Conduz rituais, cria cultura
+328|Vigia
+329|Vigia da torre e atira flechas
+330|Madeira
+331|Pedra
+332|Coleta
+333|Lavoura
+334|Caça
+335|Pesca
+336|Cerâmica
+337|Obras
+338|Ofícios
+339|Cura
+340|Pastoreio
+341|Chuva
+342|Seca
+343|Inverno duro
+344|Ferramentas de osso
+345|Libera a Oficina: ferramentas aceleram todo o trabalho, e os guerreiros ganham lanças com ponta de osso.
+346|Roupas de pele
+347|Libera o Curtume e a Casa de costura: as peles cruas são curtidas e viram roupas. Roupas protegem do frio do inverno. A oficina pode fazer fundas.
+348|Secar comida
+349|Libera o Secadouro: carne e peixe são secos, e a carne-seca nunca estraga.
+350|Ervas curativas
+351|Libera a Casa de cura e a Casa de ervas: as ervas são colhidas e curam os doentes.
+352|Cavar poços
+353|Libera o Poço: água limpa por perto; as roças próximas são regadas.
+354|Espírito ancestral
+355|Libera o Totem e a Tenda do xamã. No dia seguinte a tribo escolhe uma fé.
+356|Amansar cães
+357|Um cão vem para cada casa de caça; os cães lutam ao lado dos caçadores.
+358|Mesolítico
+359|Nova era: sílex, animais mansos, arco e flecha. A tribo começa a se fixar: um terço mais de peixe, roças um pouco melhores.
+360|Ferramentas de sílex
+361|Ferramentas melhores: trabalho 30% mais rápido, duram 15 dias. A oficina faz clavas de pedra contra invasores.
+362|Amansar animais
+363|Libera o Curral: cabras e ovelhas. E também a Colmeia: mel.
+364|Arco e flecha
+365|A oficina faz arcos (2 de madeira, 1 couro, 1 osso): caçadores e vigias acertam de longe. Libera a Torre de vigia.
+366|Arte
+367|Libera o Menir. A cultura se acumula; a tribo que chega a 30.000 de cultura na Idade do Bronze vence.
+368|Paliçada
+369|Libera a Paliçada e a Ponte; os invasores também têm muito mais trabalho para quebrar as cercas.
+370|Pão
+371|Libera a Pedra de moer e o Forno: grãos viram farinha, farinha vira pão. O pão alimenta uma vez e meia mais que o mingau (4 de grãos dão 6 de comida).
+372|Defumação
+373|O Secadouro pode virar Defumadouro: carne e peixe secam na fumaça duas vezes mais rápido, sem perda.
+374|Jangada
+375|Os pescadores vão de jangada às águas fundas: um quarto mais de peixe. Aldeias com píer ganham um barco.
+376|Mestria em pontas
+377|A oficina põe pontas de sílex (das rochas) em lanças, flechas e clavas: +1 de dano, duram 1,5 vez mais. A caça fica 15% mais rápida.
+378|Saber das plantas
+379|Todos sabem que erva serve para quê: 35% menos mortes por doença, e cada moita dá 3 ervas em vez de 2.
+380|Calendário
+381|A lua e as estrelas dizem quando semear: as plantas crescem 10% mais rápido, e as colheitas são 10% maiores.
+382|Neolítico
+383|Nova era: arado e tecelagem. A tribo se volta para a lavoura e o pastoreio: as roças dão tudo o que podem, a coleta e a caça ficam mais lentas.
+384|Arado
+385|As roças são aradas: as colheitas crescem um quarto. Se o pastor amansar um bisão para o curral, um boi puxa o arado e o ganho passa da metade.
+386|Tecelagem
+387|Libera o Tear: a fibra de linho e algodão vira tecido, e com ele se fazem roupas. Sem tecido, a roupa gasta só 1 couro em vez de 2.
+388|Armadura de couro
+389|Os costureiros fazem armaduras com o couro que sobra das roupas. Caçadores e vigias com armadura sofrem metade do dano.
+390|Agasalho de pele
+391|Agasalhos quentes são costurados (2 de lã ou 3 de couro): quem os usa não passa frio nem no inverno duro e não fica lento na neve.
+392|A oficina estica couro sobre uma armação de madeira (2 de madeira, 2 de couro): guerreiros com lança e clava sofrem 25% menos dano.
+393|Vida fixa
+394|As cabanas podem virar casas longas (para 5 pessoas).
+395|Celeiro
+396|Os depósitos podem virar celeiros: cada um evita que 50 de comida estrague.
+397|Adubo
+398|A terra das roças perto de um curral fica mais rica a cada dia.
+399|Idade do Cobre
+400|Pede 6 de minério de cobre (do mercador ou de um veio de cobre). Libera a Fundição. Mineração e trocas: a pedra quebra mais rápido, o mercador vem o dobro de vezes.
+401|Animais de carga
+402|Com animais no curral, quem carrega anda 30% mais rápido e leva metade a mais.
+403|Pontas de cobre
+404|Pede 3 de minério de cobre. A oficina põe pontas de cobre em lanças, flechas e clavas (1 lingote de cobre): mais +1 de dano, e duram mais.
+405|Escamas de cobre
+406|Pede 3 de minério de cobre. Escamas de cobre são costuradas na armadura (1 lingote de cobre): quem a usa sofre só um terço do dano.
+407|Rotas de troca
+408|Libera o Mercado. Rotas de troca (caravanas) e alianças com vizinhos amigos; na Idade do Bronze, um ano de aliança com todos os vizinhos traz a vitória da união.
+409|Idade do Bronze
+410|Pede 6 de cobre e 6 de estanho (o estanho vem dos mercadores, de um vizinho mercador e das expedições). O cobre é fundido com estanho: a era dos artesãos e guerreiros; todo trabalho é 10% mais rápido.
+411|Ferramentas de bronze
+412|Pede 2 de cobre, 2 de estanho. As ferramentas são de bronze: trabalho mais rápido, duram 25 dias.
+413|Pontas de bronze
+414|Pede 2 de cobre, 3 de estanho. A oficina faz pontas de bronze para lanças, flechas e clavas: mais +1 de dano, as mais duráveis.
+415|Roda e carroça
+416|Quem leva carga anda 20% mais rápido.
+417|Selos e sinais
+418|+2 de saber a cada 5 dias; cada troca com os mercadores pode ser feita mais uma vez.
+419|Caçadores e coletores
+420|Coleta 25% mais rápida, 25% mais carne; as roças dão grãos selvagens, e pouco.
+421|Primeiros a se fixar
+422|Coleta 10% mais rápida, 25% mais carne, um terço mais de peixe; roças um pouco melhores.
+423|Agricultores e pastores
+424|As roças dão tudo o que podem; curral e arado alimentam a aldeia. Acaba a fartura extra da coleta e da caça.
+425|Mineiros e mercadores
+426|A pedra quebra um terço mais rápido, o mercador vem o dobro de vezes; as roças dão tudo o que podem.
+427|Artesãos e guerreiros
+428|Todo trabalho 10% mais rápido, a pedra quebra rápido, o mercador vem muito e traz estanho.
+429|Casa longa
+430|para 5 pessoas
+431|protege 50 de comida
+432|Defumadouro
+433|seca duas vezes mais rápido, sem perder carne; 1 de lenha a cada 5 de carne
+434|Mestre da Madeira
+435|Mestre da Pedra
+436|Mestre da Coleta
+437|Mestre da Roça
+438|Mestre da Caça
+439|Mestre da Pesca
+440|Mestre da Olaria
+441|Mestre das Obras
+442|Mestre do Ofício
+443|Mestre da Cura
+444|Mestre do Rebanho
+445|Coleta
+446|coleta {1}% mais rápida
+447|caça e pesca {1}% mais rápidas
+448|plantio e colheita {1}% mais rápidos
+449|Mestria em obras
+450|obras, madeira e pedra {1}% mais rápidas
+451|Saber da cura
+452|Tradição da fogueira
+453|{1}% menos lenha no inverno e comida estragada
+454|Parte do caçador
+455|Caça e pesca 15% mais rápidas; os outros emburram
+456|O caçador fica com a maior parte: caça e pesca 15% mais rápidas, a gestão mantém um caçador a mais; quem não caça emburra um pouco.
+457|Panela comum
+458|Metade do estresse nas crises; caça 8% mais lenta
+459|Cada bocado é dividido por igual: em tempos difíceis o estresse cresce pela metade; caça e pesca 8% mais lentas.
+460|Respeito aos anciãos
+461|Vivem muito e ensinam, mas trabalham devagar
+462|Os anciãos são cuidados: 25% menos mortes por velhice, os mestres ensinam todo dia; os anciãos trabalham mais devagar.
+463|Todos trabalham
+464|Anciãos rendem como jovens, mas vivem menos
+465|Os anciãos trabalham tão rápido quanto os jovens; 20% mais mortes por velhice.
+466|Entregar à terra
+467|Enterros trazem cultura e paz; pede um cemitério
+468|Cada enterro traz mais cultura e paz; um corpo sem enterro dói mais.
+469|Queimar os mortos
+470|Sem cemitério, sem doença; sem cultura
+471|Os mortos são queimados onde caem (8 de lenha): não é preciso cemitério (nem para a próxima era), sem doença; sem cultura.
+472|Porta aberta
+473|Chega gente sempre; o dobro do risco de doença
+474|Chega gente nova mais vezes e em grupos maiores; o risco de alguém vir doente dobra.
+475|Fogueira fechada
+476|Ninguém chega; 30% menos doenças, mais bebês
+477|Ninguém de fora chega (nem por cartas, nem na grande migração); 30% menos doenças, nascem bebês mais vezes.
+478|Mesa partilhada
+479|40% menos estresse; 5% mais comida
+480|Todos comem bem: o gasto de comida sobe 5%, o estresse cresce 40% mais devagar.
+481|Vida simples
+482|10% menos comida gasta; o humor cai
+483|Come-se pouco: o gasto de comida cai 10%, o humor fica baixo.
+484|Lei do guerreiro
+485|Golpes +1 mais fortes; os vizinhos se afastam
+486|Golpes +1 mais fortes; os vizinhos desconfiam de nós, as relações ficam 10 mais baixas.
+487|Lei da paz
+488|Vizinhos amigos, poucos ataques; dano −1
+489|As relações com os vizinhos ficam 20 mais altas; os ataques são mais raros (1,5 vez o intervalo) e menores em 1; não podemos atacar vizinhos, dano −1.
+490|nível máximo
+491|próximo nível na próxima era
+492|A tradição ficou mais forte: {1}, nível {2} ({3}).
+493|Prece da chuva
+494|Acaba com a seca, traz chuva.
+495|Feitiço da caça
+496|Caça 30% mais rápida por 2 dias.
+497|Cerimônia de cura
+498|Cura uma pessoa doente, menos doenças por 2 dias.
+499|Honrar os ancestrais
+500|A tribo se alegra, vêm saber e cultura.
+501|Banquete
+502|A tribo se reúne: +20 de cultura, alegria, +5 nas relações com os vizinhos.
+503|Contos
+504|Os anciãos contam o que sabem: cada ponto de saber vira 5 de cultura (+40 por 8 de saber). Depois do Neolítico dá para repetir a cada 2 dias e conta de uma vez um terço do saber guardado (até 40).
+505|Cerimônia das pedras
+506|Grandes pedras são erguidas: +40 de cultura, +1 de saber.
+507|Espírito do Urso
+508|caça forte e rápida, lavoura um pouco fraca
+509|Mãe Terra
+510|colheitas ricas, muitos bebês, caça um pouco fraca
+511|Espírito da Águia
+512|vigias atiram longe, as obras acabam logo, os invernos são mais frios
+513|Vale ameno
+514|Equilibrado: floresta, rocha, riacho.
+515|Beira do lago
+516|Muita água e peixe; menos terra.
+517|Terras altas
+518|Muita pedra; poucas árvores e pouca água.
+519|Mata fechada
+520|Muita madeira e frutinhas; pouca pedra.
+521|Estepe fria
+522|Poucas árvores e frutinhas; invernos duros.
+523|Caverna
+524|Uma caverna funda na rocha. Com as paredes pintadas, dá cultura todo dia.
+525|Ruína antiga
+526|As pedras caídas de uma aldeia muito antiga. Encontrá-la trouxe saber.
+527|Poço de ocre
+528|Terra de tinta vermelha: um pouco de cultura todo dia, festas mais bonitas.
+529|Fonte de sal
+530|O pedreiro vai lá e recolhe sal. Com sal no depósito, a comida estraga pela metade.
+531|Jazida de obsidiana
+532|Pedra de vidro negro: depois do Mesolítico, o pedreiro vai cavar e traz 5 de sílex por vez.
+533|Veio de cobre
+534|Rochas com veios verdes: depois do Neolítico, o pedreiro vai cavar e traz 2 de minério por vez.
+535|Carregar água
+536|Colher comida
+537|Cortar madeira
+538|Quebrar pedra
+539|Pouco
+540|Normal
+541|Muito
+542|Valente
+543|sofre menos ferimentos na luta, não foge com dor
+544|Diligente
+545|trabalha 15% mais rápido
+546|Molenga

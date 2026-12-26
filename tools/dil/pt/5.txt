@@ -1,0 +1,512 @@
+2340|Pintar esta noite nas paredes: ganhe 50 de cultura
+2341|O filhote correu e se aninhou na mãe. A velha leoa olhou o grupo por muito tempo. Ninguém se mexeu. Então ela virou a cabeça e entrou na toca. {u} sussurrou: “Ela nos reconheceu.”
+2342|Deixar uma parte para ela todo ano
+2343|Prometemos deixar uma parte para Garra Negra todo ano.
+2344|A parte prometida: trazer 3 caças
+2345|Pintar esta noite nas paredes
+2346|Pintamos nas paredes a noite em que encontramos a leoa.
+2347|Ganhe 50 de cultura para as pinturas
+2348|A guarda silenciosa
+2349|No inverno a primeira alcateia chegou perto da aldeia. Aquele velho rugido subiu do escuro e os lobos se espalharam. Garra Negra agora ronda nossa divisa.
+2350|A pele de Garra Negra
+2351|A grande pele negra foi pendurada na casa de caça. Os jovens não saem para caçar sem tocá-la. {u} soltou os filhotes além da montanha com as próprias mãos.
+2352|Deixar uma parte da carne para o escuro
+2353|Garra Negra virou a guarda silenciosa da nossa divisa. Os lobos vêm menos.
+2354|Cantar a canção dos caçadores
+2355|A pele de Garra Negra dá força aos caçadores.
+2356|Marcas de mãos
+2357|As mãos na parede
+2358|Brincando, {c} achou uma gruta entre as rochas. A parede está coberta por centenas de marcas de mãos vermelhas. À mãozinha lá embaixo falta o dedo mínimo. {y} ouviu isso e escondeu a mão: nela também falta um.
+2359|Acender uma tocha e entrar
+2360|Partimos para achar a gruta cheia de marcas de mãos.
+2361|Enviar um grupo à caverna das mãos
+2362|Não perturbar o lugar dos antigos
+2363|Pusemos pedras na boca da caverna e deixamos os antigos em paz.
+2364|O que a tinta conta
+2365|À luz da tocha, as pinturas ganharam ordem: primeiro uma aldeia, depois um rio que sobe, gente fugindo e, por fim, uma pedra com um broto desenhado. {y} pôs a mão trêmula sobre a marca pequena. Encaixou direitinho.
+2366|Procurar a pedra do broto
+2367|Partimos para achar a pedra do broto.
+2368|Enviar um grupo à pedra do broto
+2369|Deixar antes nossas próprias mãos
+2370|Deixamos as marcas das nossas mãos ao lado das antigas.
+2371|Ganhe 40 de cultura para as marcas de mãos
+2372|Debaixo da pedra
+2373|Debaixo da pedra do broto havia um pote, com a boca selada com argila, cheio de sementes. Na argila há outra marca de mão pequena. Quem o escondeu queria que um dia fosse achado.
+2374|Quando nossa tinta secou, {c} gritou: as mãos antigas apontam todas para o mesmo lado! Naquela direção havia uma pedra com um broto desenhado e, debaixo dela, um pote selado com argila. Estava cheio de sementes.
+2375|Semear na nossa própria roça
+2376|Semeamos as sementes dos antigos na nossa roça.
+2377|Fazer 3 colheitas com as sementes antigas
+2378|Dar metade aos vizinhos
+2379|Dividimos as sementes dos antigos com as fogueiras vizinhas.
+2380|Separar 100 de comida para o banquete
+2381|O dedo que falta
+2382|Por fim {y} contou a história: “Na noite em que o rio transbordou, minha mãe me tirou desta caverna nas costas. Perdi o dedo naquela noite. Ela sempre dizia: deixe uma marca, para achar o caminho de volta.” Ninguém falou em volta do fogo.
+2383|Pintar a caverna de novo
+2384|Renovamos com ocre as marcas de mãos apagadas.
+2385|Canções do ocre: ganhe 60 de cultura
+2386|Erguer uma pedra em nome da mãe
+2387|Erguemos a pedra das mães na boca da caverna.
+2388|Separar 90 de pedra para a pedra das mães
+2389|Novas mãos
+2390|A aldeia inteira se reuniu na caverna. Da pessoa mais velha à mais nova, todos molharam a mão na tinta e a apertaram na parede. {y} foi por último e deixou sua marca ao lado da mão da mãe.
+2391|A aldeia inteira se reuniu na caverna, e os vizinhos a quem demos sementes também vieram. Todos apertaram a mão na parede; agora estão ali as mãos de três fogueiras. {y} deixou sua marca ao lado da mão da mãe.
+2392|Que cada recém-nascido também deixe a sua
+2393|A mão de cada recém-nascido é marcada na parede da caverna. Ninguém é esquecido.
+2394|O caminho da sombra
+2395|Toda manhã {c} punha uma pedrinha na sombra do menir. Em um ano as pedrinhas desenharam a mesma curva e voltaram. O xamã vibrou: “Se o sol tem um caminho, deve ter também uma casa.”
+2396|Construir para o sol uma casa de pedra
+2397|Decidimos construir um anel de pedra para o sol.
+2398|Marcar com estacas o lugar do anel
+2399|As pedras servem mais nas roças
+2400|Desistimos do anel e levamos as pedras para as roças.
+2401|Que pedra?
+2402|As estacas estão no lugar, as cordas esticadas. Agora falta pedra. Há muita rocha cinza por perto. Mas {y} lembra da infância umas pedras azuis numa encosta distante que cantam quando batem nelas.
+2403|A rocha cinza daqui basta
+2404|Escolhemos as rochas cinzas para o anel.
+2405|Separar 220 de pedra para o anel
+2406|Achar as pedras azuis que cantam
+2407|Partimos para achar as pedras azuis na encosta distante.
+2408|Enviar um grupo à encosta das pedras azuis
+2409|As pedras que andam
+2410|Até a menor pedra pesa mais que dez pessoas. Os mestres querem trenós e troncos untados. Os jovens querem puxar ombro a ombro; até fizeram uma canção para isso.
+2411|Fazer trenós e rolos
+2412|Levamos as pedras em trenós.
+2413|Separar 240 de pedra para a rampa
+2414|Puxar todos juntos
+2415|Puxamos as pedras ombro a ombro, cantando.
+2416|Canções de puxar pedra: ganhe 80 de cultura
+2417|Vizinhos curiosos
+2418|Veio gente de fogueiras distantes ao ouvir que as pedras andavam. Uns trouxeram corda, outros comida. Alguém perguntou: “O sol nasce para todos nós. Uma pedra pode ser nossa?”
+2419|O anel é de todos
+2420|Cada vizinho pôs uma pedra no anel.
+2421|Fazer 2 rituais no anel
+2422|Este anel é da nossa linhagem
+2423|Erguemos o anel só para a nossa linhagem.
+2424|Primeira luz
+2425|No dia mais longo do ano, todos esperaram no escuro. O sol nasceu bem entre duas pedras, e sua luz caiu no altar do meio. {c} sussurrou: “Ele voltou para casa.”
+2426|No dia mais longo do ano, todos esperaram no escuro. O sol nasceu bem entre duas pedras; as pedras azuis cantaram uma a uma ao se aquecer. {c} sussurrou: “Ele voltou para casa.”
+2427|Saudar o sol
+2428|O anel de pedra está pronto. Ele dá cultura todo dia.
+2429|Ouvir a canção das pedras
+2430|O anel de pedras que cantam está pronto. Ele dá muita cultura todo dia.
+2431|O gelo que derrete
+2432|Água fria em pleno verão
+2433|Em pleno verão o riacho corre gelado e turvo. Os aguadeiros dizem que ele sobe um dedo por dia. {y} olhou para a montanha: “O grande inverno está derretendo.”
+2434|Vamos até a nascente
+2435|Partimos para achar a nascente da água fria.
+2436|Enviar um grupo à parede de gelo
+2437|O riacho sabe seu caminho
+2438|Deixamos a água que subia por conta própria.
+2439|O lago atrás do gelo
+2440|Na cabeceira do vale se ergue uma parede gigante de gelo. Atrás dela se juntou um lago sem fim à vista, e a parede está rachando. Um dia ela vai cair, e toda aquela água vai descer pelo vale.
+2441|Cavar um novo caminho para a água
+2442|Cavamos um canal para desviar a água da aldeia.
+2443|Separar 240 de madeira para firmar o canal
+2444|Levar os mantimentos para o alto
+2445|Levamos os mantimentos para um novo depósito no alto.
+2446|Construir um novo depósito
+2447|O estalo
+2448|À noite veio da montanha um som de trovão, mas não havia nuvens. A parede de gelo se moveu. O tempo está acabando, a aldeia tem medo.
+2449|Todos ao trabalho
+2450|Trabalhamos dia e noite.
+2451|Separar 240 de pedra para o dique
+2452|Acalmar o espírito da montanha
+2453|Fizemos cerimônias para o espírito da montanha.
+2454|Fazer 2 rituais para a montanha
+2455|A água está vindo
+2456|A parede caiu ao amanhecer. A água veio como uma montanha marrom, entrou no nosso canal e passou rugindo ao lado da aldeia. Ninguém sofreu nem um arranhão. Agora há um novo lago no vale.
+2457|A parede caiu ao amanhecer. A água encheu o vale, mas os mantimentos estavam no alto, e todos chegaram ao morro. Quando a água baixou, deixou para trás uma terra macia e bem preta.
+2458|Espalhar o lodo nas roças
+2459|Espalhamos nas roças a terra preta da enchente.
+2460|Fazer 6 colheitas da terra preta
+2461|Pôr peixes no novo lago
+2462|Levamos peixes em redes para o novo lago.
+2463|Pescar 30 peixes no novo lago
+2464|Terra nova
+2465|O gelo tinha deixado um vale nu para trás. Nesta primavera nasceu ali o primeiro capim. {y} esfarelou a terra preta na mão: “O inverno pagou sua dívida.”
+2466|O novo lago
+2467|Nesta primavera o novo lago está cheio de peixes. Até os grous mudaram de rota e pousaram na margem. {y} riu: “O inverno pagou sua dívida.”
+2468|Agradecer à terra
+2469|A terra preta deixou nossas roças férteis.
+2470|Agradecer à água
+2471|O lago que o gelo deixou está cheio de peixes.
+2472|O pastor silencioso
+2473|A flauta na serra
+2474|Ao anoitecer, um som de flauta veio da serra. Uma pessoa jovem com vinte cabras parou fora da aldeia. Perguntamos seu nome e sua terra. Não houve resposta, só música.
+2475|Chamar para junto do fogo
+2476|Chamamos para o nosso fogo o pastor que não fala.
+2477|Separar 90 de comida para o pastor e o rebanho
+2478|O pastor silencioso partiu antes do amanhecer; a melodia ficou na aldeia.
+2479|Melodias que falam
+2480|Nem uma palavra em dias, mas {c} percebeu: cada melodia diz algo. Uma quer dizer água, outra lobo, outra mãe. Ontem à noite a mesma soou até de manhã: lobo, lobo, mãe.
+2481|Ir até a terra do pastor
+2482|Enviamos um grupo até a terra do pastor silencioso.
+2483|Enviar um grupo para além da serra
+2484|Aprender a língua das melodias
+2485|As crianças aprenderam uma a uma as melodias do pastor.
+2486|Ganhe 70 de cultura aprendendo as melodias
+2487|O nome é Alaz
+2488|Perguntamos com as melodias que aprendemos, e a resposta veio em música. O nome é Alaz. Lobos tinham atacado o curral; a mãe de Alaz disse “salve o rebanho” e mandou partir quem tanto amava. Três dias de caminhada sem olhar para trás.
+2489|O curral em ruínas
+2490|O grupo achou além da serra um curral em ruínas, com uma flauta quebrada pendurada no portão: a flauta da mãe. Ao vê-la, vieram as primeiras lágrimas. Havia um nome gravado na flauta: Alaz.
+2491|Construir aqui um curral para o rebanho
+2492|Abrimos lugar na aldeia para as cabras de Alaz.
+2493|Construir um curral para o rebanho de Alaz
+2494|Separar 150 de madeira para o curral
+2495|Ir atrás dos lobos
+2496|Fomos caçar os lobos de Alaz.
+2497|Fazer 5 caçadas para barrar os lobos
+2498|Noite dos lobos
+2499|Os lobos sentiram o cheiro e vieram. Alaz foi para a frente da cerca e tocou aquela melodia. As cabras se alinharam sem um som. Os lobos ouviram por muito tempo, depois deram a volta e partiram. Ninguém ousou respirar.
+2500|Ensinar esta melodia às crianças
+2501|Alaz ensinou às crianças a melodia do lobo.
+2502|A melodia do lobo: ganhe 90 de cultura
+2503|Acender um fogo toda noite e ouvir
+2504|À noite acendemos um fogo junto ao curral e ouvimos Alaz.
+2505|Separar 170 de madeira para o fogo do curral
+2506|A primeira palavra
+2507|Certa manhã {c} soprou a flauta ao contrário. A aldeia inteira riu do som. Alaz também riu e disse as primeiras palavras que alguém ouviu: “Assim não. Olhe.”
+2508|Fique e seja nosso pastor
+2509|Alaz
+2510|Chegou com um rebanho e virou pastor da aldeia.
+2511|Alaz ficou na aldeia. Nossos rebanhos agora andam ao som da flauta.
+2512|A estrada é sua, nossa porta está aberta
+2513|Alaz partiu com o rebanho e passa a cada estação para deixar lã e queijo.
+2514|A chama verde
+2515|{c} jogou uma pedra no fogo e a chama ficou verde. De manhã havia na cinza uma gota cor de sol do tamanho de um dedo: cobre! E mais brilhante que o do mercador.
+2516|Onde você achou esta pedra?
+2517|Partimos para achar de onde veio a pedra da chama verde.
+2518|Enviar um grupo à encosta da pedra verde
+2519|Guardar a gota já basta
+2520|Não fomos atrás da chama verde; guardamos a gota de cobre.
+2521|A barriga da montanha
+2522|Na encosta, um veio verde da grossura de um braço desce para dentro da montanha. Lá dentro é estreito e escuro. {u} olha para os aprendizes e pensa.
+2523|Pôr escoras e ir fundo
+2524|Abrimos na montanha um túnel com escoras de madeira.
+2525|Separar 320 de madeira para as escoras do túnel
+2526|Juntar com calma da superfície
+2527|Trabalhamos o veio pela superfície, sem pressa.
+2528|Levar 320 de pedra para limpar a encosta
+2529|O fundidor estrangeiro
+2530|Um velho fundidor chamado Daru veio de uma terra distante, com as mãos cobertas de queimaduras. “Sua pedra é boa, seu forno é ruim”, disse Daru. “Deem-me comida no inverno e eu ensino o que sei.”
+2531|O desabamento
+2532|Houve um estrondo no túnel e dois aprendizes ficaram presos lá dentro. Bem naquela hora passava um velho fundidor chamado Daru, que largou o cesto e correu para cavar. Os aprendizes foram salvos; Daru quer ficar e ensinar.
+2533|Nossa mesa está aberta o inverno todo
+2534|Daru ficou em nossa fogueira o inverno todo.
+2535|O que Daru ensinou: ganhe 150 de cultura
+2536|Quem trabalha come: carregue pedra conosco
+2537|Daru trabalhou conosco ombro a ombro.
+2538|Separar 340 de pedra para o novo forno
+2539|O segredo do mestre
+2540|Daru adoeceu. {u} fica ao lado da cama. O velho mestre sussurrou um último segredo: o caminho do ar soprado no forno. “Guardem-no e serão ricos. Repartam-no e serão lembrados.”
+2541|Ensinar a todos os vizinhos
+2542|Repartimos o segredo de Daru com todos os vizinhos.
+2543|Fazer 3 rituais em memória de Daru
+2544|Que o segredo fique em nossa fogueira
+2545|Guardamos o segredo de Daru só para nós.
+2546|Separar 360 de madeira para o grande forno
+2547|O forno de Daru
+2548|Chegou a primavera e o forno de Daru foi aceso pela primeira vez. A chama ficou verde, depois branca. Os aprendizes se calaram quando o cobre correu para o molde. A marca da mão do mestre ainda está na argila do forno.
+2549|Dar seu nome ao primeiro machado
+2550|O segredo de Daru ficou conosco. Todos os artesãos trabalham um pouco mais rápido.
+2551|Os vizinhos que Daru ensinou nos mandam cobre de vez em quando.
+2552|A grande água
+2553|A concha que zumbe
+2554|Ao partir, o mercador deu a {c} uma pequena concha. Junto ao ouvido, ela traz o som de uma água que nunca para. “De onde o rio acaba”, disse o mercador. Ninguém jamais tinha ouvido que o rio acaba.
+2555|Vamos ver essa água
+2556|Decidimos ver onde o rio acaba.
+2557|Separar 300 de madeira para a grande jangada
+2558|Que a concha seja um brinquedo
+2559|Deixamos a concha com as crianças e não partimos.
+2560|Quem vai?
+2561|A jangada está pronta na beira da água, com um pano listrado esticado no mastro. Os jovens já começaram a se preparar. Os mestres dizem que é loucura ir sem alguém que conheça a correnteza.
+2562|Que vão os jovens, o mundo é deles
+2563|Mandamos os jovens para a grande água.
+2564|Separar 220 de comida para a viagem
+2565|Que vão os mestres, e que voltem
+2566|Mandamos mestres experientes para a grande água.
+2567|A partida
+2568|Os mantimentos estão na jangada. A aldeia inteira quer ir até a água com os viajantes. {y} passou ocre em cada testa para que a água os reconhecesse.
+2569|Vamos todos nos despedir
+2570|A aldeia inteira se despediu dos viajantes.
+2571|Levar os viajantes à jangada
+2572|Que partam em silêncio ao amanhecer
+2573|Os viajantes partiram em silêncio ao amanhecer.
+2574|Sem notícias
+2575|Passaram-se catorze dias, e o rio só traz galhos nus. Os filhos dos viajantes descem à margem toda tarde. A aldeia quer manter viva a esperança.
+2576|Acender um fogo na margem toda noite
+2577|Acendemos fogos na margem para que achassem o caminho de volta.
+2578|Canções da margem: ganhe 120 de cultura
+2579|Chamar os espíritos
+2580|Fizemos rituais pelos viajantes.
+2581|Fazer 3 rituais pelos viajantes
+2582|Os que viram o mar
+2583|A jangada surgiu no fim da tarde com todos a bordo! Os rostos estavam brancos de sal. Falaram de uma água que encontra o céu e de peixes maiores que uma cabana. Ninguém acreditou, todos ouviram.
+2584|A jangada surgiu no fim da tarde com todos a bordo! Os jovens que partiram voltaram mudados. Falaram de uma água que encontra o céu e de peixes maiores que uma cabana. Ninguém acreditou, todos ouviram.
+2585|Que contem isso todo inverno
+2586|Os que viram o mar contam algo novo todo dia. Nossa cultura cresce.
+2587|Dar as conchas a todos
+2588|Todos usam uma concha do mar. A aldeia está mais alegre.
+2589|A pedra do sol
+2590|A carroça vazia
+2591|Há uma carroça de mercador na campina. A carga está lá, mas sem boi e sem ninguém. Uma pedra cor de mel apareceu debaixo da roda; dentro dela dorme uma mosca de asas abertas.
+2592|Procurar o dono
+2593|Partimos para achar o dono da carroça vazia.
+2594|Enviar um grupo à carroça vazia
+2595|Pegar a carga e ir para casa
+2596|Pegamos a carga da carroça abandonada. Ninguém sentiu orgulho disso.
+2597|Dois rastros
+2598|Dois rastros saem da carroça. Um é de pés correndo, para dentro da floresta. O outro é o passo pesado de dez homens, morro acima. {u} apalpou o chão: os dois têm três dias.
+2599|Seguir o rastro de quem correu
+2600|Seguimos as pegadas que fugiram para a floresta.
+2601|Trazer 4 caças ao vasculhar a floresta
+2602|Vigiar o morro de longe
+2603|Vigiamos de longe por dias a gente do morro.
+2604|Separar 220 de madeira para os fogos de vigia
+2605|O mercador na árvore
+2606|Achamos o mercador Miro no alto de um carvalho, com fome e com raiva. “Eles roubam quem leva pedras do sol”, disse, e baixou a voz: “Estão com a minha filha.”
+2607|O acampamento no morro
+2608|Há um acampamento de bandidos no morro: dez homens e, num canto, uma menina de mãos atadas. Na volta encontramos o pai dela, Miro. “Eles querem nossa pedra do sol”, disse. “Estão com a minha filha.”
+2609|Trocar a menina por comida
+2610|Negociamos com os bandidos pela filha de Miro.
+2611|Separar 260 de comida para o resgate
+2612|Atacar o acampamento à noite
+2613|Atacamos à noite o acampamento dos bandidos.
+2614|Enviar um grupo contra os bandidos
+2615|Luz na palma da mão
+2616|A menina está segura na aldeia. Ela abriu a mão: ali estava uma pedra do sol do tamanho de um punho. “Era isto que eles queriam”, disse. “O mar a joga na praia do norte depois das tempestades. Se tivéssemos uma carroça, iríamos de novo.”
+2617|Atacamos o acampamento sem um som; os bandidos largaram as armas e fugiram. A menina abriu a mão: uma pedra do sol do tamanho de um punho. “Eles nunca a acharam”, riu ela. “Se tivéssemos uma carroça, iríamos à praia de novo.”
+2618|Vamos consertar a carroça, de graça
+2619|Consertamos de graça a carroça de Miro.
+2620|Separar 260 de madeira para a carroça de Miro
+2621|Vamos consertar, mas queremos uma parte
+2622|Consertamos a carroça e pedimos uma parte das pedras do sol.
+2623|A estrada da pedra do sol
+2624|A carroça partiu de novo. Antes de ir, Miro ergueu um poste na entrada da aldeia e amarrou uma pedra do sol no topo. “Todo mercador que vir isto vai saber”, disse. “Aqui mora gente boa.”
+2625|A carroça partiu de novo. Miro contou nossa parte e foi embora sem estender a mão. Mas a filha olhou para trás e jogou às crianças a última pedra que tinha na palma.
+2626|Boa viagem
+2627|Os mercadores conhecem o poste da pedra do sol. Passam mais vezes pela aldeia.
+2628|Pendurar as pedras sobre as portas
+2629|Pedras do sol brilham sobre as portas. Elas dão cultura todo dia.
+2630|A montanha que acorda
+2631|O riacho morno
+2632|Há dias o riacho corre morno, e peixes boiam. À noite o topo da montanha distante brilha vermelho. {y} conhece um velho ditado: “Quando a montanha acorda, o céu escurece e as roças se calam.”
+2633|Mandar batedores à montanha
+2634|Mandamos batedores à montanha que acorda.
+2635|Enviar um grupo ao pé da montanha
+2636|Montanha não liga para gente
+2637|Deixamos a montanha em paz. Por semanas dormimos com cheiro de cinza.
+2638|O sopro da montanha
+2639|Na encosta o chão queima os pés, e das fendas sai fumaça com cheiro de ovo podre. {u} encostou o ouvido na montanha. “Algo se mexe lá dentro. Temos pouco tempo.”
+2640|Escorar os telhados e ficar
+2641|Escoramos os telhados contra a chuva de cinza.
+2642|Separar 420 de madeira para escorar os telhados
+2643|Levar crianças e anciãos para longe
+2644|Levamos as crianças e os anciãos para um vale sem cinza.
+2645|Separar 380 de comida para quem está no vale
+2646|Neve negra
+2647|Ao meio-dia o céu escureceu. A cinza caiu como neve, os telhados gemeram, mas aguentaram. {c} soprou um punhado dela: “É neve, mas seca.” Ninguém riu. As roças estão sob um manto cinza.
+2648|Ao meio-dia o céu escureceu e a cinza caiu como neve. Só os fortes ficaram na aldeia; limparam os telhados dia e noite. As crianças olham de longe e perguntam: “Nossa casa ainda está lá?” As roças estão cinzentas.
+2649|Tirar a cinza das roças
+2650|Passamos dias tirando a cinza das roças.
+2651|Salvar 5 colheitas de debaixo da cinza
+2652|Erguer pedras e pedir calma à montanha
+2653|Erguemos pedras de frente para a montanha e pedimos calma.
+2654|Separar 380 de pedra para as pedras diante da montanha
+2655|A gente da cinza
+2656|Vem gente das fogueiras do pé da montanha, com os cabelos brancos de cinza. Entre eles há amigos e alguns com quem já lutamos. Não entram; esperam na beira da aldeia.
+2657|Há lugar para todos
+2658|Acolhemos todos os que fugiam da cinza.
+2659|Construir 2 cabanas para a gente da cinza
+2660|Dar mantimentos e se despedir
+2661|Demos mantimentos aos que fugiam da cinza e nos despedimos.
+2662|Por quem partiu: ganhe 150 de cultura
+2663|Terra preta
+2664|As chuvas misturaram a cinza à terra. A primeira plantação não bateu no joelho, bateu na cintura. A montanha se calou, com neve de novo no topo. {y} pegou um punhado de terra e riu: “Ela nos deu tanta comida quanto nos queimou.”
+2665|Agradecer à montanha
+2666|A montanha se calou. Na terra amaciada por sua cinza, o trabalho na roça vai mais rápido.
+2667|Abrir nossa mesa a todas as fogueiras
+2668|Fugiu da cinza da montanha e ficou na aldeia.
+2669|A gente da cinza agora é da nossa gente. A terra preta alimenta a todos.
+2670|manda um presente a cada 5 dias
+2671|caça 6% mais rápida
+2672|os lobos vêm 25% menos
+2673|+3 de cultura por dia
+2674|O anel de pedras que cantam
+2675|+5 de cultura por dia
+2676|Terra preta
+2677|trabalho na roça 6% mais rápido
+2678|O lago do gelo
+2679|pesca 10% mais rápida
+2680|O segredo de Daru
+2681|Os aprendizes de Daru
+2682|mandam cobre e couro a cada 8 dias
+2683|+6 de cultura por dia
+2684|Conchas do mar
+2685|humor de todos +2
+2686|Caverna das mãos
+2687|+1 de saber a cada 5 dias
+2688|A flauta de Alaz
+2689|pastoreio 15% mais rápido, 15% menos lobos
+2690|A estrada de Alaz
+2691|deixa lã e comida a cada 5 dias
+2692|O poste da pedra do sol
+2693|a caravana do mercador passa mais vezes
+2694|Pedras do sol
+2695|+4 de cultura por dia
+2696|A cinza da montanha
+2697|trabalho na roça 10% mais rápido
+2698|A fogueira morta
+2699|Marcas de garras
+2700|A toca de Garra Negra
+2701|O chão das estacas
+2702|Encosta azul
+2703|A parede de gelo
+2704|Veio de pedra verde
+2705|A grande jangada
+2706|A caverna das mãos
+2707|A pedra do broto
+2708|A carroça de Miro
+2709|O bando do morro
+2710|A encosta que fumega
+2711|Aldeia-filha
+2712|Nossa pessoa mais velha
+2713|Uma criança pequena
+2714|Nosso mestre
+2715|Chegou um presente da fogueira irmã: +{1} de {2}.
+2716|as marcas de mãos na caverna
+2717|Alaz passou com o rebanho: +3 de lã, +12 de comida.
+2718|Os aprendizes de Daru mandaram lembranças: +1 de cobre, +4 de couro.
+2719|A aldeia inteira ajudou na tarefa da história: o trabalho caiu pela metade.
+2720|{1} · capítulo {2}/{3}
+2721|Veio da fogueira irmã.
+2722|Lembrar com canções e pinturas: ganhe {1} de cultura
+2723|Separar 80 de comida para a mesa comum
+2724|História: {1}.
+2725|O grupo voltou atrás. Vai partir de novo pela manhã, passado o perigo.
+2726|Tarefa da história feita: {1}.
+2727|não há aonde ir
+2728|o grupo está a caminho
+2729|faltam dois adultos com saúde
+2730|Partiu pela história: {1}.
+2731|sem caminho até lá
+2732|Um grupo de {1} {1:pessoa|pessoas} {2}partiu: {3}.
+2733|O grupo chegou: {1}.
+2734|A história continua em breve.
+2735|O grupo está a caminho.
+2736|No máximo {1} {1:adulto vai e volta|adultos vão e voltam} depois de chegar.
+2737|A fogueira do povo de Umay. Sua fumaça avista a nossa.
+2738|Dois olhos verdes brilham no escuro. Melhor passar sem chegar perto.
+2739|A casa do sol. No dia mais longo do ano, ele nasce bem entre duas pedras.
+2740|O último gelo do grande inverno. Diante dele há um pequeno lago.
+2741|A pedra da chama verde vem daqui.
+2742|A jangada que viu o mar. As crianças brincam nela.
+2743|As mãos da aldeia inteira estão na parede. Cada recém-nascido é trazido aqui.
+2744|Um poste com uma pedra do sol no topo. Mercadores distantes se guiam por ele.
+2745|O chão ainda está quente. A montanha dorme.
+2746|Um lugar da nossa história.
+2747|Terras desconhecidas
+2748|Terras aonde ninguém foi. Novos lugares, nova gente, novo saber.
+2749|O norte gelado
+2750|Lar das grandes manadas. Traz muita pele, osso e carne-seca, mas é perigoso.
+2751|Além das montanhas
+2752|Sílex, cobre, depois estanho. O caminho é íngreme, a pedra é pesada.
+2753|O sul quente
+2754|Sementes, ervas curativas e mel. Um caminho longo, mas seguro.
+2755|Sal e conchas do mar. As histórias de quem volta fazem a cultura crescer.
+2756|A ponte de neve
+2757|À frente há uma fenda funda, com só uma fina ponte de neve por cima. {a} diz: “Ela aguenta se passarmos um a um.”
+2758|Passar um a um
+2759|A ponte aguentou, eles pegaram o caminho curto.
+2760|Dar a volta (+1 dia)
+2761|Eles estão dando a volta na fenda.
+2762|Um estranho no caminho
+2763|{a} achou nos arbustos um estranho de pé quebrado, com fome há dias. Ninguém conhece sua língua.
+2764|Levar o estranho para casa (+1 dia)
+2765|Eles levaram o estranho e seguiram.
+2766|Deixar comida e seguir
+2767|Eles deixaram comida e água e seguiram.
+2768|Grandes pegadas
+2769|Na neve há pegadas do tamanho da porta de uma cabana. {a} tem certeza de que há mamutes por perto.
+2770|Ir atrás deles
+2771|Eles seguiram as pegadas.
+2772|Manter distância
+2773|Com o vento nas costas, passaram de longe.
+2774|Um fogo ao longe
+2775|À noite viram um fogo na encosta em frente. A gente em volta dele canta. {a} quer se juntar a eles.
+2776|Sentar ao fogo deles
+2777|Aprenderam coisas novas junto ao fogo dos estranhos.
+2778|Passar em silêncio
+2779|Apagaram o fogo e passaram em silêncio no escuro.
+2780|O rio largo
+2781|Um rio largo e rápido fechou o caminho. Não há vau, e mal se vê a outra margem.
+2782|Fazer uma jangada (+1 dia)
+2783|Amarraram troncos e atravessaram.
+2784|Atravessar a nado
+2785|Entraram na água e todos chegaram ao outro lado.
+2786|A caverna pintada
+2787|Fugindo de uma tempestade, entraram numa caverna de paredes cheias de marcas de mãos. As mais velhas são mais antigas que nossos ancestrais.
+2788|Deixar também suas mãos
+2789|Deixaram na parede as marcas das mãos da nossa tribo.
+2790|Estudar bem as pinturas
+2791|Guardaram na memória as cenas de caça da parede.
+2792|O vale das abelhas
+2793|Os penhascos estão cobertos de colmeias, o mel escorre. {a} já junta capim para fazer fumaça.
+2794|Pegar o mel
+2795|A fumaça funcionou e os potes se encheram de mel.
+2796|Colher as ervas em volta
+2797|Colheram ervas curativas sem mexer com as abelhas.
+2798|A água que recua
+2799|A grande água recuou de repente e deixou conchas brilhantes na areia. {a} pergunta por que a água se foi.
+2800|Correr e juntar as conchas
+2801|Juntaram braçadas de conchas antes que a água voltasse.
+2802|Olhar do alto
+2803|Subiram o morro; logo a água voltou como uma montanha.
+2804|Viajantes cansados
+2805|Os pés doem. {a} diz: “Chega, vamos voltar”, mas os outros querem ver o fim do caminho.
+2806|Ir até o fim
+2807|Descansaram uma noite e seguiram.
+2808|Voltar com o que têm (carga pequena, pouco perigo)
+2809|Decidiram voltar mais cedo.
+2810|A tempestade sem fim
+2811|Caiu uma tempestade e ninguém vê nada. Metade dos mantimentos se molhou. {a} achou um abrigo nas rochas.
+2812|Esperar a tempestade passar (+1 dia)
+2813|Estão no abrigo, esperando a tempestade passar.
+2814|Andar sem parar
+2815|Atravessaram a tempestade a pé.
+2816|uma expedição já está a caminho
+2817|requer {1}
+2818|pede {1} de comida
+2819|pelo menos 2 pessoas precisam ficar na aldeia
+2820|pede pelo menos 2 pessoas
+2821|Partiu em viagem: {1}.
+2822|{1} {1:pessoa partiu|pessoas partiram}: {2}. Voltam em {3} {3:dia|dias}.
+2823|{1} · notícias do caminho
+2824|expedição distante
+2825| Voltam em {1} {1:dia|dias}.
+2826|Aprenderam coisas novas junto ao fogo de uma tribo distante (+{1} de saber).
+2827|Trouxeram {1} {1:punhado|punhados} de {2}.
+2828|Deram conchas do mar a todos (+{1} de cultura).
+2829|Nas costas: {1}.
+2830|Entrou na tribo com quem voltou de uma expedição distante.
+2831|{1} {1:pessoa que encontraram no caminho veio|pessoas que encontraram no caminho vieram} junto.
+2832|Percorreram terras distantes e voltaram bem.
+2833|Voltou de viagem: {1}.
+2834|A expedição voltou: {1}. {2}
+2835|Os viajantes voltaram
+2836|Que bom ver vocês!
+2837|A expedição voltou. 
+2838|Viram fumaça ao longe e marcaram no mapa a aldeia da tribo {1}.
+2839|Contaram cada lugar por onde passaram (+4 de saber).
+2840|Acharam um novo lugar e o marcaram no mapa: {1}.
+2841|Encontraram um urso no caminho; {1} não voltou.
+2842|Lobos fecharam o caminho na volta: metade da carga ficou para trás, todos têm ferimentos.
+2843|Mande uma expedição a terras distantes: você escolhe o lugar e as pessoas, e as notícias chegam do caminho.
+2844|Uma expedição está a caminho: {1} ({2}). Volta em {3} {3:dia|dias}.
+2845|Expedição distante
+2846|Quem vai (2–{1} {1:pessoa|pessoas})
+2847|{1} Leva {2} {2:dia|dias}.
+2848|caça {1}
+2849|No máximo {1} {1:pessoa pode|pessoas podem} ir.
+2850|escolha pelo menos 2 pessoas
+2851|Escolha quem vai partir.

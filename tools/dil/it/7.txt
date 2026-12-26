@@ -1,0 +1,318 @@
+3493|Nome del villaggio
+3494|Nome del villaggio: 
+3495|Annulla
+3496|Fanne un'immagine
+3497|Inizia la primavera
+3498|Tre vie per vincere
+3499|Ho capito
+3500|Ne basta una per vincere la partita.
+3501| Tutte e tre si completano nell'Età del bronzo.
+3502|Entra nella nuova era
+3503|{1} {1:persona|persone}, {2} {2:inverno|inverni}. Nuova vita: {3}. {4}
+3504|Altre {1} novità in Progresso. 
+3505|Ora sono possibili scambi e alleanze con i vicini.
+3506|Obiettivi finali: il monumento, {1} di cultura o un anno di unità con tutti i vicini.
+3507|Altra mappa
+3508|al tuo ritmo
+3509|calma, senza razzie
+3510|sempre inverni rigidi
+3511|12 grandi cacce
+3512|3 persone, 3 razzie
+3513|stessa mappa per tutti
+3514|nuova era in 20 giorni
+3515|si apre con {1} {1:obiettivo|obiettivi}
+3516|Gli scenari sbiaditi si aprono completando obiettivi (ora {1}).
+3517| Meno malattie.
+3518| Il villaggio attuale resta in Partite.
+3519|Oggi ({1}): {2}, entro {3} {3:giorno|giorni}.{4}\nDifficoltà Normale. Il villaggio attuale resta in Partite.
+3520| Il tuo record: {1} {1:giorno|giorni}.
+3521|Punti eredità: {1} (scelti {2}) · valgono solo per questa corsa
+3522|La guida è finita. Ora la tribù è tua! Gli obiettivi sono nel pannello Tribù.
+3523|Bene!
+3524|raccoglitore
+3525|spaccapietre
+3526|contadino
+3527|spaccalegna
+3528|Un solo acquaiolo non basta. Apri Lavori e aggiungine un altro con +.
+3529|Scegli {1}: {2}.
+3530|Capanna
+3531|Scegli Campo: il più piccolo costa {1}, quelli grandi di più.
+3532|Il campo è pronto. Ora assegna un contadino in Lavori.
+3533|Il campo è in costruzione. Quando è finito assegna un contadino in Lavori.
+3534|Premi + nella riga Spaccapietre.
+3535|Premi + nella riga Contadino.
+3536|Il campo è in costruzione. Quando è finito appare + nella riga Contadino.
+3537|Premi + nella riga Acquaiolo.
+3538|Prima togli 1 {1} con −, poi aggiungi un acquaiolo con +.
+3539|Chiudi il pannello, 
+3540|· {1:altro|altri} {1} {1:compito|compiti}
+3541|{1} vorrebbe: {2}
+3542|Dai
+3543| in arrivo
+3544|Finisci la legnaia
+3545|Costruisci una legnaia
+3546|+2 sapere
+3547|Storia: {1}
+3548|Epopea: {1}
+3549|+{1} gloria
+3550|+{1} sapere
+3551|+1 sapere
+3552|Libro delle storie
+3553|Il gruppo non può partire: {1}.
+3554|Per ora giorni tranquilli
+3555|Le storie iniziano nel Mesolitico
+3556|Ottenuti: 
+3557|Lo vedrai qui quando al villaggio succede qualcosa di nuovo.
+3558|Ancora nessuna storia scritta.
+3559|Epopea: {1} · gloria {2}/{3}
+3560|Obiettivi del villaggio
+3561|Obiettivi che cambiano (finito uno, ne arriva un altro)
+3562|a fine inverno
+3563|{1} {1:obiettivo completato|obiettivi completati}
+3564|{1:Un altro obiettivo|Altri obiettivi} ({1}) nella nuova era.
+3565|Innalza il monumento
+3566|Innalza il monumento (nell'Età del bronzo)
+3567|Porta la cultura a {1}{2}{3}
+3568| (conta nell'Età del bronzo)
+3569| · {1} {1:giorno|giorni} a questo ritmo
+3570|Vittoria dell'unità completa
+3571|Tutti i vicini sono alleati · se dura, {1:manca|mancano} {1} {1:giorno|giorni}
+3572|Alleati con tutti i vicini e resta così per un anno
+3573|Luoghi trovati
+3574|{1} · a {2}
+3575|Le pareti sono dipinte: dà cultura ogni giorno.
+3577|Che bello rivederti
+3578|Continua
+3579|Mercante
+3580|Il mercante è qui: scambia
+3581|Cosa devo fare ora?
+3582|Esplora
+3583|Traguardi
+3584|Per {1} completa {2} {2:obiettivo|obiettivi} in tutto (ora {3}).
+3585|Stato
+3586|Vicini
+3587|Regole
+3588|Glorie
+3589|Ora il villaggio si chiama {1}.
+3590|Nuovo nome per {1}
+3591|Nel villaggio qualcuno ha già questo nome.
+3592|Inizia qui
+3593|Migra qui
+3594|Altro posto
+3595|Manda una carovana
+3596|Rinomina
+3597|Nuovo nome del villaggio
+3598|Tutti
+3599|Bambini
+3600|Adulti
+3601|Anziani
+3602|Malati
+3603|{1} e {2} {2:altra persona|altre persone}
+3604|In questo gruppo non c'è nessuno.
+3605|{1} {1:persona|persone} · posto per {2} nelle capanne · {3} {3:donna|donne}, {4} {4:uomo|uomini}
+3606|Capo · 
+3607|{1} {1:anno|anni} · {2}
+3608|Giorno {1} · {2} · {3}
+3609|{1} {1:abitante|abitanti} · cibo per {2} {2:giorno|giorni} · pericolo: {3}
+3610|Obiettivo dello scenario: {1} ({2}/{3})
+3611|Ultimi eventi:
+3612|· Giorno {1}: {2}
+3613|Grande evento · 
+3614|L'eredità della tribù
+3615|Hai vinto: {1}!
+3616|Tempo scaduto: {1}
+3617|Il villaggio è vissuto {1} {1:giorno|giorni} (anno {2}) · {3}
+3618|Abitanti {1} (massimo {2}) · {3}
+3619|{1} {1:obiettivo|obiettivi} · {2} {2:scoperta|scoperte} · {3} {3:grande caccia|grandi cacce} · {4} cultura{5}
+3620| (vittoria della cultura)
+3621| (vittoria dell'unità)
+3622|{1} {1:razzia respinta|razzie respinte} · {2} {2:scambio|scambi} · {3} {3:nuovo venuto|nuovi venuti} · {4} {4:perdita|perdite}
+3623|L'epopea è iniziata: ti {1:aspetta|aspettano} {1} {1:grande opera|grandi opere}. Ognuna porta gloria e alza il titolo della tribù. Le trovi tutte in Tribù › Stato.
+3624|Se vuoi puoi continuare a giocare con questo villaggio.
+3625|\nPunti eredità: +{1} ({2} in tutto). Nella prossima corsa puoi prendere un vantaggio.
+3626|\nObiettivo di oggi completato in {1} {1:giorno|giorni}. Il tuo record: {2} {2:giorno|giorni}.
+3627|Ora non c'è nessun mercante.
+3628|Resta ancora {1} {1:giorno|giorni}. Ha minerale di rame e nuovi semi.
+3629|Scambia
+3630|ne hai {1}
+3631|semi · 
+3632|ancora {1} {1:volta|volte}
+3633|Ripristino non riuscito
+3634|È tornata una parte del backup
+3635|Backup ripristinato
+3636|Opzioni e traguardi sono tornati; nel backup non c'era nessun villaggio.
+3637|Impossibile conservare il villaggio attuale
+3638|{1} · giorno {2} · {3} {3:persona|persone}\nForse il telefono non ha più spazio. Se continui, questo villaggio non si potrà più aprire.
+3639|Continua lo stesso
+3640|Impossibile aprire questo salvataggio.
+3641|Backup
+3642|Statistiche
+3643|Foto
+3644|Backup / ripristino
+3645|Se disinstalli l'app si cancellano anche i salvataggi. Fai un backup ogni tanto: villaggio, slot, punti eredità e traguardi stanno in un solo codice, copiato negli appunti e scritto nella cartella Download. Per portare qui il villaggio dal browser, fai lì un backup, copia il codice e qui premi “Ripristina dal codice negli appunti”.
+3646|I browser del telefono possono cancellare i salvataggi dei siti che non apri da tempo. Fai un backup ogni tanto: villaggio, slot, punti eredità e traguardi si scaricano in un solo file, e lo stesso codice viene copiato negli appunti. Serve anche quando cambi telefono.
+3647| Le stagioni passate sono comprese; se il villaggio è molto grande sono solo nel file.
+3648|Fai un backup (scarica file)
+3649|Ripristina da file
+3650|Ripristina dal codice negli appunti
+3651|Tutti alle armi! Il lavoro è fermo, gli abitanti combattono.
+3652|Gli abitanti sono tornati al lavoro; combattono solo i cacciatori.
+3653|{1} · {2} {2:anno|anni}{3}
+3654|coniuge {1}
+3655|padre
+3656|figli 
+3657|Famiglia: {1}
+3658|Stato d'animo: {1}{2}
+3659| · crisi: 
+3660|Sogno: {1}
+3661|Nei suoi pensieri: 
+3662|Amicizie: {1}
+3663|Amicizie: ancora nessuna
+3664|Non parla con: {1} (vicino a loro lavora più piano)
+3665|Ora lavora accanto a una persona amica: 10% più in fretta.
+3666|Il diario è ancora vuoto.
+3667|Prova: qui non si salvano i progressi.
+3668|Il villaggio si salva da solo. Gli slot servono per altri villaggi.
+3669|Torna al villaggio salvato
+3670|Inizia una nuova partita salvata
+3671|Carica
+3672|Slot {1} caricato.
+3673|Salvato nello slot {1}.
+3674|La tribù si è dispersa: non c'è un villaggio da salvare.
+3675|Impossibile salvare! Forse il telefono non ha più spazio.
+3676|Sovrascrivere lo slot {1}?
+3677|Il villaggio nello slot sarà cancellato: {1}\nAl suo posto: {2} · giorno {3} · {4} {4:persona|persone}
+3678|Sovrascrivi
+3679|Torna indietro nel tempo
+3680|Si salva da solo all'inizio di ogni stagione. Se torni indietro, anche il villaggio attuale resta qui.
+3681|Si salva da solo all'inizio di ogni stagione. Il primo salvataggio si fa al primo cambio di stagione.
+3682|Villaggio lasciato
+3683|Inizio: {1}
+3684|{1} · {2}anno {3}, giorno {4} · {5} {5:persona|persone}
+3685|Torna
+3686|{1}: sei di nuovo qui.
+3687|Interfaccia
+3688|Grande
+3689|Testo
+3690|Molto grande
+3691|Barra info
+3692|Solo messaggi importanti
+3693|Musica
+3694|No
+3695|Frecce ai bordi dello schermo
+3696|Suoni
+3697|Pausa quando esci dal gioco
+3698|Rallenta in pannelli e pericolo
+3699|Vibrazione
+3700|Risparmio batteria (30 fps)
+3701|Notti buie
+3702|Effetti visivi
+3703|Consigli
+3704|Ombre lunghe
+3705|Bagliore del fuoco anche di giorno
+3706|Aiuto colori rosso-verde
+3707|Giorno {1} · {2} · al massimo {3} {3:persona|persone}
+3708|{1} {1:scoperta|scoperte} · {2} {2:obiettivo|obiettivi} · {3} {3:grande caccia|grandi cacce} · {4} {4:razzia respinta|razzie respinte} · {5} {5:scambio|scambi} · {6} {6:nuovo venuto|nuovi venuti}
+3709|Nessuna perdita.
+3710|Perdite ({1}): {2}
+3711|prima dei registri
+3712| (massimo {1})
+3713|Il grafico appare dopo qualche giorno.
+3714|{1} · {2} {2:persona|persone} · a {3}
+3715|Alleanza
+3716|Relazioni
+3717|noi {1}, loro {2}
+3718|Via di scambio aperta: carovana tra {1} {1:giorno|giorni}
+3719|Dono: 20 cibo
+3720|Pace: 30 cibo, 10 cuoio
+3721|Via di scambio
+3722|Alleanza
+3723|{1} {1:tribù ancora da trovare|tribù ancora da trovare}: manda esploratori o una spedizione agli angoli della mappa.
+3724|Le razzie vengono dal vicino più ostile; se sono tutti amici, arriva solo la grande razzia.
+3725|\nVia di scambio: un mercato + 40 legno, 30 pietra. Alleanza: relazioni {1}+, 40 cibo, 10 cuoio, 2 minerale di rame. Unità: {2}/{3} {3:alleato|alleati}{4}.
+3726| ({1} {1:giorno|giorni} alla vittoria dell'unità)
+3727| (vittoria dell'unità se tutti restano alleati per un anno nell'Età del bronzo)
+3728|Tocca di nuovo per attaccare la tribù {1}. Se perdiamo, muoiono uno o due combattenti.
+3729|Età: {1} {1:bambino|bambini} · {2} {2:adulto|adulti} · {3} {3:anziano|anziani}{4}
+3730| · più anni di tutti: {1} ({2})
+3731|Capo e stirpe
+3732|Capo: {1}, {2} {2:anno|anni}{3} · {4}
+3733|La tribù non ha un capo: ne sarà scelto uno nuovo.
+3734|Il capo è in spedizione o non è ancora stato scelto.
+3735|{1} (dal giorno {2})
+3736|{1} (giorni {2}–{3})
+3737|Leggi
+3738|Stabilisci la legge (per sempre)
+3739|si può stabilire una nuova legge
+3740|{1} {1:giorno|giorni} a una nuova legge
+3741|Di ogni coppia se ne sceglie una, e una legge non si ritira. Stabilite {1} / {2} · {3}.
+3742|nella prossima era si apre un nuovo posto
+3743| · nostra legge
+3744|Nostra legge (dal giorno {1}).
+3745|Gira il telefono di lato
+3746|Stone Age Village si gioca in orizzontale.
+3747|Magazzino pieno: non c'è posto per {1}. Costruisci un nuovo magazzino{2}.
+3748|Steccati, muri
+3749|Edifici
+3750|Segnati
+3751|Da smontare: {1}. Verranno abitanti a riposo.
+3752|Smontato: {1}. I materiali sono a terra.
+3753|{1} {1:altro|altri}
+3754|Muro rinforzato: {1}.
+3755|Innalza il monumento: {1} legno, {2} pietra, {3} {3:lingotto|lingotti} di bronzo.
+3756|Innalzato
+3757|Ora puoi innalzarlo
+3758|Si apre nell'Età del bronzo
+3759|Raccogli {1} di cultura: tieni riti, costruisci totem e menhir.
+3760|Completato
+3761|\n{1} {1:giorno|giorni} a questo ritmo
+3762|Unità
+3763|Alleati con tutti i vicini e resta così per un anno.
+3764|{1:Manca|Mancano} {1} {1:giorno|giorni}
+3765|{1} / {2} {2:alleato|alleati}
+3766|Puoi iniziare subito con la cultura e con i vicini.
+3767|Punta a quella più adatta al tuo villaggio.
+3768|Macina il grano
+3769|Va alla macina
+3770|prima farina macinata
+3771|Cuoce il pane
+3772|Va al forno
+3773|primo pane cotto
+3774|Secca carne e pesce
+3775|Va all'essiccatoio
+3776|prima carne seccata
+3777|Fonde e cola il minerale
+3778|Va alla fonderia
+3779|primo lingotto colato
+3780|Tesse la stoffa
+3781|Va al telaio
+3782|prima stoffa tessuta
+3783|Tende e raschia la pelle grezza
+3784|Va alla conceria
+3785|primo cuoio fatto
+3786|Al forno serve legna
+3787|Niente farina: costruisci una macina
+3788|Alla fonderia serve legna
+3789|da parte per la scoperta {1} ({2}/{3})
+3790|aspetta il grano (viene dal raccolto)
+3791|aspetta la legna
+3792|aspetta la farina
+3793|aspetta le pelli grezze (dalla caccia)
+3794|aspetta carne e pesce
+3795|aspetta minerale di rame (da un giacimento o dal mercante)
+3796|aspetta la fibra (campo di lino o cotone)
+3797|farina sufficiente
+3798|c'è cibo a sufficienza, il grano si conserva
+3799|la legna è tenuta per il focolare
+3800|cuoio sufficiente
+3801|la carne di oggi è tenuta per la tavola
+3802|carne secca sufficiente
+3803|lingotti sufficienti
+3804|stoffa sufficiente
+3805|in attesa di un addetto
+3806|{1} grano · {2} / {3} farina · {4}
+3807|{1} farina · 4 farina + 1 legna = 6 cibo · {2}
+3808|{1} carne cruda e pesce · {2} carne secca (non si guasta mai) · {3}
+3809|{1} minerale di rame, {2} stagno · {3} rame, {4} {4:lingotto|lingotti} di bronzo · {5}
+3810|{1} fibra · {2} stoffa · {3}
+3811|{1} pelle grezza · {2} cuoio · {3}

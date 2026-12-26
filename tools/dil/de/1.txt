@@ -1,0 +1,544 @@
+0|Am Ende der Eiszeit entzünden sechs Menschen ihr erstes Feuer. Führe sie bis in die Bronzezeit.
+1|Mit Einführung starten
+2|Selbst wählen
+3|Das Herdfeuer brennt noch. Dein Stamm wartet auf dich.
+4|Weiter
+5|Neuer Stamm
+6|Spielstände
+7|Optionen
+8|Sicherung
+9|{1}Tag {2} · {3}
+10|{1} {1:Tag|Tage}
+11|Winter
+12|Tag {1}: {2}
+13|Das Gehege ist voll: Ein überzähliges Tier wurde geschlachtet ({1}). Fleisch und Haut kommen ins Lager.
+14|Im Gehege fehlt Futter: Die Tiere hungern und geben keine Milch. Stroh bleibt von der Getreideernte übrig.
+15|{1} ist verhungert.
+16|Nachwuchs im Gehege: {1}.
+17|Zicklein
+18|Im Gehege: 
+19|Ein Wolf war im Gehege und hat ein Tier gerissen: {1}! Zäune das Gehege ein oder baue einen Turm.
+20|{1} {1:Ziege|Ziegen}, {2} {2:Schaf|Schafe}{3}
+21|, ein Ochse
+22|{1} · {2} Stroh · {3}
+23|die Tiere hungern!
+24|für heute versorgt
+25|wartet auf den Hirten
+26|Sand im Ton
+27|Töpfern {1}% schneller
+28|Feiner Sand kommt in den Ton, damit die Töpfe im Feuer nicht reißen.
+29|Knochenhaken
+30|Fischer {1}% schneller
+31|Ein dünner Knochen wird an beiden Enden gespitzt und an die Schnur gebunden.
+32|Spurenlesen
+33|Jäger {1}% schneller
+34|Welche Spur ist frisch, welches Tier verletzt: Die Jungen lernen es im Wald.
+35|Rückenkorb
+36|Sammler {1}% schneller
+37|Aus Weidenruten wird ein Korb geflochten, der beide Hände frei lässt.
+38|Axt mit Schaftloch
+39|Holzfäller {1}% schneller
+40|Die Axtklinge wird in den Stiel eingesetzt statt mit Haut angebunden.
+41|Steine mit Keilen spalten
+42|Steinhauer {1}% schneller
+43|Ein trockener Keil wird in den Riss getrieben und nass gemacht: Das quellende Holz sprengt den Stein.
+44|Große Samen auslesen
+45|Feldarbeit {1}% schneller
+46|Bei jeder Ernte werden die größten Ähren zurückgelegt und nur sie ausgesät.
+47|Stroh im Lehm
+48|Bauen {1}% schneller
+49|Wandlehm mit Stroh reißt beim Trocknen nicht.
+50|Hirtenpfiff
+51|Hirten {1}% schneller
+52|Die Herde lernt, was jeder Pfiff bedeutet: umdrehen, stehen, kommen.
+53|Steine polieren
+54|Handwerk {1}% schneller
+55|Das behauene Werkzeug wird mit nassem Sand glatt gerieben.
+56|Harzsalbe
+57|{1}% weniger Krankheit
+58|Kiefernharz, Asche und Kräuter werden zusammen gekocht.
+59|Rauch fürs Fleisch
+60|{1}% weniger Verderb
+61|Nahrung im Rauch des Herdfeuers verdirbt später.
+62|Glut unter Asche
+63|{1}% weniger Winterholz
+64|Nachts mit Asche bedeckt, bleibt die Glut bis zum Morgen am Leben.
+65|Hängende Regale
+66|{1}% mehr Lagerplatz
+67|An die Decken der Lagerhäuser werden hängende Regale gebunden.
+68|Abkürzungen
+69|alle gehen {1}% schneller
+70|In Bäume werden Zeichen geritzt, damit alle den kürzesten Weg kennen.
+71|Neue Melodien
+72|Stimmung aller +{1}
+73|Abends wird am Feuer eine neue Melodie ausprobiert.
+74|Wurzelfarbe
+75|+{1} Kultur alle 5 Tage
+76|Aus Wurzeln wird rote Farbe gemacht, aus Rinde gelbe.
+77|Ab der Mittelsteinzeit
+78|erst das laufende Vorhaben beenden
+79|braucht {1} Wissen
+80|braucht {1} {2}
+81|im Dorf gibt es keine Erwachsenen
+82|Arbeit begonnen: {1}.
+83|{1} macht sich an die Arbeit: {2}. Das dauert {3} {3:Tag|Tage}.
+84|{1} führt die begonnene Arbeit weiter: {2}.
+85|. {1} hat alle Hoffnungen übertroffen
+86|. Dabei kam noch ein Einfall: {1}, {2}
+87|Einen neuen Weg gefunden
+88|{1}: dem Dorf etwas Neues beigebracht.
+89|Das Vorhaben ist beendet. {1}.
+90|{1} hat dem Dorf einen neuen Weg gezeigt: {2}.
+91|Die Meister schlagen drei Wege vor, wähle einen. Sie gehen ihn neben ihrer eigenen Arbeit; der Gewinn ist klein, aber er bleibt.
+92|Noch {1} {1:Tag|Tage}. Am Ende: {2}.
+93|Los
+94|{1} · {2} {2:Tag|Tage}
+95|Alle Wege
+96|{1}/{2} {2:Stufe|Stufen}  
+100|Der Apfelbaum trägt zum ersten Mal: Sammler pflücken die Früchte.
+101|{1} hat den ersten Honig geerntet. Honig kommt auf den Tisch und hilft beim Heilen.
+102|{1} Honig im Stock · {2} im Lager{3}
+103| · {1} am Tag
+104| · Bienen arbeiten im Frühling und Sommer
+105|{1}: trägt in {2} {2:Tag|Tagen} Früchte.
+106|Setzling
+107|Junger Baum
+108|{1} {1:Apfel|Äpfel} an den Ästen
+109|Gibt jeden Herbst {1} {1:Apfel|Äpfel}{2}
+110|; {1} mehr mit einem Bienenstock in der Nähe
+111|Eine Familie ohne Heim zieht durchs Tal. Hätten wir eine leere Hütte, käme sie an unser Feuer.
+112|Die Familie, die unseren Rauch sah
+113|{1} hat unseren Rauch gesehen und steht vor der Tür. Sie bringen {2} Nahrung mit und wollen mitarbeiten.
+114|Ein Paar mit Kindern
+115|Ein junges Paar
+116|Ans Feuer bitten
+117|Nahrung geben, verabschieden (5)
+118|Abweisen
+119|Wir gaben der Familie Nahrung und verabschiedeten sie. Der Stamm ist stolz darauf.
+120|Wir haben die Familie abgewiesen.
+121|Wir hatten keine Nahrung zu geben, die Familie ging mit leeren Händen.
+122| mit Kind {1}
+123|{1} und {2}
+124|Sah unseren Rauch und kam mit der Familie.
+125|{1} gehört jetzt zu uns.
+126|Die erste Familie, die unseren Rauch sah, ist da: {1}.
+127|Hörte, dass wir den ersten Winter überstanden, und kam.
+128|Es sprach sich herum, dass wir den Winter überstanden: {1} kam mit Vorräten und gehört nun zum Stamm.
+129|Plaudert
+130|Spielt mit Knöchelchen
+131|Schnitzt Holz
+132|Sitzt und ruht sich aus
+133|Erzählt den Kindern Märchen
+134|Den Alten beim Märchen zugehört
+135|Den Kindern Märchen erzählt
+136|Hört ein Märchen
+137|Beim Wassertragen geholfen
+138|Beim Beerenpflücken geholfen
+139|Bei {1} das Handwerk gelernt
+140|Ging bei {1} in die Lehre.
+141|Speer mit Knochenspitze
+142|Speer mit Feuersteinspitze
+143|Speer mit Kupferspitze
+144|Speer mit Bronzespitze
+145|Speer
+146|Kämpft aus der Nähe; +1 Schaden gegen Mammut, Nashorn, Bison und Bär. Passt zu einem Schild.
+147|Bogen mit Knochenpfeilen
+148|Bogen, Feuersteinpfeile
+149|Bogen mit Kupferpfeilen
+150|Bogen mit Bronzepfeilen
+151|Bogen
+152|Trifft von Weitem; am besten für Jagd und Türme. Braucht beide Hände, kein Schild.
+153|Steinkeule
+154|Feuersteinkeule
+155|Kupferkeule
+156|Bronzekeule
+157|Keule
+158|+1 Schaden gegen Räuber; man muss nah heran. Passt zu einem Schild.
+159|Schleuder
+160|Wirft Steine von Weitem; schwach, aber billig: nur 1 Leder.
+161|Feuergehärteter Stock
+162|Stein
+163|Feuerstein
+164|Kupferbarren
+165|Bronzebarren
+166|Waffe zerbrochen: {1}.
+167|{1} steht ohne Waffe da: {2} ist zerbrochen.
+168|{1} steht ohne Waffe da: {2} ist zerbrochen. Waffen nutzen sich ab; ein Werkzeugmacher in der Werkstatt flickt sie, bevor sie brechen.
+169|Rüstung zerfallen.
+170|Schild zerbrochen.
+171|Rüstung geflickt.
+172|Waffe geflickt: {1}.
+173|Schild geflickt.
+174|Die erste Waffe kommt aus der Werkstatt: {1}. Alle Jäger und Wächter tragen ihre eigene; du wählst sie auf der Bewohnerkarte unter “Waffe”.
+175|Lederschild
+176|Neue Waffe erhalten: {1}.
+177| (Zustand {1})
+178|, Schild ({1})
+179|Kupferschuppenrüstung
+180|Lederrüstung
+181| · Schaden {1}
+182|{1} Kämpfer · {2} bewaffnet · {3} gerüstet · {4} mit Schild
+183|{1} {1:Waffe oder Schild bricht|Waffen oder Schilde brechen} bald: Teile unter Arbeiter einen Werkzeugmacher ein, der sie flickt.
+184|{1} Kämpfer {1:hat|haben} nur einen Stock: Baue eine Werkstatt, dort entstehen Waffen.
+185|{1} Kämpfer {1:hat|haben} keine Waffe: Teile unter Arbeiter einen Werkzeugmacher ein.
+186|{1} und {2} heiraten: Heute Abend ist Hochzeit am Feuer!
+187|{1} und {2} haben am Feuer geheiratet.
+188|Die Hochzeit beginnt: {1} und {2} Hand in Hand, das ganze Dorf ums Feuer.
+189|{1} spielt am Feuer Flöte, {2} schlägt die Trommel dazu.
+190|Zum ersten Mal erklangen Flöte und Trommel am Feuer.
+191|Frühling
+192|Sommer
+193|Herbst
+194|Winter
+195|Hütte
+196|Ein Heim für 3: Familien ziehen zusammen ein. Wer kein Heim hat, schläft am Herdfeuer.
+197|Feld
+198|Du bestimmst die Größe: je größer, desto mehr Nahrung. 4 Kacheln kosten 10 Holz. Im Winter wird nicht gesät.
+199|Brunnen
+200|Sauberes Wasser: Träger brauchen den Bach nicht, und es macht nicht krank. Gibt 90 Wasser am Tag (45 bei Dürre). Bewässert nahe Felder.
+201|Lagerhaus
+202|Der Platz für jede Ware ist begrenzt. Ein Lagerhaus fasst 240 Holz, Stein und Nahrung mehr, dazu 40 von anderen Waren (Leder, Knochen, Barren…) und 90 Wasser. Ist es voll, baue noch eins.
+203|Holzschuppen
+204|Hier wird Holz gespalten und gestapelt: 1 Holz gibt 2 Brennholz. Rohes Holz brennt nicht: Auf dem Herdfeuer wird täglich gekocht, im Winter wärmt es das Dorf. Baue ihn vor dem ersten Winter.
+205|Pfad
+206|Auf Pfaden gehen die Bewohner schneller. Tippe Kachel für Kachel an, um zu zeichnen.
+207|Brücke
+208|Führt über den Bach und findet beide Ufer von selbst (bis zu 8 Kacheln). Auch Wölfe und Räuber kommen hinüber.
+209|Spielplatz
+210|Tagsüber schaukeln und wippen die Kinder hier und hüpfen über die Stämme. Kinder, die spielen, sind fröhlicher.
+211|Mauertor
+212|Öffnet sich, wenn Bewohner kommen, bleibt für Wölfe und Räuber zu. Mit einem Tor gehen die Bewohner hindurch statt über die Mauer.
+213|Erddamm
+214|Schützt die drei Kacheln ringsum vor dem Frühjahrshochwasser. Baue ihn ans Flussufer; man kann darübergehen.
+215|Steg
+216|Ein Fischer am Ende des Stegs fängt mehr. Sind Flöße bekannt, liegt hier ein Boot: Der Fischer fährt hinaus und kommt voll zurück.
+217|Bienenstock
+218|Gibt im Frühling und Sommer Honig; mehr, wenn Blumen, Felder oder Apfelbäume nahe sind. Honig kommt auf den Tisch, zum Heilen und zu Festen.
+219|Apfelbaum
+220|Wächst ein Jahr lang, dann gibt es jeden Herbst Äpfel. Ein Bienenstock in der Nähe bringt mehr Ertrag.
+221|Fackel
+222|Erhellt nachts die Umgebung. Ein geschmücktes Dorf ist fröhlicher: Jede neue Art hilft ein wenig.
+223|Blumenbeet
+224|Blumen in einem Ring aus Steinen. Im Winter unter Schnee, im Frühling blühen sie wieder.
+225|Holzbank
+226|Müde Bewohner sitzen hier nebeneinander und verschnaufen.
+227|Stammesbanner
+228|Ein Banner aus Haut mit einer Sonne aus Ocker.
+229|Hörnerpfahl
+230|Bisonschädel, Federn und Perlen: der Glücksbringer der Jäger.
+231|Palisade
+232|Für Räuber schwer zu brechen; Bewohner kommen durch, Wölfe nicht. Tippe Kachel für Kachel an, um zu zeichnen.
+233|Steinmauer
+234|Keine Mauer ist für Räuber schwerer zu brechen. Tippe Kachel für Kachel an, um zu zeichnen.
+235|Wachturm
+236|Der Wächter schießt von Weitem auf Gefahren. Pfeile sind begrenzt (30): Sie entstehen in der Werkstatt und werden zum Turm gebracht; sind sie alle, zeigt der Turm “!”. Hält Wölfe fern.
+237|Steindenkmal
+238|Das Vermächtnis des Stammes, sein größtes Werk: Es braucht auch 30 Bronzebarren (aus Kupfer und Zinn in der Schmelze). Vollende es, und du gewinnst das Spiel.
+239|Wolfsgrube
+240|Tötet einen Wolf, der hineintritt, und verletzt Bären und Räuber schwer. Danach wird sie neu gestellt. Jede Grube schreckt Wölfe ein wenig ab (bis zu 4).
+241|Zaun
+242|Hält Wölfe auf, Bewohner kommen durch. Tippe Kachel für Kachel an, um zu zeichnen.
+243|Jagdhütte
+244|Schafft Platz für 2 Jäger. Jäger jagen Hirsche und Mammuts und wehren Gefahren ab.
+245|Fischerhütte
+246|Steht am Wasser. Schafft Platz für 2 Fischer.
+247|Töpferei
+248|Töpfe entstehen aus Ton. Jeder Topf bewahrt 20 Nahrung vor dem Verderben.
+249|Werkstatt
+250|Macht Werkzeug, Speere, Bogen, Keulen, Schleudern, Schilde und Turmpfeile. Werkzeug beschleunigt jede Arbeit; alle Kämpfer bekommen hier ihre Waffe.
+251|Schneiderei
+252|Aus Leder, Stoff und Wolle werden Kleidung, Wintermäntel und Rüstungen genäht. Wer keine Kleidung hat, friert im Winter und wird krank.
+253|Dörrgestell
+254|Hier werden Fleisch und Fisch getrocknet: 5 Fleisch geben 4 Dörrfleisch. Dörrfleisch verdirbt nie und hält über den Winter. Mit Räuchern wird daraus ein Räucherhaus.
+255|Heilerhütte
+256|Hier ruhen die Kranken (4 Betten). Mit Heilkräutern heilt der Heiler sie sicher; ohne Kräuter wirkt nur jede zweite Behandlung.
+257|Mahlstein
+258|Hier wird Getreide zu Mehl. Der Backofen macht aus Mehl Brot.
+259|Backofen
+260|Aus Mehl wird Brot: 4 Mehl und 1 Brennholz geben 6 Nahrung. Es sättigt anderthalbmal so gut wie Brei.
+261|Gerbgestell
+262|Hier werden die Rohhäute von der Jagd gespannt und geschabt. Kleidung, Rüstungen, Schilde und Bogen brauchen fertiges Leder, keine Rohhaut.
+263|Kräuterhütte
+264|Kräutersammler bringen Heilkräuter von der Karte her und trocknen sie (fasst 80). Der Heiler behandelt damit Kranke und Verletzte. Im Winter wachsen keine Kräuter: Sammle vorher.
+265|Totem
+266|Achtung vor den Ahnen: bringt Freude und Wissen.
+267|Gehege
+268|Der Hirte zähmt Ziegen und Schafe, melkt und schert sie täglich und schlachtet die überzähligen. Braucht im Winter Stroh (bleibt von der Getreideernte). Zäune es ein, damit keine Wölfe hineinkommen.
+269|Försterhütte
+270|Förster pflanzen im markierten Gebiet (9×9 Kacheln) Setzlinge und fällen die großen Bäume: So geht das Holz nie aus. Holzfäller bleiben dort weg.
+271|Schmelze
+272|Hier wird Erz geschmolzen: 1 Kupfererz und 2 Brennholz geben 3 Kupferbarren; in der Bronzezeit mit Zinn auch Bronze. Spitzen, Werkzeug und Rüstungen aus Kupfer und Bronze brauchen Barren.
+273|Webstuhl
+274|Aus Flachs- und Baumwollfasern wird hier Stoff (2 Fasern je Stoff). Der Schneider näht aus Stoff Kleidung; das Leder bleibt für die Kämpfer.
+275|Friedhof
+276|Hier werden die Toten begraben: Die Trauer ist kürzer, und keine Krankheit breitet sich aus.
+277|Schamanenzelt
+278|Der Schamane hält Rituale und Zeremonien ab (Regen, Jagd, Heilung, Ahnen; später auch Festmahl, Sagen und Steinzeremonie) und schafft Kultur.
+279|Menhir
+280|Der Stolz des Stammes: gibt jeden Tag Kultur und ein wenig Freude.
+281|Markt
+282|Öffnet Handelswege zu befreundeten Nachbarn: Karawanen bringen regelmäßig Waren. Wege und Bündnisse findest du unter Stamm bei Nachbarn.
+283|Herdfeuer
+284|Das Herz des Stammes.
+285|Holzfäller
+286|Fällt Bäume
+287|Steinhauer
+288|Bricht Felsen; bringt Kupfer, Obsidian und Salz von bekannten Fundstellen
+289|Sammler
+290|Pflückt Beeren von den Büschen
+291|Wasserträger
+292|Holt Wasser aus Bach oder Brunnen
+293|Bauer
+294|Sät und erntet die Felder
+295|Jäger
+296|Jagt Hirsche, bekämpft Wölfe
+297|Fischer
+298|Fängt Fische, Hütte nahe am Wasser
+299|Holzspalter
+300|Spaltet Holz, stapelt Brennholz für den Winter
+301|Förster
+302|Pflanzt Setzlinge und fällt Bäume im markierten Gebiet
+303|Müller
+304|Macht aus Getreide Mehl
+305|Bäcker
+306|Bäckt Brot aus Mehl
+307|Fleischdörrer
+308|Trocknet Fleisch und Fisch
+309|Weber
+310|Webt Stoff aus Fasern
+311|Schmelzer
+312|Gießt Erz zu Barren
+313|Gerber
+314|Spannt und schabt Rohhäute
+315|Gräbt Ton, macht Töpfe
+316|Werkzeugmacher
+317|Macht Werkzeug, Waffen, Schilde und Turmpfeile
+318|Schneider
+319|Näht Kleidung, Wintermäntel und Rüstungen
+320|Kräutersammler
+321|Sammelt und trocknet Heilkräuter
+322|Heiler
+323|Behandelt Kranke und Verletzte mit Kräutern
+324|Hirte
+325|Zähmt, melkt, schert und schlachtet Tiere
+326|Schamane
+327|Hält Rituale ab, schafft Kultur
+328|Wächter
+329|Hält im Turm Wache und schießt Pfeile
+330|Holz
+331|Stein
+332|Sammeln
+333|Feldbau
+334|Jagd
+335|Fischen
+336|Töpfern
+337|Bauen
+338|Handwerk
+339|Heilen
+340|Hüten
+341|Regen
+342|Dürre
+343|Strenger Winter
+344|Knochenwerkzeug
+345|Schaltet die Werkstatt frei: Werkzeug beschleunigt jede Arbeit, Kämpfer bekommen Speere mit Knochenspitze.
+346|Lederkleidung
+347|Schaltet Gerbgestell und Schneiderei frei: Rohhäute werden gegerbt und zu Kleidung genäht. Kleidung schützt vor der Winterkälte. Die Werkstatt kann Schleudern machen.
+348|Dörren
+349|Schaltet das Dörrgestell frei: Fleisch und Fisch werden getrocknet, und Dörrfleisch verdirbt nie.
+350|Heilkräuter
+351|Schaltet Heilerhütte und Kräuterhütte frei: Kräuter werden gesammelt und heilen die Kranken.
+352|Brunnenbau
+353|Schaltet den Brunnen frei: sauberes Wasser ganz nah; nahe Felder werden bewässert.
+354|Geist der Ahnen
+355|Schaltet Totem und Schamanenzelt frei. Am nächsten Tag wählt der Stamm einen Glauben.
+356|Hunde zähmen
+357|Zu jeder Jagdhütte kommt ein Hund; Hunde kämpfen an der Seite der Jäger.
+358|Mittelsteinzeit
+359|Neues Zeitalter: Feuerstein, zahme Tiere, Pfeil und Bogen. Der Stamm wird allmählich sesshaft: ein Drittel mehr Fisch, etwas bessere Felder.
+360|Feuersteinwerkzeug
+361|Besseres Werkzeug: +30% Arbeitstempo, hält 15 Tage. Die Werkstatt macht Steinkeulen gegen Räuber.
+362|Tiere zähmen
+363|Schaltet das Gehege frei: Ziegen und Schafe. Dazu den Bienenstock: Honig.
+364|Pfeil und Bogen
+365|Die Werkstatt macht Bogen (2 Holz, 1 Leder, 1 Knochen): Jäger und Wächter treffen von Weitem. Schaltet den Wachturm frei.
+366|Kunst
+367|Schaltet den Menhir frei. Kultur sammelt sich an; ein Stamm mit 30.000 Kultur in der Bronzezeit gewinnt.
+368|Palisade
+369|Schaltet Palisade und Brücke frei; auch Zäune sind für Räuber nun viel schwerer zu brechen.
+370|Brot
+371|Schaltet Mahlstein und Backofen frei: Aus Getreide wird Mehl, aus Mehl Brot. Brot sättigt anderthalbmal so gut wie Brei (4 Getreide geben 6 Nahrung).
+372|Räuchern
+373|Aus dem Dörrgestell kann ein Räucherhaus werden: Fleisch und Fisch trocknen im Rauch doppelt so schnell und ohne Verlust.
+374|Floß
+375|Fischer fahren auf Flößen ins tiefe Wasser: ein Viertel mehr Fisch. Dörfer mit Steg bekommen ein Boot.
+376|Meister der Pfeilspitze
+377|Die Werkstatt setzt Feuersteinspitzen (aus Felsen) auf Speere, Pfeile und Keulen: +1 Schaden, halten 1,5-mal so lange. Jäger sind 15% schneller.
+378|Pflanzenkunde
+379|Alle wissen, welches Kraut wogegen hilft: 35% weniger Tote durch Krankheit, und jede Kräuterstelle gibt 3 Kräuter statt 2.
+380|Jahreskalender
+381|Mond und Sterne sagen, wann gesät wird: Pflanzen wachsen 10% schneller, Ernten sind 10% größer.
+382|Jungsteinzeit
+383|Neues Zeitalter: Pflug und Webstuhl. Der Stamm wendet sich Feldbau und Vieh zu: Felder geben vollen Ertrag, Sammeln und Jagen werden langsamer.
+384|Pflug
+385|Felder werden gepflügt: Die Ernte wächst um ein Viertel. Zähmt der Hirte einen Bison fürs Gehege, zieht ein Ochse den Pflug und es wird mehr als die Hälfte.
+386|Weben
+387|Schaltet den Webstuhl frei: Aus Flachs- und Baumwollfasern wird Stoff, daraus Kleidung. Ohne Stoff braucht Kleidung nur 1 statt 2 Leder.
+388|Lederrüstung
+389|Schneider nähen Rüstungen aus dem Leder, das nach der Kleidung übrig bleibt. Jäger und Wächter erleiden damit halben Schaden.
+390|Pelzmantel
+391|Der Schneider näht warme Wintermäntel (2 Wolle oder 3 Leder): Wer einen trägt, friert auch im strengen Winter nicht und kommt im Schnee gut voran.
+392|Die Werkstatt spannt Leder über einen Holzrahmen (2 Holz, 2 Leder): Kämpfer mit Speer oder Keule erleiden 25% weniger Schaden.
+393|Sesshaftes Leben
+394|Hütten lassen sich zu Langhäusern ausbauen (für 5 Personen).
+395|Kornhaus
+396|Lagerhäuser lassen sich zu Kornhäusern ausbauen: Jedes bewahrt 50 Nahrung vor dem Verderben.
+397|Düngen
+398|Der Boden von Feldern nahe am Gehege wird jeden Tag reicher.
+399|Kupferzeit
+400|Braucht 6 Kupfererz (vom Händler oder aus einer Kupferader). Schaltet die Schmelze frei. Bergbau und Handel: Stein bricht schneller, der Händler kommt doppelt so oft.
+401|Lasttiere
+402|Mit Tieren im Gehege gehen Träger 30% schneller und tragen anderthalbmal so viel.
+403|Kupferspitzen
+404|Braucht 3 Kupfererz. Die Werkstatt setzt Kupferspitzen auf Speere, Pfeile und Keulen (1 Kupferbarren): noch einmal +1 Schaden, und sie halten länger.
+405|Kupferschuppenrüstung
+406|Braucht 3 Kupfererz. Der Schneider näht Kupferschuppen auf die Rüstung (1 Kupferbarren): Sie lässt nur ein Drittel des Schadens durch.
+407|Handelswege
+408|Schaltet den Markt frei. Handelswege (Karawanen) und Bündnisse mit befreundeten Nachbarn; in der Bronzezeit bringt ein Jahr Bündnis mit allen Nachbarn den Einheitssieg.
+409|Bronzezeit
+410|Braucht 6 Kupfer und 6 Zinn (Zinn gibt es bei Händlern, einem handelnden Nachbarn und auf Reisen). Kupfer wird mit Zinn geschmolzen: die Zeit der Handwerker und Krieger; jede Arbeit geht 10% schneller.
+411|Bronzewerkzeug
+412|Braucht 2 Kupfer, 2 Zinn. Werkzeug wird aus Bronze gemacht: schnellere Arbeit, hält 25 Tage.
+413|Bronzespitzen
+414|Braucht 2 Kupfer, 3 Zinn. Die Werkstatt macht Speer-, Pfeil- und Keulenspitzen aus Bronze: noch einmal +1 Schaden, halten am längsten.
+415|Rad und Karren
+416|Bewohner mit Lasten gehen 20% schneller.
+417|Siegel und Zeichen
+418|+2 Wissen alle 5 Tage; jeder Tausch mit Händlern ist einmal mehr möglich.
+419|Jäger und Sammler
+420|Sammeln 25% schneller, 25% mehr Fleisch; auf den Feldern wächst Wildkorn und gibt wenig.
+421|Erste Siedler
+422|Sammeln 10% schneller, 25% mehr Fleisch, ein Drittel mehr Fisch; etwas bessere Felder.
+423|Bauern und Hirten
+424|Felder geben vollen Ertrag; Gehege und Pflug ernähren das Dorf. Der Überfluss aus Sammeln und Jagd endet.
+425|Bergleute und Händler
+426|Stein bricht um ein Drittel schneller, der Händler kommt doppelt so oft; Felder geben vollen Ertrag.
+427|Handwerker und Krieger
+428|Jede Arbeit 10% schneller, Stein bricht schnell, der Händler kommt oft und bringt Zinn.
+429|Langhaus
+430|für 5 Personen
+431|bewahrt 50 Nahrung vor Verderb
+432|Räucherhaus
+433|trocknet doppelt so schnell, kein Fleisch geht verloren; 1 Brennholz je 5 Fleisch
+434|Meisterholzfäller
+435|Steinmeister
+436|Weiser Sammler
+437|Meisterbauer
+438|Meisterjäger
+439|Meisterfischer
+440|Meistertöpfer
+441|Baumeister
+442|Werkmeister
+443|Weiser Heiler
+444|Meisterhirte
+445|Sammeln
+446|Sammeln {1}% schneller
+447|Jagd und Fischfang {1}% schneller
+448|Säen und Ernten {1}% schneller
+449|Baukunst
+450|Bauen, Holz und Stein {1}% schneller
+451|Heilkunde
+452|Feuerbrauch
+453|{1}% weniger Winterholz und Verderb
+454|Jägeranteil
+455|Jagd und Fischfang 15% schneller; die anderen schmollen ein wenig
+456|Der größte Anteil geht an die Jäger: Jagd und Fischfang 15% schneller, die Verwaltung hält einen Jäger mehr; wer nicht jagt, schmollt ein wenig.
+457|Topf für alle
+458|Halb so viel Anspannung in Notzeiten; Jagd 8% langsamer
+459|Jeder Bissen wird gleich geteilt: In Notzeiten wächst die Anspannung nur halb so schnell; Jagd und Fischfang 8% langsamer.
+460|Achtung der Alten
+461|Alte leben lange und lehren, arbeiten aber langsam
+462|Die Alten werden umsorgt: 25% weniger Tode durch Alter, Meister lehren jeden Tag; Alte arbeiten langsamer.
+463|Alle arbeiten
+464|Alte arbeiten wie die Jungen, leben aber kürzer
+465|Alte arbeiten so schnell wie die Jungen; 20% mehr Tode durch Alter.
+466|Der Erde geben
+467|Begräbnisse bringen Kultur und Frieden; braucht einen Friedhof
+468|Jedes Begräbnis bringt mehr Kultur und Frieden; Unbegrabene schmerzen mehr.
+469|Tote verbrennen
+470|Kein Friedhof nötig, keine Krankheit; keine Kultur
+471|Die Toten werden dort verbrannt, wo sie liegen (8 Brennholz): kein Friedhof nötig (auch nicht für das nächste Zeitalter), keine Krankheit; keine Kultur.
+472|Offene Tür
+473|Oft kommen Neue; doppelt so viel Gefahr von Krankheit
+474|Neue kommen öfter und in größeren Gruppen; die Gefahr, dass jemand krank ist, verdoppelt sich.
+475|Unter uns
+476|Keine Neuen; 30% weniger Krankheit, mehr Babys
+477|Keine Neuen (auch keine Karten mit Neuen und keine große Wanderung); 30% weniger Krankheit, öfter kommen Babys zur Welt.
+478|Geteilter Tisch
+479|40% weniger Anspannung; 5% mehr Nahrung verbraucht
+480|Alle essen gut: 5% mehr Nahrung verbraucht, die Anspannung wächst 40% langsamer.
+481|Maß halten
+482|10% weniger Nahrung verbraucht; Stimmung sinkt
+483|Alle essen wenig: 10% weniger Nahrung verbraucht, die Stimmung ist gedrückt.
+484|Kriegergesetz
+485|Treffer sind +1 stärker; Nachbarn werden kühl
+486|Treffer sind +1 stärker; Nachbarn trauen uns nicht, die Beziehungen bleiben 10 niedriger.
+487|Friedensgesetz
+488|Freundliche Nachbarn, seltene Überfälle; Schaden −1
+489|Die Beziehungen zu den Nachbarn bleiben 20 höher; Überfälle sind seltener (1,5-facher Abstand) und um 1 kleiner; wir können Nachbarn nicht angreifen, Schaden −1.
+490|höchste Stufe
+491|nächste Stufe im nächsten Zeitalter
+492|Ein Brauch wurde stärker: {1}, Stufe {2} ({3}).
+493|Regengebet
+494|Beendet eine Dürre, bringt Regen.
+495|Jagdzauber
+496|Jäger 2 Tage lang 30% schneller.
+497|Heilzeremonie
+498|Heilt eine kranke Person, 2 Tage lang weniger Krankheit.
+499|Ahnen ehren
+500|Der Stamm ist froh, Wissen und Kultur kommen.
+501|Festmahl
+502|Der Stamm kommt zusammen: +20 Kultur, Freude, +5 Beziehung zu den Nachbarn.
+503|Sagen
+504|Die Alten erzählen, was sie wissen: Aus jedem Wissen werden 5 Kultur (+40 für 8 Wissen). Nach der Jungsteinzeit ist es alle 2 Tage möglich und erzählt auf einmal ein Drittel des Wissens (bis zu 40).
+505|Steinzeremonie
+506|Große Steine werden aufgerichtet: +40 Kultur, +1 Wissen.
+507|Bärengeist
+508|Jäger stark und schnell, Feldbau etwas schwach
+509|Mutter Erde
+510|reiche Ernten, viele Geburten, Jagd etwas schwach
+511|Adlergeist
+512|Wächter schießen weit, Bauten werden schnell fertig, Winter sind kälter
+513|Mildes Tal
+514|Ausgewogen: Wald, Fels, Bach.
+515|Seeufer
+516|Viel Wasser und Fisch; weniger Land.
+517|Hochland
+518|Viel Stein; wenig Bäume und Wasser.
+519|Tiefer Wald
+520|Viel Holz und Beeren; wenig Stein.
+521|Kalte Steppe
+522|Wenig Bäume und Beeren; harte Winter.
+523|Höhle
+524|Eine tiefe Höhle im Fels. Sind ihre Wände bemalt, gibt sie jeden Tag Kultur.
+525|Alte Ruine
+526|Die umgestürzten Steine einer uralten Siedlung. Der Fund brachte Wissen.
+527|Ockergrube
+528|Rote Farberde: jeden Tag ein wenig Kultur, prächtigere Feste.
+529|Salzquelle
+530|Der Steinhauer geht hin und holt Salz. Mit Salz im Lager verdirbt Nahrung halb so schnell.
+531|Obsidianader
+532|Schwarzer Glasstein: Nach der Mittelsteinzeit gräbt der Steinhauer hier und bringt jedes Mal 5 Feuerstein.
+533|Kupferader
+534|Felsen mit grünen Adern: Nach der Jungsteinzeit gräbt der Steinhauer hier und bringt jedes Mal 2 Erz.
+535|Wasser tragen
+536|Nahrung sammeln
+537|Holz fällen
+538|Stein brechen
+539|Wenig
+540|Normal
+541|Hoch
+542|Mutig
+543|wird im Kampf seltener verletzt, flieht nicht bei Wunden
+544|Fleißig
+545|arbeitet 15% schneller
+546|Faul
