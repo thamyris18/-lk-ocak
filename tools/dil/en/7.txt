@@ -91,9 +91,9 @@
 3583|Achievements
 3584|For {1} complete {2} {2:goal|goals} in all (now {3}).
 3585|Status
-3586|Neighbour
+3586|Tribes
 3587|Rules
-3588|Success
+3588|Feats
 3589|The village is now called {1}.
 3590|New name for {1}
 3591|Someone in the village already has this name.

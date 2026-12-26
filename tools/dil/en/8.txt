@@ -89,3 +89,7 @@
 3900|{1} {1:seed|seeds}
 3901|no. {1}
 3902|Welcome back
+3903|Skranji · Font Diner. Turkish and Polish letters added.
+3904|Lettering of other languages
+3905|Noto Sans (Google, Adobe) and Underdog (Sergey Steblina, Jovanny Lemonad)
+3906|Fonts (OFL 1.1)

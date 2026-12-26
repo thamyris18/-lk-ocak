@@ -3949,3 +3949,7 @@
 3900|{1} tohum
 3901|{1}. kez
 3902|Hoş geldin
+3903|Skranji · Font Diner. Türkçe ve Lehçe harfler eklendi.
+3904|Öteki dillerin yazısı
+3905|Noto Sans (Google, Adobe) ve Underdog (Sergey Steblina, Jovanny Lemonad)
+3906|Yazı tipleri (OFL 1.1)

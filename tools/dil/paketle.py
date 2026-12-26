@@ -26,7 +26,9 @@ def kaynak():
     return o, adli
 SLOT = re.compile('[\ue000-\ue1ff]')
 def cumle(s):
-    return re.split(r'(?<=[.!?])(?: |\\n)', s)
+    return re.split(r'(?<=[.!?؟])(?: |\\n)|(?<=[。！？])(?:\\n)?(?=[^\\」』）”])', s)   # Çince ve Japoncada cümle arasında boşluk yok
+def bas(s, son):
+    return re.sub(r'(?: |\\n)$', '', s[:len(s) - len(son)])
 def turet(src, V):
     """Oyun bazı yazıları parça parça gösterir (yalnız ilk cümle, "Ad: " sonrası) ya da ekler (ad + " haraç istiyor").
     Bunların karşılıkları asıl satırdan çıkarılır: [(kaynak, karşılık)]"""
@@ -50,7 +52,7 @@ def turet(src, V):
             for x, y in zip(a, c):
                 if x and y: ekle(x, y, 3)
             for i in range(2, len(a)):
-                ekle(k[:len(k) - len(a[-1]) - 1] if i == 2 else ' '.join(a[:-1]), v[:len(v) - len(c[-1]) - 1] if i == 2 else ' '.join(c[:-1]), 3); break
+                ekle(bas(k, a[-1]), bas(v, c[-1]), 3); break
     for k, v in zip(src, V):
         if v == '': continue
         q = []; o, eski = q, o

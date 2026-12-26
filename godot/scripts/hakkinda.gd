@@ -13,7 +13,8 @@ const YAPIM := [
 	["Müzik ve sesler", "Ezgiler bu oyun için yazıldı. Çalgı kayıtları: Versilian Community Sample Library (kamu malı, CC0)."],
 	["Oyun motoru", "Godot Engine · Juan Linietsky, Ariel Manzur ve katkıda bulunanlar"],
 	["Üç boyutlu modelleme", "Blender"],
-	["Başlık yazısı", "Skranji · Font Diner. Türkçe harfler eklendi."],
+	["Başlık yazısı", "Skranji · Font Diner. Türkçe ve Lehçe harfler eklendi."],
+	["Öteki dillerin yazısı", "Noto Sans (Google, Adobe) ve Underdog (Sergey Steblina, Jovanny Lemonad)"],
 ]
 
 static func iletisim() -> String:
@@ -148,7 +149,7 @@ func goster(k: String) -> void:
 		"lisans":
 			_satir("Stone Age Village açık kaynak parçalar kullanır. Lisans metinleri, lisansların istediği gibi İngilizce asıllarıyla verilir.")
 			_acilir("Godot Engine (MIT)", func(): return [Engine.get_license_text()])
-			_acilir("Skranji yazı tipi (OFL 1.1)", func(): return [FileAccess.get_file_as_string(OFL).replace("\r", "")])
+			_acilir("Yazı tipleri (OFL 1.1)", func(): return [FileAccess.get_file_as_string(OFL).replace("\r", "")])
 			_acilir("Motorun kullandığı parçalar", parcalar)
 			_acilir("Bu parçaların lisans metinleri", metinler)
 	kutu.get_child(0).scroll_vertical = 0

@@ -35,6 +35,11 @@ window/handheld/orientation=4
 
 pointing/emulate_mouse_from_touch=true
 
+[internationalization]
+
+; Arapçada yalnız yazı sağdan sola, düzen aynı
+rendering/root_node_layout_direction=1
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

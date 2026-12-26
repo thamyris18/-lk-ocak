@@ -1,4 +1,7 @@
 Copyright (c) 2012, Font Diner (www.fontdiner.com), with Reserved Font Name "Skranji".
+Copyright (c) 2012, Sergey Steblina (sergey@steblina.com), Jovanny Lemonad (lemonad@jovanny.ru), with Reserved Font Name 'Underdog'
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' (Noto Sans SC, JP, KR)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic) (Noto Sans Arabic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

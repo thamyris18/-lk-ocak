@@ -1,4 +1,4 @@
-"""Başlık yazı tipi: Skranji (OFL) + eksik Türkçe harfler (Ğ ğ İ Ş ş). Çalıştır: python3 baslik_yazi.py <Skranji-*.ttf> <çıktı.ttf>
+"""Başlık yazı tipi: Skranji (OFL) + eksik Türkçe (Ğ ğ İ Ş ş) ve Lehçe harfler. Çalıştır: python3 baslik_yazi.py <Skranji-*.ttf> <çıktı.ttf>
 OFL gereği ad değiştirildi ("Ocak Baslik"); lisans godot/assets/yazi/OFL.txt içinde."""
 import sys
 from fontTools.ttLib import TTFont
@@ -60,9 +60,31 @@ for ad, kod, tab, b, c in (('scedilla', 0x15F, 's', s, 'ç'), ('Scedilla', 0x15E
     cb = [min(cbox(k)[0] for k in ks), min(cbox(k)[1] for k in ks), max(cbox(k)[2] for k in ks), max(cbox(k)[3] for k in ks)]
     hedef = kutu(cm[ord(c)])[1]
     ekle(ad, kod, cm[ord(tab)], ks, orta(b) - orta(cb), hedef - cb[1])
+# Lehçe: keskin (é'nin e'den farkı), nokta, kuyruk (çengelin aynası)
+def isaret(harf):
+    a = konturlar(cm[ord(harf)]); return [max(a, key=lambda k: cbox(k)[1])]
+def ust(kod, taban, ks):
+    cb = cbox(ks[0]); b = kutu(cm[ord(taban)])
+    ekle('u%04X' % kod, kod, cm[ord(taban)], ks, orta(b) - orta(cb), b[3] + ubos - cb[1])
+kes, KES = isaret('é'), isaret('É')
+for h, t in zip('ćśź', 'csz'): ust(ord(h), t, kes)
+for h, t in zip('ĆŚŹ', 'CSZ'): ust(ord(h), t, KES)
+ust(ord('ż'), 'z', nokta[:1]); ust(ord('Ż'), 'Z', nokta[:1])
+def ters(kod, taban):   # ¿ ¡: Skranji'de düz duruyor, yarım tur çevrilir
+    b = kutu(cm[ord(taban)]); pen = TTGlyphPen(gs); t = TransformPen(pen, (-1, 0, 0, -1, b[0] + b[2], b[1] + b[3] - em * .16))
+    for k in konturlar(cm[ord(taban)]):
+        for op, a in k: getattr(t, op)(*a)
+    ad = 'u%04X' % kod; g = pen.glyph(); f.setGlyphOrder(f.getGlyphOrder() + [ad]); gl[ad] = g; g.recalcBounds(gl); hm[ad] = (hm[cm[ord(taban)]][0], g.xMin)
+    for t in f['cmap'].tables:
+        if t.isUnicode(): t.cmap[kod] = ad
+ters(0xBF, '?'); ters(0xA1, '!')
+def kuyruk(w, h):
+    return [('moveTo', ((w * .2, h * .12),)), ('qCurveTo', ((-w * .55, -h * .35), (-w * .35, -h), (w * .5, -h * .88))), ('lineTo', ((w * .44, -h * .62),)), ('qCurveTo', ((w * .02, -h * .66), (0, -h * .35), (w * .52, h * .12))), ('closePath', ())]
+for h, t in zip('ąęĄĘ', 'aeAE'):
+    b = kutu(cm[ord(t)]); ekle('u%04X' % ord(h), ord(h), cm[ord(t)], [kuyruk(em * .2, em * .19)], b[2] - em * .14 if t != 'e' else orta(b) + em * .06, b[1])
 f['maxp'].numGlyphs = len(f.getGlyphOrder())
 for n in f['name'].names:
     if n.nameID in (1, 3, 4, 6, 16): n.string = 'OcakBaslik' if n.nameID == 6 else 'Ocak Baslik'
 o = subset.Options(); o.name_IDs = ['*']; o.layout_features = ['kern']; o.notdef_outline = True
-sb = subset.Subsetter(o); sb.populate(unicodes=list(range(32, 127)) + [ord(c) for c in 'çğıöşüÇĞİÖŞÜâîû·…–—’‘“”×›‹%°•'])
+sb = subset.Subsetter(o); sb.populate(unicodes=list(range(32, 127)) + [ord(c) for c in 'çğıöşüÇĞİÖŞÜâîû·…–—’‘“”×›‹%°•' + 'äßÄéèêëàïôùœÉÈÊËÀÂÎÏÔÙÛŒáíóúñ¿¡ÁÍÓÚÑãõÃÕìòÌÒąćęłńśźżĄĆĘŁŃŚŹŻ'])
 sb.subset(f); f.save(sys.argv[2])

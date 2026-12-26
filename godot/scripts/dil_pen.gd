@@ -13,7 +13,7 @@ func _init(u) -> void:
 	m[3].visible = false
 	ui._modal_kapat(m[2], func(): kutu.visible = false)
 	izgara = GridContainer.new()
-	izgara.columns = 3
+	izgara.columns = 4
 	izgara.add_theme_constant_override("h_separation", 7)
 	izgara.add_theme_constant_override("v_separation", 7)
 	m[1].add_child(izgara)
@@ -30,6 +30,9 @@ func ac() -> void:
 		b.custom_minimum_size = Vector2(0, 46)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 16)
+		var y = Ceviri.yazi(d[0]) if d[0] in ["ja", "ko", "zh", "ar"] else null
+		if y != null:
+			b.add_theme_font_override("font", y)
 		Stil.giydir(b, "sekme", [7, 4, 7, 6])
 		b.pressed.connect(func():
 			kutu.visible = false

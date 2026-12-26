@@ -245,7 +245,7 @@
 244|Makes room for 2 hunters. Hunters hunt deer and mammoths and fight off threats.
 245|Fishing hut
 246|Built by the water. Makes room for 2 fishers.
-247|Pottery
+247|Potter
 248|Pots are made from clay. Each pot keeps 20 food from spoiling.
 249|Tool workshop
 250|Makes tools, spears, bows, maces, slings, shields and tower arrows. Tools speed up all work; every fighter gets their weapon here.
@@ -334,7 +334,7 @@
 333|Farming
 334|Hunting
 335|Fishing
-336|Pottery
+336|Potter
 337|Building
 338|Crafting
 339|Healing

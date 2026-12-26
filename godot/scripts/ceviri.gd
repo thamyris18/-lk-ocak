@@ -6,8 +6,11 @@ extends Translation
 
 const Kisi := preload("res://scripts/kisi.gd")
 const DILLER := [
-	["tr", "Türkçe"], ["en", "English"],
+	["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"], ["es", "Español"],
+	["pt", "Português"], ["it", "Italiano"], ["pl", "Polski"], ["ru", "Русский"], ["id", "Indonesia"],
+	["ja", "日本語"], ["ko", "한국어"], ["zh", "中文"], ["ar", "العربية"],
 ]
+const BITISIK := ["ja", "zh"]   # sözcükler arasında boşluk olmayan diller
 const BUTCE := 250         # uzun ve bilinmeyen yazıda takılmasın
 const EN_COK := 5000       # önbellek sınırı
 const BUYUK_AD := ["de"]   # adların büyük harfle yazıldığı dil
@@ -47,12 +50,47 @@ static func kur(dil: String) -> void:
 		TranslationServer.remove_translation(o)
 		o = null
 	sec = dil
+	yazi_kur(dil)
 	if dil != "tr":
 		o = load("res://scripts/ceviri.gd").new()
 		o.yukle(dil)
 		o.locale = dil
 		TranslationServer.add_translation(o)
 	TranslationServer.set_locale(dil)
+
+## dilin yazı tipi (yalnız o dilin harfleri; Latin harfleri motorun kendi yazısından)
+static func yazi(dil: String) -> Font:
+	var yol := "res://assets/yazi/%s.woff2" % dil
+	return load(yol) if ResourceLoader.exists(yol) else null
+
+static func yazi_kur(dil: String) -> void:
+	var y := yazi(dil)
+	var bas: Font = load("res://assets/yazi/baslik.ttf")
+	var kalin := []
+	if y != null:
+		var k := FontVariation.new()   # başlıklar daha kalın
+		k.base_font = y
+		k.variation_embolden = 0.5
+		kalin.append(k)
+	bas.fallbacks = Array(kalin, TYPE_OBJECT, "Font", null)
+	ThemeDB.fallback_font.fallbacks = Array([] if y == null or dil == "ru" else [y], TYPE_OBJECT, "Font", null)
+
+## boşluksuz dilde satır her harften sonra bölünebilsin: araya görünmez bölme imi (motorun kendi kuralları 4 MB)
+const BOLME := "\u200b"
+const BASTA_OLMAZ := "、。，．！？：；」』）”’…・ーゃゅょっャュョッぁぃぅぇぉァィゥェォ々"
+const SONDA_OLMAZ := "「『（“‘"
+static func bol(s: String) -> String:
+	var r := ""
+	var o0 := 0
+	for c in s:
+		var u := c.unicode_at(0)
+		if o0 > 0x2E7F and (u > 0x2E7F or u < 0x80 and c != " " and c != "\n") and not c in BASTA_OLMAZ and not char(o0) in SONDA_OLMAZ:
+			r += BOLME
+		elif u > 0x2E7F and o0 > 0x20 and o0 < 0x2E80 and not c in BASTA_OLMAZ and not char(o0) in SONDA_OLMAZ + "(+-−%":
+			r += BOLME
+		r += c
+		o0 = u
+	return r
 
 static func _ac(ad: String) -> PackedStringArray:
 	var b := FileAccess.get_file_as_bytes("res://assets/dil/%s.br" % ad)
@@ -90,7 +128,7 @@ func yukle(dil: String) -> void:
 		for c in k:
 			if c.unicode_at(0) < 0xE000 and c != " ":
 				a += 1
-		agir[i] = a
+		agir[i] = a + 0.1 * y.filter(func(q): return q[1]).size()   # eşitse sayı isteyen kalıp önce
 		for s in w:
 			say[s] = int(say.get(s, 0)) + 1
 	for i in L:
@@ -164,11 +202,13 @@ func _esle(f: String, i: int) -> Dictionary:
 		yer.clear()
 		if _esle2(f, P, 1, P[0].length(), yer):
 			return yer
-		if not k or not (". " in f or "! " in f):
+		if not k or not _sinir(f):
 			break
 	return {}
 
 var tek_c := false
+static func _sinir(h: String) -> bool:
+	return ". " in h or "! " in h or " · " in h
 
 func yuva_n(i: int) -> int:
 	var t := {}
@@ -193,7 +233,7 @@ func _esle2(f: String, P: Array, k: int, bas: int, yer: Dictionary) -> bool:
 		if y[1] and (p == bas or h.length() > 24 or sayi.search(h) == null):
 			if l != "" and not son and p - bas > 24:
 				return false
-		elif tek_c and not y[1] and (". " in h or "! " in h):
+		elif tek_c and not y[1] and _sinir(h):
 			pass
 		elif not yer.has(y[0]) or f.substr(yer[y[0]][0], yer[y[0]][1] - yer[y[0]][0]) == h:
 			var ilk: bool = not yer.has(y[0])
@@ -221,7 +261,7 @@ func _get_message(src: StringName, _ctx: StringName) -> StringName:
 	var r := _cev(s, 0)
 	if izle and r[1] > 0:
 		eksik[s] = r[0]
-	return StringName(r[0])
+	return StringName(bol(r[0]) if locale in BITISIK else r[0])
 
 ## çeviri: [yazı, çevrilemeyen harf sayısı]
 func _cev(s: String, d: int) -> Array:
@@ -258,7 +298,8 @@ func _cev2(s: String, d: int) -> Array:
 		return [_harfle(V[i], s, K[i]), 0]
 	if adlar.has(f):
 		return [s, 0]
-	var en := [s, _say(s)]
+	var ham := _say(s)
+	var en := [s, maxi(ham, 1)]   # içinde yalnız ad görünse de kalıplar denenir ("toprak %91": Toprak ad da olur)
 	# çok satırlı yazı satır satır, her satırın deneme payı ayrı
 	if d == 0 and "\n" in s:
 		var r := PackedStringArray()
@@ -275,7 +316,7 @@ func _cev2(s: String, d: int) -> Array:
 		but = BUTCE
 	but -= 1
 	if d > 6 or but < 0:
-		return en if en[1] == 0 else _sozcuk(s, d)
+		return [s, 0] if ham == 0 else _sozcuk(s, d)
 	var en_a := 0
 	# kalıplar: sabit harfi çok olan önce
 	var A := []
@@ -309,7 +350,7 @@ func _cev2(s: String, d: int) -> Array:
 					var q := _yuva(h, d + 1)
 					par[y[0]] = q[0]
 					top += q[1]
-					if ". " in h or "! " in h:   # cümle sınırını aşan yuva: önce cümle cümle denensin
+					if _sinir(h):   # cümle sınırını aşan yuva: önce cümle cümle denensin
 						asti = 1
 				if top > en[1]:
 					break
@@ -333,7 +374,7 @@ func _cev2(s: String, d: int) -> Array:
 	if s.right(1) in ".!?…:" and s.length() > 2:
 		var q := _cev(s.left(-1), d + 1)
 		if q[1] < en[1]:
-			en = [q[0] + s.right(1), q[1]]
+			en = [q[0] + (NOKTA.get(s.right(1), s.right(1)) if locale in BITISIK else s.right(1)), q[1]]
 			if q[1] == 0:
 				return en
 	# parçalara böl
@@ -358,7 +399,11 @@ func _cev2(s: String, d: int) -> Array:
 		var q := _sozcuk(s, d)
 		if q[1] < en[1]:
 			return q
+	if ham == 0 and en[1] == 1:
+		en[1] = 0
 	return en
+
+const NOKTA := {".": "。", "!": "！", "?": "？", ":": ": "}
 
 ## son çare: soldan sağa, bilinen en uzun söz öbeği
 func _sozcuk(s: String, d: int) -> Array:
@@ -386,6 +431,8 @@ func _sozcuk(s: String, d: int) -> Array:
 	return [" ".join(r), top]
 
 func _ara(ay: String) -> String:
+	if locale in BITISIK and ay in [". ", "! ", "? "]:
+		return ""
 	if ay == " ve ":
 		return " " + str(tam.get("ve", "ve")) + " "
 	return ay.right(1) if ay in [". ", "! ", "? "] else ay
