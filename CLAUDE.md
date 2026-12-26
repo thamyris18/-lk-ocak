@@ -294,4 +294,5 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Sayı + ad** ("12 alet") sözcük sözcük çevrilirse çoğul yanlış çıkar ("12 tool") ve eksik listesinde GÖRÜNMEZ: yeni mal, yapı ya da iş eklenince `{1} <ad>` satırı da yaz (3913–3947 örnektir). Sınamalar bilgisayarın diliyle açılır: takım `DIL=tr` ile koşar.
 - Yazı sığmazsa: `Stil.sigdir` (küçülür; `en_az` bilgisi alt sınır), `Stil.sar` (iki satır), düğmede `Stil.dugme_sig`. Çince ve Japoncada satır kırılsın diye harf aralarına görünmez boşluk (U+200B) konur (`bol`). Arapçada yalnız yazı sağdan sola, düzen aynı (`project.godot` `root_node_layout_direction`).
 - Dil seçimi: ilk açılışta telefonun dili (listede yoksa İngilizce), sonra Ayarlar › Dil (`dil_pen.gd`). Köylü adları Türkçe kalır. Başlık yazı tipi Lehçe harfleri de taşır (`tools/baslik_yazi.py`).
+- **Paket sınıra dayandı** (26 Aralık): `index.pck` 104.184.184 bayt, GitHub sınırı 104.857.600. Yeni resim ya da ses eklemeden önce yer aç (açılış resmi ve simgeler, `kis1`/`yaz*` sayfaları).
 - Mağaza: `magaza/diller/<dil>.txt` (14 dil), İngilizce resimler `magaza/en/`. Gizlilik sayfası Türkçe + İngilizce (`gizlilik_yaz.gd`).

@@ -19,7 +19,7 @@ if [ "${1:-}" != "--hazir" ]; then
 	timeout 300 "$GODOT" --headless --path godot --export-release Web ../docs/oyun/index.html 2>&1 | grep -i "error" | grep -v "resources still in use" || true
 fi
 for f in index.html index.js index.pck index.wasm; do [ -s "docs/oyun/$f" ] || { echo "DUR: docs/oyun/$f yok"; exit 1; }; done
-buyuk=$(find docs/oyun -size +99M | head -1)
+buyuk=$(find docs/oyun -size +104857599c | head -1)
 [ -z "$buyuk" ] || { echo "DUR: $buyuk 100 MB sınırını aşıyor (GitHub kabul etmez)"; exit 1; }
 # dalın içeriği: site kökü (docs/index.html oyuna yönlendirir, gizlilik sayfası) + oyun
 export GIT_INDEX_FILE="$(mktemp -u)"
