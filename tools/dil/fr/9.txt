@@ -4,3 +4,38 @@
 3910|et
 3911|{1} {1:an|ans}
 3912|Poterie
+3913|{1} {1:enfant|enfants}
+3914|{1} {1:adulte|adultes}
+3915|{1} {1:ancien|anciens}
+3916|{1} {1:outil|outils}
+3917|{1} {1:grande chasse|grandes chasses}
+3918|{1} {1:objectif|objectifs}
+3919|{1} {1:villageois|villageois}
+3920|{1} {1:forestier|forestiers}
+3921|{1} {1:herboriste|herboristes}
+3922|{1} {1:découverte|découvertes}
+3923|{1} {1:manteau d'hiver|manteaux d'hiver}
+3924|{1} {1:jeune plant|jeunes plants}
+3925|{1} {1:grand arbre|grands arbres}
+3926|{1} {1:pot|pots}
+3927|{1} {1:cuir|cuirs}
+3928|{1} {1:peau brute|peaux brutes}
+3929|{1} {1:laine|laines}
+3930|{1} {1:herbe de soin|herbes de soin}
+3931|{1} miel
+3932|{1} {1:tissu|tissus}
+3933|{1} silex
+3934|{1} {1:habit|habits}
+3935|{1} os
+3936|{1} {1:minerai de cuivre|minerais de cuivre}
+3937|{1} étain
+3938|{1} sel
+3939|{1} paille
+3940|{1} {1:grain|grains}
+3941|{1} farine
+3942|{1} lin
+3943|{1} {1:fibre|fibres}
+3944|{1} coton
+3945|{1} seigle
+3946|{1} {1:lingot de cuivre|lingots de cuivre}
+3947|{1} {1:personne|personnes}

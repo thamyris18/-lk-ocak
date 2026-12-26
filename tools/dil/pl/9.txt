@@ -4,3 +4,38 @@
 3910|i
 3911|wiek {1}
 3912|Garncarnia
+3913|{1} {1:dziecko|dzieci|dzieci}
+3914|{1} {1:dorosły|dorosłych|dorosłych}
+3915|{1} {1:starsza osoba|starsze osoby|starszych osób}
+3916|{1} {1:narzędzie|narzędzia|narzędzi}
+3917|{1} {1:wielkie łowy|wielkie łowy|wielkich łowów}
+3918|{1} {1:cel|cele|celów}
+3919|{1} {1:mieszkaniec|mieszkańców|mieszkańców}
+3920|{1} {1:leśnik|leśników|leśników}
+3921|{1} {1:zielarz|zielarzy|zielarzy}
+3922|{1} {1:odkrycie|odkrycia|odkryć}
+3923|{1} {1:kożuch|kożuchy|kożuchów}
+3924|{1} {1:sadzonka|sadzonki|sadzonek}
+3925|{1} {1:duże drzewo|duże drzewa|dużych drzew}
+3926|{1} {1:garnek|garnki|garnków}
+3927|{1} skóry
+3928|{1} {1:surowa skóra|surowe skóry|surowych skór}
+3929|{1} wełny
+3930|{1} {1:zioło lecznicze|zioła lecznicze|ziół leczniczych}
+3931|{1} miodu
+3932|{1} tkaniny
+3933|{1} {1:krzemień|krzemienie|krzemieni}
+3934|{1} {1:ubranie|ubrania|ubrań}
+3935|{1} {1:kość|kości|kości}
+3936|{1} rudy miedzi
+3937|{1} cyny
+3938|{1} soli
+3939|{1} słomy
+3940|{1} ziarna
+3941|{1} mąki
+3942|{1} lnu
+3943|{1} włókna
+3944|{1} bawełny
+3945|{1} żyta
+3946|{1} {1:sztabka miedzi|sztabki miedzi|sztabek miedzi}
+3947|{1} {1:osoba|osoby|osób}

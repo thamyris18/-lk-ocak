@@ -4,3 +4,38 @@
 3910|e
 3911|{1} {1:ano|anos}
 3912|Olaria
+3913|{1} {1:criança|crianças}
+3914|{1} {1:adulto|adultos}
+3915|{1} {1:ancião|anciãos}
+3916|{1} {1:ferramenta|ferramentas}
+3917|{1} {1:grande caçada|grandes caçadas}
+3918|{1} {1:objetivo|objetivos}
+3919|{1} {1:aldeão|aldeões}
+3920|{1} {1:mateiro|mateiros}
+3921|{1} {1:herborista|herboristas}
+3922|{1} {1:descoberta|descobertas}
+3923|{1} {1:agasalho|agasalhos}
+3924|{1} {1:muda|mudas}
+3925|{1} {1:árvore grande|árvores grandes}
+3926|{1} {1:pote|potes}
+3927|{1} couro
+3928|{1} {1:pele crua|peles cruas}
+3929|{1} lã
+3930|{1} {1:erva curativa|ervas curativas}
+3931|{1} mel
+3932|{1} {1:tecido|tecidos}
+3933|{1} sílex
+3934|{1} {1:roupa|roupas}
+3935|{1} {1:osso|ossos}
+3936|{1} minério de cobre
+3937|{1} estanho
+3938|{1} sal
+3939|{1} palha
+3940|{1} grãos
+3941|{1} farinha
+3942|{1} linho
+3943|{1} {1:fibra|fibras}
+3944|{1} algodão
+3945|{1} centeio
+3946|{1} {1:lingote de cobre|lingotes de cobre}
+3947|{1} {1:pessoa|pessoas}

@@ -4,3 +4,38 @@
 3910|und
 3911|{1} {1:Jahr|Jahre}
 3912|Töpferei
+3913|{1} {1:Kind|Kinder}
+3914|{1} {1:Erwachsener|Erwachsene}
+3915|{1} {1:Alter|Alte}
+3916|{1} {1:Werkzeug|Werkzeuge}
+3917|{1} {1:große Jagd|große Jagden}
+3918|{1} {1:Ziel|Ziele}
+3919|{1} {1:Bewohner|Bewohner}
+3920|{1} {1:Förster|Förster}
+3921|{1} {1:Kräutersammler|Kräutersammler}
+3922|{1} {1:Entdeckung|Entdeckungen}
+3923|{1} {1:Wintermantel|Wintermäntel}
+3924|{1} {1:Setzling|Setzlinge}
+3925|{1} {1:großer Baum|große Bäume}
+3926|{1} {1:Topf|Töpfe}
+3927|{1} Leder
+3928|{1} {1:Rohhaut|Rohhäute}
+3929|{1} Wolle
+3930|{1} {1:Heilkraut|Heilkräuter}
+3931|{1} Honig
+3932|{1} Stoff
+3933|{1} {1:Feuerstein|Feuersteine}
+3934|{1} {1:Kleidungsstück|Kleider}
+3935|{1} {1:Knochen|Knochen}
+3936|{1} Kupfererz
+3937|{1} Zinn
+3938|{1} Salz
+3939|{1} Stroh
+3940|{1} Getreide
+3941|{1} Mehl
+3942|{1} Flachs
+3943|{1} {1:Faser|Fasern}
+3944|{1} Baumwolle
+3945|{1} Roggen
+3946|{1} {1:Kupferbarren|Kupferbarren}
+3947|{1} {1:Person|Personen}

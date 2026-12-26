@@ -99,3 +99,38 @@
 3910|and
 3911|age {1}
 3912|Pottery
+3913|{1} {1:child|children}
+3914|{1} {1:adult|adults}
+3915|{1} {1:elder|elders}
+3916|{1} {1:tool|tools}
+3917|{1} {1:big hunt|big hunts}
+3918|{1} {1:goal|goals}
+3919|{1} {1:villager|villagers}
+3920|{1} {1:forester|foresters}
+3921|{1} {1:herbalist|herbalists}
+3922|{1} {1:discovery|discoveries}
+3923|{1} {1:winter coat|winter coats}
+3924|{1} {1:sapling|saplings}
+3925|{1} {1:large tree|large trees}
+3926|{1} {1:pot|pots}
+3927|{1} leather
+3928|{1} {1:raw hide|raw hides}
+3929|{1} wool
+3930|{1} {1:healing herb|healing herbs}
+3931|{1} honey
+3932|{1} cloth
+3933|{1} flint
+3934|{1} {1:garment|clothes}
+3935|{1} {1:bone|bones}
+3936|{1} copper ore
+3937|{1} tin
+3938|{1} salt
+3939|{1} straw
+3940|{1} grain
+3941|{1} flour
+3942|{1} flax
+3943|{1} {1:fibre|fibres}
+3944|{1} cotton
+3945|{1} rye
+3946|{1} {1:copper ingot|copper ingots}
+3947|{1} {1:person|people}

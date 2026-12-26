@@ -4,3 +4,38 @@
 3910|e
 3911|{1} {1:anno|anni}
 3912|Bottega del vasaio
+3913|{1} {1:bambino|bambini}
+3914|{1} {1:adulto|adulti}
+3915|{1} {1:anziano|anziani}
+3916|{1} {1:attrezzo|attrezzi}
+3917|{1} {1:grande caccia|grandi cacce}
+3918|{1} {1:obiettivo|obiettivi}
+3919|{1} {1:abitante|abitanti}
+3920|{1} {1:forestale|forestali}
+3921|{1} {1:erborista|erboristi}
+3922|{1} {1:scoperta|scoperte}
+3923|{1} {1:mantello invernale|mantelli invernali}
+3924|{1} {1:alberello|alberelli}
+3925|{1} {1:grande albero|grandi alberi}
+3926|{1} {1:vaso|vasi}
+3927|{1} cuoio
+3928|{1} {1:pelle grezza|pelli grezze}
+3929|{1} lana
+3930|{1} {1:erba curativa|erbe curative}
+3931|{1} miele
+3932|{1} {1:stoffa|stoffe}
+3933|{1} {1:selce|selci}
+3934|{1} {1:vestito|vestiti}
+3935|{1} {1:osso|ossa}
+3936|{1} minerale di rame
+3937|{1} stagno
+3938|{1} sale
+3939|{1} paglia
+3940|{1} grano
+3941|{1} farina
+3942|{1} lino
+3943|{1} {1:fibra|fibre}
+3944|{1} cotone
+3945|{1} segale
+3946|{1} {1:lingotto di rame|lingotti di rame}
+3947|{1} {1:persona|persone}

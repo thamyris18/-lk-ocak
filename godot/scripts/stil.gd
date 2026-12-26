@@ -677,7 +677,7 @@ static func simgeli(b: Button, ad: String, boy := 19.0) -> void:
 ## ortalı yazı simgenin üstüne geliyorsa sağa yaslanır, yine sığmazsa küçülür (uzun yazılı diller)
 static func _simge_yer(b: Button, s: Control, boy: float) -> void:
 	var w := b.size.x
-	if w < 40.0:
+	if w < 90.0:   # daha yerleşmedi
 		return
 	var f := b.get_theme_font("font")
 	if not b.has_meta("simge_boy"):
@@ -691,7 +691,7 @@ static func _simge_yer(b: Button, s: Control, boy: float) -> void:
 	s.offset_right = sol + boy
 	b.alignment = HORIZONTAL_ALIGNMENT_RIGHT if dar else HORIZONTAL_ALIGNMENT_CENTER
 	var pay := b.get_theme_stylebox("normal").get_margin(SIDE_RIGHT)
-	while dar and n > 10 and en.call(n) > w - pay - sol - boy - 4.0:
+	while dar and n > (12 if TranslationServer.get_locale() == "tr" else 10) and en.call(n) > w - pay - sol - boy - 4.0:
 		n -= 1
 	if b.get_theme_font_size("font_size") != n:
 		b.add_theme_font_size_override("font_size", n)

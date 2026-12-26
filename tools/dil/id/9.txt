@@ -4,3 +4,38 @@
 3910|dan
 3911|umur {1}
 3912|Rumah tembikar
+3913|{1} anak
+3914|{1} dewasa
+3915|{1} tetua
+3916|{1} alat
+3917|{1} perburuan besar
+3918|{1} tujuan
+3919|{1} warga
+3920|{1} rimbawan
+3921|{1} peramu
+3922|{1} temuan
+3923|{1} mantel
+3924|{1} bibit pohon
+3925|{1} pohon besar
+3926|{1} tembikar
+3927|{1} kulit
+3928|{1} kulit mentah
+3929|{1} wol
+3930|{1} tanaman obat
+3931|{1} madu
+3932|{1} kain
+3933|{1} batu api
+3934|{1} pakaian
+3935|{1} tulang
+3936|{1} bijih tembaga
+3937|{1} timah
+3938|{1} garam
+3939|{1} jerami
+3940|{1} biji-bijian
+3941|{1} tepung
+3942|{1} rami
+3943|{1} serat
+3944|{1} kapas
+3945|{1} gandum hitam
+3946|{1} ingot tembaga
+3947|{1} orang

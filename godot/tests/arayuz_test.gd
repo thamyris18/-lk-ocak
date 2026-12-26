@@ -10,6 +10,8 @@ func bekle(n := 3) -> void:
 		await process_frame
 
 func _init() -> void:
+	if not OS.has_environment("DIL"):
+		OS.set_environment("DIL", "tr")   # bilgisayarın diline göre değişmesin
 	senaryo()
 
 func senaryo() -> void:

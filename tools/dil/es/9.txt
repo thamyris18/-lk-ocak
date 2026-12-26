@@ -4,3 +4,38 @@
 3910|y
 3911|{1} {1:año|años}
 3912|Alfarería
+3913|{1} {1:niño|niños}
+3914|{1} {1:adulto|adultos}
+3915|{1} {1:anciano|ancianos}
+3916|{1} {1:útil|útiles}
+3917|{1} {1:gran caza|grandes cazas}
+3918|{1} {1:objetivo|objetivos}
+3919|{1} {1:aldeano|aldeanos}
+3920|{1} {1:guardabosques|guardabosques}
+3921|{1} {1:herborista|herboristas}
+3922|{1} {1:avance|avances}
+3923|{1} {1:abrigo|abrigos}
+3924|{1} {1:brote|brotes}
+3925|{1} {1:árbol grande|árboles grandes}
+3926|{1} {1:vasija|vasijas}
+3927|{1} cuero
+3928|{1} {1:piel cruda|pieles crudas}
+3929|{1} lana
+3930|{1} {1:hierba curativa|hierbas curativas}
+3931|{1} miel
+3932|{1} {1:tela|telas}
+3933|{1} sílex
+3934|{1} {1:prenda|prendas}
+3935|{1} {1:hueso|huesos}
+3936|{1} mineral de cobre
+3937|{1} estaño
+3938|{1} sal
+3939|{1} paja
+3940|{1} grano
+3941|{1} harina
+3942|{1} lino
+3943|{1} {1:fibra|fibras}
+3944|{1} algodón
+3945|{1} centeno
+3946|{1} {1:lingote de cobre|lingotes de cobre}
+3947|{1} {1:persona|personas}

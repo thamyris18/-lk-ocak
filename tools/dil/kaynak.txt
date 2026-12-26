@@ -3959,3 +3959,38 @@
 3910|ve
 3911|{1} yaş
 3912|Çömlekevi
+3913|{1} çocuk
+3914|{1} yetişkin
+3915|{1} yaşlı
+3916|{1} alet
+3917|{1} büyük av
+3918|{1} hedef
+3919|{1} köylü
+3920|{1} ormancı
+3921|{1} otçu
+3922|{1} buluş
+3923|{1} kışlık
+3924|{1} fidan
+3925|{1} büyük ağaç
+3926|{1} çömlek
+3927|{1} deri
+3928|{1} ham deri
+3929|{1} yün
+3930|{1} şifalı ot
+3931|{1} bal
+3932|{1} kumaş
+3933|{1} çakmaktaşı
+3934|{1} giysi
+3935|{1} kemik
+3936|{1} bakır cevheri
+3937|{1} kalay
+3938|{1} tuz
+3939|{1} saman
+3940|{1} tahıl
+3941|{1} un
+3942|{1} keten
+3943|{1} lif
+3944|{1} pamuk
+3945|{1} çavdar
+3946|{1} bakır külçe
+3947|{1} kişi
