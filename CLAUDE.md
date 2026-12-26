@@ -277,3 +277,8 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Gece parlaması** (`glow.gd`): yavru köyün ocağı ve bitmiş tapınağın ateşi, komşu köy ateşiyle aynı ölçüde parlar (kullanıcı onayladı). "Işık ve gölge aynen kalsın" kuralı bunun dışında sürüyor.
 - **Günlük sekmesi** (`ui.gunluk_satir`): aynı günün dostlukları ve gerçekleşen hayalleri yalnız gösterirken tek satırda birleşir, kayıt (elog, son 160) değişmez. **Keşif sekmesi** (`render_yerler`): bulunan yerler resimli satır + "Göster". Hedeflerin ara başlıkları kutusuz.
 - Süslü başlık yazı tipinde "g" harfi "q" gibi okunur: `_hdr` başlıklarını kısa tut, açıklamayı `Stil.yazi` ile altına koy.
+
+## Google Play'e giriş (26 Aralık, kullanıcı "ufaktan girelim, eksikleri güncellemeyle düzeltiriz" dedi)
+- Mağaza dosyaları `magaza/`: simge 512, öne çıkan görsel 1024×500, sekiz ekran 1920×1080, `yazilar.md` (ad, açıklamalar, form yanıtları, test soruları). İlk sürüm yalnız Türkçe çıkar, İngilizce güncellemeyle gelir. Ücretli uygulama: Play'de bir kez ücretsiz yapılan uygulama ücretliye dönemez.
+- 1.7.2 (kod 13) paketi deneme anahtarıyla derlenip denetlendi: `bundletool validate` temiz, API 36, 16 KB, tek izin titreşim, telefona inen ~128 MB. Yüklenecek paket kullanıcının anahtarıyla imzalanır.
+- Kullanıcının hesabı açması bekleniyor: geliştirici adı `hakkinda.gd` `YAPIMCI` ve `EPOSTA` ile aynı olacak, ardından `gizlilik_yaz.gd` koşulur. Satıştan önce açık web sürümü ve deponun gizliliği konuşulacak (gizlilik sayfası açık kalmalı).
