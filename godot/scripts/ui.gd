@@ -1013,7 +1013,7 @@ func _render_build() -> void:
 			Stil.bedel(self, bd, e, 14 if e.size() < 3 else 13, 17.0 if e.size() < 3 else 14.0)   # üç bedel karta sığsın
 		b.modulate = Color(1, 1, 1, 0.62 if lock else 1.0)
 		b.get_meta("icon").dim = lock or not ok
-	build_note.text = BCAT[bcat].d + " Soluk yapının altında gereken buluş yazar."
+	build_note.text = BCAT[bcat].d + (" Soluk yapının altında gereken buluş yazar." if acik.size() < ks.size() else "")
 	# sığmıyorsa hiç görünmez: panelin dibinde yarım satır kalıyordu (kartlar kendini anlatıyor)
 	var bs: ScrollContainer = build_grid.get_parent().get_parent()
 	build_note.visible = bs.size.y < 50.0 or build_grid.get_combined_minimum_size().y + 48.0 <= bs.size.y
@@ -1236,6 +1236,9 @@ func _is_adlari() -> void:
 	for l: Label in L:
 		if l.get_theme_font_size("font_size") != b:
 			l.add_theme_font_size_override("font_size", b)
+	for q in job_rows.values():   # alttaki bilgi, küçülen iş adından büyük kalmasın
+		q.note.set_meta("sig", mini(13, b))
+		Stil.sig_ayar(q.note)
 
 const JOBN := {"wood": "odun", "stone": "taş", "gather": "meyve", "water": "su"}
 
@@ -1862,6 +1865,9 @@ var acik_ust: Control
 var acik_son := 0      # bu andan sonra kendiliğinden kapanır (ms)
 const ACIK_SN := 8
 
+func _az(n: int, y: String) -> String:
+	return "Bitti" if n <= 0 else y
+
 ## [başlık, ne işe yarar ve şimdiki durum, uyarı ("" yok)]
 func acik_yazi(k: String) -> Array:
 	var fc := g.forecast()
@@ -1870,20 +1876,20 @@ func acik_yazi(k: String) -> Array:
 	match k:
 		"f":
 			return ["Yiyecek %d/%d" % [g.sofra(), g.scap()], ("Köyün yemeği. Günde %d yenir, tahıl ve unla %d gün yeter." if int(st.ta) + int(st.un) > 0 else "Köyün yemeği. Günde %d yenir, %d gün yeter.") % [fc.eat_now, fc.food_days],
-				"Az kaldı: toplayıcı, avcı ya da çiftçi ata." if g.yiyecek() < g.vil.size() * 2 * Game.GU else (dolu if g.sofra() >= g.scap() else "")]
+				_az(g.sofra(), "Az kaldı") + ": toplayıcı, avcı ya da çiftçi ata." if g.yiyecek() < g.vil.size() * 2 * Game.GU else (dolu if g.sofra() >= g.scap() else "")]
 		"wa":
 			return ["Su %d/%d" % [int(st.wa), g.wcap()], "Köylüler içer. Günde %d gider, sucular taşır." % g.water_need(),
-				"Az kaldı: sucu ata, uzaksa kuyu kur." if st.wa < g.water_need() else ("Kaplar dolu. Depo ve çömlek yeri artırır." if st.wa >= g.wcap() else "")]
+				_az(st.wa, "Az kaldı") + ": sucu ata, uzaksa kuyu kur." if st.wa < g.water_need() else ("Kaplar dolu. Depo ve çömlek yeri artırır." if st.wa >= g.wcap() else "")]
 		"w":
 			return ["Odun %d/%d" % [int(st.w), g.scap()], "Yapı kurmaya ve yakacak yarmaya gider. Oduncular ağaç keser.",
-				dolu if st.w >= g.scap() else ("Azaldı: oduncu ata." if st.w < 10 else "")]
+				dolu if st.w >= g.scap() else (_az(st.w, "Azaldı") + ": oduncu ata." if st.w < 10 else "")]
 		"yk":
 			var yer: int = Game.Odun.yer(g)
 			return ["Yakacak %d/%d" % [int(st.yk), yer] if yer > 0 else "Yakacak %d" % int(st.yk), "Ocağı yakar, kışın köyü ısıtır. Bugün %d gider, kış sonuna kadar %d gerek." % [Game.Odun.bugun(g), fc.winter_wood],
-				"Odunluk kur: odun orada yarılıp yakacak olur." if yer == 0 else ("Az kaldı: odun kes, baltacı ata." if Game.Odun.acil(g) else ("Odunluk dolu." if st.yk >= yer else ""))]
+				"Odunluk kur: odun orada yarılıp yakacak olur." if yer == 0 else (_az(st.yk, "Az kaldı") + ": odun kes, baltacı ata." if Game.Odun.acil(g) else ("Odunluk dolu." if st.yk >= yer else ""))]
 		"s":
 			return ["Taş %d/%d" % [int(st.s), g.scap()], "Yapı ve alet için. Taşçılar kaya kırar.",
-				dolu if st.s >= g.scap() else ("Azaldı: taşçı ata." if st.s < 5 else "")]
+				dolu if st.s >= g.scap() else (_az(st.s, "Azaldı") + ": taşçı ata." if st.s < 5 else "")]
 		"p":
 			var ck := g.vil.filter(func(v): return v.child).size()
 			return ["Köylü %d, yatacak yer %d" % [g.vil.size(), g.cap()], "%d yetişkin, %d çocuk. %d kişi işsiz." % [g.vil.size() - ck, ck, g.free_count()],
@@ -2108,7 +2114,7 @@ var peek_t := 0.0
 func _kim(v: Dictionary) -> String:
 	var ti: String = Game.TITLES[v.ti] if v.get("ti", "") != "" else ""
 	var is_ := _rn(v.role)
-	return "%s%s%s%s · %d yaş" % [v.name, " · Reis" if int(v.id) == g.chief else "", (" · " + ti) if ti != "" else "", "" if ti.to_lower().ends_with(is_.to_lower()) else " · " + is_, int(v.age)]
+	return "%s%s%s%s · %d yaş" % [v.name, " · Reis" if int(v.id) == g.chief else "", (" · " + ti) if ti != "" else "", "" if ti.to_lower().ends_with(is_.to_lower()) else " · " + is_, int(v.age)]
 
 func show_peek(txt: String, p: Vector2) -> void:
 	peek_l.text = txt
@@ -2178,7 +2184,7 @@ func _card() -> void:
 			main.view.sel = null
 			card.visible = false
 			return
-		t = "%s · çocuk · %d yaş" % [v.name, Game.Kisi.yas(v)] if v.child else _kim(v) + (" · yaşlı" if v.age >= Game.OLD_AGE else "")
+		t = ("%s · çocuk · %d yaş" % [v.name, Game.Kisi.yas(v)] if Game.Kisi.yas(v) > 0 else "%s · bebek" % v.name) if v.child else _kim(v) + (" · yaşlı" if v.age >= Game.OLD_AGE else "")
 		var task := task_of(v)
 		if v.child:
 			d = "%s · büyümesine %d gün · %s (%d)" % [task, Game.Kisi.buyume(g, v), Game.mood_word(v.hap), roundi(v.hap)]
@@ -2205,7 +2211,7 @@ func _card() -> void:
 		t = Game.SPECS[sp.spk].n
 		d = Game.SPECS[sp.spk].d
 		if sp.spk == "cave":
-			d += " Duvarlar resimli: her gün +1 kültür." if sp.done else " Duvarlar henüz boş."
+			d += " Duvarlar resimli: her gün +2 kültür." if sp.done else " Duvarlar henüz boş."
 		elif (sp.spk == "obsidian" or sp.spk == "copper") and g.want.get("stone", 0) == 0:
 			d += " (Şu an taşçı yok.)"
 	elif sel.has("hk"):
@@ -2258,19 +2264,19 @@ func _card() -> void:
 		elif b.k == "field":
 			d = _field_line(b)
 		elif not b.done:
-			d = "%s: %%%d%s" % ["Taşınıyor" if b.get("moved", false) else "İnşa ediliyor", int(b.prog / g.work_of(b) * 100), " · öncelikli" if b.pri else ""]
+			d = "%s: %%%d%s" % ["Taşınıyor" if b.get("moved", false) else "İnşa ediliyor", mini(99, int(b.prog / g.work_of(b) * 100)), " · öncelikli" if b.pri else ""]
 		elif b.k == "hut":
 			var ot := Game.Ev.oturan(g, b)
 			d = "%s%s" % [("Oturanlar (%d/%d): " % [ot.size(), Game.Ev.yatak(b)] + ", ".join(ot.map(func(v): return v.name))) if not ot.is_empty() else "%d kişilik, boş" % Game.Ev.yatak(b), "" if b.lv >= 2 else (" · Yerleşik yaşam ile uzun eve yükseltilebilir" if not g.tech.has("yerlesik") else " · uzun eve yükseltilebilir (5 kişi)")]
 		elif b.k == "store":
 			var dl := Game.Yig.dolu(g)
-			d = "Bütün köyde yer: odun, taş, yiyecek %d; öteki mallar %d · %s%s" % [g.scap(), Game.Yig.mal_yer(g), "dolu: " + ", ".join(dl) if not dl.is_empty() else "yer var", " · 25 yiyeceği bozulmaktan korur" if b.lv >= 2 else ""]
+			d = "Bütün köyde yer: odun, taş, yiyecek %d; öteki mallar %d · %s%s" % [g.scap(), Game.Yig.mal_yer(g), "dolu: " + ", ".join(dl) if not dl.is_empty() else "yer var", " · 50 yiyeceği bozulmaktan korur" if b.lv >= 2 else ""]
 		elif not b.done:
-			d = "İnşa ediliyor: %%%d%s" % [int(b.prog / g.work_of(b) * 100), " · öncelikli" if b.pri else ""]
+			d = "İnşa ediliyor: %%%d%s" % [mini(99, int(b.prog / g.work_of(b) * 100)), " · öncelikli" if b.pri else ""]
 		elif b.k == "pottery":
 			d = "%d çömlek · %d yiyecek korunuyor" % [g.st.p, roundi(g.st.p * 10 * Game.GU)]
 		elif b.k == "workshop":
-			d = "%d alet (%d yetişkin) · %s: ömrü %d gün · iş hızı +%%%d" % [g.st.t, g.adults().size(), g.alet_ad().to_lower(), int(Game.TOOL_OM[clampi(roundi(g.tq), 0, 3)]), roundi((g.tool_mult() - 1) * 100)]
+			d = "%d alet (%d yetişkin) · %s: ömrü %d gün · işler %%%d hızlı" % [g.st.t, g.adults().size(), g.alet_ad().to_lower(), int(Game.TOOL_OM[clampi(roundi(g.tq), 0, 3)]), roundi((g.tool_mult() - 1) * 100)]
 			var ek := Game.Don.eksik(g)
 			if not ek.is_empty():
 				var ne: String = ek[0][2]
@@ -2432,8 +2438,7 @@ func _ready_p4(lay: Control, cv: VBoxContainer) -> void:
 		var gc := Stil.cubuk(0.0, FIRE, 40, 7)
 		gc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gv2.add_child(gc)
-		var gl2 := Stil.yazi(e[2], 13, Color(INK, 0.7))
-		gl2.clip_text = true
+		var gl2 := Stil.sigdir(Stil.yazi(e[2], 13, Color(INK, 0.7)), 13)
 		gv2.add_child(gl2)
 		gh2.add_child(gk)
 		gost[e[0]] = [gn, gc, gl2]
@@ -2748,10 +2753,12 @@ func _gosterge(k: String, n: String, o: float, alt: String) -> void:
 	if e[1].renk != c:
 		e[1].renk = c
 		e[1].queue_redraw()
-	e[2].text = alt
+	if e[2].text != alt:
+		e[2].text = alt
+		Stil.sig_ayar(e[2])
 
 const DURUM_IC := {"Tohum": "ic_wheat", "Destan": "im_tac", "Hikâye": "ik_hikaye", "Senaryo": "im_rozet", "Mevsim": "ic_wheat", "Yiyecek": "ic_berry", "Kış hazırlığı": "ic_snow", "Bozulma": "ic_meat", "Depo yeri": "b_store", "Su": "ic_drop", "Giysi": "ik_c", "Sağlık": "ik_ot", "Yaşlar": "ic_people", "Malzeme": "ik_h",
-	"Savaş": "ik_yay", "Hayvanlar": "goat_graze", "Tehlike": "im_unlem", "Gelişim": "ik_kp", "Kültür": "b_menhir", "Ölüler": "b_grave", "Akıncı kampı": "camp_tent", "Av baskısı": "deer_graze0", "Zorluk": "im_rozet"}
+	"Savaş": "ik_yay", "Hayvanlar": "goat_graze", "Tehlike": "im_unlem", "Gelişim": "ik_kp", "Kültür": "b_menhir", "Ölüler": "b_grave", "Akıncı kampı": "camp_tent", "Av baskısı": "deer_graze0", "Zorluk": "im_rozet", "Keyif": "ic_happy", "Evler": "b_hut", "Kule oku": "ik_okd"}
 
 ## "Ad: bilgi" satırları: simge, ad, bilgi. Satırlar bir kez kurulur, yazıları yerinde değişir
 func _durum_yaz(rows: Array) -> void:
@@ -2763,7 +2770,7 @@ func _durum_yaz(rows: Array) -> void:
 		var im := Stil.resim(self, "", 20)
 		h.add_child(im)
 		var a := Stil.yazi("", 14, FIRE)
-		a.custom_minimum_size = Vector2(92, 0)
+		a.custom_minimum_size = Vector2(104, 0)
 		a.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(a)
 		var b := Stil.yazi("", 14, null, true)
@@ -2806,7 +2813,7 @@ func render_kab() -> void:
 	var rows := [
 		"Mevsim: %s · %s" % [Game.SEASONS[fc.s], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)],
 		"Yiyecek: %d%s%s · günde %d yenir · %d gün yeter" % [g.sofra(), " (%s)" % ", ".join(([] if g.st.et <= 0 else ["%d çiğ et" % g.st.et]) + ([] if g.st.ke <= 0 else ["%d kuru et" % g.st.ke])) if g.st.et + g.st.ke > 0 else "", (" + %d tahıl ve un" % (g.st.ta + g.st.un)) if g.st.ta + g.st.un > 0 else "", fc.eat_now, fc.food_days],
-		"Kış hazırlığı: %d yiyecek %s · %d yakacak %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "hazır" if g.st.yk >= fc.winter_wood else (("yarılacak: %d odun" % fc.wood_req) if fc.ok_wood else ("eksik (%d var)" % g.st.yk + ("" if g.count("odunluk") > 0 else (", Odunluk yapılıyor" if Game.Odun.bekliyor(g) else ", Odunluk kur"))))],
+		"Kış hazırlığı: %d yiyecek %s · %d yakacak %s" % [fc.need_food, "yeter" if fc.ok_food else "eksik", fc.winter_wood, "hazır" if g.st.yk >= fc.winter_wood else (("için %d odun yarılacak" % fc.wood_req) if fc.ok_wood else ("eksik (%d var)" % g.st.yk + ("" if g.count("odunluk") > 0 else (", Odunluk yapılıyor" if Game.Odun.bekliyor(g) else ", Odunluk kur"))))],
 		"Bozulma: günde ~%d yiyecek · çömlek ve tuz korur, kuru et bozulmaz" % fc.spoil,
 		("Depo yeri: %d · kışa %d gerekir, SIĞMAZ: depo ya da ambar kur" % [g.scap(), fc.store_need]) if fc.cap_short and fc.s < 3 else "Depo yeri: %d (odun, taş, yiyecek, tahıl) · öteki mallar %d%s" % [g.scap(), Game.Yig.mal_yer(g), "" if Game.Yig.dolu(g).is_empty() else " · eksik yer: " + ", ".join(Game.Yig.dolu(g).slice(0, 4))],
 		"Su: %d / %d · günde %d içilir · %d kuyu%s" % [int(g.st.get("wa", 0)), g.wcap(), g.water_need(), g.count("well"), " · dere kışın donar" if g.count("well") == 0 else ""],
@@ -3953,7 +3960,7 @@ func show_age(a: int) -> void:
 			r = Stil.resim(self, e[0], 36)
 		r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		v.add_child(r)
-		var y := Stil.yazi(e[1], 12, INK, true)
+		var y := Stil.sar(Stil.yazi(e[1], 12, INK, true), 12)   # "Gözetleme kulesi" sözcük ortasından bölünmesin
 		y.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		y.custom_minimum_size = Vector2(60, 0)
 		v.add_child(y)
@@ -4082,7 +4089,7 @@ func open_newg() -> void:
 	newg_adb.text = "Köyün adı: " + newg_ad
 	newg.visible = true
 
-const SCEN_ALT := {"": "kendi hızında", "vadi": "sakin, tehlikesiz", "kuzey": "hep sert kış", "mamut": "12 büyük av", "surgun": "3 kişi, 3 akın", "gunluk": "herkese aynı harita", "kosu": "20 günde çağ atla"}
+const SCEN_ALT := {"": "kendi hızında", "vadi": "sakin, akınsız", "kuzey": "hep sert kış", "mamut": "12 büyük av", "surgun": "3 kişi, 3 akın", "gunluk": "herkese aynı harita", "kosu": "20 günde çağ atla"}
 
 func _sync_newg() -> void:
 	for k in 3:
@@ -4290,7 +4297,7 @@ func hedefler() -> Array:
 	return out
 
 func goal_lines() -> Array:
-	return hedefler().map(func(r): return "• %s%s%s" % [r[0], " (%d/%d)" % [r[1], r[2]] if r[2] > 0 else "", " · " + r[3] if r[3] != "" else ""])
+	return hedefler().map(func(r): return "• %s%s%s" % [r[0], " (%d/%d)" % [r[1], r[2]] if r[2] > 0 else "", " · " + r[3] if r[3] not in ["", "Ver"] else ""])
 
 # ---------------- hikâye: Durum'daki kutu ve Günlük'teki defter ----------------
 var saga_box: PanelContainer
@@ -5089,6 +5096,20 @@ func open_halk() -> void:
 		_kab_show("halk")
 	render_kab()
 
+## süzgeç adları sayısıyla birlikte tam görünsün: sığmayan varsa hepsi birlikte küçülür
+func _halk_sekme() -> void:
+	var boy := 14
+	for b: Button in halk_fb.values():
+		var f := b.get_theme_font("font")
+		while boy > 10 and b.size.x > 20.0 and f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > b.size.x - 7.0:
+			boy -= 1
+	for b: Button in halk_fb.values():
+		if b.get_theme_font_size("font_size") != boy:
+			b.add_theme_font_size_override("font_size", boy)
+
+func _adlar(a: Array) -> String:
+	return ", ".join(a) if a.size() <= 8 else "%s ve %d kişi daha" % [", ".join(a.slice(0, 7)), a.size() - 7]
+
 func _halk_build() -> void:
 	var box: VBoxContainer = kab_boxes["halk"]
 	halk_sum = Label.new()
@@ -5106,6 +5127,7 @@ func _halk_build() -> void:
 		b.add_theme_font_size_override("font_size", 14)
 		Stil.giydir(b, "sekme", [3, 5, 3, 7])
 		b.clip_text = true
+		b.resized.connect(_halk_sekme)   # "Hepsi 111" dar yerde "Hepsi 11" görünmesin
 		var k: String = e[0]
 		b.pressed.connect(func():
 			halk_f = k
@@ -5143,6 +5165,7 @@ func render_halk() -> void:
 	for k in halk_fb:
 		halk_fb[k].text = "%s %d" % [HALK_AD[k], say[k]]
 		halk_fb[k].size_flags_stretch_ratio = halk_fb[k].text.length() + 3.0   # "Yetişkin 109" kesilmesin
+	_halk_sekme()
 	for k in halk_fb:
 		halk_fb[k].button_pressed = k == halk_f
 	var list := g.vil.filter(func(v):
@@ -5176,7 +5199,7 @@ func render_halk() -> void:
 		Stil.sig_ayar(r.ad)
 		r.ad.add_theme_color_override("font_color", FIRE if int(v.id) == g.chief else INK)
 		var alt: String = "Reis · " if int(v.id) == g.chief else ""
-		alt += "%d yaş · %s" % [Game.Kisi.yas(v), "çocuk" if v.child else _rn(v.role)]
+		alt += "bebek" if v.child and Game.Kisi.yas(v) < 1 else "%d yaş · %s" % [Game.Kisi.yas(v), "çocuk" if v.child else _rn(v.role)]
 		if v.sick:
 			alt += " · hasta"
 		r.alt.text = alt
@@ -5315,6 +5338,7 @@ func render_event() -> void:
 	for k in g.event.o.size():
 		var b := _button(g.event.o[k])
 		b.custom_minimum_size = Vector2(0, 44)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # uzun seçenek pencereyi genişletmesin
 		var kk: int = k
 		b.pressed.connect(func(): g.resolve_event(kk); render_event(); render_jobs())
 		# kart açıldığı anda haritaya yapılan dokunuş seçenek sayılmasın: kısa bir süre kapalı
@@ -5334,7 +5358,7 @@ func render_win() -> void:
 	win_t.text = "Kabilenin mirası" if g.scen == "" else ("%s kazanıldı!" % Game.SCEN[g.scen].name if g.won else "Süre doldu: %s" % Game.SCEN[g.scen].name)
 	var st := g.stats
 	win_lbl.text = "\n".join([
-		"%d gün yaşadınız (%d. yıl) · %s" % [g.day + 1, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],   # üst çubuktaki "Gün" ile aynı sayı
+		"Köy %d gün yaşadı (%d. yıl) · %s" % [g.day + 1, g.day / (Game.SDAYS * 4) + 1, Game.DIFFN[g.diff]],   # üst çubuktaki "Gün" ile aynı sayı
 		"Nüfus %d (en çok %d) · %s" % [g.vil.size(), maxi(int(st.get("maxpop", 0)), g.vil.size()), Game.AGES[g.age]],
 		"%d hedef · %d buluş · %d büyük av · %d kültür%s" % [g.goals_done.size(), g.tech.size(), st.get("big", 0), int(g.cult), (" (kültür zaferi)" if st.get("cwin", 0) == 1 else "") + (" (birlik zaferi)" if int(st.get("uwin", 0)) == 1 else "")],
 		"%d akın püskürtüldü · %d takas · %d göçmen · %d kayıp" % [st.get("raids", 0), st.get("trades", 0), st.get("imm", 0), st.get("deaths", 0)],
@@ -5408,7 +5432,7 @@ func _mal(res: String, n: int) -> HBoxContainer:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(v)
-	var a := Stil.yazi("%d %s" % [n, "bakır" if res == "cu" else Game.RESN[res].trim_suffix(" tohumu")], 15)
+	var a := Stil.yazi("%d %s" % [n, Game.RESN[res].trim_suffix(" tohumu")], 15)
 	v.add_child(Stil.sigdir(a, 15))
 	var b := Stil.sigdir(Stil.yazi("", 13, Color(INK, 0.7)), 13)
 	v.add_child(b)
@@ -5418,7 +5442,7 @@ func _mal(res: String, n: int) -> HBoxContainer:
 func _trade_sync() -> void:
 	for k in mini(trade_ui.size(), g.trader.offers.size()):
 		var o: Dictionary = g.trader.offers[k]
-		var sende := int(g.st.get(o.give, 0))
+		var sende := int(g.eldeki(o.give))
 		trade_ui[k][0].text = "sende %d" % sende
 		trade_ui[k][0].add_theme_color_override("font_color", Color("ffab8c") if sende < int(o.gn) else Color(INK, 0.7))
 		trade_ui[k][2].text = ("tohum · " if o.get.begins_with("to_") else "") + ("%d kez kaldı" % o.left if o.left > 0 else "bitti")
@@ -5780,7 +5804,7 @@ func render_vlog(v: Dictionary) -> void:
 	vlog_v = v
 	vlog_t.text = "%s%s%s" % [v.name, " · Reis" if int(v.id) == g.chief else "", (" · " + Game.TITLES[v.ti]) if v.get("ti", "") != "" else ""]
 	var ls: Array = []
-	var head := "%s · %d yaşında%s" % ["çocuk" if v.child else _rn(v.role), Game.Kisi.yas(v), " · yaşlı" if v.age >= Game.OLD_AGE else ""]
+	var head := "bebek" if v.child and Game.Kisi.yas(v) < 1 else "%s · %d yaşında%s" % ["çocuk" if v.child else _rn(v.role), Game.Kisi.yas(v), " · yaşlı" if v.age >= Game.OLD_AGE else ""]
 	if v.get("tr", "") != "":
 		head += " · %s (%s)" % [Game.TRAITS[v.tr].n, Game.TRAITS[v.tr].d]
 	ls.append(head)
@@ -5808,9 +5832,9 @@ func render_vlog(v: Dictionary) -> void:
 		ls.append("Aklından geçenler: " + ", ".join(mm.map(func(m): return "%s (%s%d)" % [m[3], "+" if int(m[1]) > 0 else "", int(m[1])])))
 	var fs: Array = g.friends_of(v).map(func(o): return o.name)
 	var rs: Array = g.rivals_of(v).map(func(o): return o.name)
-	ls.append("Dostları: %s" % (", ".join(fs) if not fs.is_empty() else "henüz yok"))
+	ls.append("Dostları: %s" % _adlar(fs) if not fs.is_empty() else "Dostları: henüz yok")
 	if not rs.is_empty():
-		ls.append("Küs olduğu: %s (yakınında çalışınca işi yavaşlar)" % ", ".join(rs))
+		ls.append("Küs olduğu: %s (yakınında çalışınca işi yavaşlar)" % _adlar(rs))
 	if v.get("sf", 1.0) > 1.0:
 		ls.append("Şu an bir dostunun yanında çalışıyor: işi %10 hızlı.")
 	ls.append("")
@@ -6096,10 +6120,10 @@ func render_tribes() -> void:
 	var nl := Label.new()
 	nl.add_theme_font_size_override("font_size", 14)
 	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nl.text = ("%d kabile henüz bulunmadı: haritanın köşelerine izci ya da sefer gönder." % unk) if unk > 0 else "Akınlar en düşman komşudan gelir; hepsi dostsa akın olmaz."
+	nl.text = ("%d kabile henüz bulunmadı: haritanın köşelerine izci ya da sefer gönder." % unk) if unk > 0 else "Akınlar en düşman komşudan gelir; hepsi dostsa yalnız büyük akın gelir."
 	if g.tech.has("ticaret"):
 		var u: Array = g.union_prog()
-		nl.text += "\nTicaret yolu: pazar yeri + 40 odun, 30 taş. İttifak: ilişki %d+, 40 yiyecek, 10 deri, 2 bakır. Birlik: %d/%d müttefik%s." % [Game.ALLY_REL, u[0], u[1], (" (birlik zaferine %d gün)" % g.birlik_kalan() if g.birlik_kalan() >= 0 else " (Tunç Çağı'nda hepsi bir yıl müttefik kalınca birlik zaferi)") if g.scen == "" and int(g.stats.get("uwin", 0)) == 0 else ""]
+		nl.text += "\nTicaret yolu: pazar yeri + 40 odun, 30 taş. İttifak: ilişki %d+, 40 yiyecek, 10 deri, 2 bakır cevheri. Birlik: %d/%d müttefik%s." % [Game.ALLY_REL, u[0], u[1], (" (birlik zaferine %d gün)" % g.birlik_kalan() if g.birlik_kalan() >= 0 else " (Tunç Çağı'nda hepsi bir yıl müttefik kalınca birlik zaferi)") if g.scen == "" and int(g.stats.get("uwin", 0)) == 0 else ""]
 	tribe_box.add_child(nl)
 
 var tribe_arm := -1
@@ -6109,7 +6133,7 @@ func _tribe_act(tb: Dictionary, act: String) -> void:
 		# iki dokunuş: önce "Emin misin?"
 		if tribe_arm != int(tb.id):
 			tribe_arm = int(tb.id)
-			show_toast("%s kabilesine saldırmak için tekrar dokun. Kaybedersek savaşçı ölebilir." % tb.n, false)
+			show_toast("%s kabilesine saldırmak için tekrar dokun. Kaybedersek bir iki savaşçı ölür." % tb.n, false)
 			tribe_key = ""
 			render_kab()
 			return

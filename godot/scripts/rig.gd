@@ -478,7 +478,7 @@ static func _kiris(ci: CanvasItem, at: Vector2, r: float, cek: float, p: Vector2
 	var c := Color(0.86, 0.78, 0.62)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if absf(f * k) > 0.01:
-		ci.draw_polyline(PackedVector2Array([yer.call(Vector2(3.3, -9.7)), yer.call(orta), yer.call(Vector2(3.3, 9.7))]), c, 0.45 * k)
+		ci.draw_polyline(PackedVector2Array([yer.call(Vector2(3.3, -9.7)), yer.call(orta), yer.call(Vector2(3.3, 9.7))]), c, 0.45 * k, true)
 	if cek > 0.02:
 		Props.draw(ci, null, {}, ok, at + (orta + Vector2(-6.0, 0)).rotated(r), r + PI * 0.5, p, f, k)
 

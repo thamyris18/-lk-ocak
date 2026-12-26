@@ -42,14 +42,14 @@ static func kart(g) -> Dictionary:
 
 static func coz(g, e: Dictionary, k: int) -> void:
 	var f: Dictionary = g.fire()
-	if k == 1:
+	if k == 1 and g.sofra() >= 5:
 		g.sofra_al(5)
 		g.add_mood(3, 4)
 		g.toast.emit("Aileye yiyecek verip uğurladık. Kabile bundan gurur duydu.", false)
 		return
 	if k != 0:
 		g.add_mood(-2, 3)
-		g.toast.emit("Aileyi geri çevirdik.", false)
+		g.toast.emit("Aileyi geri çevirdik." if k != 1 else "Verecek yiyeceğimiz yoktu, aile eli boş gitti.", false)
 		return
 	var x: float = f.i + 0.5
 	var y: float = f.j + 1.7

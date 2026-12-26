@@ -328,7 +328,7 @@ func _detail() -> void:
 				else:
 					txt += "\n• %s: %d/%d" % [q[0], q[2], q[3]]
 			if not olan.is_empty():
-				txt += ("\nKöy hazır: " if olan.size() == rq.size() else "\nHazır olanlar: ") + ", ".join(olan)
+				txt += "\nKöy hazır, bütün şartlar tamam." if olan.size() == rq.size() else "\nHazır olanlar: " + ", ".join(olan)
 	if s == 3:
 		var why: String = g.tech_why(x)
 		if why != "" and not why.begins_with("Köy henüz"):

@@ -81,10 +81,11 @@ void fragment() {
 		float kar = clamp(snow * 1.75 - ridge * 0.34 - n1 * 0.24, 0.0, 1.0);
 		vec3 ak = vec3(0.795, 0.835, 0.820) * (0.92 + 0.16 * noise(tp * 0.9 + 9.0) + (n1 - 0.5) * 0.06);
 		float iz = smoothstep(0.30, 0.72, noise(tp * vec2(0.55, 1.1) + 31.0));
-		ak *= 1.0 + (slope * 0.030 + (ridge - 0.5) * 0.034) * fade * mix(0.25, 1.0, iz);
+		ak *= 1.0 + (slope * 0.066 + (ridge - 0.5) * 0.070) * fade * mix(0.25, 1.0, iz);
 		ak = mix(ak, c * 1.25, smoothstep(0.84, 0.97, n2 * 0.7 + ridge * 0.3) * 0.30 * fade * iz);   // sırtlarda tek tük toprak
 		c = mix(c, ak, kar * 0.97);
 		c = mix(c, c * vec3(0.62, 0.78, 0.42), serit * 0.8);   // sınırda toprak otla karışık, koyu
+		a *= 1.0 - 0.55 * smoothstep(0.75, 1.0, kar);   // tam karda altındaki kar örtüsünün dokusu tarlada da görünür
 		COLOR = vec4(c, a * (1.0 - serit * 0.55));
 	}
 }

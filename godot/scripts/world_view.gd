@@ -737,7 +737,7 @@ func _draw_all() -> void:
 			5:
 				draw_wild(o, p)
 				if sel_v:
-					_su_izi(o, p, 20.0 if o.t in ["mammoth", "rhino", "bison", "moose", "horse"] else 10.0)
+					_su_izi(o, p, WSH[o.t][0] * 1.1)
 			6:
 				draw_bear(o, p)
 			7:
@@ -1240,7 +1240,7 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if b.k == "road":
 		# taş döşeli yol: yumuşak kenarlı resim komşu karelerle kaynaşır (yapılırken soluk)
 		spr("yol%d%s" % [(b.i * 7 + b.j * 13) % 4, "_snow" if s == 3 else ""], p, 1.0, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
-		if not b.done:
+		if not b.done and b.prog > 0.0:   # sırada bekleyen onlarca karenin üstü boş çubukla dolmasın
 			bar(p + Vector2(0, -18), prog)
 		return
 	if Game.Sus.sus_mu(b.k):
@@ -1248,7 +1248,7 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 			ellipse(p + Vector2(2, 1), 13 if b.k == "kutuk" else 7, 5 if b.k == "kutuk" else 3, Color(SHADOW, 0.3))
 		spr("b_" + b.k, p, 1.0, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
 		if not b.done:
-			bar(p + Vector2(0, -34), prog)
+			bar(p + Vector2(0, -34 if b.k in ["ciceklik", "kutuk"] else -50), prog)
 		elif b.k == "mesale" and (g.day_frac() > 0.74 or g.day_frac() < 0.24):
 			flame(p + Vector2(0, -26), 0.34, b.i + b.j * 0.3)
 		return
@@ -1263,7 +1263,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	if b.k == "bahce":
 		var br: String = Game.Bah.resim(g, b, s)
 		ellipse(p + Vector2(3, 1), 10 if br == "bh_fidan" else 21, 4 if br == "bh_fidan" else 9, Color(SHADOW, 0.3))
-		spr("bh_fidan" if not b.done else br, p, 1.0, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
+		# kışın genç ağaç ve fidan da yapraksızdır: büyük ağacın kış resmi küçültülür
+		var bk: float = [0.4, 0.68, 1.0][Game.Bah.evre(g, b) if b.done else 0] if s == 3 else 1.0
+		spr("bh_kis" if s == 3 else ("bh_fidan" if not b.done else br), p, bk, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
 		if not b.done:
 			bar(p + Vector2(0, -34), prog)
 		return
@@ -1343,6 +1345,10 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		if b.up:
 			bar(p + Vector2(0, -60), b.uprog / Game.UPG[b.k].work)
 	else:
+		if not SP.has("s_" + b.k):   # iskele resmi olmayan (toprak set): kendisi belirerek yükselir
+			spr("b_" + b.k, p + Vector2(0, 4), 1.0, false, Color(1, 1, 1, 0.35 + 0.65 * prog))
+			bar(p + Vector2(0, -28), prog)
+			return
 		spr("s_" + b.k, p + Vector2(0, 4))
 		if prog > 0.55:
 			if not _cesitler(bname(b)).is_empty():
@@ -1929,7 +1935,9 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	if mic2 != "" and not lod:
 		minds.append([top + Vector2(10, -17 if v.sick or v.cold else -10), mic2])
 	if v.role != "" and not v.child and not lod:   # uzakta giysinin rengi yeter, yüz nokta köyü boğar
-		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), _rozet_rengi(v.role)])
+		# eğilen ve diz çökenin başı öndedir: nokta yüzüne ya da sırtına değil, başının üstüne konur
+		var egri: bool = kind == "bend" or kind == "kneel"
+		badges.append([top + (Vector2(-9 if int(v.id) == g.chief else 0, -5) if egri else Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4)), _rozet_rengi(v.role)])
 		if g.blocked(v) != "":
 			warns.append(top + Vector2(0, -9))
 	if v.hp < 60:
@@ -2377,7 +2385,8 @@ const WSH := {"ox": [20, 6], "mammoth": [26, 7], "rhino": [18, 5], "boar": [10, 
 	"horse": [18, 5.5], "bison": [22, 6.5], "rein": [16, 4.5], "mega": [20, 5.5], "hare": [9, 2.6], "fox": [11, 3], "ibex": [13, 3.8], "beaver": [10, 3]}
 const WPRE := {"ox": "bison", "mammoth": "mam", "rhino": "rhino", "boar": "boar", "goat": "goat", "sheep": "sheep",
 	"horse": "horse", "bison": "bison", "rein": "rein", "mega": "mega", "hare": "hare", "fox": "fox", "ibex": "ibex", "beaver": "beaver"}
-const WTOP := {"mammoth": 66.0, "rhino": 42.0, "boar": 25.0, "horse": 40.0, "rein": 38.0, "mega": 50.0, "bison": 46.0, "ibex": 34.0, "hare": 17.0, "fox": 19.0, "beaver": 16.0}   # can çubuğunun yüksekliği
+const WK := {"ox": 0.8, "boar": 1.25, "fox": 0.88, "hare": 0.76, "beaver": 0.72}   # çizim ölçüsü: kunduz öküz, tavşan domuz kadar durmasın
+const WTOP := {"mammoth": 66.0, "rhino": 42.0, "boar": 31.0, "horse": 40.0, "rein": 38.0, "mega": 50.0, "bison": 46.0, "ibex": 34.0, "hare": 20.0, "fox": 21.0, "beaver": 21.0}   # can çubuğunun yüksekliği
 
 ## bir yürüme döngüsünde (4 kare) alınan yol, kare biriminde: bacaklar yere basar, kaymaz
 ## (ekran pikseli; 4 karelik bir yürüme döngüsünde gövdenin ilerlediği yol)
@@ -2385,23 +2394,23 @@ const WTOP := {"mammoth": 66.0, "rhino": 42.0, "boar": 25.0, "horse": 40.0, "rei
 const STRIDE := {"ox": 42.0, "mammoth": 62.0, "rhino": 44.0, "boar": 24.0,
 	"horse": 50.0, "bison": 48.0, "rein": 42.0, "mega": 54.0, "hare": 30.0, "fox": 30.0, "ibex": 32.0, "beaver": 14.0}
 
-func gait(a: Dictionary, kind: String) -> int:
-	return int(float(a.get("ad", a.an * 30.0)) / STRIDE.get(kind, 32.0) * 4.0) % 4
+func gait(a: Dictionary, kind: String, k := 1.0) -> int:
+	return int(float(a.get("ad", a.an * 30.0)) / k / STRIDE.get(kind, 32.0) * 4.0) % 4
 
-const OKUZ := Color(1.12, 0.98, 0.84)   # evcil öküz bizondan küçük ve açık renk
+const OKUZ := Color(1.12, 1.03, 0.93)   # evcil öküz bizondan küçük ve açık renk
 
 func draw_wild(a: Dictionary, p: Vector2) -> void:
 	var mv: bool = a.tx != null or a.follow != null
 	var pre: String = WPRE[a.t]
-	var sh: Array = WSH[a.t]
 	# kışın tilki kutup tilkisi görünüşüne geçer (resmi varsa)
 	if a.t == "fox" and g.vis_season() == 3 and SP.has("afox_walk0"):
 		pre = "afox"
-	ellipse(p + Vector2(0, 0.5), sh[0], sh[1], Color(0.05, 0.08, 0.03, 0.38))
+	var bk: float = WK.get(a.t, float(a.get("pk", 1.0)))   # ağıla giren koyun ve keçi biraz küçülür
+	var sh: Vector2 = Vector2(WSH[a.t][0], WSH[a.t][1]) * (1.0 if a.t == "ox" else bk)
+	ellipse(p + Vector2(0, 0.5), sh.x, sh.y, Color(0.05, 0.08, 0.03, 0.38))
 	var n: String
 	var big: bool = a.t == "mammoth" or a.t == "rhino"
 	var yeni := Cizim.YUR.has(pre + "_walk")   # 12 kareli döngü ve duruş karesi (tavşan ve kunduz dışında hepsi)
-	var bk: float = 0.8 if a.t == "ox" else float(a.get("pk", 1.0))   # ağıla giren koyun ve keçi biraz küçülür
 	var avda: bool = not mv and g.t - float(a.get("av", -9.0)) < 1.6
 	if avda:   # mızrak yiyince irkilir, karşılık verirken ileri atılır
 		var ir: float = g.t - float(a.get("vt", -9.0))
@@ -2411,7 +2420,7 @@ func draw_wild(a: Dictionary, p: Vector2) -> void:
 	if big and a.hit > (1.9 if a.t == "mammoth" else 1.2):
 		n = "%s_atk%d" % [pre, int(a.hit * 4) % 2]
 	elif mv:
-		n = Cizim.kare(pre + "_walk", float(a.get("ad", 0.0)) / bk) if yeni else "%s_walk%d" % [pre, gait(a, a.t)]
+		n = Cizim.kare(pre + "_walk", float(a.get("ad", 0.0)) / bk) if yeni else "%s_walk%d" % [pre, gait(a, a.t, bk)]
 	elif avda and yeni:
 		n = pre + "_walk_dur"
 	elif a.t == "mammoth":
@@ -2446,7 +2455,7 @@ func draw_bear(w: Dictionary, p: Vector2) -> void:
 		if n.begins_with("bear_walk"):
 			oval(p + Vector2(27.3 * w.face, -14.6), 0.9, 0.7, Color("ffd34a"), 6)
 	if w.hp < 6:
-		hpbar(Vector2(p.x, p.y - 46), 16, w.hp / 6.0)
+		hpbar(Vector2(p.x, p.y - (58 if n.begins_with("bear_atk") else 46)), 16, w.hp / 6.0)
 
 ## akıncı: köylülerle aynı eklemli çizim, kendi kılığı (pr00–pr02) ve silahı; reis pr03 (tools/akinci.py)
 func draw_raider(w: Dictionary, p: Vector2) -> void:
@@ -2662,7 +2671,7 @@ func _wall_spr(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 		if kn != null and kn.k == "kapi":
 			_yarim("wl_%s_%s" % [b.k, "seg" if b.done else "s"], p, dv, col)
 	spr("wl_%s_post" % b.k, p, 1.0, false, col)
-	if not b.done:
+	if not b.done and prog > 0.0:   # çizilen uzun duvarın her parçasında boş çubuk olmasın
 		bar(p + Vector2(0, -36), prog)
 
 func oval(c: Vector2, rx: float, ry: float, col: Color, n := 16) -> PackedVector2Array:
@@ -2763,7 +2772,7 @@ func draw_trap(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 			draw_line(p + Vector2(x, 2), p + Vector2(x + 1, -6), Color(0.62, 0.48, 0.3), 1.5)
 		bar(p + Vector2(0, -16), prog)
 
-const TRIBE_HUTS := [Vector2(-1.6, -1.4), Vector2(1.4, -1.8), Vector2(-2.2, 0.6), Vector2(2.0, 0.2), Vector2(-0.6, 1.9), Vector2(1.2, 2.0), Vector2(-2.6, -2.4), Vector2(2.8, -2.6)]
+const TRIBE_HUTS := [Vector2(-1.6, -1.4), Vector2(1.4, -1.8), Vector2(-2.2, 0.6), Vector2(2.0, 0.2), Vector2(-0.6, 1.9), Vector2(1.2, 2.0), Vector2(-3.0, -1.1), Vector2(-1.0, -2.9)]
 
 func draw_tribe(tb: Dictionary, p: Vector2) -> void:
 	# komşu köy: çember şeklinde kulübeler, ortada ocak, kabile renginde sancak
@@ -2837,7 +2846,7 @@ func draw_mark(m: Dictionary, p: Vector2) -> void:
 		"filiz":
 			spr("r_rock", p, 1.15)
 			_iz_resim(Rect2(192, 96, 64, 96), p + Vector2(-2, -14), 11.0)
-			spr("bh_fidan", p + Vector2(24, 7), 0.8)
+			spr("bh_kis" if snowy else "bh_fidan", p + Vector2(27, 9), 0.32 if snowy else 0.9)
 		"agilyeri":
 			for e in [[-36, 4, 0.9], [-4, -15, 1.0], [30, -4, 0.8]]:
 				spr("wl_fence_seg", p + Vector2(e[0], e[1]), e[2], e[0] > 0, Color(0.72, 0.68, 0.66))
@@ -2848,8 +2857,11 @@ func draw_mark(m: Dictionary, p: Vector2) -> void:
 			spr("ar_cuval", p, 1.15)
 			if g.marks.has(m):      # hikâyenin sonunda dikilen direk
 				spr("b_flama", p + Vector2(-34, 4), 0.95)
-				draw_circle(p + Vector2(-34, -42), 7.0, Color(1.0, 0.7, 0.2, 0.18 + 0.06 * sin(rt * 2.0)))
-				draw_circle(p + Vector2(-34, -42), 3.2, Color("f0a030"), true, -1.0, true)
+				var gt := p + Vector2(-34, -41)      # direğin ucunda kehribar güneş taşı
+				draw_circle(gt, 5.0, Color(1.0, 0.7, 0.2, 0.14 + 0.05 * sin(rt * 2.0)), true, -1.0, true)
+				oval(gt, 2.1, 2.6, Color("8a4a12"), 14)
+				oval(gt + Vector2(0, -0.15), 1.6, 2.1, Color("d9861f"), 14)
+				oval(gt + Vector2(-0.5, -0.8), 0.6, 0.8, Color("ffd98a"), 8)
 		"haydut":
 			spr("camp_tent2", p + Vector2(-24, -8), 0.95)
 			spr("camp_tent", p + Vector2(24, -6), 0.95, true)
@@ -2964,6 +2976,7 @@ func draw_body(p: Vector2) -> void:
 func _ins(prog: float) -> float:
 	return minf(1.0, 0.55 + prog * 4.0)
 
+const DIN := {"forester": Color(0.84, 0.95, 1.18), "shaman": Color(0.92, 1.0, 1.16), "grave": Color(0.92, 0.97, 1.08), "trap": Color(0.94, 0.98, 1.1), "menhir": Color(0.94, 0.98, 1.06)}
 func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: float) -> bool:
 	# ChatGPT resmi varsa onu kullan (bitmiş: b_, inşaat: s_); yoksa kodla çizim sürer
 	if not SP.has("b_" + k):
@@ -2971,6 +2984,8 @@ func sprite_bld(b: Dictionary, p: Vector2, prog: float, s: int, k: String, h: fl
 	var col := Color(1, 1, 1, _al)
 	if s == 3:
 		col = Color(0.93, 0.95, 1.0, _al)
+	elif not b.done or age_sp(k) == "b_" + k:   # bu altı yapının ilk çizimleri ötekilerden turuncuydu
+		col = Color(DIN.get(k, Color.WHITE), _al)
 	if b.done:
 		var n := age_sp(k)
 		if s == 3 and SP.has(n + "_snow"):
@@ -3117,8 +3132,8 @@ func draw_caravan(c: Dictionary, p: Vector2) -> void:
 	var go: bool = not c.path.is_empty()
 	var ek := {"yon": yon_bul(Game.iso_v(c.path[0]) - p) if go else 0}
 	for q in 2:
-		var P := Rig.pose("walk" if go else "idle", rt + q, fposmod(float(c.get("af", 0.0)) + q * 2.3, TAU) if go else -1.0, float(c.get("ks", 0.0)))
-		Rig.draw(self, atlas2, SP, _look("m", 4 + q * 3), P, p + Vector2((6 + q * 9) * dx, q * 2 - 1), dx, 1.0, Color(1, 1, 1, _al), "staff" if q == 1 else "", 3.14, ek)
+		var P := Rig.pose(("elder" if q == 1 else "walk") if go else "idle", rt + q, fposmod(float(c.get("af", 0.0)) + q * 2.3, TAU) if go else -1.0, float(c.get("ks", 0.0)))
+		Rig.draw(self, atlas2, SP, _look("m", 4 + q * 3), P, p + Vector2((4 + q * 14) * dx, q * 2 - 1), dx, 1.0, Color(1, 1, 1, _al), "staff" if q == 1 else "", 3.14, ek)
 	banner(p + Vector2(-20 * dx, 0), 32.0, 13.0, 8.0, Color(String(c.col)))
 
 func _look(cl: String, n: int) -> String:

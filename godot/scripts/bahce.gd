@@ -5,6 +5,7 @@
 const BAL_YER := 8.0
 const BAL_AL := 3.0       # bu kadar birikince alınır
 const YAKIN := 36.0       # çiçek ve kovan etkisi (kare uzaklığın karesi)
+const KOVAN := 3         # yakınında kovan olan ağacın fazlası (×GU)
 const ELMA := 9          # ×GU (yıl uzadı)
 const YUK := 4
 
@@ -34,7 +35,7 @@ static func gun(g) -> void:
 			if g.season() == 2 and evre(g, b) == 2:
 				if int(b.get("ey", -1)) != g.day / (g.SDAYS * 4):
 					b.ey = g.day / (g.SDAYS * 4)
-					b.el = roundi((ELMA + (3 if g.bld.any(func(o): return o.k == "ari" and o.done and g.d2(o.i, o.j, b.i, b.j) <= YAKIN) else 0)) * g.GU)
+					b.el = verim(g, b)
 					if not g.first.has("elma"):
 						g.first.elma = 1
 						g.toast.emit("Elma ağacı ilk meyvesini verdi: toplayıcılar toplar.", false)
@@ -101,11 +102,18 @@ static func resim(g, b: Dictionary, s: int) -> String:
 		return "bh_kis" if e == 2 else ("bh_genc" if e == 1 else "bh_fidan")
 	return ["bh_fidan", "bh_genc", "bh_cicek" if s == 0 else ("bh_elma" if int(b.get("el", 0)) > 0 else "bh_yaz")][e]
 
+static func kovanli(g, b: Dictionary) -> bool:
+	return g.bld.any(func(o): return o.k == "ari" and o.done and g.d2(o.i, o.j, b.i, b.j) <= YAKIN)
+
+## bir sonbaharda verdiği elma
+static func verim(g, b: Dictionary) -> int:
+	return roundi((ELMA + (KOVAN if kovanli(g, b) else 0)) * g.GU)
+
 static func ozet(g, b: Dictionary) -> String:
 	if b.k == "ari":
 		var s: int = g.season()
-		return "Kovanda %d bal · depoda %d%s" % [floori(float(b.get("bal", 0.0))), int(g.st.bl), " · günde %.1f" % bal_hizi(g, b) if s < 2 else " · arılar ilkbahar ve yazın çalışır"]
+		return "Kovanda %d bal · depoda %d%s" % [floori(float(b.get("bal", 0.0))), int(g.st.bl), " · günde %s" % str(snappedf(bal_hizi(g, b), 0.1)).trim_suffix(".0").replace(".", ",") if s < 2 else " · arılar ilkbahar ve yazın çalışır"]
 	var e := evre(g, b)
 	if e < 2:
 		return "%s: %d gün sonra meyve verecek yaşa gelir." % [["Fidan", "Genç ağaç"][e], g.SDAYS * 4 - (g.day - int(b.get("dk", g.day)))]
-	return "Dalında %d elma" % int(b.el) if int(b.get("el", 0)) > 0 else "Her sonbahar %d elma verir%s" % [roundi(ELMA * g.GU), "" if g.bld.any(func(o): return o.k == "ari" and o.done and g.d2(o.i, o.j, b.i, b.j) <= YAKIN) else "; yakınında kovan olursa 3 fazla"]
+	return "Dalında %d elma" % int(b.el) if int(b.get("el", 0)) > 0 else "Her sonbahar %d elma verir%s" % [verim(g, b), "" if kovanli(g, b) else "; yakınında kovan olursa %d fazla" % (KOVAN * g.GU)]

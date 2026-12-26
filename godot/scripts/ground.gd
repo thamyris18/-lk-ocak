@@ -195,12 +195,9 @@ func _quad(n: String, p: Vector2, k: float, flip: bool) -> void:
 func _put(ci: CanvasItem, t: Texture2D, c: Vector2, k: float, flip: bool, col := Color.WHITE) -> void:
 	var w := 68.0 * k
 	var h := 35.0 * k
-	if flip:
-		ci.draw_set_transform(c, 0, Vector2(-1, 1))
-		ci.draw_texture_rect(t, Rect2(-w / 2, -h / 2, w, h), false, col)
-		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
-	else:
-		ci.draw_texture_rect(t, Rect2(c.x - w / 2, c.y - h / 2, w, h), false, col)
+	# aynalama eksi genişlikle yapılır: draw_set_transform ile gölgelendiriciye karenin değil karonun yeri gider,
+	# ayrıntı dokusu her aynalı karoda aynı yerden okunur ve çimende tekrar eden çizgiler çıkar
+	ci.draw_texture_rect(t, Rect2(c.x - w / 2, c.y - h / 2, -w if flip else w, h), false, col)
 
 func draw_chunk(ci: CanvasItem, bi: int, bj: int, p: int) -> void:
 	if not g or g.tiles.is_empty() or season < 0:

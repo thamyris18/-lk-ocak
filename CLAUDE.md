@@ -246,3 +246,16 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Akıncı dizilişini değiştirince denge ölçülür:** yan yana durunca hasar bölünüp akın kolaylaşmıştı (ölüm 2,7 → 0,3). `BIRLIK`, `VUR_R`, `DAG` (game.gd) eski zorluğu geri verir; ölçüm: `tests/akin_olc.gd -- <kayıt> <ilk tohum> <adet> alarm` (aynı köye aynı akın, eski ve yeni kod karşılaştırılır).
 - **Göze batanlar (26 Aralık, sürüm 1.6):** (1) Uzaktan bakınca (`lod`, büyütme 0.7 altı) köylüler de eklemli ve giyinik çizilir; eski tek parça `v_*` resimleri herkesi çıplak ve aynı kahverengi gösteriyordu. İş noktaları uzakta çizilmez. 111 kişilik köyde dünya çizimi en uzakta 7 → 10 ms (olağan yakınlıkta zaten 8–9 ms). (2) Aynı yere düşen "+N"ler `_pop_yer` ile alt alta dizilir. (3) Dikey kaydırma çubuğunun solunda 4 birim görünmez boşluk (tema, `ui.gd`).
 - **Android sesi:** APK'da ses çalışıyor (kullanıcı denedi). "Ses yok" denirse önce medya sesi, Bluetooth ve Ayarlar › Müzik/Sesler sorulur.
+
+## Büyük tarama (26 Aralık, kullanıcı "komple geniş çaplı yap, eksik gidik olmasın" dedi)
+- **Yöntem: örnekleme yok, her şey yan yana dizilip çekilir.** Hepsi `FOTO=<klasör> [KAYIT=<kayıt>] XDG_DATA_HOME=$(mktemp -d) xvfb-run -a -s "-screen 0 2000x1200x24" godot --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . -s tests/<ad>.gd -- <sahneler>`:
+  - `foto_yapi` `çağ,mevsim 0-3,gece 0/1,yüzde`: 40 yapı. `foto_yapi2` `duvar|tarla|bahce|su,çağ,mevsim,gece,tam`.
+  - `foto_koylu` `isler|yuruyus|yukler|savas,çağ,mevsim[,1 = araba ve zırh buluşları]`: her iş, yaş, giysi, silah, yük, yön.
+  - `foto_hayvan` `hayvan|yirtici|bitki|yerler,çağ,mevsim,gece`: her hayvan, düşman, kervan, ağaç, kaya, özel yer, hikâye izi, komşu köy.
+  - `foto_hava` `<kayıt> rain|harsh|drought|sel|yok,mevsim,saat,yakınlık,dx,dy`: gerçek köyde hava. `foto_ekran` `844x390 <arayüz> <yazı> <kayıt>`: `ekran_test`in bütün pencereleri resim olarak.
+  - **Yeni yapı, iş, hayvan ya da işaret eklenince ilgili sahneye de ekle, yaz ve kış çekip bak.**
+- **Aynalı zemin karosu eksi genişlikle çizilir** (`ground._put`), `draw_set_transform` ile değil: gölgelendirici karonun yerini yanlış okuyor, çimende kareli çizgi, karda baklava lekesi çıkıyordu.
+- **Yarım yapıların kışı:** `tools/iskele_kar.py` `s_*`, `b_anit_p*` ve kıyı taşlarının karlı hâlini `kis2` sayfasına yazar. `ayrinti_paketle.py` koşulunca bu da yeniden koşulur. Kış fidanı `bh_kis`in küçüğüdür.
+- **Hayvan ölçüleri** `world_view.WK`: domuz büyük, tavşan, tilki, kunduz küçük. Adım ve gölge de buna göre.
+- Görev noktası eğilen ve diz çökende başın üstünde. Bitki, böcek, çiçek gibi görüntüler `season()` değil `vis_season()` ile seçilir (kar erken baharda da durur).
+- Kış tarlası yarı saydam örtüdür, altındaki kar dokusu görünür (`tarla.gdshader`).

@@ -41,7 +41,7 @@ func _init(u) -> void:
 		var l := Stil.yazi(Game.Sef.YER[k].n, 13, ui.INK)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ic.add_child(l)
+		ic.add_child(Stil.sigdir(l, 13))
 		b.add_child(ic)
 		ic.minimum_size_changed.connect(func():   # büyük yazıda yerin adı düğmeden taşmasın
 			b.custom_minimum_size.y = maxf(62.0, ic.get_combined_minimum_size().y + 12.0))
@@ -124,7 +124,7 @@ func _kart(v: Dictionary) -> Button:
 	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.add_child(a)
 	var lv: int = g.lvl(v, "hunt")
-	var r := Stil.yazi(("av %d" % lv) if lv > 0 else (g.role_name(v.role) if v.role != "" else "boşta"), 12, Color(ui.INK, 0.75))
+	var r := Stil.yazi(("av %d" % lv) if lv > 0 else (g.role_name(v.role).to_lower() if v.role != "" else "boşta"), 12, Color(ui.INK, 0.75))
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.add_child(r)
 	h.add_child(t)

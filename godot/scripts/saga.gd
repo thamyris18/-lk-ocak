@@ -49,7 +49,7 @@ const SAGA := [
 			"o": [
 				{"o": "Tuzak kuralım, bu iş bitsin", "fl": "av", "log": "Kara Pençe için tuzak kurmaya karar verdik.", "tk": {"t": "b", "b": "trap", "n": 2, "n2": "2 kurt çukuru kaz", "alt": {"t": "st", "r": "w", "n": 140, "n2": "Tuzak için 140 odun ayır"}}},
 				{"o": "Köyün dışına et bırakalım", "fl": "dost", "log": "Kara Pençe'ye köyün dışında pay ayırdık.", "tk": {"t": "c", "c": "hunt", "n": 3, "n2": "Aslanın payı için 3 av getir"}}]},
-		{"t": "Boş çukur", "sc": "av",
+		{"t": "Boş çukur", "sc": "s_tuzak",
 			"d": "Çukurların çevresinde dolaşmış ama hiçbirine basmamış. En yaşlı avcı başını salladı: \"Bizi bizden iyi tanıyor. Onu inine kadar sürmek gerek.\"",
 			"o": [
 				{"o": "Ateşle sürelim", "pay": {"w": 40}, "log": "Kara Pençe'yi ateşle dağa sürdük.", "tk": {"t": "yer", "l": "in", "n": "Avcıları inin ağzına gönder"}},
@@ -69,7 +69,7 @@ const SAGA := [
 				{"o": "Bu geceyi duvarlara çizelim", "fl": "bagis", "log": "Aslanla karşılaştığımız geceyi duvarlara çizdik.", "tk": {"t": "cult", "n": 50, "n2": "Duvar resimleri için 50 kültür kazan"}}]}},
 		{"t": "Sessiz bekçi", "sc": "s_bekci", "son": true,
 			"d": "Kışın ilk kurt sürüsü köye yaklaştı. Karanlıktan o eski kükreme geldi ve kurtlar dağıldı. Kara Pençe artık bizim sınırımızda dolaşıyor.",
-			"v": {"post": {"t": "Kara Pençe'nin postu", "sc": "av", "d": "Büyük kara post av kulübesine asıldı. Gençler ona dokunmadan ava çıkmıyor. Yavruları da {u} dağın ötesine kendi eliyle bıraktı."}},
+			"v": {"post": {"t": "Kara Pençe'nin postu", "sc": "s_post", "d": "Büyük kara post av kulübesine asıldı. Gençler ona dokunmadan ava çıkmıyor. Yavruları da {u} dağın ötesine kendi eliyle bıraktı."}},
 			"o": [{"o": "Karanlığa bir pay et bırakın", "cult": 25, "kp": 3, "mood": [6, 6], "perk": "bekci", "mark": "in", "log": "Kara Pençe sınırımızın sessiz bekçisi oldu. Kurtlar daha seyrek geliyor."}],
 			"ov": {"post": [{"o": "Avcıların şarkısını söyleyin", "cult": 20, "kp": 3, "mood": [6, 6], "st": {"h": 8, "b": 6}, "perk": "avci", "log": "Kara Pençe'nin postu avcılara güç veriyor."}]}}]},
 
@@ -172,7 +172,7 @@ const SAGA := [
 			"o": [
 				{"o": "Sürüsüne bizde ağıl yapalım", "fl": "agil", "log": "Alaz'ın keçilerine köyde yer açtık.", "tk": {"t": "b", "b": "pen", "n": 1, "n2": "Alaz'ın sürüsü için ağıl kur", "alt": {"t": "st", "r": "w", "n": 150, "n2": "Ağıl için 150 odun ayır"}}},
 				{"o": "Kurtların peşine düşelim", "fl": "kurt", "log": "Alaz'ın kurtlarına karşı ava çıktık.", "tk": {"t": "c", "c": "hunt", "n": 5, "n2": "Kurtların yolunu kesmek için 5 av yap"}}]},
-		{"t": "Kurt gecesi", "sc": "s_bekci",
+		{"t": "Kurt gecesi", "sc": "s_kurtgece",
 			"d": "Kurtlar kokuyu alıp geldi. Alaz çitin önüne çıktı ve o ezgiyi çaldı. Keçiler tek ses çıkarmadan dizildi. Kurtlar uzun uzun dinledi, sonra dönüp gitti. Kimse nefes almıyordu.",
 			"o": [
 				{"o": "Bu ezgiyi çocuklara öğretsin", "fl": "ders", "log": "Alaz kurt ezgisini çocuklara öğretti.", "tk": {"t": "cult", "n": 90, "n2": "Kurt ezgisi: 90 kültür kazan"}},
@@ -244,7 +244,7 @@ const SAGA := [
 			"o": [
 				{"o": "Sahibini arayalım", "log": "Boş arabanın sahibini aramaya çıktık.", "tk": {"t": "yer", "l": "araba", "n": "Boş arabaya kafile gönder"}},
 				{"o": "Yükü alıp köye dönelim", "end": true, "st": {"h": 10, "fl": 4}, "rel": -6, "mood": [-3, 4], "log": "Sahipsiz arabanın yükünü aldık. Kimse bununla övünmedi."}]},
-		{"t": "İki iz", "sc": "av",
+		{"t": "İki iz", "sc": "s_izler",
 			"d": "Arabadan iki iz çıkıyor. Biri koşan ayaklar, ormana giriyor. Öteki on kişinin ağır adımları, tepeye çıkıyor. {u} toprağı yokladı: ikisi de üç günlük.",
 			"o": [
 				{"o": "Koşanın izini sürelim", "fl": "orman", "log": "Ormana kaçan ayak izlerinin peşine düştük.", "tk": {"t": "c", "c": "hunt", "n": 4, "n2": "Ormanı tararken 4 av getir"}},
@@ -291,7 +291,7 @@ const SAGA := [
 				{"o": "Azık verip yola koyalım", "pay": {"f": 80}, "fl": "azik", "log": "Külden kaçanlara azık verip yola koyduk.", "tk": {"t": "cult", "n": 150, "n2": "Gidenlerin ardından: 150 kültür kazan"}}]},
 		{"t": "Siyah toprak", "sc": "s_dag3", "son": true,
 			"d": "Yağmurlar külü toprağa karıştırdı. İlk ekin diz boyu değil, bel boyu çıktı. Dağ sustu, tepesi yeniden kar tuttu. {y} toprağı avuçlayıp güldü: \"Yaktığı kadar da doyurdu.\"",
-			"o": [{"o": "Dağa teşekkür edelim", "cult": 140, "kp": 12, "mood": [9, 8], "perk": "kul", "mark": "dag", "log": "Dağ sustu. Külüyle beslenen tarlalar bire iki veriyor."}],
+			"o": [{"o": "Dağa teşekkür edelim", "cult": 140, "kp": 12, "mood": [9, 8], "perk": "kul", "mark": "dag", "log": "Dağ sustu. Külüyle yumuşayan toprakta tarla işi hızlandı."}],
 			"ov": {"ac": [{"o": "Sofrayı bütün ocaklara açalım", "cult": 110, "kp": 10, "mood": [11, 9], "pop": 5, "popy": "Dağın külünden kaçıp geldi, köyde kaldı.", "perk": "kul", "mark": "dag", "log": "Külden gelenler artık bizden. Kara toprak hepimizi doyuruyor."}]}}]},
 ]
 
@@ -461,7 +461,7 @@ static func sec(g, e: Dictionary, k: int) -> void:
 	var b := bolum(g)
 	k = clampi(k, 0, b.o.size() - 1)
 	for r in b.o[k].get("pay", {}):
-		if g.st.get(r, 0) < int(b.o[k].pay[r]):
+		if g.eldeki(r) < int(b.o[k].pay[r]):
 			g.toast.emit("Bunun için yeterli malımız yok.", true)
 			for q in b.o.size():
 				if not b.o[q].has("pay"):
@@ -469,7 +469,7 @@ static func sec(g, e: Dictionary, k: int) -> void:
 			break
 	var o: Dictionary = b.o[k]
 	for r in o.get("pay", {}):
-		g.st[r] = maxi(0, int(g.st[r]) - int(o.pay[r]))
+		g.mal_al(r, int(o.pay[r]))
 	if o.has("fl"):
 		g.saga.fl.append(o.fl)
 	g.cult += float(o.get("cult", 0))

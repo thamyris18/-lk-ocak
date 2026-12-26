@@ -2526,7 +2526,7 @@ func _peek(p: Vector2) -> String:
 		if b.up:
 			return "%s\nYükseltiliyor" % bs
 		if not b.done:
-			return "%s\nİnşa ediliyor: %%%d" % [bs, int(b.prog / g.work_of(b) * 100)]
+			return "%s\nİnşa ediliyor: %%%d" % [bs, mini(99, int(b.prog / g.work_of(b) * 100))]
 		# durum satırı: kuyuda bugün kalan su, tarlada ekin ve verim, ağılda hayvan sayısı
 		var stl := ""
 		if b.k == "well":

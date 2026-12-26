@@ -84,7 +84,7 @@ func _draw() -> void:
 		if vr.has_point(q):
 			_glow(q + Vector2(0, -24), 100, Color(1.0, 0.45, 0.15, 0.25 + 0.45 * dark))
 	# ateş böcekleri: bahar ve yaz geceleri, dünyaya bağlı ızgarada (kamera kayınca yerinde kalırlar)
-	if dark > 0.3 and g.season() <= 1 and g.wk() != "rain" and cam.zoom.x > 0.7:
+	if dark > 0.3 and g.vis_season() <= 1 and g.wk() != "rain" and cam.zoom.x > 0.7:
 		var cell := 150.0
 		var gx0 := floori(vr.position.x / cell)
 		var gy0 := floori(vr.position.y / cell)

@@ -40,7 +40,7 @@ const KART := {
 		{"o": "Yüksekten seyretsinler", "cult": 8, "kp": 1, "s": "Tepeye çıktılar; az sonra su dağ gibi geri geldi."}]},
 	"tartisma": {"y": [], "t": "Yorgun yolcular", "sc": "kavga", "d": "Ayaklar yara içinde. {a} \"Yeter, dönelim\" diyor, ötekiler yolun sonunu görmek istiyor.", "o": [
 		{"o": "Sonuna kadar gitsinler", "yk": 0.25, "rs": 3, "s": "Bir gece dinlenip yola devam ettiler."},
-		{"o": "Bulduklarıyla dönsünler (1 gün erken)", "gun": -1, "yk": -0.3, "rs": -5, "s": "Erken dönmeye karar verdiler."}]},
+		{"o": "Bulduklarıyla dönsünler (az yük, az tehlike)", "gun": -1, "yk": -0.3, "rs": -5, "s": "Erken dönmeye karar verdiler."}]},
 	"firtina": {"y": [], "t": "Dinmeyen fırtına", "sc": "g_buzul", "d": "Fırtına bastırdı, göz gözü görmüyor. Azığın yarısı ıslandı. {a} bir kaya kovuğu buldu.", "o": [
 		{"o": "Fırtına dinene dek beklesinler (+1 gün)", "gun": 1, "rs": -3, "s": "Kovukta fırtınanın dinmesini bekliyorlar."},
 		{"o": "Durmadan yürüsünler", "rs": 8, "yk": 0.15, "s": "Fırtınanın içinden yürüdüler."}]},
