@@ -17,7 +17,7 @@
 16|Nuova nascita nel recinto: {1}.
 17|capretto
 18|Nel recinto, 
-19|Un lupo è entrato nel recinto! Preda: {1}. Chiudi il recinto con uno steccato o costruisci una torre.
+19|Un lupo è entrato nel recinto, preda: {1}! Metti uno steccato attorno o costruisci una torre.
 20|{1} {1:capra|capre}, {2} {2:pecora|pecore}{3}
 21|, un bue
 22|{1} · {2} paglia · {3}
@@ -43,7 +43,7 @@
 42|spaccapietre {1}% più veloci
 43|Un cuneo secco si pianta nella crepa e si bagna: il legno si gonfia e spacca la pietra.
 44|Scegliere i semi grossi
-45|lavoro nei campi {1}% più veloce
+45|campi {1}% più veloci
 46|A ogni raccolto si mettono da parte le spighe più grosse, e si seminano solo quelle.
 47|Paglia nel fango
 48|costruzione {1}% più veloce
@@ -58,7 +58,7 @@
 57|{1}% di malattie in meno
 58|Resina di pino, cenere ed erbe si fanno bollire insieme.
 59|Fumo per la carne
-60|{1}% di cibo guasto in meno
+60|cibo guasto: {1}% in meno
 61|Il cibo tenuto nel fumo del focolare si guasta più tardi.
 62|Braci sotto la cenere
 63|{1}% di legna in meno d'inverno
@@ -81,7 +81,7 @@
 80|serve: {1} {2}
 81|nel villaggio non ci sono adulti
 82|Lavoro iniziato: {1}.
-83|{1} si mette al lavoro: {2}. Ci {3:vuole|vogliono} {3} {3:giorno|giorni}.
+83|{1} si mette al lavoro: {2}. Tempo: {3} {3:giorno|giorni}.
 84|{1} riprende il lavoro lasciato a metà: {2}.
 85|. {1} ha fatto meglio del previsto
 86|. Lungo la via è nata un'altra idea: {1}, {2}
@@ -94,12 +94,12 @@
 93|Avvia
 94|{1} · {2} {2:giorno|giorni}
 95|Tutte le vie
-96|{1}/{2} {2:livello|livelli} 
+96|{1}/{2} {2:livello|livelli}  
 100|Il melo ha dato i primi frutti: li coglieranno i raccoglitori.
 101|{1} ha preso il primo miele. Il miele va in tavola e nelle cure.
 102|{1} miele nell'arnia · {2} in magazzino{3}
 103| · {1} al giorno
-104| · le api lavorano in primavera e in estate
+104| · le api lavorano in primavera ed estate
 105|{1}: darà frutti tra {2} {2:giorno|giorni}.
 106|Alberello
 107|Albero giovane
@@ -124,12 +124,12 @@
 126|Arriva la prima famiglia che ha visto il nostro fumo: {1}.
 127|Ha saputo che abbiamo superato il primo inverno e si unisce a noi.
 128|Si è sparsa la voce che abbiamo superato l'inverno: con le provviste arriva nella tribù {1}.
-129|Fa due chiacchiere
+129|Chiacchiera
 130|Gioca agli astragali
 131|Intaglia il legno
 132|Si siede e riposa
 133|Racconta una storia ai bambini
-134|Ha ascoltato una storia degli anziani
+134|Ha ascoltato una storia antica
 135|Ha raccontato una storia ai bambini
 136|Ascolta una storia
 137|Ha aiutato portando acqua
@@ -162,8 +162,8 @@
 164|lingotto di rame
 165|lingotto di bronzo
 166|Arma rotta: {1}.
-167|{1} resta senza arma. Si è rotta: {2}.
-168|{1} resta senza arma. Si è rotta: {2}. Le armi si consumano; un artigiano nell'officina ripara quelle usurate prima che si rompano.
+167|{1} resta senza arma, si è rotta: {2}.
+168|{1} resta senza arma, si è rotta: {2}. Le armi si consumano; un artigiano nell'officina ripara quelle usurate prima che si rompano.
 169|Corazza a pezzi.
 170|Scudo rotto.
 171|Corazza riparata.
@@ -201,7 +201,7 @@
 203|Legnaia
 204|Qui il legno si spacca e si accatasta: 1 legno dà 2 legna da ardere. Il legno intero non brucia: il focolare cuoce ogni giorno e d'inverno scalda il villaggio. Costruiscila prima del primo inverno.
 205|Sentiero
-206|Sui sentieri si cammina più in fretta. Tocca una casella dopo l'altra per disegnare.
+206|Sui sentieri si cammina più in fretta. Tocca le caselle una a una per disegnare.
 207|Ponte
 208|Fa attraversare il torrente a piedi e trova da solo le due rive (fino a 8 caselle). Possono passarci anche lupi e predoni.
 209|Area giochi
@@ -227,9 +227,9 @@
 229|Palo con corna
 230|Teschio di bisonte, piume e perline: il portafortuna dei cacciatori.
 231|Palizzata
-232|Difficile da abbattere per i predoni; gli abitanti passano, i lupi no. Tocca una casella dopo l'altra per disegnare.
+232|Dura da abbattere per i predoni; gli abitanti passano, i lupi no. Tocca le caselle una a una per disegnare.
 233|Muro di pietra
-234|Il muro più duro da abbattere per i predoni. Tocca una casella dopo l'altra per disegnare.
+234|Il muro più duro da abbattere. Tocca le caselle una a una per disegnare.
 235|Torre
 236|La guardia colpisce le minacce da lontano. Le frecce sono limitate (30): si fanno nell'officina e si portano alla torre; quando finiscono la torre mostra “!”. Tiene lontani i lupi.
 237|Monumento
@@ -237,7 +237,7 @@
 239|Fossa lupi
 240|Uccide il lupo che ci cade, ferisce gravemente orsi e predoni. Poi viene riarmata. Ogni fossa scoraggia un poco i lupi (fino a 4).
 241|Steccato
-242|Ferma i lupi, gli abitanti passano. Tocca una casella dopo l'altra per disegnare.
+242|Ferma i lupi, gli abitanti passano. Tocca le caselle una a una per disegnare.
 243|Casa di caccia
 244|Dà posto a 2 cacciatori. Cacciano cervi e mammut e respingono le minacce.
 245|Casa di pesca
@@ -376,7 +376,7 @@
 378|Sapere delle piante
 379|Si sa quale erba aiuta per cosa: 35% di morti per malattia in meno, e ogni ciuffo dà 3 erbe invece di 2.
 380|Calendario stagioni
-381|La luna e le stelle dicono quando seminare: le colture crescono 10% più in fretta, i raccolti sono 10% più grandi.
+381|Luna e stelle dicono quando seminare: le colture crescono e rendono il 10% in più.
 382|Neolitico
 383|Nuova era: aratro e tessitura. La tribù passa a campi e greggi: i campi rendono appieno, raccolta e caccia rallentano.
 384|Aratro
@@ -456,7 +456,7 @@
 458|Metà tensione nei tempi duri; caccia 8% più lenta
 459|Ogni boccone si divide in parti uguali: nei tempi duri la tensione sale la metà; caccia e pesca 8% più lente.
 460|Onore agli anziani
-461|Gli anziani vivono a lungo e insegnano, ma lavorano piano
+461|Gli anziani vivono a lungo e insegnano; lavorano piano
 462|Ci si prende cura degli anziani: 25% di morti di vecchiaia in meno, i maestri insegnano ogni giorno; gli anziani lavorano più piano.
 463|Tutti al lavoro
 464|Gli anziani lavorano come i giovani, ma vivono meno
@@ -474,10 +474,10 @@
 476|Niente gente nuova; 30% di malattie in meno, più nascite
 477|Niente gente nuova (né carte dei nuovi venuti né grande migrazione); 30% di malattie in meno, le nascite sono più frequenti.
 478|Tavola comune
-479|40% di tensione in meno; 5% di cibo usato in più
+479|40% di tensione in meno; 5% di cibo in più
 480|Tutti mangiano bene: si usa il 5% di cibo in più, la tensione sale 40% più piano.
 481|Parsimonia
-482|10% di cibo usato in meno; l'umore cala
+482|10% di cibo in meno; l'umore cala
 483|Si mangia poco: si usa il 10% di cibo in meno, l'umore è basso.
 484|Legge di guerra
 485|Colpi +1 più forti; i vicini si raffreddano
@@ -489,7 +489,7 @@
 491|prossimo livello nella prossima era
 492|Tradizione più forte: {1}, livello {2} ({3}).
 493|Rito di pioggia
-494|Mette fine alla siccità, porta la pioggia.
+494|Spezza la siccità, porta la pioggia.
 495|Rito di caccia
 496|Cacciatori 30% più veloci per 2 giorni.
 497|Rito di cura

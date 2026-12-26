@@ -171,7 +171,7 @@
 3022|tap inside
 3023|draw an area
 3024|Workers
-3025|Let them share the work
+3025|Share work by itself
 3026|The village now shares out the work itself. You only choose the focus.
 3027|You assign the jobs again.
 3028| Needs: {1}.
@@ -587,10 +587,10 @@
 3438|Expedition on its way
 3439|Distant expedition: 
 3440|{1} / {2} earned
-3441|with grain {1} {1:day|days}
+3441|{1} {1:day|days} with grain
 3442|lasts {1} {1:day|days}
 3443|{1} needed
-3444|{1} water a day
+3444|{1} a day
 3445|food worker
 3446|Add food and wood workers for winter in autumn
 3447|If {1} falls below {2}, add: {3}

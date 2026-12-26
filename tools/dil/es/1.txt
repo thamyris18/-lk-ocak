@@ -16,7 +16,7 @@
 15|{1}: muerte por hambre.
 16|Nació una cría en el corral: {1}.
 17|cabrito
-18|En el corral,
+18|En el corral, 
 19|¡Un lobo entró en el corral y se llevó un animal ({1})! Cerca el corral o construye una torre.
 20|{1} {1:cabra|cabras}, {2} {2:oveja|ovejas}{3}
 21|, un buey
@@ -43,7 +43,7 @@
 42|canteros un {1}% más rápidos
 43|Se mete una cuña seca en la grieta y se moja: la madera se hincha y parte la piedra.
 44|Elegir semillas grandes
-45|trabajo del campo un {1}% más rápido
+45|campos un {1}% más rápidos
 46|En cada cosecha se apartarán las espigas más grandes, y solo esas se sembrarán.
 47|Paja en el barro
 48|construcción un {1}% más rápida
@@ -94,7 +94,7 @@
 93|Empezar
 94|{1} · {2} {2:día|días}
 95|Todos los caminos
-96|{1}/{2} {2:nivel|niveles}
+96|{1}/{2} {2:nivel|niveles}  
 100|El manzano dio sus primeros frutos: los recogerán los recolectores.
 101|{1} sacó la primera miel. La miel sirve para la mesa y para curar.
 102|{1} miel en la colmena · {2} en el almacén{3}
@@ -221,7 +221,7 @@
 223|Jardín
 224|Flores rodeadas de piedras. Bajo la nieve en invierno, en flor otra vez en primavera.
 225|Banco
-226|Los aldeanos con cansancio se sientan en este tronco, uno junto a otro, y recuperan el aliento.
+226|Quien se cansa se sienta aquí, a veces con compañía, y recupera el aliento.
 227|Estandarte
 228|Un estandarte de piel con un sol pintado en ocre.
 229|Poste astado

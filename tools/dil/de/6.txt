@@ -1,0 +1,639 @@
+2852|{1} {1:Person|Personen} · {2} Nahrung · Gefahr: {3}{4}
+2853|\nAufbruch nicht möglich: {1}.
+2854|Aufbruch nicht möglich: 
+2855|In den Bergen liegt viel Schnee: Der Fluss tritt in {1} {1:Tag|Tagen} über die Ufer. {2}
+2856|{1} Gebäude am Ufer {1:steht|stehen} dann unter Wasser; baue unter Bauen › Abwehr einen Erddamm.
+2857|Wir haben keine Gebäude am Ufer, das Dorf ist sicher.
+2858|Morgen kommt das Hochwasser! {1} Gebäude {1:hat|haben} keinen Damm.
+2859|Der Fluss ist über die Ufer getreten! Zwei Tage lang stehen die Ufer unter Wasser.
+2860|Das Wasser ist gewichen. Am Ufer blieb dunkler Schlamm zurück: Felder dort geben dieses Jahr mehr.
+2861|die Saat von {1} {1:Acker|Äckern} ist verloren
+2862|{1} Nahrung wurde nass
+2863|{1} {1:Haus wurde|Häuser wurden} überflutet
+2864|{1} Holz ging in die Reparatur
+2865|Hochwasser: {1}.
+2866|die Dämme hielten das Hochwasser auf
+2867|Die Dämme hielten! {1} Gebäude {1:blieb|blieben} trocken.
+2868|Der Fluss trat über die Ufer, die Dämme hielten das Dorf trocken.
+2869|Schützt drei Kacheln ringsum vor Hochwasser{1}
+2870| ({1} {1:tiefe Kachel|tiefe Kacheln})
+2871|: Aber dieser Ort liegt schon hoch, baue nahe am Fluss
+2872|Salbei
+2873|Johanniskraut
+2874|{1} hat die Wunde {2} verbunden.
+2875|Keine Heilkräuter: Diesmal keine Genesung für {1}. {2}
+2876|Teile einen Kräutersammler ein.
+2877|Baue eine Kräuterhütte.
+2878|{1} hat {2} {3} geheilt.
+2879|Von {1} geheilt.
+2880|{1} / {2} {2:Kraut|Kräuter}
+2881|Strenger Winter
+2882|Die Vögel zogen früh fort, das Fell der Tiere ist dicht. Die Alten erwarten einen sehr strengen Winter.
+2883|Der Frost ist da, der Bach zugefroren. Diesen Winter braucht das Herdfeuer doppelt so viel Brennholz.
+2884|Große Dürre
+2885|Es fiel wenig Schnee, die Quellen sind schwach. Diesen Sommer wird eine große Dürre erwartet.
+2886|Keine Wolke am Himmel, der Bach ist ein dünner Strich. Die Dürre dauert den ganzen Sommer.
+2887|Händler sagen, in den Nachbardörfern geht eine Krankheit um. Sie wird auch uns erreichen.
+2888|Die Krankheit hat das Dorf erreicht. Nachts wandert der Husten von Hütte zu Hütte.
+2889|Mäusejahr
+2890|Auf den Feldern haben sich die Mäuse vermehrt. Im Herbst kommen sie in die Kornhäuser.
+2891|Scharen von Mäusen sind in die Lagerhäuser eingedrungen. Die ganze Nacht hört man sie nagen.
+2892|Großer Überfall
+2893|Große Feuer machen: halbiert die Verluste
+2894|Wasser von den Nachbarn holen: halbiert die Verluste
+2895|Kranke für sich halten und gut nähren: halbiert die Verluste
+2896|Lagerhausböden erneuern: halbiert die Verluste
+2897|heute
+2898|Ein Drittel von Holz und Brennholz wird nass
+2899|Teile mehr Holzfäller ein. Holz im Lager zählt doppelt als Brennholz.
+2900|Winternahrung
+2901|Ein Drittel der Nahrung erfriert
+2902|Teile mehr Bauern, Fischer oder Jäger ein; passt es nicht, baue ein Lagerhaus.
+2903|Winterkleidung
+2904|Wer keine Kleidung hat, wird krank
+2905|Lass in der Schneiderei Wintermäntel nähen.
+2906|Die Hälfte des Wassers trocknet aus
+2907|Teile mehr Wasserträger ein. Töpfe und Lagerhäuser zählen als Wassergefäße.
+2908|Trübes Bachwasser macht krank
+2909|Grabe einen Brunnen.
+2910|Bewässerte Felder
+2911|Die Hälfte der unbewässerten Felder vertrocknet
+2912|Grabe einen Brunnen neben den Feldern oder lege ein Feld am Wasser an.
+2913|Mehr Menschen werden krank
+2914|Baue eine Heilerhütte.
+2915|Heilkräuter
+2916|Teile mehr Kräutersammler ein; fehlt der Platz, baue eine Kräuterhütte.
+2917|Freie Betten
+2918|In vollen Hütten breitet sich Krankheit aus
+2919|Baue Hütten oder baue sie zu Langhäusern aus.
+2920|Mäuse fressen offen liegendes Getreide
+2921|Teile mehr Töpfer ein.
+2922|In Lagerhäuser am Boden kommen Mäuse
+2923|Tippe ein Lagerhaus an und baue es zum Kornhaus aus.
+2924|Dicht gestapelte Nahrung schimmelt
+2925|Baue ein Lagerhaus.
+2926|Hunde
+2927|Niemand jagt die Mäuse
+2928|Jede Jagdhütte zieht einen Hund auf.
+2929|Rohe Nahrung wird angenagt
+2930|Teile mehr Fleischdörrer ein: Dörrfleisch hängt außer Reichweite.
+2931|Kämpfer
+2932|Mehr Räuber kommen und brennen ein Gebäude nieder
+2933|Teile mehr Jäger ein (fehlt der Platz, baue eine Jagdhütte) oder einen Wächter für den Turm.
+2934|Bewaffnete Kämpfer
+2935|Teile mehr Werkzeugmacher ein: Sie machen die Waffen.
+2936|Baue einen Turm, von dort schießen Bogenschützen.
+2937|{1} (noch {2}): {3} Die Liste zur Vorbereitung ist oben rechts.
+2938|{1} in {2} {2:Tag|Tagen}. Es fehlt: {3}.
+2939|Bereit: {1}.
+2940|Es fehlt: {1} ({2}/{3}). {4}.
+2941|\nDas Dorf erholt sich {1} {1:Tag|Tage} lang nicht, es kommen keine Babys.
+2942|: Wir waren bereit
+2943|Am Herdfeuer feiern (bessere Stimmung)
+2944|Daraus lernen (+{1} Wissen)
+2945|Standhalten
+2946|{1}: Das Dorf war bereit und kam ohne Verlust hindurch.
+2947|{1} konnte das Dorf nicht brechen. Bis zum Morgen sangen alle am Herdfeuer.
+2948|{1} ohne Verlust überstanden
+2949|Dafür haben wir nicht genug Waren: Uns bleibt nur, standzuhalten.
+2950|{1} Holz und Brennholz wurden nass
+2951|{1} Nahrung ist erfroren
+2952|{1} {1:Person wurde|Leute wurden} krank
+2953|{1} Wasser ist vertrocknet
+2954|{1} {1:Feld ist|Felder sind} vertrocknet
+2955|{1} Nahrung ging verloren
+2956|{1} {1:Person ist|Leute sind} krank
+2957|Räuber haben Feuer gelegt: {1} brennt! Löscht es!
+2958|In harter Zeit krank geworden.
+2959|Fortschritt
+2960|Entdeckungen
+2961|Vorhaben
+2962|Bräuche
+2963|Lernen
+2964|Stärken
+2965|Erzählen
+2966|Wissen wird zu Kultur
+2967|Der Schamane bereitet die Sagen vor: +{2} Kultur für {1} Wissen.
+2968|Vorbereitung
+2969|Los
+2970|Vorbereitung: 
+2971|Wissen: {1} · {2}
+2972|Wähle eine Entdeckung
+2973|Tippe links auf die Karten. Grüne Karten sind gelernt, die mit hellem Rand kannst du jetzt lernen. Linien zeigen, was vorher nötig ist; die große Karte am Ende jedes Zeitalters führt ins nächste.
+2974|Gelernt
+2975|Jetzt lernbar
+2976|Zu wenig Wissen ({1}/{2})
+2977|Eine Bedingung fehlt
+2978|In späteren Zeitaltern
+2979|\n\nVorher nötig: {1}{2}
+2980| (gelernt)
+2981|\nMindestens {1} {1:Entdeckung|Entdeckungen} dieser Zeit ({2}/{3})
+2982|\n\nFür dieses Zeitalter:
+2983|\nDas Dorf ist bereit, alle Bedingungen sind erfüllt.
+2984|\nBereit: 
+2985|Das Dorf
+2986| · {1} Kupfer
+2987| · {1} Zinn
+2988|Lernen · {1} Wissen{2}
+2989|Bräuche öffnen sich in der Mittelsteinzeit.
+2990|Jede Stufe macht diese Arbeit für immer stärker. Die höchste Stufe ist jetzt {1} und steigt mit den Zeitaltern.
+2991|Vorbereitung · {1}/{2} {2:Winter|Winter} gewonnen
+2992|{1}: {2} {2:Winter|Winter} näher
+2993|+{1} Kultur · einmal in {2} {2:Tag|Tagen}
+2994|Nächstes Zeitalter
+2996|Neues Zeitalter erreicht
+2997|Obdach, Lager, Wald, Brennholz, Wasser und Wege.
+2998|Wild, Fisch, Brot, Tiere, Obst und Honig.
+2999|Töpfe, Werkzeug, Leder, Stoff, Erz, Heilen und Handel.
+3000|Glaube
+3001|Kultur, Freude und das Vermächtnis des Stammes.
+3002|Gegen Wölfe, Räuber und Hochwasser.
+3003|Schmuck
+3004|Macht das Dorf schön und hebt die Stimmung der Bewohner ein wenig.
+3005|Zonen
+3006|Zeichne Gebiete auf die Karte: Die Bewohner richten sich danach.
+3007|ist erwachsen und
+3008|Automatische Regel
+3009|darf nun ruhen
+3010|ist jetzt ohne Waffe
+3011|ist wieder bereit für die Saat
+3012|Pause / weiter
+3013|Tempo
+3014|Menü
+3015|Abbrechen
+3016|Bauen
+3017|{1}: Lerne “{2}” im Fortschritt.
+3018|{1}: braucht {2}.
+3019|kein Baum wird gefällt
+3020|hier zuerst
+3021|Zone löschen
+3022|hineintippen
+3023|Gebiet zeichnen
+3024|Arbeiter
+3025|Selbst aufteilen lassen
+3026|Das Dorf teilt die Arbeit nun selbst auf. Du wählst nur den Schwerpunkt.
+3027|Du teilst die Arbeit wieder selbst ein.
+3028| Braucht: {1}.
+3029|Vorrang für Freie
+3030|Welche Arbeit sollen Bewohner ohne Aufgabe zuerst tun?
+3031|Wissenspunkte; du bekommst sie, wenn etwas zum ersten Mal gelingt, wenn der Stamm wächst, in jedem neuen Jahr und durch Totems.
+3032|Bauen
+3033|Der Stamm ist zerstreut
+3034|Neuen Stamm gründen
+3035|Zurück zur vorigen Jahreszeit
+3037| Unter blassen Gebäuden steht die Entdeckung, die du brauchst.
+3038|Bei offener Ansicht und bei Gefahr läuft das Spiel langsamer, danach von selbst wieder schneller.
+3039|Die Selbstverwaltung ist aus: Du teilst die Arbeit wieder selbst ein.
+3040|Gibt jeder Arbeit genug Leute und lässt einige frei (zum Bauen).
+3041|Mehr Leute für Nahrung: Felder, Fischen, Jagd, Sammeln.
+3042|Mehr freie Bewohner (zum Bauen), dazu Holz und Stein.
+3043|Mehr Jäger, Wächter für die Türme.
+3044|{1}/{2} {2:Platz|Plätze}
+3045|Gesperrte ausblenden
+3046|{1} {1:Arbeit öffnet|Arbeiten öffnen} sich, sobald das Gebäude steht
+3047|Frei: {1}
+3048| Geht aus, wenn du die Arbeit von Hand änderst.
+3049|Bräuche · höchste Stufe {1} (steigt mit den Zeitaltern)
+3050|Jetzt: 
+3051|Noch nichts gewählt
+3052|\nNächste Stufe: {1} Wissen, {2} {3}
+3053| · {1} {1:Entdeckung|Entdeckungen} gelernt
+3054| · jetziges Zeitalter{1}\nLebensweise: {2}. {3}
+3055| · vorbei
+3056|Lernen · {1}
+3057|fertig
+3058|gelernt
+3059|abgewehrt
+3060|dazugekommen
+3061|Neues Zeitalter
+3062|{1}\n{2} {2:Samen|Samen}
+3063|{1} ({2} {2:Samen|Samen})
+3064|{1} {1:Kachel|Kacheln}
+3065|~{1} je Ernte, ~{2} {3} im Jahr
+3066|~{1} je Ernte, ~{2} Fasern im Jahr
+3067|TROCKEN: wächst langsam, braucht einen Brunnen oder Platz am Wasser
+3068|wird angelegt {1}%
+3069|{1} {2} reif zur Ernte
+3070|reif zur Ernte
+3071|Saat {1}% gewachsen
+3072|Winter: Aussaat im Frühling
+3073|KEINE SAMEN: Sammle Wildpflanzen oder kaufe beim Händler
+3074|wartet auf die Saat
+3075|teile Bauern zum Säen ein
+3076|Boden {1}%{2}
+3077|, bewässert
+3078|Fertig
+3079|nacheinander tippen
+3080|Tag {1} · {2}
+3081|Tag {1}
+3082|Zu den Waffen: AN
+3083|Zu den Waffen!
+3084|GROSSER ÜBERFALL!
+3085|Überfall!
+3086|Großer Überfall in {1} {1:Tag|Tagen}
+3087|Bär in der Nähe!
+3088|Die Wölfe sind da!
+3089|{1} naht
+3090|Hochwasser am Fluss
+3091|Hochwasser in {1} {1:Tag|Tagen}
+3092|Winter in {1} {1:Tag|Tagen}
+3093|Frühling in {1} {1:Tag|Tagen}
+3094|{1} lebte {2} {2:Tag|Tage}.
+3095|Gebäude und Herdfeuer
+3096|Material
+3097|Erz
+3098|Bei den Bewohnern
+3099|Das Lager ist voll, mehr passt nicht: Baue ein neues Lagerhaus.
+3100|Nahrung {1}/{2}
+3101|Die Nahrung des Dorfes. Am Tag werden {1} gegessen; mit Getreide und Mehl reicht sie {2} {2:Tag|Tage}.
+3102|Die Nahrung des Dorfes. Am Tag werden {1} gegessen; sie reicht {2} {2:Tag|Tage}.
+3103|Wird knapp
+3104|: Teile Sammler, Jäger oder Bauern ein.
+3105|Das trinken die Bewohner. Am Tag werden {1} verbraucht, Wasserträger bringen es.
+3106|: Teile Wasserträger ein, baue bei weitem Weg einen Brunnen.
+3107|Die Gefäße sind voll. Lagerhäuser und Töpfe schaffen Platz.
+3108|Holz {1}/{2}
+3109|Zum Bauen und zum Spalten in Brennholz. Holzfäller fällen Bäume.
+3110|Wird weniger
+3111|: Teile Holzfäller ein.
+3112|Brennholz {1}/{2}
+3113|Brennholz {1}
+3114|Nährt das Herdfeuer und wärmt das Dorf im Winter. Heute brennen {1}, bis zum Winterende sind {2} nötig.
+3115|Baue einen Holzschuppen: Dort wird Holz zu Brennholz gespalten.
+3116|: Fälle Holz, teile einen Holzspalter ein.
+3117|Der Holzschuppen ist voll.
+3118|Stein {1}/{2}
+3119|Für Gebäude und Werkzeug. Steinhauer brechen Felsen.
+3120|: Teile Steinhauer ein.
+3121|Bewohner {1}, Betten {2}
+3122|{1} {1:Erwachsener|Erwachsene}, {2} {2:Kind|Kinder}. {3} {3:Person ist|Leute sind} frei.
+3123|Kein Platz mehr: Baue Hütten, dann wächst das Dorf.
+3124|Stimmung {1}/100
+3125|Glückliche Bewohner arbeiten schnell, unglückliche langsam. {1}
+3126|Niedrig: Unglückliche Bewohner gehen vielleicht fort.
+3127|Jahr {1}, Tag {2}
+3128|{1}: noch {2} {2:Tag|Tage}
+3129|Klares Wetter
+3130|Winter in {1} {1:Tag|Tagen}.
+3131|Frühling in {1} {1:Tag|Tagen}.
+3132|Reicht nicht für den Winter: {1}.
+3133|Leute
+3134|Wie macht man das?
+3135|Fertige Nahrung
+3136|Kupferrüstung
+3137|{1} · Platz für je {2} Holz, Stein, Nahrung und Getreide, je {3} von anderen Waren.\n{4}
+3138|{1} {1:Lagerhaus|Lagerhäuser}, {2} {2:Kornhaus|Kornhäuser}
+3139|{1} {1:Kornhaus|Kornhäuser}
+3140|{1} {1:Lagerhaus|Lagerhäuser}
+3141|VOLL: {1}. Neue Waren bleiben am Boden: Baue noch ein Lagerhaus{2}.
+3142|Ist eine Ware voll, bleibt der Rest am Boden liegen; ein weiteres Lagerhaus schafft Platz.
+3143|Wartet
+3144|Fällt Holz
+3145|Bricht Stein
+3146|Sammelt Beeren
+3147|Erntet
+3148|Sät
+3149|Geht zum Feld
+3150|Trägt Waren
+3151|Baut es ab
+3152|Verstärkt die Mauer
+3153|Baut
+3154|Geht Waren holen
+3155|Häutet die Beute
+3156|Lädt auf
+3157|Trägt Pfeile zum Turm
+3158|Geht Turmpfeile holen
+3159|Pflanzt einen Setzling
+3160|Geht einen Setzling pflanzen
+3161|Geht zur Fundstelle: {1}
+3162|Versorgt die Tiere im Gehege
+3163|Spaltet Holz
+3164|Geht zum Holzschuppen
+3165|Sammelt Heilkräuter ({1})
+3166|Geht Heilkräuter suchen
+3167|Arbeitet am Ahnentempel
+3168|Geht zum Ahnentempel
+3169|Ruht sich aus
+3170|Streift umher
+3171|Geht zu Freunden
+3172|Sucht einen Sitzplatz
+3173|Jagt einen Hirsch
+3174|Auf der Jagd: {1}
+3175|Kämpft gegen einen Bären
+3176|Kämpft gegen Räuber
+3177|Kämpft im Räuberlager
+3178|Kämpft gegen einen Wolf
+3179|Zieht zum Räuberlager
+3180|Flieht vor der Gefahr
+3181|Macht Turmpfeile
+3182|Schild
+3183|wird geflickt
+3184|wird gemacht
+3185|Macht Werkzeug
+3186|Flickt eine Rüstung
+3187|Näht einen Wintermantel
+3188|Näht eine Rüstung
+3189|Näht Kleidung
+3190|Gibt Kranken Kräuter
+3191|Verbindet eine Wunde mit Kräutern
+3192|Pflegt Kranke (keine Kräuter)
+3193|Zähmt ein Tier
+3194|Versteckt sich
+3195|Folgt deinem Auftrag
+3196|Hält Wache im Turm
+3197|Fischt
+3198|Macht Töpfe
+3199|Trägt Wasser
+3200|Tanzt auf dem Fest
+3201|Sitzt am Feuer
+3202|Geht zum Feuer
+3203|Hält ein Ritual ab
+3204|Verbrennt Räucherwerk zu Ehren der Ahnen
+3205|Begräbt die Toten
+3206|Löscht das Feuer
+3207|Auf der Reise der Geschichte: {1}
+3208|Erkundet unbekannte Orte
+3209|Bemalt die Höhlenwand
+3210|Geht zur Höhle
+3211|Müde, holt kurz Luft
+3212|Besucht {1}
+3213|Geht jemanden besuchen
+3214| (voller Eingebung!)
+3215|{1}{2}{3}{4} · {5} {5:Jahr|Jahre}
+3216| · Häuptling
+3217|{1} · Kind · {2} {2:Jahr|Jahre}
+3218|{1} · Baby
+3219| · alt
+3220|{1} · erwachsen in {2} {2:Tag|Tagen} · {3} ({4})
+3221|{1} · {2} · am besten: {3}
+3222|Hängt fest: {1} · {2}
+3223| · Leben {1}
+3224| · hungrig ({1}/3)
+3225| · krank
+3226| · keine Kleidung, friert
+3227|“{1}” Noch {2} {2:Tag|Tage}.
+3228| Die Wände sind bemalt: +2 Kultur jeden Tag.
+3229| Die Wände sind noch leer.
+3230| (Gerade kein Steinhauer da.)
+3231|Räuberlager
+3232|Von hier kommen die Überfälle ({1}, {2} {2:Kachel|Kacheln} vom Dorf). Greifst du an, greift das Lager zu den Waffen: Rechne mit {3} {3:Verteidiger|Verteidigern}. Zerstreust du es, bekommst du Beute, und die Überfälle hören für lange Zeit auf. Deine Kämpfer: {4}.
+3233| Davon {1:ist|sind} nur {1} bewaffnet: Mit Stöcken zerstreut man kein Lager, lass erst in der Werkstatt Waffen machen.
+3234| · ANGRIFF LÄUFT (noch {1} {1:Verteidiger|Verteidiger})
+3235|Baum
+3236|Beerenbusch
+3237|noch {1} Holz
+3238|{1}, wächst in etwa {2} {2:Tag|Tagen} nach{3}
+3239|Verbrannt
+3240|Gefällt
+3241| (mit Förster schneller)
+3242|noch {1} Stein
+3243|noch {1} · Sammeln bringt auch Samen
+3244|{1} {1:Beere|Beeren} · wächst nach
+3245| · Vorrang
+3246|Wird abgerissen{1}{2}{3}
+3247|: wartet auf freie Bewohner
+3248| · bleibt am Boden: 
+3249|Wird verstärkt: {1} · {2}{3}
+3250|wartet auf freie Bewohner
+3251|Wird ausgebaut: {1} · {2}%
+3252|Zieht um
+3253|Im Bau
+3254|Bewohner ({1}/{2}): 
+3255|Schlafplätze: {1}, leer
+3256| · mit Sesshaftes Leben zum Langhaus ausbaubar
+3257| · zum Langhaus ausbaubar (5 Betten)
+3258|Platz im ganzen Dorf: Holz, Stein, Nahrung {1}; andere Waren {2} · {3}{4}
+3259|es ist Platz
+3260| · bewahrt 50 Nahrung vor dem Verderben
+3261|Im Bau: {1}%{2}
+3262|{1} {1:Topf|Töpfe} · {2} Nahrung geschützt
+3263|{1} {1:Werkzeug|Werkzeuge} ({2} {2:Erwachsener|Erwachsene}) · {3}: hält {4} {4:Tag|Tage} · Arbeit {5}% schneller
+3264| · als Nächstes: {1}{2} ({3}): {4}{5}
+3265|, {1} Stück insgesamt
+3266| · {1} {1:Turmpfeil|Turmpfeile} bereit
+3267| · {1} Stück in Reserve
+3268| · Kleidung 
+3269|, Wintermäntel 
+3270| · {1} {1:Rüstung|Rüstungen} ({2} {2:Kämpfer|Kämpfer})
+3271|Das Boot liegt fest: Von Frühling bis Herbst fährt der Fischer hinaus.
+3272|Am Ende arbeitet ein Fischer. Die Entdeckung Floß bringt ein Boot.
+3273| · kein Fischer: Teile unter Arbeiter einen ein
+3274|{1} krank, {2} / {3} hier im Bett · {4} {4:Heiler|Heiler} · {5}{6}
+3275|: Pflege ohne Kräuter hilft nur jedes zweite Mal
+3276|{1} · {2} {2:Förster|Förster}
+3277|{1} · {2} {2:Kräutersammler|Kräutersammler}{3}
+3278| · im Winter wachsen keine Kräuter
+3279| · jede Behandlung kostet 1 Kraut
+3280|{1} / {2} Brennholz · {3} nötig bis Winterende · {4} · 1 Holz = {5} Brennholz
+3281|{1} {1:Person spaltet|Leute spalten}
+3282|der Vorrat reicht
+3283|wenig Holz zum Spalten
+3284|wartet auf einen Holzspalter
+3285|{1} · Wächter: {2} · Reichweite 6 Kacheln
+3286|Keine Pfeile mehr! 
+3287|Das Vermächtnis des Stammes ist vollendet. Freude +6.
+3288|noch {1} Wasser im Brunnen · {2} fließen am Tag nach\nMacht nicht krank, bewässert Felder in der Nähe
+3289|{1} Brennholz im Stapel · heute brennen {2}\n{3} nötig bis Winterende{4}
+3290|: Baue einen Holzschuppen
+3291|Freude +{1} · gibt alle {2} {2:Tag|Tage} Wissen
+3292|Steinhauer
+3293|Holzspalter
+3294|Kräutersammler
+3295|Müller
+3296|Bäcker
+3297|Förster
+3298|Weber
+3299|Schmelzer
+3300|Sammler
+3301|Bauer
+3302|Jäger
+3303|Fischer
+3304|Töpfer
+3305|Werkzeugmacher
+3306|Schneider
+3307|Heiler
+3308|Hirte
+3309|Wächter
+3310|Schamane
+3311|{1} Holz
+3312|{1} Stein
+3313|{1} {1:Bronzebarren|Bronzebarren}
+3314|Stamm
+3315|Einzelheiten
+3316|Automatische Regeln
+3317|Ereignisse
+3318|Dorf benennen
+3319|Tippe auf ein Ereignis mit orangem Rand, dann zeigt die Karte den Ort.
+3320|Angriff!
+3321|Bist du sicher?
+3322|Alle zu den Waffen
+3323|Ausbauen
+3324|{1} wählt die Waffe selbst.
+3325|Die Werkstatt macht für {1}: {2} ({3}). {4}
+3326|Selbst wählen lassen
+3327|Frei
+3328|Tagebuch
+3329|Nicht mehr folgen
+3330|Folgen
+3331|Schicken
+3332|Arbeit geben
+3333|Waffe ›
+3334|Erkunden
+3335|Alle erreichbaren Orte sind bekannt.
+3336|Wand bemalen
+3337|Trupp unterwegs
+3338|Trupp schicken
+3339|Zurückrufen
+3340|Unter Waffen
+3341|Vorrang
+3342|Vorrang geben
+3343|Auch die ringsum
+3344|{1} {1:Fundort hat|Fundorte haben} jetzt Vorrang.
+3345|Ringsum gibt es keine anderen.
+3346|Zuerst erledigen
+3347|Doch behalten
+3348|{1} bleibt stehen.
+3349|dieses Teil
+3350|{1} {1:verbundenes Teil|verbundene Teile}
+3351|Nicht genug Material: {1} je Teil.
+3352|{1} {1:Teil wird|Teile werden} umgebaut: {2}.
+3353|Das Material reichte für {1} {1:Teil|Teile} (von {2}), umgebaut zu: {3}.
+3354|Verstärken ›
+3355|Nicht mehr verstärken
+3356|Ausbauen: {1}
+3357|{1} ({2} Holz, {3} Stein): {4}
+3358|Ab jetzt säen wir {1}. {2}
+3359|Anbau ›
+3360|Größe
+3361|Ruhen lassen
+3362|Rituale ›
+3363|Der Schamane bereitet ein Ritual vor, {1}: {2}
+3364|+ Arbeiter
+3365|Versetzen
+3366|Abbrechen
+3367|Samen
+3368|Epos
+3369|Szenario
+3370|Jahreszeit
+3371|Wintervorrat
+3372|Verderb
+3373|Lager
+3374|Kleidung
+3375|Gesundheit
+3376|Alter
+3377|Kampf
+3378|Tiere
+3379|Gefahr
+3380|Die Toten
+3381|Jagddruck
+3382|Schwierigkeit
+3383|Stimmung
+3384|Wohnen
+3385|ZU WENIG PLATZ
+3386|Brand
+3387|Überfall
+3388|Jahreszeit: {1} · {2}
+3389|Nahrung: {1}{2}{3} · {4} am Tag gegessen · reicht {5} {5:Tag|Tage}
+3390|{1} Rohfleisch
+3391|{1} Dörrfleisch
+3392| + {1} Getreide und Mehl
+3393|Wintervorrat: {1} Nahrung {2} · {3} Brennholz {4}
+3394|reicht
+3395|(dafür {1} Holz spalten)
+3396|fehlt (du hast {1})
+3397|, der Holzschuppen ist im Bau
+3398|, baue einen Holzschuppen
+3399|Verderb: ~{1} Nahrung am Tag · Töpfe und Salz schützen sie, Dörrfleisch verdirbt nie
+3400|Lager: {1} · {2} für den Winter nötig, ZU WENIG PLATZ: Baue ein Lagerhaus oder Kornhaus
+3401|Lager: {1} (Holz, Stein, Nahrung, Getreide) · andere Waren {2}{3}
+3402| · kein Platz für: 
+3403|Wasser: {1} / {2} · {3} am Tag getrunken · {4} {4:Brunnen|Brunnen}{5}
+3404| · der Bach friert im Winter zu
+3405|Kleidung: {1} · Werkzeug: {2} ({3})
+3406|Gesundheit: {1} krank · {2} {2:friert|frieren} · {3} {3:Heilkraut|Heilkräuter}
+3407|Material: Rohhaut {1} · Leder {2} · Stoff {3} · Wolle {4} · Knochen {5} · Feuerstein {6}{7}
+3408| · Kupfer {1} · Bronze {2}
+3409|Kampf: {1}{2}
+3410| · Lasttiere helfen mit
+3411|Tiere: {1} im Gehege{2} · {3} Stroh · {4} {4:Hund|Hunde}{5}
+3412| ({1} {1:Ochse|Ochsen})
+3413| (hungrig, kämpfen nicht)
+3414|Wohnen: {1} {1:Person hat|Leute haben} ein Zuhause · {2} {2:schläft|schlafen} am Herdfeuer
+3415|Turmpfeile: {1}
+3416|keine Türme
+3417|{1} {1:Turm|Türme} mit {2} {2:Pfeil|Pfeilen} · {3} in der Werkstatt{4}
+3418| · {1} {1:Turm hat|Türme haben} keine mehr!
+3419|Gefahr: {1}
+3420|Fortschritt: {1} · {2} Wissen · {3} {3:Entdeckung|Entdeckungen}
+3421|Kultur: {1} / {2} (Kultursieg in der Bronzezeit) · Glaube: {3}
+3422|noch nicht gewählt (Fortschritt: Geist der Ahnen)
+3423|Die Toten: {1} {1:wartet|warten} auf das Begräbnis · {2} {2:Friedhof|Friedhöfe}
+3424|Räuberlager: {1}{2} · {3} {3:Wolfsgrube|Wolfsgruben}
+3425|im {1} (antippen zum Angreifen)
+3426| · großer Überfall in {1} {1:Tag|Tagen}
+3427|Jagddruck: {1} · {2} {2:Försterhütte|Försterhütten}{3}
+3428| · Brand!
+3429|Schwierigkeit: {1} · Gefahr: {2}
+3430|Epos: {1} · Ruhm {2}/{3} · {4}/{5} {5:großes Werk|große Werke}
+3431|Szenario: {1} · {2} ({3}/{4}){5}{6}
+3432| · gewonnen
+3433| · die Zeit ist um
+3434| · noch {1} {1:Tag|Tage}
+3435|Karte: {1} · {2}% erkundet
+3436| · es gibt verborgene Orte
+3437|Ferne Reise vorbereiten
+3438|Reise läuft
+3439|Ferne Reise: 
+3440|{1} / {2} errungen
+3441|{1} {1:Tag|Tage} mit Getreide
+3442|reicht {1} {1:Tag|Tage}
+3443|{1} nötig
+3444|{1} am Tag
+3445|Nahrungssucher
+3446|Im Herbst mehr Leute für Nahrung und Holz einteilen
+3447|Fällt {1} unter {2}, teile ein: {3}
+3448|Dorf umbenennen
+3449|Noch keine Ereignisse.
+3450| haben sich angefreundet.
+3451| · Traum erfüllt: 
+3452|{1} neue {1:Freundschaft|Freundschaften}: {2}{3}.
+3453| und noch {1} {1:Paar|Paare}
+3454|{1} {1:Person sah ihren Traum|Leute sahen ihren Traum} erfüllt ({2}): {3}{4}.
+3455| und noch {1} {1:Person|Leute}
+3456|Karte
+3457|Sechs Menschen, ein Feuer. Zieh die Karte, zoome mit zwei Fingern. Die Zeit beginnt, wenn du beginnst.
+3458|Zum Wachsen brauchst du Hütten. Tippe unten rechts auf Bauen, wähle Hütte und setze sie nah ans Herdfeuer.
+3459|Die Bewohner bauen die Hütte selbst. Öffne Arbeiter und teile mit + einen Steinhauer ein.
+3460|Lege für Nahrung ein Feld an (Bauen, dann Feld). Ist es fertig, teile unter Arbeiter einen Bauern ein.
+3461|Rohes Holz brennt nicht im Herdfeuer. Baue einen Holzschuppen: Der Holzspalter macht Brennholz daraus.
+3462|Ein Wasserträger genügt nicht. Nimm unter Arbeiter einen {1} mit − weg und teile mit + einen Wasserträger ein.
+3463|Tippe Bewohner an: Du siehst, was sie tun, und kannst ihre Arbeit ändern.
+3464|Im Winter werden Nahrung und Brennholz knapp, und Wölfe kommen. Öffne Stamm und sieh nach, was fehlt.
+3465|Ziele bringen Wissenspunkte. Lerne im Fortschritt deine erste Entdeckung: Heilkräuter helfen gegen Krankheit.
+3466|Letzter Schritt: Überstehe den ersten Winter! Lagere Nahrung und Brennholz, stelle die Hütten fertig.
+3467|baue unter Bauen eine Hütte.
+3468|teile unter Arbeiter einen Steinhauer ein.
+3469|lege unter Bauen ein Feld an.
+3470|baue unter Bauen einen Holzschuppen.
+3471|teile unter Arbeiter einen Wasserträger ein.
+3472|tippe einen Bewohner an.
+3473|öffne Stamm.
+3474|öffne Fortschritt.
+3475|Tipp · 
+3476|Bauen öffnen
+3477|So wird es gemacht
+3478|Hier siehst du, wo welche Ware entsteht. Ein rotes Gebäude steht nicht im Dorf; bei einer blassen Zeile fehlt die Entdeckung.
+3479| · Fortschritt: 
+3480| übrig
+3481|Tage
+3482|Jede bereite Zeile senkt die Verluste. Zu einem vorbereiteten Dorf kommen weniger Räuber.
+3483|Jede fehlende Zeile hat ihren Preis. Sind alle drei bereit, kommt das Dorf ohne Verlust hindurch und bekommt eine Belohnung.
+3484|Aufgaben
+3485|Start
+3486|Weiter
+3487|Einführung beenden?
+3488|Später findest du unter Menü › So wird es gemacht, wie alles geht. Die Ziele stehen in der Ansicht Stamm.
+3489|Einführung behalten
+3490|Ziele
+3491|Drei Wege vergleichen
+3492|Einführung

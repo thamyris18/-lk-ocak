@@ -1,0 +1,318 @@
+3493|Dorfname
+3494|Dorfname: 
+3495|Zurück
+3496|Ein Bild davon malen
+3497|Frühling beginnen
+3498|Drei Wege zum Sieg
+3499|Verstanden
+3500|Einer davon genügt, um das Spiel zu gewinnen.
+3501| Alle drei werden in der Bronzezeit vollendet.
+3502|Ins neue Zeitalter
+3503|{1} {1:Mensch|Menschen}, {2} {2:Winter|Winter}. Neues Leben: {3}. {4}
+3504|Noch {1} {1:Neuheit|Neuheiten} im Fortschritt. 
+3505|Handel und Bündnisse mit Nachbarn sind jetzt möglich.
+3506|Letzte Ziele: das Steindenkmal, {1} Kultur oder ein Jahr Einheit mit allen Nachbarn.
+3507|Andere Karte
+3508|in deinem Tempo
+3509|ruhig, ohne Überfälle
+3510|immer strenge Winter
+3511|12 große Jagden
+3512|3 Leute, 3 Überfälle
+3513|gleiche Karte für alle
+3514|neue Zeit in 20 Tagen
+3515|öffnet mit {1} {1:Ziel|Zielen}
+3516|Blasse Szenarien öffnen sich, wenn du Ziele erreichst (jetzt {1}).
+3517| Weniger Krankheit.
+3518| Dein jetziges Dorf bleibt bei den Spielständen.
+3519|Heute ({1}): {2}, in {3} {3:Tag|Tagen}.{4}\nSchwierigkeit Normal. Dein jetziges Dorf bleibt bei den Spielständen.
+3520| Dein Bestwert: {1} {1:Tag|Tage}.
+3521|Erbepunkte: {1} (gewählt {2}) · gelten nur für diesen Lauf
+3522|Die Einführung ist zu Ende. Der Stamm gehört jetzt dir! Die Ziele stehen in der Ansicht Stamm.
+3523|Schön!
+3524|Sammler
+3525|Steinhauer
+3526|Bauern
+3527|Holzspalter
+3528|Ein Wasserträger genügt nicht. Öffne Arbeiter und teile mit + noch einen ein.
+3529|Wähle {1}: {2}.
+3530|Hütte
+3531|Wähle Feld: Das kleinste kostet {1}, größere mehr.
+3532|Das Feld ist fertig. Teile jetzt unter Arbeiter einen Bauern ein.
+3533|Das Feld wird angelegt. Ist es fertig, teile unter Arbeiter einen Bauern ein.
+3534|Tippe in der Zeile Steinhauer auf +.
+3535|Tippe in der Zeile Bauer auf +.
+3536|Das Feld wird angelegt. Ist es fertig, erscheint + in der Zeile Bauer.
+3537|Tippe in der Zeile Wasserträger auf +.
+3538|Nimm zuerst einen {1} mit − weg, dann teile mit + einen Wasserträger ein.
+3539|Schließe die Ansicht, 
+3540|· noch {1} {1:Aufgabe|Aufgaben}
+3541|{1} wünscht sich: {2}
+3542|Geben
+3543| naht
+3544|Holzschuppen fertigstellen
+3545|Holzschuppen bauen
+3546|+2 Wissen
+3547|Geschichte: {1}
+3548|Epos: {1}
+3549|+{1} Ruhm
+3550|+{1} Wissen
+3551|+1 Wissen
+3552|Geschichtenbuch
+3553|Der Trupp kann nicht aufbrechen: {1}.
+3554|Vorerst ruhige Tage
+3555|Geschichten beginnen in der Mittelsteinzeit
+3556|Errungen: 
+3557|Hier siehst du, wenn im Dorf etwas Neues geschieht.
+3558|Noch keine Geschichten geschrieben.
+3559|Epos: {1} · Ruhm {2}/{3}
+3560|Ziele des Dorfes
+3561|Wechselnde Ziele (ist eines erreicht, kommt ein neues)
+3562|wenn der Winter endet
+3563|{1} {1:Ziel|Ziele} erreicht
+3564|Im neuen Zeitalter {1:öffnet sich|öffnen sich} noch {1} {1:Ziel|Ziele}.
+3565|Das Steindenkmal errichten
+3566|Das Steindenkmal errichten (in der Bronzezeit)
+3567|Kultur auf {1} bringen{2}{3}
+3568| (zählt in der Bronzezeit)
+3569| · {1} {1:Tag|Tage} bei diesem Tempo
+3570|Einheitssieg errungen
+3571|Alle Nachbarn sind Verbündete · hält es, noch {1} {1:Tag|Tage}
+3572|Mit allen Nachbarn ein Bündnis schließen und es ein Jahr halten
+3573|Gefundene Orte
+3574|{1} · im {2}
+3575|Die Wände sind bemalt: Das gibt jeden Tag Kultur.
+3577|Willkommen zurück
+3578|Weiter
+3579|Händler
+3580|Der Händler ist da: tauschen
+3581|Was soll ich jetzt tun?
+3582|Erkunden
+3583|Erfolge
+3584|Für {1} erreiche insgesamt {2} {2:Ziel|Ziele} (jetzt {3}).
+3585|Status
+3586|Nachbarn
+3587|Regeln
+3588|Erfolge
+3589|Das Dorf heißt jetzt {1}.
+3590|Neuer Name für {1}
+3591|Im Dorf trägt schon jemand diesen Namen.
+3592|Hier beginnen
+3593|Hierher ziehen
+3594|Anderer Ort
+3595|Karawane schicken
+3596|Umbenennen
+3597|Neuer Name des Dorfes
+3598|Alle
+3599|Kind
+3600|Erwachsen
+3601|Alt
+3602|Krank
+3603|{1} und noch {2} {2:Person|Leute}
+3604|In dieser Gruppe ist niemand.
+3605|{1} {1:Person|Leute} · Platz für {2} in Hütten · {3} {3:Frau|Frauen}, {4} {4:Mann|Männer}
+3606|Häuptling · 
+3607|{1} {1:Jahr|Jahre} · {2}
+3608|Tag {1} · {2} · {3}
+3609|{1} {1:Bewohner|Bewohner} · Nahrung reicht {2} {2:Tag|Tage} · Gefahr: {3}
+3610|Ziel des Szenarios: {1} ({2}/{3})
+3611|Letzte Ereignisse:
+3612|· Tag {1}: {2}
+3613|Großes Ereignis · 
+3614|Das Vermächtnis des Stammes
+3615|Gewonnen: {1}!
+3616|Die Zeit ist um: {1}
+3617|Das Dorf lebte {1} {1:Tag|Tage} (Jahr {2}) · {3}
+3618|Bewohner {1} (höchstens {2}) · {3}
+3619|{1} {1:Ziel|Ziele} · {2} {2:Entdeckung|Entdeckungen} · {3} {3:große Jagd|große Jagden} · {4} Kultur{5}
+3620| (Kultursieg)
+3621| (Einheitssieg)
+3622|{1} {1:Überfall|Überfälle} abgewehrt · {2} {2:Tausch|Tauschgeschäfte} · {3} {3:Neuankömmling|Neuankömmlinge} · {4} verloren
+3623|Das Epos hat begonnen: {1} {1:großes Werk wartet|große Werke warten} auf dich. Jedes bringt Ruhm und hebt den Titel des Stammes. Alle stehen unter Stamm › Status.
+3624|Wenn du magst, kannst du mit diesem Dorf weiterspielen.
+3625|\nErbepunkte: +{1} (insgesamt {2}). Im nächsten Lauf kannst du einen Vorteil wählen.
+3626|\nDas heutige Ziel wurde in {1} {1:Tag|Tagen} erreicht. Dein Bestwert: {2} {2:Tag|Tage}.
+3627|Gerade ist kein Händler da.
+3628|Bleibt noch {1} {1:Tag|Tage}. Kupfererz und neue Samen sind da.
+3629|Tauschen
+3630|du hast {1}
+3631|Samen · 
+3632|noch {1} Mal
+3633|Einspielen gelang nicht
+3634|Ein Teil der Sicherung ist zurück
+3635|Sicherung eingespielt
+3636|Optionen und Erfolge sind zurück; in der Sicherung war kein Dorf.
+3637|Dein jetziges Dorf ließ sich nicht sichern
+3638|{1} · Tag {2} · {3} {3:Person|Leute}\nVielleicht ist der Speicher deines Telefons voll. Machst du weiter, lässt sich dieses Dorf nicht mehr öffnen.
+3639|Trotzdem weiter
+3640|Dieser Spielstand ließ sich nicht öffnen.
+3641|Sicherung
+3642|Statistik
+3643|Fotomodus
+3644|Sichern / einspielen
+3645|Löschst du die App, werden auch die Spielstände gelöscht. Mach ab und zu eine Sicherung: Dorf, Plätze, Erbepunkte und Erfolge passen in einen einzigen Code; er wird in die Zwischenablage kopiert und in den Ordner Downloads geschrieben. Um dein Dorf aus dem Browser hierher zu holen, sichere es dort, kopiere den Code und tippe hier auf “Aus Code in der Zwischenablage”.
+3646|Browser auf dem Telefon löschen manchmal die Spielstände von Seiten, die du lange nicht geöffnet hast. Mach ab und zu eine Sicherung: Dorf, Plätze, Erbepunkte und Erfolge werden in einer Datei geladen, und derselbe Code kommt in die Zwischenablage. Das hilft auch beim Wechsel auf ein anderes Telefon.
+3647| Vergangene Jahreszeiten sind dabei; ist dein Dorf sehr groß, stehen sie nur in der Datei.
+3648|Sichern (Datei laden)
+3649|Aus Datei einspielen
+3650|Aus Code in der Zwischenablage
+3651|Alle zu den Waffen! Die Arbeit ruht, die Bewohner kämpfen.
+3652|Die Bewohner arbeiten wieder; nur die Jäger kämpfen.
+3653|{1} · {2} {2:Jahr|Jahre}{3}
+3654|vermählt mit {1}
+3655|Vater
+3656|Kinder 
+3657|Familie: {1}
+3658|Gemüt: {1}{2}
+3659| · Krise: 
+3660|Traum: {1}
+3661|Geht im Kopf herum: 
+3662|Freunde: {1}
+3663|Freunde: noch keine
+3664|Spricht nicht mit: {1} (arbeitet in der Nähe langsamer)
+3665|Arbeitet gerade neben Freunden: 10% schneller.
+3666|Das Tagebuch ist noch leer.
+3667|Probe: Hier wird nichts gespeichert.
+3668|Dein Dorf wird von selbst gespeichert. Die Plätze sind für weitere Dörfer.
+3669|Zurück zu meinem Dorf
+3670|Neues Spiel mit Speichern
+3671|Laden
+3672|Platz {1} geladen.
+3673|Auf Platz {1} gespeichert.
+3674|Der Stamm ist zerstreut: Es gibt kein Dorf zum Speichern.
+3675|Speichern gelang nicht! Vielleicht ist der Speicher deines Telefons voll.
+3676|Platz {1} überschreiben?
+3677|Das Dorf auf dem Platz wird gelöscht: {1}\nStattdessen kommt: {2} · Tag {3} · {4} {4:Person|Leute}
+3678|Überschreiben
+3679|Zeitreise
+3680|Wird zu Beginn jeder Jahreszeit von selbst gespeichert. Gehst du zurück, bleibt auch dein jetziges Dorf hier.
+3681|Wird zu Beginn jeder Jahreszeit von selbst gespeichert. Der erste Spielstand entsteht beim ersten Wechsel der Jahreszeit.
+3682|Verlassenes Dorf
+3683|Beginn: {1}
+3684|{1} · {2}Jahr {3}, Tag {4} · {5} {5:Person|Leute}
+3685|Zurück
+3686|{1}: Du bist zurückgekehrt.
+3687|Anzeige
+3688|Groß
+3689|Schrift
+3690|Sehr groß
+3691|Infoleiste
+3692|Nur wichtige Meldungen
+3693|Musik
+3694|Aus
+3695|Pfeile am Bildrand
+3696|Klänge
+3697|Pause beim Verlassen
+3698|Langsamer bei Ansichten und Gefahr
+3699|Vibration
+3700|Akku sparen (30 Bilder)
+3701|Dunkle Nächte
+3702|Bildeffekte
+3703|Tipps
+3704|Lange Schatten
+3705|Feuerschein auch am Tag
+3706|Hilfe bei Rot-Grün-Schwäche
+3707|Tag {1} · {2} · höchstens {3} {3:Person|Leute}
+3708|{1} {1:Entdeckung|Entdeckungen} · {2} {2:Ziel|Ziele} · {3} {3:große Jagd|große Jagden} · {4} {4:Überfall|Überfälle} abgewehrt · {5} {5:Tausch|Tauschgeschäfte} · {6} {6:Neuankömmling|Neuankömmlinge}
+3709|Niemand verloren.
+3710|Verloren ({1}): {2}
+3711|vor der Aufzeichnung
+3712| (höchstens {1})
+3713|Das Schaubild erscheint nach ein paar Tagen.
+3714|{1} · {2} {2:Person|Leute} · im {3}
+3715|Verbündet
+3716|Beziehung
+3717|wir {1}, sie {2}
+3718|Handelsweg offen: Karawane in {1} {1:Tag|Tagen}
+3719|Geschenk: 20 Nahrung
+3720|Frieden: 30 Nahrung, 10 Leder
+3721|Handelsweg
+3722|Bündnis
+3723|{1} {1:Stamm ist|Stämme sind} noch nicht gefunden: Schicke Späher oder eine Reise in die Ecken der Karte.
+3724|Überfälle kommen vom feindlichsten Nachbarn; sind alle Freunde, kommt nur der große Überfall.
+3725|\nHandelsweg: ein Markt + 40 Holz, 30 Stein. Bündnis: Beziehung {1}+, 40 Nahrung, 10 Leder, 2 Kupfererz. Einheit: {2}/{3} {3:Verbündeter|Verbündete}{4}.
+3726| (noch {1} {1:Tag|Tage} bis zum Einheitssieg)
+3727| (Einheitssieg, wenn alle in der Bronzezeit ein Jahr lang Verbündete bleiben)
+3728|Tippe noch einmal, um Stamm {1} anzugreifen. Verlieren wir, sterben ein oder zwei Kämpfer.
+3729|Alter: {1} {1:Kind|Kinder} · {2} {2:Erwachsener|Erwachsene} · {3} {3:Alter|Alte}{4}
+3730| · am ältesten: {1} ({2})
+3731|Häuptling und Linie
+3732|Häuptling: {1}, {2} {2:Jahr|Jahre}{3} · {4}
+3733|Der Stamm hat keinen Häuptling: Bald wird neu gewählt.
+3734|Der Häuptling ist auf Reisen oder noch nicht gewählt.
+3735|{1} (seit Tag {2})
+3736|{1} (Tag {2}–{3})
+3737|Gesetze
+3738|Gesetz erlassen (endgültig)
+3739|ein neues Gesetz ist möglich
+3740|neues Gesetz in {1} {1:Tag|Tagen}
+3741|Von jedem Paar wird eines gewählt, und ein Gesetz lässt sich nicht zurücknehmen. Erlassen {1} / {2} · {3}.
+3742|im nächsten Zeitalter öffnet sich ein neuer Platz
+3743| · unser Gesetz
+3744|Unser Gesetz (seit Tag {1}).
+3745|Dreh dein Telefon quer
+3746|Stone Age Village wird im Querformat gespielt.
+3747|Das Lager ist voll: kein Platz für {1}. Baue ein neues Lagerhaus{2}.
+3748|Zäune, Mauern
+3749|Gebäude
+3750|Markiert
+3751|{1} wird abgerissen: Freie Bewohner kommen.
+3752|{1} wurde abgerissen, das Material liegt am Boden.
+3753|{1} {1:anderes|andere}
+3754|Mauer verstärkt: {1}.
+3755|Errichte das Steindenkmal: {1} Holz, {2} Stein, {3} {3:Bronzebarren|Bronzebarren}.
+3756|Errichtet
+3757|Du kannst es jetzt errichten
+3758|Öffnet in der Bronzezeit
+3759|Sammle {1} Kultur: Halte Rituale ab, baue Totems und Menhire.
+3760|Vollendet
+3761|\n{1} {1:Tag|Tage} bei diesem Tempo
+3762|Einheit
+3763|Schließe mit allen Nachbarn ein Bündnis und halte es ein Jahr.
+3764|noch {1} {1:Tag|Tage}
+3765|{1} / {2} {2:Verbündeter|Verbündete}
+3766|Mit Kultur und Nachbarn kannst du sofort beginnen.
+3767|Nimm den Weg, der zu deinem Dorf passt.
+3768|Mahlt Getreide
+3769|Geht zum Mahlstein
+3770|erstes Mehl gemahlen
+3771|Backt Brot
+3772|Geht zum Backofen
+3773|erstes Brot gebacken
+3774|Dörrt Fleisch und Fisch
+3775|Geht zum Dörrgestell
+3776|erstes Fleisch gedörrt
+3777|Schmilzt und gießt Erz
+3778|Geht zur Schmelze
+3779|erster Barren gegossen
+3780|Webt Stoff
+3781|Geht zum Webstuhl
+3782|erster Stoff gewebt
+3783|Spannt und schabt Rohhaut
+3784|Geht zum Gerbgestell
+3785|erstes Leder gemacht
+3786|Der Backofen braucht Brennholz
+3787|Kein Mehl: Baue einen Mahlstein
+3788|Die Schmelze braucht Brennholz
+3789|aufgehoben für die Entdeckung {1} ({2}/{3})
+3790|wartet auf Getreide (kommt mit der Ernte)
+3791|wartet auf Brennholz
+3792|wartet auf Mehl
+3793|wartet auf Rohhaut (kommt von der Jagd)
+3794|wartet auf Fleisch und Fisch
+3795|wartet auf Kupfererz (von einer Fundstelle oder vom Händler)
+3796|wartet auf Fasern (Flachs- oder Baumwollfeld)
+3797|genug Mehl
+3798|genug Nahrung, das Getreide bleibt liegen
+3799|Brennholz bleibt fürs Herdfeuer
+3800|genug Leder
+3801|das Fleisch von heute kommt auf den Tisch
+3802|genug Dörrfleisch
+3803|genug Barren
+3804|genug Stoff
+3805|wartet auf Arbeiter
+3806|{1} Getreide · {2} / {3} Mehl · {4}
+3807|{1} Mehl · 4 Mehl + 1 Brennholz = 6 Nahrung · {2}
+3808|{1} Rohfleisch und Fisch · {2} Dörrfleisch (verdirbt nie) · {3}
+3809|{1} Kupfererz, {2} Zinn · {3} Kupfer, {4} {4:Bronzebarren|Bronzebarren} · {5}
+3810|{1} Fasern · {2} Stoff · {3}
+3811|{1} Rohhaut · {2} Leder · {3}

@@ -1,0 +1,318 @@
+3493|Nama desa
+3494|Nama desa: 
+3495|Batal
+3496|Lukis gambarnya
+3497|Mulai musim semi
+3498|Tiga jalan menang
+3499|Baik
+3500|Satu saja cukup untuk memenangkan permainan.
+3501| Ketiganya diselesaikan di Zaman Perunggu.
+3502|Masuki zaman baru
+3503|{1} orang, {2} musim dingin. Hidup baru: {3}. {4}
+3504|{1} hal baru lagi di Kemajuan. 
+3505|Kini kamu bisa berdagang dan beraliansi dengan tetangga.
+3506|Tujuan akhir: monumen batu, {1} budaya, atau setahun bersatu dengan semua tetangga.
+3507|Peta lain
+3508|sesuka hatimu
+3509|tenang, tanpa serbuan
+3510|selalu dingin ganas
+3511|12 buruan besar
+3512|3 orang, 3 serbuan
+3513|peta sama untuk semua
+3514|naik zaman 20 hari
+3515|terbuka dengan {1} tujuan
+3516|Skenario yang pudar terbuka saat kamu menyelesaikan tujuan (kini {1}).
+3517| Penyakit sedikit.
+3518| Desamu saat ini tetap ada di Simpanan.
+3519|Hari ini ({1}): {2}, dalam {3} hari.{4}\nKesulitan Normal. Desamu saat ini tetap ada di Simpanan.
+3520| Terbaikmu: {1} hari.
+3521|Poin warisan: {1} (dipilih {2}) · hanya berlaku untuk lomba ini
+3522|Panduan selesai. Kini suku ini milikmu! Tujuan ada di panel Suku.
+3523|Bagus!
+3524|pengumpul
+3525|pemecah batu
+3526|petani
+3527|pembelah kayu
+3528|Satu pembawa air tidak cukup. Buka Pekerja dan tambah satu lagi dengan +.
+3529|Pilih {1}: {2}.
+3530|Pondok
+3531|Pilih Ladang: yang terkecil {1}, yang lebih besar lebih mahal.
+3532|Ladang sudah siap. Sekarang tugaskan petani di Pekerja.
+3533|Ladang sedang dibuat. Setelah selesai, tugaskan petani di Pekerja.
+3534|Tekan + di baris Pemecah batu.
+3535|Tekan + di baris Petani.
+3536|Ladang sedang dibuat. Setelah selesai, + muncul di baris Petani.
+3537|Tekan + di baris Pembawa air.
+3538|Kurangi dulu satu {1} dengan −, lalu tambah pembawa air dengan +.
+3539|Tutup panel, 
+3540|· {1} tugas lagi
+3541|{1} mau: {2}
+3542|Beri
+3543| segera datang
+3544|Selesaikan gubuk kayu
+3545|Bangun gubuk kayu
+3546|+2 ilmu
+3547|Kisah: {1}
+3548|Epos: {1}
+3549|+{1} pamor
+3550|+{1} ilmu
+3551|+1 ilmu
+3552|Buku kisah
+3553|Rombongan tak bisa berangkat: {1}.
+3554|Untuk kini, hari tenang
+3555|Kisah dimulai di Zaman Batu Tengah
+3556|Diraih: 
+3557|Kamu akan melihatnya di sini saat sesuatu yang baru terjadi pada desa.
+3558|Belum ada kisah yang ditulis.
+3559|Epos: {1} · pamor {2}/{3}
+3560|Tujuan desa
+3561|Tujuan berganti (yang baru datang saat satu selesai)
+3562|saat musim dingin usai
+3563|{1} tujuan selesai
+3564|{1} tujuan lagi terbuka di zaman baru.
+3565|Dirikan monumen batu
+3566|Dirikan monumen batu (di Zaman Perunggu)
+3567|Naikkan budaya ke {1}{2}{3}
+3568| (dihitung di Zaman Perunggu)
+3569| · {1} hari dengan laju ini
+3570|Kemenangan persatuan diraih
+3571|Semua tetangga jadi sekutu · {1} hari lagi kalau bertahan
+3572|Bersekutu dengan semua tetangga dan pertahankan setahun
+3573|Tempat temuan
+3574|{1} · di {2}
+3575|Dindingnya sudah dilukis: memberi budaya setiap hari.
+3577|Selamat datang
+3578|Lanjutkan
+3579|Pedagang
+3580|Pedagang datang: tukar barang
+3581|Apa yang harus kulakukan?
+3582|Jelajah
+3583|Pencapaian
+3584|Untuk {1} selesaikan {2} tujuan seluruhnya (kini {3}).
+3585|Status
+3586|Suku
+3587|Aturan
+3588|Capaian
+3589|Desa ini kini bernama {1}.
+3590|Nama baru untuk {1}
+3591|Sudah ada yang memakai nama ini di desa.
+3592|Mulai di sini
+3593|Pindah sini
+3594|Tempat lain
+3595|Kirim kafilah
+3596|Ganti nama
+3597|Nama baru desa
+3598|Semua
+3599|Anak
+3600|Dewasa
+3601|Tetua
+3602|Sakit
+3603|{1} dan {2} orang lagi
+3604|Tak ada siapa pun di sini.
+3605|{1} orang · muat {2} di pondok · {3} perempuan, {4} laki-laki
+3606|Kepala · 
+3607|umur {1} · {2}
+3608|Hari {1} · {2} · {3}
+3609|{1} warga · makanan cukup {2} hari · bahaya: {3}
+3610|Tujuan skenario: {1} ({2}/{3})
+3611|Kejadian baru:
+3612|· Hari {1}: {2}
+3613|Peristiwa besar · 
+3614|Warisan suku
+3615|Kamu menang: {1}!
+3616|Waktu habis: {1}
+3617|Desa bertahan {1} hari (tahun {2}) · {3}
+3618|Penduduk {1} (tertinggi {2}) · {3}
+3619|{1} tujuan · {2} temuan · {3} perburuan besar · {4} budaya{5}
+3620| (kemenangan budaya)
+3621| (kemenangan persatuan)
+3622|{1} serbuan ditangkis · {2} tukar barang · {3} pendatang · {4} korban
+3623|Epos telah dimulai: {1} karya agung menantimu. Masing-masing memberi pamor dan menaikkan gelar suku. Semuanya ada di Suku › Status.
+3624|Kamu bisa terus memainkan desa ini kalau mau.
+3625|\nPoin warisan: +{1} (seluruhnya {2}). Kamu bisa mengambil bonus di lomba berikutnya.
+3626|\nTujuan hari ini selesai dalam {1} hari. Terbaikmu: {2} hari.
+3627|Saat ini tak ada pedagang.
+3628|Tinggal {1} hari lagi. Bijih tembaga dan benih baru ada di sini.
+3629|Tukar
+3630|kamu punya {1}
+3631|benih · 
+3632|sisa {1}
+3633|Gagal dipulihkan
+3634|Sebagian cadangan kembali
+3635|Cadangan dipulihkan
+3636|Setelan dan pencapaian sudah kembali; tak ada desa di cadangan.
+3637|Desamu saat ini tak bisa disimpan
+3638|{1} · hari {2} · {3} orang\nRuang ponselmu mungkin habis. Kalau kamu lanjut, desa ini tak bisa dibuka lagi.
+3639|Tetap lanjut
+3640|Simpanan ini tak bisa dibuka.
+3641|Cadangan
+3642|Statistik
+3643|Mode foto
+3644|Cadangkan / pulihkan
+3645|Kalau aplikasi dicopot, simpanannya ikut terhapus. Cadangkan sesekali: desa, slot, poin warisan, dan pencapaianmu muat dalam satu kode; kode itu disalin ke papan klip dan ditulis ke folder Unduhan. Untuk membawa desamu dari peramban ke sini, cadangkan di sana, salin kodenya, lalu tekan "Pulihkan dari kode di papan klip" di sini.
+3646|Peramban ponsel bisa menghapus simpanan situs yang lama tidak kamu buka. Cadangkan sesekali: desa, slot, poin warisan, dan pencapaianmu diunduh dalam satu berkas, dan kode yang sama disalin ke papan klip. Ini juga membantu saat kamu pindah ke ponsel lain.
+3647| Musim-musim lalu ikut serta; kalau desamu sangat besar, musim itu hanya ada di berkas.
+3648|Cadangkan (unduh berkas)
+3649|Pulihkan dari berkas
+3650|Pulihkan dari kode di papan klip
+3651|Semua angkat senjata! Pekerjaan berhenti, warga bertarung.
+3652|Warga kembali bekerja; hanya pemburu yang bertarung.
+3653|{1} · umur {2}{3}
+3654|pasangan {1}
+3655|ayah
+3656|anak-anak 
+3657|Keluarga: {1}
+3658|Isi hati: {1}{2}
+3659| · krisis: 
+3660|Mimpi: {1}
+3661|Di pikirannya: 
+3662|Sahabat: {1}
+3663|Sahabat: belum ada
+3664|Tak saling bicara dengan: {1} (lebih lambat di dekatnya)
+3665|Sedang bekerja di samping sahabat: 10% lebih cepat.
+3666|Catatannya masih kosong.
+3667|Percobaan: kemajuan tidak disimpan di sini.
+3668|Desamu disimpan otomatis. Slot dipakai untuk desa yang terpisah.
+3669|Kembali ke desa simpananku
+3670|Mulai permainan baru
+3671|Muat
+3672|Slot {1} dimuat.
+3673|Disimpan ke slot {1}.
+3674|Suku telah tercerai-berai: tak ada desa untuk disimpan.
+3675|Gagal menyimpan! Ruang ponselmu mungkin habis.
+3676|Timpa slot {1}?
+3677|Desa di slot ini akan dihapus: {1}\nPenggantinya: {2} · hari {3} · {4} orang
+3678|Timpa
+3679|Kembali ke masa lalu
+3680|Disimpan otomatis di awal setiap musim. Kalau kamu kembali, desamu saat ini juga tetap ada di sini.
+3681|Disimpan otomatis di awal setiap musim. Simpanan pertama dibuat saat musim pertama kali berganti.
+3682|Desa yang ditinggal
+3683|Awal {1}
+3684|{1} · {2}tahun {3}, hari {4} · {5} orang
+3685|Kembali
+3686|{1}: sudah kembali.
+3687|Tampilan
+3688|Besar
+3689|Teks
+3690|Amat besar
+3691|Bilah info
+3692|Hanya pesan penting
+3693|Musik
+3694|Mati
+3695|Panah di tepi layar
+3696|Suara
+3697|Jeda saat keluar permainan
+3698|Pelan saat panel dan bahaya
+3699|Getaran
+3700|Hemat baterai (30 bingkai)
+3701|Malam gelap
+3702|Efek visual
+3703|Kiat
+3704|Bayangan panjang
+3705|Cahaya api di siang juga
+3706|Bantuan warna merah-hijau
+3707|Hari {1} · {2} · paling banyak {3} orang
+3708|{1} temuan · {2} tujuan · {3} perburuan besar · {4} serbuan ditangkis · {5} tukar barang · {6} pendatang
+3709|Tanpa korban.
+3710|Korban ({1}): {2}
+3711|sebelum dicatat
+3712| (tertinggi {1})
+3713|Grafik muncul setelah beberapa hari.
+3714|{1} · {2} orang · di {3}
+3715|Sekutu
+3716|Hubungan
+3717|kita {1}, mereka {2}
+3718|Jalur dagang terbuka: kafilah dalam {1} hari
+3719|Hadiah: 20 makanan
+3720|Damai: 30 makanan, 10 kulit
+3721|Jalur dagang
+3722|Aliansi
+3723|{1} suku belum ditemukan: kirim pengintai atau ekspedisi ke sudut-sudut peta.
+3724|Serbuan datang dari tetangga yang paling bermusuhan; kalau semua bersahabat, hanya serbuan besar yang datang.
+3725|\nJalur dagang: pasar + 40 kayu, 30 batu. Aliansi: hubungan {1}+, 40 makanan, 10 kulit, 2 bijih tembaga. Persatuan: {2}/{3} sekutu{4}.
+3726| ({1} hari ke kemenangan persatuan)
+3727| (kemenangan persatuan kalau semua tetap sekutu setahun di Zaman Perunggu)
+3728|Ketuk lagi untuk menyerang suku {1}. Kalau kita kalah, satu atau dua pejuang gugur.
+3729|Umur: {1} anak · {2} dewasa · {3} tetua{4}
+3730| · tertua: {1} ({2})
+3731|Kepala suku dan garisnya
+3732|Kepala suku: {1}, umur {2}{3} · {4}
+3733|Suku tak punya kepala suku: yang baru akan dipilih.
+3734|Kepala suku sedang ikut ekspedisi atau belum dipilih.
+3735|{1} (sejak hari {2})
+3736|{1} (hari {2}–{3})
+3737|Adat
+3738|Tetapkan adat ini (tak bisa dibatalkan)
+3739|adat baru bisa ditetapkan
+3740|{1} hari ke adat baru
+3741|Satu dari tiap pasangan dipilih, dan adat tak bisa ditarik kembali. Ditetapkan {1} / {2} · {3}.
+3742|tempat baru terbuka di zaman berikutnya
+3743| · adat kita
+3744|Adat kita (sejak hari {1}).
+3745|Miringkan ponselmu
+3746|Stone Age Village dimainkan dengan layar mendatar.
+3747|Gudang penuh: tak ada tempat untuk {1}. Bangun gudang baru{2}.
+3748|Pagar, tembok
+3749|Bangunan
+3750|Ditandai
+3751|{1} akan dibongkar: warga yang menganggur akan datang.
+3752|{1} sudah dibongkar, bahannya ada di tanah.
+3753|{1} lainnya
+3754|Tembok diperkuat: {1}.
+3755|Dirikan monumen batu: {1} kayu, {2} batu, {3} ingot perunggu.
+3756|Berdiri
+3757|Kini bisa didirikan
+3758|Terbuka di Zaman Perunggu
+3759|Kumpulkan {1} budaya: adakan upacara, bangun totem dan batu tegak.
+3760|Selesai
+3761|\n{1} hari dengan laju ini
+3762|Bersatu
+3763|Bersekutulah dengan semua tetangga dan pertahankan setahun.
+3764|{1} hari lagi
+3765|{1} / {2} sekutu
+3766|Budaya dan tetangga bisa kamu mulai sekarang juga.
+3767|Pilih yang cocok untuk desamu.
+3768|Menggiling biji
+3769|Pergi ke batu giling
+3770|tepung pertama digiling
+3771|Membuat roti
+3772|Pergi ke tungku
+3773|roti pertama matang
+3774|Mengeringkan daging dan ikan
+3775|Pergi ke rak pengering
+3776|daging pertama kering
+3777|Melebur dan mencetak bijih
+3778|Pergi ke peleburan
+3779|ingot pertama dicetak
+3780|Menenun kain
+3781|Pergi ke alat tenun
+3782|kain pertama ditenun
+3783|Merentang dan mengikis kulit mentah
+3784|Pergi ke rak samak
+3785|kulit pertama jadi
+3786|Tungku perlu kayu bakar
+3787|Tak ada tepung: bangun batu giling
+3788|Peleburan perlu kayu bakar
+3789|disimpan untuk temuan {1} ({2}/{3})
+3790|menunggu biji-bijian (datang saat panen)
+3791|menunggu kayu bakar
+3792|menunggu tepung
+3793|menunggu kulit mentah (dari berburu)
+3794|menunggu daging dan ikan
+3795|menunggu bijih tembaga (dari endapan atau pedagang)
+3796|menunggu serat (ladang rami atau kapas)
+3797|tepung cukup
+3798|makanan cukup, biji-bijian disimpan
+3799|kayu bakar disimpan untuk perapian
+3800|kulit cukup
+3801|daging hari ini untuk dimakan
+3802|daging kering cukup
+3803|ingot cukup
+3804|kain cukup
+3805|menunggu pekerja
+3806|{1} biji-bijian · {2} / {3} tepung · {4}
+3807|{1} tepung · 4 tepung + 1 kayu bakar = 6 makanan · {2}
+3808|{1} daging dan ikan mentah · {2} daging kering (tak pernah busuk) · {3}
+3809|{1} bijih tembaga, {2} timah · {3} tembaga, {4} ingot perunggu · {5}
+3810|{1} serat · {2} kain · {3}
+3811|{1} kulit mentah · {2} kulit · {3}

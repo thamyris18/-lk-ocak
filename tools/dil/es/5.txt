@@ -1,4 +1,4 @@
-2340|Pintad esta noche en las paredes: gana 50 de cultura
+2340|Pinta esta noche en las paredes: gana 50 de cultura
 2341|El cachorro corrió y se acurrucó contra su madre. La vieja leona miró al grupo durante mucho rato. Nadie se movió. Luego giró la cabeza y entró en su guarida. {u} susurró: “Nos ha reconocido.”
 2342|Dejarle una parte cada año
 2343|Prometimos dejar cada año una parte a Garra Negra.
@@ -188,7 +188,7 @@
 2527|Trabajamos la veta desde la superficie, sin prisa.
 2528|Lleva 320 de piedra para despejar la ladera
 2529|El fundidor de lejos
-2530|De una tierra lejana llegó Daru, un viejo fundidor con las manos llenas de quemaduras. “Vuestra piedra es buena, vuestro horno es malo”, dijo. “Dadme de comer este invierno y os enseñaré lo que sé.”
+2530|De una tierra lejana llegó Daru, un viejo fundidor con las manos llenas de quemaduras. “Aquí la piedra es buena y el horno es malo”, dijo. “Quiero comida para este invierno y enseñaré lo que sé.”
 2531|El derrumbe
 2532|Sonó un estruendo en el túnel y dos aprendices quedaron atrapados dentro. Justo entonces pasaba por allí Daru, un viejo fundidor, que soltó su cesta y corrió a cavar. Los aprendices se salvaron; Daru quiere quedarse a enseñar.
 2533|Mesa abierta todo el invierno
@@ -272,7 +272,7 @@
 2611|Aparta 260 de comida para el rescate
 2612|Asaltar el campamento de noche
 2613|Asaltamos de noche el campamento de los bandidos.
-2614|Envía un grupo al campamento de los bandidos
+2614|Envía un grupo al campamento de bandidos
 2615|Luz en la palma
 2616|La chica está a salvo en la aldea. Abrió la mano: había una piedra del sol del tamaño de un puño. “Nos buscaban por esto”, dijo. “El mar la deja en la costa del norte tras las tormentas. Si tuviéramos un carro, iríamos otra vez.”
 2617|Asaltamos el campamento sin un ruido; los bandidos soltaron las armas y huyeron. La chica abrió la mano: una piedra del sol del tamaño de un puño. “Nunca la encontraron”, se rio. “Si tuviéramos un carro, iríamos otra vez a la costa.”
@@ -281,7 +281,7 @@
 2620|Aparta 260 de madera para el carro de Miro
 2621|Arreglarlo a cambio de una parte
 2622|Arreglamos el carro y pedimos una parte de las piedras del sol.
-2623|El camino de la piedra del sol
+2623|Camino de la piedra del sol
 2624|El carro partió de nuevo. Antes de irse, Miro levantó un poste a la entrada de la aldea y ató una piedra del sol en lo alto. “Cualquier mercader que la vea lo sabrá”, dijo. “Aquí vive buena gente.”
 2625|El carro partió de nuevo. Miro contó nuestra parte y se fue sin dar la mano. Pero su hija miró atrás y lanzó a los niños la última piedra que tenía en la palma.
 2626|¡Buen camino!
@@ -335,7 +335,7 @@
 2674|El anillo que suena
 2675|+5 cultura al día
 2676|Tierra negra
-2677|trabajo del campo un 6% más rápido
+2677|campos un 6% más rápidos
 2678|El lago del hielo
 2679|pescadores un 10% más rápidos
 2680|El secreto de Daru
@@ -350,15 +350,15 @@
 2689|pastores un 15% más rápidos, 15% menos lobos
 2690|El camino de Alaz
 2691|deja lana y comida cada 5 días
-2692|El poste de la piedra del sol
+2692|Poste de la piedra del sol
 2693|la caravana del mercader pasa más a menudo
 2694|Piedras del sol
 2695|+4 cultura al día
 2696|La ceniza de la montaña
-2697|trabajo del campo un 10% más rápido
+2697|campos un 10% más rápidos
 2698|La hoguera apagada
 2699|Marcas de garras
-2700|La guarida de Garra Negra
+2700|Guarida de Garra Negra
 2701|El terreno con estacas
 2702|Ladera de piedra azul
 2703|El muro de hielo
@@ -367,7 +367,7 @@
 2706|La cueva de las manos
 2707|La piedra del brote
 2708|El carro de Miro
-2709|El campamento de los bandidos
+2709|Campamento de bandidos
 2710|La ladera humeante
 2711|Aldea hija
 2712|Nuestra voz más anciana
@@ -384,13 +384,13 @@
 2723|Aparta 80 de comida para la mesa común
 2724|Historia: {1}.
 2725|El grupo dio la vuelta. Saldrá otra vez por la mañana, cuando pase el peligro.
-2726|Tarea de la historia hecha: {1}.
+2726|Tarea de historia hecha: {1}.
 2727|no hay adónde ir
 2728|el grupo está en camino
 2729|hacen falta dos adultos sanos
 2730|Partió por la historia: {1}.
 2731|no hay camino hasta allí
-2732|Un grupo de {1} {2}partió: {3}.
+2732|Un grupo de {1} partió: {2}.
 2733|El grupo ha llegado: {1}.
 2734|La historia sigue pronto.
 2735|El grupo está en camino.
@@ -458,7 +458,7 @@
 2797|Recogieron hierbas curativas sin tocar a las abejas.
 2798|El agua que se retira
 2799|La gran agua se retiró de golpe y dejó conchas brillantes en la arena. {a} pregunta por qué se fue el agua.
-2800|Correr a por las conchas
+2800|Correr a recoger conchas
 2801|Recogieron conchas a brazadas antes de que volviera el agua.
 2802|Mirar desde lo alto
 2803|Subieron a la colina; pronto el agua volvió como una montaña.
@@ -495,7 +495,7 @@
 2834|La expedición ha vuelto: {1}. {2}
 2835|Los viajeros han vuelto
 2836|¡Por fin en casa!
-2837|La expedición ha vuelto.
+2837|La expedición ha vuelto. 
 2838|Vieron humo a lo lejos y marcaron en el mapa la aldea de la tribu {1}.
 2839|Contaron de cada lugar donde estuvieron (+4 de saber).
 2840|Hallaron un lugar nuevo y lo marcaron en el mapa: {1}.

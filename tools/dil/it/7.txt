@@ -9,7 +9,7 @@
 3501| Tutte e tre si completano nell'Età del bronzo.
 3502|Entra nella nuova era
 3503|{1} {1:persona|persone}, {2} {2:inverno|inverni}. Nuova vita: {3}. {4}
-3504|Altre {1} novità in Progresso. 
+3504|Altre {1} novità in Progresso.  
 3505|Ora sono possibili scambi e alleanze con i vicini.
 3506|Obiettivi finali: il monumento, {1} di cultura o un anno di unità con tutti i vicini.
 3507|Altra mappa
@@ -57,9 +57,9 @@
 3549|+{1} gloria
 3550|+{1} sapere
 3551|+1 sapere
-3552|Libro delle storie
+3552|Libro di storie
 3553|Il gruppo non può partire: {1}.
-3554|Per ora giorni tranquilli
+3554|Giorni tranquilli
 3555|Le storie iniziano nel Mesolitico
 3556|Ottenuti: 
 3557|Lo vedrai qui quando al villaggio succede qualcosa di nuovo.
@@ -81,7 +81,7 @@
 3573|Luoghi trovati
 3574|{1} · a {2}
 3575|Le pareti sono dipinte: dà cultura ogni giorno.
-3577|Che bello rivederti
+3577|Eccoti di nuovo
 3578|Continua
 3579|Mercante
 3580|Il mercante è qui: scambia
@@ -108,13 +108,13 @@
 3601|Anziani
 3602|Malati
 3603|{1} e {2} {2:altra persona|altre persone}
-3604|In questo gruppo non c'è nessuno.
+3604|Nessuno in questo gruppo.
 3605|{1} {1:persona|persone} · posto per {2} nelle capanne · {3} {3:donna|donne}, {4} {4:uomo|uomini}
 3606|Capo · 
 3607|{1} {1:anno|anni} · {2}
 3608|Giorno {1} · {2} · {3}
 3609|{1} {1:abitante|abitanti} · cibo per {2} {2:giorno|giorni} · pericolo: {3}
-3610|Obiettivo dello scenario: {1} ({2}/{3})
+3610|Obiettivo scenario: {1} ({2}/{3})
 3611|Ultimi eventi:
 3612|· Giorno {1}: {2}
 3613|Grande evento · 
@@ -136,15 +136,15 @@
 3629|Scambia
 3630|ne hai {1}
 3631|semi · 
-3632|ancora {1} {1:volta|volte}
-3633|Ripristino non riuscito
+3632|ancora {1}
+3633|Ripristino fallito
 3634|È tornata una parte del backup
 3635|Backup ripristinato
 3636|Opzioni e traguardi sono tornati; nel backup non c'era nessun villaggio.
 3637|Impossibile conservare il villaggio attuale
 3638|{1} · giorno {2} · {3} {3:persona|persone}\nForse il telefono non ha più spazio. Se continui, questo villaggio non si potrà più aprire.
-3639|Continua lo stesso
-3640|Impossibile aprire questo salvataggio.
+3639|Continua comunque
+3640|Questo salvataggio non si apre.
 3641|Backup
 3642|Statistiche
 3643|Foto
@@ -174,7 +174,7 @@
 3667|Prova: qui non si salvano i progressi.
 3668|Il villaggio si salva da solo. Gli slot servono per altri villaggi.
 3669|Torna al villaggio salvato
-3670|Inizia una nuova partita salvata
+3670|Nuova partita salvata
 3671|Carica
 3672|Slot {1} caricato.
 3673|Salvato nello slot {1}.
@@ -183,14 +183,14 @@
 3676|Sovrascrivere lo slot {1}?
 3677|Il villaggio nello slot sarà cancellato: {1}\nAl suo posto: {2} · giorno {3} · {4} {4:persona|persone}
 3678|Sovrascrivi
-3679|Torna indietro nel tempo
+3679|Indietro nel tempo
 3680|Si salva da solo all'inizio di ogni stagione. Se torni indietro, anche il villaggio attuale resta qui.
 3681|Si salva da solo all'inizio di ogni stagione. Il primo salvataggio si fa al primo cambio di stagione.
 3682|Villaggio lasciato
 3683|Inizio: {1}
 3684|{1} · {2}anno {3}, giorno {4} · {5} {5:persona|persone}
 3685|Torna
-3686|{1}: sei di nuovo qui.
+3686|{1}: ritorno riuscito.
 3687|Interfaccia
 3688|Grande
 3689|Testo
@@ -209,7 +209,7 @@
 3702|Effetti visivi
 3703|Consigli
 3704|Ombre lunghe
-3705|Bagliore del fuoco anche di giorno
+3705|Bagliore del fuoco di giorno
 3706|Aiuto colori rosso-verde
 3707|Giorno {1} · {2} · al massimo {3} {3:persona|persone}
 3708|{1} {1:scoperta|scoperte} · {2} {2:obiettivo|obiettivi} · {3} {3:grande caccia|grandi cacce} · {4} {4:razzia respinta|razzie respinte} · {5} {5:scambio|scambi} · {6} {6:nuovo venuto|nuovi venuti}
@@ -243,7 +243,7 @@
 3736|{1} (giorni {2}–{3})
 3737|Leggi
 3738|Stabilisci la legge (per sempre)
-3739|si può stabilire una nuova legge
+3739|nuova legge possibile
 3740|{1} {1:giorno|giorni} a una nuova legge
 3741|Di ogni coppia se ne sceglie una, e una legge non si ritira. Stabilite {1} / {2} · {3}.
 3742|nella prossima era si apre un nuovo posto
@@ -255,8 +255,8 @@
 3748|Steccati, muri
 3749|Edifici
 3750|Segnati
-3751|Da smontare: {1}. Verranno abitanti a riposo.
-3752|Smontato: {1}. I materiali sono a terra.
+3751|Da smontare: {1}; verranno abitanti a riposo.
+3752|Smontato: {1}, i materiali sono a terra.
 3753|{1} {1:altro|altri}
 3754|Muro rinforzato: {1}.
 3755|Innalza il monumento: {1} legno, {2} pietra, {3} {3:lingotto|lingotti} di bronzo.
@@ -301,14 +301,14 @@
 3794|aspetta carne e pesce
 3795|aspetta minerale di rame (da un giacimento o dal mercante)
 3796|aspetta la fibra (campo di lino o cotone)
-3797|farina sufficiente
-3798|c'è cibo a sufficienza, il grano si conserva
+3797|abbastanza farina
+3798|c'è cibo, il grano si conserva
 3799|la legna è tenuta per il focolare
-3800|cuoio sufficiente
+3800|abbastanza cuoio
 3801|la carne di oggi è tenuta per la tavola
-3802|carne secca sufficiente
-3803|lingotti sufficienti
-3804|stoffa sufficiente
+3802|abbastanza carne secca
+3803|abbastanza lingotti
+3804|abbastanza stoffa
 3805|in attesa di un addetto
 3806|{1} grano · {2} / {3} farina · {4}
 3807|{1} farina · 4 farina + 1 legna = 6 cibo · {2}

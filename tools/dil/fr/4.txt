@@ -1,4 +1,4 @@
-1761|Envoie pierre et cuivre, plus tard de l'étain.
+1761|Envoie pierre, cuivre, puis étain.
 1762|Roche-Blanche
 1763|Bellepente
 1764|Mont-Cuivre
@@ -18,7 +18,7 @@
 1778|Une toux court dans les huttes de {k} et il n'y a plus d'herbes de soin là-bas. {a} attend à la porte de nos herboristes.
 1779|{k}: tempête
 1780|Une tempête a emporté cette nuit les toits de {k}. {a}: “Les enfants dorment dehors. Il nous faut des poteaux et de la pierre.”
-1781|{k}: haches émoussées
+1781|{k}: haches usées
 1782|{a} est là avec une hache cassée. Il n'y a pas de bonne pierre près de {k}, et le travail a ralenti.
 1783|{k}: une noce
 1784|{a} arrive de joyeuse humeur: {k} fête sa première noce et espère quelque chose pour la table de son vieux foyer.
@@ -28,26 +28,26 @@
 1788|il manque: {1}
 1789|le temple est terminé
 1790|travaux en cours
-1791|commence plus tard ({1})
+1791|s'ouvre plus tard: {1}
 1792|choisis d'abord un lieu
 1793|ce lieu n'est plus libre
 1794|Entraide lancée: {1}. Les villageois libres vont au temple.
 1795|Le village commence à bâtir ensemble un temple des ancêtres.
-1796|tu l'as mis en pause
+1796|tu as mis en pause
 1797|le danger doit d'abord passer
 1798|trop peu de vivres pour les repas communs
-1799|Temple des ancêtres: {1}, c'est fini.
+1799|Temple des ancêtres: {1}, fini.
 1800|Temple des ancêtres · {1}/{2}
 1801|{1}\n+{2} culture. {3}.
 1802|Que c'est beau !
 1803|\nEnsuite: {1} ({2}).
 1804|Lancer l'étape suivante
 1805|Reposons-nous un peu
-1806|Temple des ancêtres: {1}, c'est fini ! +{2} culture. {3}.
+1806|Temple des ancêtres: {1}, fini ! +{2} culture. {3}.
 1807|lien +{1}
 1808|relations +{1}
 1809|{1} culture
-1810|nulle part où aller
+1810|aucun lieu où aller
 1811|une caravane est déjà en route vers ce lieu
 1812|au plus {1} {1:caravane|caravanes} à la fois
 1813|fais d'abord la paix
@@ -57,13 +57,13 @@
 1817|Une caravane est partie pour {1}: {2} {2:personne|personnes}, {3} {4}. Retour dans {5} {5:jour|jours}.
 1818|La caravane est de retour: {1} n'existe plus.
 1819|les récits de la caravane
-1820|La caravane de {1} est de retour: {2}.
+1820|Caravane de retour ({1}): {2}.
 1821| Des bandits ont pris la moitié du chargement en route.
-1822|Cette fois, la caravane de {1} attend: {2}.
+1822|Une caravane attend cette fois ({1}): {2}.
 1823|au plus {1} {1:village fille|villages filles}
 1824|le village doit compter {1} {1:personne|personnes} (il en a {2})
 1825|le dernier village fondé doit d'abord devenir un Camp
-1826|personne ne part s'installer en hiver
+1826|on ne migre pas en hiver
 1827|il faut {1} {1:jeune adulte libre|jeunes adultes libres} (il y en a {2})
 1828|{1} {1:personne est partie|personnes sont parties} allumer le foyer de {2}. À leur tête: {3}.
 1829|{1} {1:personne est partie|personnes sont parties}: {2} se fonde ! +150 culture.
@@ -73,7 +73,7 @@
 1833|{1} a grandi, c'est maintenant un {2} ! +{3} culture.{4}
 1834| Ils viendront aider pendant les raids.
 1835|{1} a grandi et devient un {2}.
-1836|Une caravane est venue de {1}: {2}.
+1836|Une caravane est venue ({1}): {2}.
 1837|Entraide
 1838|Mains libres
 1839|Le grenier est plein, le village est nombreux. Le soir près du foyer, les anciens disaient tous la même chose: que ne feraient pas tant de mains réunies ? Un temple pour les ancêtres, des caravanes vers les voisins, un nouveau foyer au loin…\nChoisis une tâche sous Tribu › Entraide.
@@ -105,11 +105,11 @@
 1865| Fâché avec nous: envoie une caravane.
 1866| Envoie {2} dans {1} {1:jour|jours}.
 1867|{1} {1:personne est libre|personnes sont libres}: sous Tribu › Entraide, {2}.
-1868|commence le temple des ancêtres
+1868|commence le temple
 1869|lance l'étape suivante du temple
 1870|Le village est nombreux: envoie des familles fonder un nouveau village sous Tribu › Entraide.
 1871|{1} {1:grain s'entasse|grains s'entassent} au grenier: envoie une caravane chez un voisin sous Tribu › Entraide.
-1872|{1} {1:personne au travail|personnes au travail}
+1872|{1} {1:personne travaille|personnes travaillent}
 1873|{1}/{2} {2:étape|étapes}
 1874|L'ouvrage commun du village est terminé. Une Cérémonie des étoiles a lieu chaque été; les voisins peuvent venir aussi, si tu veux.
 1875|À la fin: {1}, +{2} culture.
@@ -123,7 +123,7 @@
 1883|En route vers {1}: {2} {2:personne|personnes}, {3} {4} · {5}
 1884|sur le retour
 1885|retour dans {1} {1:jour|jours}
-1886|Que ce soit le dernier voyage
+1886|Dernier voyage
 1887|Porte des biens en trop à un voisin et rapporte quelque chose. Aucun voisin trouvé pour l'instant: envoie des éclaireurs aux coins de la carte.
 1888|Pour qui
 1889|Charge
@@ -198,15 +198,15 @@
 1958|Les nuits sont si noires. Allumons aussi des feux devant les portes.
 1959|Cette nuit-là, un feu a brûlé devant chaque porte.
 1960|On a froid à dormir sur l'herbe sèche. Mettons des peaux dessous.
-1961|Les enfants dorment maintenant sur des peaux.
+1961|Les enfants dorment sur des peaux.
 1962|On en a assez de porter l'eau. Il faudrait une jarre dans chaque maison.
 1963|Chaque maison a reçu une jarre d'eau.
-1964|J'ai mal aux genoux quand il fait froid. Faisons bouillir des herbes.
+1964|Le froid me fait mal aux genoux. Faisons bouillir des herbes.
 1965|On a fait bouillir des herbes pour les anciens.
 1966|Ceux qui vont loin rentrent affamés. Donnons-leur de la viande séchée à emporter.
 1967|De la viande séchée est prête pour ceux qui prennent la route.
 1968|Les jeunes veulent enfiler des colliers d'os.
-1969|Tout le monde porte un nouveau collier.
+1969|Tous portent un nouveau collier.
 1970|L'odeur du pain nous empêche de dormir. Cuis aussi des petits pains pour nous.
 1971|Les enfants se sont passé les petits pains chauds de main en main.
 1972|Il y a du miel dans la ruche et nous n'y avons pas encore goûté.
@@ -230,12 +230,12 @@
 1990|à bâtir d'abord
 1991|il manque {1} {2}
 1992|villageois
-1993|Mon souhait a été entendu
-1994|Son souhait s'est réalisé: {1}.
+1993|Mon souhait est exaucé
+1994|Son souhait est exaucé: {1}.
 1995|{1} Un souhait s'est réalisé ({2}) et le village s'en réjouit. +1 savoir.
 1996|C'est prêt: {1}.
-1997|Personne n'a écouté mon souhait
-1998|Son souhait n'a pas été réalisé: {1}.
+1997|Mon souhait est ignoré
+1998|Son souhait est refusé: {1}.
 1999|{1} a baissé les yeux: pas cette fois.
 2000|{1} a attendu pour rien: {2}, refusé. Le village t'en veut.
 2001|Les souhaits du village
@@ -252,9 +252,9 @@
 2012|An {1}, {2} · {3}
 2013|souvenirs douloureux
 2014|bons souvenirs
-2015|{1} {1:sorte|sortes} de nourriture
-2016|une seule sorte de nourriture
-2017|temps des récoltes
+2015|{1} {1:plat différent|plats différents}
+2016|toujours le même plat
+2017|temps des moissons
 2018|événements récents
 2019|lieux de foi
 2020|décors
@@ -284,16 +284,16 @@
 2044|La tour n'a plus de flèches: 
 2045|il y a {1} {1:flèche|flèches} à l'atelier, quelqu'un de libre doit les porter.
 2046|nomme un outilleur dans Métiers pour faire des flèches.
-2047|pour les flèches, il manque {1}.
+2047|flèches: il faut {1}.
 2048|l'outilleur fera de nouvelles flèches.
 2049|{1} / {2} {2:flèche|flèches}{3}
 2050| · {1} {1:flèche|flèches} à l'atelier
-2051|Creuse le minerai de cuivre
+2051|Extrait du cuivre
 2052|Détache de l'obsidienne
 2053|Ramasse du sel
 2054|{1} rapporte la première charge du gisement: {2}.
 2055|Touche encore Retour pour quitter. La partie s'enregistre.
-2056|Carte ouverte: pas de brume, la partie n'est pas enregistrée.
+2056|Carte ouverte: sans brume, rien n'est enregistré.
 2057|Ton village enregistré n'a pas pu s'ouvrir. Son fichier est gardé, pas supprimé. Tu peux continuer depuis une autre partie ou une copie.
 2058|La dernière sauvegarde a été coupée; ton village s'est ouvert depuis celle d'avant.
 2059|Essai
@@ -303,7 +303,7 @@
 2063|Le Mésolithique commence.
 2064|Bora devient chef.
 2065|L'hiver 1 est derrière nous: 9 personnes, aucune perte.
-2066|Le chef Bora a succombé au grand âge.
+2066|Le chef Bora est mort de vieillesse.
 2067|Ayla devient chef.
 2068|Hiver glacial: le village était prêt et l'a passé sans perte.
 2069|L'hiver 2 est derrière nous: 17 personnes, 1 perte.
@@ -323,8 +323,8 @@
 2083| · coût {1} bois
 2084|{1} {1:arbre/buisson|arbres/buissons}
 2085|{1} {1:rocher|rochers}
-2086|\nTire un coin: vers l'extérieur pour agrandir, vers l'intérieur pour réduire.
-2087|\nTire un coin pour changer la taille, glisse au milieu pour déplacer.
+2086|\nTire un coin: dehors pour agrandir, dedans pour réduire.
+2087|\nTire un coin pour la taille, glisse au milieu pour déplacer.
 2088|\nPeu de graines, {1} ({2}): une partie seulement sera semée, la récolte en donnera d'autres.
 2089|Bâtir
 2090|Tire les coins de la zone, glisse au milieu pour la déplacer.
@@ -339,21 +339,21 @@
 2099|{1} {1:bâtiment restera|bâtiments resteront}.
 2100|{1} {1:bâtiment sera démonté|bâtiments seront démontés}: des villageois libres viendront.
 2101|{1}: touche un coin de la zone, puis le coin opposé
-2102|Zone sans coupe (on n'y coupe pas d'arbres)
+2102|Zone sans coupe (arbres gardés)
 2103|Zone de cueillette (les cueilleurs y vont d'abord)
-2104|Touche l'intérieur de la zone pour l'effacer
+2104|Touche la zone à effacer
 2105|Touche un morceau de mur: il devient une porte
 2106|Touche le bord de l'eau
 2107|Le bleu sera sous l'eau, le vert reste au sec
-2108|{1}: touche les cases l'une après l'autre
+2108|{1}: touche case après case
 2109|Touche où aller
-2110|Touche le nouvel endroit
+2110|Touche la nouvelle place
 2111|Touche un endroit étroit du ruisseau
-2112|Touche les cases l'une après l'autre pour un sentier
+2112|Touche case après case (sentier)
 2113|Touche une case près de l'eau
-2114|Touche les cases l'une après l'autre pour une clôture
+2114|Touche case après case (clôture)
 2115|{1}: touche une case
-2116| Touche les cases l'une après l'autre pour tracer.
+2116| Touche case après case.
 2117|Glisse avec le doigt, puis Bâtir
 2118|glisse le bâtiment à sa nouvelle place, puis Bâtir
 2119|Glisse-le au bord de l'eau, puis Bâtir
@@ -364,10 +364,10 @@
 2124|Partager
 2125|Carte du village téléchargée.
 2126|Photo téléchargée.
-2127|Photo enregistrée dans le dossier {1}.
+2127|Photo mise dans le dossier {1}.
 2128|Pictures
 2129|Images
-2130|Appareil photo (DCIM)
+2130|Photos (DCIM)
 2131|La photo n'a pas pu être enregistrée: le téléphone n'a pas permis d'écrire dans le dossier. Tu peux faire une capture d'écran à la place.
 2132|Terre inconnue · envoie un éclaireur
 2133|enfant
@@ -376,7 +376,7 @@
 2136|\nA faim
 2137|Tribu {1} · {2} · {3} {3:personne|personnes}\nRelations: {4} · touche pour le panneau Tribu
 2138|Camp de pillards · dangereux\nTouche: attaquer ou appeler aux armes
-2139|Marchand de passage · touche pour échanger
+2139|Marchand de passage · échanger
 2140|Cerf\nLe gibier préféré des chasseurs: donne viande et peau
 2141|Chien\nGarde le village, aboie contre les loups
 2142|Loup\nDangereux: attaque les villageois. Chasseurs et tours protègent
@@ -392,7 +392,7 @@
 2152|{1}\nEn renforcement: {2}
 2153|{1}\nEn amélioration
 2154|{1}\nEn construction: {2} %
-2155|\nEau restante aujourd'hui: {1} / {2}
+2155|\nEau restante: {1} / {2}
 2156|\nBûches: {1} / {2}
 2157|\nHerbes de soin: 
 2158|Herbe de soin: {1}\nLes herboristes la cueillent, le guérisseur la donne aux malades
@@ -404,12 +404,12 @@
 2164|Rivière\nLes porteurs y puisent l'eau, les pêcheurs y pêchent
 2165|Lac\nLes porteurs y puisent l'eau, les pêcheurs y pêchent
 2166|Gué\nUn endroit où l'on traverse la rivière à pied
-2167|Colline rocheuse\nOn y marche lentement, on n'y bâtit pas, beaucoup de roche
+2167|Colline rocheuse\nMarche lente, rien à bâtir, beaucoup de roche
 2168|Prairie\nTerrain libre, bon pour bâtir
 2169|Zone effacée.
 2170|Il n'y a pas de zone ici.
 2171|Touche maintenant le coin opposé
-2172|Zone tracée, {1} ({2}×{3}).
+2172|{1} ({2}×{3}): c'est tracé.
 2173|Zone sans coupe
 2174|Zone de cueillette
 2175|Plus de matériaux, le tracé s'arrête.
@@ -421,9 +421,9 @@
 2181|Ton ancien village qui ne s'ouvrait plus est sauvé: Parties, partie {1}.
 2182|Tu n'as pas encore de village à copier.
 2183|La copie est dans le presse-papiers{1}. Colle-la dans un message ou une note pour la garder.
-2184| et écrite dans Téléchargements ({1})
-2185| Les saisons passées ne sont que dans le fichier.
-2186| Les saisons passées n'ont pas tenu.
+2184| et écrite en Téléchargements ({1})
+2185| Saisons passées: seulement dans le fichier.
+2186| Saisons passées: pas de place.
 2187|La copie est téléchargée et mise dans le presse-papiers ({1}). {2}
 2188|Les saisons passées ne sont que dans le fichier; garde le fichier.
 2189|Garde-la en lieu sûr.
@@ -467,7 +467,7 @@
 2227|premier arbre planté
 2228|{1} {1:arbre adulte|arbres adultes} · {2} {2:jeune plant|jeunes plants} · {3} {3:souche|souches}. Le forestier plante et coupe dans la zone marquée; un jeune plant devient arbre en {4} {4:jour|jours}
 2229|Aigle Gris
-2230|Rivière du Ciel
+2230|Fleuve du Ciel
 2231|Chêne Noir
 2232|Foyer de Pierre
 2233|Grand Platane
@@ -478,7 +478,7 @@
 2238|Grue Voyageuse
 2239|Sept Roseaux
 2240|Colline Pâle
-2241|{1} {1:personne a|personnes ont} allumé le premier feu.
+2241|{1} {1:personne allume|personnes allument} le premier feu.
 2242|population 
 2243|Le village compte {1} habitants.
 2244|L'hiver {1} est derrière nous: {2} {2:personne|personnes}{3}.
@@ -494,8 +494,8 @@
 2254|L'histoire du village est dans le presse-papiers.
 2255|{1}: l'histoire du village
 2256|L'histoire du village
-2257|Grands moments seulement
-2258|Voir aussi les petits moments
+2257|Les grands moments
+2258|Les petits moments aussi
 2259|An {1}
 2260|{1} {1:moment|moments} depuis la fondation.
 2261|Écris un nom
@@ -518,8 +518,8 @@
 2278|Une réponse au loin
 2279|Une fine fumée est montée à l'horizon. Deux jours plus tard, trois voyageurs fatigués sont arrivés, l'un d'eux portait l'autre moitié du collier. Leurs hivers ont été durs, leurs enfants ont faim.
 2280|De nouveaux signes sont dessinés à côté des nôtres sur les rochers ! Deux jours plus tard, trois voyageurs fatigués sont arrivés, l'un d'eux portait l'autre moitié du collier. Leurs hivers ont été durs, leurs enfants ont faim.
-2281|Donnons-leur des provisions
-2282|Nous avons envoyé des provisions à nos frères affamés.
+2281|Donner des provisions
+2282|Nous avons nourri nos frères affamés.
 2283|Porte les provisions au foyer frère
 2284|Allons d'abord les voir
 2285|Nous avons voulu voir le foyer frère de nos propres yeux.
@@ -543,30 +543,30 @@
 2303|Depuis trois nuits, le même rugissement monte du noir. Ce matin, il y avait entre les huttes des marques de griffes plus grandes qu'une main. Les enfants l'ont appelée Griffe Noire.
 2304|Suivons les traces
 2305|Nous avons décidé de pister Griffe Noire.
-2306|Envoie un groupe aux marques de griffes
-2307|Faisons de grands feux et attendons
+2306|Envoie un groupe aux griffures
+2307|Faire de grands feux, attendre
 2308|Nous avons fait de grands feux la nuit et monté la garde.
-2309|Mets de côté 130 bois pour les feux de nuit
+2309|Garde 130 bois pour les feux de nuit
 2310|Deux yeux verts
 2311|Ils ont vu Griffe Noire: une vieille lionne des cavernes à l'oreille déchirée, qui portait de la viande à sa tanière. De petites voix grêles venaient de l'intérieur; elle a des petits.
 2312|Un piège, et finissons-en
 2313|Nous avons décidé de tendre un piège à Griffe Noire.
 2314|Creuse 2 fosses à loups
-2315|Mets de côté 140 bois pour le piège
-2316|Laissons de la viande hors du village
+2315|Garde 140 bois pour le piège
+2316|Laisser de la viande dehors
 2317|Nous avons mis hors du village une part pour Griffe Noire.
 2318|Rapporte 3 bêtes pour la part de la lionne
 2319|La fosse vide
 2320|Elle a tourné autour des fosses sans marcher sur aucune. Le plus vieux chasseur a hoché la tête: “Elle nous connaît mieux que nous ne la connaissons. Il faut la repousser jusqu'à sa tanière.”
 2321|Chassons-la avec le feu
-2322|Nous avons repoussé Griffe Noire vers la montagne avec le feu.
+2322|Nous avons repoussé Griffe Noire avec le feu.
 2323|Envoie les chasseurs à l'entrée de la tanière
 2324|Guettons avec patience
-2325|Nous sommes restés aux aguets pendant des jours.
+2325|Des jours entiers aux aguets.
 2326|Le petit blessé
 2327|Griffe Noire a pris la viande et s'en est allée, sans approcher du village. Aujourd'hui, les cueilleurs ont trouvé un de ses petits coincé entre les rochers. Il pleure; sa mère ne doit pas être loin.
-2328|Le libérer et le ramener à la tanière
-2329|Nous avons sauvé le petit blessé.
+2328|Le libérer, le ramener
+2329|Le petit blessé est sauvé.
 2330|Ramène le petit à la tanière
 2331|Panser d'abord sa blessure, puis le ramener
 2332|Nous avons soigné le petit au village.

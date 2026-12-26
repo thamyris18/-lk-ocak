@@ -1,0 +1,95 @@
+3812|cuero
+3813|miel
+3814|fibra
+3815|harina
+3816|flechas
+3817|sal
+3818|estaño
+3819|Idioma
+3820|bebé
+3821|gratis
+3822|noche
+3823|ha caído la noche
+3824|Nada
+3825|nada
+3826| (tribu)
+3827|{1}/{2} {2:nivel|niveles}
+3828|{1} de comida basta
+3829|Da {1} {2}, recibe {3} {4}
+3830|{1} de grano y harina
+3831|{1} y {2} ahora son pareja.
+3832|enfermedad
+3833|peligroso
+3834|peligro
+3835|huidizo
+3836|suficiente
+3837|falta
+3838|hecho
+3839|hace falta
+3840|desconocido
+3841|en pie: 
+3842| ya está
+3843|terminado
+3844| en obras
+3845|en descanso
+3846|Crisis: 
+3847|Silvestre: 
+3848|lleno: 
+3849| (arreglo)
+3850|leñador
+3851|secador
+3852|aguador
+3853|lobos
+3854|Semilla: 
+3855|Cuentos: 
+3856|Objetivo: 
+3857|Objetivos:
+3858|Madre: 
+3859|madre
+3860|suceso
+3861|Historia
+3862|historia
+3863|en camino
+3864| en camino
+3865| hace falta
+3866| (semilla)
+3867|Linaje: 
+3868|hierve
+3869|Media {1}
+3870|Licencia: 
+3871|en calma
+3872|feliz
+3873|infeliz
+3874|tensión
+3875|calma
+3876|edad adulta
+3877|caza
+3878|caza y pesca
+3879|salud
+3880| se quitarán
+3881|recolección
+3882|leche
+3883|amistad
+3884|familiar
+3885|pareja
+3886|caravana
+3887|expedición
+3888|por primera vez: {1}
+3889|primera caza: {1}
+3890|cordero
+3891|zorro
+3892|castor
+3893|con hierbas
+3894|con miel
+3895|sin hierbas
+3896|Casa
+3897|{1} {1:buey|bueyes}
+3898|Coste
+3899|{1} {1:agricultor|agricultores}
+3900|{1} {1:semilla|semillas}
+3901|vez {1}
+3902|¡Qué alegría verte!
+3903|Skranji · Font Diner. Se añadieron letras turcas y polacas.
+3904|Letra de otros idiomas
+3905|Noto Sans (Google, Adobe) y Underdog (Sergey Steblina, Jovanny Lemonad)
+3906|Tipos de letra (OFL 1.1)

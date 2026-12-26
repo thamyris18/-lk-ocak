@@ -156,7 +156,7 @@
 702|Odkryj groty z brązu
 703|Zapada wieczór: mieszkańcy zbierają się przy ogniu.
 704|{1} opowiada przy ogniu starą baśń.
-705|Rozwój:
+705|Rozwój: 
 706|Potrzeba {1} drewna, {2} kamienia
 707|Ulepszanie, {1}: {2}.
 708|Garnki napełniły się deszczówką: +{1} wody.
@@ -405,7 +405,7 @@
 951|{1} oswaja żubra: teraz pług ciągnie wół i plony wzrosną.
 952|{1} oswaja zwierzę: {2}.
 953|oswojone pierwsze zwierzę
-954|5 dni do zimy.
+954|5 dni do zimy. 
 955|{1} jedzenia
 956|{1} opału
 957|jutro
@@ -502,7 +502,7 @@
 1048|brak przygotowań w tej epoce
 1049|w tej grze epoki nie mają warunków
 1050|warunek zim spełniony
-1051|najpierw inne warunki:
+1051|najpierw inne warunki: 
 1052|limit przygotowań w tej epoce osiągnięty ({1} {1:zima|zimy|zim})
 1053|znowu za {1} {1:dzień|dni|dni}
 1054|potrzeba dość materiałów i wiedzy
@@ -516,8 +516,8 @@
 1062|Kratki pól
 1063|4 długie domy (wielkie dzieło tej epoki)
 1064|2 warsztaty (wielkie dzieło tej epoki)
-1065|Najpierw
-1066|Najpierw:
+1065|Najpierw 
+1066|Najpierw: 
 1067|Najpierw {1} {1:odkrycie|odkrycia|odkryć} tej epoki ({2}/{3})
 1068|Potrzeba {1} rudy miedzi ({2}/{3}, od kupca)
 1069|Potrzeba {1} cyny ({2}/{3}, od kupca lub z wypraw)
@@ -541,8 +541,8 @@
 1087|W pobliżu wioski krąży niedźwiedź jaskiniowy! Ludzie w okolicy uciekają, łowcy mogą go powstrzymać.
 1088|pierwszy niedźwiedź
 1089|ginie od niedźwiedzia jaskiniowego
-1090|Najazd! Plemię: {1}.
-1091|Najazd!
+1090|Najeżdża nas plemię {1}! 
+1091|Najazd! 
 1092|{1} {1:obcy wojownik atakuje|obcych wojowników atakuje|obcych wojowników atakuje} wioskę.{2}
 1093| Łowcy ruszają do obrony.
 1094| Mieszkańcy schronią się w chatach.
@@ -593,7 +593,7 @@
 1139| ({1}. raz)
 1140|Ulepsz chatę do długiego domu
 1141|Ulepsz magazyn do spichlerza
-1142|Zgromadź {1}, {2}
+1142|Zgromadź zapas: {2} ({1})
 1143|Przynieś {1} {1:zdobycz|zdobycze|zdobyczy} z łowów
 1144|Złów {1} {1:rybę|ryby|ryb}
 1145|Zbierz plony {1} {1:raz|razy|razy}
@@ -609,8 +609,8 @@
 1155|, plemię się raduje
 1156|, +{1} jedzenia
 1157|, +{1} drewna
-1158|cel osiągnięty ·
-1159|W wieży nie ma już strzał!
+1158|cel osiągnięty · 
+1159|W wieży nie ma już strzał! 
 1160|Niech narzędziarz zrobi nowe strzały.
 1161|Zbuduj Warsztat, tam robi się strzały.
 1162|Przychodzi do dymu naszego ognia i dołącza do plemienia.
@@ -627,8 +627,8 @@
 1173|Poczekaj, aż minie
 1174|Święto plonów
 1175|Święto wiosny
-1176|Plony zebrane, zima stoi u drzwi.
-1177|Śnieg stopniał, stada wróciły.
+1176|Plony zebrane, zima stoi u drzwi. 
+1177|Śnieg stopniał, stada wróciły. 
 1178|Plemię chce tańczyć wokół ogniska. Praca ustaje do południa; przybędzie szczęścia, przyjaźni i kultury.
 1179|Urządź święto ({1} jedzenia)
 1180|Nie w tym roku

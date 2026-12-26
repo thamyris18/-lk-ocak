@@ -1,0 +1,95 @@
+3812|kulit
+3813|madu
+3814|serat
+3815|tepung
+3816|panah
+3817|garam
+3818|timah
+3819|Bahasa
+3820|bayi
+3821|gratis
+3822|malam
+3823|malam telah tiba
+3824|Nihil
+3825|tak ada
+3826| (suku)
+3827|{1}/{2} tingkat
+3828|{1} makanan cukup
+3829|Beri {1} {2}, dapat {3} {4}
+3830|{1} biji-bijian dan tepung
+3831|{1} dan {2} jadi pasangan.
+3832|sakit
+3833|berbahaya
+3834|bahaya
+3835|pemalu
+3836|cukup
+3837|kurang
+3838|beres
+3839|perlu
+3840|tak dikenal
+3841|berdiri: 
+3842| selesai
+3843|selesai
+3844| sedang dibangun
+3845|istirahat
+3846|Krisis: 
+3847|Liar: 
+3848|penuh: 
+3849| diperbaiki
+3850|penebang
+3851|pengering
+3852|pembawa air
+3853|serigala
+3854|Benih: 
+3855|Dongeng: 
+3856|Tujuan: 
+3857|Tujuan:
+3858|Ibu: 
+3859|ibu
+3860|peristiwa
+3861|Kisah
+3862|kisah
+3863|di jalan
+3864| di jalan
+3865| diperlukan
+3866| (benih)
+3867|Garis: 
+3868|mendidih
+3869|Rata-rata {1}
+3870|Lisensi: 
+3871|tenang
+3872|bahagia
+3873|sedih
+3874|tegang
+3875|tenang
+3876|dewasa
+3877|berburu
+3878|berburu dan memancing
+3879|nyawa
+3880| dibersihkan
+3881|mengumpulkan
+3882|susu
+3883|sahabat
+3884|saudara
+3885|pasangan
+3886|kafilah
+3887|ekspedisi
+3888|{1} pertama
+3889|{1} pertama diburu
+3890|anak domba
+3891|rubah
+3892|berang-berang
+3893|dengan herba
+3894|dengan madu
+3895|tanpa herba
+3896|Rumah
+3897|{1} lembu
+3898|Biaya
+3899|{1} petani
+3900|{1} benih
+3901|ke-{1}
+3902|Selamat datang
+3903|Skranji · Font Diner. Huruf Turki dan Polandia ditambahkan.
+3904|Huruf bahasa lain
+3905|Noto Sans (Google, Adobe) dan Underdog (Sergey Steblina, Jovanny Lemonad)
+3906|Huruf (OFL 1.1)

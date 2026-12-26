@@ -390,7 +390,7 @@
 2729|braucht zwei gesunde Erwachsene
 2730|Für die Geschichte aufgebrochen: {1}.
 2731|kein Weg dorthin
-2732|Ein Trupp ({1} {1:Person|Personen}) bricht {2}auf: {3}.
+2732|Ein Trupp ({1} {1:Person|Personen}) bricht auf: {2}.
 2733|Der Trupp ist da: {1}.
 2734|Die Geschichte geht bald weiter.
 2735|Der Trupp ist unterwegs.
@@ -495,7 +495,7 @@
 2834|Die Reisenden sind zurück: {1}. {2}
 2835|Die Reisenden sind zurück
 2836|Willkommen daheim!
-2837|Die Reisenden sind zurück.
+2837|Die Reisenden sind zurück. 
 2838|In der Ferne sahen sie Rauch und zeichneten das Dorf ein, Stamm {1}.
 2839|Sie erzählten von jedem Ort, an dem sie waren (+4 Wissen).
 2840|Sie fanden einen neuen Ort und zeichneten ihn ein: {1}.

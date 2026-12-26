@@ -13,7 +13,7 @@
 1222|sono fuggite dal fumo; pochi danni
 1223|hanno mangiato campi e cespugli e sono ripartite
 1224|Ha ballato alla festa
-1225|Ha ballato a questa festa: {1}.
+1225|Ha ballato: {1}.
 1226|È iniziata la festa: {1}! Tutti accanto al focolare fino a mezzogiorno.
 1227|Non c'è stata nessuna festa. La tribù ci è rimasta un po' male.
 1228|La tribù ha scelto la sua via, {1}: {2}.
@@ -22,19 +22,19 @@
 1231|Gli anziani sono intervenuti; {1} e {2} si salutano di nuovo.
 1232|Nessuno ha ascoltato gli anziani. La lite continua.
 1233|È finita a pugni con {1}.
-1234|{1} e {2} sono venuti alle mani e hanno riportato ferite!
+1234|{1} e {2} si azzuffano e si feriscono!
 1235|Si unisce alla tribù tra i nuovi venuti.
 1236|{1} {1:nuovo venuto si è unito|nuovi venuti si sono uniti} alla tribù.{2}
 1237|gli stranieri hanno condiviso ciò che sanno
 1238|Gli stranieri se ne sono andati brontolando. La tribù è inquieta.
 1239|L'offerta è stata fatta. La tribù ha speranza.
-1240|Non è stata fatta nessuna offerta. Gli anziani sono arrabbiati.
+1240|Nessuna offerta è stata fatta. Gli anziani sono in collera.
 1241|Le piante curative hanno guarito {1} {1:malato|malati}.
 1242|Grande caccia: 35 carne, 4 pelle grezza, 4 osso. Ferite per {1}!
 1243|La grande caccia è riuscita: 35 carne, 4 pelle grezza, 4 osso.
 1244|le storie dei nostri antenati
 1245|Il dono è stato accettato. La razzia è rimandata di almeno {1} {1:giorno|giorni}.
-1246|Il messaggero se n'è andato in collera. Una razzia è vicina!
+1246|Il messaggero è partito in collera. La razzia è vicina!
 1247|Il mercante non ha trovato posto vicino al focolare: lascia libera una casella lì intorno.
 1248|È arrivata la carovana di un mercante! Resta 2 giorni; toccala per scambiare.
 1249|Scambio: dati {1} {2}, avuti {3} {4}.
@@ -114,7 +114,7 @@
 1323|È nata l'unione delle tribù! Tutti i vicini si sono uniti attorno al nostro focolare. Vittoria dell'unità.
 1324|L'alleanza con {1} si è rotta.
 1325|{1} ha chiuso la via di scambio.
-1326|I nostri alleati di {1} hanno mandato un dono: 15 cibo.
+1326|L'alleato {1} ha mandato un dono: 15 cibo.
 1327|È arrivata la carovana di {1} ma non abbiamo nulla da offrire (servono più di 60 legno, pietra o cibo).
 1328|rame
 1329|3 cuoio
@@ -148,7 +148,7 @@
 1357|Accetta e ringrazia
 1358|{1} ha accettato il nostro dono. Relazioni: {2}.
 1359|{1} non si fida di noi, ma non lo dimenticherà.
-1360|Abbiamo tenuto le distanze dalla tribù {1}.
+1360|Siamo rimasti lontani dalla tribù {1}.
 1361|Dono della tribù {1}: 15 cibo, 3 cuoio.
 1362|Viene dalla tribù {1}, qui per le nozze.
 1363|Nozze! Dalla tribù {1} si unisce a noi {2}.
@@ -161,7 +161,7 @@
 1370|Aiuto dalla tribù {1}: 25 cibo e acqua.
 1371|Stella cadente
 1372|Nella notte una lunga luce ha diviso il cielo. I bambini hanno avuto paura, gli anziani dicono che è un segno.
-1373|Lascia che lo legga lo sciamano
+1373|Lo legga lo sciamano
 1374|Esprimi un desiderio e dormi
 1375|Alveare selvatico
 1376|I raccoglitori hanno trovato un alveare pieno di miele nel cavo di una vecchia quercia. Le api sono arrabbiate.
@@ -203,7 +203,7 @@
 1412|Lo straniero ferito
 1413|I boscaioli hanno trovato nel bosco uno straniero con una gamba rotta, troppo debole per parlare.
 1414|Prenditi cura di lui (10 cibo)
-1415|Lascia che vada per la sua via
+1415|Lascia che vada
 1416|Lo straniero è guarito
 1417|Lo straniero che abbiamo curato è di nuovo in piedi. Si chiama Tamar e {1}. Vorrebbe restare, ma anche partire.
 1418|viene dalla tribù {1}
@@ -239,7 +239,7 @@
 1448|Lo sciamano ha letto nella stella un buon segno: la tribù ha speranza.
 1449|Presi 15 miele con i favi. Le api hanno punto {1}!
 1450|Presi 15 miele con i favi. I bambini saltano di gioia.
-1451|Il cucciolo di lupo è diventato il cane del nostro focolare.
+1451|Il cucciolo di lupo è diventato il nostro cane.
 1452|Presi 6 selce e un attrezzo. Agli anziani non è piaciuto.
 1453|La tomba è stata richiusa e coperta di pietre.
 1454|Chi seguiva la traccia è tornato a mani vuote. Il sogno era solo un sogno.
@@ -253,8 +253,8 @@
 1462|Il cibo ha continuato a sparire.
 1463|storie d'inverno
 1464|maestro errante
-1465|Il maestro ha insegnato il nuovo modo di scolpire: sono stati fatti 3 attrezzi.
-1466|Abbiamo messo lo straniero a letto in una capanna.
+1465|Il maestro ha insegnato il nuovo modo di scolpire: fatti 3 attrezzi.
+1466|Abbiamo coricato lo straniero in una capanna.
 1467|Tamar
 1468|Era tra i feriti del bosco; dopo le cure si unisce alla tribù.
 1469|Tamar si unisce a noi.
@@ -268,7 +268,7 @@
 1477|nuovi semi
 1478|Il gruppo di ricerca ha trovato {1} all'imbocco di una grotta.
 1479|chi mancava
-1480|Un fuoco è rimasto acceso tutta la notte; nessuna notizia del bambino.
+1480|Un fuoco ha bruciato tutta la notte; nessuna notizia del bambino.
 1481|la grotta scoperta dal bambino
 1482|il sapere di {1} resta alla tribù
 1483|Gli anni pesano; niente più lavori pesanti, ora insegna ai giovani.
@@ -298,7 +298,7 @@
 1507|Resisti
 1508|Nemmeno una nuvola in cielo. Il torrente è un filo sottile, la terra è spaccata. La siccità durerà {1} {1:giorno|giorni}; l'acqua è più preziosa che mai.
 1509|Riduci la razione d'acqua (si beve meno, la tribù è inquieta)
-1510|Tieni un rito della pioggia (15 cibo)
+1510|Tieni un rito di pioggia (15 cibo)
 1511|Aspetta
 1512|Crollo: {1}! Va ricostruito.
 1513|Ha riportato ferite nel terremoto.
@@ -339,7 +339,7 @@
 1548|I migranti sono ripartiti con del cibo. I vicini hanno sentito parlare bene di noi.
 1549|Abbiamo mandato via i migranti. Nessuno vuole parlarne.
 1550|{1} ha vinto con il nostro aiuto e ci è riconoscente. {2} non lo dimenticherà!
-1551|La pace è stata fatta al nostro focolare. Entrambe le tribù ci rispettano.
+1551|Pace fatta al nostro focolare. Entrambe le tribù ci rispettano.
 1552|Le due tribù si sono sfinite a vicenda. Nessuno ce l'ha con noi, ma nessuno per questo ci ama.
 1553|Alla fine del rito il sole è tornato! La tribù crede nel suo sciamano più che mai.
 1554|Gli anziani hanno narrato come un tempo il sole fu inghiottito e poi tornò.
@@ -350,7 +350,7 @@
 1559|La festa dell'abbondanza si è tenuta. Si è danzato attorno al focolare fino al mattino.
 1560|Questa è già la nostra legge.
 1561|È in vigore la legge opposta: {1}.
-1562|Al massimo {1} {1:legge|leggi} (di più nelle ere successive).
+1562|Al massimo {1} {1:legge|leggi} (di più in seguito).
 1563|Ancora {1} {1:giorno|giorni} per una nuova legge.
 1564|Nuova legge: {1}. Il giuramento è stato fatto accanto al focolare; non si torna indietro.
 1572|{1}: 10% più veloce
@@ -382,9 +382,9 @@
 1598|Sperava di diventare capo e ce l'ha con {1}.
 1599|{1} è il nuovo capo della tribù. {2}.
 1600|Broncio
-1601|Tiene il broncio, non parla con nessuno
+1601|Tiene il broncio, non parla
 1602|Rabbia
-1603|Non ci vede più dalla rabbia
+1603|Furia cieca
 1604|Pianto
 1605|Piange accanto al fuoco
 1606|Fuga
@@ -404,14 +404,14 @@
 1620|Ispirazione per {1}: trovata una nuova via (+1 sapere).
 1621|Ispirazione per {1}: oggi lavora il doppio.
 1622|{1} non ne può più di niente, tiene il broncio e ha smesso di lavorare.
-1623|{1} ha un attacco di rabbia e prende a pugni le pietre.
+1623|{1} esplode di rabbia e picchia le pietre.
 1624|Aggressione da parte di {1}
 1625|Minacce rabbiose da {1}.
 1626|{1} ha un attacco di rabbia e viene alle mani con {2}!
 1627|{1} ha un crollo e piange accanto al fuoco.
 1628|{1} ha mollato tutto ed è in fuga nel bosco!
 1629|{1} annega i dispiaceri nel cibo: ha mangiato {2} cibo.
-1630|Ha perso il controllo ({1})
+1630|È un crollo ({1})
 1631|addio alla tribù
 1632|Ha ritrovato la calma.
 1633|{1} si riprende e torna al lavoro.

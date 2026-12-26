@@ -93,3 +93,7 @@
 3904|Lettering of other languages
 3905|Noto Sans (Google, Adobe) and Underdog (Sergey Steblina, Jovanny Lemonad)
 3906|Fonts (OFL 1.1)
+3907|north
+3908|Small
+3909|A party of {1} set out again: {2}.
+3910|and

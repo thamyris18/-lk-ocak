@@ -1,0 +1,541 @@
+1210|Najstarsza osoba w plemieniu chce uczty, by opowiedzieć historie przodków.
+1211|Wydaj ucztę (20 jedzenia)
+1212|Nie teraz
+1213|Poseł sąsiedniego plemienia
+1214|Przybył poseł plemienia, którego dym widzieliśmy. Mówi, że odłożą najazd, jeśli damy im dar.
+1215|Daj dar (15 jedzenia, 5 skóry)
+1216|Odmów
+1217|Nie mamy na to dość dóbr; nic nie dało się zrobić.
+1218|Choroba podczas zarazy.
+1219|Zaraza: {1} {1:mieszkaniec choruje|mieszkańców choruje|mieszkańców choruje}.{2}
+1220| Chorzy są trzymani osobno.
+1221|Szarańcza {1}.
+1222|uciekła przed dymem; szkody są małe
+1223|zjadła pola i krzewy i poleciała dalej
+1224|Tańczy na święcie
+1225|Tańczy na święcie ({1}).
+1226|{1} się zaczyna! Do południa wszyscy są przy ognisku.
+1227|Święta nie było. Plemieniu trochę przykro.
+1228|Plemię wybrało swoją drogę, {1}: {2}.
+1229|Zgoda zawarta na uczcie: {1}.
+1230|{1} i {2} godzą się na uczcie.
+1231|Wkroczyli starsi; {1} i {2} znów się pozdrawiają.
+1232|Nikt nie posłuchał starszych. Kłótnia trwa.
+1233|Bójka, z drugiej strony {1}.
+1234|{1} i {2} biją się i ranią nawzajem!
+1235|Dołącza do plemienia jako nowa osoba.
+1236|{1} {1:przybysz dołącza|przybyszy dołącza|przybyszy dołącza} do plemienia.{2}
+1237|obcy podzielili się tym, co wiedzą
+1238|Obcy odeszli, narzekając. Plemię jest niespokojne.
+1239|Ofiara złożona. Plemię jest pełne nadziei.
+1240|Ofiary nie było. Starsi są źli.
+1241|Lecznicze rośliny pomogły: {1} {1:chory wyzdrowiał|chorych wyzdrowiało|chorych wyzdrowiało}.
+1242|Wielkie łowy: 35 mięsa, 4 surowej skóry, 4 kości. Rany odnosi {1}!
+1243|Wielkie łowy się udały: 35 mięsa, 4 surowej skóry, 4 kości.
+1244|historie naszych przodków
+1245|Dar przyjęty. Najazd odłożony o co najmniej {1} {1:dzień|dni|dni}.
+1246|Poseł odszedł w gniewie. Najazd jest blisko!
+1247|Kupiec nie znalazł miejsca przy ognisku: zostaw wokół niego wolną kratkę.
+1248|Przybyła karawana kupca! Zostaje 2 dni; dotknij jej, by handlować.
+1249|Wymiana: {1} {2} › {3} {4}.
+1250|{1} (w ciągu {2} {2:dnia|dni|dni})
+1251|Zwycięstwo! {1}: ukończone.
+1252|Dziedzictwo plemienia jest ukończone.
+1253|Wygrana: {1}.
+1254|Czas minął: {1}, koniec gry.
+1255|Orla Skała
+1256|Czerwona Rzeka
+1257|Szary Wilk
+1258|Biały Jeleń
+1259|Gwiezdne Wzgórze
+1260|Czarny Las
+1261|Słone Jezioro
+1262|Mglista Dolina
+1263|pokojowe
+1264|Łowcy-zbieracze, przyjaźni wobec obcych.
+1265|handlowe
+1266|Handlują na dalekich szlakach, wożą miedź i skóry.
+1267|wojownicze
+1268|Mają ostre włócznie; łupią słabych sąsiadów.
+1269|Przyjazne
+1270|Pokojowe
+1271|Napięte
+1272|Wrogie
+1273|Odkryto nowe plemię: {1} (kierunek: {2}).
+1274|Od ostatniego daru musi minąć {1} {1:dzień|dni|dni}.
+1275|Potrzeba 20 jedzenia.
+1276|Wysłano dar plemieniu {1}. Relacje: {2}.
+1277|I tak nie jesteśmy w stanie wojny.
+1278|Potrzeba 30 jedzenia i 10 skóry.
+1279|Zawarto pokój z plemieniem {1}.
+1280|Prawo pokoju zabrania atakować sąsiadów.
+1281|Potrzeba co najmniej 3 łowców lub strażników.
+1282|Wojownicy jeszcze odpoczywają ({1} {1:dzień|dni|dni}).
+1283|Plemię {1} złupione! Do domu trafiło {2} jedzenia i {3} skóry{4}.
+1284|, {1} miedzi
+1285|ginie w walce
+1286|Wojownicy plemienia {1} nas odparli. Polegli: {2}.
+1287|Potrzebne odkrycie Szlaki handlowe (epoka miedzi).
+1288|Szlak handlowy jest już otwarty.
+1289|Najpierw zbuduj targ.
+1290|Relacje muszą być co najmniej Pokojowe (10).
+1291|Potrzeba 40 drewna i 30 kamienia.
+1292|Szlak handlowy z plemieniem {1} jest otwarty. Karawany będą przychodzić na targ co kilka dni.
+1293|Już jesteśmy sojusznikami.
+1294|Relacje muszą wynosić co najmniej {1} (teraz {2}). Wyślij dary.
+1295|Potrzeba 40 jedzenia, 10 skóry i 2 rudy miedzi.
+1296|Zawarto sojusz z plemieniem {1}! Nie będą nas najeżdżać, a inne najazdy zmaleją.
+1297|Trzy zwycięstwa: pomnik, kultura i jedność
+1298|Plemię 120 osób
+1299|Plemię 180 osób
+1300|50 000 kultury
+1301|Ród 10 wodzów
+1302|Pięćdziesiąty rok
+1303|10 mistrzów z tytułem
+1304|12 menhirów
+1305|Sojusz ze wszystkimi
+1306|Dostatek: 3000 jedzenia, drewna i kamienia
+1307|Trzy lata bez śmierci z głodu
+1308|Wszystkie cztery etapy świątyni przodków
+1309|Trzy osady
+1310|Odeprzyj 10 najazdów w czasie eposu
+1311|Lud ogniska
+1312|Sławne plemię
+1313|Wielkie plemię
+1314|Lud legendy
+1315|Szlachetny ród
+1316|Lud eposów
+1317|Epos się zaczął: {1} {1:wielkie dzieło czeka|wielkie dzieła czekają|wielkich dzieł czeka} na twoje plemię (Plemię › Stan).
+1318|Epos: {1}! +{2} chwały.
+1319|Epos: {1}.
+1320|Plemię nosi teraz miano “{1}”.
+1321|Jedność złamana: jeden z sąsiadów nie jest już sojusznikiem.
+1322|Wszyscy sąsiedzi są sojusznikami! Jeśli jedność przetrwa rok ({1} {1:dzień|dni|dni}), odniesiesz zwycięstwo jedności.
+1323|Powstał związek plemion! Wszyscy sąsiedzi zjednoczyli się wokół naszego ogniska. Zwycięstwo jedności.
+1324|Sojusz z plemieniem {1} się rozpadł.
+1325|Plemię {1} zamknęło szlak handlowy.
+1326|Nasz sojusznik, plemię {1}, przysłał dar: 15 jedzenia.
+1327|Przyszła karawana plemienia {1}, ale nie mamy nic do oddania (potrzeba ponad 60 drewna, kamienia lub jedzenia).
+1328|miedź
+1329|3 skóry
+1330|5 skóry
+1331|15 jedzenia
+1332|2 narzędzia
+1333|4 kości
+1334|Przyszła karawana plemienia {1}: za {2} (20) mamy {3}.
+1335|{1}: żyje tam plemię {3}, {2} {2:osoba|osoby|osób}. Nasi zwiadowcy mówią, że jest {4}. {5}
+1336|Zanieś dar (10 jedzenia)
+1337|Trzymaj się z dala
+1338|Postrasz ich
+1339| przysyła dar
+1340|Ludzie z plemienia {1} przynieśli suszone mięso i futra. Jeśli damy coś w zamian, przyjaźń urośnie.
+1341|Odwdzięcz się (8 drewna)
+1342|Podziękuj
+1343|Prośba o ślub
+1344|Młoda osoba z plemienia {1} chce wejść przez ślub do naszego ogniska. Wesele wymaga uczty.
+1345|Zgódź się (10 jedzenia)
+1346| (kupcy)
+1347|Kupcy plemienia {1} przyszli ze zwierzętami jucznymi. Niosą rudę miedzi i kamień.
+1348|Daj 30 jedzenia, weź 2 miedzi{1}
+1349| i 2 cyny
+1350|Daj 6 skóry, weź 25 kamienia
+1351|Nie handluj
+1352| żąda daniny
+1353|Na granicy pojawili się wojownicy plemienia {1}. Chcą 20 jedzenia i 5 skóry, inaczej złupią wioskę.
+1354|Zapłać daninę
+1355| przychodzi z pomocą
+1356|Plemię {1} usłyszało, że mamy ciężkie czasy. Na plecach przynieśli jedzenie i wodę.
+1357|Przyjmij z wdzięcznością
+1358|Plemię {1} przyjęło nasz dar. Relacje: {2}.
+1359|Plemię {1} jest wobec nas nieufne, ale tego nie zapomni.
+1360|Trzymaliśmy się z dala, plemię: {1}.
+1361|Dar plemienia {1}: 15 jedzenia, 3 skóry.
+1362|Wchodzi do nas przez ślub, z plemienia {1}.
+1363|Wesele! Z plemienia {1} dołącza do nas {2}.
+1364|Plemię {1} się obraziło.
+1365|Otrzymano 2 rudy miedzi i 2 cyny.
+1366|Otrzymano 2 rudy miedzi.
+1367|Otrzymano 25 kamienia.
+1368|Danina zapłacona. Plemię {1} na jakiś czas da nam spokój.
+1369|Plemię {1} jest wściekłe. Najazd jest blisko!
+1370|Pomoc od plemienia {1}: 25 jedzenia i woda.
+1371|Spadająca gwiazda
+1372|Nocą długie światło rozcięło niebo. Dzieci się przestraszyły, starsi mówią, że to znak.
+1373|Niech szaman ją odczyta
+1374|Pomyślcie życzenie i śpijcie
+1375|Dziki ul
+1376|Zbieracze znaleźli w dziupli starego dębu ul pełen miodu. Pszczoły są złe.
+1377|Weź ul, używając dymu
+1378|Zostaw pszczoły w spokoju
+1379|Wilcze szczenię
+1380|Łowcy znaleźli wilcze szczenię, które straciło matkę. Jeśli je nakarmimy, może przywiąże się do nas jak pies.
+1381|Nakarm szczenię (5 jedzenia)
+1382|Zostaw je w lesie
+1383|Stary grób
+1384|Ludzie zbierający kamienie znaleźli w ziemi bardzo stary grób. Są w nim krzemienne noże i sznur paciorków.
+1385|Weź te rzeczy
+1386|Zamknij go z szacunkiem
+1387|Sen
+1388|{1} opowiada o ukrytym miejscu, które widać było we śnie ({2}). Jedni się śmiali, inni uwierzyli.
+1389|Ktoś z wioski
+1390|daleko stąd
+1391|Zaufaj snom, idź tropem
+1392|To tylko sen
+1393|Urodziły się bliźnięta
+1394|Przy naszym ognisku urodziły się bliźnięta! Starsi wierzą, że to wróży dostatek.
+1395|Wydaj ucztę (10 jedzenia)
+1396|Skromne świętowanie
+1397|Ławica ryb
+1398|Rybacy widzieli, jak woda się gotuje: do brzegu zbliża się wielka ławica.
+1399|Wszyscy do sieci! (dziś bez innej pracy)
+1400|Rybacy wystarczą
+1401|Znikające jedzenie
+1402|Z magazynu znika jedzenie. {1} twierdzi, że nocą był tam ktoś jeszcze: {2}.
+1403|Niech starsi wypytają
+1404|Odpuść
+1405|Zimowa baśń
+1406|Na dworze wyje śnieżyca. Plemię zebrało się wokół ognia; starsi chcą opowiadać o dawnych łowach.
+1407|Baśnie całą noc (10 jedzenia)
+1408|Idźcie wcześnie spać
+1409|Wędrowny mistrz
+1410|Kamieniarz z dalekich stron chce za skórę nauczyć nas nowego sposobu ciosania.
+1411|Naucz się (6 skóry)
+1412|Ranny obcy
+1413|Drwale znaleźli w lesie obcego ze złamaną nogą, zbyt słabego, by mówić.
+1414|Zaopiekuj się (10 jedzenia)
+1415|Niech idzie swoją drogą
+1416|Obcy wyzdrowiał
+1417|Obcy, o którego dbaliśmy, znów stoi na nogach. Ma na imię Tamar i {1}. Chce zostać, ale chce też odejść.
+1418|pochodzi z plemienia {1}
+1419|pochodzi z dalekiego plemienia
+1420|Niech do nas dołączy
+1421|Niech wraca do domu z pozdrowieniem
+1422|Biały jeleń
+1423|Łowcy widzieli jelenia białego jak śnieg. Szaman mówi, że to duch lasu; łowcy patrzą na jego mięso.
+1424|Upolujcie go
+1425|Oszczędźcie go
+1426|Dar białego jelenia
+1427|Biały jeleń, którego oszczędziliśmy, znów się pojawił. Łowcy poszli za nim i dotarli do nieznanego miejsca.
+1428|Podziękuj
+1429|Gniew lasu
+1430|Odkąd upolowaliśmy białego jelenia, w wiosce jest niespokojnie. Kilka osób ma gorączkę; szaman mówi, że duchy się gniewają.
+1431|Niech szaman nas oczyści (10 jedzenia)
+1432|To minie
+1433|Obce nasiona
+1434|Podróżnik daje za jedzenie nasiona z południa o wielkich ziarnach.
+1435|Weź je (10 jedzenia)
+1436|Wystarczą nam nasze nasiona
+1437|Nowe nasiona wzeszły
+1438|Nasiona podróżnika gęsto wzeszły na polach. Rolnicy chcą zachować to ziarno.
+1439|Zachowaj ziarno
+1440|Zaginione dziecko
+1441|{1} nie wraca do domu, choć jest wieczór. Ostatnio dziecko bawiło się przy strumieniu.
+1442|Wyślij ludzi na poszukiwania
+1443|Poczekaj do rana
+1444|Dziecko wróciło
+1445|{1} zjawia się następnego dnia, w błocie od stóp do głów, z lśniącym czarnym kamieniem w dłoni. Dziecko ukryło się w jaskini.
+1446|Przytul i pokaż wszystkim kamień
+1447|Nie mamy na to dość dóbr.
+1448|Szaman odczytał gwiazdę jako dobry znak: plemię jest pełne nadziei.
+1449|Mamy 15 miodu i plastry. Pszczoły żądlą: {1}!
+1450|Mamy 15 miodu i plastry. Dzieci skaczą z radości.
+1451|Wilcze szczenię stało się psem naszego ogniska.
+1452|Mamy 6 krzemienia i narzędzie. Starszym się to nie spodobało.
+1453|Grób zamknięto i położono na nim kamienie.
+1454|Tropiciele wrócili z pustymi rękami. Sen był tylko snem.
+1455|Rodzi się jako jedno z bliźniąt.
+1456|Bliźnięta dołączyły do plemienia.
+1457|Sieci są pełne: {1} {1:ryba|ryby|ryb}!
+1458|Rybacy przynieśli 8 ryb.
+1459|Przyłapanie na chowaniu jedzenia.
+1460|{1} przyznaje się do schowania jedzenia; wróciło 10 jedzenia.
+1461|{1} nie ma z tym nic wspólnego, ale czuje wielki żal. Winne słowa: {2}.
+1462|Jedzenie dalej znikało.
+1463|zimowe baśnie
+1464|wędrowny mistrz
+1465|Mistrz nauczył nas nowego sposobu ciosania: powstały 3 narzędzia.
+1466|Położyliśmy obcego w chacie.
+1467|Tamar
+1468|Przybywa z raną w nodze, zdrowieje i dołącza do plemienia.
+1469|Tamar dołącza do nas.
+1470|Tamar wraca do plemienia {1}. Są nam wdzięczni.
+1471|Opowieści Tamar
+1472|Biały jeleń upolowany: 25 mięsa, 3 surowej skóry. Szaman pokręcił głową.
+1473|Biały jeleń zniknął w lesie.
+1474|ścieżka białego jelenia
+1475|Oczyszczenie dokonane. Duchy znów są spokojne.
+1476|Dwie osoby zachorowały.
+1477|nowe nasiona
+1478|Ludzie wysłani na poszukiwania są u wejścia do jaskini, jest tam {1}.
+1479|dziecko
+1480|Ogień płonął całą noc; o dziecku żadnych wieści.
+1481|jaskinia, którą znalazło dziecko
+1482|wiedza zostaje w plemieniu ({1})
+1483|Wiek już nie ten; koniec z ciężką pracą, czas uczyć młodych.
+1484|{1} ma już swoje lata ({2}) i kończy z zajęciem: {3}; teraz młodzi będą uczyć się od starego mistrza.
+1485|{1} ma już swoje lata ({2}) i będzie uczyć młodych.
+1486|Wielki mróz
+1487|Ptaki odleciały wcześnie, zwierzęta mają gęstsze futro. Starsi mówią, że idzie bardzo sroga zima: zgromadź drewno i jedzenie!
+1488|Suchy rok
+1489|Spadło mało śniegu, a źródła słabo biją. Tego lata może przyjść wielka susza: zgromadź wodę, kop studnie.
+1490|Trzęsienie ziemi
+1491|Zwierzęta są niespokojne, woda w studni zmętniała. Starsi mówią, że słyszą pomruk spod ziemi.
+1492|Wielka wędrówka
+1493|Na horyzoncie wznosi się wiele słupów dymu. Zmierza tu duża grupa.
+1494|Wojna sąsiadów
+1495|Między dwoma sąsiednimi plemionami narasta napięcie; oba chwytają za broń.
+1496|Zaćmienie słońca
+1497|Szaman widział znak na niebie i mówi, że słońce wkrótce zostanie połknięte.
+1498|Rok obfitości
+1499|Zima była łagodna, stada urosły. Ta wiosna zapowiada się żyznie.
+1500|Napięcie rośnie, plemiona {1} i {2}; oba chwytają za broń.
+1501|Znak: 
+1502|{1} coraz bliżej{2}
+1503| ({1} {1:dzień|dni|dni})
+1504|Znaki nie kłamały: nastała lodowata zima. Strumień jest twardy jak kamień, wiatr gwiżdże między chatami. Ta zima będzie dłuższa niż zwykle ({1} {1:dzień|dni|dni}).
+1505|Połącz ogniska: wszyscy grzeją się razem (mniej opału, plemieniu jest ciasno)
+1506|Złóż ofiarę duchom (20 jedzenia, mróz skończy się wcześniej)
+1507|Wytrzymaj
+1508|Na niebie ani chmurki. Ze strumienia została cienka nitka, ziemia popękała. Susza potrwa {1} {1:dzień|dni|dni}; woda jest cenniejsza niż kiedykolwiek.
+1509|Zmniejsz porcje wody (pije się mniej, plemię jest niespokojne)
+1510|Odprawcie rytuał deszczu (15 jedzenia)
+1511|Czekaj
+1512|Zawalone: {1}! Trzeba to odbudować.
+1513|Rana podczas trzęsienia ziemi.
+1514|Ziemia zadrżała! Zawalone: {1}.{2} W szczelinie, która się otworzyła, widać lśniące kamienie.
+1515|żaden budynek
+1516| Ranni: {1}.
+1517|Przeszukaj szczelinę
+1518|Najpierw zajmij się rannymi
+1519|Uspokój duchy (10 jedzenia)
+1520|Do naszego ogniska przyszła grupa ({1} {1:osoba|osoby|osób}), której ziemię zalała woda. Ma ze sobą {2} jedzenia. Jeśli przyjmiemy wszystkich, plemię urośnie, ale potrzeba miejsca i jedzenia; niektórzy mogą być chorzy.
+1521| Uwaga: jeśli przyjmiemy wszystkich, na zimę zabraknie nam {1} jedzenia.
+1522|Przyjmij wszystkich
+1523|Przyjmij tylko młodych ({1} {1:osoba|osoby|osób})
+1524|Daj jedzenie i pożegnaj (20)
+1525|Plemiona {1} i {2} ruszyły na wojnę. Posłowie obu przyszli do naszego ogniska prosić o pomoc. Nie zapomną, po czyjej stanęliśmy stronie.
+1526|Pomóż, plemię {1} (15 jedzenia)
+1527|Bądź rozjemcą (25 jedzenia)
+1528|W środku dnia słońce zaczęło ciemnieć! Ptaki umilkły, psy wyją. Dzieci płaczą, wszyscy patrzą na szamana.
+1529|Odprawcie wielki rytuał (20 jedzenia)
+1530|Niech starsi opowiedzą dawną historię
+1531|Kryjcie się!
+1532|Krzewy uginają się od owoców, wszędzie są stada. Nawet starsi nie widzieli takiej wiosny. Ta obfitość potrwa {1} {1:dzień|dni|dni}.
+1533|Łowcy za stadami (dużo zwierzyny)
+1534|Zbieracze do lasu (szybsze zbieranie)
+1535|Święto obfitości (10 jedzenia)
+1536|Plemię zebrało się wokół ogniska: idzie mniej opału.
+1537|Ofiara złożona. Szaman mówi, że mróz wcześniej odpuści.
+1538|Plemię zacisnęło zęby. Opał i jedzenie będą szybko znikać.
+1539|Porcje wody zmniejszone: wszyscy będą pić mniej.
+1540|Po rytuale na horyzoncie pojawiły się chmury: susza skończy się wcześniej!
+1541|Rytuał odprawiony, ale niebo milczy.
+1542|Zostaliśmy z suszą sami. Dodaj więcej nosiwodów.
+1543|Ze szczeliny wydobyto 12 kamienia i 4 krzemienia.
+1544|Rany opatrzone.
+1545|Szaman uspokoił ducha ziemi. Plemieniu trochę lżej.
+1546|Dołącza do plemienia w czasie wielkiej wędrówki.
+1547| Chorzy: {1}!
+1548|Wędrowcy odeszli z jedzeniem. Sąsiedzi słyszeli o nas dobre rzeczy.
+1549|Odprawiliśmy wędrowców. Nikt nie chce o tym mówić.
+1550|Plemię {1} zwyciężyło dzięki naszej pomocy i jest nam wdzięczne. Plemię {2} tego nie zapomni!
+1551|Pokój zawarto przy naszym ognisku. Oba plemiona nas szanują.
+1552|Oba plemiona wyczerpały się nawzajem. Nikt się na nas nie gniewa, ale też nikt nas za to nie lubi.
+1553|Pod koniec rytuału słońce wróciło! Plemię wierzy w swojego szamana bardziej niż kiedykolwiek.
+1554|Starsi opowiedzieli, jak słońce już kiedyś zostało połknięte i wróciło.
+1555|Nikt dobrze nie pamięta dawnej historii; strach trochę zelżał.
+1556|Wszyscy zamknęli się w chatach. Słońce wróciło, ale strach pozostał.
+1557|Łowcy ruszyli za stadami: zwierzyny będzie dużo.
+1558|Zbieracze rozeszli się po lesie: zbieranie idzie szybciej.
+1559|Odbyło się święto obfitości. Tańczono wokół ogniska do rana.
+1560|To już jest nasze prawo.
+1561|Obowiązuje przeciwne prawo: {1}.
+1562|Najwyżej {1} {1:prawo|prawa|praw} (więcej w późniejszych epokach).
+1563|Jeszcze {1} {1:dzień|dni|dni} do nowego prawa.
+1564|Nowe prawo: {1}. Przy ognisku złożono przysięgę; nie można jej cofnąć.
+1572|{1}: szybciej o 10%
+1573|każda praca szybsza o 3%
+1574|praca wolniejsza o 3%, dobry humor
+1575|wszystkim jest weselej
+1576|nastroje trochę niższe
+1577|o 10% mniej chorób
+1578|łowy szybsze o 8%
+1579|bez wpływu
+1580|dziecko wodza
+1581|największa wprawa
+1582|największa sympatia
+1583|największa mądrość
+1584|Zostaje wodzem plemienia.
+1585|{1} zostaje wodzem.
+1586|pierwszy wódz
+1587|{1} stoi na czele plemienia. Najlepsza umiejętność wodza wzmacnia całe plemię.
+1588|nie wraca z drogi
+1589|Starsi się zebrali: można ustanowić nowe prawo (Plemię › Reguły).
+1590|Nasz wódz {1} {2}. Plemię wybierze nowego wodza.
+1591|Wódz {1} {2}.
+1592|{1} ({2}, {3} {3:rok|lata|lat}{4}): {5}
+1593|Nowy wódz
+1594|Przy ognisku trwa żałoba {1}. Plemię pyta, przed kim ma się pokłonić; niewybrani mogą się obrazić.
+1595|(żegnamy: {1})
+1596|Wódz
+1597|wybór plemienia
+1598|Bez tytułu wodza i z żalem do nowego: {1}.
+1599|{1} stoi teraz na czele plemienia. {2}.
+1600|Dąsy
+1601|Dąsa się, z nikim nie rozmawia
+1602|Gniew
+1603|Wpada w ślepy gniew
+1604|Płacz
+1605|Płacze przy ogniu
+1606|Ucieczka
+1607|Rzuca wszystko i biegnie do lasu
+1608|Obżarstwo
+1609|Zajada smutki
+1610|Znaleźć miłość
+1611|Mieć dziecko
+1612|Zdobyć mistrzostwo w swojej pracy
+1613|Zatańczyć na święcie
+1614|Zobaczyć pełne magazyny
+1615|Zobaczyć nową chatę
+1616|duże napięcie
+1617|lekkie napięcie
+1618|Przypływ natchnienia
+1619|natchnienie: {1}
+1620|Natchnienie, {1}: jest nowy sposób (+1 wiedzy).
+1621|Natchnienie, {1}: dziś podwójna praca.
+1622|{1} ma wszystkiego dość, dąsa się i nie pracuje.
+1623|{1} wpada w gniew i tłucze w kamienie.
+1624|Atakuje {1}
+1625|{1} grozi w gniewie.
+1626|{1} wpada w gniew, zaczyna się bójka, drugą stroną jest {2}!
+1627|{1} nie daje już rady i płacze przy ogniu.
+1628|{1} rzuca wszystko i ucieka do lasu!
+1629|{1} zajada smutki: znika {2} jedzenia.
+1630|Utrata panowania ({1})
+1631|odchodzi z plemienia
+1632|Wraca do siebie.
+1633|{1} dochodzi do siebie i wraca do pracy.
+1634|Pociecha, przychodzi {1}
+1635|Pociesza ({1})
+1636|{1} podchodzi i pociesza.
+1637|Zabawa z dzieckiem ({1})
+1638|Zabawa z mamą lub tatą
+1639|Czas we dwoje ({1})
+1640|Rozmowa ({1})
+1641|Teraz razem w parze ({1})
+1642|Teraz razem w parze: {1}.
+1643|Rodzi się dziecko, {1}
+1644|Rodzi się dziecko, {1}.
+1645|Rodzi się rodzeństwo, {1}
+1646|Matka: {1}, ojciec: {2}.
+1647|Nowa umiejętność: {2}, uczy {1}.
+1648|Odchodzi druga połowa, {1}
+1649|Śmierć drugiej połowy, {1}
+1650|Odchodzi dziecko, {1}
+1651|Śmierć dziecka, {1}
+1652|odchodzi {1}
+1653|umiera {1}
+1654|Ojciec 
+1655|Ma marzenie: {1}.
+1656|Marzenie zgasło
+1657|Marzenie spełnione: {1}
+1658|Marzenie spełnione: {1}.
+1659|Spełnione marzenie, {1}: {2}.
+1660|{1} {1:ubranie|ubrania|ubrań}, {2} {2:kożuch|kożuchy|kożuchów} · {3} {3:mieszkaniec|mieszkańców|mieszkańców}
+1661|26 grudnia 2026
+1662|Projekt i wykonanie
+1663|Muzyka i dźwięki
+1664|Melodie napisano specjalnie do tej gry. Nagrania instrumentów: Versilian Community Sample Library (domena publiczna, CC0).
+1665|Silnik gry
+1666|Godot Engine · Juan Linietsky, Ariel Manzur i współtwórcy
+1667|Modele 3D
+1668|Blender
+1669|Krój tytułów
+1670|Skranji · Font Diner. Dodano tureckie litery.
+1671|Możesz napisać na adres {1}.
+1672|Możesz napisać na adres e-mail podany w danych kontaktowych twórcy na stronie Stone Age Village w Google Play.
+1673|W skrócie
+1674|Stone Age Village nie zbiera żadnych twoich danych osobowych i nie wysyła twórcy żadnych informacji. W grze nie ma kont, reklam, śledzenia ani narzędzi statystycznych. Działa bez internetu.
+1675|Czego dotyczy
+1676|Ta polityka dotyczy wersji na Androida i do przeglądarki gry Stone Age Village: Tribe Sim, której twórcą jest {1}.
+1677|Co jest zapisywane na urządzeniu
+1678|Zapis wioski, miejsca zapisu, ustawienia, punkty dziedzictwa i osiągnięcia są przechowywane tylko na twoim urządzeniu, w pamięci samej gry. Twórca ich nie widzi.
+1679|Uprawnienia
+1680|Jedynym uprawnieniem wersji na Androida są wibracje; nie dają one dostępu do żadnych informacji i można je wyłączyć w Opcjach gry. Nie ma uprawnień do internetu, lokalizacji, aparatu, mikrofonu, kontaktów ani plików.
+1681|Co dzieje się tylko na twoje życzenie
+1682|Gdy w trybie zdjęć naciśniesz Zapisz, obraz twojej wioski trafi do folderu Obrazy.
+1683|Gdy naciśniesz Utwórz kopię, twoje zapisy zostaną skopiowane do schowka jako kod i zapisane w folderze Pobrane. Kod zawiera tylko zapisy gry i ustawienia.
+1684|Gdy naciśniesz Przywróć, zostanie odczytany tylko tekst, który jest wtedy w schowku, albo wybrany przez ciebie plik.
+1685|Usługi Google
+1686|Jeśli kopia zapasowa Google jest włączona, Android może zapisać kopię twojej gry na twoim koncie Google. Twórca nie ma dostępu do tej kopii. Możesz ją wyłączyć w ustawieniach kopii zapasowej telefonu.
+1687|Gdy pobierasz grę z Google Play, płatność obsługuje Google; twórca nie widzi danych twojej karty. Jeśli udostępnianie danych o użyciu i diagnostyce jest włączone, Google może pokazać twórcy techniczne informacje o awariach, bez ujawniania, kim jesteś.
+1688|Obejmuje je polityka prywatności Google: policies.google.com/privacy
+1689|Wersja w przeglądarce
+1690|Wersja w przeglądarce działa na GitHub Pages. GitHub zapisuje adresy IP odwiedzających ze względów bezpieczeństwa; twórca nie widzi tych zapisów. Gra nie używa plików cookie; twoje zapisy zostają w pamięci przeglądarki. Polityka GitHub: docs.github.com (GitHub Privacy Statement)
+1691|Dzieci
+1692|Gra nie zbiera danych osobowych od nikogo, także od dzieci. Nie ma w niej czatu, reklam ani zakupów.
+1693|Przechowywanie i usuwanie
+1694|Twórca nie ma żadnych twoich danych, więc nie ma czego usuwać. Odinstalowanie aplikacji usuwa zapisy z urządzenia; w przeglądarce wystarczy wyczyścić dane strony.
+1695|Pliki zapisane w folderach Obrazy i Pobrane zostają u ciebie i możesz je samodzielnie usunąć. Kopię Google usuniesz ze swojego konta Google.
+1696|Bezpieczeństwo
+1697|Gra nie wysyła informacji poza urządzenie, więc twoje zapisy chronią zabezpieczenia telefonu. Jeśli udostępnisz kod kopii, każdy, kto go dostanie, otworzy twoją wioskę.
+1698|Zmiany
+1699|Jeśli ta polityka się zmieni, nowy tekst i jego data pojawią się na tej stronie i w grze.
+1700|Kontakt
+1701|Pytania o prywatność: 
+1702| Jeśli napiszesz, twój adres e-mail posłuży tylko do odpowiedzi.
+1704|docs.github.com (GitHub Privacy Statement)
+1707|O grze
+1708|Twórcy
+1709|Prywatność
+1710|Licencje
+1711|Stone Age Village
+1712|Wersja {1}
+1713|Dziękujemy za grę.
+1714|Obowiązuje od: 
+1715|Stone Age Village korzysta z komponentów open source. Teksty licencji podano w angielskim oryginale, tak jak tego wymagają.
+1716|Godot Engine (MIT)
+1717|Krój Skranji (OFL 1.1)
+1718|Komponenty używane przez silnik
+1719|Teksty licencji tych komponentów
+1720|Godot Engine
+1721|Kotlin Standard Library (Android)\n© JetBrains s.r.o. i współtwórcy Kotlin Programming Language\nLicencja: Apache-2.0
+1722|Woda
+1723|Jagody
+1724|Pierwszą zimę {1:przetrwała|przetrwały|przetrwało} {1} {1:osoba|osoby|osób}.
+1725|Najwięcej opału dla ognia daje {1}: {2} opału.
+1726|Najwięcej na stół przynosi {1}: {2} jedzenia.
+1727|Nikogo nie straciliśmy.
+1728|Nie doczekali wiosny: {1}.
+1729|Nie doczekali wiosny: {1} i jeszcze {2} {2:osoba|osoby|osób}.
+1730|Twoja decyzja · {1}: “{2}”
+1731|Na początku {1:była|były|było} nas {1}, a wiosną jest nas {2}.
+1732|Wykop i fundament
+1733|Nastrój wszystkich +2
+1734|Starsi wybrali miejsce. Najpierw wykopie się ziemię, potem ułoży pierwszy rząd kamieni.
+1735|Kamienie fundamentu leżą na miejscu. Wieczorami wszyscy się tu teraz zbierają; budowla ma imię, zanim ją skończono: świątynia przodków.
+1736|Kamienny krąg
+1737|+6 kultury dziennie
+1738|Mur urośnie na trzy rzędy, a w środku stanie ława, na której usiądą wszyscy.
+1739|Krąg jest zamknięty. Głos kogoś, kto mówi w środku, dociera do dziecka na samym końcu.
+1740|Menhiry
+1741|Każda praca szybsza o 3%, +8 kultury dziennie
+1742|Dziesięć wielkich kamieni przyjedzie na saniach i stanie wewnątrz muru: po jednym dla każdego rodu.
+1743|Stoi wszystkie dziesięć kamieni. Każdy ród zna swój kamień i dotyka go, przechodząc obok.
+1744|Kamienie przodków i ołtarz
+1745|Obrzęd gwiazd każdego lata, +10 kultury dziennie
+1746|W środku staną dwa potężne kamienie. Dłuta z ostrzem z brązu wyryją na nich słońce i jelenia.
+1747|Dwa potężne kamienie patrzą w niebo, a między nimi płonie ogień ołtarza. Sąsiedzi zobaczyli dym z daleka i już są w drodze.
+1748|Średnio
+1749|Dużo
+1750|Dobra
+1751|Przyjaźń
+1752|Wiedza
+1753|Obóz
+1754|Wioska
+1755|Nad wodą
+1756|Przysyła ryby i sól.
+1757|Trzciniec
+1758|Biały Zdrój
+1759|Potoczek
+1760|Podgórze

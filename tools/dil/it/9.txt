@@ -1,0 +1,4 @@
+3907|nord
+3908|Piccolo
+3909|Gruppo di {1} {1:persona|persone} di nuovo in cammino: {2}.
+3910|e

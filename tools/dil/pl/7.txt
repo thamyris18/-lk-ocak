@@ -1,0 +1,318 @@
+3493|Nazwa wioski
+3494|Nazwa wioski: 
+3495|Anuluj
+3496|Namaluj to
+3497|Zacznij wiosnę
+3498|Trzy drogi do zwycięstwa
+3499|Rozumiem
+3500|Wystarczy jedna z nich, by wygrać grę.
+3501| Wszystkie trzy kończą się w epoce brązu.
+3502|Wejdź w nową epokę
+3503|{1} {1:osoba|osoby|osób}, {2} {2:zima|zimy|zim}. Nowe życie: {3}. {4}
+3504|W Rozwoju {1:jest|są|jest} jeszcze {1} {1:nowa rzecz|nowe rzeczy|nowych rzeczy}.  
+3505|Możliwe są teraz handel i sojusze z sąsiadami.
+3506|Ostatnie cele: kamienny pomnik, {1} kultury albo rok jedności ze wszystkimi sąsiadami.
+3507|Inna mapa
+3508|we własnym tempie
+3509|spokój, bez najazdów
+3510|zawsze srogie zimy
+3511|12 dużych zdobyczy
+3512|3 osoby, 3 najazdy
+3513|ta sama mapa dla wszystkich
+3514|nowa epoka w 20 dni
+3515|wymaga {1} {1:celu|celów|celów}
+3516|Wyblakłe scenariusze otwierają się za ukończone cele (teraz {1}).
+3517| Mniej chorób.
+3518| Obecna wioska zostanie w Zapisach.
+3519|Dziś ({1}): {2}, w ciągu {3} {3:dnia|dni|dni}.{4}\nTrudność: Normalnie. Obecna wioska zostanie w Zapisach.
+3520| Twój rekord: {1} {1:dzień|dni|dni}.
+3521|Punkty dziedzictwa: {1} (wybrano {2}) · tylko na tę grę
+3522|Koniec samouczka. Plemię jest teraz twoje! Cele są w panelu Plemię.
+3523|Świetnie!
+3524|zbieracza
+3525|kamieniarza
+3526|rolnika
+3527|rębacza
+3528|Jeden nosiwoda to za mało. Otwórz Zajęcia i dodaj jeszcze jednego przyciskiem +.
+3529|Wybierz {1}: {2}.
+3530|Chatę
+3531|Wybierz Pole: najmniejsze to {1}, większe kosztują więcej.
+3532|Pole jest gotowe. Teraz przydziel rolnika w Zajęciach.
+3533|Pole powstaje. Gdy będzie gotowe, przydziel rolnika w Zajęciach.
+3534|Naciśnij + w wierszu Kamieniarz.
+3535|Naciśnij + w wierszu Rolnik.
+3536|Pole powstaje. Gdy będzie gotowe, w wierszu Rolnik pojawi się +.
+3537|Naciśnij + w wierszu Nosiwoda.
+3538|Najpierw odejmij jednego {1} przyciskiem −, potem dodaj nosiwodę przyciskiem +.
+3539|Zamknij panel, 
+3540|· jeszcze {1} {1:zadanie|zadania|zadań}
+3541|{1} prosi o coś: {2}
+3542|Daj
+3543| coraz bliżej
+3544|Dokończ drewutnię
+3545|Zbuduj drewutnię
+3546|+2 wiedzy
+3547|Historia: {1}
+3548|Epos: {1}
+3549|+{1} chwały
+3550|+{1} wiedzy
+3551|+1 wiedzy
+3552|Księga historii
+3553|Drużyna nie może wyruszyć: {1}.
+3554|Na razie spokojne dni
+3555|Historie zaczynają się w mezolicie
+3556|Zdobyte: 
+3557|Gdy w wiosce wydarzy się coś nowego, zobaczysz to tutaj.
+3558|Nie spisano jeszcze żadnej historii.
+3559|Epos: {1} · chwała {2}/{3}
+3560|Cele wioski
+3561|Zmienne cele (po ukończeniu przychodzi nowy)
+3562|gdy skończy się zima
+3563|{1} {1:cel ukończony|cele ukończone|celów ukończonych}
+3564|W nowej epoce {1:czeka|czekają|czeka} jeszcze {1} {1:cel|cele|celów}.
+3565|Postaw kamienny pomnik
+3566|Postaw kamienny pomnik (w epoce brązu)
+3567|Zdobądź {1} kultury{2}{3}
+3568| (liczy się w epoce brązu)
+3569| · {1} {1:dzień|dni|dni} w tym tempie
+3570|Zwycięstwo jedności osiągnięte
+3571|Wszyscy sąsiedzi to sojusznicy · jeszcze {1} {1:dzień|dni|dni}, jeśli to przetrwa
+3572|Zawrzyj sojusz ze wszystkimi sąsiadami i utrzymaj go przez rok
+3573|Odkryte miejsca
+3574|{1} · kierunek {2}
+3575|Ściany są pomalowane: codziennie daje kulturę.
+3577|Witaj z powrotem
+3578|Graj dalej
+3579|Kupiec
+3580|Kupiec tu jest: handluj
+3581|Co mam teraz zrobić?
+3582|Zwiady
+3583|Osiągnięcia
+3584|{1}: ukończ łącznie {2} {2:cel|cele|celów} (teraz {3}).
+3585|Stan
+3586|Sąsiedzi
+3587|Reguły
+3588|Czyny
+3589|Wioska nazywa się teraz {1}.
+3590|Nowe imię, dotąd {1}
+3591|Ktoś w wiosce nosi już to imię.
+3592|Zacznij tutaj
+3593|Przenieś się tutaj
+3594|Inne miejsce
+3595|Wyślij karawanę
+3596|Zmień nazwę
+3597|Nowa nazwa wioski
+3598|Wszyscy
+3599|Dzieci
+3600|Dorośli
+3601|Starsi
+3602|Chorzy
+3603|{1} i jeszcze {2} {2:osoba|osoby|osób}
+3604|W tej grupie nie ma nikogo.
+3605|{1} {1:osoba|osoby|osób} · miejsca w chatach: {2} · {3} {3:kobieta|kobiety|kobiet}, {4} {4:mężczyzna|mężczyzn|mężczyzn}
+3606|Wódz · 
+3607|wiek {1} · {2}
+3608|Dzień {1} · {2} · {3}
+3609|{1} {1:mieszkaniec|mieszkańców|mieszkańców} · jedzenia na {2} {2:dzień|dni|dni} · zagrożenie: {3}
+3610|Cel scenariusza: {1} ({2}/{3})
+3611|Ostatnie wydarzenia:
+3612|· Dzień {1}: {2}
+3613|Wielkie wydarzenie · 
+3614|Dziedzictwo plemienia
+3615|Wygrana: {1}!
+3616|Czas minął: {1}
+3617|Wioska żyła {1} {1:dzień|dni|dni} (rok {2}) · {3}
+3618|Mieszkańcy {1} (najwięcej {2}) · {3}
+3619|{1} {1:cel|cele|celów} · {2} {2:odkrycie|odkrycia|odkryć} · {3} {3:duża zdobycz|duże zdobycze|dużych zdobyczy} · {4} kultury{5}
+3620| (zwycięstwo kultury)
+3621| (zwycięstwo jedności)
+3622|{1} {1:odparty najazd|odparte najazdy|odpartych najazdów} · {2} {2:wymiana|wymiany|wymian} · {3} {3:przybysz|przybyszy|przybyszy} · {4} {4:strata|straty|strat}
+3623|Epos się zaczął: {1:czeka|czekają|czeka} na ciebie {1} {1:wielkie dzieło|wielkie dzieła|wielkich dzieł}. Każde przynosi chwałę i podnosi miano plemienia. Wszystkie są w Plemię › Stan.
+3624|Jeśli chcesz, możesz dalej grać tą wioską.
+3625|\nPunkty dziedzictwa: +{1} (razem {2}). W następnej grze możesz wybrać za nie ułatwienie.
+3626|\nDzisiejszy cel ukończony w {1} {1:dzień|dni|dni}. Twój rekord: {2} {2:dzień|dni|dni}.
+3627|Nie ma teraz kupca.
+3628|Zostaje jeszcze {1} {1:dzień|dni|dni}. Ma rudę miedzi i nowe nasiona.
+3629|Handel
+3630|masz {1}
+3631|nasiona · 
+3632|{1:został|zostały|zostało} {1} {1:raz|razy|razy}
+3633|Nie udało się przywrócić
+3634|Wróciła część kopii
+3635|Kopia przywrócona
+3636|Wróciły ustawienia i osiągnięcia; w kopii nie było wioski.
+3637|Nie udało się zachować obecnej wioski
+3638|{1} · dzień {2} · {3} {3:osoba|osoby|osób}\nW telefonie mogło zabraknąć miejsca. Jeśli pójdziesz dalej, tej wioski nie da się już otworzyć.
+3639|Mimo to dalej
+3640|Nie udało się otworzyć tego zapisu.
+3641|Kopia
+3642|Statystyki
+3643|Tryb zdjęć
+3644|Kopia zapasowa
+3645|Jeśli odinstalujesz aplikację, zapisy też znikną. Co jakiś czas rób kopię: wioska, miejsca zapisu, punkty dziedzictwa i osiągnięcia mieszczą się w jednym kodzie; trafia on do schowka i do folderu Pobrane. Aby przenieść tu wioskę z przeglądarki, zrób tam kopię, skopiuj kod i naciśnij tutaj “Przywróć z kodu w schowku”.
+3646|Przeglądarki w telefonach mogą usuwać zapisy stron dawno nieotwieranych. Co jakiś czas rób kopię: wioska, miejsca zapisu, punkty dziedzictwa i osiągnięcia pobiorą się w jednym pliku, a ten sam kod trafi do schowka. Przyda się też, gdy zmienisz telefon.
+3647| Minione pory roku też tam są; jeśli wioska jest bardzo duża, tylko w pliku.
+3648|Zrób kopię (pobierz plik)
+3649|Przywróć z pliku
+3650|Przywróć z kodu w schowku
+3651|Wszyscy do broni! Praca stanęła, mieszkańcy walczą.
+3652|Mieszkańcy wrócili do pracy; walczą tylko łowcy.
+3653|{1} · wiek {2}{3}
+3654|druga połowa {1}
+3655|ojciec
+3656|dzieci 
+3657|Rodzina: {1}
+3658|W głębi serca: {1}{2}
+3659| · załamanie: 
+3660|Marzenie: {1}
+3661|W myślach: 
+3662|Przyjaźnie: {1}
+3663|Przyjaźnie: jeszcze brak
+3664|Nie rozmawia z: {1} (w pobliżu pracuje wolniej)
+3665|Pracuje teraz obok bliskiej osoby: o 10% szybciej.
+3666|Dziennik jest jeszcze pusty.
+3667|Próba: tu nic się nie zapisuje.
+3668|Wioska zapisuje się sama. Miejsca są na osobne wioski.
+3669|Wróć do zapisanej wioski
+3670|Zacznij nową grę z zapisem
+3671|Wczytaj
+3672|Wczytano miejsce {1}.
+3673|Zapisano w miejscu {1}.
+3674|Plemię się rozproszyło: nie ma wioski do zapisania.
+3675|Nie udało się zapisać! W telefonie mogło zabraknąć miejsca.
+3676|Zastąpić miejsce {1}?
+3677|Wioska z tego miejsca zniknie: {1}\nZastąpi ją: {2} · dzień {3} · {4} {4:osoba|osoby|osób}
+3678|Zastąp
+3679|Cofnij czas
+3680|Zapisuje się samo na początku każdej pory roku. Jeśli cofniesz czas, obecna wioska też tu zostanie.
+3681|Zapisuje się samo na początku każdej pory roku. Pierwszy zapis powstanie przy pierwszej zmianie pory roku.
+3682|Porzucona wioska
+3683|{1}, początek
+3684|{1} · {2}rok {3}, dzień {4} · {5} {5:osoba|osoby|osób}
+3685|Wróć
+3686|{1}: czas cofnięty.
+3687|Interfejs
+3688|Duży
+3689|Tekst
+3690|Bardzo duży
+3691|Pasek informacji
+3692|Tylko ważne wiadomości
+3693|Muzyka
+3694|Wył.
+3695|Strzałki na brzegach ekranu
+3696|Dźwięki
+3697|Pauza po wyjściu z gry
+3698|Zwalniaj w panelach i przy zagrożeniu
+3699|Wibracje
+3700|Oszczędzanie baterii (30 klatek)
+3701|Ciemne noce
+3702|Efekty wizualne
+3703|Rady
+3704|Długie cienie
+3705|Blask ognia także w dzień
+3706|Pomoc dla nierozróżniających czerwieni i zieleni
+3707|Dzień {1} · {2} · najwięcej {3} {3:osoba|osoby|osób}
+3708|{1} {1:odkrycie|odkrycia|odkryć} · {2} {2:cel|cele|celów} · {3} {3:duża zdobycz|duże zdobycze|dużych zdobyczy} · {4} {4:odparty najazd|odparte najazdy|odpartych najazdów} · {5} {5:wymiana|wymiany|wymian} · {6} {6:przybysz|przybyszy|przybyszy}
+3709|Bez strat.
+3710|Straty ({1}): {2}
+3711|przed zapisami
+3712| (najwięcej {1})
+3713|Wykres pojawi się po kilku dniach.
+3714|{1} · {2} {2:osoba|osoby|osób} · kierunek {3}
+3715|Sojusznik
+3716|Relacje
+3717|my {1}, oni {2}
+3718|Szlak handlowy otwarty: karawana za {1} {1:dzień|dni|dni}
+3719|Dar: 20 jedzenia
+3720|Pokój: 30 jedzenia, 10 skóry
+3721|Szlak handlowy
+3722|Sojusz
+3723|{1} {1:plemię nieodkryte|plemiona nieodkryte|plemion nieodkrytych}: wyślij zwiadowców albo wyprawę w rogi mapy.
+3724|Najazdy przychodzą od najbardziej wrogiego sąsiada; gdy wszyscy są przyjaźni, przychodzi tylko wielki najazd.
+3725|\nSzlak handlowy: targ + 40 drewna, 30 kamienia. Sojusz: relacje {1}+, 40 jedzenia, 10 skóry, 2 rudy miedzi. Jedność: {2}/{3} {3:sojusznik|sojuszników|sojuszników}{4}.
+3726| ({1} {1:dzień|dni|dni} do zwycięstwa jedności)
+3727| (zwycięstwo jedności, gdy w epoce brązu wszyscy są sojusznikami przez rok)
+3728|Dotknij jeszcze raz, by zaatakować plemię {1}. Jeśli przegramy, zginie jeden lub dwóch wojowników.
+3729|Wiek: {1} {1:dziecko|dzieci|dzieci} · {2} {2:dorosły|dorosłych|dorosłych} · {3} {3:starsza osoba|starsze osoby|starszych osób}{4}
+3730| · najwyższy wiek: {1} ({2})
+3731|Wódz i ród
+3732|Wódz: {1}, wiek {2}{3} · {4}
+3733|Plemię nie ma wodza: wybierze nowego.
+3734|Wódz jest na wyprawie albo nie został jeszcze wybrany.
+3735|{1} (od dnia {2})
+3736|{1} (dni {2}–{3})
+3737|Prawa
+3738|Ustanów to prawo (na zawsze)
+3739|można ustanowić nowe prawo
+3740|{1} {1:dzień|dni|dni} do nowego prawa
+3741|Z każdej pary wybiera się jedno, a prawa nie można cofnąć. Ustanowiono {1} / {2} · {3}.
+3742|nowe miejsce otworzy się w następnej epoce
+3743| · nasze prawo
+3744|Nasze prawo (od dnia {1}).
+3745|Obróć telefon na bok
+3746|W Stone Age Village gra się poziomo.
+3747|Magazyn jest pełny, brak miejsca: {1}. Zbuduj nowy magazyn{2}.
+3748|Płoty, mury
+3749|Budynki
+3750|Oznaczone
+3751|{1} do rozbiórki: przyjdą mieszkańcy bez zajęcia.
+3752|Rozbiórka skończona ({1}), materiały leżą na ziemi.
+3753|{1} {1:inny|inne|innych}
+3754|Mur wzmocniony: {1}.
+3755|Postaw kamienny pomnik: {1} drewna, {2} kamienia, {3} {3:sztabka|sztabki|sztabek} brązu.
+3756|Postawiony
+3757|Możesz go teraz postawić
+3758|Otwiera się w epoce brązu
+3759|Zdobądź {1} kultury: odprawiaj obrzędy, stawiaj totemy i menhiry.
+3760|Ukończono
+3761|\n{1} {1:dzień|dni|dni} w tym tempie
+3762|Jedność
+3763|Zawrzyj sojusz ze wszystkimi sąsiadami i utrzymaj go przez rok.
+3764|{1:został|zostały|zostało} {1} {1:dzień|dni|dni}
+3765|{1} / {2} {2:sojusznik|sojuszników|sojuszników}
+3766|O kulturę i sąsiadów możesz zadbać od razu.
+3767|Idź tą drogą, która pasuje do twojej wioski.
+3768|Miele ziarno
+3769|Idzie do żaren
+3770|zmielona pierwsza mąka
+3771|Piecze chleb
+3772|Idzie do pieca
+3773|upieczony pierwszy chleb
+3774|Suszy mięso i ryby
+3775|Idzie do suszarni
+3776|wysuszone pierwsze mięso
+3777|Wytapia i odlewa rudę
+3778|Idzie do huty
+3779|odlana pierwsza sztabka
+3780|Tka tkaninę
+3781|Idzie do krosna
+3782|utkana pierwsza tkanina
+3783|Naciąga i skrobie surową skórę
+3784|Idzie do garbarni
+3785|wyprawiona pierwsza skóra
+3786|Piec potrzebuje opału
+3787|Brak mąki: zbuduj żarna
+3788|Huta potrzebuje opału
+3789|odłożone na odkrycie {1} ({2}/{3})
+3790|czeka na ziarno (będzie po żniwach)
+3791|czeka na opał
+3792|czeka na mąkę
+3793|czeka na surowe skóry (dają je łowy)
+3794|czeka na mięso i ryby
+3795|czeka na rudę miedzi (ze złoża lub od kupca)
+3796|czeka na włókno (pole lnu lub bawełny)
+3797|mąki wystarczy
+3798|jedzenia wystarczy, ziarno zostaje na później
+3799|opał odłożony dla ogniska
+3800|skóry wystarczy
+3801|dzisiejsze mięso idzie na stół
+3802|suszonego mięsa wystarczy
+3803|sztabek wystarczy
+3804|tkanin wystarczy
+3805|czeka na robotnika
+3806|{1} ziarna · {2} / {3} mąki · {4}
+3807|{1} mąki · 4 mąki + 1 opału = 6 jedzenia · {2}
+3808|{1} surowego mięsa i ryb · {2} suszonego mięsa (nie psuje się) · {3}
+3809|{1} rudy miedzi, {2} cyny · {3} miedzi, {4} {4:sztabka|sztabki|sztabek} brązu · {5}
+3810|{1} włókna · {2} tkanin · {3}
+3811|{1} surowych skór · {2} skóry · {3}

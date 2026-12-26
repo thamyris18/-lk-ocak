@@ -1,0 +1,512 @@
+2340|Namaluj tę noc na ścianach: zdobądź 50 kultury
+2341|Młode pobiegło i wtuliło się w matkę. Stara lwica długo patrzyła na drużynę. Nikt się nie poruszył. Potem odwróciła głowę i weszła do legowiska. {u} szepcze: “Poznała nas”.
+2342|Co roku zostawiajmy jej część mięsa
+2343|Obiecaliśmy co roku zostawiać Czarnej Łapie część mięsa.
+2344|Obiecana część: przynieś 3 zdobycze
+2345|Namalujmy tę noc na ścianach
+2346|Namalowaliśmy na ścianach noc, w którą spotkaliśmy lwicę.
+2347|Zdobądź 50 kultury na malunki ścienne
+2348|Cichy strażnik
+2349|Zimą do wioski zbliżyła się pierwsza wataha. Z ciemności dobiegł tamten dawny ryk i wilki się rozpierzchły. Czarna Łapa pilnuje teraz naszej granicy.
+2350|Skóra Czarnej Łapy
+2351|Wielka czarna skóra zawisła w chacie łowców. Młodzi nie ruszą na łowy, dopóki jej nie dotkną. {u} wypuszcza lwiątka za górą, własnymi rękami.
+2352|Zostawcie część mięsa dla ciemności
+2353|Czarna Łapa została cichym strażnikiem naszej granicy. Wilki przychodzą rzadziej.
+2354|Zaśpiewajcie pieśń łowców
+2355|Skóra Czarnej Łapy dodaje łowcom sił.
+2356|Odciski dłoni
+2357|Dłonie na ścianie
+2358|{c} odkrywa w zabawie jamę między skałami. Jej ścianę pokrywają setki czerwonych odcisków dłoni. Małej dłoni na samym dole brakuje najmniejszego palca. {y} słyszy o tym i chowa rękę: jej też go brakuje.
+2359|Zapalmy pochodnię i wejdźmy
+2360|Ruszyliśmy szukać jamy pełnej odcisków dłoni.
+2361|Wyślij drużynę do jaskini odcisków dłoni
+2362|Nie zakłócajmy spokoju dawnych ludzi
+2363|Ułożyliśmy kamienie u wejścia do jaskini i zostawiliśmy dawnych ludzi w spokoju.
+2364|Co mówi farba
+2365|W świetle pochodni obrazy ułożyły się w całość: najpierw wioska, potem wzbierająca rzeka, uciekający ludzie, a na końcu kamień z narysowanym kiełkiem. {y} przykłada drżącą dłoń do małego odcisku. Pasuje idealnie.
+2366|Szukajmy kamienia z kiełkiem
+2367|Ruszyliśmy szukać kamienia z kiełkiem.
+2368|Wyślij drużynę do kamienia z kiełkiem
+2369|Najpierw zostawmy własne dłonie
+2370|Zostawiliśmy odciski własnych dłoni obok dawnych.
+2371|Zdobądź 40 kultury za odciski dłoni
+2372|Pod kamieniem
+2373|Pod kamieniem z kiełkiem był garnek zalepiony gliną, pełen nasion. Na glinie widać jeszcze jeden mały odcisk dłoni. Ktoś ukrył go po to, by kiedyś został znaleziony.
+2374|Gdy nasza farba wyschła, rozległ się krzyk, to {c}: wszystkie dawne dłonie wskazują w jedną stronę! W tamtym kierunku stał kamień z narysowanym kiełkiem, a pod nim garnek zalepiony gliną. Był pełen nasion.
+2375|Zasiejmy te nasiona na własnym polu
+2376|Zasialiśmy nasiona dawnych ludzi na naszym polu.
+2377|Zbierz 3 razy plony z nasion dawnych ludzi
+2378|Dajmy połowę sąsiadom
+2379|Podzieliliśmy się nasionami dawnych ludzi z sąsiednimi ogniskami.
+2380|Odłóż 100 jedzenia na ucztę nasion
+2381|Brakujący palec
+2382|{y} wreszcie opowiada tę historię: “Tej nocy, gdy wylała rzeka, matka wyniosła mnie z tej jaskini na plecach. Wtedy ubył mi palec. Zawsze powtarzała: zostaw znak, żeby móc znaleźć drogę powrotną”. Nikt przy ogniu się nie odezwał.
+2383|Pomalujmy jaskinię na nowo
+2384|Odnowiliśmy ochrą wyblakłe odciski dłoni.
+2385|Pieśni ochry: zdobądź 60 kultury
+2386|Wznieśmy kamień dla tej matki
+2387|Wznieśliśmy kamień matek u wejścia do jaskini.
+2388|Odłóż 90 kamienia na kamień matek
+2389|Nowe dłonie
+2390|Cała wioska zebrała się w jaskini. Wszyscy, od najstarszych po najmłodszych, zanurzyli dłoń w farbie i przycisnęli do ściany. {y} idzie na końcu i zostawia odcisk obok dłoni matki.
+2391|Cała wioska zebrała się w jaskini, przyszli też sąsiedzi, którym daliśmy nasiona. Każdy przycisnął dłoń do ściany; są tam teraz dłonie trzech ognisk. {y} zostawia odcisk obok dłoni matki.
+2392|Niech każdy noworodek też zostawi odcisk
+2393|Dłoń każdego noworodka odciska się na ścianie jaskini. Nikt nie zostanie zapomniany.
+2394|Droga cienia
+2395|{c} co rano kładzie kamyk tam, gdzie sięga cień menhiru. Przez rok kamyki nakreśliły ten sam łuk i zawróciły. Szaman był przejęty: “Jeśli słońce ma swoją drogę, musi mieć też dom”.
+2396|Zbudujmy słońcu dom z kamienia
+2397|Postanowiliśmy zbudować dla słońca kamienny krąg.
+2398|Zaznacz palikami miejsce kręgu
+2399|Kamienie bardziej przydadzą się na polach
+2400|Porzuciliśmy krąg i zanieśliśmy kamienie na pola.
+2401|Który kamień?
+2402|Paliki wbite, sznury naciągnięte. Teraz potrzeba kamienia. W pobliżu jest dużo szarych skał. Ale {y} pamięta z dzieciństwa niebieskie kamienie na dalekim zboczu, które uderzone dźwięczą.
+2403|Wystarczą szare skały z okolicy
+2404|Wybraliśmy na krąg szare skały.
+2405|Odłóż 220 kamienia na krąg
+2406|Znajdźmy dźwięczące niebieskie kamienie
+2407|Ruszyliśmy szukać niebieskich kamieni na dalekim zboczu.
+2408|Wyślij drużynę na zbocze niebieskich kamieni
+2409|Kroczące kamienie
+2410|Nawet najmniejszy kamień jest cięższy od dziesięciu ludzi. Mistrzowie chcą sań i natłuszczonych bali. Młodzi chcą ciągnąć ramię w ramię; ułożyli nawet do tego pieśń.
+2411|Zróbcie sanie i bale
+2412|Przewieźliśmy kamienie na saniach.
+2413|Odłóż 240 kamienia na nasyp
+2414|Ciągnijmy wszyscy razem
+2415|Ciągnęliśmy kamienie ramię w ramię, śpiewając.
+2416|Pieśni ciągnących kamienie: zdobądź 80 kultury
+2417|Ciekawscy sąsiedzi
+2418|Na wieść, że kamienie chodzą, przyszli ludzie z dalekich ognisk. Jedni przynieśli sznury, inni jedzenie. Ktoś zapytał: “Słońce wschodzi dla nas wszystkich. Czy jeden kamień mógłby być nasz?”
+2419|Krąg należy do wszystkich
+2420|Każdy sąsiad postawił w kręgu kamień.
+2421|Odpraw 2 rytuały w kręgu
+2422|Ten krąg należy do naszego rodu
+2423|Wznieśliśmy krąg tylko dla naszego rodu.
+2424|Pierwsze światło
+2425|W najdłuższy dzień roku wszyscy czekali w ciemności. Słońce wzeszło dokładnie między dwoma kamieniami i oświetliło ołtarz pośrodku. {c} szepcze: “Wróciło do domu”.
+2426|W najdłuższy dzień roku wszyscy czekali w ciemności. Słońce wzeszło dokładnie między dwoma kamieniami; niebieskie kamienie, ogrzewając się, dźwięczały jeden po drugim. {c} szepcze: “Wróciło do domu”.
+2427|Powitajcie słońce
+2428|Kamienny krąg jest ukończony. Codziennie daje kulturę.
+2429|Posłuchajcie pieśni kamieni
+2430|Dźwięczący kamienny krąg jest ukończony. Codziennie daje dużo kultury.
+2431|Topniejący lód
+2432|Zimna woda w środku lata
+2433|W środku lata strumień jest lodowaty i mętny. Nosiwody mówią, że codziennie podnosi się o palec. {y} spogląda ku górze: “Topnieje wielka zima”.
+2434|Chodźmy do źródła
+2435|Ruszyliśmy szukać źródła zimnej wody.
+2436|Wyślij drużynę do ściany lodu
+2437|Strumień zna swoją drogę
+2438|Zostawiliśmy wzbierającą wodę samej sobie.
+2439|Jezioro za lodem
+2440|U wylotu doliny stoi ogromna ściana lodu. Za nią zebrało się jezioro bez końca, a ściana pęka. Pewnego dnia runie i cała ta woda spłynie doliną.
+2441|Wykopmy wodzie nową drogę
+2442|Wykopaliśmy kanał, by odwrócić wodę od wioski.
+2443|Odłóż 240 drewna na umocnienie kanału
+2444|Przenieśmy zapasy wyżej
+2445|Przenieśliśmy zapasy do nowego magazynu na wzniesieniu.
+2446|Zbuduj nowy magazyn
+2447|Trzask
+2448|Nocą od góry dobiegł dźwięk jak grzmot, choć nie było chmur. Ściana lodu się poruszyła. Czas się kończy, wioska się boi.
+2449|Wszyscy do pracy
+2450|Pracowaliśmy dniem i nocą.
+2451|Odłóż 240 kamienia na wał
+2452|Uspokójmy ducha góry
+2453|Odprawiliśmy obrzędy dla ducha góry.
+2454|Odpraw 2 rytuały dla góry
+2455|Woda nadchodzi
+2456|Ściana runęła o świcie. Woda nadeszła jak brunatna góra, skręciła w nasz kanał i z hukiem przeszła obok wioski. Nikt nie ma nawet zadrapania. W dolinie jest teraz nowe jezioro.
+2457|Ściana runęła o świcie. Woda zalała dolinę, ale zapasy były wysoko i wszyscy dotarli na wzgórze. Gdy opadła, zostawiła miękką, czarną jak noc ziemię.
+2458|Rozrzućmy muł po polach
+2459|Rozrzuciliśmy po polach czarną ziemię z powodzi.
+2460|Zbierz 6 razy plony z czarnej ziemi
+2461|Wpuśćmy ryby do nowego jeziora
+2462|Zanieśliśmy w sieciach ryby do nowego jeziora.
+2463|Złów 30 ryb w nowym jeziorze
+2464|Nowa ziemia
+2465|Lód zostawił po sobie nagą dolinę. Tej wiosny wyrosła tam pierwsza trawa. {y} kruszy w dłoni czarną ziemię: “Zima spłaciła swój dług”.
+2466|Nowe jezioro
+2467|Tej wiosny w nowym jeziorze roi się od ryb. Nawet żurawie zmieniły drogę i siadły na jego brzegu. {y} śmieje się: “Zima spłaciła swój dług”.
+2468|Podziękujcie ziemi
+2469|Czarna ziemia użyźniła nasze pola.
+2470|Podziękujcie wodzie
+2471|Jezioro, które zostawił lód, jest pełne ryb.
+2472|Milczący pasterz
+2473|Fujarka na grani
+2474|O zmierzchu zza grani dobiegł dźwięk fujarki. Młody pasterz z dwudziestoma kozami stanął przed wioską. Pytaliśmy o imię i ojczyznę. Nie było odpowiedzi, tylko muzyka.
+2475|Zaprośmy pasterza do ognia
+2476|Zaprosiliśmy do ognia pasterza, który nie mówi.
+2477|Odłóż 90 jedzenia dla pasterza i stada
+2478|Milczący pasterz odszedł przed świtem; melodia została w wiosce.
+2479|Mówiące melodie
+2480|Od wielu dni ani słowa, ale {c} zauważa: każda melodia coś mówi. Jedna znaczy woda, inna wilk, jeszcze inna matka. Ostatniej nocy do rana brzmiała ta sama: wilk, wilk, matka.
+2481|Chodźmy tam, skąd przyszedł pasterz
+2482|Wysłaliśmy drużynę tam, skąd przyszedł milczący pasterz.
+2483|Wyślij drużynę za grań
+2484|Nauczmy się mowy melodii
+2485|Dzieci nauczyły się melodii pasterza, jednej po drugiej.
+2486|Zdobądź 70 kultury, ucząc się melodii
+2487|Na imię Alaz
+2488|Zapytaliśmy melodiami, których się nauczyliśmy, i odpowiedź przyszła w muzyce. Na imię: Alaz. Wilki napadły na zagrodę; matka powiedziała “ratuj stado” i odesłała swoje dziecko. Trzy dni marszu bez oglądania się za siebie.
+2489|Zniszczona zagroda
+2490|Drużyna znalazła za granią zniszczoną zagrodę, a na jej bramie złamaną fujarkę: fujarkę matki. Na jej widok młody pasterz po raz pierwszy zapłakał. Na fujarce wyryto imię: Alaz.
+2491|Zbudujmy tu zagrodę dla stada
+2492|Zrobiliśmy w wiosce miejsce dla kóz Alaz.
+2493|Zbuduj zagrodę dla stada Alaz
+2494|Odłóż 150 drewna na zagrodę
+2495|Ruszmy na wilki
+2496|Ruszyliśmy na łowy na wilki, przed którymi ucieka Alaz.
+2497|Przynieś 5 zdobyczy, by odciąć wilki
+2498|Noc wilków
+2499|Wilki złapały trop i przyszły. Alaz staje przed płotem i gra tamtą melodię. Kozy ustawiły się w rzędzie bez dźwięku. Wilki długo słuchały, potem zawróciły i odeszły. Nikt nie śmiał odetchnąć.
+2500|Naucz tej melodii dzieci
+2501|Dzieci znają już melodię wilków, uczy ich Alaz.
+2502|Melodia wilków: zdobądź 90 kultury
+2503|Rozpalajmy co noc ogień i słuchajmy
+2504|Nocami rozpalaliśmy ogień przy zagrodzie i słuchaliśmy, jak gra Alaz.
+2505|Odłóż 170 drewna na ogień przy zagrodzie
+2506|Pierwsze słowo
+2507|Pewnego ranka {c} dmucha w fujarkę od złej strony. Cała wioska śmieje się z tego dźwięku. Alaz też się śmieje i wypowiada pierwsze słowa, jakie słyszymy: “Nie tak. Patrz”.
+2508|Zostań i pilnuj naszych stad
+2509|Alaz
+2510|Przychodzi ze stadem i zostaje pasterzem wioski.
+2511|Alaz zostaje w wiosce. Nasze stada chodzą teraz przy dźwięku fujarki.
+2512|Droga jest twoja, drzwi są otwarte
+2513|Alaz rusza ze stadem i co porę roku wpada, by zostawić wełnę i ser.
+2514|Zielony płomień
+2515|{c} wrzuca kamień do ognia i płomień robi się zielony. Rano w popiele leżała kropla koloru słońca, wielka jak palec: miedź! I to jaśniejsza niż ta od kupca.
+2516|Skąd masz ten kamień?
+2517|Ruszyliśmy szukać miejsca, skąd pochodzi kamień zielonego płomienia.
+2518|Wyślij drużynę na zbocze zielonego kamienia
+2519|Zachowajmy kroplę, to wystarczy
+2520|Nie szukaliśmy zielonego płomienia; zachowaliśmy kroplę miedzi.
+2521|Brzuch góry
+2522|Na zboczu zielona żyła gruba jak ramię schodzi w głąb góry. W środku jest wąsko i ciemno. {u} patrzy na uczniów i myśli.
+2523|Postawmy podpory i idźmy w głąb
+2524|Wydrążyliśmy w górze tunel z drewnianymi podporami.
+2525|Odłóż 320 drewna na podpory tunelu
+2526|Zbierajmy cierpliwie z wierzchu
+2527|Wybieraliśmy żyłę z wierzchu, bez pośpiechu.
+2528|Zanieś 320 kamienia, by oczyścić zbocze
+2529|Obcy hutnik
+2530|Z dalekiej ziemi przyszedł stary hutnik imieniem Daru, z rękami całymi w bliznach od ognia. “Kamień macie dobry, piec zły”, powiedział. “Żywcie mnie przez zimę, a nauczę was tego, co umiem”.
+2531|Zawał
+2532|W tunelu huknęło i dwoje uczniów utknęło w środku. Akurat przechodził stary hutnik imieniem Daru, rzucił kosz i pobiegł kopać. Uczniowie są cali; Daru chce zostać i uczyć.
+2533|Nasz stół jest otwarty całą zimę
+2534|Daru został przy naszym ognisku całą zimę.
+2535|Czego nauczył Daru: zdobądź 150 kultury
+2536|Kto pracuje, ten je: noś z nami kamienie
+2537|Daru pracował z nami ramię w ramię.
+2538|Odłóż 340 kamienia na nowy piec
+2539|Tajemnica mistrza
+2540|Daru zachorował. {u} siedzi przy jego posłaniu. Stary mistrz wyszeptał ostatnią tajemnicę: drogę powietrza wdmuchiwanego do pieca. “Zachowajcie ją, a będziecie bogaci. Podzielcie się nią, a będziecie zapamiętani”.
+2541|Nauczmy jej wszystkich sąsiadów
+2542|Podzieliliśmy się tajemnicą Daru ze wszystkimi sąsiadami.
+2543|Odpraw 3 rytuały ku pamięci Daru
+2544|Niech tajemnica zostanie u nas
+2545|Zachowaliśmy tajemnicę Daru dla siebie.
+2546|Odłóż 360 drewna na wielki piec
+2547|Piec Daru
+2548|Przyszła wiosna i piec Daru zapłonął po raz pierwszy. Płomień zrobił się zielony, potem biały. Uczniowie umilkli, gdy miedź spłynęła do formy. W glinie pieca wciąż widać odcisk dłoni mistrza.
+2549|Nazwijcie jego imieniem pierwszy topór
+2550|Tajemnica Daru została u nas. Wszyscy rzemieślnicy pracują trochę szybciej.
+2551|Sąsiedzi, których nauczył Daru, co jakiś czas przysyłają nam miedź.
+2552|Wielka woda
+2553|Szumiąca muszla
+2554|{c} dostaje od odchodzącego kupca małą muszlę. Przyłożona do ucha szumi wodą, która nigdy nie ustaje. “Stamtąd, gdzie kończy się rzeka”, powiedział kupiec. Nikt nigdy nie słyszał, że rzeka się kończy.
+2555|Chodźmy zobaczyć tę wodę
+2556|Postanowiliśmy zobaczyć, gdzie kończy się rzeka.
+2557|Odłóż 300 drewna na wielką tratwę
+2558|Niech muszla będzie dziecięcą zabawką
+2559|Zostawiliśmy muszlę dzieciom i nie wyruszyliśmy.
+2560|Kto popłynie?
+2561|Tratwa czeka na brzegu, na maszcie rozpięto pasiastą tkaninę. Młodzi już się szykują. Mistrzowie mówią, że to szaleństwo płynąć bez kogoś, kto zna prąd.
+2562|Niech płyną młodzi, świat jest ich
+2563|Wysłaliśmy młodych nad wielką wodę.
+2564|Odłóż 220 jedzenia na podróż
+2565|Niech popłyną mistrzowie i wrócą
+2566|Wysłaliśmy nad wielką wodę doświadczonych mistrzów.
+2567|W drogę
+2568|Zapasy są na tratwie. Cała wioska chce odprowadzić podróżnych nad wodę. {y} znaczy każde czoło ochrą, by woda ich poznała.
+2569|Pożegnajmy ich wszyscy razem
+2570|Cała wioska pożegnała podróżnych.
+2571|Odprowadź podróżnych na tratwę
+2572|Niech odpłyną cicho o świcie
+2573|Podróżni odpłynęli cicho o świcie.
+2574|Brak wieści
+2575|Minęło czternaście dni, a rzeka przynosi tylko nagie gałęzie. Dzieci podróżnych co wieczór schodzą na brzeg. Wioska chce podtrzymać nadzieję.
+2576|Rozpalajmy co noc ogień na brzegu
+2577|Rozpalaliśmy ogniska na brzegu, by znaleźli drogę powrotną.
+2578|Pieśni brzegu: zdobądź 120 kultury
+2579|Zawołajmy do duchów
+2580|Odprawiliśmy rytuały za podróżnych.
+2581|Odpraw 3 rytuały za podróżnych
+2582|Ci, którzy widzieli morze
+2583|Późnym popołudniem ukazała się tratwa, a na niej wszyscy! Twarze mieli białe od soli. Opowiadali o wodzie, która styka się z niebem, i o rybach większych niż chata. Nikt im nie wierzył, wszyscy słuchali.
+2584|Późnym popołudniem ukazała się tratwa, a na niej wszyscy! Młodzi wrócili odmienieni. Opowiadali o wodzie, która styka się z niebem, i o rybach większych niż chata. Nikt im nie wierzył, wszyscy słuchali.
+2585|Niech opowiadają o tym co zimę
+2586|Ci, którzy widzieli morze, co dzień opowiadają coś nowego. Nasza kultura rośnie.
+2587|Rozdajcie muszle wszystkim
+2588|Wszyscy noszą morskie muszle. W wiosce jest weselej.
+2589|Słoneczny kamień
+2590|Pusty wóz
+2591|Na łące stoi wóz kupca. Ładunek jest na miejscu, ale nie ma ani wołu, ani ludzi. Spod koła wypadł kamień koloru miodu; śpi w nim mucha z rozłożonymi skrzydłami.
+2592|Szukajmy właściciela
+2593|Ruszyliśmy szukać właściciela pustego wozu.
+2594|Wyślij drużynę do pustego wozu
+2595|Weźmy ładunek i wracajmy
+2596|Wzięliśmy ładunek z porzuconego wozu. Nikt nie był z tego dumny.
+2597|Dwa tropy
+2598|Od wozu prowadzą dwa tropy. Jeden to biegnące stopy, w las. Drugi to ciężkie kroki dziesięciu ludzi, pod górę. {u} dotyka ziemi: oba mają trzy dni.
+2599|Idźmy tropem uciekiniera
+2600|Poszliśmy śladami stóp, które uciekły w las.
+2601|Przynieś 4 zdobycze, przeszukując las
+2602|Obserwujmy wzgórze z daleka
+2603|Przez wiele dni obserwowaliśmy z daleka ludzi na wzgórzu.
+2604|Odłóż 220 drewna na ogniska straży
+2605|Kupiec na drzewie
+2606|Na czubku dębu znaleźliśmy kupca Miro, głodnego i złego. “Rabują każdego, kto wiezie słoneczne kamienie”, powiedział, a potem ściszył głos: “Mają moją córkę”.
+2607|Obóz na wzgórzu
+2608|Na wzgórzu jest obóz zbójców: dziesięciu ludzi, a w kącie dziewczyna ze związanymi rękami. W drodze powrotnej spotkaliśmy jej ojca, Miro. “Chcą naszego słonecznego kamienia”, powiedział. “Mają moją córkę”.
+2609|Wykupmy dziewczynę za jedzenie
+2610|Targowaliśmy się ze zbójcami o córkę Miro.
+2611|Odłóż 260 jedzenia na okup
+2612|Napadnijmy nocą na obóz
+2613|Nocą napadliśmy na obóz zbójców.
+2614|Wyślij drużynę do obozu zbójców
+2615|Światło w dłoni
+2616|Dziewczyna jest bezpieczna w wiosce. Otworzyła dłoń: leżał w niej słoneczny kamień wielki jak pięść. “Ścigali nas dla niego”, powiedziała. “Po burzach morze wyrzuca je na północny brzeg. Gdybyśmy mieli wóz, pojechalibyśmy znowu”.
+2617|Napadliśmy na obóz bez dźwięku; zbójcy rzucili broń i uciekli. Dziewczyna otworzyła dłoń: słoneczny kamień wielki jak pięść. “Nie znaleźli go”, zaśmiała się. “Gdybyśmy mieli wóz, znów pojechalibyśmy nad brzeg”.
+2618|Naprawimy wam wóz, nic nie jesteście winni
+2619|Naprawiliśmy wóz Miro za darmo.
+2620|Odłóż 260 drewna na wóz Miro
+2621|Naprawimy go, ale chcemy części
+2622|Naprawiliśmy wóz i poprosiliśmy o część słonecznych kamieni.
+2623|Szlak słonecznych kamieni
+2624|Wóz znów ruszył w drogę. Przed odjazdem Miro wkopał słup u wejścia do wioski i przywiązał na szczycie słoneczny kamień. “Każdy kupiec, który to zobaczy, będzie wiedział”, powiedział. “Tu mieszkają dobrzy ludzie”.
+2625|Wóz znów ruszył w drogę. Miro odliczył naszą część i odjechał, nie podając ręki. Ale jego córka obejrzała się i rzuciła dzieciom ostatni kamień z dłoni.
+2626|Szczęśliwej drogi
+2627|Kupcy znają słup ze słonecznym kamieniem. Częściej zaglądają do wioski.
+2628|Powieśmy kamienie nad drzwiami
+2629|Nad drzwiami lśnią słoneczne kamienie. Codziennie dają kulturę.
+2630|Budząca się góra
+2631|Ciepły strumień
+2632|Od wielu dni strumień jest ciepły, a ryby wypływają na wierzch. Nocą szczyt dalekiej góry żarzy się na czerwono. {y} zna stare powiedzenie: “Gdy góra się budzi, niebo ciemnieje, a pola milkną”.
+2633|Wyślijmy zwiadowców na górę
+2634|Wysłaliśmy zwiadowców na budzącą się górę.
+2635|Wyślij drużynę do podnóża góry
+2636|Góry nie obchodzą ludzie
+2637|Zostawiliśmy górę samej sobie. Tygodniami zasypialiśmy w zapachu popiołu.
+2638|Oddech góry
+2639|Na zboczu ziemia parzy w stopy, a ze szczelin wydobywa się dym cuchnący zgniłymi jajami. {u} przykłada ucho do góry. “Coś się tam rusza. Mamy mało czasu”.
+2640|Podeprzyjmy dachy i zostańmy
+2641|Podparliśmy dachy przed deszczem popiołu.
+2642|Odłóż 420 drewna na podparcie dachów
+2643|Zabierzmy daleko dzieci i starszych
+2644|Zabraliśmy dzieci i starszych do doliny bez popiołu.
+2645|Odłóż 380 jedzenia dla ludzi w dolinie
+2646|Czarny śnieg
+2647|W południe niebo pociemniało. Popiół sypał jak śnieg, dachy trzeszczały, ale wytrzymały. {c} dmucha na garść popiołu: “To śnieg, tylko suchy”. Nikt się nie zaśmiał. Pola leżą pod szarym kocem.
+2648|W południe niebo pociemniało i popiół sypał jak śnieg. W wiosce zostali tylko silni; dniem i nocą zgarniali go z dachów. Dzieci patrzą z daleka i pytają: “Czy nasz dom jeszcze stoi?” Pola są szare.
+2649|Zgarnijmy popiół z pól
+2650|Przez wiele dni zgarnialiśmy popiół z pól.
+2651|Uratuj spod popiołu 5 zbiorów
+2652|Wznieśmy kamienie i prośmy górę o spokój
+2653|Wznieśliśmy kamienie zwrócone ku górze i prosiliśmy ją o spokój.
+2654|Odłóż 380 kamienia na kamienie dla góry
+2655|Ludzie w popiele
+2656|Z ognisk u podnóża góry idą ludzie z włosami białymi od popiołu. Są wśród nich przyjaciele i tacy, z którymi kiedyś walczyliśmy. Nie wchodzą; czekają na skraju wioski.
+2657|Jest miejsce dla wszystkich
+2658|Przyjęliśmy wszystkich uciekających przed popiołem.
+2659|Zbuduj 2 chaty dla uciekinierów
+2660|Dajmy im zapasy i pożegnajmy
+2661|Daliśmy zapasy uciekającym przed popiołem i odprawiliśmy ich w drogę.
+2662|Po tych, którzy odeszli: zdobądź 150 kultury
+2663|Czarna ziemia
+2664|Deszcze wmieszały popiół w ziemię. Pierwsze zboże urosło nie do kolan, lecz do pasa. Góra milczy, na jej szczycie znów leży śnieg. {y} bierze garść ziemi i śmieje się: “Wykarmiła nas tak samo, jak nas paliła”.
+2665|Podziękujmy górze
+2666|Góra milczy. W ziemi spulchnionej jej popiołem praca na polu idzie szybciej.
+2667|Otwórzmy nasz stół dla każdego ogniska
+2668|Ucieka przed popiołem góry i zostaje w wiosce.
+2669|Ludzie z popiołu są już jednymi z nas. Czarna ziemia karmi nas wszystkich.
+2670|co 5 dni przysyła dar
+2671|łowcy szybsi o 6%
+2672|wilki rzadsze o 25%
+2673|+3 kultury dziennie
+2674|Dźwięczący kamienny krąg
+2675|+5 kultury dziennie
+2676|Czarna gleba
+2677|praca na polu szybsza o 6%
+2678|Jezioro lodu
+2679|rybacy szybsi o 10%
+2680|Tajemnica Daru
+2681|Uczniowie Daru
+2682|co 8 dni przysyła miedź i skórę
+2683|+6 kultury dziennie
+2684|Morskie muszle
+2685|nastrój wszystkich +2
+2686|Jaskinia odcisków dłoni
+2687|+1 wiedzy co 5 dni
+2688|Fujarka Alaz
+2689|pasterze szybsi o 15%, wilki rzadsze o 15%
+2690|Droga Alaz
+2691|co 5 dni zostawia wełnę i jedzenie
+2692|Słup słonecznego kamienia
+2693|karawana kupca zagląda częściej
+2694|Słoneczne kamienie
+2695|+4 kultury dziennie
+2696|Popiół góry
+2697|praca na polu szybsza o 10%
+2698|Wygasłe ognisko
+2699|Ślady pazurów
+2700|Legowisko Czarnej Łapy
+2701|Plac z palikami
+2702|Zbocze niebieskich kamieni
+2703|Ściana lodu
+2704|Żyła zielonego kamienia
+2705|Wielka tratwa
+2706|Jaskinia odcisków dłoni
+2707|Kamień z kiełkiem
+2708|Wóz Miro
+2709|Obóz zbójców
+2710|Dymiące zbocze
+2711|Osada
+2712|Ktoś ze starszych
+2713|Małe dziecko
+2714|Ktoś z mistrzów
+2715|Przyszedł dar od ogniska krewnych: {2} (+{1}).
+2716|odciski dłoni w jaskini
+2717|Alaz zagląda ze stadem: +3 wełny, +12 jedzenia.
+2718|Uczniowie Daru przysłali pozdrowienia: +1 miedzi, +4 skóry.
+2719|Cała wioska pomogła w zadaniu historii: pracy jest o połowę mniej.
+2720|{1} · rozdział {2}/{3}
+2721|Przybywa od ogniska krewnych.
+2722|Wspomnij to w pieśniach i malunkach: zdobądź {1} kultury
+2723|Odłóż 80 jedzenia na wspólny stół
+2724|Historia: {1}.
+2725|Drużyna zawróciła. Rano, gdy zagrożenie minie, wyruszy znowu.
+2726|Zadanie historii wykonane: {1}.
+2727|nie ma dokąd iść
+2728|drużyna jest w drodze
+2729|potrzeba dwojga zdrowych dorosłych
+2730|Wyrusza w ramach historii: {1}.
+2731|nie ma tam drogi
+2732|Drużyna ({1} {1:osoba|osoby|osób}) {2}wyrusza: {3}.
+2733|Drużyna dotarła na miejsce: {1}.
+2734|Dalszy ciąg historii wkrótce.
+2735|Drużyna jest w drodze.
+2736|Idzie najwyżej {1} {1:dorosły|dorosłych|dorosłych}, a po dotarciu wracają.
+2737|Ognisko ludzi Umay. Ich dym widzi nasz.
+2738|W ciemności świeci dwoje zielonych oczu. Lepiej przejść, nie podchodząc.
+2739|Dom słońca. W najdłuższy dzień roku wschodzi dokładnie między dwoma kamieniami.
+2740|Ostatni lód wielkiej zimy. Przed nim leży małe jezioro.
+2741|Stąd pochodzi kamień zielonego płomienia.
+2742|Tratwa, która widziała morze. Bawią się na niej dzieci.
+2743|Na jej ścianie są dłonie całej wioski. Przynosi się tu każdego noworodka.
+2744|Słup ze słonecznym kamieniem na szczycie. Kupcy z daleka znajdują dzięki niemu drogę.
+2745|Ziemia jest wciąż ciepła. Góra śpi.
+2746|Miejsce z naszej historii.
+2747|Nieznane ziemie
+2748|Ziemie, na których nikt nie był. Nowe miejsca, nowi ludzie, nowa wiedza.
+2749|Lodowa północ
+2750|Ojczyzna wielkich stad. Daje dużo skór, kości i suszonego mięsa, ale jest niebezpieczna.
+2751|Za górami
+2752|Krzemień, miedź, później cyna. Droga stroma, kamień ciężki.
+2753|Ciepłe południe
+2754|Nasiona, zioła lecznicze i miód. Droga długa, ale bezpieczna.
+2755|Sól i morskie muszle. Opowieści tych, którzy wracają, pomnażają kulturę.
+2756|Śnieżny most
+2757|Przed nimi głęboka szczelina, a nad nią tylko cienki most ze śniegu. {a} mówi: “Wytrzyma, jeśli przejdziemy pojedynczo”.
+2758|Niech idą pojedynczo
+2759|Most wytrzymał, poszli krótszą drogą.
+2760|Niech ją obejdą (+1 dzień)
+2761|Obchodzą szczelinę.
+2762|Obcy na drodze
+2763|{a} znajduje w krzakach obcego ze złamaną stopą, głodnego od wielu dni. Nikt nie zna jego mowy.
+2764|Niech go zaniosą do domu (+1 dzień)
+2765|Wzięli obcego na plecy i poszli dalej.
+2766|Niech zostawią jedzenie i idą
+2767|Zostawili jedzenie i wodę i poszli dalej.
+2768|Wielkie tropy
+2769|Na śniegu są ślady wielkie jak drzwi chaty. {a} jest pewne zdanie: w pobliżu są mamuty.
+2770|Niech idą za nimi
+2771|Poszli tropem.
+2772|Niech trzymają się z dala
+2773|Z wiatrem w plecy przeszli z daleka.
+2774|Ogień w oddali
+2775|Nocą zobaczyli ogień na przeciwległym zboczu. Ludzie wokół niego śpiewają. {a} chce do nich dołączyć.
+2776|Niech usiądą przy ich ogniu
+2777|Przy ogniu obcych nauczyli się nowych rzeczy.
+2778|Niech przejdą cicho
+2779|Zgasili swój ogień i cicho przeszli w ciemności.
+2780|Szeroka rzeka
+2781|Drogę zagrodziła im szeroka, rwąca rzeka. Nie ma brodu, a drugi brzeg ledwo widać.
+2782|Niech zbudują tratwę (+1 dzień)
+2783|Związali bale i przeprawili się.
+2784|Niech przepłyną wpław
+2785|Weszli do wody i wszyscy dotarli na drugi brzeg.
+2786|Malowana jaskinia
+2787|Uciekając przed burzą, weszli do jaskini, której ściany pełne są odcisków dłoni. Najstarsze z nich są starsze niż nasi przodkowie.
+2788|Niech zostawią też swoje dłonie
+2789|Zostawili na ścianie odciski dłoni naszego plemienia.
+2790|Niech dobrze obejrzą malunki
+2791|Zapamiętali sceny łowów ze ściany.
+2792|Dolina pszczół
+2793|Skały pokryte są ulami, kapie z nich miód. {a} już zbiera trawę na dym.
+2794|Niech wezmą miód
+2795|Dym zadziałał i naczynia napełniły się miodem.
+2796|Niech zbiorą zioła wokół
+2797|Zebrali zioła lecznicze, nie ruszając pszczół.
+2798|Cofająca się woda
+2799|Wielka woda nagle się cofnęła, zostawiając na piasku lśniące muszle. {a} pyta, dlaczego odeszła.
+2800|Niech biegną zbierać muszle
+2801|Zebrali naręcza muszli, zanim woda wróciła.
+2802|Niech patrzą z wysoka
+2803|Weszli na wzgórze; wkrótce woda wróciła jak góra.
+2804|Zmęczeni wędrowcy
+2805|Bolą ich stopy. {a} mówi: “Dość, wracajmy”, ale reszta chce zobaczyć koniec drogi.
+2806|Niech idą do końca
+2807|Odpoczęli przez noc i poszli dalej.
+2808|Niech wrócą z tym, co mają (mały ładunek, małe zagrożenie)
+2809|Postanowili wrócić wcześniej.
+2810|Burza bez końca
+2811|Rozpętała się burza i nikt nic nie widzi. Połowa zapasów zamokła. {a} znajduje zagłębienie w skałach.
+2812|Niech przeczekają burzę (+1 dzień)
+2813|Czekają w zagłębieniu, aż burza minie.
+2814|Niech idą bez przerwy
+2815|Przeszli przez burzę.
+2816|jedna wyprawa jest już w drodze
+2817|najpierw musi nadejść {1}
+2818|potrzeba {1} jedzenia
+2819|w wiosce muszą zostać co najmniej 2 osoby
+2820|potrzeba co najmniej 2 osób
+2821|Wyrusza w podróż: {1}.
+2822|{1} {1:osoba wyrusza|osoby wyruszają|osób wyrusza}: {2}. Powrót za {3} {3:dzień|dni|dni}.
+2823|{1} · wieści z drogi
+2824|daleka wyprawa
+2825| Wrócą za {1} {1:dzień|dni|dni}.
+2826|Przy ogniu dalekiego plemienia nauczyli się nowych rzeczy (+{1} wiedzy).
+2827|Przynieśli {2}, {1} {1:garść|garście|garści}.
+2828|Dali każdemu morskie muszle (+{1} kultury).
+2829|Na plecach niosą {1}.
+2830|Dołącza do plemienia z powracającymi z dalekiej wyprawy.
+2831|{1} {1:osoba spotkana po drodze przyszła|osoby spotkane po drodze przyszły|osób spotkanych po drodze przyszło} razem z nimi.
+2832|Przemierzyli dalekie ziemie i wrócili cali i zdrowi.
+2833|Wraca z podróży: {1}.
+2834|Wyprawa wróciła: {1}. {2}
+2835|Podróżni wrócili
+2836|Witajcie w domu!
+2837|Wyprawa wróciła. 
+2838|Zobaczyli w oddali dym i zaznaczyli na mapie wioskę plemienia {1}.
+2839|Opowiedzieli o wszystkich odwiedzonych miejscach (+4 wiedzy).
+2840|Znaleźli nowe miejsce i zaznaczyli je na mapie: {1}.
+2841|Spotkali na drodze niedźwiedzia; {1} nie wraca.
+2842|W drodze powrotnej zaskoczyły ich wilki: połowa ładunku przepadła, wszyscy są ranni.
+2843|Wyślij wyprawę do dalekich ziem: wybierasz miejsce i ludzi, a z drogi przychodzą wieści.
+2844|Wyprawa jest w drodze, {1}: {2}. Wróci za {3} {3:dzień|dni|dni}.
+2845|Daleka wyprawa
+2846|Kto pójdzie (2–{1} {1:osoba|osoby|osób})
+2847|{1} Trwa to {2} {2:dzień|dni|dni}.
+2848|łowy {1}
+2849|{1:Może|Mogą|Może} iść najwyżej {1} {1:osoba|osoby|osób}.
+2850|wybierz co najmniej 2 osoby
+2851|Wybierz, kto wyruszy.

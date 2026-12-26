@@ -156,7 +156,7 @@
 702|Aprende las puntas de bronce
 703|Cae la tarde: los aldeanos se reúnen junto al fuego.
 704|{1} contó un viejo cuento junto al fuego.
-705|Progreso:
+705|Progreso: 
 706|Necesita {1} de madera, {2} de piedra
 707|{1}, en mejora: {2}.
 708|Las vasijas se llenaron de lluvia: +{1} de agua.
@@ -238,7 +238,7 @@
 784|sin habilidades aún
 785|muy feliz
 786|muy infeliz
-787|En obras: {1}. El puesto se abre al terminar.
+787|En obras: {1}; el puesto se abre al terminar.
 788|Para más puestos de {1}, construye: {2}.
 789|No hay aldeanos libres. Quita antes a alguien de otra tarea.
 790|Solo {1} está libre; tiene demasiada edad para el trabajo pesado.
@@ -405,7 +405,7 @@
 951|{1} amansó un bisonte: ahora un buey tira del arado y las cosechas crecerán.
 952|{1} amansó un animal: {2}.
 953|primer animal amansado
-954|Faltan 5 días para el invierno.
+954|Faltan 5 días para el invierno. 
 955|{1} comida
 956|{1} leña
 957|mañana
@@ -502,7 +502,7 @@
 1048|esta edad no tiene preparación
 1049|esta partida no tiene condiciones de edad
 1050|la condición de inviernos está cumplida
-1051|antes las otras condiciones:
+1051|antes las otras condiciones: 
 1052|se alcanzó el límite de preparación de esta edad ({1} {1:invierno|inviernos})
 1053|otra vez en {1} {1:día|días}
 1054|faltan materiales o saber
@@ -516,8 +516,8 @@
 1062|Casillas de campo
 1063|4 casas largas (la gran obra de esta edad)
 1064|2 talleres (la gran obra de esta edad)
-1065|Antes
-1066|Antes:
+1065|Antes 
+1066|Antes: 
 1067|Antes {1} {1:avance|avances} de esta edad ({2}/{3})
 1068|Hacen falta {1} de mineral de cobre ({2}/{3}, del mercader)
 1069|Hacen falta {1} de estaño ({2}/{3}, del mercader o de expediciones)
@@ -541,8 +541,8 @@
 1087|¡Un oso cavernario ronda la aldea! La gente cercana corre, los cazadores pueden detenerlo.
 1088|primer oso avistado
 1089|cayó ante un oso cavernario
-1090|¡Asalto de la tribu {1}!
-1091|¡Asalto!
+1090|¡Asalto de la tribu {1}! 
+1091|¡Asalto! 
 1092|{1} {1:guerrero extraño ataca|guerreros extraños atacan} la aldea.{2}
 1093| Los cazadores salen a defender.
 1094| Los aldeanos se refugiarán en las chozas.
@@ -609,8 +609,8 @@
 1155|, la tribu lo celebra
 1156|, +{1} comida
 1157|, +{1} madera
-1158|objetivo cumplido ·
-1159|¡No quedan flechas en la torre!
+1158|objetivo cumplido · 
+1159|¡No quedan flechas en la torre! 
 1160|Que un artesano haga flechas nuevas.
 1161|Construye un Taller, allí se hacen las flechas.
 1162|Vio el humo de nuestro fuego, vino y se unió a la tribu.
@@ -627,8 +627,8 @@
 1173|Esperar a que pase
 1174|Fiesta de la cosecha
 1175|Fiesta de primavera
-1176|La cosecha está dentro, el invierno llama a la puerta.
-1177|La nieve se ha derretido, las manadas han vuelto.
+1176|La cosecha está dentro, el invierno llama a la puerta. 
+1177|La nieve se ha derretido, las manadas han vuelto. 
 1178|La tribu quiere bailar alrededor de la hoguera. El trabajo se detiene hasta el mediodía; llegan felicidad, amistad y cultura.
 1179|Hacer la fiesta ({1} de comida)
 1180|Este año no

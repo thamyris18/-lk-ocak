@@ -390,7 +390,7 @@
 2729|needs two healthy adults
 2730|Set out for the story: {1}.
 2731|no way there
-2732|A party of {1} {2}set out: {3}.
+2732|A party of {1} set out: {2}.
 2733|The party has arrived: {1}.
 2734|The story continues soon.
 2735|The party is on its way.

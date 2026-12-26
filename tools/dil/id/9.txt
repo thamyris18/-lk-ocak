@@ -1,0 +1,4 @@
+3907|utara
+3908|Kecil
+3909|Rombongan {1} orang berangkat lagi: {2}.
+3910|dan

@@ -4,7 +4,7 @@
 2343|Abbiamo promesso di lasciare ogni anno una quota ad Artiglio Nero.
 2344|La quota promessa: porta a casa 3 prede
 2345|Dipingiamo questa notte sulle pareti
-2346|Abbiamo dipinto sulle pareti la notte in cui incontrammo la leonessa.
+2346|Abbiamo dipinto sulle pareti la notte della leonessa.
 2347|Ottieni 50 cultura per i dipinti
 2348|La guardia silenziosa
 2349|D'inverno il primo branco di lupi si è avvicinato al villaggio. Quel vecchio ruggito è salito dal buio e i lupi si sono dispersi. Ora Artiglio Nero cammina lungo il nostro confine.
@@ -12,12 +12,12 @@
 2351|La grande pelle nera è stata appesa nella casa di caccia. I giovani non vanno a caccia senza toccarla. {u} ha liberato i cuccioli oltre il monte, con le proprie mani.
 2352|Lasciate al buio una parte di carne
 2353|Artiglio Nero è la guardia silenziosa del nostro confine. I lupi vengono meno spesso.
-2354|Cantate il canto dei cacciatori
+2354|Cantate il canto di caccia
 2355|La pelle di Artiglio Nero dà forza ai cacciatori.
 2356|Impronte di mani
 2357|Le mani sulla parete
 2358|Giocando, {c} ha trovato una cavità tra le rocce. La parete è coperta da centinaia di impronte rosse di mani. Alla manina più in basso manca il mignolo. {y}, a sentirlo, ha nascosto una mano: anche lì ne manca uno.
-2359|Accendiamo una torcia ed entriamo
+2359|Torcia accesa, entriamo
 2360|Siamo andati a cercare la cavità piena di impronte.
 2361|Manda un gruppo alla grotta delle impronte
 2362|Non disturbiamo il luogo degli antichi
@@ -38,7 +38,7 @@
 2377|Fai 3 raccolti con i semi degli antichi
 2378|Diamone metà ai vicini
 2379|Abbiamo diviso i semi degli antichi con i focolari vicini.
-2380|Metti da parte 100 cibo per il banchetto dei semi
+2380|Metti da parte 100 cibo per la festa dei semi
 2381|Il dito mancante
 2382|{y} ha finalmente raccontato: “La notte in cui il fiume straripò, mia madre mi portò fuori da questa grotta sulle spalle. Quella notte persi il dito. Lei diceva sempre: lascia un segno, così ritrovi la via di casa.” Attorno al fuoco nessuno ha parlato.
 2383|Dipingiamo di nuovo la grotta
@@ -55,7 +55,7 @@
 2394|Il cammino dell'ombra
 2395|Ogni mattina {c} posava un sassolino sull'ombra del menhir. Nel corso dell'anno i sassolini hanno disegnato la stessa curva e sono tornati indietro. Lo sciamano era emozionato: “Se il sole ha un cammino, deve avere anche una casa.”
 2396|Costruiamo al sole una casa di pietra
-2397|Abbiamo deciso di costruire un cerchio di pietre per il sole.
+2397|Abbiamo deciso di fare un cerchio di pietre per il sole.
 2398|Segna con i paletti il posto del cerchio
 2399|Le pietre servono di più nei campi
 2400|Abbiamo rinunciato al cerchio e portato le pietre nei campi.
@@ -81,7 +81,7 @@
 2420|Ogni vicino ha posato una pietra nel cerchio.
 2421|Celebra 2 riti nel cerchio
 2422|Il cerchio è della nostra stirpe
-2423|Abbiamo innalzato il cerchio solo per la nostra stirpe.
+2423|Il cerchio è solo per la nostra stirpe.
 2424|Prima luce
 2425|Nel giorno più lungo dell'anno tutti hanno aspettato al buio. Il sole è sorto proprio tra due pietre e la sua luce è caduta sull'altare al centro. {c} ha sussurrato: “È tornato a casa.”
 2426|Nel giorno più lungo dell'anno tutti hanno aspettato al buio. Il sole è sorto proprio tra due pietre; le pietre blu hanno risuonato una a una, scaldandosi. {c} ha sussurrato: “È tornato a casa.”
@@ -89,14 +89,14 @@
 2428|Il cerchio di pietre è finito. Ogni giorno dà cultura.
 2429|Ascoltate il canto delle pietre
 2430|Il cerchio delle pietre che suonano è finito. Ogni giorno dà tanta cultura.
-2431|Il ghiaccio che si scioglie
+2431|Il ghiaccio si scioglie
 2432|Acqua fredda in piena estate
 2433|Nel cuore dell'estate il torrente scorre gelido e torbido. Gli acquaioli dicono che sale di un dito ogni giorno. {y} ha guardato il monte: “Il grande inverno si sta sciogliendo.”
 2434|Andiamo alla sorgente
 2435|Siamo andati a cercare la sorgente dell'acqua fredda.
 2436|Manda un gruppo al muro di ghiaccio
 2437|Il torrente conosce la sua via
-2438|Abbiamo lasciato l'acqua che sale a sé stessa.
+2438|Abbiamo lasciato fare all'acqua che sale.
 2439|Il lago dietro il ghiaccio
 2440|In cima alla valle c'è un muro di ghiaccio gigante. Dietro si è raccolto un lago di cui non si vede la fine, e il muro si sta crepando. Un giorno cadrà e tutta quell'acqua scenderà nella valle.
 2441|Scaviamo una nuova via per l'acqua
@@ -151,7 +151,7 @@
 2490|Il gruppo ha trovato un recinto in rovina oltre il crinale, con un flauto rotto appeso alla porta: il flauto della madre. A vederlo, il giovane ha pianto per la prima volta. Sul flauto era inciso un nome: Alaz.
 2491|Un recinto qui per il gregge
 2492|Abbiamo fatto posto nel villaggio alle capre di Alaz.
-2493|Costruisci un recinto per il gregge di Alaz
+2493|Costruisci un recinto per Alaz
 2494|Metti da parte 150 legno per il recinto
 2495|Inseguiamo i lupi
 2496|Siamo andati a caccia dei lupi di Alaz.
@@ -163,7 +163,7 @@
 2502|La melodia del lupo: ottieni 90 cultura
 2503|Ogni notte un fuoco, e ascoltiamo
 2504|La notte abbiamo acceso un fuoco accanto al recinto e ascoltato Alaz.
-2505|Metti da parte 170 legno per il fuoco del recinto
+2505|Metti da parte 170 legno per il fuoco
 2506|La prima parola
 2507|Una mattina {c} ha soffiato nel flauto dalla parte sbagliata. Tutto il villaggio ha riso di quel suono. Ha riso anche Alaz, e ha detto le prime parole che si siano mai sentite: “Non così. Guarda.”
 2508|Resta, sii il nostro pastore
@@ -192,8 +192,8 @@
 2531|Il crollo
 2532|C'è stato uno schianto nella galleria e due apprendisti sono rimasti dentro. Proprio allora passava un vecchio fonditore di nome Daru, che ha gettato la gerla ed è corso a scavare. Gli apprendisti sono salvi; Daru vuole restare e insegnare.
 2533|La nostra tavola è sua per l'inverno
-2534|Daru è rimasto al nostro focolare per tutto l'inverno.
-2535|Gli insegnamenti di Daru: ottieni 150 cultura
+2534|Daru è rimasto con noi tutto l'inverno.
+2535|Lezioni di Daru: ottieni 150 cultura
 2536|Chi lavora mangia: porti pietre con noi
 2537|Daru ha lavorato con noi spalla a spalla.
 2538|Metti da parte 340 pietra per la nuova fornace
@@ -207,7 +207,7 @@
 2546|Metti da parte 360 legno per la grande fornace
 2547|La fornace di Daru
 2548|È arrivata la primavera e la fornace di Daru è stata accesa per la prima volta. La fiamma è diventata verde, poi bianca. Gli apprendisti tacevano mentre il rame colava nello stampo. L'impronta della mano del maestro è ancora nell'argilla della fornace.
-2549|Date il suo nome alla prima ascia
+2549|Chiamate Daru la prima ascia
 2550|Il segreto di Daru è rimasto con noi. Tutti gli artigiani lavorano un po' più in fretta.
 2551|I vicini a cui Daru ha insegnato ci mandano ogni tanto del rame.
 2552|La grande acqua
@@ -269,15 +269,15 @@
 2608|Sul colle c'è un campo di briganti: dieci uomini e, in un angolo, una ragazza con le mani legate. Al ritorno abbiamo incontrato il padre, Miro. “Vogliono la nostra pietra del sole,” ha detto. “Hanno mia figlia.”
 2609|Riscattiamo la ragazza con del cibo
 2610|Abbiamo trattato con i briganti per la figlia di Miro.
-2611|Metti da parte 260 cibo per il riscatto
+2611|Metti da parte 260 cibo: il riscatto
 2612|Assaltiamo il campo di notte
-2613|Abbiamo assaltato di notte il campo dei briganti.
+2613|Abbiamo assaltato il campo dei briganti.
 2614|Manda un gruppo al campo dei briganti
 2615|Luce nel palmo
 2616|La ragazza è al sicuro nel villaggio. Ha aperto la mano: dentro c'era una pietra del sole grande come un pugno. “Ci inseguivano per questa,” ha detto. “Dopo le tempeste arriva sulla riva del nord. Se avessimo un carro ci torneremmo.”
 2617|Abbiamo assaltato il campo senza un rumore; i briganti hanno gettato le armi e sono fuggiti. La ragazza ha aperto la mano: una pietra del sole grande come un pugno. “Non l'hanno mai trovata,” ha riso. “Se avessimo un carro torneremmo alla riva.”
 2618|Ripariamo il carro, non ci dovete nulla
-2619|Abbiamo riparato il carro di Miro senza chiedere nulla.
+2619|Abbiamo riparato gratis il carro di Miro.
 2620|Metti da parte 260 legno per il carro di Miro
 2621|Lo ripariamo, ma vogliamo una parte
 2622|Abbiamo riparato il carro e chiesto una parte delle pietre del sole.
@@ -292,7 +292,7 @@
 2631|Il torrente tiepido
 2632|Da giorni il torrente scorre tiepido e i pesci vengono a galla. Di notte la cima del monte lontano è rossa. {y} conosce un vecchio detto: “Quando il monte si sveglia, il cielo si oscura e i campi tacciono.”
 2633|Manda esploratori al monte
-2634|Abbiamo mandato esploratori al monte che si sveglia.
+2634|Abbiamo mandato esploratori al monte.
 2635|Manda un gruppo ai piedi del monte
 2636|I monti non badano alla gente
 2637|Abbiamo lasciato il monte a sé stesso. Per settimane abbiamo dormito con l'odore di cenere.
@@ -316,8 +316,8 @@
 2655|Gente nella cenere
 2656|Arriva gente dai focolari ai piedi del monte, con i capelli bianchi di cenere. Tra loro ci sono amici, e altri con cui un tempo ci siamo battuti. Non entrano; aspettano ai margini del villaggio.
 2657|C'è posto per tutti
-2658|Abbiamo accolto tutti quelli che fuggivano dalla cenere.
-2659|Costruisci 2 capanne per chi viene dalla cenere
+2658|Abbiamo accolto chi fuggiva dalla cenere.
+2659|Costruisci 2 capanne per chi è in fuga
 2660|Diamo provviste e salutiamoli
 2661|Abbiamo dato provviste a chi fuggiva dalla cenere e li abbiamo salutati.
 2662|Dopo chi è partito: ottieni 150 cultura
@@ -335,14 +335,14 @@
 2674|Il cerchio che suona
 2675|+5 cultura al giorno
 2676|Terra scura
-2677|lavoro nei campi 6% più veloce
+2677|campi 6% più veloci
 2678|Il lago del ghiaccio
 2679|pescatori 10% più veloci
 2680|Il segreto di Daru
 2681|Gli apprendisti di Daru
 2682|mandano rame e cuoio ogni 8 giorni
 2683|+6 cultura al giorno
-2684|Conchiglie di mare
+2684|Conchiglie
 2685|umore di tutti +2
 2686|Grotta delle impronte
 2687|+1 sapere ogni 5 giorni
@@ -350,12 +350,12 @@
 2689|pastori 15% più veloci, lupi 15% più rari
 2690|La via di Alaz
 2691|lascia lana e cibo ogni 5 giorni
-2692|Il palo della pietra del sole
+2692|Palo della pietra del sole
 2693|la carovana del mercante passa più spesso
 2694|Pietre del sole
 2695|+4 cultura al giorno
 2696|La cenere del monte
-2697|lavoro nei campi 10% più veloce
+2697|campi 10% più veloci
 2698|Il focolare spento
 2699|Segni di artigli
 2700|La tana di Artiglio Nero
@@ -384,13 +384,13 @@
 2723|Metti da parte 80 cibo per la tavola comune
 2724|Storia: {1}.
 2725|Il gruppo è tornato indietro. Ripartirà al mattino, passato il pericolo.
-2726|Compito della storia finito: {1}.
-2727|nessun posto dove andare
+2726|Compito finito: {1}.
+2727|nessuna meta
 2728|il gruppo è in cammino
 2729|servono due adulti in salute
 2730|Parte per la storia: {1}.
-2731|nessuna via per arrivarci
-2732|Un gruppo di {1} {1:persona|persone} {2}si mette in cammino: {3}.
+2731|nessuna via per là
+2732|Gruppo di {1} {1:persona|persone} in cammino: {2}.
 2733|Il gruppo è arrivato: {1}.
 2734|La storia continua presto.
 2735|Il gruppo è in cammino.
@@ -423,7 +423,7 @@
 2762|Uno straniero lungo la via
 2763|{a} ha trovato tra i cespugli uno straniero con un piede rotto, a digiuno da giorni. Nessuno conosce la sua lingua.
 2764|Portatelo a casa (+1 giorno)
-2765|Hanno preso in spalla lo straniero e hanno proseguito.
+2765|Hanno preso lo straniero in spalla e proseguito.
 2766|Lasciate cibo e proseguite
 2767|Hanno lasciato cibo e acqua e hanno proseguito.
 2768|Grandi orme
@@ -458,7 +458,7 @@
 2797|Hanno raccolto erbe curative senza toccare le api.
 2798|L'acqua che si ritira
 2799|All'improvviso la grande acqua si è ritirata, lasciando sulla sabbia conchiglie lucenti. {a} chiede perché l'acqua se n'è andata.
-2800|Correte a raccogliere le conchiglie
+2800|Correte a prendere le conchiglie
 2801|Hanno raccolto conchiglie a piene braccia prima che l'acqua tornasse.
 2802|Guardate dall'alto
 2803|Sono saliti sul colle; presto l'acqua è tornata come un monte.
@@ -473,7 +473,7 @@
 2812|Aspettate che passi (+1 giorno)
 2813|Aspettano nella cavità che la tempesta passi.
 2814|Camminate senza fermarvi
-2815|Hanno camminato attraverso la tempesta.
+2815|Hanno camminato nella tempesta.
 2816|una spedizione è già in viaggio
 2817|serve: {1}
 2818|servono {1} cibo
@@ -494,7 +494,7 @@
 2833|Torna da un viaggio: {1}.
 2834|La spedizione è tornata: {1}. {2}
 2835|Il ritorno dei viaggiatori
-2836|Che bello riavervi!
+2836|Bentornati!
 2837|La spedizione è tornata. 
 2838|Hanno visto fumo in lontananza e segnato sulla mappa il villaggio della tribù {1}.
 2839|Hanno raccontato ogni luogo visto (+4 sapere).
@@ -507,6 +507,6 @@
 2846|Chi parte (2–{1} {1:persona|persone})
 2847|{1} {2:Ci vuole|Ci vogliono} {2} {2:giorno|giorni}.
 2848|caccia {1}
-2849|{1:Può|Possono} partire al massimo {1} {1:persona|persone}.
+2849|Possono partire al massimo in {1}.
 2850|scegli almeno 2 persone
 2851|Scegli chi parte.

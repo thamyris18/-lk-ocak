@@ -1,0 +1,579 @@
+1761|Przysyła kamień i miedź, później cynę.
+1762|Biała Skała
+1763|Zbocze
+1764|Miedziana Góra
+1765|W głębi lasu
+1766|Przysyła drewno, skórę i miód.
+1767|Sosnówka
+1768|Dębina
+1769|Ciemny Bór
+1770|Otwarta równina
+1771|Przysyła wełnę i tkaniny.
+1772|Nowinki
+1773|Szeroka Równina
+1774|Łąkowa
+1775|{k}: pusty spichlerz
+1776|Myszy opróżniły spichlerz, osada {k} głoduje. {a} idzie do nas dwa dni i staje przed nami z bladą twarzą: “Wystarczyłoby ziarna do żniw”.
+1777|{k}: choroba
+1778|W chatach osady {k} zaczął się kaszel, a zioła lecznicze się skończyły. {a} czeka u drzwi naszych zielarzy.
+1779|{k}: burza
+1780|Nocna burza zerwała dachy w osadzie {k}. {a}: “Dzieci śpią pod gołym niebem. Potrzeba nam żerdzi i kamienia”.
+1781|{k}: tępe topory
+1782|{a} przychodzi ze złamanym toporem. W pobliżu osady {k} nie ma dobrego kamienia i praca zwolniła.
+1783|{k}: wesele
+1784|{a} przychodzi w świetnym humorze: osada {k} urządza pierwsze wesele i liczy na coś na stół od starego ogniska.
+1785|{k}: zimne noce
+1786|{a} siada, drżąc, przy ognisku. Osada {k} ma w tym roku słabe łowy i brakuje jej futer.
+1787|brak pustego, płaskiego miejsca 5×5: zetnij kilka drzew albo zrób miejsce
+1788|brakuje: {1}
+1789|świątynia jest ukończona
+1790|prace trwają
+1791|ruszy, gdy nadejdzie {1}
+1792|najpierw wybierz miejsce
+1793|to miejsce nie jest już wolne
+1794|Wspólna praca ruszyła: {1}. Mieszkańcy bez zajęcia idą do świątyni.
+1795|Wioska zaczęła wspólnie budować świątynię przodków.
+1796|praca wstrzymana przez ciebie
+1797|najpierw musi minąć zagrożenie
+1798|za mało jedzenia na wspólne posiłki
+1799|Świątynia przodków: {1}, gotowe.
+1800|Świątynia przodków · {1}/{2}
+1801|{1}\n+{2} kultury. {3}.
+1802|Jak pięknie!
+1803|\nTeraz: {1} ({2}).
+1804|Zacznij kolejny etap
+1805|Odpocznijmy trochę
+1806|Świątynia przodków: {1}, gotowe! +{2} kultury. {3}.
+1807|więź +{1}
+1808|relacje +{1}
+1809|{1} kultury
+1810|nie ma dokąd iść
+1811|karawana już tam idzie
+1812|najwyżej {1} {1:karawana|karawany|karawan} naraz
+1813|najpierw zawrzyj pokój
+1814|wiosce nie zostałoby ziarna
+1815|{1} {1:osoba musi|osoby muszą|osób musi} być bez zajęcia
+1816|Wyrusza z karawaną do wioski {1}.
+1817|Karawana wyruszyła do wioski {1}: {2} {2:osoba|osoby|osób}, {4} ({3}). Powrót za {5} {5:dzień|dni|dni}.
+1818|Karawana wróciła: wioski {1} już tam nie ma.
+1819|opowieści karawany
+1820|Karawana z wioski {1} wróciła: {2}.
+1821| Zbójcy zabrali po drodze połowę ładunku.
+1822|Karawana do wioski {1} tym razem czeka: {2}.
+1823|najwyżej {1} {1:osada|osady|osad}
+1824|wioska musi mieć {1} {1:osobę|osoby|osób} (teraz {2})
+1825|ostatnia założona osada musi najpierw stać się obozem
+1826|zimą nikt się nie przeprowadza
+1827|{1} {1:młody dorosły musi|młodych dorosłych musi|młodych dorosłych musi} być bez zajęcia (teraz {2})
+1828|{1} {1:osoba odeszła i rozpaliła|osoby odeszły i rozpaliły|osób odeszło i rozpaliło} ognisko osady {2}. Prowadzi je {3}.
+1829|{1} {1:osoba wyrusza|osoby wyruszają|osób wyrusza}: powstaje osada {2}! +150 kultury.
+1830|Osada {1} obraziła się na nas i nie przysyła już dóbr. Karawana by ją przejednała.
+1831|Osada {1} pokłóciła się ze starym ogniskiem.
+1832|Osada {1} pogodziła się z nami, znów będzie przysyłać dobra.
+1833|Osada {1} urosła, to już {2}! +{3} kultury.{4}
+1834| Przyjdą z pomocą podczas najazdów.
+1835|Osada {1} urosła, to już {2}.
+1836|Przyszła karawana z osady {1}: {2}.
+1837|Wspólna praca
+1838|Wolne ręce
+1839|Spichlerz jest pełny, wioska tłoczna. Wieczorem przy ognisku starsi mówili jedno: czego nie zdziałałoby razem tyle rąk? Świątynia dla przodków, karawany do sąsiadów, nowe ognisko daleko stąd…\nWybierz zadanie w Plemię › Wspólna praca.
+1840|Zobaczmy, co tam jest
+1841|Zajrzę później
+1842|Świątynia przodków
+1843|Obrzęd gwiazd
+1844|Najkrótsza noc w roku. Słońce wzejdzie dokładnie między dwoma potężnymi kamieniami. Cała wioska jest gotowa, a sąsiedzi też mogą tu zajrzeć.
+1845|Zaproś też sąsiadów (120 jedzenia)
+1846|Tylko w swoim gronie (30 jedzenia)
+1847|{1} · nasza osada
+1848|Wyślij ({1})
+1849|Wyślij połowę ({1})
+1850|Nie tym razem
+1851|Nie było jedzenia na stół; obrzęd minął po cichu.
+1852|Słońce wzeszło między dwoma kamieniami. +{1} kultury{2}.
+1853|, relacje ze wszystkimi sąsiadami +12
+1854|W świątyni przodków odbył się Obrzęd gwiazd.
+1855|nie zapomni tego (więź +14)
+1856|dziękuje (więź +4)
+1857|Osada {1} poradzi sobie bez nas (więź −14).
+1858|Starszym podoba się to miejsce. Pierwszy etap: {1} ({2}). Pracują mieszkańcy bez zajęcia.
+1859|{1}. {2} Potrzeba {3} {3:osoby|osób|osób} oraz {4}.
+1860|{1} {1:osoba pracuje|osoby pracują|osób pracuje}.
+1861|Przerwa: {1}.
+1862|Wspólna praca całej wioski. Każdego lata odbywa się tu Obrzęd gwiazd.
+1863|Etapy ukończone, {1}/{2}. Następny: {3} ({4}).{5}
+1864|{1} · {2} {2:osoba|osoby|osób} · więź {3}.{4}
+1865| Obrażeni na nas: wyślij karawanę.
+1866| Za {1} {1:dzień|dni|dni} przyśle {2}.
+1867|{1} {1:osoba nie ma|osoby nie mają|osób nie ma} zajęcia: w Plemię › Wspólna praca {2}.
+1868|zacznij świątynię przodków
+1869|zacznij kolejny etap świątyni
+1870|Wioska jest tłoczna: wyślij rodziny, by założyły nową osadę w Plemię › Wspólna praca.
+1871|{1} ziarna leży w spichlerzu: wyślij karawanę do sąsiada w Plemię › Wspólna praca.
+1872|{1} {1:osoba pracuje|osoby pracują|osób pracuje}
+1873|{1}/{2} {2:etap|etapy|etapów}
+1874|Wspólna praca wioski jest ukończona. Każdego lata odbywa się Obrzęd gwiazd; jeśli chcesz, mogą przyjść też sąsiedzi.
+1875|Po ukończeniu: {1}, +{2} kultury.
+1876|Wznów
+1877|Wstrzymaj
+1878|Wybierz miejsce
+1879|Zacznij etap
+1880|Pokaż na mapie
+1881|Karawana
+1882|{1} {1:karawana wróciła|karawany wróciły|karawan wróciło}
+1883|W drodze do wioski {1}: {2} {2:osoba|osoby|osób}, {4} ({3}) · {5}
+1884|wraca
+1885|wróci za {1} {1:dzień|dni|dni}
+1886|Niech to będzie ostatnia podróż
+1887|Zanosi sąsiadom nadmiar dóbr i przynosi coś w zamian. Nie znamy jeszcze żadnych sąsiadów: wyślij zwiadowców w rogi mapy.
+1888|Dokąd
+1889|Ładunek
+1890|Ziarno
+1891|Ile
+1892|W zamian
+1893|Przyniesie: {1}.
+1894|{1:Idzie|Idą|Idzie} {1} {1:mieszkaniec|mieszkańców|mieszkańców} bez zajęcia, trwa to {2} {2:dzień|dni|dni}. Ryzyko napadu po drodze: {3}%.
+1895|Wyślij
+1896|Po powrocie idź znowu
+1897|Osady
+1898|{1} · {2} · {3} {3:osoba|osoby|osób}
+1899|Więź
+1900|Obrażeni na nas: wyślij karawanę, by ich przejednać.
+1901|Za {1} {1:dzień|dni|dni}: {2}.
+1902|Pokaż
+1903|{1} {1:młody dorosły odchodzi i rozpala|młodych dorosłych odchodzi i rozpala|młodych dorosłych odchodzi i rozpala} nowe ognisko. Gdy osada rośnie, przysyła dobra, pomaga podczas najazdów i czasem prosi o wsparcie.
+1904|Dokąd? Dotknij jednego z miejsc, by zobaczyć je na mapie.
+1905|Opał
+1906|Nierąbane drewno nie pali się w ognisku. W drewutni rąbie je rębacz: 1 drewna daje 2 opału. Opał jest potrzebny do gotowania i na zimę.
+1907|Skóra i ubrania
+1908|Surowe skóry pochodzą z łowów. Najpierw wyprawia się je w Garbarni, potem szyje w Chacie krawca. Mieszkańcy bez ubrań zimą marzną.
+1909|Suszone mięso
+1910|Surowe mięso i ryby szybko się psują. Wysuszone nie psują się nigdy i starczą na zimę.
+1911|Dzikie zioła
+1912|Suszone zioła
+1913|Zielarz zbiera i suszy zioła, a znachor na pewno wyleczy nimi chorych. Zimą zioła nie rosną: zbierz je wcześniej.
+1914|Narzędzia i broń
+1915|Kość, drewno
+1916|Narzędzie
+1917|Narzędzia przyspieszają każdą pracę, a zużyte zastępuje się nowymi. Łowcy i strażnicy też dostają broń z warsztatu.
+1918|Ziarno pochodzi z pola, na Żarnach staje się mąką, a w Piecu chlebem. Z 4 ziarna jest 6 jedzenia. Potrzebne są oba budynki.
+1919|Słoma
+1920|Mleko, mięso
+1921|Pasterz przyprowadza do zagrody kozy i owce, codziennie je doi i strzyże. Zimą jedzą słomę, która zostaje po żniwach. Otocz zagrodę płotem.
+1922|Strzały do wież
+1923|Drewno, kość
+1924|Strażnik w wieży ma ograniczoną liczbę strzał. Powstają w warsztacie i trzeba je zanieść do wieży. Wieża bez strzał pokazuje “!”.
+1925|Kożuch
+1926|Wełna lub skóra
+1927|Krawiec szyje kożuch z 2 wełny lub 3 skóry. Kto go nosi, nie marznie nawet w srogą zimę i nie zwalnia w śniegu.
+1928|Tkanina
+1929|Len, bawełna
+1930|Zasiej len lub bawełnę (nasiona ma kupiec). Z włókna na Krośnie powstaje tkanina, a w Chacie krawca ubrania; skóra zostaje dla wojowników.
+1931|Pług z wołem
+1932|Żubr
+1933|Dużo ziarna
+1934|Pług zwiększa plony. Gdy w zagrodzie jest miejsce, pasterz oswaja żubra; jeśli pług ciągnie wół, premia się podwaja.
+1935|Miedź
+1936|Miedziany grot
+1937|Kamieniarze kopią rudę ze znanych złóż, sprzedaje ją też kupiec. Huta robi 3 sztabki z 1 rudy i 2 opału; sztabek wymagają groty i zbroje.
+1938|Handel
+1939|Sąsiedzi
+1940|Najpierw zbuduj Targ. Potem otwórz szlak handlowy z przyjazną wioską w Plemię › Sąsiedzi: karawany będą regularnie przywozić dobra.
+1941|Ruda miedzi
+1942|Grot z brązu
+1943|Huta stapia razem miedź i cynę. Cyna pochodzi od kupca, od sąsiada handlarza i z wypraw.
+1944|Dobra na ziemi
+1945|Zwierzyna, ruiny
+1946|Stos
+1947|Dobra leżą na ziemi w stosach, aż mieszkańcy bez zajęcia i łowcy zaniosą je do magazynu. Gdy magazyn jest pełny, czekają, a mięso psuje się w dwa dni: zbuduj kolejny magazyn.
+1948|Pomost sięga od brzegu w głąb wody: dotknij brzegu bez skał, zwróconego ku otwartej wodzie.
+1949|{1} wraca łodzią z pełnym ładunkiem.
+1950|To był długi dzień, wszyscy są głodni. Nakryjmy dziś wielki stół.
+1951|Wieczorem przy ognisku stanął wielki stół.
+1952|W chatach robi się błoto. Wyłóżmy podłogi balami.
+1953|Podłogi chat wyłożono balami.
+1954|Wiatr rozerwał dachy. Potrzeba nam nowych gałęzi.
+1955|Dachy odnowiono i już nie przeciekają.
+1956|Deszcz podmywa ściany u dołu. Obłóżmy je kamieniami.
+1957|Dół ścian obłożono kamieniem.
+1958|Noce są takie ciemne. Rozpalmy ogień także przed drzwiami.
+1959|Tej nocy przed każdymi drzwiami płonął ogień.
+1960|Marzniemy, śpiąc na suchej trawie. Połóżcie nam skóry.
+1961|Dzieci śpią teraz na skórach.
+1962|Mamy dość noszenia wody. W każdym domu powinien być dzban.
+1963|Każdy dom dostał dzban na wodę.
+1964|Od zimna bolą mnie kolana. Zagotujmy trochę ziół.
+1965|Zagotowano zioła dla starszych.
+1966|Kto idzie daleko, wraca głodny. Dajmy im na drogę suszone mięso.
+1967|Ruszającym w drogę spakowano suszone mięso.
+1968|Młodzi chcą nawlekać naszyjniki z kości.
+1969|Wszyscy noszą nowe naszyjniki.
+1970|Zapach chleba nie daje nam spać. Upieczcie nam też bułeczki.
+1971|Dzieci podawały sobie ciepłe bułeczki z rąk do rąk.
+1972|W ulu jest miód, a my jeszcze go nie próbowaliśmy.
+1973|Dzieci wymazały miodem całe ręce i buzie.
+1974|Zimą ziemia jest taka zimna. Wypchajmy posłania wełną.
+1975|Posłania wypchano wełną.
+1976|Przez wejście wpada wiatr. Powieśmy zasłonę z tkaniny.
+1977|W wejściach zawisły zasłony z tkaniny.
+1978|Powieśmy na drzwiach miedziane dzwonki, usłyszymy, kto wchodzi i wychodzi.
+1979|Od drzwi słychać dzwonki.
+1980|Nie mamy gdzie biegać i ciągle plączemy się pod nogami. Zbudujcie nam plac zabaw.
+1981|W nocy nie widać drogi. Postawmy w wiosce pochodnię.
+1982|W wiosce tylko kurz i błoto. Zróbmy klomb, będzie weselej.
+1983|Po drodze nie ma gdzie odpocząć. Postawmy ławę z pnia.
+1984|Kto przychodzi z daleka, niech wie, czyja to wioska. Wznieśmy chorągiew.
+1985|Niech wszyscy widzą, jak dobrze polujemy. Postawmy słup z rogami u wejścia do wioski.
+1986|Zapomnieliśmy o przodkach. Wznieśmy dla nich totem.
+1987|Kolejka do studni nigdy się nie kończy. Wykopmy jeszcze jedną.
+1988|Śpimy jedno na drugim. Zbudujmy nową chatę.
+1989|{1} ma życzenie: {2}. Dotknij dymka nad głową.
+1990|najpierw trzeba to zbudować
+1991|brakuje jeszcze {1}, potrzeba {2}
+1992|mieszkaniec
+1993|Życzenie spełnione
+1994|Spełnione życzenie: {1}.
+1995|{1} Spełniło się życzenie, wioska się cieszy ({2}). +1 wiedzy.
+1996|Gotowe, {1}.
+1997|Życzenie bez odpowiedzi
+1998|Niespełnione życzenie: {1}.
+1999|{1} spuszcza wzrok: nie tym razem.
+2000|{1} czeka na próżno: {2}, nic z tego. Wioska ma żal.
+2001|Życzenia wioski
+2002|Mieszkaniec
+2003|{1}Czas na to: {2} {2:dzień|dni|dni}.
+2004|Zbuduj: {1}
+2005|Daj · 
+2006|Nie
+2007|osoby
+2008|chaty
+2009|odkrycia
+2010|odparte najazdy
+2011|Nasza pierwsza zima
+2012|Rok {1}, {2} · {3}
+2013|bolesne wspomnienia
+2014|miłe wspomnienia
+2015|{1} {1:rodzaj|rodzaje|rodzajów} jedzenia
+2016|tylko jeden rodzaj jedzenia
+2017|czas żniw
+2018|ostatnie wydarzenia
+2019|miejsca wiary
+2020|ozdoby
+2021|wygasłe ognisko
+2022|niepochowani zmarli
+2023|Co smuci: {1}.
+2024|Co cieszy: {1}.
+2025|Nastrój: średnio {1}
+2026| Wioska przywykła do dobrych dni (−{1}): ucieszyłoby ją coś nowego.
+2027|Skała
+2028|Podsuń
+2029|Rumianek
+2030|Iskierka
+2031|Topola
+2032|Kłos
+2033|Kruk
+2034|Śnieg
+2035|Kiełek
+2036|Lepi bałwana
+2037|Dzieci ulepiły bałwana.
+2038|Tu już jest most.
+2039|Most buduje się nad wodą: dotknij wąskiego miejsca strumienia.
+2040|Most jest tu niepotrzebny: na drugi brzeg można przejść pieszo.
+2041|Woda jest tu za szeroka: most ma najwyżej {1} {1:kratkę|kratki|kratek}, a oba końce muszą leżeć na brzegu bez skał.
+2042|W warsztacie związano pierwszy pęk strzał do wieży. Zaniesie go strażnik albo mieszkaniec bez zajęcia.
+2043|Wieże bez strzał: {1}. 
+2044|W wieży nie ma już strzał: 
+2045|w warsztacie {1:jest|są|jest} {1} {1:strzała|strzały|strzał}, musi je zanieść ktoś bez zajęcia.
+2046|przydziel w Zajęciach narzędziarza, by robił strzały.
+2047|na strzały potrzeba {1}.
+2048|narzędziarz zrobi nowe strzały.
+2049|{1} / {2} {2:strzała|strzały|strzał}{3}
+2050| · {1} {1:strzała|strzały|strzał} w warsztacie
+2051|Kopie rudę miedzi
+2052|Odłupuje obsydian
+2053|Zbiera sól
+2054|{1} przynosi ze złoża pierwszy ładunek: {2}.
+2055|Naciśnij wstecz jeszcze raz, by wyjść. Gra się zapisuje.
+2056|Otwarta mapa: bez mgły, gra się nie zapisuje.
+2057|Nie udało się otworzyć zapisanej wioski. Plik został zachowany, nie usunięty. Możesz grać dalej z miejsca zapisu albo z kopii.
+2058|Ostatni zapis został przerwany; wioskę otwarto z poprzedniego.
+2059|Próba
+2060|Czerwona Skała
+2061|Pierwsza chata.
+2062|Pierwsze łowy.
+2063|Zaczął się mezolit.
+2064|Bora zostaje wodzem.
+2065|1. zima za nami: 9 osób, bez strat.
+2066|Wódz Bora umiera ze starości.
+2067|Ayla zostaje wodzem.
+2068|Mroźna zima: gotowa wioska przetrwała ją bez strat.
+2069|2. zima za nami: 17 osób, 1 strata.
+2070|Zaczął się neolit.
+2071|Stary Zdrój
+2072|Próba, by zobaczyć obrazek na karcie.
+2073|OK
+2074|Stary Ojciec
+2075|Poluje na mamuta.
+2076|Dzisiejszy cel: 
+2077|wyżywi ~{1} {1:osobę|osoby|osób} · ~{2} {3} rocznie
+2078|ubrania dla ~{1} {1:osoby|osób|osób} rocznie\n~{2} włókna ze zbioru, ~{3} rocznie
+2079| · ~{1} jedzenia rocznie
+2080| (gdy nawodnione)
+2081|Pole {1}×{2} · {3}\nKoszt: {4} drewna, {5} {5:nasiono|nasiona|nasion} · {6} {6:rolnik|rolnicy|rolników}
+2082|Pole {1}×{2} · {3}\nMniej o {4} {4:kratkę|kratki|kratek}, na ziemi zostanie {5} drewna{6}
+2083| · koszt {1} drewna
+2084|{1} {1:drzewo lub krzew|drzewa i krzewy|drzew i krzewów}
+2085|{1} {1:skała|skały|skał}
+2086|\nPrzeciągnij róg: na zewnątrz, by powiększyć, do środka, by zmniejszyć.
+2087|\nPrzeciągnij róg, by zmienić rozmiar, środek, by przesunąć.
+2088|\nMało nasion, {1} ({2}): obsiana będzie tylko część, a zbiory dadzą więcej nasion.
+2089|Zbuduj
+2090|Przeciągnij rogi obszaru albo środek, by go przesunąć.
+2091|Jednak zostaje: {1}
+2092|W tym obszarze nic nie jest rozbierane.
+2093|Do rozbiórki: {1}{2}\n{3}
+2094|\nOdzyskasz: 
+2095|Mieszkańcy to rozbiorą i zniosą materiały z ziemi.
+2096|W tym obszarze nie ma czego rozbierać.\n
+2097|Usuń
+2098|Rozbierz
+2099|{1} {1:budynek zostanie|budynki zostaną|budynków zostanie} na miejscu.
+2100|{1} {1:budynek|budynki|budynków} do rozbiórki: przyjdą mieszkańcy bez zajęcia.
+2101|{1}: dotknij jednego rogu obszaru, potem przeciwległego
+2102|Strefa bez wycinki (drzewa zostają)
+2103|Strefa zbierania (tu zbieracze idą najpierw)
+2104|Dotknij wnętrza strefy, by ją usunąć
+2105|Dotknij kawałka muru: stanie się bramą
+2106|Dotknij brzegu wody
+2107|Niebieskie znajdzie się pod wodą, zielone zostanie suche
+2108|{1}: dotykaj kratek po kolei
+2109|Dotknij celu drogi
+2110|Dotknij nowego miejsca
+2111|Dotknij wąskiego miejsca strumienia
+2112|Dotykaj kratek po kolei, by zrobić ścieżkę
+2113|Dotknij kratki przy wodzie
+2114|Dotykaj kratek po kolei, by postawić płot
+2115|{1}: dotknij kratki
+2116| Dotykaj kratek po kolei, by rysować.
+2117|Przeciągnij palcem, potem Zbuduj
+2118|przeciągnij budynek na nowe miejsce, potem Zbuduj
+2119|Przeciągnij na brzeg wody, potem Zbuduj
+2120|kliknij
+2121|Zapisz
+2122|Zamknij
+2123|Karta wioski
+2124|Udostępnij
+2125|Pobrano kartę wioski.
+2126|Pobrano zdjęcie.
+2127|Zdjęcie zapisane w folderze {1}.
+2128|Pictures
+2129|Obrazy
+2130|Aparat (DCIM)
+2131|Nie udało się zapisać zdjęcia: telefon nie pozwolił pisać w folderze. Możesz zamiast tego zrobić zrzut ekranu.
+2132|Nieznana ziemia · wyślij zwiadowcę
+2133|dziecko
+2134|bez zajęcia
+2135|\nProblem: 
+2136|\nGłód
+2137|Plemię {1} · {2} · {3} {3:osoba|osoby|osób}\nRelacje: {4} · dotknij: panel Plemię
+2138|Obóz najeźdźców · niebezpieczny\nDotknij: atak lub wezwanie do broni
+2139|Wędrowny kupiec · dotknij, by handlować
+2140|Jeleń\nUlubiona zwierzyna łowców: daje mięso i skórę
+2141|Pies\nPilnuje wioski, szczeka na wilki
+2142|Wilk\nNiebezpieczny: atakuje mieszkańców. Chronią łowcy i wieże
+2143|Niedźwiedź\nBardzo niebezpieczny: zbierz łowców
+2144|Wódz najeźdźców
+2145|Najeźdźca\nChce złupić wioskę: Do broni!
+2146|{1}\nOswojone: w zagrodzie
+2147|{1}\nPasterz może je zabrać do zagrody i oswoić
+2148|płochliwe, ucieka, gdy podejdziesz
+2149|potrzeba 2 łowców
+2150|{1} mięsa
+2151|{1}\nDo rozbiórki
+2152|{1}\nWzmacnianie: {2}
+2153|{1}\nW trakcie ulepszania
+2154|{1}\nW budowie: {2}%
+2155|\nWoda na dziś: {1} / {2}
+2156|\nOpał: {1} / {2}
+2157|\nZioła lecznicze: 
+2158|Zioło lecznicze: {1}\nZbierają je zielarze, a znachor daje chorym
+2159|Drzewo\n{1} drewna
+2160|Pień\nZ czasem odrośnie
+2161|Skała\n{1} kamienia
+2162|Dzika roślina: {1}\nZostało {2} · zbieranie daje też nasiona
+2163|Krzew z jagodami\n{1} {1:jagoda|jagody|jagód}
+2164|Rzeka\nNosiwody biorą wodę, rybacy łowią ryby
+2165|Jezioro\nNosiwody biorą wodę, rybacy łowią ryby
+2166|Bród\nTu można przejść rzekę pieszo
+2167|Skaliste wzgórze\nChodzi się wolno, nie da się budować, dużo skał
+2168|Łąka\nPusta ziemia, dobra pod budowę
+2169|Strefa usunięta.
+2170|Tu nie ma strefy.
+2171|Teraz dotknij przeciwległego rogu
+2172|Zaznaczono: {1} ({2}×{3}).
+2173|Strefa bez wycinki
+2174|Strefa zbierania
+2175|Brakło materiałów, rysowanie przerwane.
+2176|Pobrano nową wersję gry: zamknij i otwórz stronę, by z niej skorzystać.
+2177|Nie udało się zapisać gry! W telefonie mogło zabraknąć miejsca. Ostatni dobry zapis jest zachowany.
+2178|Puste
+2179|Uszkodzony zapis
+2180|{1}Dzień {2} · {3} {3:osoba|osoby|osób} · {4} · {5}
+2181|Uratowano starą wioskę, która się nie otwierała: Zapisy, miejsce {1}.
+2182|Nie masz jeszcze wioski do skopiowania.
+2183|Kopia trafiła do schowka{1}. Wklej ją do wiadomości lub notatki, by ją zachować.
+2184| i do folderu Pobrane ({1})
+2185| Minione pory roku są tylko w pliku.
+2186| Minione pory roku się nie zmieściły.
+2187|Kopia została pobrana i trafiła do schowka ({1}). {2}
+2188|Minione pory roku są tylko w pliku; zachowaj plik.
+2189|Trzymaj ją w bezpiecznym miejscu.
+2190|To nie jest kopia tej gry.
+2191|Kod kopii jest uszkodzony lub niepełny.
+2192|{1}dzień {2}, {3} {3:osoba|osoby|osób}
+2193|Wioska w kopii: {1}.{2}
+2194| Obecna wioska zostanie w Zapisy › Cofnij czas.
+2195|Miejsce {1}: {2}{3}
+2196| (zastąpi obecny zapis)
+2197|Cofnij czas: {1} {1:zapis|zapisy|zapisów} (trafią w puste miejsca, nic się nie usunie)
+2198|Punkty dziedzictwa, osiągnięcia i ustawienia też będą takie jak w kopii.
+2199|Nie udało się odczytać zapisu gry z kopii.
+2200|Nie udało się zachować obecnej wioski, w telefonie mogło zabraknąć miejsca. Nic nie zmieniono.
+2201|Wioska wróciła: {1}
+2202|Nie udało się zapisać kopii: w telefonie mogło zabraknąć miejsca.
+2203|obecny zapis zostaje
+2204|zostaje puste
+2205|Miejsca {1} nie było w kopii, {2}
+2206|Miejsce {1} jest w kopii uszkodzone, {2}
+2207|Nie udało się zapisać miejsca {1} (może brakło pamięci), {2}
+2208|Miejsce {1} wróciło: {2}
+2209|Cofnij czas: przywrócono {1} {1:zapis|zapisy|zapisów}
+2210|Cofnij czas: te zapisy już tu są
+2211|Brak miejsca na {1} {1:dawny zapis|dawne zapisy|dawnych zapisów}, obecne zostają
+2212|{1} {1:dawny zapis jest uszkodzony|dawne zapisy są uszkodzone|dawnych zapisów jest uszkodzonych} w kopii
+2213|Nie udało się zapisać {1} {1:dawnego zapisu|dawnych zapisów|dawnych zapisów} (może brakło pamięci)
+2214|Przywróć kopię
+2215|Przywróć
+2216|Plik kopii
+2217|Otwórz plik, skopiuj kod ze środka, potem naciśnij “Przywróć z kodu w schowku”.
+2218|Witaj z powrotem!
+2219|Nowe osiągnięcie: {1} · {2}
+2220|pierwszy porąbany opał
+2221|Przydziel rębacza, by rąbał drewno.
+2222|Rąbanie ruszy, gdy drewutnia będzie gotowa: zostaw wolnego budowniczego.
+2223|Nierąbane drewno się nie pali: od razu zbuduj drewutnię.
+2224|Drewutnia nie jest gotowa: rąbanie ruszy, gdy stanie. Zostaw budowniczego bez zajęcia.
+2225|Brak drewutni: nierąbane drewno się nie pali. Zbuduj drewutnię w Budowa › Wioska i niech rębacz robi z drewna opał.
+2226|Mało opału: potrzeba {1}, masz {2}. Zbierz jeszcze {3} drewna.
+2227|pierwsza sadzonka w ziemi
+2228|{1} {1:dorosłe drzewo|dorosłe drzewa|dorosłych drzew} · {2} {2:sadzonka|sadzonki|sadzonek} · {3} {3:pień|pnie|pni}. Leśnik sadzi i ścina na zaznaczonym terenie; sadzonka wyrasta na drzewo w {4} {4:dzień|dni|dni}
+2229|Szary Orzeł
+2230|Niebiańska Rzeka
+2231|Czarny Dąb
+2232|Kamienne Ognisko
+2233|Wielki Platan
+2234|Żółta Dolina
+2235|Dzika Gęś
+2236|Północne Światło
+2237|Pstra Góra
+2238|Wędrowny Żuraw
+2239|Siedem Trzcin
+2240|Blade Wzgórze
+2241|{1} {1:osoba rozpaliła|osoby rozpaliły|osób rozpaliło} pierwszy ogień.
+2242|mieszkańcy 
+2243|Wioska liczy już {1} {1:osobę|osoby|osób}.
+2244|{1}. zima za nami: {2} {2:osoba|osoby|osób}{3}.
+2245|, {1} {1:strata|straty|strat}
+2246|, bez strat
+2247|Plemię rozpaliło swój pierwszy ogień.
+2248|Wódz {1} nie żyje.
+2249|{1}, {2} {2:osoba|osoby|osób}. Odtąd historia pisze się dzień po dniu.
+2250|Rok {1}, {2}
+2251|{1} · {2} {2:dzień|dni|dni}\n
+2252|\n\nStone Age Village
+2253|Skopiuj historię
+2254|Historia wioski trafiła do schowka.
+2255|{1}: historia wioski
+2256|Historia wioski
+2257|Tylko wielkie chwile
+2258|Pokaż też małe chwile
+2259|Rok {1}
+2260|{1} {1:chwila|chwile|chwil} od założenia.
+2261|Wpisz imię lub nazwę
+2262|Zaginione ognisko
+2263|Pół naszyjnika
+2264|Nad wodą znaleziono naszyjnik rozerwany na pół. {y} milknie na jego widok, a potem opowiada: w latach lodu plemię podzieliło się na dwoje i druga połowa odeszła za góry.
+2265|Pójdźmy ich tropem
+2266|Postanowiliśmy szukać drugiej połowy rozerwanego naszyjnika.
+2267|Wyślij drużynę dawnym szlakiem
+2268|Niech przeszłość zostanie przeszłością
+2269|Zakopaliśmy pół naszyjnika i nie poszliśmy jego tropem.
+2270|Zimne ognisko
+2271|Drużyna znalazła wygasłe ognisko z kamieniami ułożonymi jak nasze. Pod popiołem leżą zabawki dzieci, a ślady stóp prowadzą ku górze. Jak ich przywołamy?
+2272|Wielki dym na wzgórzu
+2273|Przez wiele dni paliliśmy na wzgórzu dymny ogień.
+2274|Zanieś 120 drewna na dym
+2275|Zostawmy znaki na skałach
+2276|Malowaliśmy po drodze na skałach znak naszego ogniska.
+2277|Zdobądź 40 kultury na znaki
+2278|Odpowiedź z daleka
+2279|Na horyzoncie uniósł się cienki dym. Dwa dni później przyszło troje zmęczonych wędrowców, a na jednej szyi wisiała druga połowa naszyjnika. Ich zimy były ciężkie, dzieci są głodne.
+2280|Na skałach obok naszych znaków pojawiły się nowe! Dwa dni później przyszło troje zmęczonych wędrowców, a na jednej szyi wisiała druga połowa naszyjnika. Ich zimy były ciężkie, dzieci są głodne.
+2281|Dajmy im zapasy
+2282|Wysłaliśmy zapasy głodnym krewnym.
+2283|Zanieś zapasy do ogniska krewnych
+2284|Najpierw ich zobaczmy
+2285|Chcieliśmy na własne oczy zobaczyć ognisko krewnych.
+2286|Wyślij drużynę do ogniska krewnych
+2287|Ognisko krewnych
+2288|Umay, stojąca na czele naszych krewnych, posadziła drużynę przy swoim ogniu. Mówiła krótko: “Zostało nas mało. Albo przyjdziemy do waszego ogniska, albo dwa ogniska zapłoną obok siebie. Wybór należy do was”.
+2289|Przyjdźcie, bądźmy jednym ogniskiem
+2290|Zaprosiliśmy ludzi Umay do naszego ogniska.
+2291|Zbuduj chaty dla krewnych
+2292|Dwa ogniska, jeden ród
+2293|Postanowiliśmy, że dwa ogniska będą płonąć obok siebie.
+2294|Przynieś 4 zdobycze na ucztę krewnych
+2295|Naszyjnik jest cały
+2296|Umay i jej ludzie zarzucili dobytek na plecy i przyszli. {y} nawleka obie połowy naszyjnika na jeden sznur. Pierwszy raz od lat lodu cały ród siedzi wokół jednego ognia.
+2297|Na uczcie ludzie obu ognisk siedzieli obok siebie. {y} nawleka obie połowy naszyjnika na jeden sznur. Umay dała słowo: w dobre i złe dni nasz dym będzie widział wasz dym.
+2298|Dorzućmy razem do ognia
+2299|Ludzie Umay dołączyli do nas. Naszyjnik jest cały.
+2300|Ognisko krewnych wciąż płonie na mapie; od czasu do czasu przysyłają dary.
+2301|Czarna Łapa
+2302|Głos nocy
+2303|Od trzech nocy z ciemności dobiega ten sam ryk. Dziś rano między chatami były ślady pazurów większe niż dłoń. Dzieci nazwały to zwierzę Czarną Łapą.
+2304|Chodźmy za tropem
+2305|Postanowiliśmy tropić Czarną Łapę.
+2306|Wyślij drużynę do śladów pazurów
+2307|Dorzućmy do ognisk i czekajmy
+2308|Nocami dorzucaliśmy do ognisk i trzymaliśmy straż.
+2309|Odłóż 130 drewna na nocne ogniska
+2310|Dwoje zielonych oczu
+2311|Zobaczyli Czarną Łapę: stara lwica jaskiniowa z rozdartym uchem niosła mięso do legowiska. Ze środka dobiegały cienkie głosiki; ma młode.
+2312|Zastawmy pułapkę i skończmy z tym
+2313|Postanowiliśmy zastawić pułapkę na Czarną Łapę.
+2314|Wykop 2 wilcze doły
+2315|Odłóż 140 drewna na pułapkę
+2316|Zostawmy mięso za wioską
+2317|Odłożyliśmy za wioską część mięsa dla Czarnej Łapy.
+2318|Przynieś 3 zdobycze na część dla lwicy
+2319|Pusty dół
+2320|Obeszła doły i w żaden nie wpadła. Najstarszy głos wśród łowców mówi: “Zna nas lepiej niż my ją. Musimy przegnać ją do legowiska”.
+2321|Przegońmy ją ogniem
+2322|Przegnaliśmy Czarną Łapę ogniem ku górze.
+2323|Wyślij łowców pod legowisko
+2324|Obserwujmy cierpliwie
+2325|Czatowaliśmy wiele dni.
+2326|Ranne lwiątko
+2327|Czarna Łapa zabrała mięso, odeszła i nie zbliżyła się do wioski. Dziś zbieracze znaleźli jej młode uwięzione między skałami. Płacze; matka nie może być daleko.
+2328|Uwolnijmy je i zanieśmy do legowiska
+2329|Uratowaliśmy ranne lwiątko.
+2330|Zanieś lwiątko do legowiska
+2331|Najpierw opatrzmy ranę, potem je oddajmy
+2332|Wyleczyliśmy lwiątko w wiosce.
+2333|Przed legowiskiem
+2334|Stara lwica stanęła u wejścia do legowiska. Za nią są jej młode, nie ucieka. {u} unosi włócznię i patrzy na wszystkich. Decyzja należy do ciebie.
+2335|Dokończcie łowy
+2336|Czarna Łapa ryknęła ostatni raz u wejścia do legowiska.
+2337|Niech łowcy nabiorą wprawy: przynieś 4 zdobycze
+2338|Opuśćcie włócznie
+2339|W ostatniej chwili opuściliśmy włócznie i oszczędziliśmy Czarną Łapę.

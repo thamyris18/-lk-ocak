@@ -390,7 +390,7 @@
 2729|faltam dois adultos com saúde
 2730|Partiu pela história: {1}.
 2731|sem caminho até lá
-2732|Um grupo de {1} {1:pessoa|pessoas} {2}partiu: {3}.
+2732|Um grupo de {1} {1:pessoa|pessoas} partiu: {2}.
 2733|O grupo chegou: {1}.
 2734|A história continua em breve.
 2735|O grupo está a caminho.

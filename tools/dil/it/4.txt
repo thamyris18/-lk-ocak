@@ -33,10 +33,10 @@
 1793|quel posto non è più libero
 1794|È iniziato il lavoro comune: {1}. Gli abitanti a riposo vanno al tempio.
 1795|Il villaggio ha iniziato a costruire insieme un tempio degli avi.
-1796|l'hai messo in pausa
+1796|in pausa per tua scelta
 1797|prima deve passare il pericolo
 1798|troppo poco cibo per i pasti comuni
-1799|Tempio degli avi. Finito: {1}.
+1799|Tempio degli avi, finito: {1}.
 1800|Tempio degli avi · {1}/{2}
 1801|{1}\n+{2} cultura. {3}.
 1802|Che meraviglia!
@@ -47,24 +47,24 @@
 1807|legame +{1}
 1808|relazioni +{1}
 1809|{1} cultura
-1810|nessun posto dove andare
+1810|nessuna meta
 1811|una carovana è già in viaggio verso quel posto
 1812|al massimo {1} {1:carovana|carovane} per volta
 1813|prima fai pace
 1814|al villaggio non resterebbe grano
-1815|{1} {1:persona deve|persone devono} essere a riposo
+1815|{1:serve|servono} {1} {1:persona|persone} a riposo
 1816|Parte con una carovana per {1}.
 1817|È partita una carovana per {1}: {2} {2:persona|persone}, {3} {4}. Torna tra {5} {5:giorno|giorni}.
 1818|La carovana è tornata: {1} non c'è più.
 1819|le storie della carovana
 1820|La carovana per {1} è tornata: {2}.
-1821| Lungo la via i briganti hanno preso metà del carico.
+1821| Per via i briganti hanno preso metà del carico.
 1822|La carovana per {1} questa volta aspetta: {2}.
 1823|al massimo {1} {1:villaggio figlio|villaggi figli}
 1824|il villaggio deve avere {1} {1:persona|persone} (ora {2})
 1825|l'ultimo villaggio fondato deve prima diventare Bivacco
-1826|d'inverno nessuno si trasferisce
-1827|{1} {1:giovane adulto deve|giovani adulti devono} essere a riposo (ora {2})
+1826|d'inverno nessuno trasloca
+1827|{1:serve|servono} {1} {1:giovane adulto|giovani adulti} a riposo (ora {2})
 1828|{1} {1:persona è partita|persone sono partite} e a {2} si è acceso il focolare. Guida il gruppo {3}.
 1829|{1} {1:persona è partita|persone sono partite}: nasce {2}! +150 cultura.
 1830|{1} ce l'ha con noi e non manda più beni. Una carovana può farci perdonare.
@@ -190,7 +190,7 @@
 1950|È stata una giornata lunga, abbiamo tutti fame. Prepariamo una grande tavola stasera.
 1951|La sera si è preparata una grande tavola accanto al focolare.
 1952|Nelle capanne si forma il fango. Posiamo dei tronchi sul pavimento.
-1953|I pavimenti delle capanne sono stati coperti di tronchi.
+1953|Pavimenti di tronchi in tutte le capanne.
 1954|Il vento ha strappato i tetti. Ci servono rami nuovi.
 1955|I tetti sono nuovi e non ci piove più.
 1956|La pioggia scava il piede dei muri. Rinforziamolo con delle pietre.
@@ -201,8 +201,8 @@
 1961|Ora i bambini dormono sulle pelli.
 1962|Non ne possiamo più di portare acqua. In ogni casa ci vuole una giara.
 1963|Ogni casa ha avuto una giara per l'acqua.
-1964|Col freddo mi fanno male le ginocchia. Facciamo bollire delle erbe.
-1965|Si sono fatte bollire erbe per gli anziani.
+1964|Col freddo mi dolgono le ginocchia. Bolliamo delle erbe.
+1965|Erbe bollite per gli anziani.
 1966|Chi va lontano torna affamato. Diamogli carne secca da portare con sé.
 1967|È stata preparata carne secca per chi è in cammino.
 1968|I giovani vogliono infilare collane d'osso.
@@ -230,14 +230,14 @@
 1990|prima va costruito
 1991|servono ancora {1} {2}
 1992|abitante
-1993|Il mio desiderio si è avverato
+1993|Desiderio esaudito
 1994|Desiderio esaudito: {1}.
 1995|{1} Il desiderio di {2} si è avverato e il villaggio è contento. +1 sapere.
 1996|Pronto: {1}.
-1997|Il mio desiderio è stato ignorato
+1997|Desiderio ignorato
 1998|Desiderio non esaudito: {1}.
-1999|{1} abbassa lo sguardo: non questa volta.
-2000|{1} ha aspettato invano. Mai arrivato: {2}. Il villaggio ci è rimasto male.
+1999|{1} abbassa lo sguardo: non ora.
+2000|{1} ha aspettato invano, mai arrivato: {2}. Il villaggio ci è rimasto male.
 2001|I desideri del villaggio
 2002|Abitante
 2003|{1}Ancora {2} {2:giorno|giorni}.
@@ -293,7 +293,7 @@
 2053|Raccoglie sale
 2054|{1} porta il primo carico dal giacimento: {2}.
 2055|Premi di nuovo indietro per uscire. Salvataggio in corso.
-2056|Mappa aperta: niente nebbia, la partita non viene salvata.
+2056|Mappa aperta: niente nebbia, partita non salvata.
 2057|Non è stato possibile aprire il tuo villaggio salvato. Il file è stato conservato, non cancellato. Puoi continuare da uno slot o da un backup.
 2058|L'ultimo salvataggio si è interrotto; il villaggio è stato aperto da quello precedente.
 2059|Prova
@@ -323,8 +323,8 @@
 2083| · costo {1} legno
 2084|{1} {1:albero/cespuglio|alberi/cespugli}
 2085|{1} {1:roccia|rocce}
-2086|\nTrascina un angolo: in fuori per ingrandire, in dentro per ridurre.
-2087|\nTrascina un angolo per cambiare misura, l'interno per spostare.
+2086|\nTrascina un angolo: in fuori ingrandisce, in dentro riduce.
+2087|\nTrascina un angolo per la misura, l'interno per spostare.
 2088|\nPochi semi ({1}: {2}): se ne semina solo una parte, il raccolto darà altri semi.
 2089|Crea
 2090|Trascina gli angoli della zona, l'interno per spostarla.
@@ -339,21 +339,21 @@
 2099|{1} {1:edificio resta|edifici restano}.
 2100|{1} {1:edificio sarà smontato|edifici saranno smontati}: verranno gli abitanti a riposo.
 2101|{1}: tocca un angolo della zona, poi quello opposto
-2102|Zona senza tagli (gli alberi non si tagliano)
+2102|Zona senza tagli (gli alberi restano)
 2103|Zona di raccolta (i raccoglitori vanno prima qui)
 2104|Tocca dentro la zona per eliminarla
 2105|Tocca un pezzo di muro: diventa una porta
 2106|Tocca la riva dell'acqua
 2107|Il blu finirà sott'acqua, il verde resta asciutto
-2108|{1}: tocca una casella dopo l'altra
+2108|{1}: tocca le caselle una a una
 2109|Tocca dove andare
 2110|Tocca il nuovo posto
 2111|Tocca un punto stretto del torrente
-2112|Tocca una casella dopo l'altra per un sentiero
+2112|Tocca le caselle una a una per il sentiero
 2113|Tocca una casella vicino all'acqua
-2114|Tocca una casella dopo l'altra per uno steccato
+2114|Tocca le caselle una a una per lo steccato
 2115|{1}: tocca una casella
-2116| Tocca una casella dopo l'altra per disegnare.
+2116| Tocca le caselle una a una per disegnare.
 2117|Trascina col dito, poi Crea
 2118|trascina l'edificio nel nuovo posto, poi Crea
 2119|Trascinalo sulla riva dell'acqua, poi Crea
@@ -372,7 +372,7 @@
 2132|Terra ignota · manda qualcuno a esplorare
 2133|infanzia
 2134|a riposo
-2135|\nNon può lavorare: 
+2135|\nProblema: 
 2136|\nHa fame
 2137|Tribù {1} · {2} · {3} {3:persona|persone}\nRelazioni: {4} · tocca per il pannello Tribù
 2138|Campo dei predoni · pericoloso\nTocca: attacca o chiama alle armi
@@ -382,7 +382,7 @@
 2142|Lupo\nPericoloso: attacca gli abitanti. Cacciatori e torri proteggono
 2143|Orso\nMolto pericoloso: raduna i cacciatori
 2144|Capo dei predoni
-2145|Predone\nÈ qui per saccheggiare il villaggio: Alle armi!
+2145|Predone\nVuole saccheggiare il villaggio: Alle armi!
 2146|{1}\nDomestico: nel recinto
 2147|{1}\nUn pastore può portarlo nel recinto e addomesticarlo
 2148|timido, fugge se ti avvicini
@@ -399,7 +399,7 @@
 2159|Albero\n{1} legno
 2160|Ceppo\nCol tempo ricresce
 2161|Roccia\n{1} pietra
-2162|Pianta selvatica: {1}\n{2} rimasti · raccogliendola si hanno anche semi
+2162|Pianta selvatica: {1}\n{2} rimasti · dà anche semi
 2163|Cespuglio di bacche\n{1} {1:bacca|bacche}
 2164|Fiume\nGli acquaioli prendono acqua, i pescatori pescano
 2165|Lago\nGli acquaioli prendono acqua, i pescatori pescano
@@ -414,7 +414,7 @@
 2174|Zona di raccolta
 2175|Materiali finiti, il disegno si è fermato.
 2176|È stata scaricata una nuova versione del gioco: chiudi e riapri la pagina per averla.
-2177|Non è stato possibile salvare la partita! Forse il telefono non ha più spazio. L'ultimo salvataggio buono è conservato.
+2177|Salvataggio non riuscito! Forse il telefono non ha più spazio. L'ultimo salvataggio buono è conservato.
 2178|Vuoto
 2179|Salvataggio rovinato
 2180|{1}Giorno {2} · {3} {3:persona|persone} · {4} · {5}
@@ -423,7 +423,7 @@
 2183|Il backup è stato copiato negli appunti{1}. Incollalo in un messaggio o in una nota per conservarlo.
 2184| e scritto in Download ({1})
 2185| Le stagioni passate sono solo nel file.
-2186| Le stagioni passate non ci stavano.
+2186| Le stagioni passate non ci stanno.
 2187|Il backup è stato scaricato e copiato negli appunti ({1}). {2}
 2188|Le stagioni passate sono solo nel file; conserva il file.
 2189|Conservalo in un posto sicuro.
@@ -431,10 +431,10 @@
 2191|Il codice di backup è rovinato o incompleto.
 2192|{1}giorno {2}, {3} {3:persona|persone}
 2193|Villaggio nel backup: {1}.{2}
-2194| Il tuo villaggio attuale è conservato in Partite › Torna indietro nel tempo.
+2194| Il tuo villaggio attuale è conservato in Partite › Indietro nel tempo.
 2195|Slot {1}: {2}{3}
 2196| (sostituisce quello attuale)
-2197|Torna indietro nel tempo: {1} {1:salvataggio|salvataggi} (nei posti vuoti, non si cancella nulla)
+2197|Indietro nel tempo: {1} {1:salvataggio|salvataggi} (nei posti vuoti, non si cancella nulla)
 2198|Anche punti eredità, traguardi e opzioni saranno come nel backup.
 2199|Non è stato possibile leggere la partita nel backup.
 2200|Non è stato possibile conservare il tuo villaggio attuale, forse il telefono non ha più spazio. Non è cambiato nulla.
@@ -446,8 +446,8 @@
 2206|Lo slot {1} è rovinato nel backup, {2}
 2207|Non è stato possibile scrivere lo slot {1} (forse manca spazio), {2}
 2208|Lo slot {1} è tornato: {2}
-2209|Torna indietro nel tempo: {1} {1:salvataggio ripristinato|salvataggi ripristinati}
-2210|Torna indietro nel tempo: i salvataggi sono già qui
+2209|Indietro nel tempo: {1} {1:salvataggio tornato|salvataggi tornati}
+2210|Indietro nel tempo: i salvataggi sono già qui
 2211|Nessun posto per {1} {1:salvataggio passato|salvataggi passati}, restano quelli attuali
 2212|{1} {1:salvataggio passato è rovinato|salvataggi passati sono rovinati} nel backup
 2213|{1} {1:salvataggio passato non scritto|salvataggi passati non scritti} (forse manca spazio)
@@ -455,7 +455,7 @@
 2215|Ripristina
 2216|File di backup
 2217|Apri il file, copia il codice che contiene, poi premi “Ripristina dal codice negli appunti”.
-2218|Che bello rivederti!
+2218|Eccoti di nuovo!
 2219|Traguardo raggiunto: {1} · {2}
 2220|prima legna spaccata
 2221|Assegna uno spaccalegna per spaccare il legno.
@@ -484,7 +484,7 @@
 2244|L'inverno {1} è alle spalle: {2} {2:persona|persone}{3}.
 2245|, {1} {1:perdita|perdite}
 2246|, nessuna perdita
-2247|La tribù ha acceso il suo primo fuoco.
+2247|La tribù ha acceso il primo fuoco.
 2248|Morte del capo {1}.
 2249|{1}, {2} {2:persona|persone}. Da qui in poi la storia si scrive giorno per giorno.
 2250|Anno {1}, {2}
@@ -495,7 +495,7 @@
 2255|{1}: la storia del villaggio
 2256|La storia del villaggio
 2257|Solo grandi momenti
-2258|Mostra anche i piccoli momenti
+2258|Anche i piccoli momenti
 2259|Anno {1}
 2260|{1} {1:momento|momenti} dalla fondazione.
 2261|Scrivi un nome
@@ -519,7 +519,7 @@
 2279|Un fumo sottile si è alzato all'orizzonte. Due giorni dopo sono arrivati tre viandanti stanchi, e uno portava al collo l'altra metà della collana. I loro inverni sono stati duri, i loro bambini hanno fame.
 2280|Accanto ai nostri segni, sulle rocce, ne sono apparsi di nuovi! Due giorni dopo sono arrivati tre viandanti stanchi, e uno portava al collo l'altra metà della collana. I loro inverni sono stati duri, i loro bambini hanno fame.
 2281|Diamo loro delle provviste
-2282|Abbiamo mandato provviste ai nostri parenti affamati.
+2282|Abbiamo mandato provviste ai parenti affamati.
 2283|Porta le provviste al focolare dei parenti
 2284|Prima andiamo a vederli
 2285|Abbiamo voluto vedere con i nostri occhi il focolare dei parenti.
@@ -527,7 +527,7 @@
 2287|Focolare dei parenti
 2288|Umay, a capo dei nostri parenti, ha fatto sedere il gruppo accanto al suo fuoco. Poche parole: “Siamo rimasti in pochi. O veniamo noi al vostro focolare, o due focolari ardono fianco a fianco. Decidi tu.”
 2289|Venite, siamo un solo focolare
-2290|Abbiamo invitato la gente di Umay al nostro focolare.
+2290|Abbiamo invitato qui la gente di Umay.
 2291|Costruisci capanne per i parenti
 2292|Due focolari, una famiglia
 2293|Abbiamo deciso che due focolari arderanno fianco a fianco.
@@ -550,7 +550,7 @@
 2310|Due occhi verdi
 2311|Hanno visto Artiglio Nero: una vecchia leonessa delle caverne con un orecchio strappato, che portava carne alla tana. Da dentro venivano vocine sottili; ha dei cuccioli.
 2312|Tendiamo una trappola e basta
-2313|Abbiamo deciso di tendere una trappola ad Artiglio Nero.
+2313|Abbiamo deciso di intrappolare Artiglio Nero.
 2314|Scava 2 fosse per lupi
 2315|Metti da parte 140 legno per la trappola
 2316|Lasciamo carne fuori dal villaggio
@@ -562,7 +562,7 @@
 2322|Abbiamo spinto Artiglio Nero sul monte col fuoco.
 2323|Manda i cacciatori all'imbocco della tana
 2324|Osserviamo con pazienza
-2325|Siamo rimasti in agguato per giorni.
+2325|Siamo rimasti giorni in agguato.
 2326|Il cucciolo ferito
 2327|Artiglio Nero ha preso la carne e se n'è andata, senza avvicinarsi al villaggio. Oggi i raccoglitori hanno trovato uno dei suoi cuccioli incastrato tra le rocce. Piange; sua madre non può essere lontana.
 2328|Liberatelo e portatelo alla tana

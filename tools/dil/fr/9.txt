@@ -1,0 +1,4 @@
+3907|nord
+3908|Petit
+3909|Un groupe de {1} se remet en route: {2}.
+3910|et

@@ -585,10 +585,10 @@
 3438|Expedición en camino
 3439|Expedición lejana: 
 3440|{1} / {2} {1:logrado|logrados}
-3441|con grano {1} {1:día|días}
+3441|{1} {1:día|días} con grano
 3442|dura {1} {1:día|días}
 3443|{1:hace|hacen} falta {1}
-3444|{1} de agua al día
+3444|{1} de agua/día
 3445|gente para la comida
 3446|En otoño, más gente para la comida y la madera
 3447|Si {1} baja de {2}, añade: {3}

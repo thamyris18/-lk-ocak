@@ -1,6 +1,6 @@
 0|À la fin de l'âge de glace, six personnes allument leur premier feu. Mène-les jusqu'à l'âge du bronze.
 1|Commencer avec le guide
-2|Je choisis moi-même
+2|Je choisis
 3|Le foyer brûle encore. Ta tribu t'attend.
 4|Continuer
 5|Nouvelle tribu
@@ -24,52 +24,52 @@
 23|les bêtes ont faim !
 24|soins du jour terminés
 25|en attente du berger
-26|Du sable dans l'argile
+26|Sable dans l'argile
 27|poterie {1} % plus rapide
 28|On mêlera du sable fin à l'argile pour que les pots ne se fendent pas au feu.
 29|Hameçon en os
-30|pêcheurs {1} % plus rapides
+30|pêcheurs {1} % plus vite
 31|Un os fin sera taillé en pointe aux deux bouts et noué à la ligne.
 32|Lire les traces
-33|chasseurs {1} % plus rapides
+33|chasseurs {1} % plus vite
 34|Quelle trace est fraîche, quelle bête est blessée: on le montrera aux jeunes dans la forêt.
 35|Panier à dos
-36|cueilleurs {1} % plus rapides
+36|cueilleurs {1} % plus vite
 37|On tressera un panier d'osier qui laisse les deux mains libres.
 38|Hache emmanchée
-39|bûcherons {1} % plus rapides
+39|bûcherons {1} % plus vite
 40|La lame de la hache sera encastrée dans le manche au lieu d'être liée avec du cuir.
 41|Fendre la pierre au coin
-42|carriers {1} % plus rapides
+42|carriers {1} % plus vite
 43|On enfonce un coin sec dans la fente et on le mouille: le bois gonfle et fend la pierre.
-44|Choisir les grosses graines
-45|travail des champs {1} % plus rapide
+44|Trier les graines
+45|champs {1} % plus vite
 46|À chaque récolte, les plus gros épis seront mis de côté et eux seuls seront semés.
-47|De la paille dans la boue
-48|construction {1} % plus rapide
+47|Paille dans la boue
+48|on bâtit {1} % plus vite
 49|La boue des murs pétrie avec de la paille ne se fend pas en séchant.
 50|Sifflet du berger
-51|bergers {1} % plus rapides
+51|bergers {1} % plus vite
 52|Le troupeau apprendra le sens de chaque coup de sifflet: tourne, arrête, viens.
 53|Polir la pierre
 54|artisanat {1} % plus rapide
 55|L'outil taillé sera frotté au sable mouillé jusqu'à devenir lisse.
 56|Baume de résine
-57|maladies: {1} % de moins
+57|maladies −{1} %
 58|On fera bouillir ensemble résine de pin, cendre et herbes.
-59|Fumée pour la viande
-60|pertes de vivres: {1} % de moins
+59|Viande fumée
+60|pertes de vivres −{1} %
 61|Les vivres gardés dans la fumée du foyer se gâtent plus tard.
-62|Braises sous la cendre
-63|bûches d'hiver: {1} % de moins
+62|Braises couvertes
+63|bûches d'hiver −{1} %
 64|Les braises couvertes de cendre le soir restent vives jusqu'au matin.
 65|Étagères suspendues
-66|place en réserve: {1} % de plus
+66|place en réserve +{1} %
 67|On attachera des étagères au plafond des réserves.
 68|Raccourcis
-69|tout le monde marche {1} % plus vite
+69|tous marchent {1} % plus vite
 70|On gravera des marques sur les arbres pour que chacun connaisse le chemin le plus court.
-71|Nouvelles mélodies
+71|Airs nouveaux
 72|humeur de tous +{1}
 73|Le soir, on essaiera une nouvelle mélodie près du feu.
 74|Teinture de racines
@@ -85,21 +85,21 @@
 84|{1} reprend le travail inachevé: {2}.
 85|. {1} a fait mieux que prévu
 86|. En chemin, une autre idée est venue: {1}, {2}
-87|A trouvé une nouvelle façon de faire
+87|A trouvé une idée nouvelle
 88|{1}: le village a appris quelque chose de nouveau.
 89|La recherche est finie. {1}.
-90|{1} a montré au village une nouvelle façon de faire: {2}.
+90|{1} a montré une nouvelle façon de faire: {2}.
 91|Les maîtres proposent trois voies, choisis-en une. Ils y travaillent sans quitter leur métier; le gain est petit mais durable.
 92|Encore {1} {1:jour|jours}. À la fin: {2}.
 93|Lancer
 94|{1} · {2} {2:jour|jours}
-95|Toutes les voies
+95|Les voies
 96|{1}/{2} {2:niveau|niveaux}  
 100|Le pommier a donné ses premiers fruits: les cueilleurs iront les ramasser.
 101|{1} a récolté le premier miel. Le miel sert à la table et aux soins.
 102|{1} miel dans la ruche · {2} en réserve{3}
 103| · {1} par jour
-104| · les abeilles travaillent au printemps et en été
+104| · les abeilles travaillent aux beaux jours
 105|{1}: assez grand pour donner des fruits dans {2} {2:jour|jours}.
 106|Jeune plant
 107|Jeune arbre
@@ -116,13 +116,13 @@
 118|Les renvoyer
 119|Nous avons donné des vivres à la famille avant son départ. La tribu en est fière.
 120|Nous avons renvoyé la famille.
-121|Nous n'avions pas de vivres à donner, la famille est repartie les mains vides.
+121|Nous n'avions rien à donner, la famille est repartie les mains vides.
 122| et leur enfant {1}
 123|{1} et {2}
 124|A vu la fumée de notre feu et a rejoint la tribu en famille.
-125|Bienvenue dans la tribu: {1}.
+125|Bienvenue: {1}.
 126|La première famille qui a vu notre fumée est là: {1}.
-127|A su que nous avions passé le premier hiver et a rejoint la tribu.
+127|A su que nous avions passé l'hiver et nous a rejoints.
 128|On raconte que nous avons survécu à l'hiver: la tribu accueille {1} avec des provisions.
 129|Bavarde
 130|Joue aux osselets
@@ -135,7 +135,7 @@
 137|A aidé en portant de l'eau
 138|A aidé en cueillant des baies
 139|A appris le métier avec {1}
-140|Apprend désormais le métier avec {1}.
+140|Apprend le métier avec {1}.
 141|Lance à pointe d'os
 142|Lance à pointe de silex
 143|Lance à pointe de cuivre
@@ -164,17 +164,17 @@
 166|Arme cassée: {1}.
 167|{1} n'a plus d'arme: {2}, cassée.
 168|{1} n'a plus d'arme: {2}, cassée. Les armes s'usent; à l'atelier, un outilleur répare les plus usées avant qu'elles cassent.
-169|L'armure est en morceaux.
-170|Le bouclier s'est cassé.
-171|L'armure est réparée.
+169|Armure en morceaux.
+170|Bouclier cassé.
+171|Armure réparée.
 172|Arme réparée: {1}.
-173|Le bouclier est réparé.
+173|Bouclier réparé.
 174|La première arme sort de l'atelier: {1}. Chaque chasseur et chaque garde porte la sienne; tu peux la choisir sous “Arme” sur la fiche du villageois.
 175|Bouclier de cuir
-176|A reçu une nouvelle arme: {1}.
+176|Nouvelle arme: {1}.
 177| (état {1})
 178|, bouclier ({1})
-179|armure à écailles de cuivre
+179|armure de cuivre
 180|armure de cuir
 181| · dégâts {1}
 182|{1} {1:combattant|combattants} · {2} avec arme · {3} avec armure · {4} avec bouclier
@@ -201,7 +201,7 @@
 203|Abri à bois
 204|On y fend et empile le bois: 1 bois donne 2 bûches. Le bois brut ne brûle pas: le foyer cuit chaque jour et chauffe le village en hiver. Bâtis-le avant le premier hiver.
 205|Sentier
-206|On marche plus vite sur les sentiers. Touche les cases l'une après l'autre pour tracer.
+206|On marche plus vite sur les sentiers. Touche case après case pour tracer.
 207|Pont
 208|Permet de traverser le ruisseau à pied et trouve seul les deux rives (jusqu'à 8 cases). Loups et pillards peuvent aussi y passer.
 209|Aire de jeux
@@ -227,9 +227,9 @@
 229|Mât à cornes
 230|Crâne de bison, plumes et perles: le porte-bonheur des chasseurs.
 231|Palissade
-232|Dure à casser pour les pillards; les villageois passent, pas les loups. Touche les cases l'une après l'autre pour tracer.
+232|Dure à casser pour les pillards; les villageois passent, pas les loups. Touche case après case pour tracer.
 233|Mur de pierre
-234|Le mur le plus dur à casser pour les pillards. Touche les cases l'une après l'autre pour tracer.
+234|Le mur le plus dur à casser pour les pillards. Touche case après case pour tracer.
 235|Tour de guet
 236|Le garde tire de loin sur les menaces. Les flèches sont limitées (30): on les fait à l'atelier et on les porte à la tour; quand il n'y en a plus, la tour affiche “!”. Éloigne les loups.
 237|Monument de pierre
@@ -237,12 +237,12 @@
 239|Fosse à loups
 240|Tue le loup qui marche dessus, blesse gravement ours et pillards. Ensuite, elle est remise en place. Chaque fosse éloigne un peu les loups (jusqu'à 4).
 241|Clôture
-242|Arrête les loups, les villageois passent. Touche les cases l'une après l'autre pour tracer.
+242|Arrête les loups, pas les villageois. Touche case après case pour tracer.
 243|Hutte de chasse
 244|De la place pour 2 chasseurs. Ils chassent cerfs et mammouths et repoussent les menaces.
 245|Hutte de pêche
 246|Se bâtit au bord de l'eau. De la place pour 2 pêcheurs.
-247|Poterie
+247|Potier
 248|Les pots sont faits avec de l'argile. Chaque pot protège 20 vivres.
 249|Atelier d'outils
 250|Fait outils, lances, arcs, massues, frondes, boucliers et flèches de tour. Les outils accélèrent tout le travail; chaque combattant y reçoit son arme.
@@ -281,7 +281,7 @@
 283|Foyer
 284|Le cœur de la tribu.
 285|Bûcheron
-286|Coupe les arbres
+286|Coupe des arbres
 287|Carrier
 288|Casse les rochers; rapporte cuivre, obsidienne et sel des gisements connus
 289|Cueilleur
@@ -307,10 +307,10 @@
 309|Tisserand
 310|Tisse les fibres en tissu
 311|Fondeur
-312|Coule le minerai en lingots
+312|Coule des lingots
 313|Tanneur
 314|Tend et gratte les peaux brutes
-315|Creuse l'argile, fait des pots
+315|Creuse l'argile, fait les pots
 316|Outilleur
 317|Fait outils, armes, boucliers et flèches de tour
 318|Tailleur
@@ -322,7 +322,7 @@
 324|Berger
 325|Apprivoise, trait, tond et abat les bêtes
 326|Chamane
-327|Mène les rituels, crée de la culture
+327|Rituels et culture
 328|Garde
 329|Veille dans la tour et tire des flèches
 330|Bois
@@ -343,7 +343,7 @@
 345|Ouvre l'Atelier d'outils: les outils accélèrent tout le travail et les combattants reçoivent des lances à pointe d'os.
 346|Habits de peau
 347|Ouvre le Cadre à tanner et la Hutte du tailleur: les peaux brutes sont tannées et cousues en habits. Les habits protègent du froid de l'hiver. L'atelier peut faire des frondes.
-348|Séchage des vivres
+348|Vivres séchés
 349|Ouvre le Séchoir: on sèche viande et poisson, et la viande séchée ne se gâte jamais.
 350|Herbes de soin
 351|Ouvre la Hutte de soins et la Hutte aux herbes: on cueille des herbes qui guérissent les malades.
@@ -351,7 +351,7 @@
 353|Ouvre le Puits: de l'eau pure tout près; les champs voisins sont arrosés.
 354|Esprit des ancêtres
 355|Ouvre le Totem et la Tente du chamane. Le lendemain, la tribu choisit une foi.
-356|Dresser les chiens
+356|Chiens dressés
 357|Un chien vient dans chaque hutte de chasse; les chiens combattent avec les chasseurs.
 358|Mésolithique
 359|Nouvel âge: silex, élevage, arc et flèche. La tribu commence à se fixer: un tiers de poissons en plus, des champs un peu meilleurs.
@@ -373,9 +373,9 @@
 375|Les pêcheurs vont en eau profonde sur des radeaux: un quart de poissons en plus. Les villages avec un ponton reçoivent une barque.
 376|Maîtrise des pointes
 377|L'atelier met des pointes de silex (tirées des rochers) aux lances, flèches et massues: +1 dégât, elles durent 1,5 fois plus. Les chasseurs sont 15 % plus rapides.
-378|Savoir des plantes
+378|Savoir des herbes
 379|On sait quelle herbe soigne quoi: 35 % de morts de maladie en moins, et chaque touffe donne 3 herbes au lieu de 2.
-380|Calendrier des saisons
+380|Calendrier
 381|La lune et les étoiles disent quand semer: les plants poussent 10 % plus vite, les récoltes sont 10 % plus grosses.
 382|Néolithique
 383|Nouvel âge: charrue et tissage. La tribu se tourne vers les champs et l'élevage: les champs donnent tout leur grain, cueillette et chasse ralentissent.
@@ -385,7 +385,7 @@
 387|Ouvre le Métier à tisser: lin et coton deviennent tissu, et on en coud des habits. Sans tissu, un habit ne demande plus que 1 cuir au lieu de 2.
 388|Armure de cuir
 389|Les tailleurs cousent des armures avec le cuir qui reste après les habits. Chasseurs et gardes en armure ne prennent que la moitié des dégâts.
-390|Manteau de fourrure
+390|Manteau fourré
 391|Le tailleur coud de chauds manteaux d'hiver (2 laines ou 3 cuirs): celui qui le porte n'a pas froid, même par hiver rude, et la neige ne le ralentit pas.
 392|L'atelier tend du cuir sur un cadre de bois (2 bois, 2 cuirs): les combattants à lance et à massue prennent 25 % de dégâts en moins.
 393|Vie sédentaire
@@ -416,7 +416,7 @@
 418|+2 savoir tous les 5 jours; chaque échange avec un marchand peut se faire une fois de plus.
 419|Chasseurs-cueilleurs
 420|Cueillette 25 % plus rapide, 25 % de viande en plus; les champs portent du grain sauvage et donnent peu.
-421|Premiers sédentaires
+421|Premiers villages
 422|Cueillette 10 % plus rapide, 25 % de viande en plus, un tiers de poissons en plus; des champs un peu meilleurs.
 423|Fermiers et bergers
 424|Les champs donnent tout leur grain; l'enclos et la charrue nourrissent le village. Les largesses de la cueillette et de la chasse prennent fin.
@@ -431,7 +431,7 @@
 433|sèche deux fois plus vite, aucune viande perdue; 1 bûche pour 5 viandes
 434|Maître du bois
 435|Maître de la pierre
-436|Sage de la cueillette
+436|Sage cueilleur
 437|Maître des champs
 438|Maître de chasse
 439|Maître de pêche
@@ -441,25 +441,25 @@
 443|Sage des soins
 444|Maître berger
 445|Cueillette
-446|cueillette {1} % plus rapide
-447|chasse et pêche {1} % plus rapides
-448|semis et récoltes {1} % plus rapides
+446|cueillette {1} % plus vite
+447|chasse et pêche {1} % plus vite
+448|semis et récolte {1} % plus vite
 449|Art de bâtir
-450|construction, bois et pierre {1} % plus rapides
+450|bâtir, bois et pierre {1} % plus vite
 451|Art de soigner
 452|Coutume du foyer
-453|bûches d'hiver et pertes de vivres: {1} % de moins
+453|bûches d'hiver et pertes de vivres −{1} %
 454|Part du chasseur
 455|Chasse et pêche 15 % plus rapides; les autres boudent un peu
 456|Le chasseur prend la plus grosse part: chasse et pêche 15 % plus rapides, le village garde un chasseur de plus; ceux qui ne chassent pas boudent un peu.
 457|Marmite commune
-458|Moitié moins de tension dans les temps durs; chasse 8 % plus lente
+458|Deux fois moins de tension; chasse 8 % plus lente
 459|Chaque bouchée est partagée: dans les temps durs, la tension monte deux fois moins vite; chasse et pêche 8 % plus lentes.
 460|Respect des anciens
-461|Les anciens vivent longtemps et enseignent, mais travaillent lentement
+461|Les anciens vivent vieux et enseignent, mais sont lents
 462|On prend soin des anciens: 25 % de morts de vieillesse en moins, les maîtres enseignent chaque jour; les anciens travaillent plus lentement.
 463|Tous au travail
-464|Les anciens travaillent comme les jeunes, mais vivent moins longtemps
+464|Les anciens travaillent autant, mais vivent moins
 465|Les anciens travaillent aussi vite que les jeunes; 20 % de morts de vieillesse en plus.
 466|Rendre à la terre
 467|Enterrer apporte culture et paix; il faut un cimetière
@@ -474,10 +474,10 @@
 476|Pas d'arrivants; 30 % de maladies en moins, plus de bébés
 477|Pas d'arrivants (ni cartes d'arrivants, ni grande migration); 30 % de maladies en moins, les bébés naissent plus souvent.
 478|Table partagée
-479|Tension 40 % moins forte; vivres mangés +5 %
+479|Tension −40 %; vivres mangés +5 %
 480|Tout le monde mange bien: 5 % de vivres mangés en plus, la tension monte 40 % moins vite.
 481|Sobriété
-482|10 % de vivres mangés en moins; l'humeur baisse
+482|Vivres mangés −10 %; humeur en baisse
 483|On mange peu: 10 % de vivres mangés en moins, l'humeur est basse.
 484|Loi guerrière
 485|Coups +1 plus forts; les voisins se méfient
@@ -485,13 +485,13 @@
 487|Loi de paix
 488|Voisins amis, raids rares; dégâts −1
 489|Les relations avec les voisins restent 20 plus haut; les raids sont plus rares (1,5 fois plus espacés) et plus petits de 1; on ne peut pas attaquer les voisins, dégâts −1.
-490|plus haut niveau
+490|niveau maximum
 491|niveau suivant à l'âge suivant
 492|Tradition renforcée: {1}, niveau {2} ({3}).
-493|Prière pour la pluie
-494|Met fin à une sécheresse, amène la pluie.
+493|Prière de pluie
+494|Chasse la sécheresse, fait pleuvoir.
 495|Sort de chasse
-496|Chasseurs 30 % plus rapides pendant 2 jours.
+496|Chasseurs 30 % plus vite 2 jours.
 497|Cérémonie de soin
 498|Guérit un malade, moins de maladies pendant 2 jours.
 499|Honorer les ancêtres
@@ -520,9 +520,9 @@
 522|Peu d'arbres et de baies; des hivers rudes.
 523|Grotte
 524|Une grotte profonde dans la roche. Si ses murs sont peints, elle donne de la culture chaque jour.
-525|Ruine ancienne
+525|Vieille ruine
 526|Les pierres tombées d'un très vieux village. La trouver a donné du savoir.
-527|Carrière d'ocre
+527|Terre d'ocre
 528|De la terre à peinture rouge: un peu de culture chaque jour, des fêtes plus belles.
 529|Source salée
 530|Le carrier va y ramasser du sel. Avec du sel en réserve, les vivres se gâtent deux fois moins vite.

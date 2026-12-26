@@ -88,7 +88,7 @@
 3899|{1} {1:contadino|contadini}
 3900|{1} {1:seme|semi}
 3901|n. {1}
-3902|Che bello rivederti
+3902|Eccoti di nuovo
 3903|Skranji · Font Diner. Aggiunte le lettere turche e polacche.
 3904|Caratteri per le altre lingue
 3905|Noto Sans (Google, Adobe) e Underdog (Sergey Steblina, Jovanny Lemonad)

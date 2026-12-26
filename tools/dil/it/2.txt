@@ -45,7 +45,7 @@
 591|Migrazione dei mammut
 592|Passano grandi branchi. Obiettivo: 12 grandi cacce (come mammut, bisonte, cinghiale).
 593|Esilio
-594|Inizi con 3 persone e nessuna capanna; le razzie arrivano presto. Obiettivo: respingere 3 razzie.
+594|Inizi con 3 persone e senza capanne; le razzie arrivano presto. Obiettivo: respingere 3 razzie.
 595|Sfida del giorno
 596|Oggi stessa mappa e stesso obiettivo per tutti; cambia ogni giorno. Obiettivo: completare quello del giorno in 20 giorni.
 597|Corsa delle ere
@@ -103,11 +103,11 @@
 649|Custode della legge
 650|Stabilisci 4 leggi
 651|Orecchio attento
-652|Esaudisci 20 desideri degli abitanti
+652|Esaudisci 20 desideri
 653|Sotto le stelle
 654|Finisci il tempio degli avi
 655|Nuovi focolari
-656|Fai crescere un villaggio figlio fino al livello Villaggio
+656|Porta un villaggio figlio al livello Villaggio
 657|La lunga strada
 658|Fai tornare 10 carovane
 659|Mani curiose
@@ -155,7 +155,7 @@
 701|Arriva a 40 abitanti
 702|Impara le punte di bronzo
 703|Scende la sera: il villaggio si riunisce accanto al fuoco.
-704|{1} ha raccontato un'antica storia accanto al fuoco.
+704|{1} ha narrato una vecchia storia al fuoco.
 705|Progresso: 
 706|Servono {1} legno, {2} pietra
 707|Lavori di miglioria: {1} › {2}.
@@ -196,14 +196,14 @@
 742|Abbiamo cacciato troppo: gli animali hanno paura, i branchi caleranno. Dai altro lavoro ai cacciatori per un po'.
 743|forte, gli animali calano
 744|lieve
-745|Un branco di cervi è fuggito dai cacciatori e si è spostato lontano.
+745|Un branco di cervi è fuggito lontano dai cacciatori.
 746|La pioggia ha spento l'incendio.
 747|È caduto un fulmine, il bosco brucia! Se il fuoco si avvicina al villaggio, la gente correrà a spegnerlo.
 748|In fiamme: {1}! Spegnete il fuoco!
 749|Il campo è bruciato, il raccolto è cenere.
 750|Ridotto in cenere: {1}!
 751|Un branco di {1} mammut migra e passerà vicino al villaggio: una grande occasione di caccia!
-752|manca la tenda dello sciamano
+752|manca la tenda sciamano
 753|assegna prima uno sciamano (+ Addetto)
 754|lo sciamano è impegnato in un altro rito
 755|di nuovo tra {1} {1:giorno|giorni}
@@ -212,7 +212,7 @@
 758|nessun malato
 759|{1} sapere
 760|Ha celebrato: {1}.
-761|{1} ha invocato la pioggia; il cielo si è scurito.
+761|{1} invoca la pioggia; il cielo si scurisce.
 762|{1} ha celebrato il rito di caccia: cacciatori veloci per {2} {2:giorno|giorni}.
 763|Guarigione al rito di cura.
 764|{1} ha tenuto un rito di cura.
@@ -235,10 +235,10 @@
 781|Ha ottenuto il titolo “{1}”.
 782|{1} ha un nuovo titolo: {2}! Lavora ancora più in fretta.
 783|un nuovo talento della tribù
-784|ancora nessuna abilità
+784|ancora nessuna dote
 785|molto felice
 786|molto infelice
-787|In costruzione: {1}. Il lavoro si apre quando è finito.
+787|In costruzione: {1}, il lavoro si apre quando è finito.
 788|Per altri posti da {1} costruisci: {2}.
 789|Nessuno è libero. Togli prima qualcuno da un altro lavoro.
 790|Solo {1} è a riposo; troppi anni per i lavori pesanti.
@@ -262,17 +262,17 @@
 808|Qui un campo non ci sta.
 809|qui non si costruisce
 810|qui niente campi
-811|Trascina un angolo in fuori per ingrandire, in dentro per ridurre.
+811|Trascina un angolo: in fuori ingrandisce, in dentro riduce.
 812|Servono {1} legno, ne hai {2}.
 813|Il campo è stato ridotto{1}.
 814|, {1} legno lasciato a terra
 815|{1} fugge dal pericolo!
 816|Magazzino pieno, costruiscine un altro
-817|Nessun albero da tagliare vicino
-818|Nessuna roccia da spaccare vicino
-819|Nessun cespuglio di bacche vicino
+817|Nessun albero da tagliare qui
+818|Nessuna roccia da spaccare qui
+819|Nessun cespuglio di bacche qui
 820|Nessuna preda vicino
-821|Nessuna riva libera vicino alla casa di pesca
+821|Nessuna riva libera presso la casa di pesca
 822|Al forno dei vasi serve legna
 823| (costruisci una legnaia)
 824|Niente argilla (riva) vicino alla ceramica
@@ -300,7 +300,7 @@
 846|Restano pochi semi ({1}): raccogli orzo e frumento selvatici o compra semi dal mercante.
 847|Pochi campi: {2} {2:casella|caselle} per {1} {1:persona|persone}, ne servono almeno {3}. Il cibo può non bastare per l'inverno: prepara un nuovo campo o toccane uno e scegli Misura.
 848|La legna per l'inverno non sta nella legnaia (servono {1}, c'è posto per {2}): costruisci un'altra legnaia.
-849|L'inverno arriva tra {1} {1:giorno|giorni} e manca ancora: {2}. Attiva la regola dell'inverno nel pannello Tribù.
+849|L'inverno arriva tra {1} {1:giorno|giorni} e manca ancora {2}: attiva la regola dell'inverno nel pannello Tribù.
 850|Nelle capanne non c'è più posto ({1}/{2}): costruisci una capanna o trasformane una in casa lunga.
 851|Malati: {1}. Assegna un guaritore (Progresso: Erbe curative).
 852|Poche erbe curative ({1}): {2} D'inverno non crescono erbe.
@@ -332,7 +332,7 @@
 878|Costruisci un Mercato: apre vie di scambio con i vicini.
 879|Apri una via di scambio con {1} (Tribù › Vicini).
 880|Un'alleanza con {1} richiede relazioni a {2} (ora {3}): manda doni.
-881|{1}: pronti per un'alleanza. Vai in Tribù › Vicini › Alleanza.
+881|{1}: pronti per un'alleanza in Tribù › Vicini › Alleanza.
 882|La terra intorno è ancora ignota: manda qualcuno a esplorare.
 883|Epopea ({1}): {2} · {3}/{4}.
 884|Va tutto bene. I prossimi obiettivi sono in cima a questo pannello.
@@ -353,9 +353,9 @@
 899|predone
 900|vecchiaia
 901|da
-902|{1}: il corpo è stato affidato al fuoco.
+902|{1}: corpo affidato al fuoco.
 903|Non c'è dove seppellire i morti. Costruisci un cimitero: un corpo non sepolto porta malattie e inquietudine.
-904|Lutto per una persona amica, {1}. Molta tristezza.
+904|Lutto: {1}, persona amica. Che tristezza.
 905|{1}{2}: {3}. La tribù è in lutto.
 906|Finito: {1}.
 907|Una guardia ha preso posto nella torre.
@@ -371,7 +371,7 @@
 917|Recinto: un pastore
 918|{1} al lavoro.
 919|{1} è in età adulta e ora può lavorare.
-920|Ha raggiunto l'età adulta e comincia a lavorare.
+920|È in età adulta e inizia a lavorare.
 921| (raccolti in natura)
 922|Finito: {1} ({2}).
 923|{1} ha una ferita e lascia la caccia.
@@ -386,11 +386,11 @@
 932|{1} ha ferite gravi e si ritira. Chi è ferito non combatte finché non guarisce.
 933|{1} ha pescato il primo pesce.
 934|Torna dall'esplorazione.
-935|Ha dipinto scene di caccia sulla parete della grotta.
+935|Ha dipinto scene di caccia nella grotta.
 936|{1} ha decorato la parete della grotta con dipinti. Ogni giorno porteranno cultura.
 937|{1} ha spento il fuoco.
 938|Ha spento un incendio.
-939|Ha dato sepoltura a {1}.
+939|Ha sepolto {1}.
 940|{1} ora riposa in pace. La tribù ha il cuore un po' più leggero.
 941|Il torrente è gelato: {1} rompe il ghiaccio per prendere acqua, e ci vuole tempo. Un pozzo funziona anche d'inverno.
 942|{1} porta acqua {2}.
@@ -403,7 +403,7 @@
 949|primo mantello invernale cucito
 950|primi vestiti cuciti
 951|{1} ha addomesticato un bisonte: ora un bue tira l'aratro e i raccolti cresceranno.
-952|{1} ha addomesticato un animale: {2}.
+952|{1} ha addomesticato: {2}.
 953|primo animale addomesticato
 954|5 giorni all'inverno. 
 955|{1} cibo
@@ -414,17 +414,17 @@
 960|Aggiungi raccoglitori, cacciatori o boscaioli.
 961|È finita: {1}.
 962|L'inverno è arrivato. Al focolare servono {1} legna al giorno.
-963|È iniziata una nuova stagione: {1}.
+963|Nuova stagione: {1}.
 964|Preparativi per l'inverno: servono {1} cibo e {2} legna fino a primavera.
 965|Il cibo per l'inverno non sta in magazzino (servono {1}, c'è posto per {2}): costruisci un magazzino o trasformane uno in granaio.
 966|Le colture non mietute sono gelate.
 967|Un campo dalla terra stanca è stato messo a riposo.
 968|Il campo a riposo è di nuovo pronto per la semina.
-969|Cibo insufficiente: {1} {1:persona è rimasta|persone sono rimaste} a digiuno!
+969|Poco cibo: {1} {1:persona è|persone sono} a digiuno!
 970|Il cibo è finito. La tribù ha fame!
 971|Legna finita: non si cuoce, e il cibo crudo porta più malattie.{1}
 972|Legna finita, il focolare si è spento. La tribù gela!{1}
-973|{1} carne cruda è andata a male.{2}
+973|{1} carne cruda guasta.{2}
 974| Assegna un essiccatore per seccare la carne.
 975| Costruisci un Essiccatoio.
 976| Progresso: Seccare il cibo.
@@ -438,7 +438,7 @@
 984|La malattia è passata.
 985|morte per malattia
 986|Si ammala.
-987|L'acqua del torrente può portare malattie. Quella del pozzo è pulita.{1}
+987|L'acqua del torrente può far ammalare. Quella del pozzo è pulita.{1}
 988| Progresso: Scavo di pozzi.
 989|{1} si ammala.{2}
 990| Costruisci una Capanna cure.
@@ -463,7 +463,7 @@
 1009|Nuova nascita: {1}
 1010|{1} e {2} hanno avuto un bebè: {3}
 1011|Nascita accanto al focolare.
-1012|Per nuove nascite serve una capanna.
+1012|Per le nascite serve una capanna.
 1013|Siamo in pace con tutti i vicini; nessuna razzia.
 1014|Ha iniziato a piovere: i campi crescono in fretta, si cammina piano.
 1015|Siccità! I cespugli non danno frutti, i campi crescono piano.
@@ -475,8 +475,8 @@
 1021|vittima dei lupi
 1022|Fuori dalla mappa.
 1023|Questo luogo non è ancora esplorato.
-1024|Non si costruisce sull'acqua.
-1025|Non si costruisce su un colle roccioso.
+1024|Sull'acqua non si costruisce.
+1025|Sulle rocce non si costruisce.
 1026|Qui c'è già un edificio.
 1027|Qui c'è un albero: prima taglialo.
 1028|Qui c'è una roccia: prima spaccala.
@@ -486,7 +486,7 @@
 1032|Questo è un luogo della nostra storia: qui non si può costruire.
 1033|Troppo vicino alla terra della tribù vicina.
 1034|La casa di pesca va costruita accanto all'acqua.
-1035|Qui non si può costruire.
+1035|Qui non si costruisce.
 1036|Risorse insufficienti.
 1037|La nostra tribù
 1038|Ora si chiama {1} (prima {2}).
@@ -500,13 +500,13 @@
 1046|Si costruisce una grande fornace per fondere rame e stagno.
 1047|{1} legno, {2} pietra, {3} cibo, {4} sapere
 1048|nessun preparativo in quest'era
-1049|nessuna condizione d'era in questa partita
+1049|partita senza condizioni d'era
 1050|condizione degli inverni raggiunta
 1051|prima le altre condizioni: 
 1052|limite di preparativi per quest'era raggiunto ({1} {1:inverno|inverni})
 1053|di nuovo tra {1} {1:giorno|giorni}
 1054|servono abbastanza materiali e sapere
-1055|Completato: {1}. {3} {3:inverno|inverni} in meno alla prossima era ({2}).
+1055|Completato: {1}, {3} {3:inverno|inverni} in meno alla prossima era ({2}).
 1056|Scoperte di quest'era
 1057|Supera inverni
 1058|Abitanti
@@ -534,7 +534,7 @@
 1080|Costruisci una Conceria
 1081|assegna un conciatore
 1082| (la portano i cacciatori)
-1083|{1} in attesa. Serve: {2}{3}.
+1083|{1} in attesa, serve: {2}{3}.
 1084|Gli animali spaventati dalla troppa caccia non sono tornati questa primavera.
 1085|Mammut, rinoceronti lanosi, renne e cervi giganti sono andati a nord. L'Era glaciale è finita.
 1086|Ha riportato ferite gravi.
@@ -561,12 +561,12 @@
 1107|Ha ucciso un orso delle caverne.
 1108|Ha abbattuto un predone.
 1109|Ha ucciso un lupo.
-1110|Orso delle caverne abbattuto! Merito: {1}.
+1110|{1} ha ucciso l'orso delle caverne!
 1111|Cani
 1112|prima caccia all'orso
 1113|Il capo dei predoni è caduto!
 1114|I predoni sono sconfitti e fuggono!
-1115|Lupo ucciso. Merito: {1}.
+1115|{1} ha ucciso un lupo.
 1116|Un cane
 1117|primo lupo ucciso
 1118|Un cane è arrivato nella casa di caccia.
@@ -575,8 +575,8 @@
 1121| Metà dei materiali è stata recuperata.
 1122| I materiali sono stati recuperati.
 1123|Non si può spostare qui.
-1124|In trasloco: {1}. Gli abitanti lo ricostruiranno nel nuovo posto.
-1125|Nessun posto per questo lavoro.
+1124|In trasloco: {1}; gli abitanti lo ricostruiranno nel nuovo posto.
+1125|Nessun posto per il lavoro.
 1126|Nuovo lavoro per {1}: {2}.
 1127|Non si può andare lì.
 1128|{1} va in quella direzione.
@@ -642,7 +642,7 @@
 1188|Famiglia migrante
 1189|Una famiglia di {1} {1:persona|persone} è arrivata al nostro focolare. Ha con sé {2} di cibo.{3}{4} Qualcuno potrebbe avere una malattia.
 1190| Nelle capanne non c'è abbastanza posto, si starà stretti.
-1191| Attenzione: il nostro cibo non basterà per l'inverno.
+1191| Attenzione: il cibo non basterà per l'inverno.
 1192|Accetta
 1193|Dai cibo e saluta (10)
 1194|Stranieri affamati

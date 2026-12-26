@@ -170,7 +170,7 @@
 3022|toque dentro
 3023|desenhe uma área
 3024|Ofícios
-3025|Dividir o trabalho sozinhos
+3025|Dividir sozinhos
 3026|Agora a própria aldeia divide o trabalho. Você só escolhe o foco.
 3027|Os ofícios voltam a ser escolha sua.
 3028| Precisa de: {1}.
@@ -585,10 +585,10 @@
 3438|Expedição a caminho
 3439|Expedição distante: 
 3440|{1} / {2} obtidas
-3441|com grãos {1} {1:dia|dias}
+3441|{1} {1:dia|dias} com grãos
 3442|dura {1} {1:dia|dias}
 3443|são {1}
-3444|{1} de água por dia
+3444|{1} por dia
 3445|gente da comida
 3446|No outono, pôr gente na comida e na madeira para o inverno
 3447|Se {1} ficar abaixo de {2}, pôr: {3}

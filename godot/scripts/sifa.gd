@@ -156,7 +156,7 @@ static func tedavi(g, v: Dictionary, pt: Dictionary) -> void:
 		if otlu:
 			pt.hp = mini(100, pt.hp + 45)
 			g.xp_add(v, "heal")
-			g.vlog(pt, "%s yarasını %s sardı." % [v.name, "balla" if balla else "otla"])
+			g.vlog(pt, "%s yarasını %s sardı." % [v.name, "balla" if balla else "otlarla"])
 			g.rel_add(pt, v, 6)
 		return
 	if not otlu:

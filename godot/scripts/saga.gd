@@ -683,7 +683,7 @@ static func git(g) -> String:
 				break
 	if n == 0:
 		return "oraya yol yok"
-	g.toast.emit("%d kişilik kafile %syola çıktı: %s." % [n, "yeniden " if g.saga.tk.has("don") else "", YER[s.hk][0]], false)
+	g.toast.emit(("%d kişilik kafile yeniden yola çıktı: %s." if g.saga.tk.has("don") else "%d kişilik kafile yola çıktı: %s.") % [n, YER[s.hk][0]], false)
 	g.saga.tk.yol = g.day
 	g.saga.tk.erase("don")
 	return ""

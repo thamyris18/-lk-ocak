@@ -372,7 +372,7 @@
 2132|Unbekanntes Land · schicke einen Späher
 2133|Kind
 2134|frei
-2135|\nKommt nicht weiter: 
+2135|\nHängt fest: 
 2136|\nHungrig
 2137|Stamm {1} · {2} · {3} {3:Bewohner|Bewohner}\nBeziehung: {4} · antippen für die Stammesansicht
 2138|Räuberlager · gefährlich\nAntippen: angreifen oder zu den Waffen rufen

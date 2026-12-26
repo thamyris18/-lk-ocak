@@ -1,5 +1,5 @@
 2852|{1} {1:personne|personnes} · {2} vivres · danger: {3}{4}
-2853|\nDépart impossible: {1}.
+2853|\nDépart bloqué: {1}.
 2854|L'expédition ne peut pas partir: 
 2855|Il y a beaucoup de neige dans les montagnes: la rivière débordera dans {1} {1:jour|jours}. {2}
 2856|{1} {1:bâtiment sur la rive sera|bâtiments sur la rive seront} sous l'eau; bâtis une digue sous Bâtir › Défense.
@@ -7,7 +7,7 @@
 2858|La rivière déborde demain ! {1} {1:bâtiment n'a|bâtiments n'ont} pas de digue.
 2859|La rivière a débordé ! Les rives sont sous l'eau pour deux jours.
 2860|L'eau s'est retirée. Un limon noir reste sur la rive: les champs y donneront plus cette année.
-2861|la récolte de {1} {1:parcelle est perdue|parcelles est perdue}
+2861|la récolte de {1} {1:parcelle|parcelles} est perdue
 2862|{1} vivres mouillés
 2863|{1} {1:maison inondée|maisons inondées}
 2864|{1} bois pour les réparations
@@ -20,12 +20,12 @@
 2871|: mais ce lieu est déjà en hauteur, bâtis près de la rivière
 2872|Sauge
 2873|Millepertuis
-2874|{1} a pansé sa blessure {2}.
+2874|{1} lui a pansé la blessure {2}.
 2875|Pas d'herbes de soin: {1} n'a pas guéri cette fois. {2}
 2876|Nomme un herboriste.
 2877|Bâtis une Hutte aux herbes.
 2878|{1} a soigné {2} {3}.
-2879|{1} lui a rendu la santé.
+2879|A guéri grâce à {1}.
 2880|{1} / {2} {2:herbe|herbes}
 2881|Hiver rude
 2882|Les oiseaux sont partis tôt, le poil des bêtes est épais. Les anciens attendent un hiver très rude.
@@ -39,10 +39,10 @@
 2890|Les souris se sont multipliées dans les champs. En automne, elles descendront vers les greniers.
 2891|Des nuées de souris sont entrées dans les réserves. On les entend ronger toute la nuit.
 2892|Grand raid
-2893|Allumer de grands feux: pertes réduites de moitié
-2894|Apporter l'eau des voisins: pertes réduites de moitié
-2895|Isoler les malades et bien les nourrir: pertes réduites de moitié
-2896|Refaire le sol des réserves: pertes réduites de moitié
+2893|Allumer de grands feux: moitié moins de pertes
+2894|Apporter l'eau des voisins: moitié moins de pertes
+2895|Isoler les malades et bien les nourrir: moitié moins de pertes
+2896|Refaire le sol des réserves: moitié moins de pertes
 2897|aujourd'hui
 2898|Un tiers du bois et des bûches est mouillé
 2899|Ajoute des bûcherons. Le bois en réserve compte double comme bûches.
@@ -50,7 +50,7 @@
 2901|Un tiers des vivres gèle
 2902|Ajoute des fermiers, pêcheurs ou chasseurs; si la place manque, bâtis une réserve.
 2903|Habits d'hiver
-2904|Ceux qui n'ont pas d'habits tombent malades
+2904|Sans habits, on tombe malade
 2905|Fais coudre des manteaux dans la Hutte du tailleur.
 2906|La moitié de l'eau sèche
 2907|Ajoute des porteurs d'eau. Pots et réserves comptent comme récipients d'eau.
@@ -59,15 +59,15 @@
 2910|Champs arrosés
 2911|La moitié des champs sans eau sèche
 2912|Creuse un puits à côté des champs ou ouvre un champ au bord de l'eau.
-2913|Plus de gens tombent malades
+2913|Plus de malades
 2914|Bâtis une Hutte de soins.
 2915|Herbes de soin
 2916|Ajoute des herboristes; si la place manque, bâtis une Hutte aux herbes.
 2917|Lits libres
-2918|La maladie court dans les huttes trop pleines
-2919|Bâtis des huttes ou transforme-les en maisons longues.
+2918|La maladie court si l'on se serre trop
+2919|Bâtis des huttes ou des maisons longues.
 2920|Les souris mangent le grain laissé à l'air
-2921|Ajoute des potiers.
+2921|Ajoute un potier.
 2922|Les souris entrent dans les réserves au sol
 2923|Touche une réserve et transforme-la en grenier.
 2924|Les vivres entassés moisissent
@@ -75,7 +75,7 @@
 2926|Chiens
 2927|Personne pour chasser les souris
 2928|Chaque hutte de chasse élève un chien.
-2929|Les vivres crus se font ronger
+2929|Vivres crus rongés
 2930|Ajoute des sécheurs: la viande séchée pend hors d'atteinte.
 2931|Combattants
 2932|Il vient plus de pillards, et ils brûlent un bâtiment
@@ -83,7 +83,7 @@
 2934|Combattants armés
 2935|Ajoute des outilleurs: ils font les armes.
 2936|Bâtis une tour, les archers tirent de là-haut.
-2937|{1} ({2} restants): {3} La liste est en haut à droite.
+2937|{1} ({2}): {3} La liste est en haut à droite.
 2938|{1} dans {2} {2:jour|jours}. Il manque: {3}.
 2939|Prêt: {1}.
 2940|Il manque: {1} ({2}/{3}). {4}.
@@ -98,13 +98,13 @@
 2949|Nous n'avons pas assez de biens pour cela: il ne reste qu'à tenir bon.
 2950|{1} bois et bûches mouillés
 2951|{1} vivres gelés
-2952|{1} {1:personne malade de plus|personnes malades de plus}
-2953|{1} d'eau perdue par la sécheresse
+2952|{1} {1:nouveau malade|nouveaux malades}
+2953|{1} d'eau perdue
 2954|{1} {1:champ a séché|champs ont séché}
 2955|{1} vivres perdus
 2956|{1} {1:personne malade|personnes malades}
 2957|Les pillards ont mis le feu: {1} brûle ! Vite, éteignez !
-2958|Malade pendant les temps durs.
+2958|Malade en temps durs.
 2959|Progrès
 2960|Découvertes
 2961|Recherches
@@ -121,14 +121,14 @@
 2972|Choisis une découverte
 2973|Touche les cartes à gauche. Les vertes sont apprises, celles au bord brillant sont possibles maintenant. Les lignes montrent ce qu'il faut d'abord; la grande carte à la fin de chaque âge mène au suivant.
 2974|Apprise
-2975|Possible maintenant
+2975|Possible
 2976|Pas assez de savoir ({1}/{2})
 2977|Il manque une condition
 2978|Aux âges suivants
 2979|\n\nIl faut d'abord: {1}{2}
 2980| (apprise)
 2981|\nAu moins {1} {1:découverte|découvertes} de cet âge ({2}/{3})
-2982|\n\nPour entrer dans l'âge:
+2982|\n\nPour changer d'âge:
 2983|\nLe village est prêt, toutes les conditions sont remplies.
 2984|\nPrêt: 
 2985|Le village
@@ -138,7 +138,7 @@
 2989|Les Traditions s'ouvrent au Mésolithique.
 2990|Chaque niveau renforce ce travail pour toujours. La limite de niveau est de {1} et monte avec les âges.
 2991|Préparation de l'âge · {1}/{2} {2:hiver gagné|hivers gagnés}
-2992|{2} {2:hiver|hivers} de moins à attendre ({1})
+2992|{2} {2:hiver|hivers} de moins ({1})
 2993|+{1} culture · une fois tous les {2} {2:jour|jours}
 2994|Âge suivant
 2996|Nouvel âge atteint
@@ -152,11 +152,11 @@
 3004|Embellit le village et égaie un peu les villageois.
 3005|Zones
 3006|Trace des zones sur la carte: les villageois les suivent.
-3007|a grandi, c'est maintenant
+3007|a grandi, devient
 3008|Règle automatique
 3009|a été laissé au repos
 3010|n'a plus d'arme
-3011|est de nouveau prêt à semer
+3011|est prêt à semer
 3012|Pause / reprise
 3013|Vitesse
 3014|Menu
@@ -164,22 +164,22 @@
 3016|Bâtir
 3017|{1}: apprends “{2}” sous Progrès.
 3018|{1}: il faut {2}.
-3019|on n'y coupe pas d'arbres
+3019|arbres gardés
 3020|ici d'abord
 3021|Effacer une zone
-3022|touche l'intérieur
+3022|touche dedans
 3023|trace une zone
 3024|Métiers
-3025|Qu'ils se partagent le travail
+3025|Partage automatique
 3026|Le village se partage maintenant le travail tout seul. Tu choisis seulement la priorité.
-3027|C'est de nouveau toi qui donnes les métiers.
+3027|Tu donnes les métiers.
 3028| Il faut: {1}.
 3029|Priorité des libres
 3030|Quel travail les villageois sans métier font-ils d'abord ?
 3031|Points de savoir; on les gagne avec les premières fois, la croissance du village, chaque nouvelle année et les totems.
 3032|Bâtir
 3033|La tribu s'est dispersée
-3034|Fonder une nouvelle tribu
+3034|Fonder une tribu
 3035|Revenir à la saison d'avant
 3037| La découverte qu'il te faut est écrite sous les bâtiments pâles.
 3038|Le jeu ralentit quand un panneau est ouvert et en cas de danger, puis reprend sa vitesse tout seul.
@@ -189,7 +189,7 @@
 3042|Plus de villageois libres (pour bâtir), de bois et de pierre.
 3043|Plus de chasseurs, des gardes pour les tours.
 3044|{1}/{2} {2:place|places}
-3045|Cacher les métiers fermés
+3045|Cacher les postes fermés
 3046|{1} {1:métier s'ouvre|métiers s'ouvrent} avec leur bâtiment
 3047|Libres: {1}
 3048| Se coupe si tu changes les métiers à la main.
@@ -204,7 +204,7 @@
 3057|terminé
 3058|appris
 3059|repoussé
-3060|a rejoint la tribu
+3060|a rejoint
 3061|Nouvel âge
 3062|{1}\n{2} {2:graine|graines}
 3063|{1} ({2} {2:graine|graines})
@@ -219,7 +219,7 @@
 3072|hiver: semailles au printemps
 3073|PAS DE GRAINES: cueille des plants sauvages ou achète au marchand
 3074|semailles en attente
-3075|nomme des fermiers pour semer
+3075|nomme des fermiers
 3076|terre {1} %{2}
 3077|, arrosée
 3078|Fini
@@ -231,13 +231,13 @@
 3084|GRAND RAID !
 3085|Raid !
 3086|Grand raid dans {1} {1:jour|jours}
-3087|Un ours est proche !
-3088|Les loups sont là !
-3089|{1}, c'est proche
+3087|Ours tout près !
+3088|Voici les loups !
+3089|{1} approche
 3090|La rivière a débordé
 3091|Crue dans {1} {1:jour|jours}
-3092|hiver dans {1} {1:jour|jours}
-3093|printemps dans {1} {1:jour|jours}
+3092|{1} {1:jour|jours} avant l'hiver
+3093|{1} {1:jour|jours} avant le printemps
 3094|{1} a vécu {2} {2:jour|jours}.
 3095|Bâtiments et foyer
 3096|Matériaux
@@ -262,7 +262,7 @@
 3115|Bâtis un abri à bois: on y fend le bois en bûches.
 3116|: coupe du bois, nomme un fendeur.
 3117|L'abri à bois est plein.
-3118|{1}/{2} {2:pierre|pierres}
+3118|Pierre {1}/{2}
 3119|Pour les bâtiments et les outils. Les carriers cassent les rochers.
 3120|: nomme des carriers.
 3121|Villageois {1}, lits {2}
@@ -270,12 +270,12 @@
 3123|Il n'y a plus de place: bâtis des huttes et le village grandira.
 3124|Humeur {1}/100
 3125|Les villageois heureux travaillent vite, les autres lentement. {1}
-3126|Basse: des villageois malheureux pourraient partir.
+3126|Basse: des villageois pourraient partir.
 3127|An {1}, jour {2}
 3128|{1}: encore {2} {2:jour|jours}
 3129|Temps clair
-3130|Hiver dans {1} {1:jour|jours}.
-3131|Printemps dans {1} {1:jour|jours}.
+3130|{1} {1:jour|jours} avant l'hiver.
+3131|{1} {1:jour|jours} avant le printemps.
 3132|Trop peu pour l'hiver: {1}.
 3133|Gens
 3134|Comment c'est fait ?
@@ -339,7 +339,7 @@
 3192|Veille les malades (sans herbes)
 3193|Apprivoise une bête
 3194|Se cache
-3195|Va là où tu l'envoies
+3195|Va là où on l'envoie
 3196|Veille dans la tour
 3197|Pêche
 3198|Fait des pots
@@ -351,7 +351,7 @@
 3204|Brûle de l'encens, honore les ancêtres
 3205|Enterre un mort
 3206|Éteint le feu
-3207|En voyage pour l'histoire: {1}
+3207|Voyage d'histoire: {1}
 3208|Explore des lieux inconnus
 3209|Peint sur le mur de la grotte
 3210|Va à la grotte
@@ -365,7 +365,7 @@
 3218|{1} · bébé
 3219| · grand âge
 3220|{1} · adulte dans {2} {2:jour|jours} · {3} ({4})
-3221|{1} · {2} · meilleur talent: {3}
+3221|{1} · {2} · talent: {3}
 3222|En panne: {1} · {2}
 3223| · santé {1}
 3224| · a faim ({1}/3)
@@ -422,7 +422,7 @@
 3275|: sans herbes, un soin sur deux réussit
 3276|{1} · {2} {2:forestier|forestiers}
 3277|{1} · {2} {2:herboriste|herboristes}{3}
-3278| · aucune herbe ne pousse en hiver
+3278| · pas d'herbes en hiver
 3279| · chaque soin prend 1 herbe
 3280|{1} / {2} {2:bûche|bûches} · il en faut {3} jusqu'à la fin de l'hiver · {4} · 1 bois = {5} {5:bûche|bûches}
 3281|{1} {1:personne fend|personnes fendent}
@@ -502,7 +502,7 @@
 3355|Ne plus renforcer
 3356|Améliorer: {1}
 3357|{1} ({2} bois, {3} {3:pierre|pierres}): {4}
-3358|Désormais nous semons ceci, {1}. {2}
+3358|Nouveau semis: {1}. {2}
 3359|Semis ›
 3360|Taille
 3361|Laisser reposer
@@ -541,7 +541,7 @@
 3394|prêt
 3395|: fends {1} bois pour cela
 3396|il en manque (tu as {1})
-3397|, l'abri à bois est en construction
+3397|, abri à bois en construction
 3398|, bâtis un abri à bois
 3399|Pertes: ~{1} vivres par jour · pots et sel les protègent, la viande séchée ne se gâte jamais
 3400|Réserve: {1} · il en faut {2} pour l'hiver, TROP PEU DE PLACE: bâtis une réserve ou un grenier
@@ -557,19 +557,19 @@
 3410| · bêtes de somme au travail
 3411|Bêtes: {1} en enclos{2} · {3} paille · {4} {4:chien|chiens}{5}
 3412| ({1} {1:bœuf|bœufs})
-3413| (affamées, ne combattent pas)
+3413| (affamés, sans combattre)
 3414|Maisons: {1} {1:personne a|personnes ont} un toit · {2} {2:dort|dorment} près du foyer
 3415|Flèches de tour: {1}
 3416|aucune tour
 3417|{1} {1:tour|tours} avec {2} {2:flèche|flèches} · {3} à l'atelier{4}
-3418| · {1} {1:tour n'en a|tours n'en ont} plus !
+3418| · {1} {1:tour vide|tours vides} !
 3419|Danger: {1}
 3420|Progrès: {1} · {2} savoir · {3} {3:découverte|découvertes}
 3421|Culture: {1} / {2} (victoire de la culture à l'âge du bronze) · Foi: {3}
 3422|pas encore choisie (Progrès: Esprit des ancêtres)
 3423|Les morts: {1} sans tombe · {2} {2:cimetière|cimetières}
 3424|Camp de pillards: {1}{2} · {3} {3:fosse|fosses}
-3425|côté {1} (touche-le pour l'attaquer)
+3425|côté {1} (touche pour attaquer)
 3426| · grand raid dans {1} {1:jour|jours}
 3427|Pression de chasse: {1} · {2} {2:hutte forestière|huttes forestières}{3}
 3428| · au feu !
@@ -585,17 +585,17 @@
 3438|Expédition en route
 3439|Expédition lointaine: 
 3440|{1} / {2} {2:gagné|gagnés}
-3441|avec le grain, {1} {1:jour|jours}
+3441|{1} {1:jour|jours} avec le grain
 3442|pour {1} {1:jour|jours}
 3443|il en faut {1}
-3444|{1} d'eau par jour
-3445|métiers des vivres
-3446|En automne, ajouter des gens aux vivres et au bois pour l'hiver
+3444|{1} eau/jour
+3445|métier de vivres
+3446|En automne, plus de monde aux vivres et au bois
 3447|Si {1} passe sous {2}, ajouter: {3}
 3448|Renommer le village
-3449|Pas encore d'événements.
+3449|Rien encore.
 3450| ont lié amitié.
-3451| voit son rêve se réaliser: 
+3451| réalise son rêve: 
 3452|{1} {1:amitié nouvelle|amitiés nouvelles}: {2}{3}.
 3453| et {1} {1:autre paire|autres paires}
 3454|{1} {1:personne voit son rêve se réaliser|personnes voient leur rêve se réaliser} ({2}): {3}{4}.
@@ -616,7 +616,7 @@
 3469|Ouvre un champ dans Bâtir.
 3470|Bâtis un abri à bois dans Bâtir.
 3471|Ajoute un porteur d'eau (Métiers).
-3472|touche un villageois.
+3472|touche quelqu'un.
 3473|Ouvre Tribu.
 3474|Ouvre Progrès.
 3475|Astuce · 

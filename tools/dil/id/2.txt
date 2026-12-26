@@ -156,7 +156,7 @@
 702|Pelajari ujung perunggu
 703|Malam tiba: warga berkumpul di dekat api.
 704|{1} menceritakan dongeng lama di dekat api.
-705|Kemajuan:
+705|Kemajuan: 
 706|Perlu {1} kayu, {2} batu
 707|{1} sedang ditingkatkan: {2}.
 708|Tembikar terisi air hujan: +{1} air.
@@ -405,7 +405,7 @@
 951|{1} menjinakkan bison: kini lembu menarik bajak dan panen akan naik.
 952|{1} menjinakkan hewan: {2}.
 953|hewan pertama dijinakkan
-954|5 hari lagi musim dingin.
+954|5 hari lagi musim dingin. 
 955|{1} makanan
 956|{1} kayu bakar
 957|besok
@@ -502,7 +502,7 @@
 1048|tak ada persiapan di zaman ini
 1049|tak ada syarat zaman di permainan ini
 1050|syarat musim dingin terpenuhi
-1051|syarat lain dulu:
+1051|syarat lain dulu: 
 1052|batas persiapan zaman ini sudah tercapai ({1} musim dingin)
 1053|lagi dalam {1} hari
 1054|perlu bahan dan ilmu yang cukup
@@ -516,8 +516,8 @@
 1062|Petak ladang
 1063|4 rumah panjang (karya agung zaman ini)
 1064|2 bengkel alat (karya agung zaman ini)
-1065|Dulu
-1066|Dulu:
+1065|Dulu 
+1066|Dulu: 
 1067|Dulu {1} temuan zaman ini ({2}/{3})
 1068|Perlu {1} bijih tembaga ({2}/{3}, dari pedagang)
 1069|Perlu {1} timah ({2}/{3}, dari pedagang atau ekspedisi)
@@ -541,8 +541,8 @@
 1087|Beruang gua berkeliaran di dekat desa! Orang di sekitarnya berlari, pemburu bisa menghentikannya.
 1088|beruang pertama terlihat
 1089|tewas diserang beruang gua
-1090|Serbuan dari suku {1}!
-1091|Serbuan!
+1090|Serbuan dari suku {1}! 
+1091|Serbuan! 
 1092|{1} prajurit asing menyerang desa.{2}
 1093| Pemburu keluar untuk bertahan.
 1094| Warga akan berlindung di pondok.
@@ -609,8 +609,8 @@
 1155|, suku bergembira
 1156|, +{1} makanan
 1157|, +{1} kayu
-1158|tujuan selesai ·
-1159|Panah di menara habis!
+1158|tujuan selesai · 
+1159|Panah di menara habis! 
 1160|Minta pembuat alat membuat panah baru.
 1161|Bangun Bengkel alat, panah dibuat di sana.
 1162|Melihat asap api kita, datang, dan bergabung dengan suku.
@@ -620,15 +620,15 @@
 1166|Batuk dari tanah tetangga sampai ke perapian kita. {1} warga jatuh sakit dan penyakitnya menyebar.
 1167|Pindahkan yang sakit ke tenda terpisah (tak menyebar, suku sedih)
 1168|Minta dukun berdoa (10 makanan)
-1169|Jangan lakukan apa-apa
+1169|Biarkan saja
 1170|Kawanan belalang
 1171|Langit menggelap: kawanan belalang turun ke ladang.
 1172|Usir dengan asap (10 kayu)
 1173|Tunggu sampai lewat
 1174|Pesta panen
 1175|Pesta musim semi
-1176|Panen sudah masuk, musim dingin di ambang pintu.
-1177|Salju sudah mencair, kawanan kembali.
+1176|Panen sudah masuk, musim dingin di ambang pintu. 
+1177|Salju sudah mencair, kawanan kembali. 
 1178|Suku ingin menari mengelilingi perapian. Pekerjaan berhenti sampai tengah hari; kebahagiaan, persahabatan, dan budaya datang.
 1179|Adakan pesta ({1} makanan)
 1180|Jangan tahun ini

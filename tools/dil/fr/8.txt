@@ -1,0 +1,95 @@
+3812|cuir
+3813|miel
+3814|fibres
+3815|farine
+3816|flèches
+3817|sel
+3818|étain
+3819|Langue
+3820|bébé
+3821|gratuit
+3822|nuit
+3823|la nuit est tombée
+3824|Aucun
+3825|aucun
+3826| (tribu)
+3827|{1}/{2} {2:niveau|niveaux}
+3828|{1} vivres suffisent
+3829|Donner {1} {2}, avoir {3} {4}
+3830|{1} grain et farine
+3831|{1} et {2} forment un couple.
+3832|malade
+3833|dangereux
+3834|danger
+3835|craintif
+3836|assez
+3837|il manque
+3838|fait
+3839|il en faut
+3840|inconnu
+3841|en pause: 
+3842| · terminé
+3843|terminé
+3844| · en construction
+3845|au repos
+3846|Crise: 
+3847|Sauvage, 
+3848|plein: 
+3849| à réparer
+3850|bûcheron
+3851|sécheur
+3852|porteur d'eau
+3853|loups
+3854|Graine: 
+3855|Contes: 
+3856|But: 
+3857|Buts:
+3858|Sa mère 
+3859|mère
+3860|événement
+3861|Histoire
+3862|histoire
+3863|en route
+3864| en route
+3865| requis
+3866| (graine)
+3867|Lignée: 
+3868|bout
+3869|Moyenne {1}
+3870|Licence: 
+3871|au calme
+3872|en joie
+3873|triste
+3874|à cran
+3875|calme
+3876|adulte
+3877|chasse
+3878|chasse et pêche
+3879|santé
+3880| à dégager
+3881|cueillette
+3882|lait
+3883|en amitié
+3884|fratrie
+3885|âme sœur
+3886|caravane
+3887|expédition
+3888|première fois: {1}
+3889|première chasse: {1}
+3890|agneau
+3891|renard
+3892|castor
+3893|avec des herbes
+3894|avec du miel
+3895|sans herbes
+3896|Maison
+3897|{1} {1:bœuf|bœufs}
+3898|Coût
+3899|{1} {1:fermier|fermiers}
+3900|{1} {1:graine|graines}
+3901|n° {1}
+3902|Bienvenue
+3903|Skranji · Font Diner. Lettres turques et polonaises ajoutées.
+3904|Écriture des autres langues
+3905|Noto Sans (Google, Adobe) et Underdog (Sergey Steblina, Jovanny Lemonad)
+3906|Polices (OFL 1.1)

@@ -16,7 +16,7 @@
 15|Śmierć z głodu: {1}.
 16|W zagrodzie przychodzi na świat młode: {1}.
 17|koźlę
-18|w zagrodzie
+18|w zagrodzie 
 19|Wilk wszedł do zagrody i porwał zwierzę ({1})! Ogrodź zagrodę albo postaw wieżę.
 20|{1} {1:koza|kozy|kóz}, {2} {2:owca|owce|owiec}{3}
 21|, wół
@@ -94,7 +94,7 @@
 93|Zacznij
 94|{1} · {2} {2:dzień|dni|dni}
 95|Wszystkie
-96|{1}/{2} {2:poziom|poziomy|poziomów}
+96|{1}/{2} {2:poziom|poziomy|poziomów}  
 100|Jabłoń ma pierwsze owoce: zbieracze je zerwą.
 101|{1} wybiera pierwszy miód. Miód trafia i na stół, i do leczenia.
 102|{1} miodu w ulu · {2} w magazynie{3}

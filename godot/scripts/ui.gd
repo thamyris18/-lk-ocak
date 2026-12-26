@@ -435,6 +435,7 @@ func _ready() -> void:
 	ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ml.size_flags_stretch_ratio = 3.0
 	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ml.set_meta("en_az", 9)
 	Stil.sigdir(ml, 14)
 	ml.set_meta("yz_sabit", true)   # başlık satırı dar: büyük yazıda panel taşmasın
 	free_lbl.set_meta("yz_sabit", true)
@@ -4494,6 +4495,8 @@ func hedef_satiri(r: Array) -> HBoxContainer:
 	h.add_child(im)
 	var a := Stil.yazi("", 14)
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if TranslationServer.get_locale() != "tr":
+		a.set_meta("en_az", 9)
 	h.add_child(Stil.sigdir(a, 14))   # uzun görev adı kesilmez, küçülür
 	h.add_child(Stil.cubuk(0.0, FIRE, 38, 5))
 	h.add_child(Stil.yazi("", 14, Color(INK, 0.85)))
@@ -5458,6 +5461,8 @@ func _halk_satir() -> Dictionary:
 	r.ad = Stil.yazi("", 15)
 	r.alt = Stil.yazi("", 13)
 	for l in [r.ad, r.alt]:
+		if TranslationServer.get_locale() != "tr":
+			l.set_meta("en_az", 9)
 		w.add_child(Stil.sigdir(l, 15 if l == r.ad else 13))
 	var ara := Control.new()
 	ara.custom_minimum_size = Vector2(0, 4)
@@ -6193,9 +6198,9 @@ func render_cfg() -> void:
 		c.queue_free()
 	var c: Dictionary = main.cfg
 	_cfg_dil()
-	_cfg_row("Arayüz", ["Küçük", "Normal", "Büyük"], int(c.ui), func(k): main.cfg_set("ui", k))
-	_cfg_row("Yazı", ["Küçük", "Normal", "Büyük", "Çok büyük"], int(c.get("yazi", -1)) + 1, func(k): main.cfg_set("yazi", k - 1))
-	_cfg_row("Bilgi şeridi", ["Küçük", "Büyük"], int(c.get("serit", 0)), func(k): main.cfg_set("serit", k))
+	_cfg_row("Arayüz", ["Ufak", "Normal", "Büyük"], int(c.ui), func(k): main.cfg_set("ui", k))
+	_cfg_row("Yazı", ["Ufak", "Normal", "Büyük", "Çok büyük"], int(c.get("yazi", -1)) + 1, func(k): main.cfg_set("yazi", k - 1))
+	_cfg_row("Bilgi şeridi", ["Ufak", "Büyük"], int(c.get("serit", 0)), func(k): main.cfg_set("serit", k))
 	_cfg_row("Yalnız önemli bildirimler", [], 1 if c.quiet else 0, func(k): main.cfg_set("quiet", k))
 	_cfg_row("Müzik", ["Kapalı", "Az", "Normal"], int(c.get("music", 2)), func(k): main.cfg_set("music", k))
 	_cfg_row("Ekran kenarı okları", [], 1 if c.edges else 0, func(k): main.cfg_set("edges", k))

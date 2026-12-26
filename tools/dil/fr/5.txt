@@ -12,9 +12,9 @@
 2351|La grande fourrure noire est accrochée dans la hutte de chasse. Les jeunes ne partent pas chasser sans la toucher. {u} a relâché les petits au-delà de la montagne, de ses propres mains.
 2352|Laisser une part de viande au noir
 2353|Griffe Noire est devenue la gardienne muette de notre frontière. Les loups viennent moins souvent.
-2354|Chanter le chant des chasseurs
+2354|Chanter la chasse
 2355|La fourrure de Griffe Noire donne de la force aux chasseurs.
-2356|Empreintes de mains
+2356|Empreintes
 2357|Les mains sur le mur
 2358|En jouant, {c} a trouvé un creux entre les rochers. Le mur y est couvert de centaines d'empreintes de mains rouges. À la petite main tout en bas, il manque le petit doigt. {y} l'a entendu et a caché une main: il y manque aussi un doigt.
 2359|Allumer une torche et entrer
@@ -38,7 +38,7 @@
 2377|Rentre 3 récoltes avec les graines des anciens
 2378|En donner la moitié aux voisins
 2379|Nous avons partagé les graines des anciens avec les foyers voisins.
-2380|Mets de côté 100 vivres pour la fête des graines
+2380|Garde 100 vivres pour la fête des graines
 2381|Le doigt manquant
 2382|{y} a enfin raconté l'histoire: “La nuit où la rivière a débordé, ma mère a quitté cette grotte avec moi sur son dos. J'ai perdu mon doigt cette nuit-là. Elle disait toujours: laisse une marque, tu retrouveras ton chemin.” Personne n'a parlé autour du feu.
 2383|Repeignons la grotte
@@ -46,70 +46,70 @@
 2385|Chants de l'ocre: gagne 60 culture
 2386|Dressons une pierre au nom de la mère
 2387|Nous avons dressé la pierre des mères à l'entrée de la grotte.
-2388|Mets de côté 90 pierres pour la pierre des mères
-2389|De nouvelles mains
+2388|Garde 90 pierres pour la pierre des mères
+2389|Nouvelles mains
 2390|Tout le village s'est rassemblé dans la grotte. Du plus vieux au plus jeune, chacun a trempé une main dans la peinture et l'a posée sur le mur. {y} a fermé la marche et laissé son empreinte à côté de celle de sa mère.
 2391|Tout le village s'est rassemblé dans la grotte, et les voisins à qui nous avions donné des graines sont venus aussi. Chacun a posé une main sur le mur; on y voit maintenant les mains de trois foyers. {y} a laissé son empreinte à côté de celle de sa mère.
 2392|Que chaque nouveau-né laisse aussi sa main
 2393|La main de chaque nouveau-né est posée sur le mur de la grotte. Personne n'est oublié.
 2394|Le chemin de l'ombre
 2395|Chaque matin, {c} a posé un caillou à l'ombre du menhir. En un an, les cailloux ont dessiné la même courbe et sont revenus au départ. Le chamane était tout ému: “Si le soleil a un chemin, il doit aussi avoir une maison.”
-2396|Bâtir au soleil une maison de pierre
-2397|Nous avons décidé de bâtir un anneau de pierre pour le soleil.
-2398|Marque la place de l'anneau avec des pieux
+2396|Une maison pour le soleil
+2397|Nous avons décidé de bâtir un cercle de pierres pour le soleil.
+2398|Marque la place du cercle avec des pieux
 2399|Les pierres servent mieux aux champs
-2400|Nous avons renoncé à l'anneau et porté les pierres aux champs.
+2400|Nous avons renoncé au cercle et porté les pierres aux champs.
 2401|Quelle pierre ?
 2402|Les pieux sont plantés, les cordes tendues. Il nous faut maintenant de la pierre. Il y a beaucoup de roche grise tout près. Mais {y} se souvient, depuis l'enfance, de pierres bleues sur une pente lointaine, qui chantent quand on les frappe.
 2403|La roche grise d'ici suffira
-2404|Nous avons choisi la roche grise pour l'anneau.
-2405|Mets de côté 220 pierres pour l'anneau
-2406|Trouver les pierres bleues qui chantent
+2404|Nous avons choisi la roche grise pour le cercle.
+2405|Garde 220 pierres pour le cercle
+2406|Trouver les pierres bleues
 2407|Nous sommes partis chercher les pierres bleues de la pente lointaine.
 2408|Envoie un groupe à la pente aux pierres bleues
-2409|Les pierres qui marchent
+2409|Pierres qui marchent
 2410|Même la plus petite pierre pèse plus que dix personnes. Les maîtres veulent des traîneaux et des rondins graissés. Les jeunes veulent tirer épaule contre épaule; ils ont même fait une chanson pour cela.
 2411|Faire traîneaux et rondins
-2412|Nous avons déplacé les pierres sur des traîneaux.
-2413|Mets de côté 240 pierres pour la rampe
+2412|Nous avons tiré les pierres en traîneau.
+2413|Garde 240 pierres pour la rampe
 2414|Tirons tous ensemble
 2415|Nous avons tiré les pierres épaule contre épaule, en chantant.
 2416|Chants pour tirer les pierres: gagne 80 culture
 2417|Des voisins curieux
 2418|Des gens sont venus de foyers lointains en apprenant que les pierres marchaient. Certains ont apporté de la corde, d'autres des vivres. L'un d'eux a demandé: “Le soleil se lève pour nous tous. Une des pierres pourrait-elle être la nôtre ?”
-2419|L'anneau est à tout le monde
-2420|Chaque voisin a posé une pierre dans l'anneau.
-2421|Mène 2 rituels à l'anneau
-2422|Cet anneau est à notre lignée
-2423|Nous avons dressé l'anneau pour notre seule lignée.
+2419|Le cercle est à tout le monde
+2420|Chaque voisin a posé une pierre dans le cercle.
+2421|Mène 2 rituels au cercle
+2422|Ce cercle est à notre lignée
+2423|Nous avons dressé le cercle pour notre seule lignée.
 2424|Première lumière
 2425|Le jour le plus long de l'année, tout le monde a attendu dans le noir. Le soleil s'est levé juste entre deux pierres et sa lumière est tombée sur l'autel, au milieu. {c} a murmuré: “Il est rentré chez lui.”
 2426|Le jour le plus long de l'année, tout le monde a attendu dans le noir. Le soleil s'est levé juste entre deux pierres; en se réchauffant, les pierres bleues ont chanté l'une après l'autre. {c} a murmuré: “Il est rentré chez lui.”
 2427|Saluer le soleil
-2428|L'anneau de pierre est terminé. Il donne de la culture chaque jour.
+2428|Le cercle de pierres est terminé. Il donne de la culture chaque jour.
 2429|Écouter le chant des pierres
-2430|L'anneau des pierres qui chantent est terminé. Il donne beaucoup de culture chaque jour.
+2430|Le cercle des pierres qui chantent est terminé. Il donne beaucoup de culture chaque jour.
 2431|La glace qui fond
 2432|De l'eau froide en plein été
 2433|Au milieu de l'été, le ruisseau coule trouble et glacé. Les porteurs d'eau disent qu'il monte chaque jour de la largeur d'un doigt. {y} a regardé la montagne: “Le grand hiver est en train de fondre.”
 2434|Allons à la source
 2435|Nous sommes partis chercher la source de l'eau froide.
 2436|Envoie un groupe au mur de glace
-2437|Le ruisseau connaît son chemin
+2437|Le ruisseau sait où il va
 2438|Nous avons laissé l'eau monter à son gré.
 2439|Le lac derrière la glace
 2440|En haut de la vallée se dresse un immense mur de glace. Derrière lui s'est formé un lac dont on ne voit pas la fin, et le mur se fend. Un jour, il tombera et toute cette eau descendra dans la vallée.
-2441|Creuser un autre chemin pour l'eau
+2441|Creuser un autre chemin
 2442|Nous avons creusé un canal pour détourner l'eau du village.
-2443|Mets de côté 240 bois pour étayer le canal
+2443|Garde 240 bois pour étayer le canal
 2444|Porter les provisions en hauteur
 2445|Nous avons mis les provisions dans une nouvelle réserve, en hauteur.
 2446|Bâtis une nouvelle réserve
 2447|Le craquement
 2448|La nuit, un bruit de tonnerre est venu de la montagne, sans un seul nuage. Le mur de glace a bougé. Le temps presse, le village a peur.
 2449|Tous au travail
-2450|Nous avons travaillé jour et nuit.
-2451|Mets de côté 240 pierres pour la digue
+2450|Du travail jour et nuit.
+2451|Garde 240 pierres pour la digue
 2452|Calmer l'esprit de la montagne
 2453|Nous avons fait des cérémonies pour l'esprit de la montagne.
 2454|Mène 2 rituels pour la montagne
@@ -119,10 +119,10 @@
 2458|Étaler le limon sur les champs
 2459|Nous avons étalé sur les champs la terre noire de la crue.
 2460|Rentre 6 récoltes de la terre noire
-2461|Mettre du poisson dans le nouveau lac
-2462|Nous avons porté des poissons au nouveau lac dans des filets.
-2463|Pêche 30 poissons dans le nouveau lac
-2464|Une terre nouvelle
+2461|Peupler le nouveau lac
+2462|Nous avons porté des poissons au lac.
+2463|Pêche 30 poissons au nouveau lac
+2464|Terre nouvelle
 2465|La glace avait laissé une vallée nue. Ce printemps, la première herbe y a poussé. {y} a émietté la terre noire dans sa main: “L'hiver a payé sa dette.”
 2466|Le nouveau lac
 2467|Ce printemps, le nouveau lac grouille de poissons. Même les grues ont changé de route pour se poser sur sa rive. {y} a ri: “L'hiver a payé sa dette.”
@@ -135,13 +135,13 @@
 2474|Au crépuscule, un air de flûte est venu de la crête. Quelqu'un de tout jeune, avec vingt chèvres, s'est arrêté devant le village. Nous avons demandé un nom et un pays. Il n'y a pas eu de réponse, seulement de la musique.
 2475|L'inviter près du feu
 2476|Nous avons invité près de notre feu le berger qui ne parle pas.
-2477|Mets de côté 90 vivres pour le berger et son troupeau
+2477|Garde 90 vivres pour le berger et son troupeau
 2478|Le berger silencieux a disparu avant le matin; la mélodie est restée au village.
-2479|Les mélodies qui parlent
+2479|Mélodies qui parlent
 2480|Pas un seul mot depuis des jours, mais {c} l'a remarqué: chaque mélodie dit quelque chose. L'une veut dire eau, une autre loup, une autre mère. La nuit dernière, la même a joué jusqu'au matin: loup, loup, mère.
 2481|Aller là d'où vient le berger
 2482|Nous avons envoyé un groupe là d'où vient le berger silencieux.
-2483|Envoie un groupe au-delà de la crête
+2483|Envoie un groupe derrière la crête
 2484|Apprendre la langue des mélodies
 2485|Les enfants ont appris une à une les mélodies du berger.
 2486|Gagne 70 culture en apprenant les mélodies
@@ -149,11 +149,11 @@
 2488|Nous avons posé nos questions avec les mélodies apprises, et la réponse est venue en musique. Son nom est Alaz. Les loups avaient attaqué l'enclos; la mère d'Alaz a dit “sauve le troupeau” et a fait partir son enfant. Trois jours de marche sans se retourner.
 2489|L'enclos en ruine
 2490|Le groupe a trouvé au-delà de la crête un enclos en ruine; à la porte pendait une flûte cassée: celle de la mère. En la voyant, le berger silencieux a pleuré pour la première fois. Un nom était gravé sur la flûte: Alaz.
-2491|Bâtir ici un enclos pour le troupeau
-2492|Nous avons fait de la place au village pour les chèvres d'Alaz.
-2493|Bâtis un enclos pour le troupeau d'Alaz
-2494|Mets de côté 150 bois pour l'enclos
-2495|Partir à la poursuite des loups
+2491|Bâtir ici un enclos
+2492|Il y a place au village pour les chèvres d'Alaz.
+2493|Bâtis l'enclos d'Alaz
+2494|Garde 150 bois pour l'enclos
+2495|Traquer les loups
 2496|Nous avons chassé les loups d'Alaz.
 2497|Fais 5 chasses pour barrer la route aux loups
 2498|La nuit des loups
@@ -163,12 +163,12 @@
 2502|La mélodie des loups: gagne 90 culture
 2503|Faire un feu chaque nuit et écouter
 2504|La nuit, nous avons fait un feu près de l'enclos et écouté Alaz.
-2505|Mets de côté 170 bois pour le feu de l'enclos
+2505|Garde 170 bois pour le feu de l'enclos
 2506|Le premier mot
 2507|Un matin, {c} a soufflé dans la flûte par le mauvais bout. Tout le village a ri de ce bruit. Alaz a ri aussi et a dit les premiers mots que l'on ait entendus de sa bouche: “Pas comme ça. Regarde.”
 2508|Reste, sois notre berger
 2509|Alaz
-2510|A quitté un pays en ruine avec son troupeau et garde désormais les bêtes du village.
+2510|A quitté son pays avec son troupeau et garde les bêtes du village.
 2511|Alaz reste au village. Nos troupeaux marchent maintenant au son de la flûte.
 2512|La route est à toi, notre porte est ouverte
 2513|Alaz a repris la route avec le troupeau, et passe à chaque saison laisser laine et fromage.
@@ -181,9 +181,9 @@
 2520|Nous n'avons pas suivi la flamme verte; nous avons gardé la goutte de cuivre.
 2521|Le ventre de la montagne
 2522|Sur la pente, une veine verte grosse comme un bras s'enfonce dans la montagne. L'intérieur est étroit et noir. {u} regarde les apprentis et réfléchit.
-2523|Poser des étais et creuser profond
+2523|Étayer et creuser profond
 2524|Nous avons ouvert dans la montagne une galerie étayée de bois.
-2525|Mets de côté 320 bois pour étayer la galerie
+2525|Garde 320 bois pour étayer la galerie
 2526|Ramasser patiemment en surface
 2527|Nous avons travaillé la veine en surface, sans hâte.
 2528|Porte 320 pierres pour dégager la pente
@@ -191,12 +191,12 @@
 2530|Un vieux fondeur nommé Daru est venu d'un pays lointain, les mains couvertes de brûlures. “Votre pierre est bonne, votre four est mauvais”, a dit Daru. “Nourrissez-moi cet hiver et je vous apprendrai ce que je sais.”
 2531|L'éboulement
 2532|Il y a eu un fracas dans la galerie et deux apprentis sont restés pris dessous. Juste à ce moment passait un vieux fondeur nommé Daru, qui a jeté son panier et couru creuser. Les apprentis sont sauvés; Daru veut rester et enseigner.
-2533|Notre table lui est ouverte tout l'hiver
+2533|Notre table lui est ouverte
 2534|Daru a passé tout l'hiver à notre foyer.
 2535|Les leçons de Daru: gagne 150 culture
 2536|Qui travaille mange: qu'il porte des pierres
 2537|Daru a travaillé avec nous épaule contre épaule.
-2538|Mets de côté 340 pierres pour le nouveau four
+2538|Garde 340 pierres pour le nouveau four
 2539|Le secret du maître
 2540|Daru est au plus mal. {u} veille à son chevet. Le vieux maître a murmuré un dernier secret: le chemin de l'air qu'on souffle dans le four. “Gardez-le et vous serez riches. Partagez-le et on se souviendra de vous.”
 2541|L'apprendre à tous les voisins
@@ -204,35 +204,35 @@
 2543|Mène 3 rituels en mémoire de Daru
 2544|Que le secret reste à notre foyer
 2545|Nous avons gardé pour nous le secret de Daru.
-2546|Mets de côté 360 bois pour le grand four
+2546|Garde 360 bois pour le grand four
 2547|Le four de Daru
 2548|Le printemps est venu et le four de Daru s'est allumé pour la première fois. La flamme est devenue verte, puis blanche. Les apprentis se sont tus quand le cuivre a coulé dans le moule. L'empreinte de main du maître est toujours dans l'argile du four.
-2549|Donner son nom à la première hache
+2549|Nommer la première hache
 2550|Le secret de Daru est resté chez nous. Tous les artisans travaillent un peu plus vite.
 2551|Les voisins instruits par Daru nous envoient du cuivre de temps en temps.
 2552|La grande eau
-2553|Le coquillage qui bourdonne
+2553|Coquillage chantant
 2554|En partant, le marchand a donné à {c} un petit coquillage. Contre l'oreille, on y entend une eau qui ne s'arrête jamais. “De là où finit la rivière”, a dit le marchand. Personne n'avait jamais entendu dire que la rivière finissait.
 2555|Allons voir cette eau
 2556|Nous avons décidé de voir où finit la rivière.
-2557|Mets de côté 300 bois pour le grand radeau
+2557|Garde 300 bois pour le grand radeau
 2558|Que le coquillage reste un jouet
 2559|Nous avons laissé le coquillage aux enfants et ne sommes pas partis.
 2560|Qui ira ?
 2561|Le radeau est prêt au bord de l'eau, un tissu rayé tendu à son mât. Les jeunes ont déjà commencé à se préparer. Les maîtres disent que c'est folie de partir sans quelqu'un qui connaît le courant.
 2562|Que les jeunes partent, le monde est à eux
 2563|Nous avons envoyé les jeunes vers la grande eau.
-2564|Mets de côté 220 vivres pour le voyage
+2564|Garde 220 vivres pour le voyage
 2565|Que les maîtres aillent et reviennent
 2566|Nous avons envoyé des maîtres aguerris vers la grande eau.
 2567|Le départ
 2568|Les provisions sont sur le radeau. Tout le village veut marcher jusqu'à l'eau avec les voyageurs. {y} a mis de l'ocre sur chaque front, pour que l'eau les reconnaisse.
-2569|Allons tous leur dire au revoir
+2569|L'adieu de tout le village
 2570|Tout le village a dit au revoir aux voyageurs.
 2571|Accompagne les voyageurs au radeau
 2572|Qu'ils partent sans bruit à l'aube
 2573|Les voyageurs sont partis sans bruit à l'aube.
-2574|Aucune nouvelle
+2574|Pas de nouvelles
 2575|Quatorze jours ont passé, et la rivière n'apporte que des branches nues. Les enfants des voyageurs descendent chaque soir sur la rive. Le village veut garder espoir.
 2576|Allumer un feu sur la rive chaque nuit
 2577|Nous avons allumé des feux sur la rive pour qu'ils retrouvent leur chemin.
@@ -253,7 +253,7 @@
 2592|Chercher à qui il est
 2593|Nous sommes partis chercher à qui est le chariot vide.
 2594|Envoie un groupe au chariot vide
-2595|Prendre le chargement et rentrer
+2595|Prendre la charge, rentrer
 2596|Nous avons pris le chargement du chariot abandonné. Personne n'en était fier.
 2597|Deux pistes
 2598|Deux pistes s'éloignent du chariot. L'une, des pieds qui courent, vers la forêt. L'autre, les pas lourds de dix hommes, vers la colline. {u} a tâté le sol: toutes deux ont trois jours.
@@ -262,82 +262,82 @@
 2601|Rapporte 4 bêtes en fouillant la forêt
 2602|Observer la colline de loin
 2603|Nous avons observé de loin, pendant des jours, les gens de la colline.
-2604|Mets de côté 220 bois pour les feux de guet
+2604|Garde 220 bois pour les feux de guet
 2605|Le marchand dans l'arbre
 2606|Nous avons trouvé le marchand Miro en haut d'un chêne, affamé et furieux. “Ils volent tous ceux qui portent des pierres de soleil”, a-t-il dit, puis sa voix a baissé: “Ils ont ma fille.”
 2607|Le camp sur la colline
 2608|Il y a un camp de bandits sur la colline: dix hommes et, dans un coin, une fille aux mains liées. Au retour, nous avons rencontré son père, Miro. “Ils veulent notre pierre de soleil”, a-t-il dit. “Ils ont ma fille.”
-2609|Racheter la fille avec des vivres
+2609|Racheter la fille (vivres)
 2610|Nous avons négocié avec les bandits pour la fille de Miro.
-2611|Mets de côté 260 vivres pour la rançon
+2611|Garde 260 vivres (rançon)
 2612|Attaquer le camp de nuit
 2613|Nous avons attaqué de nuit le camp des bandits.
 2614|Envoie un groupe au camp des bandits
-2615|Une lumière dans la main
+2615|Lumière dans la main
 2616|La fille est en sécurité au village. Elle a ouvert la main: il y avait une pierre de soleil grosse comme un poing. “C'est pour elle qu'ils nous poursuivaient”, a-t-elle dit. “La mer en rejette sur la rive du nord après les tempêtes. Avec un chariot, nous y retournerions.”
 2617|Nous avons attaqué le camp sans un bruit; les bandits ont lâché leurs armes et se sont enfuis. La fille a ouvert la main: une pierre de soleil grosse comme un poing. “Ils ne l'ont jamais trouvée”, a-t-elle ri. “Avec un chariot, nous retournerions à la rive.”
 2618|Réparer le chariot, sans rien demander
-2619|Nous avons réparé le chariot de Miro pour rien.
-2620|Mets de côté 260 bois pour le chariot de Miro
+2619|Nous avons réparé le chariot sans rien demander.
+2620|Garde 260 bois pour le chariot de Miro
 2621|Le réparer, mais contre une part
 2622|Nous avons réparé le chariot et demandé une part des pierres de soleil.
-2623|La route des pierres de soleil
+2623|Route des pierres de soleil
 2624|Le chariot est reparti. Avant de s'en aller, Miro a dressé un mât à l'entrée du village et attaché une pierre de soleil au sommet. “Tout marchand qui verra cela saura”, a-t-il dit. “Ici vivent de bonnes gens.”
 2625|Le chariot est reparti. Miro a compté notre part et s'en est allé sans tendre la main. Mais sa fille s'est retournée et a lancé aux enfants la dernière pierre qu'elle tenait.
 2626|Bonne route
 2627|Les marchands connaissent le mât à la pierre de soleil. Ils passent plus souvent au village.
-2628|Accrocher les pierres au-dessus des portes
-2629|Des pierres de soleil brillent au-dessus des portes. Elles donnent de la culture chaque jour.
-2630|La montagne qui s'éveille
+2628|Pierres au-dessus des portes
+2629|Des pierres de soleil brillent sur les portes. Elles donnent de la culture chaque jour.
+2630|La montagne s'éveille
 2631|Le ruisseau tiède
 2632|Depuis des jours, le ruisseau coule tiède et des poissons flottent à la surface. La nuit, le sommet de la montagne lointaine rougeoie. {y} connaît un vieux dicton: “Quand la montagne s'éveille, le ciel s'assombrit et les champs se taisent.”
-2633|Envoyer des éclaireurs à la montagne
-2634|Nous avons envoyé des éclaireurs à la montagne qui s'éveille.
+2633|Envoyer des éclaireurs
+2634|Nos éclaireurs sont partis vers la montagne.
 2635|Envoie un groupe au pied de la montagne
 2636|Les montagnes se moquent des gens
-2637|Nous avons laissé la montagne à elle-même. Pendant des semaines, nous avons dormi dans l'odeur de la cendre.
+2637|Nous avons laissé faire la montagne. Pendant des semaines, nous avons dormi dans l'odeur de la cendre.
 2638|Le souffle de la montagne
 2639|Sur la pente, le sol brûle les pieds, et une fumée à l'odeur d'œuf pourri sort des fentes. {u} a posé l'oreille contre la montagne. “Quelque chose bouge à l'intérieur. Nous avons peu de temps.”
 2640|Renforcer les toits et rester
 2641|Nous avons renforcé les toits contre la pluie de cendre.
-2642|Mets de côté 420 bois pour renforcer les toits
+2642|Garde 420 bois pour renforcer les toits
 2643|Emmener au loin enfants et anciens
 2644|Nous avons emmené enfants et anciens dans une vallée sans cendre.
-2645|Mets de côté 380 vivres pour ceux de la vallée
+2645|Garde 380 vivres pour ceux de la vallée
 2646|La neige noire
 2647|À midi, le ciel est devenu noir. La cendre est tombée comme neige, les toits ont gémi mais ont tenu. {c} a soufflé sur une poignée de cendre: “C'est de la neige, mais sèche.” Personne n'a ri. Les champs sont sous une couverture grise.
 2648|À midi, le ciel est devenu noir et la cendre est tombée comme neige. Seuls les plus forts sont restés au village; ils ont dégagé les toits jour et nuit. Les enfants regardent de loin et demandent: “Est-ce que notre maison est encore là ?” Les champs sont gris.
 2649|Dégager la cendre des champs
-2650|Pendant des jours, nous avons ôté la cendre des champs à la pelle.
+2650|Nous avons pelleté la cendre pendant des jours.
 2651|Sauve 5 récoltes de la cendre
 2652|Dresser des pierres et prier la montagne
 2653|Nous avons dressé des pierres face à la montagne et prié pour son calme.
-2654|Mets de côté 380 pierres pour les pierres face à la montagne
+2654|Garde 380 pierres pour les pierres face à la montagne
 2655|Les gens de la cendre
 2656|Des gens arrivent des foyers au pied de la montagne, les cheveux blancs de cendre. Parmi eux, des amis, et d'autres que nous avons combattus. Ils n'entrent pas; ils attendent au bord du village.
 2657|Il y a de la place pour tous
-2658|Nous avons accueilli tous ceux qui fuyaient la cendre.
+2658|Tous ceux qui fuyaient la cendre sont accueillis.
 2659|Bâtis 2 huttes pour les gens de la cendre
 2660|Donner des provisions et les laisser aller
-2661|Nous avons donné des provisions à ceux qui fuyaient la cendre et les avons laissés aller.
+2661|Ceux qui fuyaient la cendre ont eu des provisions et sont repartis.
 2662|Après leur départ: gagne 150 culture
 2663|La terre noire
 2664|Les pluies ont mêlé la cendre à la terre. La première récolte est montée non pas au genou, mais à la taille. La montagne se tait, de nouveau coiffée de neige. {y} a pris une poignée de terre et a ri: “Elle nous a nourris autant qu'elle nous a brûlés.”
 2665|Remercier la montagne
 2666|La montagne se tait. Dans la terre adoucie par sa cendre, le travail des champs va plus vite.
-2667|Ouvrir notre table à tous les foyers
+2667|Ouvrir notre table à tous
 2668|A fui la cendre de la montagne et vit au village.
 2669|Les gens de la cendre sont maintenant des nôtres. La terre noire nous nourrit tous.
 2670|envoie un cadeau tous les 5 jours
-2671|chasseurs 6 % plus rapides
-2672|les loups viennent 25 % moins souvent
+2671|chasseurs 6 % plus vite
+2672|loups 25 % plus rares
 2673|+3 culture par jour
-2674|L'anneau des pierres qui chantent
+2674|Cercle des pierres chantantes
 2675|+5 culture par jour
 2676|Terre noire
-2677|travail des champs 6 % plus rapide
+2677|champs 6 % plus vite
 2678|Le lac de glace
-2679|pêcheurs 10 % plus rapides
+2679|pêcheurs 10 % plus vite
 2680|Le secret de Daru
 2681|Les apprentis de Daru
 2682|envoient cuivre et cuir tous les 8 jours
@@ -347,50 +347,50 @@
 2686|Grotte aux mains
 2687|+1 savoir tous les 5 jours
 2688|La flûte d'Alaz
-2689|bergers 15 % plus rapides, loups 15 % plus rares
+2689|bergers 15 % plus vite, loups 15 % plus rares
 2690|La route d'Alaz
 2691|laisse laine et vivres tous les 5 jours
-2692|Le mât à la pierre de soleil
+2692|Mât à la pierre de soleil
 2693|la caravane du marchand passe plus souvent
 2694|Pierres de soleil
 2695|+4 culture par jour
-2696|La cendre de la montagne
-2697|travail des champs 10 % plus rapide
+2696|Cendre de la montagne
+2697|champs 10 % plus vite
 2698|Le foyer éteint
-2699|Marques de griffes
-2700|La tanière de Griffe Noire
+2699|Griffures
+2700|Tanière de Griffe Noire
 2701|Le terrain aux pieux
-2702|Pente aux pierres bleues
+2702|Pente des pierres bleues
 2703|Le mur de glace
 2704|Veine de pierre verte
 2705|Le grand radeau
 2706|La grotte aux mains
 2707|La pierre à la pousse
-2708|Le chariot de Miro
+2708|Chariot de Miro
 2709|Le camp des bandits
 2710|La pente qui fume
 2711|Village fille
-2712|Notre tête grise
+2712|L'aîné du village
 2713|Un petit enfant
 2714|Notre maître
 2715|Un cadeau est venu du foyer frère: +{1} {2}.
-2716|les empreintes de mains dans la grotte
+2716|les mains de la grotte
 2717|Alaz est de passage avec le troupeau: +3 laine, +12 vivres.
 2718|Les apprentis de Daru saluent le village: +1 cuivre, +4 cuirs.
 2719|Tout le village a prêté main-forte pour la tâche de l'histoire: le travail est réduit de moitié.
 2720|{1} · chapitre {2}/{3}
 2721|Vient du foyer frère.
 2722|En souvenir, chants et peintures: gagne {1} culture
-2723|Mets de côté 80 vivres pour la table commune
+2723|Garde 80 vivres pour la table commune
 2724|Histoire: {1}.
 2725|Le groupe a fait demi-tour. Il repartira au matin, une fois le danger passé.
-2726|Tâche de l'histoire accomplie: {1}.
-2727|nulle part où aller
+2726|Tâche accomplie: {1}.
+2727|aucun lieu où aller
 2728|le groupe est en route
-2729|il faut deux adultes en bonne santé
+2729|il faut deux adultes valides
 2730|Part pour l'histoire: {1}.
-2731|aucun chemin vers ce lieu
-2732|Un groupe de {1} {2}se met en route: {3}.
+2731|aucun chemin
+2732|Un groupe de {1} se met en route: {2}.
 2733|Le groupe est arrivé: {1}.
 2734|L'histoire continue bientôt.
 2735|Le groupe est en route.
@@ -425,7 +425,7 @@
 2764|Ramener l'étranger (+1 jour)
 2765|Ils ont porté l'étranger et poursuivi leur route.
 2766|Laisser des vivres et continuer
-2767|Ils ont laissé vivres et eau et poursuivi leur route.
+2767|Ils ont laissé vivres et eau et sont repartis.
 2768|De grandes traces
 2769|Dans la neige, des pas grands comme une porte de hutte. {a} l'affirme: un troupeau de mammouths est tout près.
 2770|Les suivre
@@ -442,7 +442,7 @@
 2781|Une rivière large et rapide leur a barré la route. Il n'y a pas de gué, et l'autre rive se voit à peine.
 2782|Faire un radeau (+1 jour)
 2783|Ils ont lié des rondins et traversé.
-2784|Traverser à la nage
+2784|Passer à la nage
 2785|Ils se sont jetés à l'eau et tous ont atteint l'autre rive.
 2786|La grotte peinte
 2787|Fuyant une tempête, ils sont entrés dans une grotte aux murs couverts d'empreintes de mains. Les plus vieilles sont plus anciennes que nos ancêtres.
@@ -458,24 +458,24 @@
 2797|Ils ont cueilli des herbes de soin sans toucher aux abeilles.
 2798|L'eau qui se retire
 2799|La grande eau s'est retirée d'un coup, laissant sur le sable des coquillages brillants. {a} se demande pourquoi l'eau est partie.
-2800|Courir ramasser les coquillages
+2800|Ramasser les coquillages
 2801|Ils ont ramassé des coquillages à pleins bras avant le retour de l'eau.
 2802|Regarder d'en haut
 2803|Ils sont montés sur la colline; bientôt l'eau est revenue comme une montagne.
 2804|Voyageurs fatigués
 2805|Ils ont mal aux pieds. {a} dit: “Assez, rentrons”, mais les autres veulent voir le bout de la route.
 2806|Aller jusqu'au bout
-2807|Ils se sont reposés une nuit et ont poursuivi leur route.
+2807|Après une nuit de repos, ils sont repartis.
 2808|Rentrer avec ce qu'ils ont (petite charge, peu de danger)
-2809|Ils ont décidé de rentrer plus tôt.
+2809|Ils rentrent plus tôt.
 2810|La tempête sans fin
 2811|Une tempête s'est levée et on n'y voit plus rien. La moitié des provisions est mouillée. {a} a trouvé un creux dans les rochers.
 2812|Attendre la fin de la tempête (+1 jour)
 2813|Ils attendent dans le creux que la tempête passe.
 2814|Marcher sans s'arrêter
-2815|Ils ont marché à travers la tempête.
+2815|Ils ont bravé la tempête.
 2816|une expédition est déjà en route
-2817|il faut un autre âge ({1})
+2817|requis: {1}
 2818|il faut {1} vivres
 2819|au moins 2 personnes doivent rester au village
 2820|il faut au moins 2 personnes
@@ -485,7 +485,7 @@
 2824|expédition lointaine
 2825| Retour dans {1} {1:jour|jours}.
 2826|Ils ont appris du nouveau au feu d'une tribu lointaine (+{1} savoir).
-2827|Ils ont rapporté des graines ({2}): {1} {1:poignée|poignées}.
+2827|Rapporté: {1} {1:poignée|poignées}, {2}.
 2828|Ils ont donné des coquillages à tous (+{1} culture).
 2829|Sur leur dos: {1}.
 2830|A rejoint la tribu avec ceux qui revenaient d'une expédition lointaine.
@@ -494,7 +494,7 @@
 2833|Retour de voyage: {1}.
 2834|L'expédition est de retour: {1}. {2}
 2835|Les voyageurs sont de retour
-2836|Bon retour au village !
+2836|Bon retour !
 2837|L'expédition est de retour. 
 2838|Ils ont vu une fumée au loin et marqué sur la carte le village de la tribu {1}.
 2839|Ils ont raconté chaque lieu où ils sont passés (+4 savoir).
@@ -502,7 +502,7 @@
 2841|Ils ont croisé un ours en chemin; {1} n'a jamais reparu.
 2842|Des loups leur ont barré la route du retour: la moitié de la charge est perdue, tous sont blessés.
 2843|Envoie une expédition vers des terres lointaines: tu choisis le lieu et les gens, et des nouvelles arrivent en chemin.
-2844|Une expédition est en route vers {1}: {2}. Retour dans {3} {3:jour|jours}.
+2844|Une expédition est en route ({1}): {2}. Retour dans {3} {3:jour|jours}.
 2845|Expédition lointaine
 2846|Qui partira (2–{1} {1:personne|personnes})
 2847|{1} Durée {2} {2:jour|jours}.

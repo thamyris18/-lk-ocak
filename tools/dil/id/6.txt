@@ -1,0 +1,639 @@
+2852|{1} orang · {2} makanan · bahaya: {3}{4}
+2853|\nTak bisa berangkat: {1}.
+2854|Ekspedisi tak bisa berangkat: 
+2855|Salju di gunung banyak: sungai akan banjir dalam {1} hari. {2}
+2856|{1} bangunan di tepi air akan terendam; bangun tanggul di Bangun › Pertahanan.
+2857|Kita tak punya bangunan di tepi air, desa aman.
+2858|Besok sungai banjir! {1} bangunan tak punya tanggul.
+2859|Sungai meluap! Tepiannya terendam selama dua hari.
+2860|Air sudah surut. Lumpur hitam tertinggal di tepi: ladang di sana akan memberi lebih banyak tahun ini.
+2861|tanaman di {1} petak hilang
+2862|{1} makanan basah
+2863|{1} rumah kebanjiran
+2864|{1} kayu untuk perbaikan
+2865|Banjir: {1}.
+2866|tanggul menahan banjir
+2867|Tanggul bertahan! {1} bangunan tetap kering.
+2868|Sungai meluap, tanggul menjaga desa tetap kering.
+2869|Melindungi tiga petak di sekitarnya dari banjir{1}
+2870| ({1} petak rendah)
+2871|: tapi tempat ini sudah tinggi, bangunlah di dekat sungai
+2872|Sage
+2873|Hiperikum
+2874|{1} membalut lukanya {2}.
+2875|Tak ada tanaman obat: kali ini {1} belum sembuh. {2}
+2876|Tugaskan peramu.
+2877|Bangun Pondok peramu.
+2878|{1} menyembuhkan {2} {3}.
+2879|Disembuhkan {1}.
+2880|{1} / {2} herba
+2881|Musim dingin ganas
+2882|Burung-burung pergi lebih awal, bulu hewan tebal. Para tetua menduga musim dingin akan sangat ganas.
+2883|Embun beku sudah datang, sungai membeku. Musim dingin ini perapian perlu kayu bakar dua kali lipat.
+2884|Kemarau besar
+2885|Salju turun sedikit, mata air mengalir lemah. Kemarau besar diduga datang musim panas ini.
+2886|Tak ada awan di langit, sungai tinggal garis tipis. Kemarau akan berlangsung sepanjang musim panas.
+2887|Kata para pedagang, penyakit menyebar di desa-desa tetangga. Penyakit itu akan sampai ke kita juga.
+2888|Penyakit sudah sampai di desa. Malam hari batuk berpindah dari pondok ke pondok.
+2889|Tahun tikus
+2890|Tikus berkembang biak di ladang. Di musim gugur mereka akan turun ke lumbung.
+2891|Kawanan tikus masuk ke gudang. Bunyi gerogotan terdengar sepanjang malam.
+2892|Serbuan besar
+2893|Nyalakan api besar: kerugian jadi separuh
+2894|Ambil air dari tetangga: kerugian jadi separuh
+2895|Pisahkan yang sakit dan beri makan cukup: kerugian jadi separuh
+2896|Perbarui lantai gudang: kerugian jadi separuh
+2897|hari ini
+2898|Sepertiga kayu dan kayu bakar akan basah
+2899|Tambah penebang. Kayu di gudang dihitung dua kali sebagai kayu bakar.
+2900|Makanan musim dingin
+2901|Sepertiga makanan membeku
+2902|Tambah petani, nelayan, atau pemburu; kalau tak muat, bangun gudang.
+2903|Baju musim dingin
+2904|Yang tanpa pakaian jatuh sakit
+2905|Minta mantel dijahit di Rumah jahit.
+2906|Separuh air mengering
+2907|Tambah pembawa air. Tembikar dan gudang dihitung sebagai wadah air.
+2908|Air sungai yang keruh bikin sakit
+2909|Gali sumur.
+2910|Ladang berair
+2911|Separuh ladang tanpa air mengering
+2912|Gali sumur di sebelah ladang atau buka ladang di tepi air.
+2913|Lebih banyak yang sakit
+2914|Bangun Pondok tabib.
+2915|Tanaman obat
+2916|Tambah peramu; kalau tak ada tempat, bangun Pondok peramu.
+2917|Tempat tidur
+2918|Penyakit menyebar di pondok yang sesak
+2919|Bangun pondok atau tingkatkan jadi rumah panjang.
+2920|Tikus memakan biji-bijian yang terbuka
+2921|Tambah penembikar.
+2922|Tikus masuk ke gudang tanah
+2923|Ketuk sebuah gudang dan tingkatkan jadi lumbung.
+2924|Makanan yang bertumpuk jadi berjamur
+2925|Bangun gudang.
+2926|Anjing
+2927|Tak ada yang mengejar tikus
+2928|Setiap pondok pemburu memelihara seekor anjing.
+2929|Makanan mentah digerogoti
+2930|Tambah pengering: daging kering tergantung di luar jangkauan.
+2931|Pejuang
+2932|Lebih banyak penyerbu datang, dan mereka membakar satu bangunan
+2933|Tambah pemburu (bangun pondok pemburu kalau tak ada tempat) atau penjaga menara.
+2934|Pejuang bersenjata
+2935|Tambah pembuat alat: mereka yang membuat senjata.
+2936|Bangun menara, pemanah menembak dari sana.
+2937|{1} (sisa {2}): {3} Daftar persiapan ada di kanan atas.
+2938|{1} dalam {2} hari. Kurang: {3}.
+2939|Siap: {1}.
+2940|Kurang: {1} ({2}/{3}). {4}.
+2941|\nDesa tak bisa pulih selama {1} hari, tak ada bayi lahir.
+2942|: kita sudah siap
+2943|Mari rayakan di dekat perapian (semangat naik)
+2944|Mari belajar dari ini (+{1} ilmu)
+2945|Bertahanlah
+2946|{1}: desa sudah siap dan melewatinya tanpa kerugian.
+2947|{1} tak mampu mematahkan desa. Mereka bernyanyi di dekat perapian sampai pagi.
+2948|{1} terlewati tanpa kerugian
+2949|Barang kita tidak cukup untuk ini: kita hanya bisa bertahan.
+2950|{1} kayu dan kayu bakar basah
+2951|{1} makanan membeku
+2952|{1} orang jatuh sakit
+2953|{1} air mengering
+2954|{1} ladang mengering
+2955|{1} makanan hilang
+2956|{1} orang sakit
+2957|Penyerbu menyulut api: {1} terbakar! Padamkan!
+2958|Jatuh sakit di masa sulit.
+2959|Kemajuan
+2960|Temuan
+2961|Ikhtiar
+2962|Tradisi
+2963|Pelajari
+2964|Perkuat
+2965|Ceritakan
+2966|Ilmu menjadi budaya
+2967|Dukun sedang menyiapkan dongeng: +{2} budaya untuk {1} ilmu.
+2968|Persiapan zaman
+2969|Lakukan
+2970|Persiapan zaman: 
+2971|Ilmu: {1} · {2}
+2972|Pilih sebuah temuan
+2973|Ketuk kartu di sebelah kiri. Kartu hijau sudah dipelajari, yang bertepi terang bisa diambil sekarang. Garis menunjukkan apa yang diperlukan dulu; kartu besar di akhir setiap zaman menuju zaman berikutnya.
+2974|Dipelajari
+2975|Bisa diambil
+2976|Ilmu belum cukup ({1}/{2})
+2977|Ada syarat yang kurang
+2978|Di zaman berikutnya
+2979|\n\nPerlu dulu: {1}{2}
+2980| (dipelajari)
+2981|\nSedikitnya {1} temuan dari zaman ini ({2}/{3})
+2982|\n\nUntuk masuk zaman:
+2983|\nDesa sudah siap, semua syarat terpenuhi.
+2984|\nSiap: 
+2985|Desa
+2986| · {1} tembaga
+2987| · {1} timah
+2988|Pelajari · {1} ilmu{2}
+2989|Tradisi terbuka di Zaman Batu Tengah.
+2990|Setiap tingkat menguatkan pekerjaan itu selamanya. Batas tingkat kini {1} dan naik seiring zaman.
+2991|Persiapan zaman · didapat {1}/{2} musim dingin
+2992|{1} lebih dekat {2} musim dingin
+2993|+{1} budaya · sekali tiap {2} hari
+2994|Zaman lanjut
+2996|Zaman baru dicapai
+2997|Tempat tinggal, gudang, hutan, kayu bakar, air, dan jalan.
+2998|Buruan, ikan, roti, hewan, buah, dan madu.
+2999|Tembikar, alat, kulit, kain, bijih, pengobatan, dan dagang.
+3000|Iman
+3001|Budaya, kebahagiaan, dan warisan suku.
+3002|Melawan serigala, penyerbu, dan banjir.
+3003|Hiasan
+3004|Mempercantik desa dan sedikit menaikkan semangat warga.
+3005|Zona
+3006|Gambar area di peta: warga bekerja mengikutinya.
+3007|sudah dewasa, kini
+3008|Aturan otomatis
+3009|diistirahatkan
+3010|kehilangan senjatanya
+3011|siap ditanami lagi
+3012|Jeda / lanjut
+3013|Laju
+3014|Menu
+3015|Batal
+3016|Bangun
+3017|{1}: pelajari “{2}” di Kemajuan.
+3018|{1}: perlu {2}.
+3019|pohon tak ditebang
+3020|ke sini dulu
+3021|Hapus zona
+3022|ketuk di dalam
+3023|gambar area
+3024|Pekerja
+3025|Bagi kerja sendiri
+3026|Kini desa membagi pekerjaan sendiri. Kamu cukup memilih fokusnya.
+3027|Kini kamu yang memberi pekerjaan lagi.
+3028| Perlu: {1}.
+3029|Prioritas yang menganggur
+3030|Pekerjaan apa yang didahulukan warga tanpa pekerjaan?
+3031|Poin ilmu; didapat dari melakukan hal untuk pertama kali, pertumbuhan penduduk, setiap tahun baru, dan totem.
+3032|Bangun
+3033|Suku telah tercerai-berai
+3034|Dirikan suku baru
+3035|Kembali ke musim sebelumnya
+3037| Temuan yang diperlukan ada di bawah bangunan yang pudar.
+3038|Permainan melambat saat panel terbuka dan saat ada bahaya, lalu cepat lagi dengan sendirinya.
+3039|Kelola mandiri mati: kamu yang memberi pekerjaan lagi.
+3040|Memberi setiap pekerjaan orang yang diperlukan dan menyisakan beberapa yang menganggur (untuk membangun).
+3041|Lebih banyak orang untuk makanan: ladang, ikan, berburu, mengumpulkan.
+3042|Lebih banyak warga menganggur (membangun), serta kayu dan batu.
+3043|Lebih banyak pemburu, penjaga untuk menara.
+3044|{1}/{2} tempat
+3045|Tutup yang terkunci
+3046|{1} pekerjaan terbuka setelah bangunannya berdiri
+3047|Bebas: {1}
+3048| Mati kalau kamu mengubah pekerjaan sendiri.
+3049|Tradisi · batas tingkat {1} (naik seiring zaman)
+3050|Kini: 
+3051|Belum diambil
+3052|\nTingkat berikutnya: {1} ilmu, {2} {3}
+3053| · {1} temuan dipelajari
+3054| · zaman kini{1}\nCara hidup: {2}. {3}
+3055| · lewat
+3056|Pelajari · {1}
+3057|selesai
+3058|dipelajari
+3059|ditangkis
+3060|bergabung
+3061|Zaman baru
+3062|{1}\n{2} benih
+3063|{1} ({2} benih)
+3064|{1} petak
+3065|~{1} per panen, ~{2} {3} per tahun
+3066|~{1} per panen, ~{2} serat per tahun
+3067|KERING: tumbuh lambat, perlu sumur atau tempat di tepi air
+3068|dibuka {1}%
+3069|{1} {2} menunggu dipotong
+3070|menunggu panen
+3071|tanaman tumbuh {1}%
+3072|musim dingin: tanam di musim semi
+3073|BENIH HABIS: kumpulkan tanaman liar atau beli dari pedagang
+3074|menunggu ditanami
+3075|beri petani untuk menanam
+3076|tanah {1}%{2}
+3077|, diairi
+3078|Selesai
+3079|ketuk beruntun
+3080|Hari {1} · {2}
+3081|Hari {1}
+3082|Siaga: AKTIF
+3083|Angkat senjata!
+3084|SERBUAN BESAR!
+3085|Serbuan!
+3086|Serbuan besar: {1} hari lagi
+3087|Ada beruang!
+3088|Serigala datang!
+3089|{1} mendekat
+3090|Sungai sudah meluap
+3091|Banjir {1} hari lagi
+3092|{1} hari ke musim dingin
+3093|{1} hari ke musim semi
+3094|{1} bertahan selama {2} hari.
+3095|Bangunan dan perapian
+3096|Bahan
+3097|Bijih
+3098|Dibawa oleh warga
+3099|Gudang penuh, tak muat lagi: bangun gudang baru.
+3100|Makanan {1}/{2}
+3101|Makanan desa. {1} dimakan per hari; dengan biji-bijian dan tepung cukup untuk {2} hari.
+3102|Makanan desa. {1} dimakan per hari; cukup untuk {2} hari.
+3103|Hampir habis
+3104|: tugaskan pengumpul, pemburu, atau petani.
+3105|Diminum warga. {1} terpakai per hari, pembawa air yang membawanya.
+3106|: tugaskan pembawa air, bangun sumur kalau jauh.
+3107|Wadah sudah penuh. Gudang dan tembikar menambah tempat.
+3108|Kayu {1}/{2}
+3109|Dipakai untuk membangun dan dibelah jadi kayu bakar. Penebang menebang pohon.
+3110|Menipis
+3111|: tugaskan penebang.
+3112|Kayu bakar {1}/{2}
+3113|Kayu bakar {1}
+3114|Memberi makan perapian dan menghangatkan desa di musim dingin. {1} terbakar hari ini, {2} diperlukan sampai musim dingin usai.
+3115|Bangun gubuk kayu: di sana kayu dibelah jadi kayu bakar.
+3116|: tebang kayu, tugaskan pembelah kayu.
+3117|Gubuk kayu penuh.
+3118|Batu {1}/{2}
+3119|Untuk bangunan dan alat. Pemecah batu memecah batu besar.
+3120|: tugaskan pemecah batu.
+3121|Warga {1}, tempat tidur {2}
+3122|{1} dewasa, {2} anak. {3} orang menganggur.
+3123|Tempat habis: bangun pondok dan desa akan tumbuh.
+3124|Semangat {1}/100
+3125|Warga yang bahagia bekerja cepat, yang sedih lambat. {1}
+3126|Rendah: warga yang sedih mungkin pergi.
+3127|Tahun {1}, hari {2}
+3128|{1} selama {2} hari lagi
+3129|Cuaca cerah
+3130|{1} hari ke musim dingin.
+3131|{1} hari ke musim semi.
+3132|Kurang untuk musim dingin: {1}.
+3133|Warga
+3134|Cara membuatnya?
+3135|Makanan jadi
+3136|Zirah tembaga
+3137|{1} · muat {2} untuk kayu, batu, makanan, dan biji-bijian masing-masing, {3} untuk tiap barang lain.\n{4}
+3138|{1} gudang, {2} lumbung
+3139|{1} lumbung
+3140|{1} gudang
+3141|PENUH: {1}. Barang baru tertinggal di tanah: bangun gudang lagi{2}.
+3142|Kalau suatu barang penuh, sisanya tertinggal di tanah; bangun gudang lagi untuk menambah tempat.
+3143|Menunggu
+3144|Menebang kayu
+3145|Memecah batu
+3146|Memetik beri
+3147|Memanen
+3148|Menabur benih
+3149|Pergi ke ladang
+3150|Membawa barang
+3151|Membongkarnya
+3152|Memperkuat tembok
+3153|Membangun
+3154|Pergi mengambil barang
+3155|Menguliti buruan
+3156|Memuat barang
+3157|Membawa panah ke menara
+3158|Pergi mengambil panah menara
+3159|Menanam bibit
+3160|Pergi menanam bibit
+3161|Pergi ke endapan: {1}
+3162|Merawat hewan di kandang
+3163|Membelah kayu
+3164|Pergi ke gubuk kayu
+3165|Mengumpulkan tanaman obat ({1})
+3166|Pergi mencari tanaman obat
+3167|Bekerja di kuil leluhur
+3168|Pergi ke kuil leluhur
+3169|Istirahat
+3170|Berjalan-jalan
+3171|Pergi menemui teman
+3172|Mencari tempat duduk
+3173|Berburu rusa
+3174|Berburu {1}
+3175|Melawan beruang
+3176|Melawan penyerbu
+3177|Bertarung di kemah penyerbu
+3178|Melawan serigala
+3179|Bergerak ke kemah penyerbu
+3180|Lari dari bahaya
+3181|Membuat panah menara
+3182|Perisai
+3183|memperbaiki
+3184|membuat
+3185|Membuat alat
+3186|Menambal zirah
+3187|Menjahit mantel
+3188|Menjahit zirah
+3189|Menjahit pakaian
+3190|Memberi obat pada yang sakit
+3191|Membalut luka dengan herba
+3192|Merawat yang sakit (tanpa obat)
+3193|Menjinakkan hewan
+3194|Sembunyi
+3195|Pergi ke tempat tujuan
+3196|Berjaga di menara
+3197|Memancing
+3198|Membuat tembikar
+3199|Membawa air
+3200|Menari di pesta
+3201|Duduk di dekat api
+3202|Pergi ke api
+3203|Mengadakan ritual
+3204|Membakar dupa, menghormati leluhur
+3205|Mengubur jenazah
+3206|Memadamkan api
+3207|Menjalani kisah: {1}
+3208|Menjelajahi tempat tak dikenal
+3209|Melukis di dinding gua
+3210|Pergi ke gua
+3211|Lelah, mengatur napas
+3212|Pergi menemui {1}
+3213|Pergi menemui orang
+3214| (dapat ilham!)
+3215|{1}{2}{3}{4} · umur {5}
+3216| · Kepala
+3217|{1} · anak · umur {2}
+3218|{1} · bayi
+3219| · tetua
+3220|{1} · dewasa dalam {2} hari · {3} ({4})
+3221|{1} · {2} · terbaik: {3}
+3222|Terhenti: {1} · {2}
+3223| · nyawa {1}
+3224| · lapar ({1}/3)
+3225| · sakit
+3226| · tanpa pakaian, kedinginan
+3227|“{1}” {2} hari lagi.
+3228| Dindingnya sudah dilukis: +2 budaya setiap hari.
+3229| Dindingnya masih kosong.
+3230| (Kini tak ada pemecah batu.)
+3231|Kemah penyerbu
+3232|Serbuan datang dari sini ({1}, {2} petak dari desa). Kalau kamu menyerang, kemah mengangkat senjata: akan ada {3} pembela. Kalau kemah bubar, kamu dapat rampasan dan serbuan berhenti lama. Pejuangmu: {4}.
+3233| Hanya {1} yang bersenjata: kemah tak bisa dibubarkan dengan tongkat, buat senjata di bengkel dulu.
+3234| · SEDANG MENYERANG (sisa {1} pembela)
+3235|Pohon
+3236|Semak beri
+3237|sisa {1} kayu
+3238|{1}, tumbuh lagi sekitar {2} hari{3}
+3239|Terbakar
+3240|Ditebang
+3241| (rimbawan mempercepatnya)
+3242|sisa {1} batu
+3243|sisa {1} · mengumpulkannya juga memberi benih
+3244|{1} beri · tumbuh lagi
+3245| · prioritas
+3246|Akan dibongkar{1}{2}{3}
+3247|: menunggu warga yang menganggur
+3248| · tertinggal di tanah: 
+3249|Sedang diperkuat: {1} · {2}{3}
+3250|menunggu warga yang menganggur
+3251|Sedang ditingkatkan: {1} · {2}%
+3252|Sedang dipindah
+3253|Sedang dibangun
+3254|Penghuni ({1}/{2}): 
+3255|Muat {1}, kosong
+3256| · bisa jadi rumah panjang dengan Hidup menetap
+3257| · bisa jadi rumah panjang (muat 5)
+3258|Tempat di seluruh desa: kayu, batu, makanan {1}; barang lain {2} · {3}{4}
+3259|ada tempat
+3260| · menjaga 50 makanan dari pembusukan
+3261|Sedang dibangun: {1}%{2}
+3262|{1} tembikar · {2} makanan terjaga
+3263|{1} alat ({2} dewasa) · {3}: awet {4} hari · kerja {5}% lebih cepat
+3264| · lalu: {1}{2} ({3}): {4}{5}
+3265|, semuanya {1} buah
+3266| · {1} panah menara siap
+3267| · {1} cadangan
+3268| · pakaian 
+3269|, mantel 
+3270| · {1} zirah ({2} pejuang)
+3271|Perahunya ditambatkan: nelayan berlayar dari musim semi sampai musim gugur.
+3272|Seorang nelayan bekerja di ujungnya. Temuan Rakit membawa perahu.
+3273| · tak ada nelayan: tugaskan di Pekerja
+3274|{1} sakit, {2} / {3} berbaring di sini · {4} tabib · {5}{6}
+3275|: tanpa obat, perawatan hanya manjur separuh waktu
+3276|{1} · {2} rimbawan
+3277|{1} · {2} peramu{3}
+3278| · tak ada obat tumbuh di musim dingin
+3279| · tiap perawatan memakai 1 herba
+3280|{1} / {2} kayu bakar · {3} diperlukan sampai musim dingin usai · {4} · 1 kayu = {5} kayu bakar
+3281|{1} orang membelah
+3282|persediaan cukup
+3283|sedikit kayu untuk dibelah
+3284|menunggu pembelah
+3285|{1} · penjaga: {2} · jangkauan 6 petak
+3286|Panah habis! 
+3287|Warisan suku telah lengkap. Kebahagiaan +6.
+3288|sisa {1} air di sumur · terisi {2} per hari\nTidak membawa penyakit, mengairi ladang di dekatnya
+3289|{1} kayu bakar di tumpukan · {2} terbakar hari ini\n{3} diperlukan sampai musim dingin usai{4}
+3290|: bangun gubuk kayu
+3291|Kebahagiaan +{1} · memberi ilmu tiap {2} hari
+3292|pemecah batu
+3293|pembelah kayu
+3294|peramu
+3295|penggiling
+3296|pembuat roti
+3297|rimbawan
+3298|penenun
+3299|pelebur
+3300|pengumpul
+3301|petani
+3302|pemburu
+3303|nelayan
+3304|penembikar
+3305|pembuat alat
+3306|penjahit
+3307|tabib
+3308|gembala
+3309|penjaga
+3310|dukun
+3311|{1} kayu
+3312|{1} batu
+3313|{1} ingot perunggu
+3314|Suku
+3315|Rincian
+3316|Aturan otomatis
+3317|Kejadian
+3318|Beri nama desa
+3319|Ketuk kejadian bertepi jingga untuk memindahkan peta ke sana.
+3320|Serang!
+3321|Kamu yakin?
+3322|Semua angkat senjata
+3323|Tingkatkan
+3324|{1} akan memilih senjatanya sendiri.
+3325|{2} untuk {1} akan dibuat di bengkel ({3}). {4}
+3326|Pilih sendiri
+3327|Bebas
+3328|Catatan
+3329|Berhenti ikuti
+3330|Ikuti
+3331|Kirim
+3332|Beri kerja
+3333|Senjata ›
+3334|Jelajahi
+3335|Semua tempat yang bisa kamu datangi sudah dikenal.
+3336|Lukis dinding
+3337|Rombongan di jalan
+3338|Kirim rombongan
+3339|Panggil balik
+3340|Senjata diangkat
+3341|Prioritas
+3342|Beri prioritas
+3343|Yang di sekitar juga
+3344|{1} sumber daya kini diprioritaskan.
+3345|Tak ada lagi di sekitar.
+3346|Kerjakan ini dulu
+3347|Batal bongkar
+3348|{1} tetap di tempatnya.
+3349|bagian ini
+3350|{1} bagian tersambung
+3351|Bahan tidak cukup: {1} per bagian.
+3352|{1} bagian akan jadi: {2}.
+3353|Bahan cukup untuk {1} bagian (dari {2}), akan jadi: {3}.
+3354|Perkuat ›
+3355|Berhenti memperkuat
+3356|Tingkatkan: {1}
+3357|{1} ({2} kayu, {3} batu): {4}
+3358|Mulai sekarang kita menanam {1}. {2}
+3359|Tanam ›
+3360|Ukuran
+3361|Istirahatkan
+3362|Upacara ›
+3363|Dukun sedang menyiapkan {1}: {2}
+3364|+ Pekerja
+3365|Pindah
+3366|Batal
+3367|Benih
+3368|Epos
+3369|Skenario
+3370|Musim
+3371|Bekal musim dingin
+3372|Pembusukan
+3373|Gudang
+3374|Pakaian
+3375|Sehat
+3376|Umur
+3377|Perang
+3378|Hewan
+3379|Bahaya
+3380|Jenazah
+3381|Tekanan buru
+3382|Kesulitan
+3383|Semangat
+3384|Rumah
+3385|TAK CUKUP TEMPAT
+3386|api
+3387|serbuan
+3388|Musim: {1} · {2}
+3389|Makanan: {1}{2}{3} · {4} dimakan per hari · cukup {5} hari
+3390|{1} daging mentah
+3391|{1} daging kering
+3392| + {1} biji-bijian dan tepung
+3393|Bekal musim dingin: {1} makanan {2} · {3} kayu bakar {4}
+3394|siap
+3395|: belah {1} kayu untuk itu
+3396|kurang (kamu punya {1})
+3397|, gubuk kayu sedang dibangun
+3398|, bangun gubuk kayu
+3399|Pembusukan: ~{1} makanan per hari · tembikar dan garam melindunginya, daging kering tak pernah busuk
+3400|Gudang: {1} · perlu {2} untuk musim dingin, TAK CUKUP TEMPAT: bangun gudang atau lumbung
+3401|Gudang: {1} (kayu, batu, makanan, biji-bijian) · barang lain {2}{3}
+3402| · tak muat: 
+3403|Air: {1} / {2} · {3} diminum per hari · {4} sumur{5}
+3404| · sungai membeku di musim dingin
+3405|Pakaian: {1} · Alat: {2} ({3})
+3406|Kesehatan: {1} sakit · {2} kedinginan · {3} tanaman obat
+3407|Bahan: kulit mentah {1} · kulit {2} · kain {3} · wol {4} · tulang {5} · batu api {6}{7}
+3408| · tembaga {1} · perunggu {2}
+3409|Perang: {1}{2}
+3410| · hewan beban bekerja
+3411|Hewan: {1} di kandang{2} · {3} jerami · {4} anjing{5}
+3412| ({1} lembu)
+3413| (lapar, tak mau bertarung)
+3414|Rumah: {1} orang punya rumah · {2} tidur di dekat perapian
+3415|Panah menara: {1}
+3416|tak ada menara
+3417|{1} menara dengan {2} panah · {3} di bengkel{4}
+3418| · {1} menara habis!
+3419|Bahaya: {1}
+3420|Kemajuan: {1} · {2} ilmu · {3} temuan
+3421|Budaya: {1} / {2} (kemenangan budaya di Zaman Perunggu) · Kepercayaan: {3}
+3422|belum dipilih (Kemajuan: Roh leluhur)
+3423|Jenazah: {1} menunggu dimakamkan · {2} pemakaman
+3424|Kemah penyerbu: {1}{2} · {3} jebakan
+3425|di {1} (ketuk untuk menyerang)
+3426| · serbuan besar dalam {1} hari
+3427|Tekanan berburu: {1} · {2} pondok rimbawan{3}
+3428| · kebakaran!
+3429|Kesulitan: {1} · bahaya: {2}
+3430|Epos: {1} · pamor {2}/{3} · {4}/{5} karya agung
+3431|Skenario: {1} · {2} ({3}/{4}){5}{6}
+3432| · menang
+3433| · waktu habis
+3434| · {1} hari lagi
+3435|Peta: {1} · {2}% dijelajahi
+3436| · ada tempat tersembunyi
+3437|Siapkan ekspedisi jauh
+3438|Ekspedisi di jalan
+3439|Ekspedisi jauh: 
+3440|{1} / {2} diraih
+3441|dengan biji-bijian {1} hari
+3442|cukup {1} hari
+3443|perlu {1}
+3444|{1} per hari
+3445|pencari makan
+3446|Tambah pekerja makanan dan kayu di musim gugur untuk musim dingin
+3447|Kalau {1} di bawah {2}, tambah: {3}
+3448|Ganti nama desa
+3449|Belum ada kejadian.
+3450| menjadi sahabat.
+3451| mewujudkan mimpinya: 
+3452|{1} persahabatan baru: {2}{3}.
+3453| dan {1} pasang lagi
+3454|Mimpi {1} orang terwujud ({2}): {3}{4}.
+3455| dan {1} orang lagi
+3456|Peta
+3457|Enam orang, satu api. Seret peta, cubit untuk memperbesar. Waktu berjalan saat kamu mulai.
+3458|Untuk tumbuh kamu perlu pondok. Ketuk Bangun di kanan bawah, pilih Pondok, dan taruh di dekat perapian.
+3459|Warga membangun pondok itu sendiri. Buka Pekerja dan tambah pemecah batu dengan +.
+3460|Buka ladang untuk makanan (Bangun, lalu Ladang). Setelah siap, tugaskan petani di Pekerja.
+3461|Kayu biasa tidak menyala di perapian. Bangun Gubuk kayu: pembelah kayu mengubah kayu jadi kayu bakar.
+3462|Satu pembawa air tidak cukup. Di Pekerja kurangi satu {1} dengan − dan tambah pembawa air dengan +.
+3463|Ketuk seorang warga: kamu bisa melihat kegiatannya dan mengganti pekerjaannya.
+3464|Di musim dingin makanan dan kayu bakar menipis dan serigala datang. Buka Suku dan lihat apa yang kurang.
+3465|Tujuan memberi poin ilmu. Pelajari temuan pertamamu di Kemajuan: Tanaman obat membantu melawan penyakit.
+3466|Langkah terakhir: lewati musim dingin pertama! Simpan makanan dan kayu bakar, selesaikan pondok.
+3467|Bangun pondok dari Bangun.
+3468|Tambah pemecah batu di Pekerja.
+3469|Buat ladang dari Bangun.
+3470|Buat gubuk kayu dari Bangun.
+3471|Tambah pembawa air di Pekerja.
+3472|ketuk seorang warga.
+3473|Buka Suku.
+3474|Buka Kemajuan.
+3475|Kiat · 
+3476|Buka Bangun
+3477|Cara membuat
+3478|Barang apa dibuat di mana. Bangunan merah belum ada di desa; temuan di baris yang pudar belum dipelajari.
+3479| · Kemajuan: 
+3480| lagi
+3481|hari
+3482|Setiap baris yang siap mengurangi kerugian. Penyerbu yang datang ke desa yang bersiap lebih sedikit.
+3483|Setiap baris yang kurang ada akibatnya. Kalau ketiganya siap, desa melewatinya tanpa kerugian dan mendapat hadiah.
+3484|Tugas
+3485|Mulai
+3486|Lewat
+3487|Tutup panduan?
+3488|Nanti kamu bisa melihat cara melakukan semuanya di Menu › Cara membuat. Tujuan ada di panel Suku.
+3489|Tetap pakai panduan
+3490|Tujuan
+3491|Bandingkan tiga jalan
+3492|Panduan

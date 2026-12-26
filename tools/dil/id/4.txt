@@ -1,0 +1,579 @@
+1761|Mengirim batu dan tembaga, nanti juga timah.
+1762|Batu Putih
+1763|Tepi Lereng
+1764|Bukit Tembaga
+1765|Dalam hutan
+1766|Mengirim kayu, kulit, dan madu.
+1767|Hutan Pinus
+1768|Hutan Ek
+1769|Rimba Gelap
+1770|Dataran luas
+1771|Mengirim wol dan kain.
+1772|Desa Baru
+1773|Padang Luas
+1774|Padang Rumput
+1775|{k}: lumbung kosong
+1776|Tikus mengosongkan lumbung {k}. {a} berjalan dua hari ke sini, wajahnya pucat: "Biji-bijian yang cukup sampai panen sudah memadai."
+1777|{k}: penyakit
+1778|Batuk mulai menyebar di pondok-pondok {k} dan tanaman obat mereka habis. {a} menunggu di pintu peramu kita.
+1779|{k}: badai
+1780|Badai malam hari menerbangkan atap-atap {k}. {a}: "Anak-anak tidur di tempat terbuka. Kami perlu tiang dan batu."
+1781|{k}: kapak tumpul
+1782|{a} datang membawa kapak patah. Tak ada batu yang bagus di dekat {k}, dan pekerjaan jadi lambat.
+1783|{k}: pernikahan
+1784|{a} datang dengan riang: {k} mengadakan pernikahan pertamanya dan berharap ada sesuatu untuk hidangan dari perapian lamanya.
+1785|{k}: malam yang dingin
+1786|{a} duduk menggigil di dekat perapian. Perburuan di {k} buruk tahun ini dan kulit bulunya kurang.
+1787|tak ada tempat 5×5 yang kosong dan datar: tebang beberapa pohon atau buat tempat
+1788|kurang: {1}
+1789|kuilnya sudah selesai
+1790|pekerjaan sedang berjalan
+1791|dimulai di {1}
+1792|pilih tempat dulu
+1793|tempat itu tak lagi kosong
+1794|Gotong royong dimulai: {1}. Warga yang menganggur pergi ke kuil.
+1795|Desa mulai membangun kuil leluhur bersama-sama.
+1796|kamu menjedanya
+1797|bahaya harus lewat dulu
+1798|makanan terlalu sedikit untuk makan bersama
+1799|Kuil leluhur: {1} selesai.
+1800|Kuil leluhur · {1}/{2}
+1801|{1}\n+{2} budaya. {3}.
+1802|Indah sekali!
+1803|\nBerikutnya: {1} ({2}).
+1804|Mulai tahap berikutnya
+1805|Istirahat dulu sebentar
+1806|Kuil leluhur: {1} selesai! +{2} budaya. {3}.
+1807|ikatan +{1}
+1808|hubungan +{1}
+1809|{1} budaya
+1810|tak ada tujuan
+1811|sudah ada kafilah menuju ke sana
+1812|paling banyak {1} kafilah sekaligus
+1813|berdamai dulu
+1814|tak akan ada biji-bijian tersisa untuk desa
+1815|{1} orang harus menganggur
+1816|Berangkat ke {1} dengan kafilah.
+1817|Kafilah berangkat ke {1}: {2} orang, {3} {4}. Kembali dalam {5} hari.
+1818|Kafilah kembali: {1} sudah tak ada di sana.
+1819|cerita kafilah
+1820|Kafilah ke {1} kembali: {2}.
+1821| Perampok mengambil separuh muatan di jalan.
+1822|Kafilah ke {1} kali ini menunggu: {2}.
+1823|paling banyak {1} desa anak
+1824|desa harus punya {1} orang (kini {2})
+1825|desa terakhir yang didirikan harus jadi Kemah dulu
+1826|tak ada yang pindah di musim dingin
+1827|{1} orang dewasa muda harus menganggur (kini {2})
+1828|{1} orang pindah dan menyalakan perapian {2}. Mereka dipimpin oleh {3}.
+1829|{1} orang berangkat: {2} sedang didirikan! +150 budaya.
+1830|{1} tersinggung pada kita dan tak lagi mengirim barang. Kafilah bisa mengambil hati mereka lagi.
+1831|{1} berselisih dengan perapian lamanya.
+1832|Kita berbaikan dengan {1}, mereka akan mengirim barang lagi.
+1833|{1} sudah tumbuh, kini jadi {2}! +{3} budaya.{4}
+1834| Mereka akan datang membantu saat ada serbuan.
+1835|{1} tumbuh dan menjadi {2}.
+1836|Kafilah dari {1} datang: {2}.
+1837|Gotong royong
+1838|Tangan menganggur
+1839|Lumbung penuh, desa ramai. Petang hari di dekat perapian, semua tetua berkata sama: apa yang tak bisa dilakukan begitu banyak tangan bersama-sama? Kuil untuk para leluhur, kafilah ke tetangga, perapian baru di tempat jauh…\nPilih tugas di Suku › Gotong royong.
+1840|Mari kita lihat apa saja
+1841|Nanti saja kulihat
+1842|Kuil leluhur
+1843|Upacara Bintang
+1844|Malam terpendek dalam setahun. Matahari akan terbit tepat di antara dua batu raksasa. Seluruh desa siap, dan para tetangga mungkin datang juga.
+1845|Undang tetangga juga (120 makanan)
+1846|Kita sendiri saja (30 makanan)
+1847|{1} · desa anak kita
+1848|Kirim ({1})
+1849|Kirim separuh ({1})
+1850|Jangan kali ini
+1851|Tak ada makanan untuk hidangan; upacara berlalu dengan sunyi.
+1852|Matahari terbit di antara dua batu. +{1} budaya{2}.
+1853|, hubungan dengan semua tetangga +12
+1854|Upacara Bintang diadakan di kuil leluhur.
+1855|tak akan melupakan ini (ikatan +14)
+1856|berterima kasih (ikatan +4)
+1857|{1} akan mengurus dirinya sendiri (ikatan −14).
+1858|Para tetua menyukai tempat ini. Tahap pertama: {1} ({2}). Warga yang menganggur mengerjakannya.
+1859|{1}. {2} Biayanya {3} orang dan {4}.
+1860|{1} orang bekerja.
+1861|Berhenti: {1}.
+1862|Hasil gotong royong desa. Upacara Bintang diadakan di sini setiap musim panas.
+1863|{1}/{2} tahap selesai. Berikutnya: {3} ({4}).{5}
+1864|{1} · {2} orang · ikatan {3}.{4}
+1865| Tersinggung pada kita: kirim kafilah.
+1866| Mengirim {2} dalam {1} hari.
+1867|{1} orang menganggur: di Suku › Gotong royong, {2}.
+1868|mulai kuil leluhur
+1869|mulai tahap kuil berikutnya
+1870|Desa sudah ramai: kirim beberapa keluarga mendirikan desa baru di Suku › Gotong royong.
+1871|{1} biji-bijian menumpuk di lumbung: kirim kafilah ke tetangga di Suku › Gotong royong.
+1872|{1} orang bekerja
+1873|{1}/{2} tahap
+1874|Gotong royong desa sudah selesai. Upacara Bintang diadakan tiap musim panas; tetangga juga bisa datang kalau kamu mau.
+1875|Setelah selesai: {1}, +{2} budaya.
+1876|Lanjut
+1877|Jeda
+1878|Pilih tempat
+1879|Mulai tahap
+1880|Tunjukkan di peta
+1881|Kafilah
+1882|{1} kafilah kembali
+1883|Menuju {1}: {2} orang, {3} {4} · {5}
+1884|sedang pulang
+1885|kembali dalam {1} hari
+1886|Ini perjalanan terakhir
+1887|Membawa barang lebih ke tetangga dan pulang membawa sesuatu. Belum ada tetangga yang ditemukan: kirim pengintai ke sudut-sudut peta.
+1888|Tujuan
+1889|Muatan
+1890|Biji-bijian
+1891|Jumlah
+1892|Imbalan
+1893|Membawa: {1}.
+1894|{1} warga menganggur pergi, perlu {2} hari. Risiko dirampok di jalan: {3}%.
+1895|Berangkat
+1896|Pergi lagi setelah kembali
+1897|Desa anak
+1898|{1} · {2} · {3} orang
+1899|Ikatan
+1900|Tersinggung pada kita: kirim kafilah untuk mengambil hati mereka.
+1901|Dalam {1} hari: {2}.
+1902|Lihat
+1903|{1} orang dewasa muda pindah dan menyalakan perapian baru. Seiring tumbuhnya, desa itu mengirim barang, membantu saat serbuan, dan kadang meminta dukunganmu.
+1904|Ke mana? Ketuk salah satu untuk melihat tempatnya di peta.
+1905|Kayu bakar
+1906|Kayu biasa tidak menyala di perapian. Di gubuk kayu, pembelah kayu membelahnya: 1 kayu jadi 2 kayu bakar. Memasak dan menghangatkan di musim dingin perlu kayu bakar.
+1907|Kulit dan pakaian
+1908|Kulit mentah didapat dari berburu. Pertama diolah di Rak samak, lalu dijahit di Rumah jahit. Warga tanpa pakaian kedinginan di musim dingin.
+1909|Daging kering
+1910|Daging dan ikan mentah cepat busuk. Kalau dikeringkan di rak, keduanya tak pernah busuk dan awet untuk musim dingin.
+1911|Tanaman liar
+1912|Ramuan kering
+1913|Peramu mengumpulkan dan mengeringkan tanaman obat, dan dengannya tabib pasti menyembuhkan yang sakit. Tak ada tanaman obat tumbuh di musim dingin: kumpulkan sebelumnya.
+1914|Alat dan senjata
+1915|Tulang, kayu
+1916|Alat
+1917|Alat mempercepat semua pekerjaan, dan yang baru dibuat saat yang lama aus. Pemburu dan penjaga juga mendapat senjata dari bengkel.
+1918|Biji-bijian datang dari ladang, menjadi tepung di Batu giling dan roti di Tungku. 4 biji-bijian jadi 6 makanan. Kedua bangunan diperlukan.
+1919|Jerami
+1920|Susu, daging
+1921|Gembala membawa kambing dan domba ke kandang, memerah susu dan mencukur bulunya setiap hari. Di musim dingin mereka makan jerami, sisa panen biji-bijian. Pasang pagar di sekelilingnya.
+1922|Panah menara
+1923|Kayu, tulang
+1924|Panah penjaga menara terbatas. Panah dibuat di bengkel lalu diantar ke menara. Menara tanpa panah menampilkan "!".
+1925|Mantel
+1926|Wol atau kulit
+1927|Penjahit membuat mantel dari 2 wol atau 3 kulit. Pemakainya tidak kedinginan bahkan di musim dingin ganas dan tidak diperlambat salju.
+1928|Kain
+1929|Rami, kapas
+1930|Tanam rami atau kapas (benih dari pedagang). Seratnya menjadi kain di Alat tenun dan pakaian di Rumah jahit; kulit disisakan untuk para pejuang.
+1931|Bajak lembu
+1932|Bison
+1933|Panen melimpah
+1934|Bajak menaikkan panen. Kalau ada tempat di kandang, gembala menjinakkan bison; saat lembu menarik bajak, tambahannya dua kali lipat.
+1935|Tembaga
+1936|Ujung tembaga
+1937|Pemecah batu menggali bijih dari endapan yang dikenal, dan pedagang juga menjualnya. Peleburan membuat 3 ingot dari 1 bijih dan 2 kayu bakar; ujung dan zirah perlu ingot.
+1938|Dagang
+1939|Tetangga
+1940|Bangun Pasar dulu. Lalu buka jalur dagang dengan desa yang bersahabat di Suku › Tetangga: kafilah membawa barang secara teratur.
+1941|Bijih tembaga
+1942|Ujung perunggu
+1943|Peleburan melebur tembaga dan timah bersama. Timah didapat dari pedagang, tetangga pedagang, dan ekspedisi.
+1944|Barang di tanah
+1945|Buruan, puing
+1946|Tumpukan
+1947|Barang tergeletak dalam tumpukan di tanah sampai warga yang menganggur dan pemburu membawanya ke gudang. Kalau gudang penuh, barang menunggu, dan daging busuk dalam dua hari: bangun gudang lagi.
+1948|Dermaga menjorok dari tepi ke dalam air: ketuk tepi tanpa batu yang menghadap air terbuka.
+1949|{1} berlayar dengan perahu dan kembali dengan muatan penuh.
+1950|Hari ini panjang, semua lapar. Mari siapkan hidangan besar malam ini.
+1951|Petang hari hidangan besar disiapkan di dekat perapian.
+1952|Bagian dalam pondok jadi berlumpur. Mari pasang batang kayu di lantainya.
+1953|Lantai pondok dipasangi batang kayu.
+1954|Angin merobek atap. Kita perlu dahan baru.
+1955|Atap sudah diperbarui dan tidak bocor lagi.
+1956|Hujan mengikis kaki dinding. Mari kita lapisi dengan batu.
+1957|Kaki dinding dilapisi batu.
+1958|Malam begitu gelap. Mari nyalakan api di depan pintu juga.
+1959|Malam itu api menyala di depan setiap pintu.
+1960|Tidur di atas rumput kering dingin sekali. Bentangkan kulit di bawah kami.
+1961|Anak-anak kini tidur di atas kulit.
+1962|Kami lelah mengangkut air. Setiap rumah perlu punya kendi.
+1963|Setiap rumah mendapat kendi air.
+1964|Lututku nyeri karena dingin. Mari rebus sedikit tanaman obat.
+1965|Tanaman obat direbus untuk para tetua.
+1966|Yang pergi jauh pulang dalam keadaan lapar. Mari beri mereka bekal daging kering.
+1967|Daging kering dibungkus untuk yang bepergian.
+1968|Anak-anak muda ingin merangkai kalung dari tulang.
+1969|Semua memakai kalung baru.
+1970|Bau roti membuat kami tak bisa tidur. Panggangkan roti kecil untuk kami juga.
+1971|Anak-anak mengoper roti hangat dari tangan ke tangan.
+1972|Ada madu di sarang dan kami belum mencicipinya.
+1973|Tangan dan wajah anak-anak belepotan madu.
+1974|Tanah dingin sekali di musim dingin. Mari isi tempat tidur dengan wol.
+1975|Tempat tidur diisi wol.
+1976|Angin masuk lewat pintu. Mari gantungkan tirai kain.
+1977|Tirai kain digantung di pintu-pintu.
+1978|Mari gantungkan lonceng tembaga di pintu supaya terdengar siapa yang datang dan pergi.
+1979|Bunyi lonceng terdengar dari pintu-pintu.
+1980|Kami tak punya tempat berlari dan selalu menghalangi jalan. Buatkan kami taman main.
+1981|Malam hari jalan tak terlihat. Mari pasang obor di desa.
+1982|Desa penuh debu dan tanah. Mari buat petak bunga supaya hati senang.
+1983|Tak ada tempat istirahat di sepanjang jalan. Mari pasang bangku kayu.
+1984|Yang datang dari jauh perlu tahu ini desa siapa. Mari dirikan panji.
+1985|Semua orang harus melihat betapa hebat kita berburu. Mari pasang tiang tanduk di pintu masuk desa.
+1986|Kita melupakan leluhur kita. Mari dirikan totem untuk mereka.
+1987|Antrean di sumur tak pernah habis. Mari gali sumur lagi.
+1988|Kami tidur bertumpuk-tumpuk. Mari bangun pondok baru.
+1989|{1} punya keinginan: {2}. Ketuk balon di atas kepalanya.
+1990|harus dibangun dulu
+1991|perlu {1} {2} lagi
+1992|warga
+1993|Keinginanku dikabulkan
+1994|Keinginannya dikabulkan: {1}.
+1995|{1} Keinginan {2} terwujud dan desa senang. +1 ilmu.
+1996|{1} siap.
+1997|Keinginanku diabaikan
+1998|Keinginannya tidak dikabulkan: {1}.
+1999|{1} menunduk: tidak kali ini.
+2000|{1} menunggu sia-sia: {2} tidak diberikan. Desa kesal karenanya.
+2001|Keinginan desa
+2002|Warga
+2003|{1}{2} hari lagi.
+2004|Bangun: {1}
+2005|Beri · 
+2006|Tidak
+2007|orang
+2008|pondok
+2009|temuan
+2010|serbuan ditangkis
+2011|Musim dingin pertama kita
+2012|Tahun {1}, {2} · {3}
+2013|kenangan pahit
+2014|kenangan manis
+2015|{1} jenis makanan
+2016|hanya satu jenis makanan
+2017|masa panen
+2018|peristiwa terbaru
+2019|tempat kepercayaan
+2020|hiasan
+2021|perapian padam
+2022|jenazah tak dimakamkan
+2023|Yang menyedihkan: {1}.
+2024|Yang menyenangkan: {1}.
+2025|Semangat: rata-rata {1}
+2026| Desa terbiasa dengan hari-hari baik (−{1}): sesuatu yang baru akan menggembirakannya.
+2027|Batu
+2028|Usulkan
+2029|Kamomil
+2030|Kecil
+2031|Jangkung
+2032|Pirang
+2033|Gelap
+2034|Putih
+2035|Muda
+2036|Membuat orang-orangan salju
+2037|Anak-anak membuat orang-orangan salju.
+2038|Sudah ada jembatan di sini.
+2039|Jembatan dibangun di atas air: ketuk bagian sungai yang sempit.
+2040|Jembatan tak berguna di sini: kedua sisi sudah terhubung lewat darat.
+2041|Air di sini terlalu lebar: jembatan paling panjang {1} petak, dan kedua ujungnya perlu tepi tanpa batu.
+2042|Ikatan pertama panah menara sudah jadi di bengkel. Penjaga atau warga yang menganggur akan mengantarnya ke menara.
+2043|Menara kehabisan panah: {1}. 
+2044|Menara kehabisan panah: 
+2045|ada {1} panah di bengkel, yang menganggur harus mengantarnya.
+2046|tugaskan pembuat alat di Pekerja untuk membuat panah.
+2047|{1} diperlukan untuk panah.
+2048|pembuat alat akan membuat panah baru.
+2049|{1} / {2} panah{3}
+2050| · {1} panah di bengkel
+2051|Menggali bijih tembaga
+2052|Memecah obsidian
+2053|Mengumpulkan garam
+2054|{1} membawa muatan pertama dari endapan: {2}.
+2055|Tekan kembali sekali lagi untuk keluar. Permainan sedang disimpan.
+2056|Peta terbuka: tanpa kabut, permainan tidak disimpan.
+2057|Desa simpananmu tak bisa dibuka. Berkasnya disimpan, tidak dihapus. Kamu bisa melanjutkan dari slot simpanan atau cadangan.
+2058|Simpanan terakhir terputus; desamu dibuka dari simpanan sebelumnya.
+2059|Percobaan
+2060|Batu Merah
+2061|Pondok pertama.
+2062|Buruan pertama.
+2063|Zaman Batu Tengah telah dimulai.
+2064|Bora menjadi kepala suku.
+2065|Musim dingin 1 terlewati: 9 orang, tanpa korban.
+2066|Kepala suku Bora meninggal karena usia tua.
+2067|Ayla menjadi kepala suku.
+2068|Musim dingin membekukan: desa siap dan melewatinya tanpa korban.
+2069|Musim dingin 2 terlewati: 17 orang, 1 korban.
+2070|Zaman Batu Muda telah dimulai.
+2071|Mata Air Tua
+2072|Percobaan untuk melihat gambar pada kartu.
+2073|Oke
+2074|Bapak Tua
+2075|Berhasil memburu mamut.
+2076|Tujuan hari ini: 
+2077|memberi makan ~{1} orang · ~{2} {3} per tahun
+2078|pakaian untuk ~{1} orang per tahun\n~{2} serat per panen, ~{3} per tahun
+2079| · ~{1} makanan per tahun
+2080| (kalau diairi)
+2081|Ladang {1}×{2} · {3}\nBiaya: {4} kayu, {5} benih · {6} petani
+2082|Ladang {1}×{2} · {3}\n{4} petak dihapus, {5} kayu tertinggal di tanah{6}
+2083| · biaya {1} kayu
+2084|{1} pohon/semak
+2085|{1} batu
+2086|\nSeret sudut: ke luar memperluas, ke dalam mengecilkan.
+2087|\nSeret sudut untuk mengubah ukuran, seret bagian dalam untuk memindahkan.
+2088|\nBenih {1} sedikit ({2}): hanya sebagian ditanam, panen memberi lebih banyak benih.
+2089|Bangun
+2090|Seret sudut area, seret bagian dalam untuk memindahkannya.
+2091|Batal dibongkar: {1}
+2092|Tak ada yang dibongkar di area ini.
+2093|Akan dibongkar: {1}{2}\n{3}
+2094|\nKamu dapat kembali: 
+2095|Warga membongkarnya dan membawa bahannya dari tanah.
+2096|Tak ada bangunan untuk dibongkar di area ini.\n
+2097|Hapus
+2098|Bongkar
+2099|{1} bangunan akan tetap berdiri.
+2100|{1} bangunan akan dibongkar: warga yang menganggur akan datang.
+2101|{1}: ketuk satu sudut area, lalu sudut seberangnya
+2102|Zona larang tebang (pohon tidak ditebang)
+2103|Zona kumpul (pengumpul ke sini dulu)
+2104|Ketuk di dalam zona untuk menghapus
+2105|Ketuk sepotong tembok: jadi gerbang
+2106|Ketuk tepi air
+2107|Biru akan terendam air, hijau tetap kering
+2108|{1}: ketuk petak demi petak
+2109|Ketuk tempat tujuan
+2110|Ketuk tempat baru
+2111|Ketuk bagian sungai yang sempit
+2112|Ketuk petak demi petak untuk jalan
+2113|Ketuk petak di tepi air
+2114|Ketuk petak demi petak untuk pagar
+2115|{1}: ketuk satu petak
+2116| Ketuk petak demi petak untuk menggambar.
+2117|Seret dengan jarimu, lalu Bangun
+2118|seret bangunan ke tempat barunya, lalu Bangun
+2119|Seret ke tepi air, lalu Bangun
+2120|klik
+2121|Simpan
+2122|Tutup
+2123|Kartu desa
+2124|Bagikan
+2125|Kartu desa diunduh.
+2126|Foto diunduh.
+2127|Foto disimpan ke folder {1}.
+2128|Pictures
+2129|Gambar
+2130|Kamera (DCIM)
+2131|Foto tak bisa disimpan: ponsel tidak mengizinkan menulis ke folder. Kamu bisa mengambil tangkapan layar sebagai gantinya.
+2132|Tanah tak dikenal · kirim pengintai untuk menjelajah
+2133|anak
+2134|menganggur
+2135|\nTerhenti: 
+2136|\nLapar
+2137|Suku {1} · {2} · {3} orang\nHubungan: {4} · ketuk untuk panel Suku
+2138|Kemah penyerbu · berbahaya\nKetuk: serang atau angkat senjata
+2139|Pedagang keliling · ketuk untuk bertukar
+2140|Rusa\nBuruan kesukaan para pemburu: memberi daging dan kulit
+2141|Anjing\nMenjaga desa, menggonggong pada serigala
+2142|Serigala\nBerbahaya: menyerang warga. Pemburu dan menara melindungi
+2143|Beruang\nSangat berbahaya: kumpulkan para pemburu
+2144|Pemimpin penyerbu
+2145|Penyerbu\nDatang untuk menjarah desa: Angkat senjata!
+2146|{1}\nJinak: di kandang
+2147|{1}\nGembala bisa membawanya ke kandang dan menjinakkannya
+2148|pemalu, lari saat kamu mendekat
+2149|perlu 2 pemburu
+2150|{1} daging
+2151|{1}\nAkan dibongkar
+2152|{1}\nSedang diperkuat: {2}
+2153|{1}\nSedang ditingkatkan
+2154|{1}\nSedang dibangun: {2}%
+2155|\nSisa air hari ini: {1} / {2}
+2156|\nKayu bakar: {1} / {2}
+2157|\nTanaman obat: 
+2158|Tanaman obat: {1}\nPeramu mengumpulkannya, tabib memberikannya kepada yang sakit
+2159|Pohon\n{1} kayu
+2160|Tunggul pohon\nNanti tumbuh lagi
+2161|Batu\n{1} batu
+2162|Tanaman liar: {1}\nSisa {2} · mengumpulkannya juga memberi benih
+2163|Semak beri\n{1} beri
+2164|Sungai\nPembawa air mengambil air, nelayan menangkap ikan
+2165|Danau\nPembawa air mengambil air, nelayan menangkap ikan
+2166|Arungan\nTempat sungai bisa diseberangi dengan berjalan kaki
+2167|Bukit berbatu\nLambat dilalui, tak bisa dibangun, banyak batu
+2168|Padang rumput\nTanah kosong yang bagus untuk membangun
+2169|Zona dihapus.
+2170|Tak ada zona di sini.
+2171|Sekarang ketuk sudut seberangnya
+2172|{1} digambar ({2}×{3}).
+2173|Zona larang tebang
+2174|Zona kumpul
+2175|Bahan habis, menggambar dihentikan.
+2176|Versi baru permainan sudah diunduh: tutup lalu buka lagi halaman ini untuk mendapatkannya.
+2177|Permainan tak bisa disimpan! Ruang ponselmu mungkin habis. Simpanan baik yang terakhir tetap ada.
+2178|Kosong
+2179|Simpanan rusak
+2180|{1}Hari {2} · {3} orang · {4} · {5}
+2181|Desa lamamu yang tak bisa dibuka berhasil diselamatkan: Simpanan, slot {1}.
+2182|Kamu belum punya desa untuk dicadangkan.
+2183|Cadangan disalin ke papan klip{1}. Tempelkan ke pesan atau catatan untuk menyimpannya.
+2184| dan ditulis ke Unduhan ({1})
+2185| Musim-musim lalu hanya ada di berkas.
+2186| Musim-musim lalu tidak muat.
+2187|Cadangan diunduh dan disalin ke papan klip ({1}). {2}
+2188|Musim-musim lalu hanya ada di berkas; simpan berkasnya.
+2189|Simpan di tempat yang aman.
+2190|Ini bukan cadangan permainan ini.
+2191|Kode cadangan rusak atau tidak lengkap.
+2192|{1}hari {2}, {3} orang
+2193|Desa di cadangan: {1}.{2}
+2194| Desamu saat ini disimpan di Simpanan › Kembali ke masa lalu.
+2195|Slot {1}: {2}{3}
+2196| (menggantikan yang sekarang)
+2197|Kembali ke masa lalu: {1} simpanan (ditambahkan ke tempat kosong, tak ada yang dihapus)
+2198|Poin warisan, pencapaian, dan setelan juga akan seperti di cadangan.
+2199|Simpanan permainan di cadangan tak bisa dibaca.
+2200|Desamu saat ini tak bisa disimpan, ruang ponselmu mungkin habis. Tak ada yang diubah.
+2201|Desa sudah kembali: {1}
+2202|Cadangan tak bisa ditulis: ruang ponselmu mungkin habis.
+2203|yang sekarang tetap ada
+2204|dibiarkan kosong
+2205|Slot {1} tidak ada di cadangan, {2}
+2206|Slot {1} rusak di cadangan, {2}
+2207|Slot {1} tak bisa ditulis (mungkin ruang habis), {2}
+2208|Slot {1} sudah kembali: {2}
+2209|Kembali ke masa lalu: {1} simpanan dipulihkan
+2210|Kembali ke masa lalu: simpanannya sudah ada di sini
+2211|Tak ada tempat untuk {1} simpanan lama, yang sekarang tetap ada
+2212|{1} simpanan lama rusak di cadangan
+2213|{1} simpanan lama tak bisa ditulis (mungkin ruang habis)
+2214|Pulihkan cadangan
+2215|Pulihkan
+2216|Berkas cadangan
+2217|Buka berkasnya, salin kode di dalamnya, lalu tekan "Pulihkan dari kode di papan klip".
+2218|Selamat datang kembali!
+2219|Pencapaian diraih: {1} · {2}
+2220|kayu bakar pertama dibelah
+2221|Tugaskan pembelah kayu untuk membelah kayu.
+2222|Kayu akan dibelah setelah gubuk kayu selesai: biarkan satu pembangun bebas.
+2223|Kayu biasa tidak menyala: segera bangun gubuk kayu.
+2224|Gubuk kayu belum siap: kayu akan dibelah setelah selesai. Biarkan satu pembangun menganggur.
+2225|Tak ada gubuk kayu: kayu biasa tidak menyala. Bangun gubuk kayu di Bangun › Desa dan biarkan pembelah mengubah kayu jadi kayu bakar.
+2226|Kayu bakar sedikit: perlu {1}, kamu punya {2}. Kumpulkan {3} kayu lagi.
+2227|bibit pohon pertama ditanam
+2228|{1} pohon besar · {2} bibit · {3} tunggul. Rimbawan menanam dan menebang di area yang ditandai; bibit menjadi pohon dalam {4} hari
+2229|Elang Kelabu
+2230|Sungai Langit
+2231|Ek Hitam
+2232|Perapian Batu
+2233|Platan Agung
+2234|Lembah Kuning
+2235|Angsa Liar
+2236|Cahaya Utara
+2237|Gunung Belang
+2238|Jenjang Kelana
+2239|Tujuh Gelagah
+2240|Bukit Pucat
+2241|{1} orang menyalakan api pertama.
+2242|penduduk 
+2243|Desa mencapai {1} orang.
+2244|Musim dingin {1} terlewati: {2} orang{3}.
+2245|, {1} korban
+2246|, tanpa korban
+2247|Suku menyalakan api pertamanya.
+2248|Kepala suku {1} meninggal.
+2249|{1}, {2} orang. Mulai dari sini kisahnya ditulis hari demi hari.
+2250|Tahun {1}, {2}
+2251|{1} · {2} hari\n
+2252|\n\nStone Age Village
+2253|Salin kisah
+2254|Kisah desa disalin ke papan klip.
+2255|{1}: kisah desa
+2256|Kisah desa
+2257|Hanya momen besar
+2258|Tampilkan juga momen kecil
+2259|Tahun {1}
+2260|{1} momen sejak desa didirikan.
+2261|Ketik sebuah nama
+2262|Perapian yang hilang
+2263|Separuh kalung
+2264|Sebuah kalung yang putus jadi dua ditemukan di dekat air. {y} terdiam melihatnya, lalu bercerita: di tahun-tahun es suku terbelah dua, dan separuhnya berjalan ke balik pegunungan.
+2265|Mari ikuti jejak mereka
+2266|Kita memutuskan mencari separuh lain dari kalung yang putus itu.
+2267|Kirim rombongan ke jejak lama
+2268|Biarkan yang lalu berlalu
+2269|Kita mengubur separuh kalung itu dan tidak mengikuti jejaknya.
+2270|Perapian yang dingin
+2271|Rombongan menemukan perapian mati, batunya disusun seperti milik kita. Mainan anak-anak tergeletak di bawah abu; jejak kaki mengarah ke gunung. Bagaimana kita memanggil mereka?
+2272|Naikkan asap besar di bukit
+2273|Kita membakar api asap di bukit berhari-hari.
+2274|Bawa 120 kayu untuk asapnya
+2275|Tinggalkan tanda di batu
+2276|Kita melukis tanda perapian kita di batu-batu sepanjang jalan.
+2277|Dapatkan 40 budaya untuk tanda itu
+2278|Jawaban dari jauh
+2279|Asap tipis naik di cakrawala. Dua hari kemudian tiga pengelana lelah datang, salah satunya memakai separuh kalung yang lain. Musim dingin mereka berat, anak-anak mereka lapar.
+2280|Tanda-tanda baru digambar di samping tanda kita di batu! Dua hari kemudian tiga pengelana lelah datang, salah satunya memakai separuh kalung yang lain. Musim dingin mereka berat, anak-anak mereka lapar.
+2281|Beri mereka bekal
+2282|Kita mengirim bekal untuk kerabat kita yang lapar.
+2283|Bawa bekal ke perapian kerabat
+2284|Mari temui mereka dulu
+2285|Kita ingin melihat perapian kerabat dengan mata sendiri.
+2286|Kirim rombongan ke perapian kerabat
+2287|Perapian kerabat
+2288|Umay, kepala kerabat kita, mempersilakan rombongan duduk di dekat apinya. Katanya singkat: "Kami makin sedikit. Kami datang ke perapian kalian, atau dua perapian menyala berdampingan. Kalian yang putuskan."
+2289|Mari, jadilah satu perapian
+2290|Kita mengundang orang-orang Umay ke perapian kita.
+2291|Bangun pondok untuk kerabat
+2292|Dua perapian, satu keluarga
+2293|Kita memutuskan dua perapian akan menyala berdampingan.
+2294|Bawa pulang 4 buruan untuk jamuan kekerabatan
+2295|Kalung itu utuh lagi
+2296|Umay dan orang-orangnya memanggul barang mereka dan datang. {y} merangkai kedua separuh kalung pada satu tali. Untuk pertama kali sejak tahun-tahun es, seluruh keluarga mengelilingi satu api.
+2297|Di jamuan itu orang-orang dari kedua perapian duduk berdampingan. {y} merangkai kedua separuh kalung pada satu tali. Umay berjanji: di hari baik dan buruk, asap kami akan melihat asap kalian.
+2298|Mari memberi makan api bersama
+2299|Orang-orang Umay bergabung dengan kita. Kalung itu utuh lagi.
+2300|Perapian kerabat masih menyala di peta; sesekali mereka mengirim hadiah.
+2301|Cakar Hitam
+2302|Suara malam
+2303|Tiga malam berturut-turut auman yang sama datang dari kegelapan. Pagi ini ada bekas cakar lebih besar dari tangan di antara pondok. Anak-anak menamainya Cakar Hitam.
+2304|Mari kejar jejaknya
+2305|Kita memutuskan melacak Cakar Hitam.
+2306|Kirim rombongan ke bekas cakar
+2307|Besarkan api dan tunggu
+2308|Kita membesarkan api di malam hari dan berjaga.
+2309|Sisihkan 130 kayu untuk api malam
+2310|Dua mata hijau
+2311|Mereka melihat Cakar Hitam: singa gua betina tua dengan satu telinga robek, membawa daging ke sarangnya. Suara-suara kecil terdengar dari dalam; ia punya anak.
+2312|Pasang jebakan dan akhiri ini
+2313|Kita memutuskan memasang jebakan untuk Cakar Hitam.
+2314|Gali 2 lubang jebak
+2315|Sisihkan 140 kayu untuk jebakan
+2316|Tinggalkan daging di luar desa
+2317|Kita menyisihkan bagian untuk Cakar Hitam di luar desa.
+2318|Bawa pulang 3 buruan untuk bagian si singa
+2319|Lubang yang kosong
+2320|Ia berjalan mengitari lubang-lubang itu tapi tak menginjak satu pun. Pemburu tertua mengangguk: "Ia mengenal kita lebih baik dari kita sendiri. Kita harus menggiringnya ke sarangnya."
+2321|Giring dengan api
+2322|Kita menggiring Cakar Hitam ke gunung dengan api.
+2323|Kirim pemburu ke mulut sarang
+2324|Amati dengan sabar
+2325|Kita mengintai berhari-hari.
+2326|Anak yang terluka
+2327|Cakar Hitam mengambil daging itu lalu pergi, dan tidak mendekati desa. Hari ini para pengumpul menemukan salah satu anaknya terjepit di antara batu. Ia menangis; induknya pasti tak jauh.
+2328|Bebaskan dan antar ke sarangnya
+2329|Kita menyelamatkan anak singa yang terluka.
+2330|Antar anak singa ke sarangnya
+2331|Balut lukanya dulu, lalu antar pulang
+2332|Kita menyembuhkan anak singa itu di desa.
+2333|Di mulut sarang
+2334|Singa tua itu berdiri di mulut sarang. Anak-anaknya di belakangnya dan ia tidak lari. {u} mengangkat tombak dan menatap semua orang. Keputusan ada padamu.
+2335|Selesaikan perburuan
+2336|Cakar Hitam mengaum untuk terakhir kali di mulut sarang.
+2337|Biar pemburu menguasainya: bawa pulang 4 buruan
+2338|Turunkan tombak
+2339|Di saat terakhir kita menurunkan tombak dan mengampuni Cakar Hitam.

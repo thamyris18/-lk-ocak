@@ -1,0 +1,512 @@
+2340|Lukis malam ini di dinding: dapatkan 50 budaya
+2341|Anak singa itu berlari dan meringkuk pada induknya. Singa tua itu lama menatap rombongan. Tak ada yang bergerak. Lalu ia memalingkan kepala dan masuk ke sarangnya. {u} berbisik: "Ia mengenal kita."
+2342|Sisakan bagiannya setiap tahun
+2343|Kita berjanji menyisakan bagian untuk Cakar Hitam setiap tahun.
+2344|Bagian yang dijanjikan: bawa pulang 3 buruan
+2345|Mari lukis malam ini di dinding
+2346|Kita melukis malam pertemuan dengan singa itu di dinding.
+2347|Dapatkan 50 budaya untuk lukisan dinding
+2348|Penjaga yang diam
+2349|Di musim dingin, kawanan serigala pertama mendekati desa. Auman lama itu bangkit dari kegelapan dan serigala-serigala tercerai-berai. Kini Cakar Hitam menjaga perbatasan kita.
+2350|Kulit Cakar Hitam
+2351|Kulit hitam besar itu digantung di pondok pemburu. Anak-anak muda tak mau berburu sebelum menyentuhnya. {u} melepas anak-anak singa di balik gunung dengan tangannya sendiri.
+2352|Sisakan daging untuk kegelapan
+2353|Cakar Hitam menjadi penjaga diam perbatasan kita. Serigala lebih jarang datang.
+2354|Nyanyikan lagu pemburu
+2355|Kulit Cakar Hitam memberi kekuatan pada para pemburu.
+2356|Cap tangan
+2357|Tangan di dinding
+2358|Saat bermain, {c} menemukan rongga di antara batu. Dindingnya dipenuhi ratusan cap tangan merah. Tangan kecil di paling bawah tak punya kelingking. {y} mendengarnya dan menyembunyikan satu tangan: tangan itu pun tanpa kelingking.
+2359|Nyalakan obor dan masuk
+2360|Kita berangkat mencari rongga penuh cap tangan.
+2361|Kirim rombongan ke gua cap tangan
+2362|Jangan ganggu tempat orang-orang tua itu
+2363|Kita meletakkan batu di mulut gua dan membiarkan orang-orang tua itu tenang.
+2364|Yang diceritakan cat
+2365|Dalam cahaya obor, gambar-gambarnya jadi berurutan: mula-mula desa, lalu sungai yang naik, orang-orang yang lari, dan terakhir batu bergambar tunas. {y} meletakkan tangan yang gemetar di cap kecil itu. Pas sekali.
+2366|Cari batu bergambar tunas
+2367|Kita berangkat mencari batu bergambar tunas.
+2368|Kirim rombongan ke batu tunas
+2369|Tinggalkan cap tangan kita dulu
+2370|Kita meninggalkan cap tangan kita di samping yang lama.
+2371|Dapatkan 40 budaya untuk cap tangan
+2372|Di bawah batu
+2373|Di bawah batu tunas ada sebuah periuk, mulutnya disegel tanah liat, penuh benih. Di tanah liat itu ada cap tangan kecil lain. Siapa pun yang menyembunyikannya ingin ia ditemukan suatu hari.
+2374|Saat cat kita kering, {c} berseru: semua tangan lama menunjuk ke arah yang sama! Di arah itu ada batu bergambar tunas, dan di bawahnya periuk bersegel tanah liat. Isinya penuh benih.
+2375|Tabur benihnya di ladang kita
+2376|Kita menabur benih orang-orang tua itu di ladang kita.
+2377|Kumpulkan 3 panen dengan benih orang-orang tua
+2378|Beri separuhnya ke tetangga
+2379|Kita berbagi benih orang-orang tua itu dengan perapian tetangga.
+2380|Sisihkan 100 makanan untuk jamuan benih
+2381|Jari yang hilang
+2382|Akhirnya {y} bercerita: "Malam ketika sungai meluap, ibuku menggendongku keluar dari gua ini. Malam itu aku kehilangan jariku. Ia selalu berkata: tinggalkan tanda, supaya kau bisa menemukan jalan pulang." Tak ada yang bicara di sekeliling api.
+2383|Mari cat lagi gua itu
+2384|Kita memperbarui cap tangan yang pudar dengan oker.
+2385|Lagu oker: dapatkan 60 budaya
+2386|Dirikan batu atas nama sang ibu
+2387|Kita mendirikan batu para ibu di mulut gua.
+2388|Sisihkan 90 batu untuk batu para ibu
+2389|Tangan-tangan baru
+2390|Seluruh desa berkumpul di gua. Dari yang tertua sampai yang termuda, semua mencelupkan tangan ke cat dan menempelkannya di dinding. {y} yang terakhir, dan meninggalkan cap tangan di samping cap sang ibu.
+2391|Seluruh desa berkumpul di gua, dan para tetangga yang kita beri benih datang juga. Semua menempelkan tangan di dinding; kini tangan dari tiga perapian ada di sana. {y} meninggalkan cap tangan di samping cap sang ibu.
+2392|Setiap bayi baru juga tinggalkan cap tangan
+2393|Tangan setiap bayi baru dicapkan di dinding gua. Tak seorang pun dilupakan.
+2394|Jalan sang bayangan
+2395|{c} meletakkan kerikil di bayangan batu tegak setiap pagi. Sepanjang tahun kerikil-kerikil itu menggambar lengkung yang sama lalu kembali. Dukun bersemangat: "Kalau matahari punya jalan, pasti ia punya rumah juga."
+2396|Bangun rumah batu untuk matahari
+2397|Kita memutuskan membangun lingkaran batu untuk matahari.
+2398|Tandai tempat lingkaran dengan pancang
+2399|Batu lebih berguna di ladang
+2400|Kita membatalkan lingkaran itu dan membawa batunya ke ladang.
+2401|Batu yang mana?
+2402|Pancang sudah tertanam, tali sudah direntang. Sekarang kita perlu batu. Di dekat sini banyak batu kelabu. Tapi {y} ingat dari masa kecil ada batu biru di lereng jauh yang berdenting bila dipukul.
+2403|Batu kelabu di dekat sini cukup
+2404|Kita memilih batu kelabu untuk lingkaran.
+2405|Sisihkan 220 batu untuk lingkaran
+2406|Cari batu biru yang berdenting
+2407|Kita berangkat mencari batu biru di lereng jauh.
+2408|Kirim rombongan ke lereng batu biru
+2409|Batu yang berjalan
+2410|Batu terkecil pun lebih berat dari sepuluh orang. Para ahli ingin kereta luncur dan batang kayu berminyak. Yang muda ingin menarik bahu-membahu; mereka bahkan sudah membuat lagunya.
+2411|Buat kereta luncur dan penggulung
+2412|Kita memindahkan batu dengan kereta luncur.
+2413|Sisihkan 240 batu untuk tanjakan
+2414|Mari tarik bersama-sama
+2415|Kita menarik batu bahu-membahu, sambil bernyanyi.
+2416|Lagu penarik batu: dapatkan 80 budaya
+2417|Tetangga yang penasaran
+2418|Orang-orang datang dari perapian jauh saat mendengar batu-batu berjalan. Ada yang membawa tali, ada yang membawa makanan. Seorang bertanya: "Matahari terbit untuk kita semua. Bolehkah satu batu jadi milik kami?"
+2419|Lingkaran ini milik semua
+2420|Setiap tetangga menaruh satu batu di lingkaran.
+2421|Adakan 2 ritual di lingkaran
+2422|Lingkaran ini milik garis kita
+2423|Kita mendirikan lingkaran hanya untuk garis kita sendiri.
+2424|Cahaya pertama
+2425|Pada hari terpanjang dalam setahun semua menunggu dalam gelap. Matahari terbit tepat di antara dua batu dan cahayanya jatuh di altar di tengah. {c} berbisik: "Ia pulang."
+2426|Pada hari terpanjang dalam setahun semua menunggu dalam gelap. Matahari terbit tepat di antara dua batu; batu-batu biru berdenting satu per satu saat menghangat. {c} berbisik: "Ia pulang."
+2427|Sambut matahari
+2428|Lingkaran batu sudah selesai. Ia memberi budaya setiap hari.
+2429|Dengarkan nyanyian batu
+2430|Lingkaran batu berdenting sudah selesai. Ia memberi banyak budaya setiap hari.
+2431|Es yang mencair
+2432|Air dingin di tengah musim panas
+2433|Di tengah musim panas sungai mengalir sedingin es dan keruh. Kata para pembawa air, sungai naik selebar jari setiap hari. {y} memandang gunung: "Musim dingin besar sedang mencair."
+2434|Mari pergi ke hulunya
+2435|Kita berangkat mencari sumber air dingin itu.
+2436|Kirim rombongan ke dinding es
+2437|Sungai tahu jalannya sendiri
+2438|Kita membiarkan air yang naik itu.
+2439|Danau di balik es
+2440|Di ujung lembah berdiri dinding es raksasa. Di baliknya terkumpul danau yang tak terlihat ujungnya, dan dinding itu retak. Suatu hari ia akan runtuh dan semua air itu akan turun ke lembah.
+2441|Gali jalan baru untuk air
+2442|Kita menggali parit untuk membelokkan air dari desa.
+2443|Sisihkan 240 kayu untuk menopang parit
+2444|Bawa persediaan ke tempat tinggi
+2445|Kita memindahkan persediaan ke gudang baru di tempat tinggi.
+2446|Bangun gudang baru
+2447|Bunyi retakan
+2448|Malam hari terdengar bunyi seperti guntur dari gunung, padahal tak ada awan. Dinding es bergeser. Waktu hampir habis, desa ketakutan.
+2449|Semua ikut bekerja
+2450|Kita bekerja siang dan malam.
+2451|Sisihkan 240 batu untuk tanggul
+2452|Tenangkan roh gunung
+2453|Kita mengadakan upacara untuk roh gunung.
+2454|Adakan 2 ritual untuk gunung
+2455|Air datang
+2456|Dinding itu runtuh saat fajar. Air datang bagai gunung cokelat, berbelok ke parit kita, dan menderu melewati desa. Tak seorang pun tergores. Kini ada danau baru di lembah.
+2457|Dinding itu runtuh saat fajar. Air memenuhi lembah, tapi persediaan sudah di tempat tinggi dan semua sampai di bukit. Saat air surut, tertinggal tanah lembut yang hitam pekat.
+2458|Tebarkan lumpurnya di ladang
+2459|Kita menebarkan tanah hitam dari banjir di ladang.
+2460|Kumpulkan 6 panen dari tanah hitam
+2461|Lepas ikan di danau baru
+2462|Kita membawa ikan ke danau baru dengan jala.
+2463|Tangkap 30 ikan di danau baru
+2464|Tanah baru
+2465|Es meninggalkan lembah gundul. Musim semi ini rumput pertama tumbuh di sana. {y} meremas tanah hitam di satu tangan: "Musim dingin sudah membayar utangnya."
+2466|Danau baru
+2467|Musim semi ini danau baru penuh ikan. Burung jenjang pun mengubah jalannya dan hinggap di tepinya. {y} tertawa: "Musim dingin sudah membayar utangnya."
+2468|Berterima kasih pada tanah
+2469|Tanah hitam menyuburkan ladang kita.
+2470|Berterima kasih pada air
+2471|Danau peninggalan es penuh dengan ikan.
+2472|Gembala yang diam
+2473|Seruling di punggung bukit
+2474|Saat senja, suara seruling datang dari balik punggung bukit. Seorang remaja dengan dua puluh kambing berhenti di luar desa. Kita menanyakan nama dan asalnya. Tak ada jawaban, hanya musik.
+2475|Undang remaja itu ke dekat api
+2476|Kita mengundang gembala yang tak bicara itu ke api kita.
+2477|Sisihkan 90 makanan untuk gembala dan kawanannya
+2478|Gembala yang diam itu pergi sebelum pagi; lagunya tertinggal di desa.
+2479|Lagu yang berbicara
+2480|Berhari-hari tak ada sepatah kata pun, tapi {c} menyadari: setiap lagu mengatakan sesuatu. Satu berarti air, satu serigala, satu ibu. Semalam lagu yang sama dimainkan sampai pagi: serigala, serigala, ibu.
+2481|Pergi ke tempat asalnya
+2482|Kita mengirim rombongan ke tempat asal gembala yang diam itu.
+2483|Kirim rombongan ke balik punggung bukit
+2484|Pelajari bahasa lagu-lagu itu
+2485|Anak-anak mempelajari lagu gembala itu satu per satu.
+2486|Dapatkan 70 budaya sambil mempelajari lagu
+2487|Namanya Alaz
+2488|Kita bertanya dengan lagu yang sudah kita pelajari, dan jawabannya datang dalam musik. Namanya Alaz. Serigala menyerang kandang; ibu Alaz berkata "selamatkan kawanan" dan menyuruh anaknya pergi. Tiga hari berjalan tanpa menoleh ke belakang.
+2489|Kandang yang hancur
+2490|Rombongan menemukan kandang hancur di balik punggung bukit, dengan seruling patah tergantung di gerbangnya: seruling sang ibu. Melihatnya, remaja itu menangis untuk pertama kali. Sebuah nama terukir di seruling itu: Alaz.
+2491|Buat kandang untuk kawanannya di sini
+2492|Kita memberi tempat di desa untuk kambing-kambing Alaz.
+2493|Bangun kandang untuk kawanan Alaz
+2494|Sisihkan 150 kayu untuk kandang
+2495|Kejar serigalanya
+2496|Kita pergi memburu serigala-serigala Alaz.
+2497|Lakukan 5 perburuan untuk menghadang serigala
+2498|Malam serigala
+2499|Serigala mencium baunya dan datang. Alaz maju ke depan pagar dan memainkan lagu itu. Kambing-kambing berbaris tanpa suara. Serigala lama mendengarkan, lalu berbalik dan pergi. Tak ada yang berani bernapas.
+2500|Ajarkan lagu ini ke anak-anak
+2501|Alaz mengajarkan lagu serigala kepada anak-anak.
+2502|Lagu serigala: dapatkan 90 budaya
+2503|Nyalakan api tiap malam dan dengarkan
+2504|Malam hari kita menyalakan api di dekat kandang dan mendengarkan Alaz.
+2505|Sisihkan 170 kayu untuk api kandang
+2506|Kata pertama
+2507|Suatu pagi {c} meniup seruling itu terbalik. Seluruh desa tertawa mendengar bunyinya. Alaz ikut tertawa dan mengucapkan kata-kata pertama yang pernah didengar siapa pun: "Bukan begitu. Lihat."
+2508|Tinggallah, jadi gembala kami
+2509|Alaz
+2510|Datang dengan kawanan dan menjadi gembala desa.
+2511|Alaz tinggal di desa. Kawanan kita kini berjalan mengikuti suara seruling.
+2512|Jalan milikmu, pintu kami terbuka
+2513|Alaz berangkat dengan kawanannya, dan singgah setiap musim untuk meninggalkan wol dan keju.
+2514|Nyala hijau
+2515|{c} melempar batu ke dalam api dan nyalanya jadi hijau. Paginya, setetes logam sebesar jari berwarna matahari tergeletak di abu: tembaga! Lebih terang dari milik pedagang.
+2516|Di mana kamu menemukan batu ini?
+2517|Kita berangkat mencari asal batu nyala hijau.
+2518|Kirim rombongan ke lereng batu hijau
+2519|Simpan tetesnya, itu cukup
+2520|Kita tidak mengejar nyala hijau; kita menyimpan tetes tembaganya.
+2521|Perut gunung
+2522|Di lereng itu, urat hijau setebal lengan menurun ke dalam gunung. Di dalamnya sempit dan gelap. {u} memandang para murid dan berpikir.
+2523|Pasang penopang dan masuk dalam
+2524|Kita membuka terowongan dengan penopang kayu ke dalam gunung.
+2525|Sisihkan 320 kayu untuk penopang terowongan
+2526|Kumpulkan sabar dari permukaan
+2527|Kita mengerjakan urat itu dari permukaan, tanpa tergesa.
+2528|Angkut 320 batu untuk membersihkan lereng
+2529|Pelebur asing
+2530|Seorang pelebur tua bernama Daru datang dari negeri jauh, tangannya penuh bekas luka bakar. "Batu kalian bagus, tanur kalian buruk," kata Daru. "Beri aku makan sepanjang musim dingin dan akan kuajarkan yang kutahu."
+2531|Tanah runtuh
+2532|Terdengar suara runtuh di terowongan dan dua murid terjebak di dalam. Saat itu seorang pelebur tua bernama Daru sedang lewat, melempar keranjangnya, dan berlari menggali. Para murid selamat; Daru ingin tinggal dan mengajar.
+2533|Meja kita terbuka sepanjang musim dingin
+2534|Daru tinggal di perapian kita sepanjang musim dingin.
+2535|Yang diajarkan Daru: dapatkan 150 budaya
+2536|Yang bekerja makan: angkut batu bersama kami
+2537|Daru bekerja bahu-membahu dengan kita.
+2538|Sisihkan 340 batu untuk tanur baru
+2539|Rahasia sang ahli
+2540|Daru jatuh sakit. {u} duduk di samping tempat tidurnya. Ahli tua itu membisikkan rahasia terakhir: jalan udara yang ditiupkan ke tanur. "Simpanlah dan kalian akan kaya. Bagikanlah dan kalian akan dikenang."
+2541|Ajarkan ke semua tetangga
+2542|Kita membagikan rahasia Daru kepada semua tetangga.
+2543|Adakan 3 ritual untuk mengenang Daru
+2544|Simpan rahasia itu di perapian kita
+2545|Kita menyimpan rahasia Daru untuk diri sendiri.
+2546|Sisihkan 360 kayu untuk tanur besar
+2547|Tanur Daru
+2548|Musim semi tiba dan tanur Daru dinyalakan untuk pertama kali. Nyalanya jadi hijau, lalu putih. Para murid terdiam saat tembaga mengalir ke cetakan. Cap tangan sang ahli masih ada di tanah liat tanur itu.
+2549|Beri nama kapak pertama
+2550|Rahasia Daru tetap bersama kita. Semua perajin bekerja sedikit lebih cepat.
+2551|Tetangga yang diajari Daru sesekali mengirim kita tembaga.
+2552|Air besar
+2553|Kerang yang berdengung
+2554|Saat pergi, pedagang memberi {c} sebuah kerang kecil. Bila ditempelkan ke telinga, terdengar suara air yang tak pernah berhenti. "Dari ujung sungai," kata si pedagang. Tak ada yang pernah mendengar bahwa sungai punya ujung.
+2555|Mari pergi melihat air itu
+2556|Kita memutuskan melihat ujung sungai.
+2557|Sisihkan 300 kayu untuk rakit besar
+2558|Biar kerang itu jadi mainan anak
+2559|Kita memberikan kerang itu kepada anak-anak dan tidak berangkat.
+2560|Siapa yang pergi?
+2561|Rakit siap di tepi air, kain bergaris terbentang di tiangnya. Yang muda sudah mulai bersiap. Kata para ahli, gila kalau pergi tanpa orang yang mengenal arus.
+2562|Biar yang muda pergi, dunia milik mereka
+2563|Kita mengirim yang muda ke air besar.
+2564|Sisihkan 220 makanan untuk perjalanan
+2565|Biar para ahli pergi dan kembali
+2566|Kita mengirim ahli berpengalaman ke air besar.
+2567|Keberangkatan
+2568|Bekal sudah di atas rakit. Seluruh desa ingin berjalan ke air bersama para pelancong. {y} mengoleskan oker di setiap dahi supaya air mengenal mereka.
+2569|Mari lepas mereka bersama-sama
+2570|Seluruh desa melepas para pelancong.
+2571|Antar para pelancong ke rakit
+2572|Biar mereka berangkat diam-diam saat fajar
+2573|Para pelancong berangkat diam-diam saat fajar.
+2574|Tak ada kabar
+2575|Empat belas hari berlalu, dan sungai hanya membawa dahan gundul. Anak-anak para pelancong turun ke tepi setiap petang. Desa ingin menjaga harapannya tetap hidup.
+2576|Nyalakan api di tepi setiap malam
+2577|Kita menyalakan api di tepi supaya mereka menemukan jalan pulang.
+2578|Lagu tepi sungai: dapatkan 120 budaya
+2579|Panggil para roh
+2580|Kita mengadakan ritual untuk para pelancong.
+2581|Adakan 3 ritual untuk para pelancong
+2582|Mereka yang melihat laut
+2583|Rakit itu muncul di sore hari dengan semua orang di atasnya! Wajah mereka putih oleh garam. Mereka bercerita tentang air yang bertemu langit dan ikan yang lebih besar dari pondok. Tak ada yang percaya, semua mendengarkan.
+2584|Rakit itu muncul di sore hari dengan semua orang di atasnya! Anak-anak muda yang pergi telah berubah. Mereka bercerita tentang air yang bertemu langit dan ikan yang lebih besar dari pondok. Tak ada yang percaya, semua mendengarkan.
+2585|Biar mereka bercerita tiap musim dingin
+2586|Mereka yang melihat laut menceritakan hal baru setiap hari. Budaya kita tumbuh.
+2587|Bagikan kerang kepada semua
+2588|Semua memakai kerang laut. Desa jadi lebih ceria.
+2589|Batu matahari
+2590|Gerobak kosong
+2591|Gerobak seorang pedagang berdiri di padang rumput. Muatannya ada, tapi tak ada lembu dan tak ada orang. Sebuah batu berwarna madu muncul dari bawah roda; seekor lalat tidur di dalamnya dengan sayap terbuka.
+2592|Cari pemiliknya
+2593|Kita berangkat mencari pemilik gerobak kosong itu.
+2594|Kirim rombongan ke gerobak kosong
+2595|Ambil muatannya dan pulang
+2596|Kita mengambil muatan gerobak yang ditinggalkan. Tak ada yang bangga karenanya.
+2597|Dua jejak
+2598|Dua jejak menjauh dari gerobak. Satu jejak kaki yang berlari, ke dalam hutan. Satunya langkah berat sepuluh orang, naik ke bukit. {u} meraba tanahnya: keduanya sudah tiga hari.
+2599|Ikuti jejak si pelari
+2600|Kita mengikuti jejak kaki yang lari ke hutan.
+2601|Bawa pulang 4 buruan sambil mencari di hutan
+2602|Amati bukit dari jauh
+2603|Kita mengamati orang-orang di bukit dari jauh berhari-hari.
+2604|Sisihkan 220 kayu untuk api jaga
+2605|Pedagang di atas pohon
+2606|Kita menemukan pedagang bernama Miro di puncak pohon ek, lapar dan marah. "Mereka merampok siapa pun yang membawa batu matahari," katanya, lalu suaranya merendah: "Putriku ada pada mereka."
+2607|Kemah di atas bukit
+2608|Ada kemah perampok di bukit: sepuluh orang, dan di sudutnya seorang gadis dengan tangan terikat. Di jalan pulang kita bertemu ayahnya, Miro. "Mereka mau batu matahari kami," katanya. "Putriku ada pada mereka."
+2609|Tebus gadis itu dengan makanan
+2610|Kita menawar dengan perampok demi putri Miro.
+2611|Sisihkan 260 makanan sebagai tebusan
+2612|Serbu kemah di malam hari
+2613|Kita menyerbu kemah perampok di malam hari.
+2614|Kirim rombongan ke kemah perampok
+2615|Cahaya di telapak tangan
+2616|Gadis itu aman di desa. Ia membuka tangannya: di dalamnya ada batu matahari sebesar kepalan. "Mereka mengejar kami karena ini," katanya. "Batu ini terdampar di pantai utara setelah badai. Kalau punya gerobak, kami akan pergi lagi."
+2617|Kita menyerbu kemah itu tanpa suara; para perampok menjatuhkan senjata dan lari. Gadis itu membuka tangannya: batu matahari sebesar kepalan. "Mereka tak pernah menemukannya," ia tertawa. "Kalau punya gerobak, kami akan ke pantai lagi."
+2618|Kami perbaiki gerobakmu, tak perlu bayar
+2619|Kita memperbaiki gerobak Miro tanpa bayaran.
+2620|Sisihkan 260 kayu untuk gerobak Miro
+2621|Kami perbaiki, tapi kami minta bagian
+2622|Kita memperbaiki gerobak dan meminta bagian batu matahari.
+2623|Jalan batu matahari
+2624|Gerobak itu berangkat lagi. Sebelum pergi Miro mendirikan tiang di pintu masuk desa dan mengikat batu matahari di puncaknya. "Pedagang mana pun yang melihat ini akan tahu," katanya. "Orang baik tinggal di sini."
+2625|Gerobak itu berangkat lagi. Miro menghitung bagian kita dan pergi tanpa bersalaman. Tapi putrinya menoleh dan melempar batu terakhir di telapaknya kepada anak-anak.
+2626|Selamat jalan
+2627|Para pedagang mengenal tiang berbatu matahari itu. Mereka lebih sering singgah di desa.
+2628|Gantungkan batunya di atas pintu
+2629|Batu matahari bersinar di atas pintu-pintu. Batu itu memberi budaya setiap hari.
+2630|Gunung yang terbangun
+2631|Sungai yang hangat
+2632|Sungai mengalir hangat berhari-hari, dan ikan mengapung ke permukaan. Malam hari puncak gunung jauh itu menyala merah. {y} tahu sebuah pepatah lama: "Saat gunung bangun, langit menggelap dan ladang terdiam."
+2633|Kirim pengintai ke gunung
+2634|Kita mengirim pengintai ke gunung yang terbangun.
+2635|Kirim rombongan ke kaki gunung
+2636|Gunung tak mengurusi manusia
+2637|Kita membiarkan gunung itu. Berminggu-minggu kita tidur dengan bau abu.
+2638|Napas gunung
+2639|Di lereng, tanah membakar kaki, dan asap berbau telur busuk keluar dari celah-celah. {u} menempelkan telinga ke gunung. "Ada yang bergerak di dalam. Waktu kita sedikit."
+2640|Topang atap dan bertahan
+2641|Kita menopang atap untuk menghadapi hujan abu.
+2642|Sisihkan 420 kayu untuk menopang atap
+2643|Bawa anak-anak dan tetua menjauh
+2644|Kita membawa anak-anak dan tetua ke lembah yang bebas abu.
+2645|Sisihkan 380 makanan untuk yang di lembah
+2646|Salju hitam
+2647|Siang hari langit jadi gelap. Abu turun seperti salju, atap berderit tapi bertahan. {c} meniup segenggam abu: "Ini salju, tapi kering." Tak ada yang tertawa. Ladang terbaring di bawah selimut kelabu.
+2648|Siang hari langit jadi gelap dan abu turun seperti salju. Hanya yang kuat tinggal di desa; mereka membersihkan atap siang dan malam. Anak-anak memandang dari jauh dan bertanya: "Rumah kita masih ada?" Ladang jadi kelabu.
+2649|Bersihkan abu dari ladang
+2650|Kita menyekop abu dari ladang berhari-hari.
+2651|Selamatkan 5 panen dari bawah abu
+2652|Dirikan batu dan minta gunung tenang
+2653|Kita mendirikan batu menghadap gunung dan memintanya tenang.
+2654|Sisihkan 380 batu untuk batu yang menghadap gunung
+2655|Orang-orang berselimut abu
+2656|Orang-orang datang dari perapian di kaki gunung, rambut mereka putih oleh abu. Di antara mereka ada sahabat, dan ada yang dulu kita lawan. Mereka tidak masuk; mereka menunggu di tepi desa.
+2657|Ada tempat untuk semua
+2658|Kita menampung semua yang lari dari abu.
+2659|Bangun 2 pondok untuk pengungsi abu
+2660|Beri bekal dan lepas mereka
+2661|Kita memberi bekal kepada yang lari dari abu dan melepas mereka pergi.
+2662|Mengenang yang pergi: dapatkan 150 budaya
+2663|Tanah hitam
+2664|Hujan mencampur abu ke dalam tanah. Panen pertama tumbuh bukan setinggi lutut tapi setinggi pinggang. Gunung diam, puncaknya bersalju lagi. {y} mengambil segenggam tanah dan tertawa: "Ia memberi kita makan sebanyak ia membakar kita."
+2665|Berterima kasih pada gunung
+2666|Gunung sudah diam. Di tanah yang dilembutkan abunya, kerja ladang lebih cepat.
+2667|Buka jamuan kita untuk semua perapian
+2668|Lari dari abu gunung dan tinggal di desa.
+2669|Orang-orang dari abu kini bagian dari kita. Tanah hitam memberi makan kita semua.
+2670|mengirim hadiah tiap 5 hari
+2671|pemburu 6% lebih cepat
+2672|serigala 25% lebih jarang datang
+2673|+3 budaya per hari
+2674|Lingkaran batu berdenting
+2675|+5 budaya per hari
+2676|Bumi hitam
+2677|kerja ladang 6% lebih cepat
+2678|Danau es
+2679|nelayan 10% lebih cepat
+2680|Rahasia Daru
+2681|Murid-murid Daru
+2682|mengirim tembaga dan kulit tiap 8 hari
+2683|+6 budaya per hari
+2684|Kerang laut
+2685|semangat semua +2
+2686|Gua cap tangan
+2687|+1 ilmu tiap 5 hari
+2688|Seruling Alaz
+2689|gembala 15% lebih cepat, serigala 15% lebih jarang
+2690|Jalan Alaz
+2691|meninggalkan wol dan makanan tiap 5 hari
+2692|Tiang batu matahari
+2693|kafilah pedagang lebih sering singgah
+2694|Batu-batu matahari
+2695|+4 budaya per hari
+2696|Abu gunung
+2697|kerja ladang 10% lebih cepat
+2698|Perapian mati
+2699|Bekas cakar
+2700|Sarang Cakar Hitam
+2701|Tanah berpancang
+2702|Lereng batu biru
+2703|Dinding es
+2704|Urat batu hijau
+2705|Rakit besar
+2706|Gua cap tangan
+2707|Batu tunas
+2708|Gerobak Miro
+2709|Kemah perampok
+2710|Lereng berasap
+2711|Desa anak
+2712|Yang tertua
+2713|Seorang anak kecil
+2714|Ahli kita
+2715|Hadiah datang dari perapian kerabat: +{1} {2}.
+2716|cap tangan di gua
+2717|Alaz singgah bersama kawanannya: +3 wol, +12 makanan.
+2718|Murid-murid Daru mengirim salam: +1 tembaga, +4 kulit.
+2719|Seluruh desa membantu tugas kisah: pekerjaannya tinggal separuh.
+2720|{1} · bab {2}/{3}
+2721|Datang dari perapian kerabat.
+2722|Kenang dengan lagu dan lukisan: dapatkan {1} budaya
+2723|Sisihkan 80 makanan untuk makan bersama
+2724|Kisah: {1}.
+2725|Rombongan berbalik arah. Mereka akan berangkat lagi besok pagi setelah bahaya lewat.
+2726|Tugas kisah selesai: {1}.
+2727|tak ada tujuan
+2728|rombongan sedang di jalan
+2729|perlu dua orang dewasa yang sehat
+2730|Berangkat untuk kisah: {1}.
+2731|tak ada jalan ke sana
+2732|Rombongan {1} orang berangkat: {2}.
+2733|Rombongan sudah tiba: {1}.
+2734|Kisahnya segera berlanjut.
+2735|Rombongan sedang di jalan.
+2736|Paling banyak {1} orang dewasa pergi, dan kembali setelah tiba.
+2737|Perapian orang-orang Umay. Asap mereka bisa melihat asap kita.
+2738|Dua mata hijau bersinar dalam gelap. Sebaiknya lewat tanpa mendekat.
+2739|Rumah matahari. Pada hari terpanjang dalam setahun ia terbit tepat di antara dua batu.
+2740|Es terakhir dari musim dingin besar. Di depannya terbentang danau kecil.
+2741|Batu nyala hijau berasal dari sini.
+2742|Rakit yang pernah melihat laut. Anak-anak bermain di atasnya.
+2743|Tangan seluruh desa ada di dindingnya. Setiap bayi baru dibawa ke sini.
+2744|Tiang dengan batu matahari di puncaknya. Pedagang jauh menemukan jalan dengannya.
+2745|Tanahnya masih hangat. Gunung itu tidur.
+2746|Tempat dari kisah kita.
+2747|Negeri tak dikenal
+2748|Negeri yang belum pernah didatangi siapa pun. Tempat baru, orang baru, ilmu baru.
+2749|Utara yang beku
+2750|Rumah kawanan besar. Memberi banyak kulit, tulang, dan daging kering tapi berbahaya.
+2751|Di balik pegunungan
+2752|Batu api, tembaga, nanti juga timah. Jalannya terjal, batunya berat.
+2753|Selatan yang hangat
+2754|Benih, tanaman obat, dan madu. Jalan yang panjang tapi aman.
+2755|Garam dan kerang laut. Cerita mereka yang kembali menumbuhkan budaya.
+2756|Jembatan salju
+2757|Jurang es yang dalam terbentang di depan, dengan jembatan salju tipis di atasnya. Kata {a}: "Jembatan ini kuat kalau kita menyeberang satu per satu."
+2758|Menyeberang satu per satu
+2759|Jembatan itu bertahan, mereka lewat jalan pendek.
+2760|Memutar (+1 hari)
+2761|Mereka memutari jurang es itu.
+2762|Orang asing di jalan
+2763|{a} menemukan orang asing dengan kaki patah di semak-semak, kelaparan berhari-hari. Tak ada yang mengerti bahasanya.
+2764|Gendong orang asing itu pulang (+1 hari)
+2765|Mereka menggendong orang asing itu dan melanjutkan perjalanan.
+2766|Tinggalkan makanan dan lanjut
+2767|Mereka meninggalkan makanan dan air lalu melanjutkan perjalanan.
+2768|Jejak besar
+2769|Di salju ada jejak kaki sebesar pintu pondok. {a} yakin kawanan mamut ada di dekat sini.
+2770|Kejar mereka
+2771|Mereka mengikuti jejaknya.
+2772|Jaga jarak
+2773|Dengan angin di punggung, mereka lewat dari kejauhan.
+2774|Api di kejauhan
+2775|Malam hari mereka melihat api di lereng seberang. Orang-orang di sekelilingnya bernyanyi. {a} ingin bergabung.
+2776|Duduk di dekat api mereka
+2777|Mereka belajar hal baru di dekat api orang-orang asing itu.
+2778|Lewat diam-diam
+2779|Mereka memadamkan api dan lewat diam-diam dalam gelap.
+2780|Sungai yang lebar
+2781|Sungai yang lebar dan deras menghalangi jalan mereka. Tak ada arungan, dan tepi seberang hampir tak terlihat.
+2782|Buat rakit (+1 hari)
+2783|Mereka mengikat batang kayu dan menyeberang.
+2784|Berenang menyeberang
+2785|Mereka masuk ke air dan semuanya sampai di seberang.
+2786|Gua berlukis
+2787|Lari dari badai, mereka masuk ke gua yang dindingnya penuh cap tangan. Yang tertua lebih tua dari leluhur kita.
+2788|Tinggalkan cap tangan juga
+2789|Mereka meninggalkan cap tangan suku kita di dinding.
+2790|Pelajari lukisannya baik-baik
+2791|Mereka menghafal adegan berburu di dinding.
+2792|Lembah lebah
+2793|Tebing-tebing dipenuhi sarang, madu menetes ke bawah. {a} sudah mengumpulkan rumput untuk membuat asap.
+2794|Ambil madunya
+2795|Asapnya manjur dan wadah-wadah penuh madu.
+2796|Kumpulkan tanaman di sekitarnya
+2797|Mereka mengumpulkan tanaman obat tanpa menyentuh lebah.
+2798|Air yang surut
+2799|Air besar tiba-tiba surut, meninggalkan kerang berkilau di pasir. {a} bertanya mengapa airnya pergi.
+2800|Lari dan kumpulkan kerang
+2801|Mereka mengumpulkan kerang sepelukan sebelum air kembali.
+2802|Amati dari tempat tinggi
+2803|Mereka naik ke bukit; tak lama kemudian air kembali bagai gunung.
+2804|Pelancong yang lelah
+2805|Kaki mereka lecet. Kata {a}: "Cukup, mari pulang", tapi yang lain ingin melihat ujung jalan.
+2806|Terus sampai ujung
+2807|Mereka beristirahat semalam lalu melanjutkan perjalanan.
+2808|Pulang dengan yang ada (muatan kecil, sedikit bahaya)
+2809|Mereka memutuskan pulang lebih awal.
+2810|Badai tak berakhir
+2811|Badai melanda dan tak ada yang bisa melihat apa pun. Separuh bekal basah. {a} menemukan rongga di antara batu.
+2812|Tunggu sampai badai lewat (+1 hari)
+2813|Mereka menunggu badai lewat di dalam rongga.
+2814|Terus berjalan tanpa henti
+2815|Mereka berjalan menembus badai.
+2816|sudah ada ekspedisi di jalan
+2817|perlu {1}
+2818|perlu {1} makanan
+2819|sedikitnya 2 orang harus tinggal di desa
+2820|perlu sedikitnya 2 orang
+2821|Berangkat dalam perjalanan: {1}.
+2822|{1} orang berangkat: {2}. Mereka akan kembali dalam {3} hari.
+2823|{1} · kabar dari jalan
+2824|ekspedisi jauh
+2825| Mereka kembali dalam {1} hari.
+2826|Mereka belajar hal baru di dekat api suku yang jauh (+{1} ilmu).
+2827|Mereka membawa {1} genggam {2}.
+2828|Mereka memberi semua orang kerang laut (+{1} budaya).
+2829|Di punggung mereka: {1}.
+2830|Bergabung dengan suku bersama rombongan ekspedisi jauh.
+2831|{1} orang yang mereka temui di jalan ikut bersama mereka.
+2832|Mereka menjelajahi negeri jauh dan kembali dengan selamat.
+2833|Kembali dari perjalanan: {1}.
+2834|Ekspedisi kembali: {1}. {2}
+2835|Para pelancong kembali
+2836|Selamat datang di rumah!
+2837|Ekspedisi kembali. 
+2838|Mereka melihat asap di kejauhan dan menandai desa suku {1} di peta.
+2839|Mereka menceritakan setiap tempat yang didatangi (+4 ilmu).
+2840|Mereka menemukan tempat baru dan menandainya di peta: {1}.
+2841|Mereka bertemu beruang di jalan; {1} tidak kembali.
+2842|Serigala menghadang mereka di jalan pulang: separuh muatan tertinggal, semua terluka.
+2843|Kirim ekspedisi ke negeri jauh: kamu memilih tempat dan orangnya, dan kabar datang dari jalan.
+2844|Ekspedisi sedang menuju {1}: {2}. Kembali dalam {3} hari.
+2845|Ekspedisi jauh
+2846|Siapa yang pergi (2–{1} orang)
+2847|{1} Perlu {2} hari.
+2848|berburu {1}
+2849|Paling banyak {1} orang bisa pergi.
+2850|pilih sedikitnya 2 orang
+2851|Pilih siapa yang akan berangkat.

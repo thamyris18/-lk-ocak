@@ -465,7 +465,7 @@
 1681|Was nur auf deinen Wunsch geschieht
 1682|Wenn du im Fotomodus auf Speichern tippst, wird ein Bild deines Dorfes im Ordner Bilder gespeichert.
 1683|Wenn du auf Sichern tippst, werden deine Spielstände als Code in die Zwischenablage kopiert und in den Ordner Downloads geschrieben. Der Code enthält nur deine Spielstände und Einstellungen.
-1684|Wenn du auf Wiederherstellen tippst, wird nur der Text gelesen, der in diesem Moment in der Zwischenablage liegt, oder die Datei, die du auswählst.
+1684|Wenn du auf Einspielen tippst, wird nur der Text gelesen, der in diesem Moment in der Zwischenablage liegt, oder die Datei, die du auswählst.
 1685|Dienste von Google
 1686|Ist die Google-Sicherung eingeschaltet, kann Android deine Spielstände in deinem eigenen Google-Konto sichern. Der Entwickler hat keinen Zugriff auf diese Sicherung. Du kannst sie in den Sicherungseinstellungen deines Telefons ausschalten.
 1687|Wenn du das Spiel bei Google Play holst, wickelt Google die Zahlung ab; der Entwickler sieht deine Kartendaten nicht. Ist das Teilen von Nutzungs- und Diagnosedaten eingeschaltet, kann Google dem Entwickler technische Angaben zu Abstürzen zeigen, ohne dass du erkennbar bist.

@@ -1,0 +1,4 @@
+3907|norte
+3908|Pequeno
+3909|Um grupo de {1} {1:pessoa|pessoas} partiu de novo: {2}.
+3910|e

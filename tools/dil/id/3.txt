@@ -1,6 +1,6 @@
 1210|Anggota suku yang tertua menginginkan jamuan untuk menceritakan kisah para leluhur.
 1211|Adakan jamuan (20 makanan)
-1212|Jangan sekarang
+1212|Nanti saja
 1213|Utusan suku tetangga
 1214|Seorang utusan datang dari suku yang asapnya kita lihat. Katanya mereka akan menunda serbuan kalau kita memberi hadiah.
 1215|Beri hadiah (15 makanan, 5 kulit)
@@ -123,7 +123,7 @@
 1332|2 alat
 1333|4 tulang
 1334|Kafilah {1} datang: {3} ditukar dengan 20 {2}.
-1335|{1} tinggal sebuah suku berisi {2} orang: {3}. Kata pengintai kita, sifat mereka {4}. {5}
+1335|{1}: di sana tinggal suku berisi {2} orang, {3}. Kata pengintai kita, sifat mereka {4}. {5}
 1336|Bawa hadiah (10 makanan)
 1337|Jaga jarak
 1338|Ancam mereka
@@ -176,9 +176,9 @@
 1385|Ambil barangnya
 1386|Tutup dengan hormat
 1387|Sebuah mimpi
-1388|{1} bercerita tentang tempat tersembunyi di {2} yang dilihat dalam mimpi. Ada yang tertawa, ada yang percaya.
+1388|{1} bercerita tentang tempat tersembunyi di arah {2} yang dilihat dalam mimpi. Ada yang tertawa, ada yang percaya.
 1389|Seorang warga
-1390|tempat jauh
+1390|yang jauh
 1391|Percaya mimpi itu, ikuti jejaknya
 1392|Hanya mimpi
 1393|Bayi kembar lahir
@@ -289,7 +289,7 @@
 1498|Tahun kelimpahan
 1499|Musim dingin tidak berat, kawanan bertambah. Musim semi ini tampaknya akan subur.
 1500|Ada ketegangan antara {1} dan {2}; kedua suku mengangkat senjata.
-1501|Pertanda:
+1501|Pertanda: 
 1502|{1} makin dekat{2}
 1503| ({1} hari)
 1504|Pertandanya benar: musim dingin yang membekukan telah tiba. Sungai sekeras batu, angin bersiul di antara pondok. Musim dingin ini lebih panjang dari biasanya ({1} hari).
@@ -435,7 +435,7 @@
 1651|Anaknya {1} meninggal
 1652|{1} pergi
 1653|{1} meninggal
-1654|Ayah
+1654|Ayah 
 1655|Punya mimpi: {1}.
 1656|Mimpinya memudar
 1657|Mimpinya terwujud: {1}
@@ -482,7 +482,7 @@
 1698|Perubahan
 1699|Kalau kebijakan ini berubah, teks baru dan tanggalnya akan diterbitkan di halaman ini dan di dalam permainan.
 1700|Kontak
-1701|Untuk pertanyaan tentang privasi:
+1701|Untuk pertanyaan tentang privasi: 
 1702| Kalau kamu menulis, alamat emailmu hanya dipakai untuk membalasmu.
 1704|docs.github.com (GitHub Privacy Statement)
 1707|Tentang
@@ -492,7 +492,7 @@
 1711|Stone Age Village
 1712|Versi {1}
 1713|Terima kasih sudah bermain.
-1714|Tanggal berlaku:
+1714|Tanggal berlaku: 
 1715|Stone Age Village memakai komponen sumber terbuka. Teks lisensi diberikan dalam bahasa Inggris aslinya, seperti yang disyaratkan lisensinya.
 1716|Godot Engine (MIT)
 1717|Huruf Skranji (OFL 1.1)

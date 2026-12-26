@@ -1,6 +1,6 @@
 1210|Le plus ancien de la tribu veut un festin pour raconter les histoires des ancêtres.
 1211|Offrir un festin (20 vivres)
-1212|Pas maintenant
+1212|Plus tard
 1213|Un messager de la tribu voisine
 1214|Un messager est venu de la tribu dont nous avions vu la fumée. Il dit qu'ils remettront le raid à plus tard si nous offrons un cadeau.
 1215|Offrir un cadeau (15 vivres, 5 cuirs)
@@ -8,7 +8,7 @@
 1217|Nous n'avons pas assez de biens pour cela; il n'y avait rien à faire.
 1218|Malade pendant l'épidémie.
 1219|Épidémie: {1} {1:villageois malade|villageois malades}.{2}
-1220| Les malades sont tenus à part.
+1220| Les malades sont à part.
 1221|Les sauterelles {1}.
 1222|ont fui la fumée; peu de dégâts
 1223|ont mangé champs et buissons, puis sont reparties
@@ -22,7 +22,7 @@
 1231|Les anciens s'en sont mêlés; {1} et {2} se saluent de nouveau.
 1232|Personne n'a écouté les anciens. La querelle continue.
 1233|Bagarre à coups de poing avec {1}.
-1234|Bagarre entre {1} et {2}, et des blessures des deux côtés !
+1234|Bagarre: {1} et {2}, tous deux avec des blessures !
 1235|A rejoint la tribu en venant d'ailleurs.
 1236|{1} {1:arrivant a rejoint|arrivants ont rejoint} la tribu.{2}
 1237|les étrangers ont partagé leur savoir
@@ -42,12 +42,12 @@
 1251|Gagné ! Terminé: {1}.
 1252|L'héritage de la tribu est accompli.
 1253|Gagné: {1}.
-1254|Temps écoulé: fin de {1}.
-1255|Rocher de l'Aigle
+1254|Temps écoulé: {1}, c'est fini.
+1255|Roc de l'Aigle
 1256|Rivière Rouge
 1257|Loup Gris
 1258|Cerf Blanc
-1259|Colline des Étoiles
+1259|Mont des Étoiles
 1260|Forêt Noire
 1261|Lac Salé
 1262|Vallée des Brumes
@@ -65,7 +65,7 @@
 1274|Il faut attendre {1} {1:jour|jours} depuis le dernier cadeau.
 1275|Il faut 20 vivres.
 1276|Un cadeau est parti pour la tribu {1}. Relations: {2}.
-1277|De toute façon, nous ne sommes pas en guerre.
+1277|Il n'y a pas de guerre.
 1278|Il faut 30 vivres et 10 cuirs.
 1279|La paix est faite avec {1}.
 1280|La Loi de paix interdit d'attaquer les voisins.
@@ -82,7 +82,7 @@
 1291|Il faut 40 bois et 30 pierres.
 1292|Une route d'échange est ouverte avec {1}. Des caravanes viendront au marché tous les quelques jours.
 1293|Nous sommes déjà alliés.
-1294|Les relations doivent être d'au moins {1} (tu as {2}). Envoie des cadeaux.
+1294|Il faut des relations de {1} ou plus (tu as {2}). Envoie des cadeaux.
 1295|Il faut 40 vivres, 10 cuirs et 2 minerais de cuivre.
 1296|Alliance conclue avec {1} ! Plus de raids de leur part, et les autres raids sont plus petits.
 1297|Trois victoires: monument, culture et unité
@@ -125,7 +125,7 @@
 1334|Une caravane est venue ({1}): {3} contre 20 {2}.
 1335|{1}: une tribu de {2} {2:personne vit|personnes vivent} là, {3}. Nos éclaireurs la disent {4}. {5}
 1336|Porter un cadeau (10 vivres)
-1337|Garder ses distances
+1337|Rester à l'écart
 1338|Les menacer
 1339| envoie un cadeau
 1340|Des gens de la tribu {1} ont apporté viande séchée et fourrures. Si nous offrons quelque chose en retour, l'amitié grandit.
@@ -148,14 +148,14 @@
 1357|Accepter et remercier
 1358|Notre cadeau est accepté par {1}. Relations: {2}.
 1359|{1} se méfie de nous, mais ne l'oubliera pas.
-1360|Nous avons gardé nos distances avec {1}.
+1360|Nous avons gardé nos distances ({1}).
 1361|Cadeau reçu, {1}: 15 vivres, 3 cuirs.
-1362|A rejoint le foyer par mariage, depuis la tribu {1}.
+1362|A rejoint le foyer par mariage (tribu {1}).
 1363|Une noce ! {2}, de la tribu {1}, nous rejoint.
 1364|{1} se vexe.
-1365|Reçu 2 minerais de cuivre et 2 étain.
-1366|Reçu 2 minerais de cuivre.
-1367|Reçu 25 pierres.
+1365|Reçu: 2 minerais de cuivre et 2 étain.
+1366|Reçu: 2 minerais de cuivre.
+1367|Reçu: 25 pierres.
 1368|Le tribut est payé. {1} nous laissera tranquilles un moment.
 1369|{1} est en fureur. Un raid est proche !
 1370|Aide reçue, {1}: 25 vivres et eau.
@@ -165,7 +165,7 @@
 1374|Faire un vœu et dormir
 1375|Ruche sauvage
 1376|Les cueilleurs ont trouvé une ruche pleine de miel au creux d'un vieux chêne. Les abeilles sont en colère.
-1377|Prendre la ruche avec de la fumée
+1377|Enfumer et prendre la ruche
 1378|Laisser les abeilles
 1379|Louveteau
 1380|Les chasseurs ont trouvé un louveteau qui a perdu sa mère. Si on le nourrit, il s'attachera peut-être à nous comme un chien.
@@ -177,7 +177,7 @@
 1386|Refermer avec respect
 1387|Un rêve
 1388|{1} a vu en rêve un lieu caché, côté {2}. Certains ont ri, d'autres y croient.
-1389|Quelqu'un du village
+1389|Un villageois
 1390|lointain
 1391|Croire au rêve, suivre la piste
 1392|Ce n'est qu'un rêve
@@ -191,11 +191,11 @@
 1400|Les pêcheurs suffiront
 1401|Vivres disparus
 1402|Il manque des vivres dans la réserve. {1} dit avoir vu {2} tout près, la nuit.
-1403|Les anciens poseront des questions
+1403|Que les anciens enquêtent
 1404|Laisser passer
 1405|Un conte d'hiver
 1406|La neige hurle dehors. La tribu s'est rassemblée près du feu; les anciens veulent raconter les chasses d'autrefois.
-1407|Des contes toute la nuit (10 vivres)
+1407|Contes toute la nuit (10 vivres)
 1408|Se coucher tôt
 1409|Maître de passage
 1410|Un maître de la pierre venu de loin propose d'enseigner une nouvelle façon de tailler, contre du cuir.
@@ -203,12 +203,12 @@
 1412|L'étranger blessé
 1413|Les bûcherons ont trouvé dans la forêt un étranger à la jambe cassée, trop faible pour parler.
 1414|En prendre soin (10 vivres)
-1415|Le laisser aller son chemin
+1415|Le laisser partir
 1416|L'étranger est guéri
 1417|L'étranger que nous avons soigné tient de nouveau debout. Son nom est Tamar, et {1}. Rester lui plairait, partir aussi.
 1418|sa tribu est {1}
 1419|sa tribu vit très loin
-1420|L'accueillir parmi nous
+1420|L'accueillir ici
 1421|Saluer son retour chez les siens
 1422|Le cerf blanc
 1423|Les chasseurs ont vu un cerf blanc comme neige. Le chamane dit que c'est l'esprit de la forêt; les chasseurs, eux, regardent sa viande.
@@ -237,7 +237,7 @@
 1446|Un câlin, et montrer la pierre à tous
 1447|Nous n'avons pas assez de biens pour cela.
 1448|Le chamane a lu un bon signe dans l'étoile: la tribu a bon espoir.
-1449|Reçu 15 miel et des rayons. Les abeilles ont piqué {1} !
+1449|Reçu 15 miel et des rayons. Piqûres d'abeilles: {1} !
 1450|Reçu 15 miel et des rayons. Les enfants sautent de joie.
 1451|Le louveteau est devenu le chien de notre foyer.
 1452|Reçu 6 silex et un outil. Les anciens n'ont pas aimé.
@@ -245,18 +245,18 @@
 1454|Les pisteurs sont revenus les mains vides. Le rêve n'était qu'un rêve.
 1455|Naissance de jumeaux.
 1456|Les jumeaux ont rejoint la tribu.
-1457|Les filets sont pleins: {1} {1:poisson|poissons} !
+1457|Filets pleins: {1} {1:poisson|poissons} !
 1458|Les pêcheurs ont rapporté 8 poissons.
-1459|Cachait des vivres, et cela s'est su.
+1459|Avait caché des vivres.
 1460|{1} avoue avoir caché les vivres; 10 vivres sont revenus.
 1461|{1} n'y était pour rien et en veut beaucoup à {2}.
-1462|Des vivres ont continué à disparaître.
+1462|Des vivres manquent encore.
 1463|contes d'hiver
 1464|maître de passage
 1465|Le maître a enseigné la nouvelle façon de tailler: 3 outils sont faits.
 1466|Nous avons couché l'étranger dans une hutte.
 1467|Tamar
-1468|A reçu des soins au village pour sa blessure, puis a rejoint la tribu.
+1468|Des soins au village pour sa blessure, puis une place dans la tribu.
 1469|Tamar nous a rejoints.
 1470|Tamar a retrouvé sa tribu, {1}. Ils nous sont reconnaissants.
 1471|Les récits de Tamar
@@ -264,8 +264,8 @@
 1473|Le cerf blanc s'est glissé dans la forêt.
 1474|le chemin du cerf blanc
 1475|La purification est faite. Les esprits sont de nouveau calmes.
-1476|Deux villageois sont tombés malades.
-1477|nouvelles graines
+1476|Deux villageois malades.
+1477|semence nouvelle
 1478|Les chercheurs ont trouvé {1} à l'entrée d'une grotte.
 1479|l'enfant
 1480|Un feu a brûlé toute la nuit; aucune nouvelle de l'enfant.
@@ -278,7 +278,7 @@
 1487|Les oiseaux sont partis tôt, le poil des bêtes s'est épaissi. Les anciens annoncent un hiver très rude: garde du bois et des vivres !
 1488|Une année sèche
 1489|Il est tombé peu de neige et les sources coulent à peine. Une grande sécheresse est possible cet été: garde de l'eau, creuse des puits.
-1490|Tremblement de terre
+1490|Séisme
 1491|Les bêtes sont agitées, l'eau du puits s'est troublée. Les anciens disent entendre un grondement sous la terre.
 1492|Grande migration
 1493|De nombreuses fumées montent à l'horizon. Un grand groupe vient par ici.
@@ -298,10 +298,10 @@
 1507|Tenir bon
 1508|Pas un nuage au ciel. Le ruisseau n'est plus qu'un fil, la terre est fendue. La sécheresse durera {1} {1:jour|jours}; l'eau est plus précieuse que jamais.
 1509|Réduire la part d'eau (on boit moins, la tribu est inquiète)
-1510|Faire un rituel de pluie (15 vivres)
+1510|Rituel de pluie (15 vivres)
 1511|Attendre
 1512|Effondrement: {1} ! Il faut rebâtir.
-1513|Blessure pendant le tremblement de terre.
+1513|Blessure pendant le séisme.
 1514|Le sol a tremblé ! Effondrement: {1}.{2} Des pierres brillantes se voient dans la fente ouverte par la secousse.
 1515|aucun bâtiment
 1516| Blessures: {1}.
@@ -315,11 +315,11 @@
 1524|Donner des vivres et saluer (20)
 1525|{1} et {2} se font la guerre. Des messagers des deux tribus sont venus à notre foyer demander de l'aide. Ils n'oublieront pas le camp que nous aurons choisi.
 1526|Aider {1} (15 vivres)
-1527|Faire la paix entre eux (25 vivres)
+1527|Faire la paix (25 vivres)
 1528|En plein jour, le soleil s'est mis à s'assombrir ! Les oiseaux se sont tus, les chiens hurlent. Les enfants pleurent, tous regardent le chamane.
 1529|Faire un grand rituel (20 vivres)
-1530|Que les anciens racontent la vieille histoire
-1531|Cachez-vous !
+1530|Que les anciens racontent
+1531|À l'abri !
 1532|Les buissons plient sous les fruits, il y a des troupeaux partout. Même les anciens n'ont jamais vu un tel printemps. Cette abondance durera {1} {1:jour|jours}.
 1533|Chasseurs, suivez les troupeaux (gibier à foison)
 1534|Cueilleurs en forêt (cueillette plus rapide)
@@ -332,7 +332,7 @@
 1541|Le rituel a eu lieu mais le ciel est resté muet.
 1542|Nous affrontons la sécheresse seuls. Ajoute des porteurs d'eau.
 1543|12 pierres et 4 silex ont été tirés de la fente.
-1544|Les blessures ont été pansées.
+1544|Les blessés sont pansés.
 1545|Le chamane a calmé l'esprit de la terre. La tribu est un peu apaisée.
 1546|A rejoint la tribu lors de la grande migration.
 1547| {1} {1:malade|malades} !
@@ -351,14 +351,14 @@
 1560|C'est déjà notre loi.
 1561|La loi contraire est en vigueur: {1}.
 1562|{1} {1:loi|lois} au plus (davantage aux âges suivants).
-1563|Encore {1} {1:jour|jours} avant une nouvelle loi.
+1563|Encore {1} {1:jour|jours} avant une loi.
 1564|Nouvelle loi: {1}. Un serment a été prêté près du foyer; on ne peut pas revenir dessus.
 1572|{1} 10 % plus vite
-1573|tout le travail 3 % plus rapide
-1574|travail 3 % plus lent, bonne humeur
+1573|travail 3 % plus rapide
+1574|travail 3 % plus lent, entrain
 1575|tout le monde est plus gai
 1576|l'humeur est un peu basse
-1577|10 % de maladies en moins
+1577|maladies −10 %
 1578|chasse 8 % plus rapide
 1579|aucun effet
 1580|l'enfant du chef
@@ -396,12 +396,12 @@
 1612|Devenir maître dans son métier
 1613|Danser à une fête
 1614|Voir les réserves pleines
-1615|Voir bâtir une nouvelle hutte
+1615|Voir naître une hutte
 1616|très à cran
 1617|un peu à cran
 1618|L'inspiration est venue
 1619|Inspiration: {1}
-1620|L'inspiration est venue à {1}: une nouvelle façon de faire est trouvée (+1 savoir).
+1620|L'inspiration est venue à {1}: une idée nouvelle est née (+1 savoir).
 1621|L'inspiration est venue à {1}, qui travaille deux fois plus aujourd'hui.
 1622|{1} en a assez de tout, boude et ne travaille plus.
 1623|Coup de rage: {1} a frappé les pierres.
@@ -415,7 +415,7 @@
 1631|a quitté la tribu
 1632|A retrouvé son calme.
 1633|{1} a retrouvé son calme et repris le travail.
-1634|{1} lui a apporté du réconfort
+1634|Réconfort reçu: {1}
 1635|A réconforté {1}
 1636|{1} lui a apporté du réconfort.
 1637|A joué avec son enfant {1}
@@ -426,12 +426,12 @@
 1642|Forme un couple avec {1}.
 1643|Son enfant {1} a vu le jour
 1644|Son enfant {1} a vu le jour.
-1645|Un bébé de plus dans sa fratrie: {1}
+1645|Un bébé dans sa fratrie: {1}
 1646|Mère: {1}, père: {2}.
 1647|A appris avec {1}: {2}.
-1648|Son âme sœur {1} a quitté la tribu
+1648|Départ de son âme sœur: {1}
 1649|Son âme sœur {1} n'est plus
-1650|Son enfant {1} a quitté la tribu
+1650|Départ de son enfant: {1}
 1651|Son enfant {1} n'est plus
 1652|{1} a quitté la tribu
 1653|{1} n'est plus
@@ -440,7 +440,7 @@
 1656|Son rêve s'est évanoui
 1657|Son rêve s'est réalisé: {1}
 1658|Son rêve s'est réalisé: {1}.
-1659|{1} voit son rêve se réaliser: {2}.
+1659|Rêve accompli pour {1}: {2}.
 1660|{1} {1:habit|habits}, {2} {2:manteau|manteaux} d'hiver · {3} villageois
 1661|26 décembre 2026
 1662|Conception et développement
@@ -456,13 +456,13 @@
 1672|Tu peux écrire à l'adresse e-mail indiquée dans les coordonnées du développeur, sur la page Stone Age Village de Google Play.
 1673|En bref
 1674|Stone Age Village ne recueille aucune donnée personnelle sur toi et n'envoie aucune information au développeur. Le jeu n'a ni compte, ni publicité, ni outil de suivi ou de statistiques. Il fonctionne hors ligne.
-1675|À qui cela s'applique
-1676|Cette politique s'applique aux versions Android et navigateur de Stone Age Village: Tribe Sim, un jeu de {1}.
+1675|Pour qui
+1676|Cette politique s'applique aux versions Android et navigateur de Stone Age Village: Tribe Sim, jeu créé par {1}.
 1677|Ce qui est gardé sur ton appareil
 1678|La sauvegarde de ton village, tes parties, tes réglages, tes points d'héritage et tes succès sont gardés seulement sur ton appareil, dans l'espace propre au jeu. Le développeur ne peut pas les voir.
 1679|Autorisations
 1680|La seule autorisation de la version Android est la vibration; elle ne donne accès à aucune information et se coupe dans les Réglages du jeu. Il n'y a aucune autorisation pour internet, la position, l'appareil photo, le micro, les contacts ou les fichiers.
-1681|Ce qui se passe seulement à ta demande
+1681|Seulement à ta demande
 1682|Si tu touches Enregistrer en mode photo, une image de ton village est enregistrée dans le dossier Pictures.
 1683|Si tu fais une copie, tes sauvegardes sont copiées dans le presse-papiers sous forme de code et écrites dans le dossier Téléchargements. Le code contient seulement tes sauvegardes et tes réglages.
 1684|Si tu touches Restaurer, seul le texte présent à ce moment dans le presse-papiers ou le fichier choisi est lu.
@@ -479,20 +479,20 @@
 1695|Les fichiers enregistrés dans les dossiers Pictures et Téléchargements restent chez toi, tu peux les supprimer toi-même. Tu peux supprimer la copie Google depuis ton compte Google.
 1696|Sécurité
 1697|Comme le jeu n'envoie aucune information hors de ton appareil, tes sauvegardes sont protégées par la sécurité de ton téléphone. Si tu partages ton code de copie, celui qui le reçoit peut ouvrir ton village.
-1698|Modifications
+1698|Changements
 1699|Si cette politique change, le nouveau texte et sa date seront publiés sur cette page et dans le jeu.
 1700|Contact
-1701|Pour toute question sur la confidentialité: 
+1701|Questions sur la confidentialité: 
 1702| Si tu écris, ton adresse e-mail sert seulement à te répondre.
 1704|docs.github.com (GitHub Privacy Statement)
 1707|À propos
 1708|Crédits
-1709|Confidentialité
+1709|Vie privée
 1710|Licences
 1711|Stone Age Village
 1712|Version {1}
 1713|Merci d'avoir joué.
-1714|En vigueur depuis le: 
+1714|Date d'effet: 
 1715|Stone Age Village utilise des composants open source. Les textes des licences sont donnés dans leur version anglaise d'origine, comme les licences l'exigent.
 1716|Godot Engine (MIT)
 1717|Police Skranji (OFL 1.1)
@@ -514,12 +514,12 @@
 1733|Humeur de tous +2
 1734|Les anciens ont choisi le lieu. On creusera d'abord la terre, puis on posera le premier rang de pierres.
 1735|Les pierres de fondation sont en place. Le soir, tout le monde se retrouve ici; l'ouvrage n'est pas fini et il a déjà un nom: le Temple des ancêtres.
-1736|Anneau de pierre
+1736|Cercle de pierres
 1737|+6 culture par jour
 1738|Le mur montera de trois rangs, avec à l'intérieur un banc où tout le monde peut s'asseoir.
-1739|L'anneau est fermé. La voix de celui qui parle à l'intérieur arrive jusqu'à l'enfant tout au fond.
+1739|Le cercle est fermé. La voix de celui qui parle à l'intérieur arrive jusqu'à l'enfant tout au fond.
 1740|Pierres dressées
-1741|Tout le travail 3 % plus rapide, +8 culture par jour
+1741|Travail 3 % plus rapide, +8 culture par jour
 1742|Dix grandes pierres seront tirées sur des traîneaux et dressées à l'intérieur du mur: une pierre pour chaque lignée.
 1743|Les dix pierres sont debout. Chaque lignée connaît la sienne et la touche en passant.
 1744|Pierres des ancêtres et autel
@@ -535,7 +535,7 @@
 1754|Village
 1755|Bord de l'eau
 1756|Envoie poisson et sel.
-1757|Rive-aux-Roseaux
+1757|Roselière
 1758|Source-Blanche
 1759|Haut-Ruisseau
-1760|Pied des montagnes
+1760|Contreforts

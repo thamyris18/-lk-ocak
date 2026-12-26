@@ -242,7 +242,7 @@
 2002|Aldeano
 2003|{1}{2:Queda|Quedan} {2} {2:día|días}.
 2004|Construir: {1}
-2005|Dar ·
+2005|Dar · 
 2006|No
 2007|personas
 2008|chozas
@@ -280,8 +280,8 @@
 2040|Aquí no sirve un puente: los dos lados ya se conectan a pie.
 2041|Aquí el agua es demasiado ancha: un puente llega como máximo a {1} {1:casilla|casillas}, y los dos extremos necesitan una orilla sin rocas.
 2042|En el taller se ató el primer haz de flechas de torre. El guardia o un aldeano sin tarea lo llevará a la torre.
-2043|Torres sin flechas: {1}.
-2044|La torre no tiene flechas:
+2043|Torres sin flechas: {1}. 
+2044|La torre no tiene flechas: 
 2045|hay {1} {1:flecha|flechas} en el taller, alguien sin tarea debe llevarlas.
 2046|asigna un artesano en Oficios para hacer flechas.
 2047|para las flechas hace falta: {1}.
@@ -313,7 +313,7 @@
 2073|OK
 2074|Abuelo Sabio
 2075|Cazó un mamut.
-2076|Objetivo de hoy:
+2076|Objetivo de hoy: 
 2077|alimenta a ~{1} {1:persona|personas} · ~{2} {3} al año
 2078|ropa para ~{1} {1:persona|personas} al año\n~{2} de fibra por cosecha, ~{3} al año
 2079| · ~{1} comida al año
@@ -331,7 +331,7 @@
 2091|Al final no se derriba: {1}
 2092|En la zona no se está derribando nada.
 2093|Se va a derribar: {1}{2}\n{3}
-2094|\nRecuperas:
+2094|\nRecuperas: 
 2095|Los aldeanos lo desmontan y recogen los materiales del suelo.
 2096|No hay edificios que derribar en la zona.\n
 2097|Quitar
@@ -372,7 +372,7 @@
 2132|Tierra desconocida · envía un explorador
 2133|niñez
 2134|sin tarea
-2135|\nEn apuros:
+2135|\nEn apuros: 
 2136|\nCon hambre
 2137|Tribu {1} · {2} · {3} {3:persona|personas}\nRelación: {4} · toca para abrir el panel Tribu
 2138|Campamento saqueador · peligroso\nToca: ataca o llama a las armas
@@ -394,7 +394,7 @@
 2154|{1}\nEn obras: {2}%
 2155|\nAgua que queda hoy: {1} / {2}
 2156|\nLeña: {1} / {2}
-2157|\nHierbas curativas:
+2157|\nHierbas curativas: 
 2158|Hierba curativa: {1}\nLa recogen los herboristas, el sanador la da a los enfermos
 2159|Árbol\n{1} madera
 2160|Tocón\nVuelve a crecer con el tiempo
@@ -479,7 +479,7 @@
 2239|Siete Juncos
 2240|Colina Clara
 2241|{1} {1:persona encendió|personas encendieron} el primer fuego.
-2242|población
+2242|población 
 2243|La aldea llegó a {1} {1:persona|personas}.
 2244|El invierno {1} quedó atrás: {2} {2:persona|personas}{3}.
 2245|, {1} {1:pérdida|pérdidas}

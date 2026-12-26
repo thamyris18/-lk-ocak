@@ -1,0 +1,95 @@
+3812|Leder
+3813|Honig
+3814|Fasern
+3815|Mehl
+3816|Pfeile
+3817|Salz
+3818|Zinn
+3819|Sprache
+3820|Baby
+3821|umsonst
+3822|Nacht
+3823|es ist Nacht
+3824|Keine
+3825|keine
+3826| (Stamm)
+3827|{1}/{2} Stufen
+3828|{1} Nahrung reicht
+3829|Gib {1} {2}, nimm {3} {4}
+3830|{1} Getreide und Mehl
+3831|{1} und {2} sind jetzt ein Paar.
+3832|krank
+3833|gefährlich
+3834|Gefahr
+3835|scheu
+3836|reicht
+3837|fehlt
+3838|fertig
+3839|nötig
+3840|unbekannt
+3841|steht still: 
+3842| fertig
+3843|fertig
+3844| im Bau
+3845|ruht
+3846|Krise: 
+3847|Wild: 
+3848|voll: 
+3849| flicken
+3850|Holzfäller
+3851|Fleischdörrer
+3852|Wasserträger
+3853|Wölfe
+3854|Samen: 
+3855|Sagen: 
+3856|Ziel: 
+3857|Ziele:
+3858|Mutter: 
+3859|Mutter
+3860|Ereignis
+3861|Geschichte
+3862|Geschichte
+3863|unterwegs
+3864| unterwegs
+3865| nötig
+3866| Samen
+3867|Linie: 
+3868|kocht
+3869|Im Schnitt {1}
+3870|Lizenz: 
+3871|ruhig
+3872|glücklich
+3873|unglücklich
+3874|angespannt
+3875|gelassen
+3876|erwachsen
+3877|Jagd
+3878|Jagd und Fischfang
+3879|Leben
+3880| zu räumen
+3881|Sammeln
+3882|Milch
+3883|Freund
+3884|Geschwister
+3885|vermählt mit
+3886|Karawane
+3887|Reise
+3888|zum ersten Mal {1}
+3889|erste Jagd ({1})
+3890|Lamm
+3891|Fuchs
+3892|Biber
+3893|mit Kräutern
+3894|mit Honig
+3895|ohne Kräuter
+3896|Haus
+3897|{1} {1:Ochse|Ochsen}
+3898|Kosten
+3899|{1} {1:Bauer|Bauern}
+3900|{1} {1:Samen|Samen}
+3901|{1}. Mal
+3902|Willkommen zurück
+3903|Skranji · Font Diner. Türkische und polnische Buchstaben wurden ergänzt.
+3904|Schrift der anderen Sprachen
+3905|Noto Sans (Google, Adobe) und Underdog (Sergey Steblina, Jovanny Lemonad)
+3906|Schriften (OFL 1.1)

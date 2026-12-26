@@ -16,7 +16,7 @@
 15|{1} mati kelaparan.
 16|{1} baru lahir di kandang.
 17|anak kambing
-18|Di kandang, seekor
+18|Di kandang, seekor 
 19|Serigala masuk ke kandang dan memangsa {1}! Pagari kandang atau bangun menara.
 20|{1} kambing, {2} domba{3}
 21|, seekor lembu
@@ -94,7 +94,7 @@
 93|Mulai
 94|{1} · {2} hari
 95|Semua jalan
-96|{1}/{2} tingkat
+96|{1}/{2} tingkat  
 100|Pohon apel berbuah untuk pertama kalinya: pengumpul akan memetiknya.
 101|{1} mengambil madu pertama. Madu dipakai untuk makanan dan pengobatan.
 102|{1} madu di sarang · {2} di gudang{3}

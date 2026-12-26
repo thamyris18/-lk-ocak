@@ -289,7 +289,7 @@
 1498|Año de abundancia
 1499|El invierno fue suave, las manadas han crecido. Esta primavera promete ser fértil.
 1500|Hay tensión entre {1} y {2}; ambas tribus toman las armas.
-1501|Señal:
+1501|Señal: 
 1502|Se acerca: {1}{2}
 1503| ({1} {1:día|días})
 1504|Las señales eran ciertas: ha llegado un invierno helado. El arroyo está duro como la piedra, el viento silba entre las chozas. Este invierno será más largo de lo normal ({1} {1:día|días}).
@@ -435,12 +435,12 @@
 1651|{1}, de su familia, murió
 1652|{1} se marchó
 1653|{1} murió
-1654|Padre
+1654|Padre 
 1655|Tiene un sueño: {1}.
 1656|Su sueño se desvaneció
 1657|Su sueño se cumplió: {1}
 1658|Su sueño se cumplió: {1}.
-1659|El sueño de {1} se cumplió: {2}.
+1659|{1} cumplió su sueño: {2}.
 1660|{1} ropa, {2} {2:abrigo|abrigos} · {3} {3:aldeano|aldeanos}
 1661|26 de diciembre de 2026
 1662|Diseño y desarrollo
@@ -482,7 +482,7 @@
 1698|Cambios
 1699|Si esta política cambia, el nuevo texto y su fecha se publicarán en esta página y en el juego.
 1700|Contacto
-1701|Para preguntas sobre privacidad:
+1701|Para preguntas sobre privacidad: 
 1702| Si escribes, tu dirección de correo se usa solo para responderte.
 1704|docs.github.com (GitHub Privacy Statement)
 1707|Info
@@ -492,7 +492,7 @@
 1711|Stone Age Village
 1712|Versión {1}
 1713|Gracias por jugar.
-1714|En vigor desde:
+1714|En vigor desde: 
 1715|Stone Age Village usa componentes de código abierto. Los textos de las licencias se muestran en su original inglés, como exigen las licencias.
 1716|Godot Engine (MIT)
 1717|Letra Skranji (OFL 1.1)

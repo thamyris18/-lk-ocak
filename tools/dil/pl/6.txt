@@ -1,0 +1,639 @@
+2852|{1} {1:osoba|osoby|osób} · {2} jedzenia · zagrożenie: {3}{4}
+2853|\nNie można wyruszyć: {1}.
+2854|Wyprawa nie może ruszyć: 
+2855|W górach leży dużo śniegu: rzeka wyleje za {1} {1:dzień|dni|dni}. {2}
+2856|{1} {1:budynek|budynki|budynków} przy brzegu znajdzie się pod wodą; usyp wał ziemny w Budowa › Obrona.
+2857|Nie mamy budynków przy brzegu, wioska jest bezpieczna.
+2858|Jutro rzeka wyleje! {1} {1:budynek nie ma|budynki nie mają|budynków nie ma} wału.
+2859|Rzeka wylała! Brzegi będą pod wodą przez dwa dni.
+2860|Woda opadła. Na brzegu został ciemny muł: tamtejsze pola dadzą w tym roku więcej.
+2861|przepadły plony z {1} {1:działki|działek|działek}
+2862|zamokło {1} jedzenia
+2863|{1} {1:dom zalany|domy zalane|domów zalanych}
+2864|na naprawy poszło {1} drewna
+2865|Powódź: {1}.
+2866|wały zatrzymały powódź
+2867|Wały wytrzymały! {1} {1:budynek został suchy|budynki zostały suche|budynków zostało suchych}.
+2868|Rzeka wylała, ale dzięki wałom wioska została sucha.
+2869|Chroni przed powodzią trzy kratki wokół{1}
+2870| ({1} {1:niska kratka|niskie kratki|niskich kratek})
+2871|: ale to miejsce i tak leży wysoko, buduj bliżej rzeki
+2872|Szałwia
+2873|Dziurawiec
+2874|{1} opatruje rany {2}.
+2875|Brak ziół leczniczych: {1} tym razem nie zdrowieje. {2}
+2876|Przydziel zielarza.
+2877|Zbuduj chatę zielarza.
+2878|{1} leczy {3}, zdrowieje {2}.
+2879|Znów zdrowie, leczy {1}.
+2880|{1} / {2} {2:zioło|zioła|ziół}
+2881|Sroga zima
+2882|Ptaki odleciały wcześnie, zwierzęta mają gęste futro. Starsi spodziewają się bardzo srogiej zimy.
+2883|Chwycił mróz, strumień zamarzł. Tej zimy ognisko potrzebuje dwa razy więcej opału.
+2884|Wielka susza
+2885|Spadło mało śniegu, źródła biją słabo. Tego lata spodziewana jest wielka susza.
+2886|Na niebie ani chmurki, strumień to cienka nitka. Susza potrwa całe lato.
+2887|Kupcy mówią, że w sąsiednich wioskach szerzy się choroba. Dotrze też do nas.
+2888|Choroba dotarła do wioski. Nocą kaszel wędruje od chaty do chaty.
+2889|Rok myszy
+2890|Na polach namnożyło się myszy. Jesienią zejdą do spichlerzy.
+2891|Do magazynów weszły chmary myszy. Całą noc słychać gryzienie.
+2892|Wielki najazd
+2893|Rozpal wielkie ogniska: o połowę mniej strat
+2894|Przynieś wodę od sąsiadów: o połowę mniej strat
+2895|Oddziel chorych i dobrze ich karm: o połowę mniej strat
+2896|Odnów podłogi magazynów: o połowę mniej strat
+2897|dziś
+2898|Zamoknie jedna trzecia drewna i opału
+2899|Dodaj drwali. Drewno w magazynie liczy się podwójnie jako opał.
+2900|Jedzenie na zimę
+2901|Zamarznie jedna trzecia jedzenia
+2902|Dodaj rolników, rybaków lub łowców; jeśli się nie mieści, zbuduj magazyn.
+2903|Zimowe ubrania
+2904|Kto nie ma ubrania, zachoruje
+2905|Niech w Chacie krawca uszyją kożuchy.
+2906|Wyschnie połowa wody
+2907|Dodaj nosiwody. Garnki i magazyny liczą się jako naczynia na wodę.
+2908|Mętna woda ze strumienia wywołuje choroby
+2909|Wykop studnię.
+2910|Nawodnione pola
+2911|Wyschnie połowa nienawodnionych pól
+2912|Wykop studnię przy polach albo wytycz pole nad wodą.
+2913|Zachoruje więcej osób
+2914|Zbuduj chatę znachora.
+2915|Zioła lecznicze
+2916|Dodaj zielarzy; jeśli brak miejsc, zbuduj chatę zielarza.
+2917|Wolne posłania
+2918|W zatłoczonych chatach choroba się szerzy
+2919|Zbuduj chaty albo ulepsz je do długich domów.
+2920|Myszy zjedzą niezabezpieczone ziarno
+2921|Dodaj garncarzy.
+2922|Myszy wchodzą do magazynów na ziemi
+2923|Dotknij magazynu i ulepsz go do spichlerza.
+2924|Jedzenie rzucone na stos pleśnieje
+2925|Zbuduj magazyn.
+2926|Psy
+2927|Nie ma kto gonić myszy
+2928|Każda chata łowców wychowuje psa.
+2929|Surowe jedzenie zostanie nadgryzione
+2930|Dodaj suszarzy: suszone mięso wisi poza ich zasięgiem.
+2931|Wojownicy
+2932|Przyjdzie więcej najeźdźców i spalą jeden budynek
+2933|Dodaj łowców (jeśli brak miejsc, zbuduj chatę łowców) albo strażnika do wieży.
+2934|Uzbrojeni wojownicy
+2935|Dodaj narzędziarzy: to oni robią broń.
+2936|Zbuduj wieżę, strzelają z niej łucznicy.
+2937|{1} (jeszcze {2}): {3} Lista przygotowań jest w prawym górnym rogu.
+2938|{1} za {2} {2:dzień|dni|dni}. Brakuje: {3}.
+2939|Gotowe: {1}.
+2940|Brakuje: {1} ({2}/{3}). {4}.
+2941|\nWioska dochodzi do siebie przez {1} {1:dzień|dni|dni}, dzieci się nie rodzą.
+2942|: byliśmy gotowi
+2943|Świętujmy przy ognisku (lepszy nastrój)
+2944|Wyciągnijmy z tego naukę (+{1} wiedzy)
+2945|Wytrzymajmy
+2946|{1}: wioska była gotowa i przetrwała bez strat.
+2947|{1} nie złamie tej wioski. Przy ognisku śpiewano do rana.
+2948|{1} za nami, bez strat
+2949|Nie mamy na to dość dóbr: możemy tylko wytrzymać.
+2950|zamokło {1} drewna i opału
+2951|zamarzło {1} jedzenia
+2952|{1} {1:osoba zachorowała|osoby zachorowały|osób zachorowało}
+2953|wyschło {1} wody
+2954|{1} {1:pole wyschło|pola wyschły|pól wyschło}
+2955|przepadło {1} jedzenia
+2956|{1} {1:osoba choruje|osoby chorują|osób choruje}
+2957|Najeźdźcy podłożyli ogień: płonie {1}! Gaście!
+2958|Choroba w trudnych czasach.
+2959|Rozwój
+2960|Odkrycia
+2961|Pomysły
+2962|Tradycje
+2963|Odkryj
+2964|Wzmocnij
+2965|Opowiedz
+2966|Wiedza staje się kulturą
+2967|Szaman szykuje baśnie: +{2} kultury za {1} wiedzy.
+2968|Przygotowanie epoki
+2969|Zrób to
+2970|Przygotowanie epoki: 
+2971|Wiedza: {1} · {2}
+2972|Wybierz odkrycie
+2973|Dotykaj kart po lewej. Zielone karty są już odkryte, a te z jasnym brzegiem możesz wziąć teraz. Linie pokazują, co jest potrzebne najpierw; duża karta na końcu każdej epoki prowadzi do następnej.
+2974|Odkryte
+2975|Dostępne teraz
+2976|Za mało wiedzy ({1}/{2})
+2977|Brakuje warunku
+2978|W późniejszych epokach
+2979|\n\nNajpierw potrzebne: {1}{2}
+2980| (odkryte)
+2981|\nCo najmniej {1} {1:odkrycie|odkrycia|odkryć} tej epoki ({2}/{3})
+2982|\n\nAby wejść w epokę:
+2983|\nWioska jest gotowa, wszystkie warunki spełnione.
+2984|\nGotowe: 
+2985|Wioska
+2986| · {1} miedzi
+2987| · {1} cyny
+2988|Odkryj · {1} wiedzy{2}
+2989|Tradycje pojawią się w mezolicie.
+2990|Każdy poziom na stałe wzmacnia daną pracę. Najwyższy poziom to teraz {1} i rośnie z epokami.
+2991|Przygotowanie epoki · zyskane {1}/{2} {2:zima|zimy|zim}
+2992|{1} o {2} {2:zimę|zimy|zim} bliżej
+2993|+{1} kultury · raz na {2} {2:dzień|dni|dni}
+2994|Następna epoka
+2996|Nowa epoka
+2997|Schronienie, zapasy, las, opał, woda i drogi.
+2998|Zwierzyna, ryby, chleb, zwierzęta, owoce i miód.
+2999|Garnki, narzędzia, skóra, tkaniny, ruda, leczenie i handel.
+3000|Wiara
+3001|Kultura, szczęście i dziedzictwo plemienia.
+3002|Przeciw wilkom, najeźdźcom i powodziom.
+3003|Ozdoby
+3004|Upiększają wioskę i trochę poprawiają mieszkańcom nastrój.
+3005|Strefy
+3006|Rysuj obszary na mapie: mieszkańcy pracują według nich.
+3007|dorasta i jest teraz
+3008|Automatyczna reguła
+3009|zostaje, by odpocząć
+3010|zostaje bez broni
+3011|jest znów gotowe do siewu
+3012|Pauza / wznów
+3013|Szybkość
+3014|Menu
+3015|Anuluj
+3016|Zbuduj
+3017|{1}: odkryj “{2}” w Rozwoju.
+3018|{1}: potrzeba {2}.
+3019|drzewa zostają
+3020|tu najpierw
+3021|Usuń strefę
+3022|dotknij wnętrza
+3023|narysuj obszar
+3024|Zajęcia
+3025|Niech dzielą się pracą
+3026|Wioska sama dzieli teraz pracę. Ty wybierasz tylko, co ważne.
+3027|Znowu ty przydzielasz zajęcia.
+3028| Potrzeba: {1}.
+3029|Co robią wolni
+3030|Którą pracą mają się najpierw zająć mieszkańcy bez zajęcia?
+3031|Punkty wiedzy; dają je rzeczy zrobione pierwszy raz, wzrost liczby mieszkańców, każdy nowy rok i totemy.
+3032|Budowa
+3033|Plemię się rozproszyło
+3034|Załóż nowe plemię
+3035|Wróć do poprzedniej pory roku
+3037| Potrzebne odkrycie widać pod wyblakłym budynkiem.
+3038|Gra zwalnia, gdy otwarty jest panel i gdy coś zagraża, a potem sama znów przyspiesza.
+3039|Wioska nie dzieli już pracy sama: znowu ty przydzielasz zajęcia.
+3040|Daje każdej pracy tylu ludzi, ilu trzeba, a kilkoro zostawia wolnych (do budowania).
+3041|Więcej ludzi do jedzenia: pola, ryby, łowy, zbieranie.
+3042|Więcej wolnych mieszkańców (budowanie) oraz drewna i kamienia.
+3043|Więcej łowców, strażnicy w wieżach.
+3044|{1}/{2} {2:miejsce|miejsca|miejsc}
+3045|Ukryj niedostępne zajęcia
+3046|{1} {1:zajęcie|zajęcia|zajęć} po postawieniu budynku
+3047|Wolni: {1}
+3048| Wyłączy się, jeśli ręcznie zmienisz zajęcia.
+3049|Tradycje · najwyższy poziom {1} (rośnie z epokami)
+3050|Teraz: 
+3051|Jeszcze nie wybrano
+3052|\nNastępny poziom: {1} wiedzy, {2} {3}
+3053| · {1} {1:odkrycie|odkrycia|odkryć}
+3054| · obecna epoka{1}\nSposób życia: {2}. {3}
+3055| · minęła
+3056|Odkryj · {1}
+3057|ukończono
+3058|odkryto
+3059|odparto
+3060|w plemieniu
+3061|Nowa epoka
+3062|{1}\n{2} {2:nasiono|nasiona|nasion}
+3063|{1} ({2} {2:nasiono|nasiona|nasion})
+3064|{1} {1:kratka|kratki|kratek}
+3065|~{1} ze zbioru, ~{2} {3} rocznie
+3066|~{1} ze zbioru, ~{2} włókna rocznie
+3067|SUCHO: rośnie wolno, potrzebna studnia lub miejsce nad wodą
+3068|w przygotowaniu {1}%
+3069|{1} {2} czeka na ścięcie
+3070|czeka na żniwa
+3071|plony wyrosły w {1}%
+3072|zima: siew na wiosnę
+3073|BRAK NASION: zbierz dzikie rośliny albo kup u kupca
+3074|czeka na siew
+3075|przydziel rolników do siewu
+3076|gleba {1}%{2}
+3077|, nawodnione
+3078|Gotowe
+3079|dotykaj po kolei
+3080|Dzień {1} · {2}
+3081|Dzień {1}
+3082|Do broni: TAK
+3083|Do broni!
+3084|WIELKI NAJAZD!
+3085|Najazd!
+3086|Wielki najazd za {1} {1:dzień|dni|dni}
+3087|Niedźwiedź w pobliżu!
+3088|Wilki przyszły!
+3089|{1} coraz bliżej
+3090|Rzeka wylała
+3091|Powódź za {1} {1:dzień|dni|dni}
+3092|{1} {1:dzień|dni|dni} do zimy
+3093|{1} {1:dzień|dni|dni} do wiosny
+3094|Plemię {1} żyło {2} {2:dzień|dni|dni}.
+3095|Budynki i ognisko
+3096|Materiały
+3097|Ruda
+3098|Niesione przez mieszkańców
+3099|Magazyn jest pełny, więcej się nie zmieści: zbuduj nowy.
+3100|Jedzenie {1}/{2}
+3101|Jedzenie wioski. Dziennie zjada się {1}; z ziarnem i mąką starczy na {2} {2:dzień|dni|dni}.
+3102|Jedzenie wioski. Dziennie zjada się {1}; starczy na {2} {2:dzień|dni|dni}.
+3103|Kończy się
+3104|: przydziel zbieraczy, łowców lub rolników.
+3105|Piją ją mieszkańcy. Dziennie schodzi {1}, przynoszą ją nosiwody.
+3106|: przydziel nosiwody, a jeśli jest daleko, zbuduj studnię.
+3107|Naczynia są pełne. Magazyny i garnki dają więcej miejsca.
+3108|Drewno {1}/{2}
+3109|Służy do budowania i rąbania na opał. Drzewa ścinają drwale.
+3110|Jest go mało
+3111|: przydziel drwali.
+3112|Opał {1}/{2}
+3113|Opał {1}
+3114|Karmi ognisko i ogrzewa wioskę zimą. Dziś spali się {1}, do końca zimy potrzeba {2}.
+3115|Zbuduj drewutnię: tam drewno rąbie się na opał.
+3116|: zetnij drzewa, przydziel rębacza.
+3117|Drewutnia jest pełna.
+3118|Kamień {1}/{2}
+3119|Na budynki i narzędzia. Skały kruszą kamieniarze.
+3120|: przydziel kamieniarzy.
+3121|Mieszkańcy {1}, posłania {2}
+3122|{1} {1:dorosły|dorosłych|dorosłych}, {2} {2:dziecko|dzieci|dzieci}. Bez zajęcia {3} {3:osoba|osoby|osób}.
+3123|Brak miejsca: buduj chaty, a wioska urośnie.
+3124|Nastrój {1}/100
+3125|Szczęśliwi mieszkańcy pracują szybko, nieszczęśliwi wolno. {1}
+3126|Niski: nieszczęśliwi mieszkańcy mogą odejść.
+3127|Rok {1}, dzień {2}
+3128|{1} jeszcze przez {2} {2:dzień|dni|dni}
+3129|Pogodnie
+3130|{1} {1:dzień|dni|dni} do zimy.
+3131|{1} {1:dzień|dni|dni} do wiosny.
+3132|Na zimę nie wystarczy: {1}.
+3133|Ludzie
+3134|Jak to się robi?
+3135|Gotowe jedzenie
+3136|Miedziana zbroja
+3137|{1} · miejsce na {2} drewna, kamienia, jedzenia i ziarna, po {3} innych dóbr.\n{4}
+3138|{1} {1:magazyn|magazyny|magazynów}, {2} {2:spichlerz|spichlerze|spichlerzy}
+3139|{1} {1:spichlerz|spichlerze|spichlerzy}
+3140|{1} {1:magazyn|magazyny|magazynów}
+3141|PEŁNO: {1}. Nowe dobra zostają na ziemi: zbuduj kolejny magazyn{2}.
+3142|Gdy jakiegoś dobra jest pełno, reszta zostaje na ziemi; zbuduj kolejny magazyn, by zrobić miejsce.
+3143|Czeka
+3144|Ścina drzewo
+3145|Kruszy skałę
+3146|Zbiera jagody
+3147|Zbiera plony
+3148|Sieje nasiona
+3149|Idzie na pole
+3150|Niesie dobra
+3151|Rozbiera
+3152|Wzmacnia mur
+3153|Buduje
+3154|Idzie po dobra
+3155|Oprawia zdobycz
+3156|Bierze ładunek
+3157|Niesie strzały do wieży
+3158|Idzie po strzały do wieży
+3159|Sadzi drzewko
+3160|Idzie sadzić drzewko
+3161|Idzie do złoża: {1}
+3162|Dogląda zwierząt w zagrodzie
+3163|Rąbie drewno
+3164|Idzie do drewutni
+3165|Zbiera zioła lecznicze ({1})
+3166|Idzie szukać ziół leczniczych
+3167|Pracuje przy świątyni przodków
+3168|Idzie do świątyni przodków
+3169|Odpoczywa
+3170|Spaceruje
+3171|Idzie do przyjaciół
+3172|Szuka miejsca, by usiąść
+3173|Poluje na jelenia
+3174|Poluje ({1})
+3175|Walczy z niedźwiedziem
+3176|Walczy z najeźdźcami
+3177|Walczy w obozie najeźdźców
+3178|Walczy z wilkiem
+3179|Maszeruje na obóz najeźdźców
+3180|Ucieka przed zagrożeniem
+3181|Robi strzały do wieży
+3182|Tarcza
+3183|w naprawie
+3184|powstaje
+3185|Robi narzędzia
+3186|Naprawia zbroję
+3187|Szyje kożuch
+3188|Szyje zbroję
+3189|Szyje ubranie
+3190|Podaje chorym zioła
+3191|Opatruje ranę ziołami
+3192|Dogląda chorych (brak ziół)
+3193|Oswaja zwierzę
+3194|Ukrywa się
+3195|Idzie we wskazane miejsce
+3196|Trzyma straż w wieży
+3197|Łowi ryby
+3198|Lepi garnki
+3199|Nosi wodę
+3200|Tańczy na święcie
+3201|Siedzi przy ogniu
+3202|Idzie do ognia
+3203|Odprawia rytuał
+3204|Pali kadzidło na cześć przodków
+3205|Chowa zmarłych
+3206|Gasi pożar
+3207|W podróży z historii: {1}
+3208|Bada nieznane miejsca
+3209|Maluje ścianę jaskini
+3210|Idzie do jaskini
+3211|Łapie oddech ze zmęczenia
+3212|Idzie w odwiedziny ({1})
+3213|Idzie kogoś odwiedzić
+3214| (natchnienie!)
+3215|{1}{2}{3}{4} · wiek {5}
+3216| · Wódz
+3217|{1} · dziecko · wiek {2}
+3218|{1} · niemowlę
+3219| · sędziwy wiek
+3220|{1} · dorosłość za {2} {2:dzień|dni|dni} · {3} ({4})
+3221|{1} · {2} · najlepsze: {3}
+3222|Problem: {1} · {2}
+3223| · zdrowie {1}
+3224| · głód ({1}/3)
+3225| · choroba
+3226| · bez ubrania, marznie
+3227|“{1}” Jeszcze {2} {2:dzień|dni|dni}.
+3228| Ściany są pomalowane: +2 kultury dziennie.
+3229| Ściany są jeszcze puste.
+3230| (Teraz nie ma kamieniarzy.)
+3231|Obóz najeźdźców
+3232|Stąd przychodzą najazdy ({1}, {2} {2:kratka|kratki|kratek} od wioski). Gdy zaatakujesz, obóz chwyci za broń: spodziewaj się {3} {3:obrońcy|obrońców|obrońców}. Jeśli go rozbijesz, zdobędziesz łupy, a najazdy ustaną na długo. Twoi wojownicy: {4}.
+3233| Broń {1:ma|mają|ma} tylko {1} z nich: kijami obozu nie rozbijesz, najpierw zrób broń w warsztacie.
+3234| · TRWA ATAK (jeszcze {1} {1:obrońca|obrońców|obrońców})
+3235|Drzewo
+3236|Krzew z jagodami
+3237|zostało {1} drewna
+3238|{1}, odrośnie za około {2} {2:dzień|dni|dni}{3}
+3239|Spalone
+3240|Ścięte
+3241| (leśnik to przyspiesza)
+3242|zostało {1} kamienia
+3243|zostało {1} · zbieranie daje też nasiona
+3244|{1} {1:jagoda|jagody|jagód} · odrasta
+3245| · ważne
+3246|Do rozbiórki{1}{2}{3}
+3247|: czeka na wolnego mieszkańca
+3248| · zostanie na ziemi: 
+3249|Wzmacnianie: {1} · {2}{3}
+3250|czeka na wolnego mieszkańca
+3251|Ulepszanie: {1} · {2}%
+3252|Przenoszenie
+3253|W budowie
+3254|Mieszkają tu ({1}/{2}): 
+3255|Dla {1} {1:osoby|osób|osób}, pusto
+3256| · dzięki Osiadłemu życiu można ulepszyć do długiego domu
+3257| · można ulepszyć do długiego domu (dla 5 osób)
+3258|Miejsce w całej wiosce: drewno, kamień, jedzenie {1}; inne dobra {2} · {3}{4}
+3259|jest miejsce
+3260| · chroni 50 jedzenia przed zepsuciem
+3261|W budowie: {1}%{2}
+3262|{1} {1:garnek|garnki|garnków} · chroni {2} jedzenia
+3263|{1} {1:narzędzie|narzędzia|narzędzi} ({2} {2:dorosły|dorosłych|dorosłych}) · {3}: na {4} {4:dzień|dni|dni} · praca o {5}% szybsza
+3264| · następne: {1}{2} ({3}): {4}{5}
+3265|, razem {1} {1:sztuka|sztuki|sztuk}
+3266| · {1} {1:strzała|strzały|strzał} do wieży
+3267| · {1} {1:sztuka|sztuki|sztuk} w zapasie
+3268| · ubrania 
+3269|, kożuchy 
+3270| · {1} {1:zbroja|zbroje|zbroi} ({2} {2:wojownik|wojowników|wojowników})
+3271|Łódź stoi przy brzegu: rybak wypływa od wiosny do jesieni.
+3272|Na jego końcu pracuje rybak. Odkrycie Tratwa da łódź.
+3273| · brak rybaka: przydziel go w Zajęciach
+3274|{1} {1:chory|chorych|chorych}, tu leży {2} / {3} · {4} {4:znachor|znachorów|znachorów} · {5}{6}
+3275|: opieka bez ziół pomaga w połowie przypadków
+3276|{1} · {2} {2:leśnik|leśników|leśników}
+3277|{1} · {2} {2:zielarz|zielarzy|zielarzy}{3}
+3278| · zimą zioła nie rosną
+3279| · każde leczenie zużywa 1 zioło
+3280|{1} / {2} opału · do końca zimy potrzeba {3} · {4} · 1 drewna = {5} opału
+3281|{1} {1:osoba rąbie|osoby rąbią|osób rąbie}
+3282|zapas wystarczy
+3283|mało drewna do rąbania
+3284|czeka na rębacza
+3285|{1} · strażnicy: {2} · zasięg 6 kratek
+3286|Brak strzał! 
+3287|Dziedzictwo plemienia jest ukończone. Szczęście +6.
+3288|W studni zostało {1} wody · codziennie przybywa {2}\nNie wywołuje chorób, nawadnia pobliskie pola
+3289|{1} opału na stosie · dziś spali się {2}\ndo końca zimy potrzeba {3}{4}
+3290|: zbuduj drewutnię
+3291|Szczęście +{1} · daje wiedzę co {2} {2:dzień|dni|dni}
+3292|kamieniarz
+3293|rębacz
+3294|zielarz
+3295|młynarz
+3296|piekarz
+3297|leśnik
+3298|tkacz
+3299|hutnik
+3300|zbieracz
+3301|rolnik
+3302|łowca
+3303|rybak
+3304|garncarz
+3305|narzędziarz
+3306|krawiec
+3307|znachor
+3308|pasterz
+3309|strażnik
+3310|szaman
+3311|{1} drewna
+3312|{1} kamienia
+3313|{1} {1:sztabka|sztabki|sztabek} brązu
+3314|Plemię
+3315|Szczegóły
+3316|Automatyczne reguły
+3317|Wydarzenia
+3318|Nazwij wioskę
+3319|Dotknij wydarzenia z pomarańczowym brzegiem, by przenieść tam mapę.
+3320|Atakuj!
+3321|Na pewno?
+3322|Wszyscy do broni
+3323|Ulepsz
+3324|{1} wybierze sobie broń bez rozkazu.
+3325|W warsztacie powstanie {2}, dostaje to {1} ({3}). {4}
+3326|Niech wybierze
+3327|Bez zajęcia
+3328|Dziennik
+3329|Nie śledź
+3330|Śledź
+3331|Wyślij
+3332|Daj zajęcie
+3333|Broń ›
+3334|Zbadaj
+3335|Znasz już wszystkie miejsca, do których można dojść.
+3336|Pomaluj ścianę
+3337|Drużyna w drodze
+3338|Wyślij drużynę
+3339|Odwołaj
+3340|Do broni: trwa
+3341|Ważne
+3342|Oznacz jako ważne
+3343|Także te wokół
+3344|{1} {1:miejsce jest|miejsca są|miejsc jest} teraz najważniejsze.
+3345|W pobliżu nie ma innych.
+3346|Zrób to najpierw
+3347|Jednak zostaw
+3348|{1} zostaje na miejscu.
+3349|ta część
+3350|{1} {1:część|części|części} obok siebie
+3351|Za mało materiałów: {1} na część.
+3352|{1} {1:część zmieni|części zmienią|części zmieni} się na lepsze: {2}.
+3353|Materiałów starczyło na {1} {1:część|części|części} (z {2}), będzie to: {3}.
+3354|Wzmocnij ›
+3355|Przerwij wzmacnianie
+3356|Ulepsz: {1}
+3357|{1} ({2} drewna, {3} kamienia): {4}
+3358|Od teraz na pole idzie {1}. {2}
+3359|Uprawa ›
+3360|Rozmiar
+3361|Daj odpocząć
+3362|Obrzędy ›
+3363|Szaman zaczyna przygotowania, {1}: {2}
+3364|+ Robotnik
+3365|Przenieś
+3366|Anuluj
+3367|Nasiona
+3368|Epos
+3369|Scenariusz
+3370|Pora roku
+3371|Zapasy na zimę
+3372|Psucie się
+3373|Magazyn
+3374|Ubrania
+3375|Zdrowie
+3376|Wiek
+3377|Wojna
+3378|Zwierzęta
+3379|Zagrożenie
+3380|Zmarli
+3381|Natężenie łowów
+3382|Trudność
+3383|Nastrój
+3384|Domy
+3385|ZA MAŁO MIEJSCA
+3386|pożar
+3387|najazd
+3388|Pora roku: {1} · {2}
+3389|Jedzenie: {1}{2}{3} · dziennie zjada się {4} · na {5} {5:dzień|dni|dni}
+3390|{1} surowego mięsa
+3391|{1} suszonego mięsa
+3392| + {1} ziarna i mąki
+3393|Zapasy na zimę: {1} jedzenia {2} · {3} opału {4}
+3394|gotowe
+3395|: porąb na to {1} drewna
+3396|brakuje (masz {1})
+3397|, drewutnia w budowie
+3398|, zbuduj drewutnię
+3399|Psucie się: ~{1} jedzenia dziennie · chronią garnki i sól, suszone mięso się nie psuje
+3400|Magazyn: {1} · na zimę potrzeba {2}, ZA MAŁO MIEJSCA: zbuduj magazyn lub spichlerz
+3401|Magazyn: {1} (drewno, kamień, jedzenie, ziarno) · inne dobra {2}{3}
+3402| · brak miejsca na: 
+3403|Woda: {1} / {2} · dziennie wypija się {3} · {4} {4:studnia|studnie|studni}{5}
+3404| · zimą strumień zamarza
+3405|Ubrania: {1} · Narzędzia: {2} ({3})
+3406|Zdrowie: {1} {1:chory|chorych|chorych} · {2} {2:marznie|marzną|marznie} · {3} {3:zioło lecznicze|zioła lecznicze|ziół leczniczych}
+3407|Materiały: surowe skóry {1} · skóra {2} · tkaniny {3} · wełna {4} · kość {5} · krzemień {6}{7}
+3408| · miedź {1} · brąz {2}
+3409|Wojna: {1}{2}
+3410| · zwierzęta juczne pracują
+3411|Zwierzęta: {1} w zagrodach{2} · {3} słomy · {4} {4:pies|psy|psów}{5}
+3412| ({1} {1:wół|woły|wołów})
+3413| (głodne, nie będą walczyć)
+3414|Domy: {1} {1:osoba ma|osoby mają|osób ma} dom · {2} {2:śpi|śpią|śpi} przy ognisku
+3415|Strzały do wież: {1}
+3416|brak wież
+3417|{1} {1:wieża|wieże|wież}, a w {1:niej|nich|nich} {2} {2:strzała|strzały|strzał} · {3} w warsztacie{4}
+3418| · {1} {1:wieża|wieże|wież} bez strzał!
+3419|Zagrożenie: {1}
+3420|Rozwój: {1} · {2} wiedzy · {3} {3:odkrycie|odkrycia|odkryć}
+3421|Kultura: {1} / {2} (zwycięstwo kultury w epoce brązu) · Wiara: {3}
+3422|jeszcze nie wybrano (Rozwój: Duch przodków)
+3423|Zmarli: {1} do pochówku · {2} {2:cmentarz|cmentarze|cmentarzy}
+3424|Obóz najeźdźców: {1}{2} · {3} {3:pułapka|pułapki|pułapek}
+3425|kierunek {1} (dotknij, by zaatakować)
+3426| · wielki najazd za {1} {1:dzień|dni|dni}
+3427|Natężenie łowów: {1} · {2} {2:chata leśnika|chaty leśników|chat leśników}{3}
+3428| · pożar!
+3429|Trudność: {1} · zagrożenie: {2}
+3430|Epos: {1} · chwała {2}/{3} · {4}/{5} {5:wielkie dzieło|wielkie dzieła|wielkich dzieł}
+3431|Scenariusz: {1} · {2} ({3}/{4}){5}{6}
+3432| · wygrany
+3433| · czas minął
+3434| · {1:został|zostały|zostało} {1} {1:dzień|dni|dni}
+3435|Mapa: {1} · odkryto {2}%
+3436| · są tu ukryte miejsca
+3437|Przygotuj daleką wyprawę
+3438|Wyprawa w drodze
+3439|Daleka wyprawa: 
+3440|zdobyto {1} / {2}
+3441|z ziarnem na {1} {1:dzień|dni|dni}
+3442|na {1} {1:dzień|dni|dni}
+3443|potrzeba {1}
+3444|{1} wody dziennie
+3445|ktoś od jedzenia
+3446|Jesienią dodaj ludzi do jedzenia i drewna na zimę
+3447|Gdy {1} spadnie poniżej {2}, dodaj: {3}
+3448|Zmień nazwę wioski
+3449|Jeszcze nic się nie wydarzyło.
+3450| to teraz przyjaciele.
+3451| · spełnione marzenie: 
+3452|{1} {1:nowa przyjaźń|nowe przyjaźnie|nowych przyjaźni}: {2}{3}.
+3453| i jeszcze {1} {1:para|pary|par}
+3454|Spełniły się marzenia {1} {1:osoby|osób|osób} ({2}): {3}{4}.
+3455| i jeszcze {1} {1:osoba|osoby|osób}
+3456|Mapa
+3457|Sześć osób, jeden ogień. Przeciągaj mapę, rozsuń palce, by przybliżyć. Czas ruszy razem z tobą.
+3458|Aby rosnąć, potrzebujesz chat. Dotknij Budowa w prawym dolnym rogu, wybierz Chatę i postaw ją przy ognisku.
+3459|Mieszkańcy sami zbudują chatę. Otwórz Zajęcia i dodaj kamieniarza przyciskiem +.
+3460|Wytycz pole, by mieć jedzenie (Budowa, potem Pole). Gdy będzie gotowe, przydziel rolnika w Zajęciach.
+3461|Nierąbane drewno nie pali się w ognisku. Zbuduj Drewutnię: rębacz zrobi z drewna opał.
+3462|Jeden nosiwoda to za mało. W Zajęciach odejmij jednego {1} przyciskiem − i dodaj nosiwodę przyciskiem +.
+3463|Dotknij mieszkańca: zobaczysz, co robi, i możesz zmienić mu zajęcie.
+3464|Zimą kończą się jedzenie i opał, a do wioski przychodzą wilki. Otwórz Plemię i sprawdź, czego brakuje.
+3465|Cele dają punkty wiedzy. Dokonaj pierwszego odkrycia w Rozwoju: Zioła lecznicze pomagają na choroby.
+3466|Ostatni krok: przetrwaj pierwszą zimę! Zgromadź jedzenie i opał, dokończ chaty.
+3467|Zbuduj chatę w Budowie.
+3468|Dodaj kamieniarza w Zajęciach.
+3469|Wytycz pole w Budowie.
+3470|Zbuduj drewutnię w Budowie.
+3471|Dodaj nosiwodę w Zajęciach.
+3472|dotknij mieszkańca.
+3473|Otwórz Plemię.
+3474|Otwórz Rozwój.
+3475|Rada · 
+3476|Otwórz Budowę
+3477|Jak to się robi
+3478|Które dobra gdzie powstają. Budynku na czerwono nie ma w wiosce; odkrycia z wyblakłego wiersza jeszcze nie znasz.
+3479| · Rozwój: 
+3480| zostało
+3481|dni
+3482|Każda gotowa linia zmniejsza straty. Do przygotowanej wioski przychodzi mniej najeźdźców.
+3483|Każda brakująca linia ma swoją cenę. Jeśli wszystkie trzy są gotowe, wioska wychodzi z tego bez strat i dostaje nagrodę.
+3484|Zadania
+3485|Zacznij
+3486|Pomiń
+3487|Zamknąć samouczek?
+3488|Później w Menu › Jak to się robi znajdziesz wyjaśnienie wszystkiego. Cele są w panelu Plemię.
+3489|Zostaw samouczek
+3490|Cele
+3491|Porównaj trzy drogi
+3492|Samouczek

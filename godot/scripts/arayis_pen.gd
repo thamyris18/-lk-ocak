@@ -157,7 +157,7 @@ func _bilinen(a: Dictionary) -> void:
 			e.add_child(pip)
 			var el := Stil.yazi(Game.buyuk(Game.Ara.etki_yazi(g, k)), 12, IYI)
 			el.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			e.add_child(Stil.sigdir(el, 12))
+			e.add_child(Stil.sigdir(el, 12) if TranslationServer.get_locale() == "tr" else Stil.sar(el, 12))
 			o.add_child(e)
 		else:
 			o.add_child(Stil.Pips.new(3.0))

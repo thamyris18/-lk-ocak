@@ -2766,7 +2766,7 @@
 2729|sağlam iki yetişkin gerek
 2730|{1} için yola çıktı.  «bul(g.saga.k)»
 2731|oraya yol yok
-2732|{1} kişilik kafile {2}yola çıktı: {3}.  «n; "yeniden " if g.saga.tk.has("don"); YER[s.hk][0]»
+2732|{1} kişilik kafile yola çıktı: {2}.  «n; YER[s.hk][0]»
 2733|Kafile vardı: {1}.  «YER[s.hk][0]»
 2734|Hikâyenin devamı yakında.
 2735|Kafile yolda.
@@ -3953,3 +3953,7 @@
 3904|Öteki dillerin yazısı
 3905|Noto Sans (Google, Adobe) ve Underdog (Sergey Steblina, Jovanny Lemonad)
 3906|Yazı tipleri (OFL 1.1)
+3907|kuzey
+3908|Ufak
+3909|{1} kişilik kafile yeniden yola çıktı: {2}.
+3910|ve

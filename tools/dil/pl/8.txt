@@ -1,0 +1,95 @@
+3812|skóry
+3813|miód
+3814|włókna
+3815|mąka
+3816|strzały
+3817|sól
+3818|cyna
+3819|Język
+3820|niemowlę
+3821|za darmo
+3822|noc
+3823|zapadła noc
+3824|Brak
+3825|brak
+3826| (plemię)
+3827|{1}/{2} {2:poziom|poziomy|poziomów}
+3828|wystarczy {1} jedzenia
+3829|Oddaj {2} ({1}), weź {4} ({3})
+3830|{1} ziarna i mąki
+3831|{1} i {2} tworzą teraz parę.
+3832|choroba
+3833|niebezpieczne
+3834|zagrożenie
+3835|płochliwe
+3836|wystarczy
+3837|brakuje
+3838|gotowe
+3839|potrzeba
+3840|nie wiadomo
+3841|przerwa: 
+3842| (gotowe)
+3843|gotowe
+3844| (w budowie)
+3845|odpoczywa
+3846|Załamanie: 
+3847|Dzikie 
+3848|pełno: 
+3849| (naprawa)
+3850|drwal
+3851|suszarz
+3852|nosiwoda
+3853|wilki
+3854|Nasiona: 
+3855|Baśnie: 
+3856|Cel: 
+3857|Cele:
+3858|Matka 
+3859|matka
+3860|wydarzenie
+3861|Historia
+3862|historia
+3863|w drodze
+3864| w drodze
+3865| potrzebne
+3866| (nasiona)
+3867|Ród: 
+3868|wrze
+3869|Średnio {1}
+3870|Licencja: 
+3871|zwykły nastrój
+3872|dobry nastrój
+3873|zły nastrój
+3874|napięcie
+3875|spokój
+3876|osoba dorosła
+3877|łowy
+3878|łowy i połowy
+3879|zdrowie
+3880| do usunięcia
+3881|zbieranie
+3882|mleko
+3883|bliska osoba
+3884|rodzeństwo
+3885|druga połowa
+3886|karawana
+3887|wyprawa
+3888|pierwszy raz {1}
+3889|pierwsze łowy ({1})
+3890|jagnię
+3891|lis
+3892|bóbr
+3893|ziołami
+3894|miodem
+3895|bez ziół
+3896|Dom
+3897|{1} {1:wół|woły|wołów}
+3898|Koszt
+3899|{1} {1:rolnik|rolnicy|rolników}
+3900|{1} {1:nasiono|nasiona|nasion}
+3901|{1}. raz
+3902|Witaj z powrotem
+3903|Skranji · Font Diner. Dodano tureckie i polskie litery.
+3904|Litery innych języków
+3905|Noto Sans (Google, Adobe) i Underdog (Sergey Steblina, Jovanny Lemonad)
+3906|Kroje pisma (OFL 1.1)

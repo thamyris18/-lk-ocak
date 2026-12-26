@@ -13,8 +13,8 @@
 2864|{1} legno per le riparazioni
 2865|Piena: {1}.
 2866|gli argini hanno fermato la piena
-2867|Gli argini hanno retto! {1} {1:edificio è rimasto|edifici sono rimasti} all'asciutto.
-2868|Il fiume è straripato, gli argini hanno tenuto il villaggio all'asciutto.
+2867|Gli argini hanno retto! {1} {1:edificio|edifici} all'asciutto.
+2868|Il fiume è straripato, ma il villaggio è rimasto asciutto.
 2869|Protegge dalle piene le tre caselle intorno{1}
 2870| ({1} {1:casella bassa|caselle basse})
 2871|: ma questo posto è già alto, costruisci vicino al fiume
@@ -25,7 +25,7 @@
 2876|Assegna un erborista.
 2877|Costruisci una Capanna erbe.
 2878|{1} ha curato {2} {3}.
-2879|Guarigione grazie a {1}.
+2879|Merito della cura: {1}.
 2880|{1} / {2} {2:erba|erbe}
 2881|Inverno duro
 2882|Gli uccelli sono partiti presto, il pelo degli animali è folto. Gli anziani si aspettano un inverno molto duro.
@@ -64,9 +64,9 @@
 2915|Erbe curative
 2916|Aggiungi erboristi; se non c'è posto, costruisci una Capanna erbe.
 2917|Letti liberi
-2918|Nelle capanne affollate la malattia si diffonde
-2919|Costruisci capanne o migliorale in case lunghe.
-2920|I topi mangiano il grano lasciato all'aperto
+2918|Capanne affollate: il male si diffonde
+2919|Costruisci capanne o case lunghe.
+2920|I topi mangiano il grano all'aperto
 2921|Aggiungi vasai.
 2922|I topi entrano nei magazzini a terra
 2923|Tocca un magazzino e trasformalo in granaio.
@@ -75,8 +75,8 @@
 2926|Cani
 2927|Non c'è nessuno che scacci i topi
 2928|Ogni casa di caccia alleva un cane.
-2929|Il cibo crudo viene rosicchiato
-2930|Aggiungi essiccatori: la carne secca sta appesa, fuori portata.
+2929|I topi rodono il cibo crudo
+2930|Aggiungi essiccatori: la carne secca sta appesa in alto.
 2931|Combattenti
 2932|Arrivano più predoni e bruciano un edificio
 2933|Aggiungi cacciatori (costruisci una casa di caccia se non c'è posto) o una guardia per la torre.
@@ -98,13 +98,13 @@
 2949|Non abbiamo abbastanza beni per questo: possiamo solo resistere.
 2950|{1} legno e legna bagnati
 2951|{1} cibo gelato
-2952|{1} {1:persona si è ammalata|persone si sono ammalate}
+2952|{1} {1:persona malata|persone malate}
 2953|{1} acqua asciugata
 2954|{1} {1:campo seccato|campi seccati}
 2955|{1} cibo perduto
 2956|{1} {1:persona malata|persone malate}
-2957|I predoni hanno appiccato il fuoco. In fiamme: {1}! Spegnetelo!
-2958|Si è ammalato in tempi duri.
+2957|I predoni appiccano il fuoco, in fiamme: {1}! Spegnetelo!
+2958|Malattia nei tempi duri.
 2959|Progresso
 2960|Scoperte
 2961|Ricerche
@@ -124,12 +124,12 @@
 2975|Disponibile ora
 2976|Sapere insufficiente ({1}/{2})
 2977|Manca una condizione
-2978|Nelle ere successive
+2978|Nelle prossime ere
 2979|\n\nServe prima: {1}{2}
 2980| (imparata)
 2981|\nAlmeno {1} {1:scoperta|scoperte} di quest'era ({2}/{3})
 2982|\n\nPer entrare nell'era:
-2983|\nIl villaggio è pronto, tutte le condizioni sono soddisfatte.
+2983|\nIl villaggio è pronto, ogni condizione è a posto.
 2984|\nPronto: 
 2985|Il villaggio
 2986| · {1} rame
@@ -170,7 +170,7 @@
 3022|tocca dentro
 3023|disegna un'area
 3024|Lavori
-3025|Lavori divisi da soli
+3025|Si dividono da soli
 3026|Ora il villaggio si divide il lavoro da solo. Tu scegli solo la priorità.
 3027|Ora assegni di nuovo tu i lavori.
 3028| Serve: {1}.
@@ -189,7 +189,7 @@
 3042|Più abitanti a riposo (costruzione), e legno e pietra.
 3043|Più cacciatori, guardie per le torri.
 3044|{1}/{2} {2:posto|posti}
-3045|Nascondi lavori bloccati
+3045|Nascondi i bloccati
 3046|{1} {1:lavoro che si apre|lavori che si aprono} con il loro edificio
 3047|A riposo: {1}
 3048| Si spegne se cambi i lavori a mano.
@@ -215,11 +215,11 @@
 3068|in preparazione {1}%
 3069|{1} {2} da mietere
 3070|in attesa del raccolto
-3071|coltura cresciuta al {1}%
+3071|coltura al {1}%
 3072|inverno: si semina in primavera
 3073|SENZA SEMI: raccogli piante selvatiche o compra dal mercante
 3074|in attesa della semina
-3075|assegna contadini per seminare
+3075|assegna contadini
 3076|terra {1}%{2}
 3077|, irrigato
 3078|Fatto
@@ -270,7 +270,7 @@
 3123|Non c'è più posto: costruisci capanne e il villaggio crescerà.
 3124|Umore {1}/100
 3125|Gli abitanti felici lavorano in fretta, quelli infelici piano. {1}
-3126|Basso: gli abitanti infelici possono andarsene.
+3126|Basso: chi è infelice può andarsene.
 3127|Anno {1}, giorno {2}
 3128|{1}: ancora {2} {2:giorno|giorni}
 3129|Tempo sereno
@@ -302,7 +302,7 @@
 3155|Scuoia la preda
 3156|Carica
 3157|Porta frecce alla torre
-3158|Va a prendere frecce per la torre
+3158|Va a prendere frecce
 3159|Pianta un alberello
 3160|Va a piantare un alberello
 3161|Va al giacimento: {1}
@@ -377,7 +377,7 @@
 3230| (Ora non ci sono spaccapietre.)
 3231|Campo dei predoni
 3232|Le razzie vengono da qui ({1}, a {2} {2:casella|caselle} dal villaggio). Se attacchi, il campo prende le armi: aspettati {3} {3:difensore|difensori}. Se lo disperdi ottieni un bottino e le razzie si fermano a lungo. I tuoi combattenti: {4}.
-3233| Con armi vere: solo {1}. Con i bastoni non si disperde un campo, prima fai fare armi nell'officina.
+3233| Con armi vere solo {1}: con i bastoni non si disperde un campo, prima fai fare armi nell'officina.
 3234| · ATTACCO IN CORSO ({1:resta|restano} {1} {1:difensore|difensori})
 3235|Albero
 3236|Cespuglio di bacche
@@ -462,10 +462,10 @@
 3315|Dettagli
 3316|Regole automatiche
 3317|Eventi
-3318|Dai un nome al villaggio
+3318|Nomina il villaggio
 3319|Tocca un evento con il bordo arancione per spostare lì la mappa.
 3320|Attacca!
-3321|Vuoi farlo davvero?
+3321|Vuoi davvero?
 3322|Tutti alle armi
 3323|Migliora
 3324|{1} sceglierà da sé la propria arma.
@@ -489,7 +489,7 @@
 3342|Dai priorità
 3343|Anche quelli intorno
 3344|{1} {1:risorsa ora ha|risorse ora hanno} priorità.
-3345|Non ce ne sono altri intorno.
+3345|Nessun altro intorno.
 3346|Prima questo
 3347|Non smontare più
 3348|{1}: resta al suo posto.
@@ -507,7 +507,7 @@
 3360|Misura
 3361|Fai riposare
 3362|Riti ›
-3363|Lo sciamano prepara: {1}. {2}
+3363|Lo sciamano prepara {1}: {2}
 3364|+ Addetto
 3365|Sposta
 3366|Annulla
@@ -533,7 +533,7 @@
 3386|incendio
 3387|razzia
 3388|Stagione: {1} · {2}
-3389|Cibo: {1}{2}{3} · se ne mangia {4} al giorno · basta per {5} {5:giorno|giorni}
+3389|Cibo: {1}{2}{3} · {4} al giorno · basta per {5} {5:giorno|giorni}
 3390|{1} carne cruda
 3391|{1} carne secca
 3392| + {1} grano e farina
@@ -585,15 +585,15 @@
 3438|Spedizione in viaggio
 3439|Spedizione lontana: 
 3440|{1} / {2} ottenuti
-3441|con il grano {1} {1:giorno|giorni}
+3441|col grano {1} {1:giorno|giorni}
 3442|basta per {1} {1:giorno|giorni}
 3443|ne servono {1}
-3444|{1} acqua al giorno
+3444|{1} al giorno
 3445|addetto al cibo
 3446|In autunno aggiungi addetti a cibo e legno per l'inverno
 3447|Se {1} scende sotto {2}, aggiungi: {3}
 3448|Cambia nome al villaggio
-3449|Ancora nessun evento.
+3449|Nessun evento.
 3450| fanno amicizia.
 3451| vede realizzarsi un sogno: 
 3452|{1} {1:nuova amicizia|nuove amicizie}: {2}{3}.
@@ -601,7 +601,7 @@
 3454|Si {1:avvera il sogno|avverano i sogni} di {1} {1:persona|persone} ({2}): {3}{4}.
 3455| e {1} {1:altra persona|altre persone}
 3456|Mappa
-3457|Sei persone, un fuoco. Trascina la mappa, usa due dita per ingrandire. Il tempo parte quando lo decidi tu.
+3457|Sei persone, un fuoco. Trascina la mappa, usa due dita per ingrandire. Il tempo parte quando vuoi.
 3458|Per crescere servono capanne. Tocca Edifici in basso a destra, scegli Capanna e mettila vicino al focolare.
 3459|Gli abitanti costruiscono da soli la capanna. Apri Lavori e aggiungi uno spaccapietre con +.
 3460|Apri un campo per il cibo (Edifici, poi Campo). Quando è pronto assegna un contadino in Lavori.
@@ -611,10 +611,10 @@
 3464|D'inverno cibo e legna calano e arrivano i lupi. Apri Tribù e guarda cosa manca.
 3465|Gli obiettivi danno punti di sapere. Impara la prima scoperta in Progresso: Erbe curative aiuta contro le malattie.
 3466|Ultimo passo: supera il primo inverno! Accumula cibo e legna, finisci le capanne.
-3467|Costruisci una capanna da Edifici.
+3467|Crea una capanna da Edifici.
 3468|Aggiungi uno spaccapietre in Lavori.
-3469|Costruisci un campo da Edifici.
-3470|Costruisci una legnaia da Edifici.
+3469|Crea un campo da Edifici.
+3470|Crea una legnaia da Edifici.
 3471|Aggiungi un acquaiolo in Lavori.
 3472|tocca un abitante.
 3473|Apri Tribù.

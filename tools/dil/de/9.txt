@@ -1,0 +1,4 @@
+3907|Norden
+3908|Klein
+3909|Ein Trupp ({1} {1:Person|Personen}) bricht wieder auf: {2}.
+3910|und
