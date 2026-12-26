@@ -110,6 +110,20 @@ func _draw() -> void:
 				var tf := 1.0 + 0.06 * sin(rt * 6.0 + tb.id) + 0.04 * sin(rt * 11.0)
 				_glow(tq, 130 * tf, Color(1.0, 0.52, 0.2, 0.45 * dark))
 				_glow(tq + Vector2(0, -4), 34 * tf, Color(1.0, 0.82, 0.5, 0.5 * dark))
+		# yavru köylerin ocağı ve bitmiş ata tapınağının ateşi (kullanıcı istedi; komşu köylerle aynı ölçü)
+		for ky in g.imece.koy:
+			var yq := Game.iso(ky.i + 0.5, ky.j + 0.5)
+			if ky.kopuk or not vr.has_point(yq):
+				continue
+			var yf := 1.0 + 0.06 * sin(rt * 6.0 + ky.i) + 0.04 * sin(rt * 11.0)
+			_glow(yq, 130 * yf, Color(1.0, 0.52, 0.2, 0.45 * dark))
+			_glow(yq + Vector2(0, -4), 34 * yf, Color(1.0, 0.82, 0.5, 0.5 * dark))
+		if g.Ime.tap_ev(g) >= 4:
+			var aq := Game.iso(g.imece.tap.i + 0.5, g.imece.tap.j + 0.5)
+			if vr.has_point(aq):
+				var af := 1.0 + 0.06 * sin(rt * 6.5) + 0.04 * sin(rt * 12.0)
+				_glow(aq + Vector2(0, -8), 110 * af, Color(1.0, 0.52, 0.2, 0.45 * dark))
+				_glow(aq + Vector2(0, -12), 28 * af, Color(1.0, 0.82, 0.5, 0.5 * dark))
 	if on and g.camp != null and g.is_seen(g.camp.x, g.camp.y):
 		var cq := Game.iso(g.camp.x, g.camp.y)
 		if vr.has_point(cq):
