@@ -242,3 +242,4 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Su** (`water.gdshader`): dalga yüksekliği `dalga()`, eğimden ışık, kıyı yansıması; akarsuda dalgalar akış boyunca uzar.
 - Yeni tek resim eklerken `.import` dosyası komşu resimden kopyalanır (uid, path, dest_files satırları silinir), sonra `--import`.
 - **Köylü sayfasının boyu öteki sayfalardan farklı kalmalı** (4092): keskinlik süzgeci hareketli sayfayı yüksekliğinden tanır (`keskin.gdshader` `canli`); paketleyici bunu sağlar, `arayuz_test` denetler.
+- **Akıncı dizilişini değiştirince denge ölçülür:** yan yana durunca hasar bölünüp akın kolaylaşmıştı (ölüm 2,7 → 0,3). `BIRLIK`, `VUR_R`, `DAG` (game.gd) eski zorluğu geri verir; ölçüm: `tests/akin_olc.gd -- <kayıt> <ilk tohum> <adet> alarm` (aynı köye aynı akın, eski ve yeni kod karşılaştırılır).
