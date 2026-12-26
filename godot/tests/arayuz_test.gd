@@ -270,6 +270,16 @@ func senaryo() -> void:
 	var r1: bool = m.renk_l != null and m.renk_l.visible and m.renk_l.layer > ui.layer
 	m.cfg_set("renk", false)
 	ok.append(["renk yardımı arayüzün üstünde açılır, kapanır", r0 and r1 and not m.renk_l.visible])
+	# aynı yere düşen "+N"ler üst üste binmez, uzaktakine dokunulmaz
+	var fx0: Array = m.g.fx
+	var pf: Array = [["w", 60.0], ["s", 60.4], ["berry", 59.8], ["w", 80.0]].map(func(q): return {"k": "pop", "x": q[1], "y": 60.0, "r": q[0], "n": 1, "t": m.view.rt, "g": 0.0})
+	m.g.fx = pf
+	for e in pf:
+		e.yk = m.view._pop_yer(e)
+	var py: Array = pf.slice(0, 3).map(func(e): return Game.iso(e.x, e.y).y - float(e.yk))
+	py.sort()
+	ok.append(["üst üste gelen +N yazıları ayrılır %s" % [py], py[1] - py[0] >= 15.0 and py[2] - py[1] >= 15.0 and float(pf[3].yk) == 0.0])
+	m.g.fx = fx0
 	# netlik süzgeci: harita kayarken yumuşar, durunca netleşir; dört noktalı okuma yalnız hareketli sayfalarda (boyundan tanınır)
 	var kp: Vector2 = m.cam.position
 	m._netlik(0.016)
@@ -627,6 +637,12 @@ func _oyku(m) -> void:
 	ko.x = fk.i + 3.5
 	ko.y = fk.j + 3.5
 	ko.path = [Vector2(ko.x + 6.0, ko.y)]
+	var yerler := {}   # ötekiler rastlantıyla yanına düşüp seçilmesin
+	for oq in g.vil:
+		if not is_same(oq, ko):
+			yerler[oq.id] = Vector2(oq.x, oq.y)
+			oq.x = ko.x - 30.0
+			oq.y = ko.y - 30.0
 	var yn: Vector2 = (Game.iso(1.0, 0.0) - Game.iso(0.0, 0.0)).normalized()
 	var ekr := func(geri: float) -> Vector2:   # köylünün geri piksel arkasının ekrandaki yeri
 		return m.get_viewport().get_canvas_transform() * (m.view.vil_nerede(ko) - Vector2(0, 14) - yn * geri)
@@ -652,6 +668,10 @@ func _oyku(m) -> void:
 	ko.x += 3.0
 	fare.call(false)
 	ok.append(["basıldığı anda oradaki köylü seçilir, uzun basınca da onu anlatır (%s)" % yz.get_slice("\n", 0), is_same(m.view.sel, ko) and yz.begins_with(ko.name)])
+	for oq in g.vil:
+		if yerler.has(oq.id):
+			oq.x = yerler[oq.id].x
+			oq.y = yerler[oq.id].y
 	m.view.sel = null
 	m.last_tap_t = -1000
 	fare.call(true)

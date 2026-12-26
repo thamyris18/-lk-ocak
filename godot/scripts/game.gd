@@ -201,7 +201,7 @@ const TECH := [
 const ERA := [
 	{"n": "Avcı-toplayıcılar", "d": "Toplama %25 hızlı, av %25 bol; tarlalar yabani tahıl, az verir."},
 	{"n": "Yerleşmeye başlayanlar", "d": "Toplama %10 hızlı, av %25 bol, balık 4; tarlalar biraz daha iyi."},
-	{"n": "Çiftçiler ve çobanlar", "d": "Tarlalar tam verir; ağıl ve saban köyü besler. Toplama ve av olağan."},
+	{"n": "Çiftçiler ve çobanlar", "d": "Tarlalar tam verir; ağıl ve saban köyü besler. Toplama ve avın ek bolluğu biter."},
 	{"n": "Madenciler ve tüccarlar", "d": "Taş kırma %25 hızlı, tüccar iki kat sık gelir; tarlalar tam verir."},
 	{"n": "Zanaatkârlar ve savaşçılar", "d": "Bütün işler %10 hızlı, taş kırma hızlı, tüccar sık gelir ve kalay getirir."},
 ]

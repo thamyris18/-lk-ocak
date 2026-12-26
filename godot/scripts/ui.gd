@@ -769,6 +769,10 @@ func _make_theme() -> Theme:
 			sb.content_margin_right = 3
 			sb.content_margin_top = 3
 			sb.content_margin_bottom = 3
+			if bar == "VScrollBar":   # yanındaki düğmeye değmesin: solunda görünmez 4 birimlik boşluk
+				sb.border_width_left = 4
+				sb.border_color = Color(0, 0, 0, 0)
+				sb.content_margin_left = 7
 			th.set_stylebox(st, bar, sb)
 	th.set_color("font_color", "Button", INK)
 	th.set_color("font_hover_color", "Button", INK)
@@ -3954,7 +3958,7 @@ func show_age(a: int) -> void:
 		y.custom_minimum_size = Vector2(60, 0)
 		v.add_child(y)
 		age_f.add_child(v)
-	age_d.text = "%d kişi, %d kış. Artık %s: %s" % [g.vil.size(), g.day / (Game.SDAYS * 4), Game.ERA[a].n.to_lower(), Game.ERA[a].d]
+	age_d.text = "%d kişi, %d kış. Yeni yaşam: %s. %s" % [g.vil.size(), g.day / (Game.SDAYS * 4), Game.ERA[a].n.to_lower(), Game.ERA[a].d]
 	var son := "%d yenilik daha Gelişim'de. " % (acilan.size() - 6) if acilan.size() > 6 else ""
 	if a == 3:
 		son += "Komşularla ticaret ve ittifak artık mümkün."
@@ -5908,13 +5912,17 @@ func _cfg_row(t: String, opts: Array, cur: int, f: Callable) -> void:
 		a.button_pressed = cur == 1
 		a.pressed.connect(func(): f.call(a.button_pressed))
 		r.add_child(a)
+	else:
+		var ara := Control.new()   # ad ile ilk seçenek arasında
+		ara.custom_minimum_size = Vector2(6, 0)
+		r.add_child(ara)
 	for k in opts.size():
 		var b := _button(opts[k])
 		b.toggle_mode = true
 		b.button_pressed = k == cur
 		b.custom_minimum_size = Vector2(44, 44)
 		b.add_theme_font_size_override("font_size", 14)
-		Stil.giydir(b, "sekme", [7, 4, 7, 6])
+		Stil.giydir(b, "sekme", [7, 4, 7, 6] if opts.size() < 4 else [5, 4, 5, 6])   # dört seçenek adına yapışmasın
 		var kk: int = k
 		b.pressed.connect(func(): f.call(kk); render_cfg.call_deferred())   # basılan düğme kendi sinyali içinde silinmesin
 		r.add_child(b)

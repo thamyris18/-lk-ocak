@@ -321,14 +321,14 @@ func _detail() -> void:
 		var rq: Array = g.age_reqs(x)
 		if not rq.is_empty():
 			var olan := []
-			txt += "\n\nKöyün hazır olması gerekenler:"
+			txt += "\n\nÇağa geçmek için:"
 			for q in rq:
 				if q[1]:
 					olan.append(q[0])
 				else:
 					txt += "\n• %s: %d/%d" % [q[0], q[2], q[3]]
 			if not olan.is_empty():
-				txt += "\nTamam: " + ", ".join(olan)
+				txt += ("\nKöy hazır: " if olan.size() == rq.size() else "\nHazır olanlar: ") + ", ".join(olan)
 	if s == 3:
 		var why: String = g.tech_why(x)
 		if why != "" and not why.begins_with("Köy henüz"):

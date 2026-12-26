@@ -1567,7 +1567,7 @@ func rig_pose(v: Dictionary) -> Array:
 	return ["walk" if walking else "idle", "", walking]
 
 func draw_vil(v: Dictionary, p: Vector2) -> void:
-	var pre := "" if lod else rig_prefix(v)
+	var pre := rig_prefix(v)   # uzaktan da giyinik: eski tek parça resimlerde herkes çıplak ve aynı kahverengiydi
 	if pre != "":
 		draw_vil_rig(v, p, pre)
 		return
@@ -1928,7 +1928,7 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	var mic2 := _mind_icon(v)
 	if mic2 != "" and not lod:
 		minds.append([top + Vector2(10, -17 if v.sick or v.cold else -10), mic2])
-	if v.role != "" and not v.child:
+	if v.role != "" and not v.child and not lod:   # uzakta giysinin rengi yeter, yüz nokta köyü boğar
 		badges.append([top + Vector2(-9 * (1 if v.face >= 0 else -1) - 2, 4), _rozet_rengi(v.role)])
 		if g.blocked(v) != "":
 			warns.append(top + Vector2(0, -9))
@@ -3496,6 +3496,24 @@ func draw_ambient(vr: Rect2) -> void:
 
 const POPI := {"et": "ik_et", "ke": "ik_ke", "hd": "ik_hd", "b": "ik_b", "fl": "ik_fl", "cu": "ik_cu", "tz": "ik_tz", "km": "ik_km", "bk": "ik_bk", "tn": "ik_tn", "ok": "ik_okd", "sm": "ik_sm", "w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ik_h", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot", "ta": "ik_ta", "un": "ik_un", "ek": "ik_ekmek"}
 
+## yeni "+N" yanındaki başka bir "+N"nin üstüne binmesin: boş yer bulana kadar yukarı kayar
+func _pop_yer(e: Dictionary) -> float:
+	var p := Game.iso(e.x, e.y)
+	var yk := 0.0
+	for tur in 5:
+		var dolu := false
+		for o in g.fx:
+			if o.k != "pop" or not o.has("yk") or is_same(o, e):
+				continue
+			var q := Game.iso(o.x, o.y)
+			var fark: float = (p.y - yk) - (q.y - float(o.yk) - (rt - float(o.t)) * 20.0)
+			if absf(p.x - q.x) < 38.0 and absf(fark) < 15.0:
+				yk += fark + 15.5
+				dolu = true
+		if not dolu:
+			break
+	return yk
+
 ## geri bildirim: depoya bırakılan malın üstünde "+N", biten binada toz halkası ve parıltı
 func draw_fx() -> void:
 	if g.fx.is_empty() or temiz:
@@ -3509,10 +3527,12 @@ func draw_fx() -> void:
 			if age > 1.3:
 				g.fx.erase(e)
 				continue
+			if not e.has("yk"):
+				e.yk = _pop_yer(e)
 			if lod:
 				continue
 			var a := clampf(1.3 - age, 0.0, 1.0) * clampf(age * 6.0, 0.0, 1.0)
-			var p := Game.iso(e.x, e.y) + Vector2(0, -36.0 - age * 20.0)
+			var p := Game.iso(e.x, e.y) + Vector2(0, -36.0 - e.yk - age * 20.0)
 			var txt := "+%d" % e.n
 			var col := Color(0.55, 0.8, 1.0, a) if e.r == "wa" else Color(1.0, 0.93, 0.75, a)
 			var ic: String = POPI.get(e.r, "")
