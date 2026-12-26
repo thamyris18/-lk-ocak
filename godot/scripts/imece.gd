@@ -475,9 +475,38 @@ static func _ayir(g, v: Dictionary) -> void:
 		g.want[v.role] = maxi(0, int(g.want.get(v.role, 0)) - 1)
 	v.role = ""
 
-static func _yuru(g, i0: int, j0: int, i1: int, j1: int, kid := -1) -> bool:
+## (i,j) yakınında, (hi,hj) yerine dışarıdan gidilebilen en yakın boş kare: kalabalık köyde ocağın çevresi
+## evlerle kapalıdır, kervan oradan yola çıkamıyor ve haritada hiç görünmüyordu
+static func kapi(g, i: int, j: int, hi: int, hj: int, atla := 0) -> Vector2i:
+	for r in range(0, 22):
+		var hal: Array[Vector2i] = []
+		for dj in range(-r, r + 1):
+			for di in range(-r, r + 1):
+				if maxi(absi(di), absi(dj)) == r and g.inb(i + di, j + dj) and g.bld_at[(j + dj) * g.N + i + di] == null and g._ok(0, i + di, j + dj):
+					hal.append(Vector2i(i + di, j + dj))
+		hal.sort_custom(func(a, b): return Vector2(a.x - hi, a.y - hj).length_squared() < Vector2(b.x - hi, b.y - hj).length_squared())
+		for c in hal:
+			if g.astar(c.x, c.y, hi, hj, 0, false, false) != null:
+				if atla <= 0:
+					return c
+				atla -= 1
+				break   # ikinci kervan bir halka dışarıdan çıkar
+	return Vector2i(-1, -1)
+
+static func _yuru(g, i0: int, j0: int, i1: int, j1: int, kid := -1, atla := 0) -> bool:
 	if g.caravans.size() >= 6:
 		return false
+	var f: Dictionary = g.fire()      # hangi uç bizim köyde?
+	if absi(i0 - f.i) + absi(j0 - f.j) < absi(i1 - f.i) + absi(j1 - f.j):
+		var k := kapi(g, i0, j0, i1, j1, atla)
+		if k.x >= 0:
+			i0 = k.x
+			j0 = k.y
+	else:
+		var k := kapi(g, i1, j1, i0, j0, atla)
+		if k.x >= 0:
+			i1 = k.x
+			j1 = k.y
 	var p = g.astar(i0, j0, i1, j1, 0, false, false)
 	if p == null or p.is_empty() or p.size() > 400:
 		return false
@@ -616,7 +645,7 @@ static func goc(g) -> String:
 	g.reveal(s.i + 0.5, s.j + 0.5, 8)
 	var f: Dictionary = g.fire()
 	_yuru(g, f.i + 1, f.j + 1, s.i, s.j)
-	_yuru(g, f.i, f.j + 2, s.i, s.j)
+	_yuru(g, f.i + 1, f.j + 1, s.i, s.j, -1, 1)
 	g.cult += 150.0
 	g.add_mood(4, 4)
 	g.assign_roles()

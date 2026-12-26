@@ -4542,6 +4542,21 @@ func _imece(ok: Array) -> void:
 	var yk: int = Game.Ime.yuk(g, "ta", 1)
 	var w: String = Game.Ime.kerv_basla(g, h[0].h, "ta", 1, "dost")
 	ok.append(["kervan çıkar %s" % w, w == "" and g.vil.size() == n0 - 8 and ta0 - int(g.st.ta) == yk])
+	# ocağın çevresi evlerle kapalıyken de kervan haritada yola çıkar
+	var hk := _koy(1, 20)
+	var hf: Dictionary = hk.fire()
+	for r in [1, 2]:
+		for dj in range(-r, r + 1):
+			for di in range(-r, r + 1):
+				if maxi(absi(di), absi(dj)) == r and hk.bld_at[(hf.j + dj) * Game.N + hf.i + di] == null:
+					hk.add_bld("hut", hf.i + di, hf.j + dj, true)
+	var hy := 0
+	var he := 0
+	for tb in hk.tribes:
+		he += 1 if hk.astar(hf.i + 1, hf.j + 1, tb.i, tb.j, 0, false, false) != null else 0
+		hk.caravans.clear()
+		hy += 1 if Game.Ime._yuru(hk, hf.i + 1, hf.j + 1, tb.i, tb.j) and Game.Ime._yuru(hk, tb.i, tb.j, hf.i + 1, hf.j + 1) else 0
+	ok.append(["çevresi kapalı ocaktan kervan yola çıkar ve döner (%d/%d, düz yolla %d)" % [hy, hk.tribes.size(), he], hy > 0 and hy > he])
 	ok.append(["aynı yere ikinci kervan olmaz", Game.Ime.kerv_neden(g, h[0].h, "ta", 0) != ""])
 	ok.append(["yoldakiler sayılır", g.uzaktakiler().size() == 8])
 	# kayıt: kervan yoldayken kaydet, aç

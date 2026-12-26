@@ -2578,6 +2578,14 @@ func banner(p: Vector2, h: float, w: float, th: float, col: Color, dir := 1.0) -
 			var n := k * 2
 			idx.append_array([n - 2, n - 1, n, n - 1, n + 1, n])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
+	var ust := PackedVector2Array()      # kenar yumuşatma: üçgenler basamaklı görünüyordu
+	var alt := PackedVector2Array()
+	for k in 7:
+		ust.append(pts[k * 2])
+		alt.append(pts[k * 2 + 1])
+	alt.reverse()
+	ust.append_array(alt)
+	draw_polyline(ust, col.darkened(0.18), 0.7, true)
 
 
 func draw_arrows() -> void:
@@ -2800,6 +2808,7 @@ func draw_tribe(tb: Dictionary, p: Vector2) -> void:
 func _tribe_mid(tb: Dictionary, p: Vector2, col: Color) -> void:
 	spr("b_fire", p + Vector2(0, 4), 0.9)
 	flame(p + Vector2(0, 0), 0.5, float(tb.id) * 1.7)
+	ocak_halki(p + Vector2(0, 4), 1 if g.is_night() else 3, int(tb.i) + int(tb.id))
 	var q := p + Vector2(16, -2)
 	if tb.att == "savas" and SP.has("camp_pole"):
 		spr("camp_pole", q + Vector2(14, -4), 0.9)
@@ -2859,11 +2868,10 @@ func _yavru_ciz(m: Dictionary, p: Vector2) -> void:
 		L.append([o.x + o.y, 0, Game.iso(o.x, o.y) - Game.iso(0, 0), q])
 	if int(m.sv) >= 2:
 		L.append([0.6, 1, Game.iso(1.7, 2.2) - Game.iso(0, 0), 0])
+	if int(m.sv) >= 3:
+		L.append([-1.2, 4, Game.iso(-2.6, 1.4) - Game.iso(0, 0), 0])
 	L.append([0.05, 2, Vector2(0, 3), 0])
-	var gece: bool = g.is_night()
-	for q in 1 if gece else 2 + int(m.sv):      # köylüler ocağın çevresinde
-		var u := Vector2.from_angle(q * 2.1 + m.i) * 0.95
-		L.append([u.x + u.y, 3, Game.iso(u.x, u.y) - Game.iso(0, 0), q])
+	L.append([0.06, 3, Vector2.ZERO, 0])
 	L.sort_custom(func(a, b): return a[0] < b[0])
 	for e in L:
 		var r: Vector2 = p + e[2]
@@ -2871,6 +2879,8 @@ func _yavru_ciz(m: Dictionary, p: Vector2) -> void:
 			0:
 				var v := "%s_v%d" % [hn, (e[3] + int(m.i)) % 4]
 				spr(v if SP.has(v) else hn, r + Vector2(0, 4), 0.82)
+				if not lod and not m.kopuk and e[3] % 2 == 0:
+					smoke(r + Vector2(5, -30), m.i * 0.37 + e[3] * 1.3, 0.8)
 			1:
 				spr(age_sp("store"), r + Vector2(0, 4), 0.8)
 			2:
@@ -2879,11 +2889,23 @@ func _yavru_ciz(m: Dictionary, p: Vector2) -> void:
 					flame(r + Vector2(0, -3), 0.5, float(m.i))
 				banner(r + Vector2(17, -4), 52.0, 19.0, 11.0, Color("e8a33c") if not m.kopuk else Color("8a7f72"))
 			3:
-				var P := Rig.pose(["sit", "idle", "bend", "idle", "sit"][e[3]], rt * 0.8 + e[3] * 1.7)
-				ellipse(r + Vector2(0, 1), 7, 3, SHADOW)
-				if e[3] % 4 == 0:
-					spr("tabure", r + Vector2(0.6, 0))
-				Rig.draw(self, atlas2, SP, _look("f" if e[3] % 2 == 1 else "m", e[3] + int(m.j)), P, r, 1.0 if e[2].x < 0 else -1.0, 1.0, Color.WHITE, "", 1.4)
+				ocak_halki(p + Vector2(0, 3), 1 if g.is_night() else 2 + int(m.sv), int(m.i) + int(m.j))
+			4:
+				spr(age_sp("rack"), r + Vector2(0, 4), 0.78)
+
+## uzak köylerin ocağı başındakiler: iki yanda duranlar, önde oturanlar (arkadaki kulübenin kapısı açık kalır)
+const HALK_YER := [[-31, 4, "idle"], [30, 7, "idle"], [-19, 19, "sit"], [17, 21, "sit"], [-46, 14, "idle"]]
+func ocak_halki(p: Vector2, n: int, tohum: int) -> void:
+	if lod:
+		return
+	for q in mini(n, HALK_YER.size()):
+		var y: Array = HALK_YER[(q + (2 if n == 1 else 0)) % HALK_YER.size()]
+		var r := p + Vector2(y[0], y[1])
+		var kim := tohum * 7 + q * 3
+		ellipse(r + Vector2(0, 1), 7, 3, SHADOW)
+		if y[2] == "sit":
+			spr("tabure", r + Vector2(0.6, 0))
+		Rig.draw(self, atlas2, SP, _look("f" if (kim + q) % 2 == 1 else "m", kim), Rig.pose(y[2], rt * 0.8 + q * 1.7), r, 1.0 if y[0] < 0 else -1.0, 1.0, Color.WHITE, "", 1.4)
 
 ## hikâyelerin haritadaki yerleri
 func draw_mark(m: Dictionary, p: Vector2) -> void:
@@ -3196,23 +3218,45 @@ func draw_market(b: Dictionary, p: Vector2, prog: float, s: int) -> void:
 	sprite_bld(b, p, prog, s, "market", 44)
 
 ## kervan: iki yolcu, yük ve kabile renginde bayrak; resim (cv_walk0..3) varsa o
+var _kerv_no := 0
+## yoldaki kervan: önde asalı kılavuz, ortada yük atı (semerinde köyün flaması), arkada sırtı yüklü yardımcı;
+## yolun yönünde dizilirler, köşede savrulmadan dönerler
 func draw_caravan(c: Dictionary, p: Vector2) -> void:
-	var fl: bool = int(c.face) < 0
-	if SP.has("cv_walk0"):
-		var fr := 0 if c.path.is_empty() else int(c.an * 6.0) % 4
-		ellipse(p + Vector2(0, 1), 18, 5, SHADOW)
-		spr("cv_walk%d" % fr, p, 1.0, fl)
-		return
-	# önde iki yolcu, arkada sürükledikleri yüklü kızak, kabilenin renginde flama
-	var dx := -1.0 if fl else 1.0
-	ellipse(p + Vector2(2, 1), 24, 5, SHADOW)
-	spr("yuk", p + Vector2(-11 * dx, 2), 0.9, fl)
 	var go: bool = not c.path.is_empty()
-	var ek := {"yon": yon_bul(Game.iso_v(c.path[0]) - p) if go else 0}
-	for q in 2:
-		var P := Rig.pose(("elder" if q == 1 else "walk") if go else "idle", rt + q, fposmod(float(c.get("af", 0.0)) + q * 2.3, TAU) if go else -1.0, float(c.get("ks", 0.0)))
-		Rig.draw(self, atlas2, SP, _look("m", 4 + q * 3), P, p + Vector2((4 + q * 14) * dx, q * 2 - 1), dx, 1.0, Color(1, 1, 1, _al), "staff" if q == 1 else "", 3.14, ek)
-	banner(p + Vector2(-20 * dx, 0), 32.0, 13.0, 8.0, Color(String(c.col)))
+	if not c.has("no"):
+		_kerv_no += 1
+		c.no = _kerv_no
+	var v := Vector2(float(c.get("yx", 0.0)), float(c.get("yy", 0.0)))
+	if go:
+		var h: Vector2 = (Game.iso_v(c.path[0]) - p).normalized()
+		v = h if v.length() < 0.1 else v.lerp(h, 0.06)
+		c.yx = v.x
+		c.yy = v.y
+	if v.length() < 0.1:
+		v = Vector2(1, 0)
+	var dx := -1 if v.x < 0.0 else 1
+	var u := Vector2(maxf(absf(v.x), 0.55) * dx, v.y * 0.8)      # dik yolda da üst üste binmesinler
+	var on := p + u * 30.0
+	var arka := p - u * 37.0
+	var sira := [[on.y, 0], [p.y, 1], [arka.y, 2]]
+	sira.sort_custom(func(a, b): return a[0] < b[0])
+	for e in sira:
+		if e[1] == 1:
+			draw_pack(p, dx, go, _al, -4000 - int(c.no))
+			banner(p + Vector2(3 * dx, -35), 10.0, 9.0, 5.0, Color(String(c.col)), -dx)
+			var b := p + Vector2(23.2 * dx, -17.7)      # yular
+			var el := on + Vector2(-2 * dx, -13)
+			var ip := PackedVector2Array()
+			for q in 9:
+				var k := q / 8.0
+				ip.append(b.lerp(el, k) + Vector2(0, 7.2 * k * (1.0 - k)))
+			draw_polyline(ip, Color(0.42, 0.31, 0.18, _al), 0.45, true)
+			continue
+		var n: int = e[1]
+		var r: Vector2 = on if n == 0 else arka
+		ellipse(r + Vector2(1, 1), 8, 3, SHADOW)
+		var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", rt + n * 0.4, fposmod(float(c.get("af", 0.0)) + n * 1.9, TAU) if go else -1.0, float(c.get("ks", 0.0)))
+		Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 4 + n + int(c.no) % 3), P, r, float(dx), 1.0, Color(1, 1, 1, _al), "staff" if n == 0 else "b_wood", float(P.tool), {"yon": yon_bul(v) if go else 0})
 
 func _look(cl: String, n: int) -> String:
 	var k: int = rig_looks.get(cl, 0)
@@ -3240,11 +3284,11 @@ func draw_trader(p: Vector2, a := 1.0) -> void:
 		banner(p + Vector2(-14.6, -44), 11.0, 12.0, 7.0, Color("e0b23a"), -1.0)
 
 ## heybeli yük atı
-func draw_pack(p: Vector2, dx: int, go: bool, a := 1.0) -> void:
+func draw_pack(p: Vector2, dx: int, go: bool, a := 1.0, kim := -3000) -> void:
 	var c := Color(1, 1, 1, a)
 	ellipse(p + Vector2(0, 1), 20, 5.5, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
 	if go:   # sırt yürürken hafifçe inip kalkar, semer onunla gider
-		var ad := yol_say(-3000, p, 32.8 * 0.9) / 0.9
+		var ad := yol_say(kim, p, 32.8 * 0.9) / 0.9
 		spr(Cizim.kare("horse_walk", ad), p, 0.9, dx < 0, c)
 		spr("tc_semer", p + Vector2(0.2 * dx, -28.2 + 0.32 * cos(2.0 * TAU * (ad / 32.8 - 0.06))), 0.9, dx < 0, c)
 	else:

@@ -9800,7 +9800,8 @@ func _caravan(tb: Dictionary) -> void:
 	tb.cv = day + gs(5 if tech.has("muhur") else 7)
 	toast.emit("%s kervanı geldi: 20 %s karşılığında %s." % [tb.n, {"w": "odun", "s": "taş", "f": "yiyecek"}[pay], ", ".join(got)], false)
 	# görsel: kervan kabileden pazara yürür
-	var p = astar(int(tb.i), int(tb.j), mk.i, mk.j, 0, false, false)
+	var kr := Ime.kapi(self, mk.i, mk.j, int(tb.i), int(tb.j))
+	var p = astar(int(tb.i), int(tb.j), kr.x, kr.y, 0, false, false) if kr.x >= 0 else null
 	if p != null and p.size() < 400 and caravans.size() < 4:
 		caravans.append({"x": float(tb.i) + 0.5, "y": float(tb.j) + 0.5, "path": p, "face": 1, "an": 0.0, "wait": 0.0, "col": tb.col})
 

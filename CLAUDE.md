@@ -271,3 +271,6 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - Haritadaki yerleri `Saga.yerler` / `Saga.YER` üstünden gider (çizim, dokunma, küçük harita, yapı yasağı ortak); yer önerisi `imece.aday`.
 - **Çizim:** `tools/blender/tapinak.py <klasör> <aşama 0-4>[k = kar] <örnek>` → `tools/tapinak_paketle.py <klasör>` → `--import`. `ayrinti_paketle.py` koşulunca paketleme yeniden koşulur.
 - **Sınama:** `fix_test.gd -- imece` (kısa) ve ölçüm için `gec_test.gd` (oyuncu imece de yapar, `IMECE=0` ile kapanır, her 25 günde `imece:` satırı).
+- **Kervan yolu:** `Ime.kapi` ocağa en yakın, dışarıya açılan boş kareyi bulur; `_yuru` ve komşunun pazar kervanı oradan çıkar ya da oraya gelir. Ocağın yanındaki sabit kare kalabalık köyde evlerle kapalıydı, kervan haritada hiç görünmüyordu (fix_test: "çevresi kapalı ocaktan kervan yola çıkar").
+- **Kervan çizimi** (`draw_caravan`): kılavuz, yük atı (semerde flama), sırtı yüklü yardımcı; yön yumuşatılır. Uzak köylerin ocağı başındakiler `ocak_halki` ile çizilir.
+- **Gün yazısı** (`ui._gun_en`): kutu yazıya göre ölçülür; sabit genişlikte 100. günden sonra "Sonbahar" kesiliyordu.

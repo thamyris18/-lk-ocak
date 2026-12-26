@@ -1710,6 +1710,16 @@ func serit_uygula(kurulus := false) -> void:
 	if not kurulus:
 		_refresh()
 		_toast_yer()
+## gün yazısının en uzun hâli: 100. günden sonra "Sonbahar" kesiliyordu; mevsim değişince kutu oynamasın
+func _gun_en(mevsimli: bool) -> float:
+	var f := tday.get_theme_font("font")
+	var boy := tday.get_theme_font_size("font_size")
+	var en := 0.0
+	for m in (Game.SEASONS if mevsimli else [""]):
+		var y := "Gün %d · %s" % [g.day + 1, m] if mevsimli else "Gün %d" % (g.day + 1)
+		en = maxf(en, f.get_string_size(y, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x)
+	return ceilf(en) + 2.0
+
 func _ust_sigdir() -> void:
 	var yer: float = safe.size.x - safe.get_theme_constant("margin_left") - safe.get_theme_constant("margin_right")
 	# yalnız yazı uzunluğu ya da ekran değişince ölçülür (her yenilemede yeniden dizilmesin)
@@ -1725,7 +1735,7 @@ func _ust_sigdir() -> void:
 	for ad in 5:   # 0 rahat, 1 sıkı, 2 mevsim adı yok, 3 gökyüzü resmi de yok, 4 yazı ve simgeler küçük
 		ust_ad = ad
 		ust_rh.add_theme_constant_override("separation", [7, 4, 3, 3, 1][ad])
-		tday.custom_minimum_size.x = ([150, 150, 72, 72, 72] if b else [118, 118, 58, 58, 58])[ad]
+		tday.custom_minimum_size.x = maxf(([150, 150, 72, 72, 72] if b else [118, 118, 58, 58, 58])[ad], _gun_en(ad < 2))
 		if ad == 2:
 			tday.text = "Gün %d" % (g.day + 1)
 		gok.visible = ad < 3
