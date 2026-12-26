@@ -4096,19 +4096,22 @@ func _sync_newg() -> void:
 		newg_btns[k].button_pressed = k == newg_diff
 	if newg_scen == "vadi":
 		newg_diff = 0
+	elif newg_scen == "surgun":
+		newg_diff = maxi(newg_diff, 1)   # Huzurlu'da akın yok, hedefi 3 akın
 	for k in 3:
 		newg_btns[k].button_pressed = k == newg_diff
-		newg_btns[k].disabled = newg_scen == "vadi" and k != 0
+		newg_btns[k].disabled = (newg_scen == "vadi" and k != 0) or (newg_scen == "surgun" and k == 0)
 	scen_iz.columns = Stil.sutun(self, 540.0, 155.0, 3)
 	for k in scen_btns:
 		var lock: bool = main.goals_ever() < Game.SCEN[k].need
 		scen_btns[k].button_pressed = k == newg_scen
 		scen_btns[k].text = Game.SCEN[k].name + "\n" + ("%d hedefle açılır" % Game.SCEN[k].need if lock else SCEN_ALT[k])
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
+		_scen_sig.call_deferred(scen_btns[k])
 	scen_not.text = "Soluk senaryolar hedef tamamladıkça açılır (şimdi %d)." % main.goals_ever()
 	scen_not.visible = Game.SCEN.values().any(func(x): return main.goals_ever() < x.need)
 	var free_map := newg_scen == ""
-	newg_desc.text = Game.SCEN[newg_scen].d + "\n" + Game.DIFFD[newg_diff] + ("" if ilk_acilis and acilis_acik() else " Şimdiki köyün Kayıtlar'da kalır.")
+	newg_desc.text = Game.SCEN[newg_scen].d + ("\n" + Game.DIFFD[newg_diff] if newg_scen != "vadi" else " Hastalık az.") + ("" if ilk_acilis and acilis_acik() else " Şimdiki köyün Kayıtlar'da kalır.")
 	har_bas[0].visible = free_map
 	har_ad.visible = free_map
 	har_kutu.visible = free_map   # senaryo, koşu ve günlük kendi haritasını kurar
@@ -4124,7 +4127,7 @@ func _sync_newg() -> void:
 		for p in Game.PERKS:
 			if newg_perks.has(p.k):
 				spent += p.cost
-		perk_lbl.text = "Miras puanı: %d (seçilen %d) · avantajlar yalnız bu koşuda geçerli" % [main.meta.legacy, spent]
+		perk_lbl.text = "Miras puanı: %d (seçilen %d) · yalnız bu koşuda geçer" % [main.meta.legacy, spent]
 		for p in Game.PERKS:
 			var pb: Button = perk_btns[p.k]
 			pb.button_pressed = newg_perks.has(p.k)
@@ -4136,6 +4139,17 @@ func _sync_newg() -> void:
 		for k in 3:
 			newg_btns[k].button_pressed = k == 1
 	_fit_newg.call_deferred()
+
+## senaryo adı düğmeye sığmıyorsa yazısı küçülür (kesilmez)
+func _scen_sig(b: Button) -> void:
+	var bo := int(yazi_boy.boy(13))
+	var en := b.size.x - b.get_theme_stylebox("normal").get_minimum_size().x
+	if en < 40.0:
+		return
+	var f := b.get_theme_font("font")
+	while bo > 10 and Array(b.text.split("\n")).any(func(s): return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, bo).x > en):
+		bo -= 1
+	b.add_theme_font_size_override("font_size", bo)
 
 func _fit_newg() -> void:
 	var nv: Control = newg_scroll.get_child(0)
@@ -4936,6 +4950,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 				return
 			newg_scen = kk
 			_sync_newg())
+		b.resized.connect(func(): _scen_sig.call_deferred(b))
 		sf.add_child(b)
 		scen_btns[k] = b
 	newg.custom_minimum_size = Vector2(540, 0)

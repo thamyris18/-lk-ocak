@@ -121,7 +121,7 @@ func bak(ad: String) -> void:
 					not_et("DÜĞME DAR", t, ad)
 			elif c is Button:
 				var sb: StyleBox = c.get_theme_stylebox("normal")
-				if en > r.size.x - 1 and c.autowrap_mode == TextServer.AUTOWRAP_OFF:
+				if en > r.size.x - sb.get_minimum_size().x + 1.5 and c.icon == null and c.autowrap_mode == TextServer.AUTOWRAP_OFF:
 					not_et("DÜĞME DAR", t, ad)
 			yazilar.append([c, gr, t])
 		if c is BaseButton and c.mouse_filter != Control.MOUSE_FILTER_IGNORE and not c.disabled and gr.size == r.size:

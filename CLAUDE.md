@@ -259,3 +259,5 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Hayvan ölçüleri** `world_view.WK`: domuz büyük, tavşan, tilki, kunduz küçük. Adım ve gölge de buna göre.
 - Görev noktası eğilen ve diz çökende başın üstünde. Bitki, böcek, çiçek gibi görüntüler `season()` değil `vis_season()` ile seçilir (kar erken baharda da durur).
 - Kış tarlası yarı saydam örtüdür, altındaki kar dokusu görünür (`tarla.gdshader`).
+- **Resim sayfası yeniden yazılınca `godot --headless --path godot --import` koş**, yoksa `.godot` içindeki eski kopya kalır (kis2 böyle taşan resim verdi; `fix_test eski` "taşan resim yok" satırı yakalar).
+- `ekran_test` düğme yazısını iç boşluğu düşerek ölçer (`DÜĞME DAR`); sığmayan senaryo adı `ui._scen_sig` ile küçülür. Sürgün senaryosu en az Normal zorluktur (Huzurlu'da akın olmaz, hedefi 3 akın).
