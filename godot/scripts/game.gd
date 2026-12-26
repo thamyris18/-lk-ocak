@@ -1525,7 +1525,7 @@ func spawn_horde() -> void:
 	for k in n + 1:
 		var chief := k == n
 		# dağınık gelirler (22 kişi tek kişi gibi üst üste yürümesin); yan kare su olabilir: akıncı suda doğup takılıyordu
-		var rq := land_near(sp.x + 0.5, sp.y + 0.5, 1.0 + sqrt(n), func() -> float: return randf())
+		var rq := land_near(sp.x + 0.5, sp.y + 0.5, 1.0 + DAG * sqrt(n), func() -> float: return randf())
 		raiders.append({"kind": "raider", "no": k, "x": rq.x, "y": rq.y, "hp": hp * (4 if chief else 1), "hpm": hp * (4 if chief else 1), "chief": chief, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 50.0})
 	raid_on = n + 1
 	raid_killed = 0
@@ -7339,7 +7339,7 @@ func _ayril(L: Array, dt: float) -> void:
 
 func bite_check(w: Dictionary, dmg: int, cool: float, why: String) -> void:
 	var tg = w.tgt
-	if tg != null and vil.has(tg) and not tg.hidden and not fire_safe(tg.x, tg.y) and d2(tg.x, tg.y, w.x, w.y) < 0.6 and w.bite <= 0:
+	if tg != null and vil.has(tg) and not tg.hidden and not fire_safe(tg.x, tg.y) and d2(tg.x, tg.y, w.x, w.y) < (VUR_R if w.has("no") else 0.6) and w.bite <= 0:
 		w.bite = cool
 		hurt(tg, roundi(dmg * Sinav.vurus(self)) if w.kind == "raider" else dmg)
 		if tg.hp <= 0:
@@ -7347,22 +7347,38 @@ func bite_check(w: Dictionary, dmg: int, cool: float, why: String) -> void:
 		elif tg.role != "hunt" and tg.get("tr", "") != "cesur" and not (tg.job != null and tg.job.type == "flee"):
 			start_flee(tg)
 
+# akıncılar yan yana durunca hasar bölünüp akın kolaylaşıyordu (ölüm 2,7 → 0,3): üçü birlikte eski zorluğu verir (ölçüm: tests/akin_olc.gd)
+const BIRLIK := 0.1      # arkadaşının dövüştüğü kişi bu katla yakın sayılır
+const BIRLIK_N := 8      # bir kişiye en çok bu kadarı yönelir
+const VUR_R := 1.1       # silahın erişimi (kare, karesi): arkadakiler de yetişir
+const DAG := 0.3         # akın bu kadar dağınık çıkar
 func chase(w: Dictionary, m: int, radius: float) -> Variant:
 	var tg = null
 	var bd := radius * radius
+	# akıncılar birlikte saldırır: arkadaşının dövüştüğü kişi daha yakın sayılır (yan yana dururlar ama hasar bölünmez)
+	var ark := {}
+	if m == 2:
+		for o in (raiders if w.kind == "raider" else campers):
+			if o.tgt != null and not is_same(o, w):
+				ark[o.tgt.id] = int(ark.get(o.tgt.id, 0)) + 1
 	for v in vil:
 		if v.hidden or (m != 2 and fire_safe(v.x, v.y)):
 			continue
 		var q := d2(v.x, v.y, w.x, w.y)
+		var r2 := q
 		# akıncı yağma peşinde: kaçanı uzağa kovalamaz, yalnız dibindekine saldırır
 		if m == 2 and q > 2.25 and v.job != null and v.job.type == "flee":
 			continue
+		if r2 > radius * radius:
+			continue
+		if ark.has(v.id) and int(ark[v.id]) < BIRLIK_N:
+			q *= BIRLIK
 		if q < bd:
 			bd = q
 			tg = v
 	w.tgt = null
 	if tg != null:
-		if bd < 2.25 and dry_line(w.x, w.y, tg.x, tg.y):   # düz koşu suyu kesmesin (akıncı suya düşüp takılıyordu)
+		if d2(tg.x, tg.y, w.x, w.y) < 2.25 and dry_line(w.x, w.y, tg.x, tg.y):   # düz koşu suyu kesmesin (akıncı suya düşüp takılıyordu)
 			w.path = [Vector2(tg.x, tg.y)]
 			w.tgt = tg
 		else:
@@ -7463,7 +7479,7 @@ func spawn_raid() -> void:
 	var n := raid_size()
 	var hp := 4 + age / 2 + (1 if tech.has("deri_zirh") else 0) + (2 if tech.has("bakir_silah") else 0)
 	for k in n:
-		var rq := land_near(sp.x + 0.5, sp.y + 0.5, 1.0 + sqrt(n), func() -> float: return randf())
+		var rq := land_near(sp.x + 0.5, sp.y + 0.5, 1.0 + DAG * sqrt(n), func() -> float: return randf())
 		raiders.append({"kind": "raider", "no": k, "x": rq.x, "y": rq.y, "hp": hp, "hpm": hp, "path": [], "rt": randf(), "bite": 0.0, "an": 0.0, "face": 1, "leave": false, "tgt": null, "loot": null, "brk": 0.0, "fz": null, "life": 40.0})
 	raid_on = n
 	raid_killed = 0
