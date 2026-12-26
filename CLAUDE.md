@@ -230,3 +230,14 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Tarayıcıda ses (25 Aralık'ta bulundu: web sürümü o güne dek SESSİZDİ):** (1) ses hattı `AudioServer.bus_count += 1` ile eklenir; `add_bus()` Godot 4.6.3 web'de yeni hattı başa koyup ana hattı hoparlörden koparıyor. (2) Uzun sesler `audio._calar()` ile akıtılır (`PLAYBACK_TYPE_STREAM`): örnek kipi parça başına 26 MB açıyor, ilk çalışta takıyordu; kısa efektler örnek kalır. (3) `output_latency.web=700`: 0,5 sn'lik takılmada müzik kopmasın (efektleri geciktirmez). (4) `export_presets.cfg` head_include: ses parçası yollanırken bütün tampon kopyalanmasın (`chunk`, yük %10 → %2,5) ve sayfa gizlenince ses motoru dursun. Yayından önce `tools/ses_denetle.js` koş.
 - Kulak yok, ölçü var: perde sapması < 12 sent, davullar `KUTUK` ile şarkının gamına akortlu, döngü dikişi ve yükseklik ölçülür.
 - `e_ezgi` 4 × 18 sn (`EZGI_SN`); akşam bitince ezgi yarıda kesilmez. Dere, ocak, sürü `audio._yakin()` ile kameraya yakınlığa göre duyulur.
+
+## Göze batan yerler, üçüncü tarama (26 Aralık)
+- **Yürüyüş kareleri:** 16 hayvan türü 12 kareyle yürür (`tools/hayvan_yuru.py`); akıncı parçaları `tools/akinci.py`, el arabası ve saban `tools/araba.py`. Paket: `python3 tools/ayrinti_paketle.py --kat4 <kat4> --hayvan <hy>`.
+- **Akıncılar** yan yana şeritlerde, kendi hızlarıyla yürür ve saldırırken üst üste binmez (`game.gd` `_serit`, `_ayril`, `hpm`).
+- **Toplayıcı** ağacın, kayanın, çalının yanında durur (`YANI`, `_yanina`; ikinci kişi öteki yanda). **Avlanan büyük hayvan** otlamayı bırakıp avcıya döner, vurulunca irkilir (`d.av`, `d.vt`; `world_view.draw_wild`).
+- **Cenaze:** ölü sedyede taşınır (`world_view._sedye`, resim `olu`), mezarın başında yere konur. **Biten kaya** kırık taş bırakır (`MOLOZ`).
+- **Hikâyenin haritadaki izleri** (pençe, el izi, filiz) `godot/assets/manzara/izler.png` (`tools/izler.py`), çizen `_iz_resim`; bakmak için `#demohikaye=buz,2,iz,<ad>`.
+- **Kart resimleri** (`sahne.gd`): nehir, sel, yanardağ manzaraları `tools/blender/manzara_ek.py` → `tools/manzara.py`; taş halka `tools/blender/halka_on.py`; el izli mağara `tools/el_magara.py`; çekirge `tools/cekirge.py`. Parçalar: `*sel`, `*kor`, `*halka`, `*magara:<resim>`, `*cekirge`, `*tarla:<evre>:<en>`, `*gerdan`.
+- **Kışlıkta atkı, zırhta kuşak:** `tools/boya.py` `kusak`; silah sayfası `godot/assets/silah.png` (`assets/sayfa` DEĞİL).
+- **Su** (`water.gdshader`): dalga yüksekliği `dalga()`, eğimden ışık, kıyı yansıması; akarsuda dalgalar akış boyunca uzar.
+- Yeni tek resim eklerken `.import` dosyası komşu resimden kopyalanır (uid, path, dest_files satırları silinir), sonra `--import`.

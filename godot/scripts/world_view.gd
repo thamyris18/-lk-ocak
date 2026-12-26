@@ -2794,7 +2794,12 @@ func _tribe_mid(tb: Dictionary, p: Vector2, col: Color) -> void:
 	banner(q, 52.0, 19.0, 11.0, col)
 
 const HK_MAVI := Color(0.84, 0.97, 1.16)
-const HK_YESIL := Color(0.62, 1.12, 0.84)
+const HK_YESIL := Color(0.86, 1.02, 0.90)
+const IZ_T := preload("res://assets/manzara/izler.png")   # pençe, el izi, filiz (tools/izler.py)
+
+func _iz_resim(r: Rect2, orta: Vector2, en: float) -> void:
+	var b := Vector2(en, en * r.size.y / r.size.x)
+	draw_texture_rect_region(IZ_T, Rect2(orta - b * 0.5, b), r)
 
 ## hikâyelerin haritadaki yerleri
 func draw_mark(m: Dictionary, p: Vector2) -> void:
@@ -2811,39 +2816,27 @@ func draw_mark(m: Dictionary, p: Vector2) -> void:
 		"kamp":
 			spr("b_hut", p + Vector2(-34, -12), 0.85)
 			spr("camp_tent", p + Vector2(32, -14), 0.95, true)
+			spr("b_flama", p + Vector2(1, -20), 0.85, false, Color(0.92, 0.86, 1.08))
 			spr("b_fire", p + Vector2(0, 6), 0.8)
 			flame(p + Vector2(0, 2), 0.45, 2.3)
-			banner(p + Vector2(20, 6), 44.0, 16.0, 10.0, Color("b48cff"))
 		"iz":
-			var iz := Color(0.1, 0.06, 0.035, 0.85)
-			for q in 5:
-				var c := p + Vector2(-40 + q * 17, 16 - q * 8 + (5 if q % 2 == 0 else -5))
-				ellipse(c, 12, 7, Color(0.36, 0.26, 0.15, 0.5))      # ezilmiş toprak
-				ellipse(c + Vector2(-1.5, 1.2), 4.8, 3.4, iz)
-				for z in 4:
-					var pz := c + Vector2(-1.0 + z * 2.6, -4.8 + z * 1.9)
-					ellipse(pz, 1.8, 1.5, iz)
-					draw_line(pz + Vector2(1.0, -0.8), pz + Vector2(3.2, -2.6), iz, 0.9, true)
+			for q in 5:      # dev ayının izleri: bir sol, bir sağ
+				_iz_resim(Rect2(((q % 2) + (2 if snowy else 0)) * 128, 0, 128, 96), p + Vector2(-40 + q * 17, 16 - q * 8 + (5 if q % 2 == 0 else -5)), 21.0)
 			spr("r_rock2", p + Vector2(44, 10), 0.65)
 		"in":
 			spr("sp_cave", p, 1.0, false, Color(0.8, 0.8, 0.86))
 			if fmod(rt + 1.3, 5.0) > 0.22:
 				for x in [-3.2, 3.2]:
-					draw_circle(p + Vector2(x, -9), 1.5, Color(0.55, 1.0, 0.45))
-					draw_circle(p + Vector2(x, -9), 3.2, Color(0.4, 1.0, 0.4, 0.22))
+					oval(p + Vector2(x * 0.8, -9), 2.3, 1.9, Color(0.75, 0.9, 0.3, 0.16), 12)
+					oval(p + Vector2(x * 0.8, -9), 1.0, 0.75, Color(0.88, 0.95, 0.42), 10)
 		"elmagara":
 			spr("sp_cave", p, 1.0, false, Color(1.0, 0.95, 0.9))
 			for q in 9:      # oyuğun çevresinde kırmızı el izleri
 				var u := Vector2.from_angle(PI * 1.06 + q * PI * 0.88 / 8.0)
-				var ep := p + Vector2(0, -7) + Vector2(u.x * (19.0 + (q % 2) * 5.0), u.y * (15.0 + (q % 2) * 6.0))
-				draw_circle(ep, 1.5, Color(0.74, 0.2, 0.1), true, -1.0, true)
-				for z in 4:
-					draw_line(ep, ep + Vector2.from_angle(-PI * 0.5 + (z - 1.5) * 0.5) * 3.4, Color(0.74, 0.2, 0.1), 0.9, true)
+				_iz_resim(Rect2((q * 2 % 3) * 64, 96, 64, 64), p + Vector2(0, -7) + Vector2(u.x * (19.0 + (q % 2) * 5.0), u.y * (15.0 + (q % 2) * 6.0)), 12.0)
 		"filiz":
 			spr("r_rock", p, 1.15)
-			draw_line(p + Vector2(-2, -8), p + Vector2(-1, -17), Color(0.86, 0.35, 0.18), 1.3, true)
-			for z in [-1.0, 1.0]:
-				draw_line(p + Vector2(-1.4, -13), p + Vector2(-1.4 + z * 4.0, -16.5), Color(0.86, 0.35, 0.18), 1.3, true)
+			_iz_resim(Rect2(192, 96, 64, 96), p + Vector2(-2, -14), 11.0)
 			spr("bh_fidan", p + Vector2(24, 7), 0.8)
 		"agilyeri":
 			for e in [[-36, 4, 0.9], [-4, -15, 1.0], [30, -4, 0.8]]:
