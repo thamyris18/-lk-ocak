@@ -66,4 +66,4 @@ static func metin(g, hepsi: bool) -> String:
 	for e in g.oyku:
 		if hepsi or not e[1] in KUCUK:
 			s += "\n%s: %s" % [zaman(g, e[0]), e[2]]
-	return s + "\n\nİlk Ocak"
+	return s + "\n\nStone Age Village"

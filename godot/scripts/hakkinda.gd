@@ -5,7 +5,7 @@ const Stil := preload("res://scripts/stil.gd")
 
 const YAPIMCI := "thamyris18"      # mağazadaki geliştirici adıyla aynı olmalı
 const EPOSTA := ""                 # boşken "mağaza sayfasındaki adres" denir
-const TARIH := "23 Aralık 2026"
+const TARIH := "26 Aralık 2026"
 const OFL := "res://assets/yazi/OFL.txt"
 
 const YAPIM := [
@@ -17,13 +17,13 @@ const YAPIM := [
 ]
 
 static func iletisim() -> String:
-	return ("%s adresine yazabilirsin." % EPOSTA) if EPOSTA != "" else "Google Play'deki İlk Ocak sayfasında, geliştirici iletişim bilgilerinde yazan e-posta adresine yazabilirsin."
+	return ("%s adresine yazabilirsin." % EPOSTA) if EPOSTA != "" else "Google Play'deki Stone Age Village sayfasında, geliştirici iletişim bilgilerinde yazan e-posta adresine yazabilirsin."
 
 ## [başlık, [paragraf…]]
 static func gizlilik() -> Array:
 	return [
-		["Kısaca", ["İlk Ocak senden hiçbir kişisel bilgi toplamaz ve hiçbir bilgiyi geliştiriciye göndermez. Oyunda hesap, reklam, izleme ya da istatistik toplayan bir araç yoktur. Oyun internetsiz çalışır."]],
-		["Kim için", ["Bu politika, %s tarafından yapılan İlk Ocak oyununun Android ve tarayıcı sürümleri için geçerlidir." % YAPIMCI]],
+		["Kısaca", ["Stone Age Village senden hiçbir kişisel bilgi toplamaz ve hiçbir bilgiyi geliştiriciye göndermez. Oyunda hesap, reklam, izleme ya da istatistik toplayan bir araç yoktur. Oyun internetsiz çalışır."]],
+		["Kim için", ["Bu politika, %s tarafından yapılan Stone Age Village: Tribe Sim oyununun Android ve tarayıcı sürümleri için geçerlidir." % YAPIMCI]],
 		["Cihazında saklananlar", ["Köyünün kaydı, kayıt yuvaların, ayarların, miras puanın ve başarımların yalnız kendi cihazında, oyunun kendi alanında durur. Geliştirici bunları göremez."]],
 		["İzinler", ["Android sürümünün tek izni titreşimdir; hiçbir bilgiye erişmez ve oyunun Ayarlar bölümünden kapatılır. İnternet, konum, kamera, mikrofon, rehber ya da dosyalarına erişim izni yoktur."]],
 		["Yalnız sen isteyince yapılanlar", [
@@ -59,7 +59,7 @@ static func html() -> String:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>İlk Ocak Gizlilik Politikası</title>
+<title>Stone Age Village Gizlilik Politikası</title>
 <style>
 :root{color-scheme:light dark;--zemin:#faf5ec;--yazi:#2f261d;--soluk:#6d5d4c;--vurgu:#97500f}
 @media (prefers-color-scheme:dark){:root{--zemin:#1e1812;--yazi:#efe4d2;--soluk:#b9a88f;--vurgu:#f0a850}}
@@ -74,7 +74,7 @@ a{color:var(--vurgu)}
 </head>
 <body>
 <main>
-<h1>İlk Ocak Gizlilik Politikası</h1>
+<h1>Stone Age Village Gizlilik Politikası</h1>
 <p class="tarih">Geçerlilik tarihi: %s</p>
 %s</main>
 </body>
@@ -126,7 +126,7 @@ func goster(k: String) -> void:
 	sekme[k].button_pressed = true
 	match k:
 		"yapim":
-			var ad := Stil.yazi("İlk Ocak", 28, ui.FIRE)
+			var ad := Stil.yazi("Stone Age Village", 28, ui.FIRE)
 			Stil.tac(ad)
 			govde.add_child(ad)
 			_satir("Sürüm %s" % ProjectSettings.get_setting("application/config/version"), 14, Color(ui.INK, 0.75))
@@ -146,7 +146,7 @@ func goster(k: String) -> void:
 				for p in b[1]:
 					_satir(p)
 		"lisans":
-			_satir("İlk Ocak açık kaynak parçalar kullanır. Lisans metinleri, lisansların istediği gibi İngilizce asıllarıyla verilir.")
+			_satir("Stone Age Village açık kaynak parçalar kullanır. Lisans metinleri, lisansların istediği gibi İngilizce asıllarıyla verilir.")
 			_acilir("Godot Engine (MIT)", func(): return [Engine.get_license_text()])
 			_acilir("Skranji yazı tipi (OFL 1.1)", func(): return [FileAccess.get_file_as_string(OFL).replace("\r", "")])
 			_acilir("Motorun kullandığı parçalar", parcalar)

@@ -3081,7 +3081,7 @@ func yedek_coz(code: String) -> Dictionary:
 	code = code.strip_edges().replace("\n", "").replace(" ", "")
 	var i := code.find(BACKUP_PRE)
 	if i < 0:
-		return {"hata": "Bu bir İlk Ocak yedeği değil."}
+		return {"hata": "Bu, bu oyunun yedeği değil."}
 	var bytes := Marshalls.base64_to_raw(code.substr(i + BACKUP_PRE.length()))
 	if bytes.size() < 20 or bytes[0] != 0x1f or bytes[1] != 0x8b:
 		return {"hata": "Yedek kodu bozuk ya da eksik."}

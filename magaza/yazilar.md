@@ -1,15 +1,15 @@
 # Google Play sayfası
 
-## Uygulama adı (en çok 30 harf)
-İlk Ocak: Taş Devri Köyü
+## Uygulama adı (en çok 30 harf; Türkiye dahil her ülkede aynı)
+Stone Age Village: Tribe Sim
 
 ## Kısa açıklama (en çok 80 harf)
-Taş Devri'nde ilk ateşi yak, köyünü kur, kışı atlat. Reklamsız, internetsiz.
+Taş Devri köy kurma oyunu: ateşi yak, kabileni büyüt. Reklamsız, internetsiz.
 
 ## Tam açıklama (en çok 4000 harf)
 Buz Çağı'nın sonu. Altı kişi, bir ateş ve yaklaşan ilk kış.
 
-İlk Ocak, küçük bir kabileyi Eski Taş Çağı'ndan Tunç Çağı'na taşıdığın sakin ama düşündüren bir köy kurma oyunudur. Kulübeni kur, tarlanı aç, odununu yar, kışa hazırlan. Köylülerin her birinin bir adı, ailesi, dostları ve hayalleri var.
+Stone Age Village, küçük bir kabileyi Eski Taş Çağı'ndan Tunç Çağı'na taşıdığın sakin ama düşündüren bir Taş Devri köy kurma ve strateji oyunudur. Oyun baştan sona Türkçedir. Kulübeni kur, tarlanı aç, odununu yar, kışa hazırlan. Köylülerin her birinin bir adı, ailesi, dostları ve hayalleri var.
 
 KÖYÜNÜ KUR
 • Kulübe, depo, kuyu, tarla, ağıl, fırın, atölye ve daha fazlası

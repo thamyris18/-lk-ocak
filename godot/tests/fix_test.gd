@@ -4106,11 +4106,13 @@ func _bostakiler(ok: Array) -> void:
 	gb.st.w = 200
 	var fb: Dictionary = gb.fire()
 	var insa = null
-	for q in range(3, 9):
-		if insa == null and gb.can_place(fb.i + q, fb.j - 3, "hut"):
-			insa = gb.place("hut", fb.i + q, fb.j - 3)
+	for q in 144:   # harita her koşuda başka: ocağın çevresindeki ilk boş yere
+		var qi: int = fb.i - 6 + q % 12
+		var qj: int = fb.j - 6 + q / 12
+		if insa == null and gb.can_place(qi, qj, "hut"):
+			insa = gb.place("hut", qi, qj)
 	Game.Bos.adim(gb, bA[0], ij, 0.02)
-	ok.append(["inşaat çıkınca sohbeti bırakır (%s)" % [bA[0].job.type if bA[0].job != null else "-"], insa != null and bA[0].job != null and bA[0].job.type != "bos" and gb.bos_e == null])
+	ok.append(["inşaat çıkınca sohbeti bırakır (%s%s)" % [bA[0].job.type if bA[0].job != null else "-", "" if insa != null else ", kulübeye yer yok"], insa != null and bA[0].job != null and bA[0].job.type != "bos" and gb.bos_e == null])
 	es2.job = {"type": "bos", "k": "sohbet", "i": floori(es2.x), "j": floori(es2.y), "n": 1, "ph": "work", "pt": 20.0, "bk": 9.0, "tek": 0.0, "say": 2, "sira": 1}
 	gb.t = gb.day * Game.DAY + Game.DAY * 0.96
 	Game.Bos.adim(gb, es2, es2.job, 0.02)

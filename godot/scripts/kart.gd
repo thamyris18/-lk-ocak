@@ -3,6 +3,7 @@
 const BOY := 1080
 const Oyku := preload("res://scripts/oyku.gd")
 const Stil := preload("res://scripts/stil.gd")
+const Acilis := preload("res://scripts/acilis.gd")
 
 static func _yazi(t: String, boy: int, renk: Color, baslik := false) -> Label:
 	var l := Label.new()
@@ -115,9 +116,9 @@ static func yap(main: Node, g, ui, manzara: Image, ilk := false) -> Image:
 	lg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	lg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	lg.position = Vector2(44, 44)
-	lg.size = Vector2(250, 110)
+	lg.size = Vector2(270, 128)
 	kok.add_child(lg)
-	if main.view.SP.has("alev1"):   # İ'nin noktası yanan alev (logoda çizilmez)
+	if main.view.SP.has("alev1"):   # i'nin noktası yanan alev (logoda çizilmez)
 		var ls := lg.texture.get_size()
 		var lk := minf(lg.size.x / ls.x, lg.size.y / ls.y)
 		var sp: Array = main.view.SP["alev1"]
@@ -127,9 +128,9 @@ static func yap(main: Node, g, ui, manzara: Image, ilk := false) -> Image:
 		var al := TextureRect.new()
 		al.texture = at
 		al.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		var f: float = 140.0 * lk / sp[3]
+		var f: float = Acilis.NOKTA_BOY * lk / sp[3]
 		al.size = Vector2(sp[2], sp[3]) * f
-		al.position = lg.position + (lg.size - ls * lk) * 0.5 + Vector2(85, 66) * lk - Vector2(sp[4], sp[5]) * f
+		al.position = lg.position + (lg.size - ls * lk) * 0.5 + Acilis.NOKTA * lk - Vector2(sp[4], sp[5]) * f
 		kok.add_child(al)
 	var ck := ReferenceRect.new()
 	ck.border_color = Color("b98c55")

@@ -1,9 +1,12 @@
-## Açılış ekranı: tam ekran manzara, taş logo (İ'nin noktası yanan alev), menü. ui.show_acilis() açar.
+## Açılış ekranı: tam ekran manzara, taş logo (i'nin noktası yanan alev), menü. ui.show_acilis() açar.
 extends Control
 
 const Stil := preload("res://scripts/stil.gd")
 const LOGO := preload("res://assets/logo.png")
-const LOGO_W := 336.0
+const SOL_W := 336.0          # sol sütunun eni
+const LOGO_W := 288.0
+const NOKTA := Vector2(394, 312)   # logoda i'nin noktası: orada alev yanar (kart.gd de kullanır)
+const NOKTA_BOY := 114.0          # alevin boyu, logo pikseli
 var ui
 var sahne
 var ust: Control        # logo + alev (kendi çizer)
@@ -26,16 +29,16 @@ class Ust extends Control:
 	func _draw() -> void:
 		var k: float = LOGO_W / LOGO.get_width()
 		var vw = ui.main.view
-		draw_texture_rect(LOGO, Rect2(Vector2(0, 20), LOGO.get_size() * k), false)
+		draw_texture_rect(LOGO, Rect2(Vector2(0, 8), LOGO.get_size() * k), false)
 		if vw == null or not vw.SP.has("alev0"):
 			return
-		# İ'nin noktası: harfin üstünde yanan ateş
-		var p := Vector2(85.0 * k, 20.0 + 66.0 * k)
+		# i'nin noktası: harfin üstünde yanan ateş
+		var p := Vector2(0, 8) + NOKTA * k
 		for r in 5:
-			draw_circle(p - Vector2(0, 9), 9.0 + r * 5.0, Color(1.0, 0.55, 0.16, 0.07 + 0.012 * sin(t * 8.0 + r)), true, -1.0, true)
+			draw_circle(p - Vector2(0, 9), 6.0 + r * 4.0, Color(1.0, 0.55, 0.16, 0.07 + 0.012 * sin(t * 8.0 + r)), true, -1.0, true)
 		var ad := "alev%d" % (int(t * 9.0) % 4)
 		var s: Array = vw.SP[ad]
-		var f: float = 31.0 / s[3]
+		var f: float = NOKTA_BOY * k / s[3]
 		draw_texture_rect_region(vw.sheet_of(ad), Rect2(p.x - s[4] * f, p.y - s[5] * f, s[2] * f, s[3] * f), Rect2(s[0], s[1], s[2], s[3]))
 
 func _init() -> void:
@@ -69,16 +72,16 @@ func kur(u) -> void:
 	sol.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	sol.grow_vertical = Control.GROW_DIRECTION_BOTH
 	sol.offset_left = 38
-	sol.custom_minimum_size = Vector2(LOGO_W, 0)
+	sol.custom_minimum_size = Vector2(SOL_W, 0)
 	sol.add_theme_constant_override("separation", 6)
 	sol.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sol)
 	ust = Ust.new()
 	ust.ui = ui
-	ust.custom_minimum_size = Vector2(LOGO_W, 20 + LOGO_W * LOGO.get_height() / LOGO.get_width())
+	ust.custom_minimum_size = Vector2(LOGO_W, 8 + LOGO_W * LOGO.get_height() / LOGO.get_width())
 	sol.add_child(ust)
 	alt_l = Stil.yazi("", 14, Color("f6e3c4"), true)
-	alt_l.custom_minimum_size = Vector2(LOGO_W - 20, 0)
+	alt_l.custom_minimum_size = Vector2(SOL_W - 20, 0)
 	alt_l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
 	sol.add_child(alt_l)
 	dugme = VBoxContainer.new()

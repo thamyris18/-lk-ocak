@@ -696,11 +696,12 @@ def tuccar(part, snow=0):
         render('tc_semer', 40, 36, 20)
 
 def logo():
-    """açılış yazısı: yontma taş harfler, alttan ocak ışığı. İ'nin noktası yok: oyunda orada alev yanar (acilis.gd)"""
+    """açılış yazısı: yontma taş harfler, alttan ocak ışığı. i'nin noktası yok (ı yazılır): oyunda orada alev yanar (acilis.gd).
+    Başka yazı: LOGO='Taş Devrı|Köyü' (| yeni satır)"""
     import os
     reset(77); s = bpy.context.scene
     f = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baslik_kalin.ttf'))
-    c = bpy.data.curves.new('l', 'FONT'); c.font = f; c.body = 'Ilk Ocak'; c.size = 2; c.extrude = .12; c.offset = -.045; c.bevel_depth = .085; c.bevel_resolution = 1; c.space_character = 1.13; c.space_word = .8
+    c = bpy.data.curves.new('l', 'FONT'); c.font = f; c.body = os.environ.get('LOGO', 'Stone Age|Vıllage').replace('|', chr(10)); c.align_x = 'CENTER'; c.space_line = .92; c.size = 2; c.extrude = .12; c.offset = -.045; c.bevel_depth = .085; c.bevel_resolution = 1; c.space_character = 1.13; c.space_word = .8
     o = bpy.data.objects.new('l', c); s.collection.objects.link(o); bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
     o = bpy.data.objects.new('logo', me); s.collection.objects.link(o)

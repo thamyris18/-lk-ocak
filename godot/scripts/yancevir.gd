@@ -16,7 +16,7 @@ func _init() -> void:
 	Stil.tac(bas)
 	bas.add_theme_color_override("font_color", Color("f0a63c"))
 	alt = Label.new()
-	alt.text = "İlk Ocak yatay oynanır."
+	alt.text = "Stone Age Village yatay oynanır."
 	for l in [bas, alt]:
 		l.set_meta("yz_sabit", true)   # yazı boyu ayarı buna karışmaz
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

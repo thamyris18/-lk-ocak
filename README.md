@@ -1,4 +1,6 @@
-# İlk Ocak
+# Stone Age Village: Tribe Sim
+
+(eski adı İlk Ocak)
 
 Telefonda oynanan, izometrik bir taş devri köy kurma oyunu. Oyun Buz Çağı'nda başlar: mamut, yünlü gergedan, mağara ayısı ve kurtlar dolaşır. Köylüler odun keser, taş kırar, meyve toplar, tarla eker, avlanır, balık tutar, çömlek, alet ve giysi yapar. Gelişim ağacıyla Eski Taş Çağı'ndan Bakır Çağı'na ilerlenir; Orta Taş Çağı'nda iklim ısınır, keçi, koyun ve yaban domuzu gelir, mamutlar zamanla çekilir.
 

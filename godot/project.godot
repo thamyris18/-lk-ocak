@@ -10,8 +10,11 @@ boot_splash/image="res://icon/acilis.png"
 boot_splash/fullsize=true
 boot_splash/use_filter=true
 
-config/name="İlk Ocak"
-config/version="1.7.2"
+config/name="Stone Age Village"
+config/version="1.8"
+; ilk adı "İlk Ocak"tı: kayıtlar o klasörde, DEĞİŞTİRME
+config/use_custom_user_dir=true
+config/custom_user_dir_name="godot/app_userdata/İlk Ocak"
 config/quit_on_go_back=false
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
