@@ -149,8 +149,13 @@ func reload() -> void:
 	if g2.vil.size() != g.vil.size():
 		note("yüklemede köylü sayısı değişti %d→%d" % [g.vil.size(), g2.vil.size()])
 	for r in g.st:
-		if abs(float(g2.st.get(r, -999)) - float(g.st[r])) > 0.5:
-			note("yüklemede kaynak değişti %s %s→%s" % [r, g.st[r], g2.st.get(r)])
+		var bek := float(g.st[r])
+		if r == "ok":      # kuleye yoldaki oklar yüklemede atölyeye geri konur (vload)
+			for v in g.vil:
+				if v.carry != null and v.carry.r == "okd":
+					bek += float(v.carry.n)
+		if abs(float(g2.st.get(r, -999)) - bek) > 0.5:
+			note("yüklemede kaynak değişti %s %s→%s" % [r, bek, g2.st.get(r)])
 	g = g2
 	stuck.clear()
 
