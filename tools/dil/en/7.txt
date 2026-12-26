@@ -1,0 +1,319 @@
+3493|Village name
+3494|Village name: 
+3495|Cancel
+3496|Paint a picture of it
+3497|Begin the spring
+3498|Three ways to win
+3499|Got it
+3500|One of them is enough to win the game.
+3501| All three are completed in the Bronze Age.
+3502|Step into the new age
+3503|{1} {1:person|people}, {2} {2:winter|winters}. New life: {3}. {4}
+3504|{1} more new {1:thing|things} in Progress.  
+3505|Trade and alliances with neighbours are now possible.
+3506|Final goals: the stone monument, {1} culture, or a year of unity with all neighbours.
+3507|Another map
+3508|at your own pace
+3509|calm, no raids
+3510|always harsh winters
+3511|12 big hunts
+3512|3 people, 3 raids
+3513|same map for everyone
+3514|next age in 20 days
+3515|opens with {1} {1:goal|goals}
+3516|Faded scenarios open as you complete goals (now {1}).
+3517| Less illness.
+3518| Your current village stays in Saves.
+3519|Today ({1}): {2}, within {3} {3:day|days}.{4}\nDifficulty Normal. Your current village stays in Saves.
+3520| Your best: {1} {1:day|days}.
+3521|Legacy points: {1} (chosen {2}) · valid for this run only
+3522|The tutorial is over. The tribe is yours now! The goals are in the Tribe panel.
+3523|Nice!
+3524|gatherer
+3525|stonecutter
+3526|farmer
+3527|wood splitter
+3528|One water carrier is not enough. Open Workers and add one more with +.
+3529|Choose {1}: {2}.
+3530|Hut
+3531|Choose Field: the smallest is {1}, larger ones cost more.
+3532|The field is ready. Now assign a farmer in Workers.
+3533|The field is being built. When it's done assign a farmer in Workers.
+3534|Press + in the Stonecutter row.
+3535|Press + in the Farmer row.
+3536|The field is being built. When it's done + appears in the Farmer row.
+3537|Press + in the Water carrier row.
+3538|First take one {1} away with −, then add a water carrier with +.
+3539|Close the panel, 
+3540|· {1} more {1:task|tasks}
+3541|{1} wants: {2}
+3542|Give
+3543| is coming
+3544|Finish the woodshed
+3545|Build a woodshed
+3546|+2 knowledge
+3547|Story: {1}
+3548|Epic: {1}
+3549|+{1} glory
+3550|+{1} knowledge
+3551|+1 knowledge
+3552|Story book
+3553|The party can't leave: {1}.
+3554|Quiet days for now
+3555|Stories begin in the Middle Stone Age
+3556|Earned: 
+3557|You'll see it here when something new happens to the village.
+3558|No stories written yet.
+3559|Epic: {1} · glory {2}/{3}
+3560|Goals of the village
+3561|Changing goals (a new one comes when one is done)
+3562|when winter ends
+3563|{1} {1:goal|goals} completed
+3564|{1} more {1:goal|goals} open in the new age.
+3565|Raise the stone monument
+3566|Raise the stone monument (in the Bronze Age)
+3567|Raise culture to {1}{2}{3}
+3568| (counts in the Bronze Age)
+3569| · {1} {1:day|days} at this pace
+3570|Unity victory complete
+3571|All neighbours are allies · {1} {1:day|days} left if it holds
+3572|Ally with all neighbours and keep it for a year
+3573|Places found
+3574|{1} · to the {2}
+3575|Its walls are painted: gives culture every day.
+3576|-
+3577|Welcome back
+3578|Continue
+3579|Trader
+3580|The trader is here: trade
+3581|What should I do now?
+3582|Explore
+3583|Achievements
+3584|For {1} complete {2} {2:goal|goals} in all (now {3}).
+3585|Status
+3586|Neighbour
+3587|Rules
+3588|Success
+3589|The village is now called {1}.
+3590|New name for {1}
+3591|Someone in the village already has this name.
+3592|Start here
+3593|Move here
+3594|Another place
+3595|Send a caravan
+3596|Rename
+3597|New name of the village
+3598|All
+3599|Child
+3600|Adult
+3601|Elder
+3602|Ill
+3603|{1} and {2} more {2:person|people}
+3604|Nobody in this group.
+3605|{1} {1:person|people} · room for {2} in huts · {3} {3:woman|women}, {4} {4:man|men}
+3606|Chief · 
+3607|age {1} · {2}
+3608|Day {1} · {2} · {3}
+3609|{1} {1:villager|villagers} · food lasts {2} {2:day|days} · danger: {3}
+3610|Scenario goal: {1} ({2}/{3})
+3611|Recent events:
+3612|· Day {1}: {2}
+3613|Great event · 
+3614|The tribe's legacy
+3615|You won: {1}!
+3616|Time is up: {1}
+3617|The village lived {1} {1:day|days} (year {2}) · {3}
+3618|Population {1} (highest {2}) · {3}
+3619|{1} {1:goal|goals} · {2} {2:discovery|discoveries} · {3} big {3:hunt|hunts} · {4} culture{5}
+3620| (culture victory)
+3621| (unity victory)
+3622|{1} {1:raid|raids} repelled · {2} {2:trade|trades} · {3} {3:newcomer|newcomers} · {4} lost
+3623|The epic has begun: {1} great {1:work|works} await you. Each brings glory and raises the tribe's title. All of them are under Tribe › Status.
+3624|You can keep playing this village if you like.
+3625|\nLegacy points: +{1} ({2} in all). You can take a perk in the next run.
+3626|\nToday's goal was completed in {1} {1:day|days}. Your best: {2} {2:day|days}.
+3627|There is no trader right now.
+3628|Stays {1} more {1:day|days}. Copper ore and new seeds are here.
+3629|Trade
+3630|you have {1}
+3631|seeds · 
+3632|{1} left
+3633|Couldn't restore
+3634|Part of the backup came back
+3635|Backup restored
+3636|Settings and achievements came back; there was no village in the backup.
+3637|Your current village couldn't be stored
+3638|{1} · day {2} · {3} {3:person|people}\nYour phone may be out of space. If you go on, this village can't be opened again.
+3639|Go on anyway
+3640|This save couldn't be opened.
+3641|Backup
+3642|Statistics
+3643|Photo mode
+3644|Back up / restore
+3645|If you uninstall the app the saves are deleted too. Back up now and then: your village, slots, legacy points and achievements fit in a single code; it is copied to the clipboard and written to the Downloads folder. To bring your village from the browser here, back it up there, copy the code and press "Restore from the code on the clipboard" here.
+3646|Phone browsers may delete the saves of sites you haven't opened for a long time. Back up now and then: your village, slots, legacy points and achievements are downloaded in a single file, and the same code is copied to the clipboard. It also helps when you move to another phone.
+3647| Past seasons are included; if your village is very large they are only in the file.
+3648|Back up (download file)
+3649|Restore from file
+3650|Restore from the code on the clipboard
+3651|Everyone to arms! Work has stopped, the villagers are fighting.
+3652|The villagers are back at work; only the hunters fight.
+3653|{1} · age {2}{3}
+3654|partner {1}
+3655|father
+3656|children 
+3657|Family: {1}
+3658|State of mind: {1}{2}
+3659| · crisis: 
+3660|Dream: {1}
+3661|On their mind: 
+3662|Friends: {1}
+3663|Friends: none yet
+3664|Not talking to: {1} (works slower near them)
+3665|Working next to a friend right now: 10% faster.
+3666|The diary is still empty.
+3667|Trial: no progress is saved here.
+3668|Your village is saved automatically. The slots are for separate villages.
+3669|Return to my saved village
+3670|Start a new saved game
+3671|Load
+3672|Slot {1} loaded.
+3673|Saved to slot {1}.
+3674|The tribe has scattered: there is no village to save.
+3675|Couldn't save! Your phone may be out of space.
+3676|Overwrite slot {1}?
+3677|The village in the slot will be deleted: {1}\nIt will be replaced by: {2} · day {3} · {4} {4:person|people}
+3678|Overwrite
+3679|Go back in time
+3680|Saved automatically at the start of every season. If you go back, your current village stays here too.
+3681|Saved automatically at the start of every season. The first save is made when the season first changes.
+3682|Village left behind
+3683|Start of {1}
+3684|{1} · {2}year {3}, day {4} · {5} {5:person|people}
+3685|Go back
+3686|{1}: went back.
+3687|Interface
+3688|Large
+3689|Text
+3690|Very large
+3691|Info bar
+3692|Only important messages
+3693|Music
+3694|Off
+3695|Arrows at the screen edge
+3696|Sounds
+3697|Pause when leaving the game
+3698|Slow down in panels and danger
+3699|Vibration
+3700|Battery saver (30 frames)
+3701|Dark nights
+3702|Visual effects
+3703|Tips
+3704|Long shadows
+3705|Fire glow in daytime too
+3706|Red-green colour help
+3707|Day {1} · {2} · at most {3} {3:person|people}
+3708|{1} {1:discovery|discoveries} · {2} {2:goal|goals} · {3} big {3:hunt|hunts} · {4} {4:raid|raids} repelled · {5} {5:trade|trades} · {6} {6:newcomer|newcomers}
+3709|No one lost.
+3710|Lost ({1}): {2}
+3711|before records
+3712| (highest {1})
+3713|The chart appears after a few days.
+3714|{1} · {2} {2:person|people} · to the {3}
+3715|Ally
+3716|Relations
+3717|us {1}, them {2}
+3718|Trade route open: caravan in {1} {1:day|days}
+3719|Gift: 20 food
+3720|Peace: 30 food, 10 leather
+3721|Trade route
+3722|Alliance
+3723|{1} {1:tribe|tribes} not found yet: send scouts or an expedition to the corners of the map.
+3724|Raids come from the most hostile neighbour; if all are friends, only the great raid comes.
+3725|\nTrade route: a market + 40 wood, 30 stone. Alliance: relations {1}+, 40 food, 10 leather, 2 copper ore. Unity: {2}/{3} {3:ally|allies}{4}.
+3726| ({1} {1:day|days} to the unity victory)
+3727| (unity victory when all stay allies for a year in the Bronze Age)
+3728|Tap again to attack the {1} tribe. If we lose, one or two fighters die.
+3729|Ages: {1} {1:child|children} · {2} {2:adult|adults} · {3} {3:elder|elders}{4}
+3730| · oldest: {1} ({2})
+3731|Chief and lineage
+3732|Chief: {1}, age {2}{3} · {4}
+3733|The tribe has no chief: a new one will be chosen.
+3734|The chief is on an expedition or not chosen yet.
+3735|{1} (since day {2})
+3736|{1} (days {2}–{3})
+3737|Laws
+3738|Set this law (can't be undone)
+3739|a new law can be set
+3740|{1} {1:day|days} to a new law
+3741|One of each pair is chosen, and a law can't be taken back. Set {1} / {2} · {3}.
+3742|a new place opens in the next age
+3743| · our law
+3744|Our law (since day {1}).
+3745|Turn your phone sideways
+3746|Stone Age Village is played in landscape.
+3747|Storage is full: no room for {1}. Build a new storehouse{2}.
+3748|Fences, walls
+3749|Buildings
+3750|Marked
+3751|{1} will be taken down: idle villagers will come.
+3752|{1} was taken down, the materials are on the ground.
+3753|{1} {1:other|others}
+3754|Wall strengthened: {1}.
+3755|Raise the stone monument: {1} wood, {2} stone, {3} bronze {3:ingot|ingots}.
+3756|Raised
+3757|You can raise it now
+3758|Opens in the Bronze Age
+3759|Gather {1} culture: hold ceremonies, build totems and standing stones.
+3760|Completed
+3761|\n{1} {1:day|days} at this pace
+3762|Unity
+3763|Ally with all neighbours and keep it for a year.
+3764|{1} {1:day|days} left
+3765|{1} / {2} {2:ally|allies}
+3766|You can start on culture and your neighbours right away.
+3767|Go for the one that suits your village.
+3768|Grinding grain
+3769|Going to the grinding stone
+3770|first flour ground
+3771|Baking bread
+3772|Going to the oven
+3773|first bread baked
+3774|Drying meat and fish
+3775|Going to the drying rack
+3776|first meat dried
+3777|Melting and casting ore
+3778|Going to the smelter
+3779|first ingot cast
+3780|Weaving cloth
+3781|Going to the loom
+3782|first cloth woven
+3783|Stretching and scraping raw hide
+3784|Going to the tanning rack
+3785|first leather made
+3786|The oven needs firewood
+3787|No flour: build a grinding stone
+3788|The smelter needs firewood
+3789|saved for the discovery {1} ({2}/{3})
+3790|waiting for grain (comes with the harvest)
+3791|waiting for firewood
+3792|waiting for flour
+3793|waiting for raw hide (comes from hunting)
+3794|waiting for meat and fish
+3795|waiting for copper ore (from a deposit or the trader)
+3796|waiting for fibre (flax or cotton field)
+3797|enough flour
+3798|enough food, the grain is kept
+3799|firewood is kept for the hearth
+3800|enough leather
+3801|today's meat is kept for the table
+3802|enough dried meat
+3803|enough ingots
+3804|enough cloth
+3805|waiting for a worker
+3806|{1} grain · {2} / {3} flour · {4}
+3807|{1} flour · 4 flour + 1 firewood = 6 food · {2}
+3808|{1} raw meat and fish · {2} dried meat (never spoils) · {3}
+3809|{1} copper ore, {2} tin · {3} copper, {4} bronze {4:ingot|ingots} · {5}
+3810|{1} fibre · {2} cloth · {3}
+3811|{1} raw hide · {2} leather · {3}

@@ -25,6 +25,8 @@ func bekle(n := 2) -> void:
 		await process_frame
 
 func _init() -> void:
+	if OS.get_environment("DIL") not in ["", "tr"]:   # Türkçenin yazım kuralları öteki dillerde aranmaz
+		kotu = RegEx.create_from_string("%[ds]|<null>|\\bnull\\b|\\{[a-z0-9:|]*\\}|  \\S|\\(\\)|· ·")
 	tara()
 
 func not_et(tur: String, yazi: String, ad: String) -> void:
@@ -92,7 +94,7 @@ func bak(ad: String) -> void:
 		var c: Control = n
 		var r := c.get_global_rect()
 		var gr := _gorunen(c)
-		var t: String = c.text if (c is Label or c is Button) else ""
+		var t: String = (c.tr(c.text) if c.can_auto_translate() else c.text) if (c is Label or c is Button) else ""
 		if c is PanelContainer and c.get_parent() is Control and r.size.x > 4 and _ata(c, "ScrollContainer") == null and _alfa(c) > 0.05:
 			if r.position.x < -1.5 or r.end.x > W + 1.5 or r.position.y < -1.5 or r.end.y > H + 1.5:
 				not_et("PENCERE TAŞAR", "%s %s" % [_adi(c), r], ad)
@@ -589,10 +591,20 @@ func tara() -> void:
 			ui.win_box.visible = false
 	g.won = false
 	g.lost = false
+	eksik_yaz()
 	for k in sorun:
 		print("SORUN ", k, "  (", sorun[k][0], ", ", sorun[k][1], " ekran)")
 	print("sonuç: %d ekran, %d sorun" % [ekran, sorun.size()])
 	quit(0)
+
+## DIL=en DIL_EKSIK=<dosya>: çevrilemeyen yazılar dosyaya
+static func eksik_yaz() -> void:
+	var o = load("res://scripts/ceviri.gd").o
+	if o == null or not OS.has_environment("DIL_EKSIK"):
+		return
+	var f := FileAccess.open(OS.get_environment("DIL_EKSIK"), FileAccess.WRITE)
+	for k in o.eksik:
+		f.store_line(k.replace("\n", "\\n") + "\t" + str(o.eksik[k]).replace("\n", "\\n"))
 
 ## imece: sekmenin bütün hâlleri, haritadaki kartlar, olay kartları
 func imece_kartlari() -> void:

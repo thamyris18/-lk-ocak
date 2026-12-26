@@ -1,0 +1,663 @@
+547|works 15% slower but in good spirits
+548|Cheerful
+549|always a little happier
+550|Grumpy
+551|hard to please
+552|Tough
+553|resists illness
+554|Healing hands
+555|cures the sick faster
+556|Reach a population of 15
+557|Reach the Middle Stone Age
+558|Store 200 food
+559|Make 3 big hunts
+560|Build 6 huts
+561|Make 5 discoveries
+562|Plenty of supplies
+563|+40 food, +30 wood
+564|A bigger group
+565|+2 villagers
+566|Wise
+567|+4 knowledge
+568|Skilled hands
+569|Bone tools and 4 tools ready
+570|Old Stone Age
+571|Wooden
+572|Bone
+573|Flint
+574|Bronze
+575|wild boar
+576|woolly rhino
+577|goat
+578|ox
+579|wild horse
+580|steppe bison
+581|reindeer
+582|giant deer
+583|hare
+584|ibex
+585|Free play
+586|Build at your own pace. You win by raising the stone monument, gathering 30,000 culture in the Bronze Age, or keeping an alliance with all neighbours for a year.
+587|Peaceful valley
+588|A calm game: no raids or bears, few wolves. Build as you like. Goal: reach a population of 30.
+589|Harsh north
+590|Every winter is harsh, the start is meagre. Goal: survive 2 years with at least 8 people.
+591|Mammoth migration
+592|Great herds are passing. Goal: 12 big hunts (such as mammoth, bison, boar).
+593|Exile
+594|You start with 3 people and no hut; raids come early. Goal: repel 3 raids.
+595|Daily challenge
+596|The same map and the same goal for everyone today; it changes every day. Goal: complete the day's goal in 20 days.
+597|Age race
+598|Reach the New Stone Age within 20 days. Winning earns legacy points that give you an edge in later races.
+599|copper ore
+600|pots
+601|barley seed
+602|wheat seed
+603|lentil seed
+604|rye seed
+605|flax seed
+606|cotton seed
+607|wool
+608|winter coats
+609|healing herbs
+610|grain
+611|raw hide
+612|raw meat
+613|dried meat
+614|cloth
+615|First winter
+616|Survive the first winter
+617|Defender
+618|Repel a raid
+619|Like a fortress
+620|Repel 5 raids
+621|Mammoth hunter
+622|Hunt a mammoth
+623|Bear hunter
+624|Kill a cave bear
+625|Armored band
+626|Store 3 sets of armor
+627|Settled village
+628|3 longhouses
+629|Age racer
+630|Win an age race
+631|Tribe of the day
+632|Complete a daily challenge
+633|Crowded tribe
+634|Reach a population of 30
+635|Sound of copper
+636|Reach the Copper Age
+637|Bronze master
+638|Reach the Bronze Age
+639|Weathered every storm
+640|Get through 5 great events
+641|Ready for any year
+642|Get through 5 hard times fully prepared
+643|Seven generations
+644|See 7 chiefs
+645|Muse
+646|25 moments of inspiration
+647|Dreams come true
+648|Fulfil the dreams of 25 villagers
+649|Keeper of the law
+650|Set 4 laws
+651|A good listener
+652|Fulfil 20 villagers' wishes
+653|Under the stars
+654|Finish the ancestor temple
+655|New hearths
+656|Grow a daughter village to the Village level
+657|The long road
+658|Bring back 10 caravans
+659|Curious hands
+660|Finish 10 pursuits
+661|Legacy
+662|Complete the stone monument
+663|A story to tell
+664|Complete a story chain
+665|Generation of legends
+666|Complete 4 story chains in one game
+667|Friend of traders
+668|Make 10 trades
+669|Accept 10 newcomers
+670|Hard years
+671|Survive 2 years on Hard
+672|Without loss
+673|Go 2 years without a death
+674|Goal hunter
+675|Complete all goals
+676|Scenario master
+677|Win a scenario
+678|Legend
+679|Win all scenarios
+680|Peaceful
+681|Hard
+682|No raids or bears, few wolves, little illness. For building at ease.
+683|Balanced: threats grow with the village.
+684|Raids come early and in numbers, wolves and illness are more frequent. After the first year the village eats and burns more, and grows more slowly.
+685|Build the second hut
+686|Build a woodshed (plain wood doesn't burn)
+687|Lay out a field
+688|Build a storehouse
+689|Dig a well
+690|Build a hunting lodge
+691|Reach a population of 8
+692|Make the first discovery
+693|Store 10 pots
+694|Build a tool workshop
+695|Make clothes for everyone
+696|Tame 2 animals
+697|Raise a totem
+698|Store 300 food
+699|Reach a population of 22
+700|Survive 3 years
+701|Reach a population of 40
+702|Learn bronze tips
+703|Evening falls: the villagers gather by the fire.
+704|{1} told an old tale by the fire.
+705|Progress: 
+706|Needs {1} wood, {2} stone
+707|{1} is being upgraded: {2}.
+708|The pots filled with rainwater: +{1} water.
+709|Water is running low ({1}, {2} used a day). Assign a water carrier{3}.
+710| or dig a well
+711|Out of water! The tribe is thirsty. Assign a water carrier{1}.
+712|, dig a well
+713|Discovery: {1} found! {2}
+714|old ruins
+715|Went exploring.
+716|the walls are already painted
+717|needs an idle villager (or a gatherer)
+718|{1} set out for the cave
+719|no way to the cave was found
+720|Raiders have set up a camp to the {1}. You can attack with hunters and scatter it.
+721|east
+722|northeast
+723|northwest
+724|west
+725|southwest
+726|south
+727|southeast
+728|Hunters and guards are marching to the raider camp!
+729|The fighters were called back.
+730|The danger has passed, everyone is back to work.
+731|{1} fell into the wolf pit!
+732|A wolf
+733|Bear
+734|A raider
+735|An animal
+736|In the camp {1} {1:raider|raiders} took up arms!
+737|The raider camp was scattered! Loot: 30 food, 6 leather, 3 flint.
+738|raider camp scattered
+739|The attack on the camp broke up, the fighters returned to the village. {1} {1:raider is|raiders are} left in the camp; attack again once your people heal.
+740|died in the raider camp
+741|GREAT RAID! {1} {1:warrior is|warriors are} coming with their chief. If the chief falls, the others flee.
+742|We hunted too much: the animals are scared, the herds will shrink. Give the hunters other work for a while.
+743|high, animals are dwindling
+744|low
+745|A deer herd fled the hunters and moved far away.
+746|The rain put out the fire.
+747|Lightning struck, the forest is burning! If the fire nears the village, villagers will run to put it out.
+748|{1} caught fire! Put it out!
+749|The field burned, the crop turned to ash.
+750|{1} burned to ash!
+751|A herd of {1} {1:mammoth|mammoths} is migrating and will pass near the village: a great chance to hunt!
+752|no shaman's tent
+753|assign a shaman first (+ Worker)
+754|the shaman is busy with another ritual
+755|can be held again in {1} {1:day|days}
+756|opens in the next age
+757|a rain prayer doesn't work in winter
+758|nobody is sick
+759|{1} knowledge
+760|Performed: {1}.
+761|{1} prayed for rain; the sky darkened.
+762|{1} cast a hunting spell: hunters are fast for {2} {2:day|days}.
+763|Recovered at the healing ceremony.
+764|{1} held a healing ceremony.
+765|ceremony to honour the ancestors
+766|{1} held a ceremony to honour the ancestors.
+767|Great feast: the whole tribe is around the hearth. {1}
+768|Honey bread was shared, and the neighbours came too.
+769|The neighbours were invited too.
+770|{1} told the winter tales; the children learned them by heart (+{2} culture).
+771|stone raising ceremony
+772|{1} led the stone raising ceremony. The stones will stand for centuries.
+773|The tribe's culture has become legend: {1} culture! Culture victory.
+774|Made friends with {1}.
+775|{1} and {2} became friends.
+776|Fell out with {1}.
+777|{1} and {2} fell out with each other.
+778|Argued with {1}.
+779|{1} reached level {3} in {2}.
+780|Reached level {2} in {1}.
+781|Earned the title "{1}".
+782|{1} is now a {2}! Even faster at this work.
+783|the tribe's new master
+784|no skills yet
+785|very happy
+786|very unhappy
+787|{1} is being built: the job opens when it is finished.
+788|For more {1} {1:job|jobs}, build: {2}.
+789|No free villagers. Take someone off another job first.
+790|Only {1} is idle; too old for heavy work.
+791|All the idle ones are old, they can't do heavy work.
+792| Take someone off another job.
+793|Was among those who lit the tribe's first fire.
+794|Knew the way that brought the tribe here.
+795|Barley
+796|Withstands drought. Grows wild in nature.
+797|Wheat
+798|The richest crop; grows slowly and tires the soil a lot. Rare in the wild.
+799|Lentils
+800|Yields little but strengthens the soil. Rare in the wild.
+801|Rye
+802|Can be sown and grows in winter too, doesn't freeze. The trader has the seeds.
+803|Flax
+804|Little food, 2 fibre per 4 tiles: becomes clothes with Weaving. The trader has the seeds.
+805|Cotton
+806|Gives no food; 6 fibre per 4 tiles. Sown only in spring and summer, grows well by water or near a well. The trader has the seeds in the Copper Age.
+807|New seed: {1}{2}. Choose it under Crop on the field card.
+808|No field can go here.
+809|can't be built on
+810|no field possible
+811|Drag a corner out to enlarge, in to shrink.
+812|Needs {1} wood, you have {2}.
+813|The field was made smaller{1}.
+814|, {1} wood left on the ground
+815|{1} is running from danger!
+816|Storage is full, build another storehouse
+817|No trees to cut nearby
+818|No rocks to break nearby
+819|No berry bushes nearby
+820|No game nearby
+821|No free shore near the fishing hut
+822|The pottery kiln needs firewood
+823| (build a woodshed)
+824|No clay (water's edge) near the pottery
+825|{1} needed{2}
+826|No goats or sheep nearby
+827|No place to take water from
+828|No room to plant and no tree to cut in the area
+829|Little wood left to split
+830|No healing herbs left nearby
+831|No seeds left: gather wild crops or buy from the trader
+832|No field to sow or harvest
+833|A great cold is coming: store firewood and food, sew winter coats.
+834|A dry year is coming: store water, dig wells, make pots.
+835|The ground may shake: keep builders ready.
+836|A great migration is coming: set aside room and food.
+837|Two neighbours will go to war: think about whose side you will take.
+838|There is a sign in the sky: set aside some food, the shaman will ask for a ritual.
+839|A fertile spring is coming: get hunters and gatherers ready.
+840|A great event is drawing near.
+841|Story: {1}. Tap the place marked in purple or send people from Tribe › Status.
+842|Food will last {1} {1:day|days}: add gatherers, hunters or farmers in Workers.
+843|Water is running low: assign a water carrier{1}.
+844| or learn well digging in Progress
+845|The winter food won't fit in storage ({1} needed, room for {2}): build a storehouse or upgrade to a granary.
+846|Few seeds left ({1}): gather wild barley and wheat or buy seeds from the trader.
+847|Too few fields: {2} field {2:tile|tiles} for {1} {1:person|people}, at least {3} needed. Food may not last the winter: lay out a new field or tap a field and choose Resize.
+848|A winter's firewood won't fit in the woodshed ({1} needed, room for {2}): build another woodshed.
+849|Winter comes in {1} {1:day|days} and there is not enough {2}: turn on the winter rule in the Tribe panel.
+850|No room left in the huts ({1}/{2}): build a new hut or upgrade to a longhouse.
+851|Sick villagers: {1}. Assign a healer (Progress: Healing herbs).
+852|Few healing herbs ({1}): {2} No herbs grow in winter.
+853|assign a herbalist.
+854|build a Herbalist's hut, herbs surely cure the sick.
+855|{1} raw {1:hide is|hides are} waiting: build a Tanning rack, clothes need finished leather.
+856|You have {1} grain: build {2}. Bread feeds one and a half times better than porridge.
+857|Everyone eats porridge: build {1} more {1:oven|ovens} (and add a grinding stone and a baker). With enough bread the village grows.
+858|Everyone eats porridge and no babies are born: add a miller and a baker in Workers.
+859|{1} {1:villager has|villagers have} no clothes: build a tailor's hut, assign a tailor.
+860|{1} dead are waiting to be buried: build a graveyard.
+861|Storage is full ({1}): build another storehouse{2}, or new goods stay on the ground.
+862| or upgrade to a granary
+863|{1} copper ore is waiting: build a Smelter, copper tips and tools need ingots.
+864|{1} fibre is waiting: build a Loom, clothes need cloth.
+865|You have {1} raw meat and it goes bad quickly: build a Drying rack.
+866|Only the winters are missing for the next age: gain {2} {2:winter|winters} with {1} under Progress › Traditions ({3}).
+867|{1} wants something you have: {2}. Give it under Tribe › Status.
+868|Your masters have an idea: choose a path under Progress › Pursuits for a small but lasting gain.
+869|You have {1} knowledge: learn a discovery in the Progress panel.
+870|You have {1} knowledge: strengthen one of the Traditions at the top of the Progress panel.
+871|{1} knowledge has built up: turn it into culture with Tales under Progress › Traditions (+{3} culture for {2} knowledge).
+872|{1} {1:villager is|villagers are} idle: give them work in the Workers panel.
+873|Danger is near: you can call everyone to fight with "To arms!".
+874|A raider camp is near but you have few fighters: add hunters, build walls and towers.
+875|The village is getting ready for the {1}: {2}.
+876|The stone monument is the tribe's legacy: store 200 wood, 500 stone and 30 bronze ingots (now {1} {1:ingot|ingots}).
+877|Learn Trade routes in Progress: caravans and alliances are the way of the late game.
+878|Build a Market: it opens trade routes with neighbours.
+879|Open a trade route with {1} (Tribe › Neighbours).
+880|An alliance with {1} needs relations of {2} (now {3}): send gifts.
+881|{1} are ready for an alliance: Tribe › Neighbours › Alliance.
+882|The land around is still unknown: send a villager to explore.
+883|Epic ({1}): {2} · {3}/{4}.
+884|All is well. The next goals are at the top of this panel.
+885|Hunger
+886|Thirst
+887|Lost on an expedition
+888|Cold
+889|Illness
+890|Wolves
+891|Raiders
+892|Game animals
+893|Old age
+894|Other
+895|hunger
+896|cold
+897|illness
+898|bear
+899|raider
+900|old age
+901|by
+902|{1} was given to the fire.
+903|There is nowhere to bury the dead. Build a graveyard: an unburied body brings disease and unrest.
+904|Lost a friend, {1}. Very sad.
+905|{1}{2} {3}. The tribe is in mourning.
+906|Finished: {1}.
+907|A guard was assigned to the tower.
+908|Woodshed: a wood splitter
+909|Herbalist's hut: a herbalist
+910|Grinding stone: a miller
+911|Oven: a baker
+912|Tanning rack: a tanner
+913|Forester's hut: a forester
+914|Drying rack: a meat dryer
+915|Smelter: a smelter worker
+916|Loom: a weaver
+917|Animal pen: a herder
+918|{1} was assigned.
+919|{1} has grown up and can work now.
+920|Grew up and started working.
+921| (gathered from the wild)
+922|{1} is finished ({2}).
+923|{1} was wounded and left the hunt.
+924|{1} hunted the first deer.
+925|first hunt
+926|{1} hunted a {2}!{3}
+927| {1} meat, {2} raw hide and {3} bone will be carried home.
+928|Hunted a {1}.
+929| hunt
+930| killed by
+931|Badly wounded, pulled out of the fight.
+932|{1} is badly wounded and falling back. The wounded don't fight until they heal.
+933|{1} caught the first fish.
+934|Came back from exploring.
+935|Painted hunting scenes on the cave wall.
+936|{1} decorated the cave wall with paintings. Culture will come every day.
+937|{1} put out the fire.
+938|Put out a fire.
+939|Buried {1}.
+940|{1} was laid to rest. The tribe is a little relieved.
+941|The stream froze: {1} breaks the ice to get water, which takes long. A well runs in winter too.
+942|{1} brings water {2}.
+943|The first pot is made: {1} food is kept from spoiling.
+944|The soil of a field is tired. Let it rest from its card.
+945|First harvest: {1} {2}.{3}
+946| Grain is eaten as porridge; grind it and bake bread and it feeds more.
+947|first tool made
+948|The first leather armor was sewn. Armored hunters and guards are wounded less.
+949|first winter coat sewn
+950|first clothes sewn
+951|{1} tamed a bison: now an ox pulls the plough and harvests will grow.
+952|{1} tamed an animal: {2}.
+953|first animal tamed
+954|5 days to winter. 
+955|{1} food
+956|{1} firewood
+957|tomorrow
+958|in {1} {1:day|days}
+959|Winter comes {1} and you are short of {2}! {3}
+960|Add gatherers, hunters or woodcutters.
+961|{1} is over.
+962|Winter is here. The hearth needs {1} firewood a day.
+963|{1} has begun.
+964|Preparing for winter: {1} food and {2} firewood are needed until spring.
+965|The winter food doesn't fit in storage ({1} needed, room for {2}): build a storehouse or upgrade to a granary.
+966|The unharvested crops froze.
+967|A field with tired soil was left to rest.
+968|The resting field is ready to be sown again.
+969|Not enough food: {1} {1:person|people} went hungry!
+970|The food is gone. The tribe is hungry!
+971|Out of firewood: no cooking, and raw food brings more illness.{1}
+972|Out of firewood, the hearth went out. The tribe is freezing!{1}
+973|{1} raw meat went bad.{2}
+974| Assign a meat dryer to dry the meat.
+975| Build a Drying rack.
+976| Progress: Drying food.
+977|{1} food spoiled.{2}
+978| Make pots!
+979| More pots are needed.
+980|{1} {1:villager has|villagers have} no clothes and may fall ill from the cold.{2}
+981| Sew clothes in the Tailor's hut.
+982| Progress: Hide clothing.
+983|{1} recovered without help.
+984|The illness has passed.
+985|died of illness
+986|Fell ill.
+987|Stream water can carry disease. Well water is clean.{1}
+988| Progress: Well digging.
+989|{1} fell ill.{2}
+990| Build a Healer's hut.
+991| Progress: Healing herbs.
+992|population reached {1}
+993|another year survived
+994|The seeds had run out: the elders gathered 4 handfuls of wild barley.
+995|Too few fields: {2} field {2:tile|tiles} for {1} {1:person|people}. Unless {3} more {3:tile is|tiles are} laid out this year, food may not last the winter.
+996|honouring the ancestors
+997|sealed records
+998|the elders pass on their knowledge
+999|The trader's caravan moved on.
+1000|Scouts bring word: a great raider army will be here within {1} {1:day|days}! Prepare hunters, weapons and towers.{2}
+1001| The preparation list is at the top right.
+1002|{1} {1:day|days} until the great raid!
+1003|The warriors of {1} have set out. There may be a raid tomorrow!
+1004|The smoke of a strange tribe was seen far away. There may be a raid tomorrow!
+1005|froze to death
+1006|died of hunger
+1007|died of thirst
+1008|died of old age
+1009|A baby was born: {1}
+1010|{1} and {2} had a baby: {3}
+1011|Was born by the hearth.
+1012|New births need a hut.
+1013|We are at peace with all neighbours; no raid came.
+1014|It started to rain: fields grow fast, villagers walk slowly.
+1015|Drought! Bushes bear no fruit, fields grow slowly.
+1016|Harsh winter! More firewood and food are used, the wolves are hungry.
+1017|{1} wolves are howling and closing in on the village!{2}
+1018| Hunters go out to defend, those far away come home.
+1019| Villagers will take shelter by the fire and in the huts.
+1020|Wolves can't come near the fire or cross fences.
+1021|was killed by wolves
+1022|Off the map.
+1023|This place is not explored yet.
+1024|Can't build on water.
+1025|Can't build on a rocky hill.
+1026|There is already a building here.
+1027|There is a tree here: cut it first.
+1028|There is a rock here: break it first.
+1029|There is a bush here: pick it first.
+1030|This place is taken.
+1031|This is a special place: nothing can be built on it.
+1032|This is a place of our story: nothing can be built on it.
+1033|Too close to the neighbour tribe's land.
+1034|The fishing hut must be built by the water.
+1035|Can't build here.
+1036|Not enough resources.
+1037|Our tribe
+1038|Is now called {1} (formerly {2}).
+1039|After the rain a rainbow appeared over the village.
+1040|On a winter night green lights danced in the sky and the snow shone in many colours.
+1041|+{1} knowledge: {2}
+1042|Great field clearing
+1043|A wooded slope is cleared and made ready for planting.
+1044|Search for ore
+1045|Masters look for green-stoned veins in the mountains.
+1046|A great furnace is built to melt copper and tin.
+1047|{1} wood, {2} stone, {3} food, {4} knowledge
+1048|no preparation in this age
+1049|no age conditions in this game
+1050|the winter condition is met
+1051|other conditions first: 
+1052|the preparation limit for this age is reached ({1} {1:winter|winters})
+1053|again in {1} {1:day|days}
+1054|needs enough materials and knowledge
+1055|{1} is done: {3} {3:winter|winters} fewer for the {2}.
+1056|Discoveries of this age
+1057|Survive winters
+1058|Population
+1059|Raise a totem (this age's great work)
+1060|Culture
+1061|2 standing stones (this age's great work)
+1062|Field tiles
+1063|4 longhouses (this age's great work)
+1064|2 tool workshops (this age's great work)
+1065|First 
+1066|First: 
+1067|First {1} {1:discovery|discoveries} of this age ({2}/{3})
+1068|{1} copper ore needed ({2}/{3}, from the trader)
+1069|{1} tin needed ({2}/{3}, from the trader or expeditions)
+1070|The village isn't ready yet
+1071|New age: {1}! Way of life: {2}. {3}
+1072|The climate is warming: herds of goats, sheep and wild boar have appeared.
+1073|Your tribe has reached the Copper Age! Next come the Bronze Age and the stone monument.
+1074|Bronze is melting in the furnaces! Your tribe has reached the Bronze Age.
+1075|{1} learned. {2}
+1076|The elders are talking about the tribe's path. Tomorrow you will choose a faith.
+1077|flint or bone
+1078|bronze ingots, flint or bone
+1079| (you have raw hide: {1})
+1080|Build a Tanning rack
+1081|assign a tanner
+1082| (brought by hunters)
+1083|{1} is waiting: {2} needed{3}.
+1084|The animals scared off by overhunting did not return this spring.
+1085|Mammoths, woolly rhinos, reindeer and giant deer have moved north. The Ice Age is over.
+1086|Was badly wounded.
+1087|A cave bear is roaming near the village! People nearby are running, hunters can stop it.
+1088|first bear seen
+1089|was killed by a cave bear
+1090|A raid from the {1} tribe! 
+1091|Raid! 
+1092|{1} strange {1:warrior is|warriors are} attacking the village.{2}
+1093| Hunters go out to defend.
+1094| Villagers will take shelter in the huts.
+1095|Raiders stole {1} food and {2} wood!
+1096|The raid was repelled!
+1097|The raiders looted and left. More hunters, towers and walls are needed.
+1098|great raid repelled
+1099|The great raid was repelled! The tribe's name has spread far and wide.
+1100|The great raid was repelled.
+1101|first raid repelled
+1102|Raiders broke down {1}!
+1103|a fence
+1104|a palisade
+1105|a stone wall
+1106|was killed by raiders
+1107|Killed a cave bear.
+1108|Struck down a raider.
+1109|Killed a wolf.
+1110|{1} killed the cave bear!
+1111|Dogs
+1112|first bear hunt
+1113|The raider chief has fallen!
+1114|The raiders are beaten and running away!
+1115|{1} killed a wolf.
+1116|A dog
+1117|first wolf killed
+1118|A dog came to the hunting lodge.
+1119|The field was removed. {1} wood was recovered.
+1120|{1} was taken down.{2}
+1121| Half the materials were recovered.
+1122| The materials were recovered.
+1123|Can't be moved here.
+1124|{1} is being moved; villagers will rebuild it in the new place.
+1125|No room for this job.
+1126|New job for {1}: {2}.
+1127|Can't go there.
+1128|{1} is on the way there.
+1129|There is no way there.
+1130|Balanced
+1131|Food
+1132|Building
+1133|Defence
+1134|Automatic rule: a villager was given the job {1}.
+1135|the village is struggling, threats are rare
+1136|high
+1137|Reach a population of {1}
+1138|Enlarge the fields to {1} {1:tile|tiles}
+1139| (time {1})
+1140|Upgrade a hut to a longhouse
+1141|Upgrade a storehouse to a granary
+1142|Store {1} {2}
+1143|Bring home {1} game
+1144|Catch {1} fish
+1145|Bring in {1} {1:harvest|harvests}
+1146|Tame {1} {1:animal|animals}
+1147|Hold {1} {1:ritual|rituals}
+1148|Raise culture to {1}
+1149|Make a new discovery
+1150|Discover a new special place
+1151|Get through the winter without a death
+1152|Fields:
+1153|Time ran out: {1}. The tribe chose a new goal.
+1154|Goal missed: {1}.
+1155|, the tribe rejoices
+1156|, +{1} food
+1157|, +{1} wood
+1158|goal complete · 
+1159|No arrows left in the tower! 
+1160|Have a toolmaker make new arrows.
+1161|Build a Tool workshop, arrows are made there.
+1162|Saw the smoke of our fire, came and joined the tribe.
+1163|{1} saw the smoke of our fire, came and joined the tribe.{2}
+1164| One is sick!
+1165|Epidemic
+1166|A cough from the neighbouring lands has reached our hearth. {1} {1:villager|villagers} fell ill and it is spreading.
+1167|Move the sick to a separate tent (no spread, the tribe is sad)
+1168|Have the shaman pray (10 food)
+1169|Do nothing
+1170|Swarm of locusts
+1171|The sky has darkened: a swarm of locusts is coming down on the fields.
+1172|Drive them off with smoke (10 wood)
+1173|Wait for it to pass
+1174|Harvest festival
+1175|Spring festival
+1176|The crop is in, winter is at the door. 
+1177|The snow has melted, the herds are back. 
+1178|The tribe wants to dance around the hearth. Work stops until noon; happiness, friendship and culture come.
+1179|Hold the festival ({1} food)
+1180|Not this year
+1181|The tribe's path
+1182|The elders ask which spirit we will follow. This choice is permanent.
+1183|Quarrel
+1184|{1} and {2} quarrelled again. The village is splitting in two; everyone takes a side.
+1185|Make peace: hold a feast (8 food)
+1186|Let the elders talk
+1187|Stay out of it
+1188|Migrant family
+1189|A family of {1} has come to our hearth. They have {2} food with them.{3}{4} Some of them may be ill.
+1190| There isn't enough room in the huts, it will be cramped.
+1191| Careful: our food won't last the winter.
+1192|Accept
+1193|Give food and see them off (10)
+1194|Hungry strangers
+1195|A few strangers who had a hard winter ask for food. In return they offer to share what they know.
+1196|Give food (20)
+1197|Offering to the spirits
+1198|With winter near, the elders want an offering made to the spirits. The tribe expects it.
+1199|Make the offering (15 food)
+1200|Don't
+1201|Healing plant
+1202|A gatherer says they saw healing plants in a distant valley. Fetching them takes a day.
+1203|Send the gatherer
+1204|Never mind
+1205|Big hunt
+1206|The hunters saw a great herd far away. Going after it brings lots of meat but is dangerous.
+1207|Go hunting
+1208|Don't risk it
+1209|The old storyteller

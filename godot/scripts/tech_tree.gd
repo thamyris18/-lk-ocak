@@ -535,9 +535,9 @@ class TreeCanvas extends Control:
 			hb.border_color = Color("f0a63a") if cur else Color(1, 1, 1, 0.08)
 			hb.set_border_width_all(2 if cur else 1)
 			draw_style_box(hb, r)
-			draw_string(f, Vector2(x0 + 4, 24), Game.AGES[a], HORIZONTAL_ALIGNMENT_LEFT, CW, 16, Color("f0a63a") if cur else INK)
+			draw_string(f, Vector2(x0 + 4, 24), tr(Game.AGES[a]), HORIZONTAL_ALIGNMENT_LEFT, CW, 16, Color("f0a63a") if cur else INK)
 			var sub: String = Game.ERA[a].n   # şimdiki çağ turuncu, geçilen yeşil
-			draw_string(f, Vector2(x0 + 4, 42), sub, HORIZONTAL_ALIGNMENT_LEFT, CW, 14, Color(1, 1, 1, 0.7))
+			draw_string(f, Vector2(x0 + 4, 42), tr(sub), HORIZONTAL_ALIGNMENT_LEFT, CW, 14, Color(1, 1, 1, 0.7))
 			# sütun ayıracı
 			if a > 0:
 				draw_line(Vector2(x0 - 24, TOP), Vector2(x0 - 24, size.y - 6), Color(1, 1, 1, 0.05), 1.0)
@@ -594,7 +594,7 @@ class TreeCanvas extends Control:
 					draw_rect(Rect2(ic + Vector2(-5, -1), Vector2(10, 7)), Color(1, 1, 1, 0.35))
 					draw_arc(ic + Vector2(0, -2), 3.5, PI, TAU, 10, Color(1, 1, 1, 0.35), 1.5)
 			var fs := 16 if gate else 15
-			draw_string(f, Vector2(name_x, r.position.y + (21 if not gate else 26)), x.name, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 52, fs, Color("f0a63a") if gate and s != 4 else ink)
+			draw_string(f, Vector2(name_x, r.position.y + (21 if not gate else 26)), tr(x.name), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 52, fs, Color("f0a63a") if gate and s != 4 else ink)
 			var sub := "Öğrenildi" if s == 0 else "%d bilgi" % int(x.cost)
 			if s != 0 and int(x.get("cu", 0)) > 0:
 				sub += " · %d bakır" % int(x.cu)
@@ -602,7 +602,7 @@ class TreeCanvas extends Control:
 				sub += " · %d kalay" % int(x.sn)
 			if gate:
 				sub = ("Çağ atlandı" if s == 0 else sub)
-			draw_string(f, Vector2(name_x, r.position.y + (39 if not gate else 46)), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 66, 13, Color(1, 1, 1, 0.68) if s != 1 else Color("f0a63a"))
+			draw_string(f, Vector2(name_x, r.position.y + (39 if not gate else 46)), tr(sub), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 66, 13, Color(1, 1, 1, 0.68) if s != 1 else Color("f0a63a"))
 
 	func _edge(a: Rect2, b: Rect2, on: bool, hl: bool) -> void:
 		# seçili buluşa bağlı çizgiler parlak, ötekiler soluk (sütunları kesen çizgiler kalabalık etmesin)

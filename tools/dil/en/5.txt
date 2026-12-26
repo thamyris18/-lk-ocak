@@ -1,0 +1,512 @@
+2340|Paint this night on the walls: earn 50 culture
+2341|The cub ran and nestled against its mother. The old lioness looked at the party for a long time. Nobody moved. Then she turned her head and went into her den. {u} whispered: "She knew us."
+2342|Let's leave her a share every year
+2343|We promised to leave Black Claw a share every year.
+2344|The promised share: bring home 3 game
+2345|Let's paint this night on the walls
+2346|We painted the night we met the lioness on the walls.
+2347|Earn 50 culture for the wall paintings
+2348|The silent guard
+2349|In winter the first wolf pack came near the village. That old roar rose from the dark and the wolves scattered. Black Claw now walks our border.
+2350|The pelt of Black Claw
+2351|The great black pelt was hung in the hunting lodge. The young won't go hunting without touching it. {u} released the cubs beyond the mountain with their own hands.
+2352|Leave a share of meat for the dark
+2353|Black Claw became the silent guard of our border. Wolves come less often.
+2354|Sing the hunters' song
+2355|The pelt of Black Claw gives the hunters strength.
+2356|Handprints
+2357|The hands on the wall
+2358|While playing, {c} found a hollow among the rocks. Its wall is covered with hundreds of red handprints. The small hand at the very bottom has no little finger. {y} heard this and hid a hand: it lacks one too.
+2359|Light a torch and go in
+2360|We set out to find the hollow full of handprints.
+2361|Send a party to the cave of handprints
+2362|Let's not disturb the place of the old ones
+2363|We laid stones at the mouth of the cave and left the old ones in peace.
+2364|What the paint tells
+2365|In the torchlight the pictures fell into order: first a village, then a rising river, people fleeing, and last a stone with a sprout drawn on it. {y} laid a trembling hand on the small print. It fit exactly.
+2366|Look for the stone with the sprout
+2367|We set out to find the stone with the sprout.
+2368|Send a party to the sprout stone
+2369|First let's leave our own hands
+2370|We left our own handprints beside the old ones.
+2371|Earn 40 culture for the handprints
+2372|Under the stone
+2373|Under the sprout stone was a pot, its mouth sealed with clay, full of seeds. On the clay is another small handprint. Whoever hid it wanted it to be found one day.
+2374|When our paint dried {c} shouted: the old hands all point the same way! In that direction was a stone with a sprout drawn on it, and under it a pot sealed with clay. It was full of seeds.
+2375|Sow the seeds in our own field
+2376|We sowed the seeds of the old ones in our field.
+2377|Bring in 3 harvests with the old ones' seeds
+2378|Give half to the neighbours
+2379|We shared the old ones' seeds with the neighbouring hearths.
+2380|Set aside 100 food for the seed feast
+2381|The missing finger
+2382|{y} told the story at last: "The night the river flooded, my mother carried me out of this cave on her back. I lost my finger that night. She always said: leave a mark, so you can find your way back." Nobody spoke around the fire.
+2383|Let's paint the cave again
+2384|We renewed the faded handprints with ochre.
+2385|Songs of ochre: earn 60 culture
+2386|Raise a stone in the mother's name
+2387|We raised the stone of mothers at the mouth of the cave.
+2388|Set aside 90 stone for the stone of mothers
+2389|New hands
+2390|The whole village gathered in the cave. From the oldest to the youngest, everyone dipped a hand in paint and pressed it on the wall. {y} went last and left a handprint next to the mother's.
+2391|The whole village gathered in the cave, and the neighbours we gave seeds to came too. Everyone pressed a hand on the wall; now the hands of three hearths are there. {y} left a handprint next to the mother's.
+2392|Let every newborn leave a handprint too
+2393|The hand of every newborn is pressed on the cave wall. Nobody is forgotten.
+2394|The path of the shadow
+2395|{c} laid a pebble at the shadow of the standing stone every morning. Over the year the pebbles drew the same curve and came back. The shaman was excited: "If the sun has a path, it must have a home too."
+2396|Build the sun a house of stone
+2397|We decided to build a stone ring for the sun.
+2398|Mark the place of the ring with stakes
+2399|Stones are more use in the fields
+2400|We gave up the ring and took the stones to the fields.
+2401|Which stone?
+2402|The stakes are in, the ropes are stretched. Now we need stone. There is plenty of grey rock nearby. But {y} remembers from childhood blue stones on a distant slope that ring when struck.
+2403|The grey rock nearby will do
+2404|We chose the grey rocks for the ring.
+2405|Set aside 220 stone for the ring
+2406|Find the ringing blue stones
+2407|We set out to find the blue stones on the distant slope.
+2408|Send a party to the blue stone slope
+2409|The walking stones
+2410|Even the smallest stone is heavier than ten people. The masters want sledges and greased logs. The young want to pull shoulder to shoulder; they have even made a song for it.
+2411|Build sledges and rollers
+2412|We moved the stones on sledges.
+2413|Set aside 240 stone for the ramp
+2414|Let's all pull together
+2415|We pulled the stones shoulder to shoulder, singing.
+2416|Stone-pulling songs: earn 80 culture
+2417|Curious neighbours
+2418|People came from distant hearths when they heard that the stones were walking. Some brought rope, some food. One asked: "The sun rises for us all. Could one stone be ours?"
+2419|The ring belongs to everyone
+2420|Every neighbour placed a stone in the ring.
+2421|Hold 2 rituals at the ring
+2422|This ring belongs to our line
+2423|We raised the ring for our own line only.
+2424|First light
+2425|On the longest day of the year everyone waited in the dark. The sun rose exactly between two stones and its light fell on the altar in the middle. {c} whispered: "It came home."
+2426|On the longest day of the year everyone waited in the dark. The sun rose exactly between two stones; the blue stones rang one by one as they warmed. {c} whispered: "It came home."
+2427|Greet the sun
+2428|The stone ring is finished. It gives culture every day.
+2429|Listen to the song of the stones
+2430|The ringing stone ring is finished. It gives plenty of culture every day.
+2431|The melting ice
+2432|Cold water at midsummer
+2433|In the middle of summer the stream runs ice-cold and cloudy. The water carriers say it rises a finger's width every day. {y} looked to the mountain: "The great winter is melting."
+2434|Let's go to the source
+2435|We set out to find the source of the cold water.
+2436|Send a party to the ice wall
+2437|The stream knows its way
+2438|We left the rising water to itself.
+2439|The lake behind the ice
+2440|At the head of the valley stands a giant wall of ice. Behind it a lake with no visible end has gathered, and the wall is cracking. One day it will fall and all that water will come down the valley.
+2441|Dig a new path for the water
+2442|We dug a channel to turn the water away from the village.
+2443|Set aside 240 wood to brace the channel
+2444|Carry the supplies to high ground
+2445|We moved the supplies to a new storehouse on high ground.
+2446|Build a new storehouse
+2447|The cracking
+2448|At night a sound like thunder came from the mountain, though there were no clouds. The ice wall has shifted. Time is running out, the village is afraid.
+2449|Everyone to work
+2450|We worked day and night.
+2451|Set aside 240 stone for the bank
+2452|Calm the spirit of the mountain
+2453|We held ceremonies for the spirit of the mountain.
+2454|Hold 2 rituals for the mountain
+2455|The water is coming
+2456|The wall fell at dawn. The water came like a brown mountain, turned into our channel and roared past the village. Nobody got so much as a scratch. Now there is a new lake in the valley.
+2457|The wall fell at dawn. The water filled the valley, but the supplies were high up and everyone reached the hill. When the water drew back it left soft, pitch-black soil behind.
+2458|Spread the silt over the fields
+2459|We spread the black soil of the flood over the fields.
+2460|Bring in 6 harvests from the black soil
+2461|Put fish in the new lake
+2462|We carried fish to the new lake in nets.
+2463|Catch 30 fish in the new lake
+2464|New soil
+2465|The ice had left a bare valley behind. This spring the first grass grew there. {y} crumbled the black soil in one hand: "The winter has paid its debt."
+2466|The new lake
+2467|This spring the new lake is teeming with fish. Even the cranes changed their way and landed on its shore. {y} laughed: "The winter has paid its debt."
+2468|Thank the soil
+2469|The black soil has made our fields fertile.
+2470|Thank the water
+2471|The lake the ice left behind is full of fish.
+2472|The silent herder
+2473|The flute on the ridge
+2474|At dusk the sound of a flute came over the ridge. A youth with twenty goats stopped outside the village. We asked for a name and a homeland. There was no answer, only music.
+2475|Invite the youth to the fire
+2476|We invited the herder who does not speak to our fire.
+2477|Set aside 90 food for the herder and the herd
+2478|The silent herder left before morning; the melody stayed in the village.
+2479|Speaking melodies
+2480|Not a single word for days, but {c} noticed: every melody says something. One means water, one wolf, one mother. Last night the same one was played until morning: wolf, wolf, mother.
+2481|Go where the herder came from
+2482|We sent a party to where the silent herder came from.
+2483|Send a party beyond the ridge
+2484|Learn the language of the melodies
+2485|The children learned the herder's melodies one by one.
+2486|Earn 70 culture while learning the melodies
+2487|The name is Alaz
+2488|We asked with the melodies we had learned, and the answer came in music. The name is Alaz. Wolves had attacked the pen; Alaz's mother said "save the herd" and sent her child away. Three days of walking without looking back.
+2489|The ruined pen
+2490|The party found a ruined pen beyond the ridge, with a broken flute hanging on its gate: the mother's flute. Seeing it, the youth cried for the first time. A name was carved on the flute: Alaz.
+2491|Build a pen for the herd here
+2492|We made room in the village for Alaz's goats.
+2493|Build a pen for Alaz's herd
+2494|Set aside 150 wood for the pen
+2495|Go after the wolves
+2496|We went hunting for Alaz's wolves.
+2497|Make 5 hunts to cut off the wolves
+2498|Night of the wolves
+2499|The wolves caught the scent and came. Alaz stepped before the fence and played that melody. The goats lined up without a sound. The wolves listened for a long time, then turned and left. Nobody dared to breathe.
+2500|Teach this melody to the children
+2501|Alaz taught the wolf melody to the children.
+2502|The wolf melody: earn 90 culture
+2503|Light a fire every night and listen
+2504|At night we lit a fire by the pen and listened to Alaz.
+2505|Set aside 170 wood for the pen fire
+2506|The first word
+2507|One morning {c} blew into the flute the wrong way round. The whole village laughed at the sound. Alaz laughed too and spoke the first words anyone had heard: "Not like that. Look."
+2508|Stay and be our herder
+2509|Alaz
+2510|Came with a herd and became the village herder.
+2511|Alaz stayed in the village. Our herds now walk to the sound of the flute.
+2512|The road is yours, our door is open
+2513|Alaz set out with the herd, and stops by every season to leave wool and cheese.
+2514|The green flame
+2515|{c} threw a stone into the fire and the flame turned green. In the morning a sun-coloured drop the size of a finger lay in the ash: copper! And brighter than the trader's.
+2516|Where did you find this stone?
+2517|We set out to find where the green-flame stone came from.
+2518|Send a party to the green stone slope
+2519|Let's keep the drop, that's enough
+2520|We did not chase the green flame; we kept the copper drop.
+2521|The belly of the mountain
+2522|On the slope a green vein as thick as an arm runs down into the mountain. It is narrow and dark inside. {u} looks at the apprentices and thinks.
+2523|Put up supports and go deep
+2524|We opened a tunnel with wooden supports into the mountain.
+2525|Set aside 320 wood for the tunnel supports
+2526|Gather patiently from the surface
+2527|We worked the vein from the surface, without haste.
+2528|Carry 320 stone to clear the slope
+2529|The foreign smelter
+2530|An old smelter named Daru came from a distant land, hands covered with burn scars. "Your stone is good, your furnace is bad," said Daru. "Feed me through the winter and I will teach you what I know."
+2531|The cave-in
+2532|There was a crash in the tunnel and two apprentices were trapped inside. Just then an old smelter named Daru was passing by, threw down a basket and ran to dig. The apprentices were saved; Daru wants to stay and teach.
+2533|Our table is open all winter
+2534|Daru stayed at our hearth all winter.
+2535|What Daru taught: earn 150 culture
+2536|Those who work eat: carry stone with us
+2537|Daru worked with us shoulder to shoulder.
+2538|Set aside 340 stone for the new furnace
+2539|The master's secret
+2540|Daru has fallen ill. {u} sits at the bedside. The old master whispered a last secret: the path of the air blown into the furnace. "Keep it and you will be rich. Share it and you will be remembered."
+2541|Teach it to all the neighbours
+2542|We shared Daru's secret with all the neighbours.
+2543|Hold 3 rituals in memory of Daru
+2544|Let the secret stay at our hearth
+2545|We kept Daru's secret to ourselves.
+2546|Set aside 360 wood for the great furnace
+2547|Daru's furnace
+2548|Spring came and Daru's furnace was lit for the first time. The flame turned green, then white. The apprentices fell silent as the copper ran into the mould. The master's handprint is still in the clay of the furnace.
+2549|Name the first axe
+2550|Daru's secret stayed with us. All craftspeople work a little faster.
+2551|The neighbours Daru taught send us copper from time to time.
+2552|The great water
+2553|The humming shell
+2554|On leaving, the trader gave {c} a small shell. Held to the ear, it gives the sound of water that never stops. "From where the river ends," said the trader. Nobody had ever heard that the river ends.
+2555|Let's go and see that water
+2556|We decided to see where the river ends.
+2557|Set aside 300 wood for the great raft
+2558|Let the shell be a child's toy
+2559|We left the shell to the children and did not set out.
+2560|Who will go?
+2561|The raft is ready at the water's edge, a striped cloth stretched on its mast. The young have already begun to prepare. The masters say it is madness to go without someone who knows the current.
+2562|Let the young go, the world is theirs
+2563|We sent the young to the great water.
+2564|Set aside 220 food for the journey
+2565|Let the masters go and come back
+2566|We sent experienced masters to the great water.
+2567|Setting out
+2568|The provisions are on the raft. The whole village wants to walk to the water with the travellers. {y} put ochre on every forehead so that the water would know them.
+2569|Let's all see them off
+2570|The whole village saw the travellers off.
+2571|Take the travellers to the raft
+2572|Let them leave quietly at dawn
+2573|The travellers set out quietly at dawn.
+2574|No word
+2575|Fourteen days have passed, and the river brings only bare branches. The travellers' children go down to the shore every evening. The village wants to keep its hope alive.
+2576|Light a fire on the shore every night
+2577|We lit fires on the shore so they would find their way back.
+2578|Songs of the shore: earn 120 culture
+2579|Call to the spirits
+2580|We held rituals for the travellers.
+2581|Hold 3 rituals for the travellers
+2582|Those who saw the sea
+2583|The raft appeared in the late afternoon with everyone aboard! Their faces were white with salt. They told of water that meets the sky and fish bigger than a hut. Nobody believed them, everyone listened.
+2584|The raft appeared in the late afternoon with everyone aboard! The young who had left were changed people. They told of water that meets the sky and fish bigger than a hut. Nobody believed them, everyone listened.
+2585|Let them tell it every winter
+2586|Those who saw the sea tell something new every day. Our culture grows.
+2587|Give the shells to everyone
+2588|Everyone wears a seashell. The village is more cheerful.
+2589|The sun stone
+2590|The empty cart
+2591|A trader's cart stands in the meadow. Its load is there, but no ox and no people. A honey-coloured stone came out from under the wheel; a fly sleeps inside it with open wings.
+2592|Look for the owner
+2593|We set out to find the owner of the empty cart.
+2594|Send a party to the empty cart
+2595|Take the load and go home
+2596|We took the load of the abandoned cart. Nobody was proud of it.
+2597|Two trails
+2598|Two trails lead away from the cart. One is running feet, into the forest. The other is the heavy steps of ten men, up the hill. {u} felt the ground: both are three days old.
+2599|Follow the runner's trail
+2600|We followed the footprints that fled into the forest.
+2601|Bring home 4 game while searching the forest
+2602|Watch the hill from afar
+2603|We watched the people on the hill from afar for days.
+2604|Set aside 220 wood for the watch fires
+2605|The trader in the tree
+2606|We found the trader Miro at the top of an oak, hungry and angry. "They rob whoever carries sun stones," he said, then his voice dropped: "They have my daughter."
+2607|The camp on the hill
+2608|There is a bandit camp on the hill: ten men, and in a corner a girl with tied hands. On the way back we met her father Miro. "They want our sun stone," he said. "They have my daughter."
+2609|Buy the girl back with food
+2610|We bargained with the bandits for Miro's daughter.
+2611|Set aside 260 food as ransom
+2612|Raid the camp at night
+2613|We raided the bandit camp at night.
+2614|Send a party to the bandit camp
+2615|Light in the palm
+2616|The girl is safe in the village. She opened her hand: in it was a sun stone the size of a fist. "They were after us for this," she said. "It washes up on the northern shore after storms. If we had a cart we would go again."
+2617|We raided the camp without a sound; the bandits dropped their weapons and fled. The girl opened her hand: a sun stone the size of a fist. "They never found it," she laughed. "If we had a cart we would go to the shore again."
+2618|We'll mend your cart, you owe us nothing
+2619|We mended Miro's cart for nothing.
+2620|Set aside 260 wood for Miro's cart
+2621|We'll mend it, but we want a share
+2622|We mended the cart and asked for a share of the sun stones.
+2623|The sun stone road
+2624|The cart set out again. Before leaving Miro raised a pole at the village entrance and tied a sun stone to its top. "Any trader who sees this will know," he said. "Good people live here."
+2625|The cart set out again. Miro counted out our share and left without offering his hand. But his daughter looked back and threw the last stone in her palm to the children.
+2626|Safe travels
+2627|Traders know the pole with the sun stone. They stop by the village more often.
+2628|Hang the stones above the doors
+2629|Sun stones shine above the doors. They give culture every day.
+2630|The waking mountain
+2631|The warm stream
+2632|The stream has run warm for days, and fish float to the surface. At night the top of the distant mountain glows red. {y} knows an old saying: "When the mountain wakes, the sky darkens and the fields fall silent."
+2633|Send scouts to the mountain
+2634|We sent scouts to the waking mountain.
+2635|Send a party to the foot of the mountain
+2636|Mountains don't bother with people
+2637|We left the mountain to itself. For weeks we slept with the smell of ash.
+2638|The mountain's breath
+2639|On the slope the ground burns the feet, and smoke smelling of rotten eggs comes from the cracks. {u} put an ear to the mountain. "Something is moving inside. We have little time."
+2640|Brace the roofs and stay
+2641|We braced the roofs against the rain of ash.
+2642|Set aside 420 wood to brace the roofs
+2643|Take the children and elders far away
+2644|We took the children and elders to a valley free of ash.
+2645|Set aside 380 food for those in the valley
+2646|Black snow
+2647|At noon the sky went dark. Ash fell like snow, the roofs groaned but held. {c} blew on a handful of it: "It's snow, but dry." Nobody laughed. The fields lie under a grey blanket.
+2648|At noon the sky went dark and ash fell like snow. Only the strong stayed in the village; they cleared the roofs day and night. The children look from afar and ask: "Is our home still there?" The fields are grey.
+2649|Clear the ash off the fields
+2650|We shovelled ash off the fields for days.
+2651|Save 5 harvests from under the ash
+2652|Raise stones and wish the mountain quiet
+2653|We raised stones facing the mountain and wished it quiet.
+2654|Set aside 380 stone for the stones facing the mountain
+2655|The people in the ash
+2656|People are coming from the hearths at the foot of the mountain, their hair white with ash. Among them are friends, and some we once fought. They don't come in; they wait at the edge of the village.
+2657|There is room for everyone
+2658|We took in everyone fleeing the ash.
+2659|Build 2 huts for those from the ash
+2660|Give provisions and send them on
+2661|We gave provisions to those fleeing the ash and sent them on.
+2662|After those who left: earn 150 culture
+2663|Black soil
+2664|The rains mixed the ash into the soil. The first crop grew not knee-high but waist-high. The mountain is silent, with snow on its top again. {y} took a handful of soil and laughed: "It fed us as much as it burned us."
+2665|Thank the mountain
+2666|The mountain is silent. In soil softened by its ash, field work goes faster.
+2667|Open our table to every hearth
+2668|Fled the mountain's ash and stayed in the village.
+2669|Those from the ash are one of us now. The black soil feeds us all.
+2670|sends a gift every 5 days
+2671|hunters 6% faster
+2672|wolves come 25% less often
+2673|+3 culture a day
+2674|The ringing stone ring
+2675|+5 culture a day
+2676|Black earth
+2677|field work 6% faster
+2678|The lake of ice
+2679|fishers 10% faster
+2680|Daru's secret
+2681|Daru's apprentices
+2682|sends copper and leather every 8 days
+2683|+6 culture a day
+2684|Seashells
+2685|everyone's mood +2
+2686|Cave of handprints
+2687|+1 knowledge every 5 days
+2688|Alaz's flute
+2689|herders 15% faster, wolves 15% rarer
+2690|Alaz's road
+2691|leaves wool and food every 5 days
+2692|The sun stone pole
+2693|the trader's caravan stops by more often
+2694|Sun stones
+2695|+4 culture a day
+2696|The mountain's ash
+2697|field work 10% faster
+2698|The dead hearth
+2699|Claw marks
+2700|Black Claw's den
+2701|The staked ground
+2702|Blue stone slope
+2703|The ice wall
+2704|Green stone vein
+2705|The great raft
+2706|The cave of handprints
+2707|The sprout stone
+2708|Miro's cart
+2709|The bandit camp
+2710|The smoking slope
+2711|Daughter village
+2712|Our eldest
+2713|A small child
+2714|Our master
+2715|A gift came from the kin's hearth: +{1} {2}.
+2716|the handprints in the cave
+2717|Alaz stopped by with the herd: +3 wool, +12 food.
+2718|Daru's apprentices sent greetings: +1 copper, +4 leather.
+2719|The whole village lent a hand with the story task: the work is halved.
+2720|{1} · chapter {2}/{3}
+2721|Came from the kin's hearth.
+2722|Remember with songs and paintings: earn {1} culture
+2723|Set aside 80 food for the shared table
+2724|Story: {1}.
+2725|The party turned back. They will set out again in the morning once the danger has passed.
+2726|Story task done: {1}.
+2727|nowhere to go
+2728|the party is on its way
+2729|needs two healthy adults
+2730|Set out for the story: {1}.
+2731|no way there
+2732|A party of {1} {2}set out: {3}.
+2733|The party has arrived: {1}.
+2734|The story continues soon.
+2735|The party is on its way.
+2736|At most {1} {1:adult|adults} go, and return after arriving.
+2737|The hearth of Umay's people. Their smoke can see ours.
+2738|Two green eyes shine in the dark. Best to pass without going near.
+2739|The house of the sun. On the longest day of the year it rises exactly between two stones.
+2740|The last ice of the great winter. In front of it lies a small lake.
+2741|The stone of the green flame comes from here.
+2742|The raft that saw the sea. Children play on it.
+2743|The hands of the whole village are on its wall. Every newborn is brought here.
+2744|A pole with a sun stone on top. Distant traders find their way by it.
+2745|The ground is still warm. The mountain sleeps.
+2746|A place from our story.
+2747|Unknown lands
+2748|Lands where nobody has gone. New places, new people, new knowledge.
+2749|The icy north
+2750|Home of the great herds. Brings plenty of hide, bone and dried meat but is dangerous.
+2751|Beyond the mountains
+2752|Flint, copper, later tin. The road is steep, the stone heavy.
+2753|The warm south
+2754|Seeds, healing herbs and honey. A long but safe road.
+2755|Salt and seashells. The tales of those who return make culture grow.
+2756|The snow bridge
+2757|A deep crevasse lies ahead with only a thin snow bridge over it. {a} says: "It will hold if we cross one by one."
+2758|Cross one by one
+2759|The bridge held, they took the short way.
+2760|Go around it (+1 day)
+2761|They are going around the crevasse.
+2762|A stranger on the road
+2763|{a} found a stranger with a broken foot in the bushes, starving for days. Nobody knows their language.
+2764|Carry the stranger home (+1 day)
+2765|They carried the stranger and went on.
+2766|Leave food and move on
+2767|They left food and water and went on.
+2768|Great tracks
+2769|In the snow are footprints the size of a hut door. {a} is sure that a mammoth herd is near.
+2770|Go after them
+2771|They followed the tracks.
+2772|Keep a distance
+2773|With the wind behind them they passed at a distance.
+2774|A fire in the distance
+2775|At night they saw a fire on the opposite slope. The people around it are singing. {a} wants to join them.
+2776|Sit at their fire
+2777|They learned new things at the strangers' fire.
+2778|Pass quietly
+2779|They put out their fire and passed quietly in the dark.
+2780|The wide river
+2781|A wide, fast river blocked their way. There is no ford, and the far shore can barely be seen.
+2782|Build a raft (+1 day)
+2783|They tied logs together and crossed.
+2784|Swim across
+2785|They went into the water and all reached the other side.
+2786|The painted cave
+2787|Fleeing a storm they entered a cave whose walls are full of handprints. The oldest of them are older than our ancestors.
+2788|Leave their own hands too
+2789|They left our tribe's handprints on the wall.
+2790|Study the paintings well
+2791|They memorised the hunting scenes on the wall.
+2792|The valley of bees
+2793|The cliffs are covered with hives, honey drips down. {a} is already gathering grass to make smoke.
+2794|Take the honey
+2795|The smoke worked and the vessels filled with honey.
+2796|Gather the herbs around it
+2797|They gathered healing herbs without touching the bees.
+2798|The retreating water
+2799|The great water suddenly drew back, leaving shining shells on the sand. {a} asks why the water left.
+2800|Run and gather the shells
+2801|They gathered armfuls of shells before the water returned.
+2802|Watch from high ground
+2803|They climbed the hill; soon the water came back like a mountain.
+2804|Tired travellers
+2805|Their feet are sore. {a} says: "Enough, let's go back", but the others want to see the end of the road.
+2806|Go all the way
+2807|They rested a night and went on.
+2808|Return with what they have (small load, little danger)
+2809|They decided to return early.
+2810|The endless storm
+2811|A storm has set in and nobody can see a thing. Half the provisions got wet. {a} found a hollow in the rocks.
+2812|Wait until the storm passes (+1 day)
+2813|They are waiting in the hollow for the storm to pass.
+2814|Walk on without stopping
+2815|They walked through the storm.
+2816|an expedition is already on its way
+2817|needs the {1}
+2818|needs {1} food
+2819|at least 2 people must stay in the village
+2820|needs at least 2 people
+2821|Set out on a journey: {1}.
+2822|{1} {1:person|people} set out: {2}. They will be back in {3} {3:day|days}.
+2823|{1} · news from the road
+2824|distant expedition
+2825| They return in {1} {1:day|days}.
+2826|They learned new things at the fire of a distant tribe (+{1} knowledge).
+2827|They brought {1} {1:handful|handfuls} of {2}.
+2828|They gave everyone seashells (+{1} culture).
+2829|On their backs: {1}.
+2830|Joined the tribe with those back from a distant expedition.
+2831|{1} {1:person|people} they met on the road came with them.
+2832|They travelled distant lands and came back safe and sound.
+2833|Came back from a journey: {1}.
+2834|The expedition is back: {1}. {2}
+2835|The travellers are back
+2836|Welcome home!
+2837|The expedition is back. 
+2838|They saw smoke in the distance and marked the village of the {1} tribe on the map.
+2839|They told of every place they had been (+4 knowledge).
+2840|They found a new place and marked it on the map: {1}.
+2841|They met a bear on the road; {1} did not come back.
+2842|Wolves cut them off on the way back: half the load was left behind, all are wounded.
+2843|Send an expedition to distant lands: you choose the place and the people, and news comes from the road.
+2844|An expedition is on its way to {1}: {2}. It returns in {3} {3:day|days}.
+2845|Distant expedition
+2846|Who will go (2–{1} {1:person|people})
+2847|{1} It takes {2} {2:day|days}.
+2848|hunting {1}
+2849|At most {1} {1:person|people} can go.
+2850|choose at least 2 people
+2851|Choose who will set out.

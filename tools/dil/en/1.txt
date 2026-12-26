@@ -1,0 +1,547 @@
+0|At the end of the Ice Age, six people light their first fire. Lead them to the Bronze Age.
+1|Start with the tutorial
+2|Let me choose
+3|The hearth is still burning. Your tribe is waiting for you.
+4|Continue
+5|New tribe
+6|Saves
+7|Settings
+8|Backup
+9|{1}Day {2} · {3}
+10|{1} {1:day|days}
+11|winter
+12|Day {1}: {2}
+13|The pen is full: the herder slaughtered a spare {1}. The meat and hide go to storage.
+14|The pen has run out of fodder: the animals are hungry and give no milk. Straw is left over from the grain harvest.
+15|{1} starved to death.
+16|A new {1} was born in the pen.
+17|kid
+18|In the pen, one 
+19|A wolf got into the pen and took a {1}! Fence the pen in or build a tower.
+20|{1} {1:goat|goats}, {2} sheep{3}
+21|, an ox
+22|{1} · {2} straw · {3}
+23|the animals are hungry!
+24|today's care is done
+25|waiting for the herder
+26|Sand in the clay
+27|pottery work {1}% faster
+28|Fine sand will be mixed into the clay so that pots don't crack in the fire.
+29|Bone fishhook
+30|fishers {1}% faster
+31|A thin bone will be sharpened at both ends and tied to the line.
+32|Reading tracks
+33|hunters {1}% faster
+34|Which track is fresh, which animal is wounded: the young will be shown in the forest.
+35|Back basket
+36|gatherers {1}% faster
+37|A basket of willow twigs that leaves both hands free will be woven.
+38|Socketed axe handle
+39|woodcutters {1}% faster
+40|The axe head will be set into the handle instead of tied on with hide.
+41|Splitting stone with wedges
+42|stonecutters {1}% faster
+43|A dry wedge is driven into the crack and wetted: the swelling wood splits the stone.
+44|Choosing big seeds
+45|field work {1}% faster
+46|At every harvest the biggest ears will be set aside, and only those will be sown.
+47|Straw in the mud
+48|building {1}% faster
+49|Wall mud kneaded with straw doesn't crack as it dries.
+50|Herder's whistle
+51|herders {1}% faster
+52|The herd will learn what each whistle means: turn, stop, come.
+53|Polishing stone
+54|craft work {1}% faster
+55|The carved tool will be rubbed smooth with wet sand.
+56|Resin salve
+57|{1}% less illness
+58|Pine resin, ash and herbs will be boiled together.
+59|Smoke for meat
+60|{1}% less spoilage
+61|Food kept in the smoke of the hearth spoils later.
+62|Embers under ash
+63|{1}% less winter firewood
+64|Embers covered with ash at night stay alive until morning.
+65|Hanging shelves
+66|{1}% more storage
+67|Hanging shelves will be tied to the ceilings of the storehouses.
+68|Shortcuts
+69|everyone walks {1}% faster
+70|Marks will be carved on trees so that everyone knows the shortest way.
+71|New melodies
+72|everyone's mood +{1}
+73|In the evenings a new melody will be tried by the fire.
+74|Root dye
+75|+{1} culture every 5 days
+76|Red dye will be made from roots, yellow from bark.
+77|Opens in the Middle Stone Age
+78|finish the current pursuit first
+79|needs {1} knowledge
+80|needs {1} {2}
+81|there is no adult in the village
+82|Started working on: {1}.
+83|{1} set to work: {2}. It takes {3} {3:day|days}.
+84|{1} takes over the unfinished work: {2}.
+85|. {1} did better than we hoped
+86|. Along the way came another idea: {1}, {2}
+87|Found a new way
+88|{1}: taught the village something new.
+89|The pursuit is over. {1}.
+90|{1} showed the village a new way: {2}.
+91|The masters suggest three paths, choose one. They work on it without leaving their own job; the gain is small but lasting.
+92|{1} {1:day|days} left. In the end: {2}.
+93|Start
+94|{1} · {2} {2:day|days}
+95|All paths
+96|{1}/{2} {2:level|levels}  
+97|-
+98|-
+99|-
+100|The apple tree bore its first fruit: gatherers will pick it.
+101|{1} took the first honey. Honey goes to both the table and healing.
+102|{1} honey in the hive · {2} in storage{3}
+103| · {1} a day
+104| · bees work in spring and summer
+105|{1}: old enough to bear fruit in {2} {2:day|days}.
+106|Sapling
+107|Young tree
+108|{1} {1:apple|apples} on the branches
+109|Gives {1} {1:apple|apples} every autumn{2}
+110|; {1} more with a beehive nearby
+111|A homeless family is wandering in the valley. If we had an empty hut, they would come to our fire.
+112|The family that saw our smoke
+113|{1} saw the smoke of our fire and are at our door. They have {2} food with them and are ready to work.
+114|A couple with their children
+115|A young couple
+116|Welcome them to the fire
+117|Give food and see them off (5)
+118|Turn them away
+119|We gave the family food and saw them off. The tribe is proud of it.
+120|We turned the family away.
+121|We had no food to give, the family left empty-handed.
+122| and their child {1}
+123|{1} and {2}
+124|Saw the smoke of our fire and came with family.
+125|{1} joined us.
+126|The first family that saw our smoke has come: {1}.
+127|Heard that we survived the first winter and came.
+128|Word got around that we survived the winter: {1} came with provisions and joined the tribe.
+129|Chatting
+130|Playing knucklebones
+131|Whittling wood
+132|Sitting and resting
+133|Telling the children a tale
+134|Heard a tale from the elders
+135|Told the children a tale
+136|Listening to a tale
+137|Helped by carrying water
+138|Helped by picking berries
+139|Learned the trade beside {1}
+140|Became an apprentice of {1}.
+141|Bone-tipped spear
+142|Flint-tipped spear
+143|Copper-tipped spear
+144|Bronze-tipped spear
+145|Spear
+146|Fights up close; +1 damage to mammoth, rhino, bison and bear. Can be carried with a shield.
+147|Bow with bone arrows
+148|Bow with flint arrows
+149|Bow with copper arrows
+150|Bow with bronze arrows
+151|Bow
+152|Hits from afar; the best for hunting and towers. Needs both hands, no shield.
+153|Stone mace
+154|Flint mace
+155|Copper mace
+156|Bronze mace
+157|Mace
+158|+1 damage to raiders; you have to get close. Can be carried with a shield.
+159|Sling
+160|Throws stones from afar; weak but cheap: only 1 leather.
+161|Fire-hardened stick
+162|stone
+163|flint
+164|copper ingot
+165|bronze ingot
+166|Weapon broke: {1}.
+167|{1} is left without a weapon: {2} broke.
+168|{1} is left without a weapon: {2} broke. Weapons wear out; a toolmaker in the workshop repairs worn ones before they break.
+169|Armor fell apart.
+170|Shield broke.
+171|Armor was repaired.
+172|Weapon was repaired: {1}.
+173|Shield was repaired.
+174|The first weapon came out of the workshop: {1}. Every hunter and guard carries their own; you can choose it under "Weapon" on the villager card.
+175|Leather shield
+176|Got a new weapon: {1}.
+177| (condition {1})
+178|, shield ({1})
+179|copper scale armor
+180|leather armor
+181| · damage {1}
+182|{1} {1:fighter|fighters} · {2} armed · {3} armored · {4} with shields
+183|{1} weapons or shields are about to break: assign a toolmaker in Workers to repair them.
+184|{1} {1:fighter has|fighters have} only a stick: build a Tool workshop, weapons are made there.
+185|{1} {1:fighter has|fighters have} no weapon: assign a toolmaker in Workers.
+186|{1} and {2} are getting married: the wedding is tonight by the fire!
+187|{1} and {2} got married by the fire.
+188|The wedding has begun: {1} and {2} hand in hand, the village around the fire.
+189|{1} is playing the flute by the fire, {2} joins in on the drum.
+190|Flute and drum were played by the fire for the first time.
+191|Spring
+192|Summer
+193|Autumn
+194|Winter
+195|Hut
+196|A home for 3: families move in together. Those without a home sleep by the hearth.
+197|Field
+198|You draw its size: the bigger, the more food. 4 tiles cost 10 wood. No sowing in winter.
+199|Well
+200|Clean water: carriers don't need the stream, and it causes no illness. Gives 90 water a day (45 in drought). Waters nearby fields.
+201|Storehouse
+202|Space for every good is limited. One storehouse adds room for 240 wood, stone and food, 40 of other goods (leather, bone, ingots…) and 90 water. When it fills up, build another.
+203|Woodshed
+204|Wood is split and stacked here: 1 wood gives 2 firewood. Plain wood doesn't burn: the hearth cooks every day and heats the village in winter. Build it before the first winter.
+205|Path
+206|Villagers walk faster on paths. Tap tile after tile to draw.
+207|Bridge
+208|Lets people walk across the stream and finds both banks by itself (up to 8 tiles). Wolves and raiders can cross it too.
+209|Playground
+210|By day children ride the swing and the seesaw here and hop on the logs. Children who play are happier.
+211|Wall gate
+212|Opens when villagers come near, stays closed to wolves and raiders. With a gate, villagers go through it instead of over the wall.
+213|Earth bank
+214|Protects the three tiles around it from the spring flood. Build it on the river bank; people can walk over it.
+215|Dock
+216|A fisher at its end catches more fish. With rafts known, a boat is tied to it: the fisher sails out and returns full.
+217|Beehive
+218|Gives honey in spring and summer; more with flowers, fields or apple trees nearby. Honey goes to the table, healing and feasts.
+219|Apple tree
+220|Grows in a year, then gives apples every autumn. A beehive nearby raises its yield.
+221|Torch
+222|Lights up its surroundings at night. A decorated village is more cheerful: every different kind adds a little.
+223|Flower bed
+224|Flowers ringed with stones. Under snow in winter, blooming again in spring.
+225|Log bench
+226|Tired villagers sit here side by side and catch their breath.
+227|Tribe banner
+228|A hide banner with a sun sign painted in ochre.
+229|Horned pole
+230|Bison skull, feathers and beads: the hunters' lucky charm.
+231|Palisade
+232|Hard for raiders to break; villagers pass, wolves can't. Tap tile after tile to draw.
+233|Stone wall
+234|The wall raiders find hardest to break. Tap tile after tile to draw.
+235|Watchtower
+236|The guard shoots threats from afar. Arrows are limited (30): they are made in the workshop and carried to the tower; when they run out the tower shows "!". Keeps wolves away.
+237|Stone monument
+238|The tribe's legacy, its greatest work: it also needs 30 bronze ingots (from copper and tin in the Smelter). Finish it and you win the game.
+239|Wolf pit
+240|Kills a wolf that steps on it, badly wounds bears and raiders. Then it is set again. Each pit deters wolves a little (up to 4).
+241|Fence
+242|Stops wolves, villagers pass. Tap tile after tile to draw.
+243|Hunting lodge
+244|Makes room for 2 hunters. Hunters hunt deer and mammoths and fight off threats.
+245|Fishing hut
+246|Built by the water. Makes room for 2 fishers.
+247|Pottery
+248|Pots are made from clay. Each pot keeps 20 food from spoiling.
+249|Tool workshop
+250|Makes tools, spears, bows, maces, slings, shields and tower arrows. Tools speed up all work; every fighter gets their weapon here.
+251|Tailor's hut
+252|Clothes, winter coats and armor are sewn from leather, cloth and wool. Villagers without clothes freeze and fall ill in winter.
+253|Drying rack
+254|Meat and fish are dried here: 5 meat gives 4 dried meat. Dried meat never spoils and keeps for the winter. With Smoking it becomes a smokehouse.
+255|Healer's hut
+256|The sick rest here (4 beds). The healer surely cures them with healing herbs; without herbs each treatment works half the time.
+257|Grinding stone
+258|Grain becomes flour here. The oven turns flour into bread.
+259|Oven
+260|Bread is baked from flour: 4 flour and 1 firewood make 6 food. It feeds one and a half times better than porridge.
+261|Tanning rack
+262|Raw hides from the hunt are stretched and scraped here. Clothes, armor, shields and bows need finished leather, not raw hide.
+263|Herbalist's hut
+264|Herbalists bring healing herbs from the map here and dry them (holds 80). The healer treats the sick and wounded with them. No herbs grow in winter: gather ahead.
+265|Totem
+266|Respect for the ancestors: gives happiness and knowledge.
+267|Animal pen
+268|The herder tames goats and sheep, milks and shears them daily and slaughters the extra ones. Needs straw in winter (left from the grain harvest). Fence it in to keep wolves out.
+269|Forester's hut
+270|Foresters plant saplings in the marked area (9×9 tiles) and cut the grown ones: wood never runs out. Woodcutters stay out of it.
+271|Smelter
+272|Ore is melted here: 1 copper ore and 2 firewood give 3 copper ingots; in the Bronze Age, bronze with tin. Copper and bronze tips, tools and armor need ingots.
+273|Loom
+274|Flax and cotton fibre becomes cloth here (2 fibre per cloth). The tailor sews clothes from cloth; leather is left for the fighters.
+275|Graveyard
+276|The dead are buried here: mourning is shorter and no disease spreads.
+277|Shaman's tent
+278|The shaman holds rituals and ceremonies (rain, hunt, healing, ancestors; later also feast, tales and stone ceremony) and creates culture.
+279|Standing stone
+280|The tribe's pride: gives culture and a little happiness every day.
+281|Market
+282|Opens trade routes with friendly neighbours: caravans bring goods regularly. Set up routes and alliances under Neighbours in the Tribe panel.
+283|Hearth
+284|The heart of the tribe.
+285|Woodcutter
+286|Cuts trees
+287|Stonecutter
+288|Breaks rocks; brings copper, obsidian and salt from known deposits
+289|Gatherer
+290|Picks berries from bushes
+291|Water carrier
+292|Brings water from the stream or well
+293|Farmer
+294|Sows and harvests the fields
+295|Hunter
+296|Hunts deer, fights wolves
+297|Fisher
+298|Catches fish from a hut near water
+299|Wood splitter
+300|Splits wood, stacks firewood for winter
+301|Forester
+302|Plants saplings and cuts trees in the marked area
+303|Miller
+304|Turns grain into flour
+305|Baker
+306|Bakes bread from flour
+307|Meat dryer
+308|Dries meat and fish
+309|Weaver
+310|Weaves cloth from fibre
+311|Smelter worker
+312|Casts ore into ingots
+313|Tanner
+314|Stretches and scrapes raw hides
+315|Digs clay, makes pots
+316|Toolmaker
+317|Makes tools, weapons, shields and tower arrows
+318|Tailor
+319|Sews clothes, winter coats and armor
+320|Herbalist
+321|Gathers and dries healing herbs
+322|Healer
+323|Treats the sick and wounded with herbs
+324|Herder
+325|Tames, milks, shears and slaughters animals
+326|Shaman
+327|Holds rituals, creates culture
+328|Guard
+329|Keeps watch in the tower and shoots arrows
+330|Wood
+331|Stone
+332|Gathering
+333|Farming
+334|Hunting
+335|Fishing
+336|Pottery
+337|Building
+338|Crafting
+339|Healing
+340|Herding
+341|Rain
+342|Drought
+343|Harsh winter
+344|Bone tools
+345|Unlocks the Tool workshop: tools speed up all work, and fighters get bone-tipped spears.
+346|Hide clothing
+347|Unlocks the Tanning rack and the Tailor's hut: raw hides are tanned and sewn into clothes. Clothes protect from the winter cold. The workshop can make slings.
+348|Drying food
+349|Unlocks the Drying rack: meat and fish are dried, and dried meat never spoils.
+350|Healing herbs
+351|Unlocks the Healer's hut and the Herbalist's hut: herbs are gathered and cure the sick.
+352|Well digging
+353|Unlocks the Well: clean water close by; nearby fields are watered.
+354|Spirit of the ancestors
+355|Unlocks the Totem and the Shaman's tent. The next day the tribe chooses a faith.
+356|Taming dogs
+357|A dog comes to every hunting lodge; dogs fight alongside the hunters.
+358|Middle Stone Age
+359|New age: flint, taming animals, bow and arrow. The tribe starts to settle: a third more fish, slightly better fields.
+360|Flint tools
+361|Better tools: +30% work speed, last 15 days. The workshop makes stone maces against raiders.
+362|Taming animals
+363|Unlocks the Animal pen: goats and sheep. Also the Beehive: honey.
+364|Bow and arrow
+365|The workshop makes bows (2 wood, 1 leather, 1 bone): hunters and guards hit from afar. Unlocks the Watchtower.
+366|Art
+367|Unlocks the Standing stone. Culture builds up; a tribe that reaches 30,000 culture in the Bronze Age wins.
+368|Palisade
+369|Unlocks the Palisade and the Bridge; raiders also find fences much harder to break.
+370|Bread
+371|Unlocks the Grinding stone and the Oven: grain becomes flour, flour becomes bread. Bread feeds one and a half times better than porridge (4 grain make 6 food).
+372|Smoking
+373|The Drying rack can become a Smokehouse: meat and fish dry in smoke twice as fast, with no loss.
+374|Raft
+375|Fishers go out to deep water on rafts: a quarter more fish. Villages with a dock get a boat.
+376|Arrowhead mastery
+377|The workshop fits flint tips (from rocks) to spears, arrows and maces: +1 damage, last 1.5 times longer. Hunters are 15% faster.
+378|Plant lore
+379|People know which herb helps what: 35% fewer deaths from illness, and each herb patch gives 3 herbs instead of 2.
+380|Season calendar
+381|The moon and stars tell when to sow: crops grow 10% faster, harvests are 10% bigger.
+382|New Stone Age
+383|New age: plough and weaving. The tribe turns to farming and herding: fields give their full yield, gathering and hunting slow down.
+384|Plough
+385|Fields are ploughed: harvests grow by a quarter. If the herder tames a bison for the pen, an ox pulls the plough and the bonus passes a half.
+386|Weaving
+387|Unlocks the Loom: flax and cotton fibre becomes cloth, and clothes are sewn from it. Without cloth, clothes need only 1 leather instead of 2.
+388|Leather armor
+389|Tailors sew armor from leather left over after clothing. Hunters and guards wearing it take half damage.
+390|Fur coat
+391|The tailor sews warm winter coats (2 wool or 3 leather): the wearer doesn't freeze even in a harsh winter and isn't slowed by snow.
+392|The workshop stretches leather over a wooden frame (2 wood, 2 leather): fighters with spears and maces take 25% less damage.
+393|Settled life
+394|Huts can be upgraded to longhouses (for 5 people).
+395|Granary
+396|Storehouses can be upgraded to granaries: each keeps 50 food from spoiling.
+397|Manuring
+398|The soil of fields near an animal pen gets richer every day.
+399|Copper Age
+400|Needs 6 copper ore (from the trader or a copper vein). Unlocks the Smelter. Mining and trade: stone breaks faster, the trader comes twice as often.
+401|Pack animals
+402|With animals in the pen, carriers walk 30% faster and carry half as much again.
+403|Copper tips
+404|Needs 3 copper ore. The workshop fits copper tips to spears, arrows and maces (1 copper ingot): another +1 damage, and they last longer.
+405|Copper scale armor
+406|Needs 3 copper ore. The tailor sews copper scales onto armor (1 copper ingot): the wearer takes only a third of the damage.
+407|Trade routes
+408|Unlocks the Market. Trade routes (caravans) and alliances with friendly neighbours; in the Bronze Age, a year-long alliance with all neighbours brings the unity victory.
+409|Bronze Age
+410|Needs 6 copper and 6 tin (tin comes from traders, a trading neighbour and expeditions). Copper is melted with tin: the age of craftspeople and warriors; all work is 10% faster.
+411|Bronze tools
+412|Needs 2 copper, 2 tin. Tools are made of bronze: faster work, last 25 days.
+413|Bronze tips
+414|Needs 2 copper, 3 tin. The workshop makes spear, arrow and mace tips of bronze: another +1 damage, the longest lasting.
+415|Wheel and cart
+416|Villagers carrying loads walk 20% faster.
+417|Seals and signs
+418|+2 knowledge every 5 days; each trade with traders can be made once more.
+419|Hunter-gatherers
+420|Gathering 25% faster, 25% more meat; fields grow wild grain and give little.
+421|First settlers
+422|Gathering 10% faster, 25% more meat, a third more fish; slightly better fields.
+423|Farmers and herders
+424|Fields give their full yield; pen and plough feed the village. The extra bounty of gathering and hunting ends.
+425|Miners and traders
+426|Stone breaks a third faster, the trader comes twice as often; fields give their full yield.
+427|Craftspeople and warriors
+428|All work 10% faster, stone breaks fast, the trader comes often and brings tin.
+429|Longhouse
+430|for 5 people
+431|keeps 50 food from spoiling
+432|Smokehouse
+433|dries twice as fast, no meat is lost; 1 firewood per 5 meat
+434|Master Woodcutter
+435|Master of Stone
+436|Wise Gatherer
+437|Master Farmer
+438|Master Hunter
+439|Master Fisher
+440|Master Potter
+441|Master Builder
+442|Master Crafter
+443|Wise Healer
+444|Master Herder
+445|Gathering
+446|gathering {1}% faster
+447|hunting and fishing {1}% faster
+448|sowing and harvest {1}% faster
+449|Building mastery
+450|building, wood and stone {1}% faster
+451|Healing lore
+452|Hearth tradition
+453|{1}% less winter firewood and spoilage
+454|Hunter's share
+455|Hunting and fishing 15% faster; the others sulk a little
+456|The hunter takes the biggest share: hunting and fishing 15% faster, the manager keeps one more hunter; those who don't hunt sulk a little.
+457|Common pot
+458|Half the stress in hard times; hunting 8% slower
+459|Every bite is shared equally: in hard times stress builds up half as fast; hunting and fishing 8% slower.
+460|Respect for elders
+461|Elders live long and teach, but work slowly
+462|Elders are cared for: 25% fewer deaths from old age, masters teach every day; elders work more slowly.
+463|Everyone works
+464|Elders work like the young, but live shorter
+465|Elders work as fast as the young; 20% more deaths from old age.
+466|Give to the earth
+467|Burials bring culture and peace; needs a graveyard
+468|Every burial brings more culture and peace; an unburied body hurts more.
+469|Burn the dead
+470|No graveyard needed, no disease; no culture
+471|The dead are burned where they lie (8 firewood): no graveyard needed (not even for the next age), no disease; no culture.
+472|Open door
+473|Newcomers come often; twice the chance of illness
+474|Newcomers arrive more often and in bigger groups; twice the chance that one of them is ill.
+475|Closed hearth
+476|No newcomers; 30% less illness, more babies
+477|No newcomers (no newcomer cards or great migration either); 30% less illness, babies are born more often.
+478|Shared table
+479|40% less stress; food use up 5%
+480|Everyone eats well: food use up 5%, stress builds up 40% more slowly.
+481|Thrift
+482|10% less food used; mood drops
+483|People eat little: food use down 10%, moods are low.
+484|Warrior law
+485|Hits are +1 stronger; neighbours grow cold
+486|Hits are +1 stronger; neighbours are wary of us, relations stay 10 lower.
+487|Law of peace
+488|Friendly neighbours, rare raids; damage −1
+489|Relations with neighbours stay 20 higher; raids are rarer (1.5 times the interval) and smaller by 1; we can't attack neighbours, damage −1.
+490|top level
+491|next level in the next age
+492|Tradition grew stronger: {1}, level {2} ({3}).
+493|Rain prayer
+494|Ends a drought, brings rain.
+495|Hunting spell
+496|Hunters 30% faster for 2 days.
+497|Healing ceremony
+498|Cures one sick person, less illness for 2 days.
+499|Honour the ancestors
+500|The tribe is happy, knowledge and culture come.
+501|Feast
+502|The tribe gathers: +20 culture, happiness, +5 relations with neighbours.
+503|Tales
+504|Elders tell what they know: each knowledge becomes 5 culture (+40 for 8 knowledge). After the New Stone Age it can be held every 2 days and tells a third of the stored knowledge (up to 40) at once.
+505|Stone ceremony
+506|Great stones are raised: +40 culture, +1 knowledge.
+507|Bear Spirit
+508|hunters strong and fast, farming a little weak
+509|Mother Earth
+510|rich harvests, frequent births, hunting a little weak
+511|Eagle Spirit
+512|guards shoot far, buildings finish fast, winters are colder
+513|Mild valley
+514|Balanced: forest, rock, stream.
+515|Lakeshore
+516|Plenty of water and fish; less land.
+517|Highlands
+518|Plenty of stone; few trees and little water.
+519|Deep forest
+520|Plenty of wood and berries; little stone.
+521|Cold steppe
+522|Few trees and berries; harsh winters.
+523|Cave
+524|A deep cave in the rock. If its walls are painted, it gives culture every day.
+525|Old ruin
+526|The fallen stones of a very old settlement. Finding it gave knowledge.
+527|Ochre pit
+528|Red paint earth: a little culture every day, more splendid festivals.
+529|Salt spring
+530|The stonecutter goes and gathers salt. With salt in storage, food spoils half as fast.
+531|Obsidian deposit
+532|Black glass stone: after the Middle Stone Age the stonecutter goes and digs, bringing 5 flint each time.
+533|Copper vein
+534|Rocks with green veins: after the New Stone Age the stonecutter goes and digs, bringing 2 ore each time.
+535|Carrying water
+536|Gathering food
+537|Cutting wood
+538|Breaking stone
+539|Low
+540|Normal
+541|High
+542|Brave
+543|wounded less in battle, doesn't flee when hurt
+544|Hard-working
+545|works 15% faster
+546|Lazy

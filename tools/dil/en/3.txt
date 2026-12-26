@@ -1,0 +1,551 @@
+1210|The tribe's oldest member wants a feast to tell the stories of the ancestors.
+1211|Hold a feast (20 food)
+1212|Not now
+1213|Envoy of the neighbour tribe
+1214|An envoy has come from the tribe whose smoke we saw. They say they will put off the raid if we give a gift.
+1215|Give a gift (15 food, 5 leather)
+1216|Refuse
+1217|We don't have enough goods for this; nothing could be done.
+1218|Fell ill in the epidemic.
+1219|Epidemic: {1} {1:villager is|villagers are} sick.{2}
+1220| The sick are kept apart.
+1221|The locusts {1}.
+1222|fled the smoke; little harm done
+1223|ate the fields and bushes and moved on
+1224|Danced at the festival
+1225|Danced at the {1}.
+1226|The {1} has begun! Everyone is by the hearth until noon.
+1227|No festival was held. The tribe is a little upset.
+1228|The tribe chose its path, {1}: {2}.
+1229|Made up with {1} at the feast.
+1230|{1} and {2} made up at the feast.
+1231|The elders stepped in; {1} and {2} greet each other again.
+1232|Nobody listened to the elders. The quarrel goes on.
+1233|Got into a fistfight with {1}.
+1234|{1} and {2} fought and wounded each other!
+1235|Joined the tribe as a newcomer.
+1236|{1} {1:newcomer|newcomers} joined the tribe.{2}
+1237|the strangers shared what they know
+1238|The strangers left grumbling. The tribe is uneasy.
+1239|The offering was made. The tribe is hopeful.
+1240|No offering was made. The elders are angry.
+1241|The healing plants cured {1} sick {1:villager|villagers}.
+1242|Big hunt: 35 meat, 4 raw hide, 4 bone. {1} was wounded!
+1243|The big hunt succeeded: 35 meat, 4 raw hide, 4 bone.
+1244|the stories of our ancestors
+1245|The gift was accepted. The raid is put off for at least {1} {1:day|days}.
+1246|The envoy left in anger. A raid is near!
+1247|The trader found no place to stop near the hearth: leave a tile free around it.
+1248|A trader's caravan has arrived! It stays 2 days; tap it to trade.
+1249|Trade: gave {1} {2}, got {3} {4}.
+1250|{1} (within {2} {2:day|days})
+1251|You won! {1} is complete.
+1252|The tribe's legacy is complete.
+1253|{1} was won.
+1254|Time is up: {1} has ended.
+1255|Eagle Rock
+1256|Red River
+1257|Grey Wolf
+1258|White Deer
+1259|Star Hill
+1260|Black Forest
+1261|Salt Lake
+1262|Misty Valley
+1263|peaceful
+1264|Hunter-gatherers, friendly to strangers.
+1265|trading
+1266|They trade over long roads, carrying copper and hides.
+1267|warlike
+1268|Their spears are sharp; they loot weak neighbours.
+1269|Friendly
+1270|Peaceful
+1271|Tense
+1272|Hostile
+1273|A new tribe was found: {1} (to the {2}).
+1274|{1} {1:day|days} must pass since the last gift.
+1275|Needs 20 food.
+1276|A gift was sent to the {1} tribe. Relations: {2}.
+1277|We are not at war anyway.
+1278|Needs 30 food and 10 leather.
+1279|Peace was made with {1}.
+1280|The Law of peace forbids attacking neighbours.
+1281|Needs at least 3 hunters or guards.
+1282|The fighters are still resting ({1} {1:day|days}).
+1283|{1} was looted! {2} food and {3} leather{4} brought home.
+1284|, {1} copper
+1285|died in battle
+1286|The warriors of {1} drove us back. Fallen: {2}.
+1287|Needs the Trade routes discovery (Copper Age).
+1288|The trade route is already open.
+1289|Build a market first.
+1290|Relations must be at least Peaceful (10).
+1291|Needs 40 wood and 30 stone.
+1292|A trade route with {1} is open. Caravans will come to the market every few days.
+1293|We are already allies.
+1294|Relations must be at least {1} (now {2}). Send gifts.
+1295|Needs 40 food, 10 leather and 2 copper ore.
+1296|An alliance with {1} was formed! They won't raid us, and other raids get smaller.
+1297|Three victories: monument, culture and unity
+1298|A tribe of 120
+1299|A tribe of 180
+1300|50,000 culture
+1301|A line of 10 chiefs
+1302|The fiftieth year
+1303|10 titled masters
+1304|12 standing stones
+1305|All neighbours allied
+1306|Abundance: 3000 food, wood and stone
+1307|Three years with no one starving
+1308|All four stages of the ancestor temple
+1309|Three daughter villages
+1310|Repel 10 raids during the epic
+1311|People of the hearth
+1312|Famous tribe
+1313|Great tribe
+1314|People of legend
+1315|Noble line
+1316|People of the epics
+1317|The epic has begun: {1} great {1:work|works} await your tribe (Tribe › Status).
+1318|Epic: {1}! +{2} glory.
+1319|Epic: {1}.
+1320|The tribe is now known as "{1}".
+1321|The unity is broken: a neighbour is no longer an ally.
+1322|All neighbours are allies! If the unity holds for a year ({1} {1:day|days}), you win the Unity victory.
+1323|The union of tribes is formed! All neighbours have united around our hearth. Unity victory.
+1324|The alliance with {1} broke down.
+1325|{1} closed the trade route.
+1326|Our ally {1} sent a gift: 15 food.
+1327|The caravan of {1} came but we have nothing to spare (needs more than 60 wood, stone or food).
+1328|copper
+1329|3 leather
+1330|5 leather
+1331|15 food
+1332|2 tools
+1333|4 bone
+1334|The caravan of {1} came: {3} in exchange for 20 {2}.
+1335|{1} lives a tribe of {2} {2:person|people}: {3}. Our scouts say they are {4}. {5}
+1336|Bring a gift (10 food)
+1337|Stay away
+1338|Threaten them
+1339| sent a gift
+1340|People from the {1} tribe brought dried meat and pelts. If we give something back, the friendship grows.
+1341|Give something back (8 wood)
+1342|Say thanks
+1343|A marriage proposal
+1344|A young person from the {1} tribe wishes to marry into our hearth. The wedding needs a feast.
+1345|Accept (10 food)
+1346| traders
+1347|Traders of the {1} tribe have come with pack animals. They bring copper ore and stone.
+1348|Give 30 food, get 2 copper{1}
+1349| and 2 tin
+1350|Give 6 leather, get 25 stone
+1351|Don't trade
+1352| demands tribute
+1353|Warriors of {1} have appeared at the border. They want 20 food and 5 leather, or they will loot the village.
+1354|Pay the tribute
+1355| came to help
+1356|The {1} tribe heard that we are going through hard times. They brought food and water on their backs.
+1357|Accept with thanks
+1358|{1} accepted our gift. Relations: {2}.
+1359|{1} are wary of us, but they won't forget this.
+1360|We kept our distance from {1}.
+1361|Gift of {1}: 15 food, 3 leather.
+1362|Came from the {1} tribe by marriage.
+1363|A wedding! {2} from the {1} tribe joined us.
+1364|{1} took offence.
+1365|Got 2 copper ore and 2 tin.
+1366|Got 2 copper ore.
+1367|Got 25 stone.
+1368|The tribute was paid. {1} will leave us alone for a while.
+1369|{1} are furious. A raid is near!
+1370|Help from {1}: 25 food and water.
+1371|Shooting star
+1372|At night a long light split the sky. The children were scared, the elders say it is a sign.
+1373|Let the shaman read it
+1374|Make a wish and sleep
+1375|Wild beehive
+1376|The gatherers found a hive full of honey in the hollow of an old oak. The bees are angry.
+1377|Take the hive with smoke
+1378|Leave the bees alone
+1379|Wolf cub
+1380|The hunters found a wolf cub that lost its mother. If fed, it may bond with us like a dog.
+1381|Feed the cub (5 food)
+1382|Leave it in the forest
+1383|An old grave
+1384|People gathering stones found a very old grave in the ground. In it are flint knives and a string of beads.
+1385|Take the things
+1386|Close it with respect
+1387|A dream
+1388|{1} tells of a hidden place to the {2}, seen in a dream. Some laughed, some believed it.
+1389|A villager
+1390|a distant
+1391|Trust the dream, follow the trail
+1392|Just a dream
+1393|Twins were born
+1394|Twin babies were born at our hearth! The elders believe this will bring plenty.
+1395|Hold a feast (10 food)
+1396|A simple celebration
+1397|Shoal of fish
+1398|The fishers saw the water boiling: a great shoal of fish is coming near the shore.
+1399|Everyone to the nets! (no other work today)
+1400|The fishers will do
+1401|Missing food
+1402|Food is missing from the storehouse. {1} claims to have seen {2} near it at night.
+1403|Let the elders question them
+1404|Let it go
+1405|A winter tale
+1406|The snow howls outside. The tribe has gathered around the fire; the elders want to tell of old hunts.
+1407|Tales all night (10 food)
+1408|Go to bed early
+1409|Wandering master
+1410|A stone master from far away offers to teach a new way of carving in exchange for leather.
+1411|Learn it (6 leather)
+1412|The wounded stranger
+1413|The woodcutters found a stranger with a broken leg in the forest, too weak to speak.
+1414|Take care of them (10 food)
+1415|Let them go their way
+1416|The stranger has recovered
+1417|The stranger we cared for is back on their feet. Their name is Tamar, and they {1}. They would like to stay, and to leave as well.
+1418|come from the {1} tribe
+1419|come from a distant tribe
+1420|Let them join us
+1421|Let them go home with our greetings
+1422|The white deer
+1423|The hunters saw a snow-white deer. The shaman says it is the spirit of the forest; the hunters are looking at its meat.
+1424|Hunt it
+1425|Spare it
+1426|The white deer's gift
+1427|The white deer we spared has appeared again. The hunters followed it and reached an unknown place.
+1428|Give thanks
+1429|The anger of the forest
+1430|Ever since we hunted the white deer the village has been uneasy. A few people have a fever; the shaman says the spirits are angry.
+1431|Let the shaman cleanse us (10 food)
+1432|It will pass
+1433|Foreign seeds
+1434|A traveller offers big-grained seeds from the south in exchange for food.
+1435|Take them (10 food)
+1436|Our seeds will do
+1437|The new seeds have sprouted
+1438|The traveller's seeds have sprouted thickly in the fields. The farmers want to keep this seed.
+1439|Keep the seed
+1440|The missing child
+1441|{1} has not come home though it is evening. The child was last seen playing by the stream.
+1442|Send out a search party
+1443|Wait for the morning
+1444|The child is back
+1445|{1} turned up the next day, covered in mud, holding a shiny black stone. The child had hidden in a cave.
+1446|Hug them and show the stone around
+1447|We don't have enough goods for this.
+1448|The shaman read the star as a good sign: the tribe is hopeful.
+1449|Got 15 honey and honeycomb. Stung by bees: {1}!
+1450|Got 15 honey and honeycomb. The children are jumping for joy.
+1451|The wolf cub became the dog of our hearth.
+1452|Got 6 flint and a tool. The elders didn't like it.
+1453|The grave was closed and stones were laid on it.
+1454|The trackers came back empty-handed. The dream was only a dream.
+1455|Was born a twin.
+1456|The twins joined the tribe.
+1457|The nets are full: {1} fish!
+1458|The fishers brought 8 fish.
+1459|Was caught hiding food.
+1460|{1} admitted hiding the food; 10 food came back.
+1461|{1} turned out to be innocent and is very hurt by {2}.
+1462|Food kept going missing.
+1463|winter tales
+1464|wandering master
+1465|The master taught the new way of carving: 3 tools were made.
+1466|We put the stranger to bed in a hut.
+1467|Tamar
+1468|Was found wounded and joined the tribe after recovering.
+1469|Tamar joined us.
+1470|Tamar went back to the {1} tribe. They are grateful to us.
+1471|Tamar's stories
+1472|The white deer was hunted: 25 meat, 3 raw hide. The shaman shook their head.
+1473|The white deer slipped into the forest.
+1474|the path of the white deer
+1475|The cleansing was done. The spirits are calm again.
+1476|Two villagers fell ill.
+1477|new seeds
+1478|The search party found {1} at the mouth of a cave.
+1479|the child
+1480|A fire burned all night; no word of the child.
+1481|the cave the child found
+1482|what {1} knew stays with the tribe
+1483|Grew old; no longer does heavy work and teaches the young.
+1484|{1} has grown old ({2}) and left the job of {3}; now the young will learn from the old master.
+1485|{1} has grown old ({2}) and will teach the young.
+1486|Great cold
+1487|The birds left early, the animals' fur has thickened. The elders say a very harsh winter is coming: store wood and food!
+1488|A dry year
+1489|Little snow fell and the springs run weak. There may be a great drought this summer: store water, dig wells.
+1490|Earthquake
+1491|The animals are restless, the well water has turned cloudy. The elders say they hear a rumble from under the ground.
+1492|Great migration
+1493|Many columns of smoke rise on the horizon. A large group is coming this way.
+1494|Neighbours at war
+1495|There is tension between two neighbour tribes; both are taking up arms.
+1496|Solar eclipse
+1497|The shaman saw a sign in the sky and says the sun will soon be swallowed.
+1498|Year of plenty
+1499|The winter was mild, the herds have grown. This spring looks to be a fertile one.
+1500|There is tension between {1} and {2}; both tribes are taking up arms.
+1501|Sign: 
+1502|{1} is drawing near{2}
+1503| ({1} {1:day|days})
+1504|The signs were right: a freezing winter has set in. The stream is hard as stone, the wind whistles between the huts. This winter will be longer than usual ({1} {1:day|days}).
+1505|Join the hearths: everyone keeps warm together (less firewood, the tribe is cramped)
+1506|Make an offering to the spirits (20 food, the cold ends early)
+1507|Endure it
+1508|Not a cloud in the sky. The stream has shrunk to a thin line, the earth is cracked. The drought will last {1} {1:day|days}; water is more precious than ever.
+1509|Cut the water ration (less is drunk, the tribe is uneasy)
+1510|Hold a rain ritual (15 food)
+1511|Wait
+1512|{1} collapsed! It must be rebuilt.
+1513|Was wounded in the earthquake.
+1514|The ground shook! Collapsed: {1}.{2} Shiny stones can be seen in the crack it opened.
+1515|no building
+1516| Wounded: {1}.
+1517|Search the crack
+1518|Look after the wounded first
+1519|Calm the spirits (10 food)
+1520|A group of {1} {1:person|people} whose homeland was flooded has come to our hearth. They have {2} food with them. Taking them all in makes the tribe grow but needs room and food; some of them may be ill.
+1521| Careful: if we take them all, we will be {1} food short for the winter.
+1522|Take them all
+1523|Take only the young ({1} {1:person|people})
+1524|Give food and see them off (20)
+1525|{1} and {2} have gone to war. Envoys of both tribes have come to our hearth asking for help. They won't forget whose side we took.
+1526|Help {1} (15 food)
+1527|Be the peacemaker (25 food)
+1528|In the middle of the day the sun began to darken! The birds fell silent, the dogs are howling. Children are crying, everyone looks to the shaman.
+1529|Hold a great ritual (20 food)
+1530|Let the elders tell the old story
+1531|Hide!
+1532|The bushes bend with fruit, herds are everywhere. Not even the elders have seen such a spring. This plenty will last {1} {1:day|days}.
+1533|Hunters after the herds (plenty of game)
+1534|Gatherers to the forest (faster gathering)
+1535|Festival of plenty (10 food)
+1536|The tribe gathered around the hearth: less firewood is used.
+1537|The offering was made. The shaman says the cold will break early.
+1538|The tribe gritted its teeth. Firewood and food will go fast.
+1539|The water ration was cut: everyone will drink less.
+1540|After the ritual clouds appeared on the horizon: the drought will end early!
+1541|The ritual was held but the sky stayed silent.
+1542|We face the drought alone. Add more water carriers.
+1543|12 stone and 4 flint were taken from the crack.
+1544|The wounds were dressed.
+1545|The shaman calmed the spirit of the earth. The tribe is a little relieved.
+1546|Joined the tribe in the great migration.
+1547| {1} sick!
+1548|The migrants were seen off with food. The neighbours heard good things about us.
+1549|We turned the migrants away. Nobody wants to talk about it.
+1550|{1} won with our help and are grateful to us. {2} won't forget this!
+1551|Peace was made at our hearth. Both tribes respect us.
+1552|The two tribes wore each other down. Nobody is angry with us, but nobody likes us for it either.
+1553|At the end of the ritual the sun came back! The tribe believes in its shaman more than ever.
+1554|The elders told how the sun was once swallowed before and came back.
+1555|Nobody quite remembers the old story; the fear eased a little.
+1556|Everyone shut themselves in the huts. The sun came back but the fear stayed.
+1557|The hunters are after the herds: there will be plenty of game.
+1558|The gatherers spread through the forest: gathering is faster.
+1559|The festival of plenty was held. They danced around the hearth until morning.
+1560|This is already our law.
+1561|The opposite law is in force: {1}.
+1562|{1} {1:law|laws} at most (more in later ages).
+1563|{1} more {1:day|days} until a new law.
+1564|New law: {1}. An oath was sworn by the hearth; it can't be taken back.
+1565|-
+1566|-
+1567|-
+1568|-
+1569|-
+1570|-
+1571|-
+1572|{1} 10% faster
+1573|all work 3% faster
+1574|work 3% slower, good spirits
+1575|everyone is more cheerful
+1576|moods are a little low
+1577|10% less illness
+1578|hunting 8% faster
+1579|no effect
+1580|the chief's child
+1581|the most skilled
+1582|the best loved
+1583|the wisest
+1584|Became the chief of the tribe.
+1585|{1} became chief.
+1586|first chief
+1587|{1} is the chief of the tribe. The chief's best skill strengthens the whole tribe.
+1588|never came back
+1589|The elders have gathered: a new law can be set (Tribe › Rules).
+1590|Our chief {1} {2}. The tribe will choose a new chief.
+1591|Chief {1} {2}.
+1592|{1} ({2}, age {3}{4}): {5}
+1593|A new chief
+1594|The hearth is in mourning {1}. The tribe asks whom it will bow to; those not chosen may take offence.
+1595|for {1}
+1596|Chief
+1597|chosen by the tribe
+1598|Was not chosen as chief and resents {1}.
+1599|{1} is the tribe's new chief. {2}.
+1600|Sulking
+1601|Sulking, won't talk to anyone
+1602|Rage
+1603|Blind with rage
+1604|Crying
+1605|Crying by the fire
+1606|Running away
+1607|Dropped everything and ran to the forest
+1608|Overeating
+1609|Drowning their sorrows in food
+1610|To find a partner
+1611|To have a child
+1612|To become a master at work
+1613|To dance at a festival
+1614|To see the stores full
+1615|To see a new hut built
+1616|very tense
+1617|a little tense
+1618|Struck by inspiration
+1619|{1}'s inspiration
+1620|Inspiration came to {1}: a new way was found (+1 knowledge).
+1621|Inspiration came to {1}, who does twice the work today.
+1622|{1} is fed up with everything, sulks and has stopped working.
+1623|{1} flew into a rage and beat the stones.
+1624|Was attacked by {1}
+1625|Was threatened by {1} in anger.
+1626|{1} flew into a rage and got into a fight with {2}!
+1627|{1} broke down and is crying by the fire.
+1628|{1} dropped everything and ran off to the forest!
+1629|{1} drowned their sorrows in food: ate {2} food.
+1630|Lost control ({1})
+1631|left the tribe
+1632|Came back to their senses.
+1633|{1} came around and went back to work.
+1634|Was comforted by {1}
+1635|Comforted {1}
+1636|{1} came over and comforted them.
+1637|Played with their child {1}
+1638|Played with their mother or father
+1639|Spent time with their partner {1}
+1640|Chatted with {1}
+1641|Became partners with {1}
+1642|Became partners with {1}.
+1643|Their child {1} was born
+1644|Their child {1} was born.
+1645|Their sibling {1} was born
+1646|Mother: {1}, father: {2}.
+1647|Learned {2} from {1}.
+1648|Their partner {1} left
+1649|Their partner {1} died
+1650|Their child {1} left
+1651|Their child {1} died
+1652|{1} left
+1653|{1} died
+1654|Father 
+1655|Has a dream: {1}.
+1656|Their dream faded away
+1657|Their dream came true: {1}
+1658|Their dream came true: {1}.
+1659|{1}'s dream came true: {2}.
+1660|{1} clothes, {2} winter {2:coat|coats} · {3} {3:villager|villagers}
+1661|26 December 2026
+1662|Design and development
+1663|Music and sounds
+1664|The melodies were written for this game. Instrument recordings: Versilian Community Sample Library (public domain, CC0).
+1665|Game engine
+1666|Godot Engine · Juan Linietsky, Ariel Manzur and contributors
+1667|3D modelling
+1668|Blender
+1669|Title font
+1670|Skranji · Font Diner. Turkish letters were added.
+1671|You can write to {1}.
+1672|You can write to the e-mail address in the developer contact details on the Stone Age Village page on Google Play.
+1673|In short
+1674|Stone Age Village collects no personal information from you and sends no information to the developer. The game has no accounts, ads, tracking or statistics tools. It works offline.
+1675|Who it covers
+1676|This policy applies to the Android and browser versions of Stone Age Village: Tribe Sim, made by {1}.
+1677|What is stored on your device
+1678|Your village save, save slots, settings, legacy points and achievements are stored only on your own device, in the game's own space. The developer can't see them.
+1679|Permissions
+1680|The Android version's only permission is vibration; it gives access to no information and can be turned off in the game's Settings. There is no permission for internet, location, camera, microphone, contacts or files.
+1681|What happens only when you ask
+1682|If you press Save in photo mode, a picture of your village is saved to the Pictures folder.
+1683|If you press Back up, your saves are copied to the clipboard as a code and written to the Downloads folder. The code contains only your game saves and settings.
+1684|If you press Restore, only the text on the clipboard at that moment or the file you choose is read.
+1685|Google's services
+1686|If Google backup is on, Android may back up your game saves to your own Google account. The developer can't access this backup. You can turn it off in your phone's backup settings.
+1687|When you get the game from Google Play, Google handles the payment; the developer doesn't see your card details. If sharing of usage and diagnostics is on, Google may show the developer technical information about crashes without identifying you.
+1688|These are covered by Google's privacy policy: policies.google.com/privacy
+1689|Browser version
+1690|The browser version is hosted on GitHub Pages. GitHub logs visitors' IP addresses for security; the developer doesn't see these logs. The game uses no cookies; your saves stay in the browser's own storage. GitHub's policy: docs.github.com (GitHub Privacy Statement)
+1691|Children
+1692|The game collects no personal information from anyone, including children. It has no chat, ads or in-app purchases.
+1693|Storage and deletion
+1694|Since the developer holds no data of yours, there is nothing to delete. Uninstalling the app deletes the saves on your device; in the browser, clearing the site data is enough.
+1695|Files you saved to the Pictures and Downloads folders stay with you, and you can delete them yourself. You can delete the Google backup from your Google account.
+1696|Security
+1697|Because the game sends no information off your device, your saves are protected by your phone's own security. If you share your backup code, whoever receives it can open your village.
+1698|Changes
+1699|If this policy changes, the new text and its date will be published on this page and in the game.
+1700|Contact
+1701|For questions about privacy: 
+1702| If you write, your e-mail address is used only to answer you.
+1703|-
+1704|docs.github.com (GitHub Privacy Statement)
+1705|-
+1706|-
+1707|About
+1708|Credits
+1709|Privacy
+1710|Licences
+1711|Stone Age Village
+1712|Version {1}
+1713|Thank you for playing.
+1714|Effective date: 
+1715|Stone Age Village uses open source components. The licence texts are given in their English originals, as the licences require.
+1716|Godot Engine (MIT)
+1717|Skranji font (OFL 1.1)
+1718|Components used by the engine
+1719|Licence texts of these components
+1720|Godot Engine
+1721|Kotlin Standard Library (Android)\n© JetBrains s.r.o. and Kotlin Programming Language contributors\nLicence: Apache-2.0
+1722|Water
+1723|Berries
+1724|{1} {1:person|people} survived the first winter.
+1725|{1} fed the fire the most: {2} firewood prepared.
+1726|{1} brought the most to the table: {2} food.
+1727|We lost no one.
+1728|Those who did not see the spring: {1}.
+1729|Those who did not see the spring: {1} and {2} more.
+1730|Your decision · {1}: “{2}”
+1731|We started as {1} {1:person|people} and came out in spring as {2}.
+1732|Digging and foundation
+1733|Everyone's mood +2
+1734|The elders chose the place. First the earth will be dug, then the first row of stones laid.
+1735|The foundation stones are in place. Everyone gathers here in the evenings now; it already has a name before it is finished: the Ancestor temple.
+1736|Stone ring
+1737|+6 culture a day
+1738|The wall will rise three rows, with a bench inside for everyone to sit on.
+1739|The ring is closed. The voice of someone speaking inside reaches the child at the very back.
+1740|Standing stones
+1741|All work 3% faster, +8 culture a day
+1742|Ten great stones will be hauled on sledges and raised inside the wall: one stone for every family line.
+1743|All ten stones are standing. Every line knows its own stone and touches it in passing.
+1744|Ancestor stones and altar
+1745|A Star ceremony every summer, +10 culture a day
+1746|Two mighty stones will be raised in the middle. The sun and a deer will be carved on them with bronze-tipped chisels.
+1747|Two mighty stones look to the sky, with the altar fire burning between them. The neighbours saw the smoke from afar and are already on their way.
+1748|Medium
+1749|A lot
+1750|Goods
+1751|Friendship
+1752|Knowledge
+1753|Camp
+1754|Village
+1755|Waterside
+1756|Sends fish and salt.
+1757|Reedbank
+1758|Whitespring
+1759|Brookhead
+1760|Foothills

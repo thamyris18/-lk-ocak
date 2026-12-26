@@ -240,6 +240,25 @@ static func sigdir(l: Label, boy: int) -> Label:
 	l.resized.connect(sig_ayar.bind(l))
 	return l
 
+## düğme yazısı düğmenin enine göre küçülür; düğme yazıya göre genişleyip satırı taşırmaz (çeviride uzun sözcük)
+static func dugme_sig(b: Button, boy: int) -> Button:
+	b.clip_text = true
+	b.set_meta("dsig", boy)
+	b.resized.connect(dugme_ayar.bind(b))
+	return b
+
+static func dugme_ayar(b: Button) -> void:
+	var w := b.size.x - b.get_theme_stylebox("normal").get_minimum_size().x
+	if w < 8.0:
+		return
+	var f := b.get_theme_font("font")
+	var n: int = b.get_meta("dsig")
+	var t := b.tr(b.text)
+	while n > 10 and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x > w:
+		n -= 1
+	if b.get_theme_font_size("font_size") != n:
+		b.add_theme_font_size_override("font_size", n)
+
 ## dar yerde önce biraz küçülür, yine sığmazsa iki satıra bölünür (kart adı, kazanç satırı)
 static func sar(l: Label, boy: int) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -267,8 +286,9 @@ static func sig_ayar(l: Label) -> void:
 	var f := l.get_theme_font("font")
 	var b: int = l.get_meta("sig")
 	if l.has_meta("sar"):
-		b = _sar_boy(f, l.text, b, l.size.x - 2.0)
-	while b > 11 and not l.has_meta("sar") and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > l.size.x - 2.0:
+		b = _sar_boy(f, l.tr(l.text), b, l.size.x - 2.0)
+	var az: int = l.get_meta("en_az") if l.has_meta("en_az") else (11 if TranslationServer.get_locale() == "tr" else 10)
+	while b > az and not l.has_meta("sar") and f.get_string_size(l.tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > l.size.x - 2.0:
 		b -= 1
 	if l.get_theme_font_size("font_size") != b:
 		l.add_theme_font_size_override("font_size", b)
@@ -286,7 +306,7 @@ static func sekme_ic(ui, b: Button, ikon: String, ad: String) -> void:
 	b.toggle_mode = true
 	b.custom_minimum_size = Vector2(0, 50)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.size_flags_stretch_ratio = 4.0 + ad.length()   # uzun ad (Savunma) yandaki sekmeye taşmasın
+	b.size_flags_stretch_ratio = 4.0 + str(TranslationServer.translate(ad)).length()   # uzun ad (Savunma) yandaki sekmeye taşmasın
 	giydir(b, "sekme", [2, 3, 2, 3])
 	var im := resim(ui, ikon, 25)
 	im.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -295,6 +315,8 @@ static func sekme_ic(ui, b: Button, ikon: String, ad: String) -> void:
 	b.add_child(im)
 	var l := yazi(ad, 13, Color(INK, 0.85))
 	l.set_meta("yz_sabit", true)   # sekmeler dar: yazı boyu ayarı büyütmez
+	l.set_meta("en_az", 9)
+	sigdir(l, 13)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	l.offset_top = -20

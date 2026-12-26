@@ -28,6 +28,12 @@ func _ayarla(n) -> void:
 		n.set_meta("sig", maxi(EN_AZ, int(n.get_meta("sig0")) + EK[kat]))
 		ui.Stil.sig_ayar(n)
 		return
+	if n.has_meta("dsig"):
+		if not n.has_meta("sig0"):
+			n.set_meta("sig0", n.get_meta("dsig"))
+		n.set_meta("dsig", maxi(EN_AZ, int(n.get_meta("sig0")) + EK[kat]))
+		ui.Stil.dugme_ayar(n)
+		return
 	var a := _tur(n)
 	if not n.has_meta("yb"):
 		if kat == 0:

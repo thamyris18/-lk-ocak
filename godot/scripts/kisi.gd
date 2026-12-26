@@ -10,21 +10,21 @@ static func ak(v: Dictionary) -> float:
 	return clampf((float(v.age) - AGARMA) / 12.0, 0.0, 1.0)
 
 # Doğadan ve eski Türkçeden adlar. İlk otuzun sırası değişmesin: eski kayıtlar cinsiyeti buradan bulur.
-const M := ["Arka", "Tuna", "Ulu", "Kaya", "Bora", "Sungur", "Altay", "Toygar", "Börü", "Aras", "Tolun", "Oruç", "Batu", "Kartal", "Alp",
-	"Yaz", "Atlas", "Kopuz", "Tarkan", "Oğuz", "Tekin", "Ertuğ", "Bilge", "Ozan", "Tamay", "Erk", "Yalın", "Kür", "Tunç", "Aybars",
-	"Akın", "Alkan", "Altan", "Arık", "Aslan", "Atay", "Ayaz", "Barlas", "Bars", "Bayır", "Berk", "Boran", "Bozkır", "Buğra", "Çağan",
+const M := ["Arka", "Tuna", "Ulu", "Kayhan", "Bora", "Sungur", "Altay", "Toygar", "Börü", "Aras", "Tolun", "Oruç", "Batu", "Kartal", "Alp",
+	"Yener", "Atlas", "Kopuz", "Tarkan", "Oğuz", "Tekin", "Ertuğ", "Bilgin", "Ozan", "Tamay", "Erk", "Yalın", "Kür", "Tuncay", "Aybars",
+	"Akay", "Alkan", "Altan", "Arık", "Aslan", "Atay", "Ayaz", "Barlas", "Bars", "Bayır", "Berk", "Boran", "Bozkır", "Buğra", "Çağan",
 	"Çağrı", "Çakır", "Çetin", "Çınar", "Coşkun", "Dağhan", "Doğan", "Doruk", "Duman", "Ediz", "Ege", "Eren", "Ergin", "Ersin", "Evren",
-	"Fırat", "Gökalp", "Gökay", "Göktuğ", "Güney", "Ilgaz", "İlbey", "İlker", "İlter", "Kağan", "Kayra", "Koray", "Korkut", "Köksal", "Kutay",
-	"Kuzey", "Meriç", "Mete", "Okan", "Onat", "Orhun", "Öner", "Pamir", "Poyraz", "Rüzgar", "Sarp", "Soner", "Şahin", "Şimşek", "Taner",
+	"Fırat", "Gökalp", "Gökay", "Göktuğ", "Günhan", "Ilgaz", "İlbey", "İlker", "İlter", "Kağan", "Kayra", "Koray", "Korkut", "Köksal", "Kutay",
+	"Kuzey", "Meriç", "Mete", "Okan", "Onat", "Orhun", "Önder", "Pamir", "Poyraz", "Rüzgar", "Sarp", "Soner", "Şahin", "Şimşek", "Taner",
 	"Taşkın", "Taylan", "Tayfun", "Toprak", "Tümer", "Turan", "Turgay", "Türker", "Uçar", "Ufuk", "Uğur", "Uluç", "Ural", "Utku", "Ülgen",
 	"Vural", "Yağız", "Yaman", "Yavuz", "Yıldırım", "Yiğit", "Yücel"]
 const F := ["Ayla", "Yaren", "Ilgın", "Gökçe", "Elçin", "Suna", "Ece", "Nehir", "Umay", "Dolun", "Çağa", "Asena", "Tomris", "Alara", "Aysu",
-	"Bengisu", "Çiçek", "Duru", "Işıl", "Sera", "Tansu", "Yağmur", "Yıldız", "Ilkın", "Börte", "Ülker", "Aybike", "Defne", "Eda", "Gülay",
+	"Bengisu", "Çiçek", "Duru", "Işıl", "Sera", "Tansu", "Yeşim", "Yıldız", "Ilkın", "Börte", "Ülker", "Aybike", "Defne", "Eda", "Gülay",
 	"Ada", "Akça", "Alev", "Alçin", "Almıla", "Ayça", "Aycan", "Aydan", "Aylin", "Aysel", "Bahar", "Başak", "Bengi", "Beste", "Burçak",
 	"Burçin", "Cansu", "Ceren", "Ceylan", "Çağla", "Çiğdem", "Çise", "Damla", "Deniz", "Derya", "Dilek", "Doğa", "Duygu", "Ebru", "Ekin",
 	"Ela", "Elvan", "Esin", "Eylül", "Filiz", "Fulya", "Gelincik", "Gonca", "Göksu", "Gözde", "Gülin", "Günay", "Güneş", "Hazan", "Irmak",
 	"İdil", "İlay", "İnci", "Kardelen", "Kumru", "Kumsal", "Lale", "Mavi", "Menekşe", "Mercan", "Nergis", "Nilgün", "Nilüfer", "Olca", "Oya",
-	"Öykü", "Özge", "Papatya", "Pelin", "Pınar", "Selen", "Selin", "Serap", "Sezen", "Sıla", "Simay", "Sonay", "Sümbül", "Şelale", "Tülin",
+	"Öykü", "Özge", "Pervin", "Pelin", "Pınar", "Selen", "Selin", "Serap", "Sezen", "Sıla", "Simay", "Sonay", "Sümbül", "Şelale", "Tülin",
 	"Turna", "Yaprak", "Yasemin", "Yonca", "Zambak"]
 const LAKAP := ["Küçük", "Uzun", "Sarı", "Kara", "Ak", "Genç"]
 

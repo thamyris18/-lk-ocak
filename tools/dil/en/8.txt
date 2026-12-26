@@ -1,0 +1,91 @@
+3812|leather
+3813|honey
+3814|fibre
+3815|flour
+3816|arrows
+3817|salt
+3818|tin
+3819|Language
+3820|baby
+3821|free
+3822|night
+3823|night has come
+3824|None
+3825|none
+3826| tribe
+3827|{1}/{2} levels
+3828|{1} food is enough
+3829|Give {1} {2}, get {3} {4}
+3830|{1} grain and flour
+3831|{1} and {2} became partners.
+3832|sick
+3833|dangerous
+3834|danger
+3835|timid
+3836|enough
+3837|missing
+3838|done
+3839|needed
+3840|unknown
+3841|standing: 
+3842| is finished
+3843|finished
+3844| is being built
+3845|resting
+3846|Breakdown: 
+3847|Wild 
+3848|full: 
+3849| repair
+3850|woodcutter
+3851|meat dryer
+3852|water carrier
+3853|wolves
+3854|Seed: 
+3855|Tales: 
+3856|Goal: 
+3857|Goals:
+3858|Mother: 
+3859|mother
+3860|event
+3861|Story
+3862|story
+3863|on the way
+3864| on the way
+3865| needed
+3866| seed
+3867|Line: 
+3868|boils
+3869|Average {1}
+3870|Licence: 
+3871|calm
+3872|happy
+3873|unhappy
+3874|tense
+3875|calm
+3876|adult
+3877|hunting
+3878|hunting and fishing
+3879|health
+3880| will be cleared
+3881|gathering
+3882|milk
+3883|friend
+3884|sibling
+3885|partner
+3886|caravan
+3887|expedition
+3888|first {1}
+3889|first {1} hunt
+3890|lamb
+3891|fox
+3892|beaver
+3893|with herbs
+3894|with honey
+3895|without herbs
+3896|House
+3897|{1} {1:ox|oxen}
+3898|Cost
+3899|{1} {1:farmer|farmers}
+3900|{1} {1:seed|seeds}
+3901|no. {1}
+3902|Welcome back

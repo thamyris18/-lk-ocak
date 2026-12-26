@@ -6,7 +6,7 @@ const SAVE := "user://ilk-ocak.json"
 const CFG := "user://ilk-ocak-ayar.json"
 const UIK := [1.15, 1.0, 0.87]      # arayüz: küçük, normal, büyük (taban yüksekliği çarpanı)
 ## bütün boylar en küçükten başlar (yazi -1, serit 0, ui 0): isteyen Ayarlar'dan büyütür. boy: bu kuraldan önceki ayar dosyası tanınsın
-var cfg := {"boy": 1, "yazi": -1, "serit": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 0, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false, "yavas": true}
+var cfg := {"boy": 1, "dil": "", "yazi": -1, "serit": 0, "mini_tum": false, "mini_acik": true, "gorev_acik": true, "ui": 0, "edges": true, "pause_bg": true, "quiet": true, "night": true, "fx": true, "shad": true, "glowfx": true, "ipucu": true, "music": 2, "sfx": 2, "pil": false, "titre": true, "renk": false, "yavas": true}
 var audio: Node
 var bg_paused := false
 var g := Game.new()
@@ -113,11 +113,23 @@ func _cfg_al(d: Dictionary) -> void:
 		cfg.yazi = -1 if cfg.yazi == 0 else cfg.yazi
 	cfg.boy = 1
 
+const Ceviri := preload("res://scripts/ceviri.gd")
+## seçilen dil; seçilmediyse telefonunki (sınamada DIL ortam değişkeni)
+func _dil() -> String:
+	return Ceviri.bul(OS.get_environment("DIL") if OS.has_environment("DIL") else str(cfg.dil))
+
+func _exit_tree() -> void:
+	Ceviri.kur("tr")   # çevirici motor kapanırken elde kalmasın
+
 func cfg_set(k: String, v) -> void:
 	cfg[k] = v
 	Kayit.yaz(CFG, JSON.stringify(cfg))
 	if k == "ui":
 		_fit_ui()
+	if k == "dil":
+		Ceviri.kur(_dil())
+		if ui != null:
+			ui.dil_degisti()
 	if k == "yazi" and ui != null:
 		ui.yazi_boy.sec(v)
 		ui.serit_uygula()
@@ -172,6 +184,7 @@ func _renk() -> void:
 
 func _ready() -> void:
 	_cfg_load()
+	Ceviri.kur(_dil())
 	_kare()
 	_renk()
 	_fit_ui()

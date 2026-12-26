@@ -432,6 +432,10 @@ func _ready() -> void:
 	jh.get_child(1).get_child(1).visible = false   # süs çizgisi: yer anahtara kalsın
 	var ml := Stil.yazi("Kendisi dağıtsın", 14, INK)
 	ml.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ml.size_flags_stretch_ratio = 3.0
+	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	Stil.sigdir(ml, 14)
 	ml.set_meta("yz_sabit", true)   # başlık satırı dar: büyük yazıda panel taşmasın
 	free_lbl.set_meta("yz_sabit", true)
 	jh.add_child(ml)
@@ -460,6 +464,7 @@ func _ready() -> void:
 			g.mgr.on = true
 			g.mgr_t = 0.0
 			render_jobs())
+		Stil.dugme_sig(fb, 14)
 		mf.add_child(fb)
 		mgr_focus[fk] = fb
 	jobs_sheet.get_meta("body").add_child(mf)
@@ -555,6 +560,7 @@ func _ready() -> void:
 			pb.custom_minimum_size = Vector2(66, 44)
 			pb.add_theme_font_size_override("font_size", 14)
 			Stil.giydir(pb, "sekme", [4, 4, 4, 6])
+			Stil.dugme_sig(pb, 14)
 			var pk2: String = pk
 			var lv2: int = lv
 			pb.pressed.connect(func():
@@ -1231,11 +1237,14 @@ func _is_adlari() -> void:
 		return
 	var f: Font = L[0].get_theme_font("font")
 	var b := 15
-	while b > 11 and L.any(func(l): return f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > w):
+	while b > 12 and L.any(func(l): return f.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, b).x > w):
 		b -= 1
 	for l: Label in L:
-		if l.get_theme_font_size("font_size") != b:
-			l.add_theme_font_size_override("font_size", b)
+		var bl := b
+		while bl > 9 and f.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, bl).x > w:   # çok uzun ad yalnız kendisi küçülür
+			bl -= 1
+		if l.get_theme_font_size("font_size") != bl:
+			l.add_theme_font_size_override("font_size", bl)
 	for q in job_rows.values():   # alttaki bilgi, küçülen iş adından büyük kalmasın
 		q.note.set_meta("sig", mini(13, b))
 		Stil.sig_ayar(q.note)
@@ -1509,9 +1518,9 @@ func _haber_olc(en: float, genis: float) -> void:
 	var f := haber_l.get_theme_font("font")
 	var fs := haber_l.get_theme_font_size("font_size")
 	var nw: float = haber_n.get_minimum_size().x + 7.0 if haber_n.visible else 0.0
-	var tam: float = f.get_string_size(haber_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 3.0
+	var tam: float = f.get_string_size(tr(haber_l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 3.0
 	var tw: float = minf(tam, en - 22.0 - nw)
-	var say := func(w: float) -> int: return ceili(f.get_multiline_string_size(haber_l.text, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y / f.get_height(fs) - 0.1)
+	var say := func(w: float) -> int: return ceili(f.get_multiline_string_size(tr(haber_l.text), HORIZONTAL_ALIGNMENT_LEFT, w, fs).y / f.get_height(fs) - 0.1)
 	var satir: int = say.call(tw)
 	if satir > haber_l.max_lines_visible:
 		tw = minf(tam, genis - 22.0 - nw)
@@ -1698,7 +1707,7 @@ func serit_uygula(kurulus := false) -> void:
 	(gorev.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_top = 7.0 if b else 3.0
 	(gorev.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_bottom = 7.0 if b else 3.0
 	yazi_boy.ver(gorev_l, 14 if b else 12)
-	gorev_l.custom_minimum_size.x = GOREV_W if b else GOREV_K + 22.0 * maxi(0, yazi_boy.kat)
+	gorev_l.custom_minimum_size.x = GOREV_W if b else GOREV_K + 22.0 * maxi(0, yazi_boy.kat) + (0.0 if TranslationServer.get_locale() == "tr" else 26.0)
 	for c in guide_h.get_children():   # satır yeni ölçüyle yeniden kurulur
 		guide_h.remove_child(c)
 		c.queue_free()
@@ -1717,7 +1726,7 @@ func _gun_en(mevsimli: bool) -> float:
 	var en := 0.0
 	for m in (Game.SEASONS if mevsimli else [""]):
 		var y := "Gün %d · %s" % [g.day + 1, m] if mevsimli else "Gün %d" % (g.day + 1)
-		en = maxf(en, f.get_string_size(y, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x)
+		en = maxf(en, f.get_string_size(tr(y), HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x)
 	return ceilf(en) + 2.0
 
 func _ust_sigdir() -> void:
@@ -3195,7 +3204,7 @@ class Mini extends Control:
 			z.set_corner_radius_all(6)
 			draw_style_box(z, Rect2(Vector2.ZERO, KAPALI))
 			_tik(_tik_yer())
-			draw_string(get_theme_default_font(), Vector2(28, 19), "Harita", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
+			draw_string(get_theme_default_font(), Vector2(28, 19), tr("Harita"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
 			return
 		if tex == null or en <= 0:
 			return
@@ -3512,6 +3521,29 @@ func show_nasil() -> void:
 var hak
 var hak_box: PanelContainer
 
+const DilPen := preload("res://scripts/dil_pen.gd")
+var dilp
+func show_dil() -> void:
+	if dilp == null:
+		dilp = DilPen.new(self)
+		root_ref().add_child(dilp.kutu)
+	dilp.ac()
+
+## dil değişti: etiketler kendiliğinden çevrilir, ölçülüp çizilen yerler yeniden kurulur
+func dil_degisti() -> void:
+	yeni_koy()
+	serit_uygula()
+	render_cfg.call_deferred()
+	yazi_yenile(root_ref())
+
+func yazi_yenile(n: Node) -> void:
+	if n is Label and n.has_meta("sig"):
+		Stil.sig_ayar(n)
+	elif n is CanvasItem:
+		n.queue_redraw()
+	for c in n.get_children():
+		yazi_yenile(c)
+
 func show_hakkinda(k := "yapim") -> void:
 	if hak == null:
 		hak = Hakkinda.new(self)
@@ -3646,7 +3678,7 @@ class Tik extends Control:
 	func _draw() -> void:
 		Tik.kutu(self, Vector2(9, size.y * 0.5), acik)
 		if not acik or ad != "Görevler":
-			draw_string(get_theme_default_font(), Vector2(25, size.y * 0.5 + 5), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
+			draw_string(get_theme_default_font(), Vector2(25, size.y * 0.5 + 5), tr(ad), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
 	static func kutu(ci: Control, p: Vector2, dolu: bool) -> void:
 		var k := StyleBoxFlat.new()
 		k.bg_color = Color("6b4527") if dolu else Color("20140b")
@@ -4201,7 +4233,7 @@ func _scen_sig(b: Button) -> void:
 	if en < 40.0:
 		return
 	var f := b.get_theme_font("font")
-	while bo > 10 and Array(b.text.split("\n")).any(func(s): return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, bo).x > en):
+	while bo > 10 and Array(tr(b.text).split("\n")).any(func(s): return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, bo).x > en):
 		bo -= 1
 	b.add_theme_font_size_override("font_size", bo)
 
@@ -4311,7 +4343,7 @@ func render_guide() -> void:
 		if guide_h.get_child_count() == 0:
 			var yh := hedef_satiri(["", 0, 1, ""])
 			var bs: bool = int(main.cfg.get("serit", 0)) == 1
-			yh.custom_minimum_size = Vector2(GOREV_W if bs else GOREV_K + 22.0 * maxi(0, yazi_boy.kat), 0)
+			yh.custom_minimum_size = Vector2(GOREV_W if bs else GOREV_K + 22.0 * maxi(0, yazi_boy.kat) + (0.0 if TranslationServer.get_locale() == "tr" else 26.0), 0)
 			for q in [1, 3, 4]:
 				yh.get_child(q).add_theme_font_size_override("font_size", 14 if bs else 12)
 			guide_h.add_child(yh)
@@ -5278,7 +5310,7 @@ func _halk_sekme() -> void:
 	var boy := 14
 	for b: Button in halk_fb.values():
 		var f := b.get_theme_font("font")
-		while boy > 10 and b.size.x > 20.0 and f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > b.size.x - 7.0:
+		while boy > 10 and b.size.x > 20.0 and f.get_string_size(tr(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x > b.size.x - 7.0:
 			boy -= 1
 	for b: Button in halk_fb.values():
 		if b.get_theme_font_size("font_size") != boy:
@@ -5341,7 +5373,7 @@ func render_halk() -> void:
 	var say := {"hepsi": n, "cocuk": kids, "yetiskin": n - kids - old, "yasli": old, "hasta": sick}
 	for k in halk_fb:
 		halk_fb[k].text = "%s %d" % [HALK_AD[k], say[k]]
-		halk_fb[k].size_flags_stretch_ratio = halk_fb[k].text.length() + 3.0   # "Yetişkin 109" kesilmesin
+		halk_fb[k].size_flags_stretch_ratio = tr(halk_fb[k].text).length() + 3.0   # "Yetişkin 109" kesilmesin
 	_halk_sekme()
 	for k in halk_fb:
 		halk_fb[k].button_pressed = k == halk_f
@@ -6138,11 +6170,29 @@ func _cfg_row(t: String, opts: Array, cur: int, f: Callable) -> void:
 	kt.add_child(r)
 	cfg_rows.add_child(kt)
 
+func _cfg_dil() -> void:
+	var r := HBoxContainer.new()
+	var l := Stil.yazi("Dil", 14)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(l)
+	var b := _button(DilPen.adi(DilPen.Ceviri.sec) + " ›")
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.custom_minimum_size = Vector2(120, 44)
+	b.add_theme_font_size_override("font_size", 14)
+	b.pressed.connect(show_dil)
+	r.add_child(b)
+	var kt := Stil.kutu([10, 2, 5, 2], null, true)
+	kt.custom_minimum_size = Vector2(0, 44)
+	kt.add_child(r)
+	cfg_rows.add_child(kt)
+
 func render_cfg() -> void:
 	for c in cfg_rows.get_children():
 		cfg_rows.remove_child(c)
 		c.queue_free()
 	var c: Dictionary = main.cfg
+	_cfg_dil()
 	_cfg_row("Arayüz", ["Küçük", "Normal", "Büyük"], int(c.ui), func(k): main.cfg_set("ui", k))
 	_cfg_row("Yazı", ["Küçük", "Normal", "Büyük", "Çok büyük"], int(c.get("yazi", -1)) + 1, func(k): main.cfg_set("yazi", k - 1))
 	_cfg_row("Bilgi şeridi", ["Küçük", "Büyük"], int(c.get("serit", 0)), func(k): main.cfg_set("serit", k))
@@ -6204,9 +6254,9 @@ class Graph extends Control:
 					m0 = maxi(m0, int(e[k + 1]))
 				nm += " (en çok %d)" % m0
 			draw_rect(Rect2(8 + k * 150, 6, 10, 10), COLS[k])
-			draw_string(font, Vector2(22 + k * 150, 16), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+			draw_string(font, Vector2(22 + k * 150, 16), tr(nm), HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 		if hist.size() < 2:
-			draw_string(font, Vector2(8, size.y / 2), "Grafik birkaç gün sonra görünür.", HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+			draw_string(font, Vector2(8, size.y / 2), tr("Grafik birkaç gün sonra görünür."), HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
 			return
 		var top := 24.0
 		var h := size.y - top - 6
@@ -6292,7 +6342,7 @@ func render_tribes() -> void:
 			b.clip_text = true
 			b.custom_minimum_size = Vector2(60, 44)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.size_flags_stretch_ratio = 4.0 + str(e[0]).length()
+			b.size_flags_stretch_ratio = 4.0 + tr(str(e[0])).length()
 			Stil.dar(b, [5, 5, 5, 7])
 			if e[1] == "atk" and (tribe_arm == int(tb.id) or tb.rel < 0):   # barıştaki komşuda kırmızı düğme "saldır" diye çağırmasın
 				Stil.giydir(b, "tehlike", [5, 5, 5, 7])

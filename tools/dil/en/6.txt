@@ -1,0 +1,641 @@
+2852|{1} {1:person|people} · {2} food · danger: {3}{4}
+2853|\nCan't leave: {1}.
+2854|The expedition can't leave: 
+2855|There is a lot of snow in the mountains: the river will flood in {1} {1:day|days}. {2}
+2856|{1} {1:building|buildings} by the shore will be under water; build a levee under Build › Defence.
+2857|We have no buildings by the shore, the village is safe.
+2858|The river floods tomorrow! {1} {1:building has|buildings have} no levee.
+2859|The river has flooded! The shores are under water for two days.
+2860|The water drew back. Dark silt is left on the shore: fields there will give more this year.
+2861|the crops of {1} {1:plot was|plots were} lost
+2862|{1} food got wet
+2863|{1} {1:home was|homes were} flooded
+2864|{1} wood went into repairs
+2865|Flood: {1}.
+2866|the levees held back the flood
+2867|The levees held! {1} {1:building|buildings} stayed dry.
+2868|The river flooded, the levees kept the village dry.
+2869|Protects three tiles around it from floods{1}
+2870| ({1} low {1:tile|tiles})
+2871|: but this place is already high, build near the river
+2872|Sage
+2873|St John's wort
+2874|{1} dressed their wounds with {2}.
+2875|No healing herbs: {1} did not recover this time. {2}
+2876|Assign a herbalist.
+2877|Build a herbalist's hut.
+2878|{1} healed {2} {3}.
+2879|Healed by {1}.
+2880|{1} / {2} {2:herb|herbs}
+2881|Harsh winter
+2882|The birds left early, the animals' fur is thick. The elders expect a very harsh winter.
+2883|The frost has set in, the stream is frozen. This winter the hearth needs twice the firewood.
+2884|Great drought
+2885|Little snow fell, the springs run weak. A great drought is expected this summer.
+2886|Not a cloud in the sky, the stream is a thin line. The drought will last all summer.
+2887|Traders say a sickness is spreading in the neighbouring villages. It will reach us too.
+2888|The sickness has reached the village. At night the coughing moves from hut to hut.
+2889|Year of the mice
+2890|Mice have multiplied in the fields. In autumn they will come down to the granaries.
+2891|Swarms of mice have entered the storehouses. Gnawing can be heard all night.
+2892|Great raid
+2893|Light great fires: halves the losses
+2894|Bring water from the neighbours: halves the losses
+2895|Separate the sick and feed them well: halves the losses
+2896|Renew the storehouse floors: halves the losses
+2897|today
+2898|A third of the wood and firewood gets wet
+2899|Add woodcutters. Wood in storage counts double as firewood.
+2900|Winter food
+2901|A third of the food freezes
+2902|Add farmers, fishers or hunters; if it doesn't fit, build a storehouse.
+2903|Winter clothes
+2904|Those without clothes fall ill
+2905|Have winter coats sewn in the Tailor's hut.
+2906|Half of the water dries up
+2907|Add water carriers. Pots and storehouses count as water vessels.
+2908|Cloudy stream water makes people ill
+2909|Dig a well.
+2910|Watered fields
+2911|Half of the unwatered fields dry up
+2912|Dig a well next to the fields or open a field by the water.
+2913|More people fall ill
+2914|Build a healer's hut.
+2915|Healing herbs
+2916|Add herbalists; if there is no room, build a herbalist's hut.
+2917|Free beds
+2918|Sickness spreads in crowded huts
+2919|Build huts or upgrade to longhouses.
+2920|Mice eat grain left in the open
+2921|Add potters.
+2922|Mice get into ground storehouses
+2923|Tap a storehouse and upgrade it to a granary.
+2924|Food piled on top of itself goes mouldy
+2925|Build a storehouse.
+2926|Dogs
+2927|There is nobody to chase the mice
+2928|Every hunting lodge raises a dog.
+2929|Raw food gets gnawed
+2930|Add dryers: dried meat hangs out of reach.
+2931|Fighters
+2932|More raiders come, and they burn a building
+2933|Add hunters (build a hunting lodge if there is no room) or a guard for the tower.
+2934|Armed fighters
+2935|Add toolmakers: they make the weapons.
+2936|Build a tower, archers shoot from it.
+2937|{1} ({2} left): {3} The checklist is at the top right.
+2938|{1} in {2} {2:day|days}. Missing: {3}.
+2939|Ready: {1}.
+2940|Missing: {1} ({2}/{3}). {4}.
+2941|\nThe village can't recover for {1} {1:day|days}, no babies are born.
+2942|: we were ready
+2943|Let's celebrate by the hearth (better mood)
+2944|Let's learn from this (+{1} knowledge)
+2945|Stand firm
+2946|{1}: the village was ready and got through without loss.
+2947|{1} could not break the village. They sang by the hearth until morning.
+2948|{1} was survived without loss
+2949|We don't have enough goods for this: all we can do is stand firm.
+2950|{1} wood and firewood got wet
+2951|{1} food froze
+2952|{1} {1:person|people} fell ill
+2953|{1} water dried up
+2954|{1} {1:field|fields} dried up
+2955|{1} food was lost
+2956|{1} {1:person is|people are} ill
+2957|Raiders set a fire: {1} is burning! Put it out!
+2958|Fell ill in hard times.
+2959|Progress
+2960|Discoveries
+2961|Pursuits
+2962|Traditions
+2963|Learn
+2964|Improve
+2965|Tell
+2966|Knowledge becomes culture
+2967|The shaman is preparing the tales: +{2} culture for {1} knowledge.
+2968|Age preparation
+2969|Do it
+2970|Age preparation: 
+2971|Knowledge: {1} · {2}
+2972|Choose a discovery
+2973|Tap the cards on the left. Green cards are learned, those with a bright edge can be taken now. Lines show what is needed first; the large card at the end of each age leads to the next one.
+2974|Learned
+2975|Available now
+2976|Not enough knowledge ({1}/{2})
+2977|A condition is missing
+2978|In later ages
+2979|\n\nNeeded first: {1}{2}
+2980| (learned)
+2981|\nAt least {1} {1:discovery|discoveries} from this age ({2}/{3})
+2982|\n\nTo enter the age:
+2983|\nThe village is ready, all conditions are met.
+2984|\nReady: 
+2985|The village
+2986| · {1} copper
+2987| · {1} tin
+2988|Learn · {1} knowledge{2}
+2989|Traditions open in the Middle Stone Age.
+2990|Each level makes that work stronger for good. The level limit is now {1} and rises with the ages.
+2991|Age preparation · earned {1}/{2} {2:winter|winters}
+2992|The {1} is {2} {2:winter|winters} closer
+2993|+{1} culture · once every {2} {2:day|days}
+2994|Next age
+2995|-
+2996|New age reached
+2997|Shelter, storage, forest, firewood, water and roads.
+2998|Game, fish, bread, animals, fruit and honey.
+2999|Pots, tools, leather, cloth, ore, healing and trade.
+3000|Faith
+3001|Culture, happiness and the legacy of the tribe.
+3002|Against wolves, raiders and floods.
+3003|Decor
+3004|Makes the village pretty and lifts the villagers' mood a little.
+3005|Zones
+3006|Draw areas on the map: villagers work by them.
+3007|grew up and is now
+3008|Automatic rule
+3009|was left to rest
+3010|was left without a weapon
+3011|is ready to sow again
+3012|Pause / resume
+3013|Speed
+3014|Menu
+3015|Cancel
+3016|Build
+3017|{1}: learn “{2}” under Progress.
+3018|{1}: needs {2}.
+3019|trees are not cut
+3020|here first
+3021|Delete zone
+3022|tap inside
+3023|draw an area
+3024|Workers
+3025|Let them share the work
+3026|The village now shares out the work itself. You only choose the focus.
+3027|You assign the jobs again.
+3028| Needs: {1}.
+3029|Priority of the idle
+3030|Which work should villagers without a job do first?
+3031|Knowledge points; earned by doing things for the first time, population growth, each new year and totems.
+3032|Build
+3033|The tribe has scattered
+3034|Found a new tribe
+3035|Return to the previous season
+3036|-
+3037| The discovery you need is shown under a faded building.
+3038|The game slows down while a panel is open and in danger, then speeds up again by itself.
+3039|Self-management is off: you assign the jobs again.
+3040|Gives each job the people it needs and leaves some idle (for building).
+3041|More people on food: fields, fishing, hunting, gathering.
+3042|More idle villagers (building), and wood and stone.
+3043|More hunters, guards for the towers.
+3044|{1}/{2} {2:place|places}
+3045|Hide locked jobs
+3046|{1} {1:job|jobs} that open once their building stands
+3047|Idle: {1}
+3048| Turns off if you change jobs by hand.
+3049|Traditions · level limit {1} (rises with the ages)
+3050|Now: 
+3051|Not taken yet
+3052|\nNext level: {1} knowledge, {2} {3}
+3053| · {1} {1:discovery|discoveries} learned
+3054| · current age{1}\nWay of life: {2}. {3}
+3055| · passed
+3056|Learn · {1}
+3057|completed
+3058|learned
+3059|repelled
+3060|joined
+3061|New age
+3062|{1}\n{2} {2:seed|seeds}
+3063|{1} ({2} {2:seed|seeds})
+3064|{1} {1:tile|tiles}
+3065|~{1} per harvest, ~{2} {3} a year
+3066|~{1} per harvest, ~{2} fibre a year
+3067|DRY: grows slowly, needs a well or a place by the water
+3068|being opened {1}%
+3069|{1} {2} waiting to be cut
+3070|waiting for harvest
+3071|crop {1}% grown
+3072|winter: sowing in spring
+3073|NO SEEDS: gather wild crops or buy from the trader
+3074|waiting to be sown
+3075|assign farmers to sow
+3076|soil {1}%{2}
+3077|, watered
+3078|Done
+3079|tap in a row
+3080|Day {1} · {2}
+3081|Day {1}
+3082|To arms: ON
+3083|To arms!
+3084|GREAT RAID!
+3085|Raid!
+3086|Great raid in {1} {1:day|days}
+3087|Bear nearby!
+3088|Wolves are here!
+3089|{1} is near
+3090|The river has flooded
+3091|Flood in {1} {1:day|days}
+3092|{1} {1:day|days} to winter
+3093|{1} {1:day|days} to spring
+3094|{1} lived for {2} {2:day|days}.
+3095|Buildings and hearth
+3096|Materials
+3097|Ore
+3098|Carried by villagers
+3099|Storage is full, no more fits: build a new storehouse.
+3100|Food {1}/{2}
+3101|The village's food. {1} is eaten a day; with grain and flour it lasts {2} {2:day|days}.
+3102|The village's food. {1} is eaten a day; it lasts {2} {2:day|days}.
+3103|Running low
+3104|: assign gatherers, hunters or farmers.
+3105|Villagers drink it. {1} is used a day, water carriers bring it.
+3106|: assign water carriers, build a well if it's far.
+3107|The vessels are full. Storehouses and pots add room.
+3108|Wood {1}/{2}
+3109|Used for building and splitting into firewood. Woodcutters cut trees.
+3110|Getting low
+3111|: assign woodcutters.
+3112|Firewood {1}/{2}
+3113|Firewood {1}
+3114|Feeds the hearth and heats the village in winter. {1} burns today, {2} needed until winter ends.
+3115|Build a woodshed: wood is split into firewood there.
+3116|: cut wood, assign a wood splitter.
+3117|The woodshed is full.
+3118|Stone {1}/{2}
+3119|For buildings and tools. Stonecutters break rocks.
+3120|: assign stonecutters.
+3121|Villagers {1}, beds {2}
+3122|{1} {1:adult|adults}, {2} {2:child|children}. {3} {3:person is|people are} idle.
+3123|No room left: build huts and the village will grow.
+3124|Mood {1}/100
+3125|Happy villagers work fast, unhappy ones slowly. {1}
+3126|Low: unhappy villagers may leave.
+3127|Year {1}, day {2}
+3128|{1} for {2} more {2:day|days}
+3129|Clear weather
+3130|{1} {1:day|days} to winter.
+3131|{1} {1:day|days} to spring.
+3132|Not enough for winter: {1}.
+3133|People
+3134|How is it made?
+3135|Ready food
+3136|Copper armor
+3137|{1} · room for {2} each of wood, stone, food and grain, {3} each of other goods.\n{4}
+3138|{1} {1:storehouse|storehouses}, {2} {2:granary|granaries}
+3139|{1} {1:granary|granaries}
+3140|{1} {1:storehouse|storehouses}
+3141|FULL: {1}. New goods stay on the ground: build another storehouse{2}.
+3142|When a good is full, more of it stays on the ground; build another storehouse to make room.
+3143|Waiting
+3144|Cutting wood
+3145|Breaking stone
+3146|Gathering berries
+3147|Harvesting
+3148|Sowing seeds
+3149|Going to the field
+3150|Carrying goods
+3151|Taking it apart
+3152|Strengthening the wall
+3153|Building
+3154|Going to pick up goods
+3155|Skinning the catch
+3156|Loading up
+3157|Carrying arrows to the tower
+3158|Going to get tower arrows
+3159|Planting a sapling
+3160|Going to plant a sapling
+3161|Going to the deposit: {1}
+3162|Tending animals in the pen
+3163|Splitting wood
+3164|Going to the woodshed
+3165|Gathering healing herbs ({1})
+3166|Going to look for healing herbs
+3167|Working on the ancestor temple
+3168|Going to the ancestor temple
+3169|Resting
+3170|Wandering around
+3171|Going to join friends
+3172|Looking for a place to sit
+3173|Hunting deer
+3174|Hunting {1}
+3175|Fighting a bear
+3176|Fighting raiders
+3177|Fighting at the raider camp
+3178|Fighting a wolf
+3179|Marching to the raider camp
+3180|Fleeing from danger
+3181|Making tower arrows
+3182|Shield
+3183|repairing
+3184|making
+3185|Making tools
+3186|Mending armor
+3187|Sewing a winter coat
+3188|Sewing armor
+3189|Sewing clothes
+3190|Giving herbs to the sick
+3191|Dressing the wound with herbs
+3192|Tending the sick (no herbs)
+3193|Taming an animal
+3194|Hiding
+3195|Going where they were sent
+3196|Keeping watch in the tower
+3197|Fishing
+3198|Making pots
+3199|Carrying water
+3200|Dancing at the festival
+3201|Sitting by the fire
+3202|Going to the fire
+3203|Holding a ritual
+3204|Burning incense, honouring the ancestors
+3205|Burying the dead
+3206|Putting out the fire
+3207|On a story journey: {1}
+3208|Out exploring unknown places
+3209|Painting on the cave wall
+3210|Going to the cave
+3211|Tired, catching their breath
+3212|Going to see {1}
+3213|Going to see someone
+3214| (inspired!)
+3215|{1}{2}{3}{4} · age {5}
+3216| · Chief
+3217|{1} · child · age {2}
+3218|{1} · baby
+3219| · elder
+3220|{1} · grown up in {2} {2:day|days} · {3} ({4})
+3221|{1} · {2} · best at: {3}
+3222|Stuck: {1} · {2}
+3223| · health {1}
+3224| · hungry ({1}/3)
+3225| · ill
+3226| · no clothes, freezing
+3227|“{1}” {2} {2:day|days} left.
+3228| The walls are painted: +2 culture every day.
+3229| The walls are still bare.
+3230| (No stonecutters right now.)
+3231|Raider camp
+3232|The raids come from here ({1}, {2} {2:tile|tiles} from the village). When you attack, the camp takes up arms: expect {3} {3:defender|defenders}. If you break it up you get loot, and raids stop for a long time. Your fighters: {4}.
+3233| Only {1} of them are armed: you can't break up a camp with sticks, have weapons made in the workshop first.
+3234| · ATTACK UNDER WAY ({1} {1:defender|defenders} left)
+3235|Tree
+3236|Berry bush
+3237|{1} wood left
+3238|{1}, grows back in about {2} {2:day|days}{3}
+3239|Burned
+3240|Cut
+3241| (a forester speeds it up)
+3242|{1} stone left
+3243|{1} left · gathering also gives seeds
+3244|{1} {1:berry|berries} · grows back
+3245| · priority
+3246|To be taken down{1}{2}{3}
+3247|: waiting for an idle villager
+3248| · left on the ground: 
+3249|Being strengthened: {1} · {2}{3}
+3250|waiting for an idle villager
+3251|Being upgraded: {1} · {2}%
+3252|Being moved
+3253|Under construction
+3254|Residents ({1}/{2}): 
+3255|Sleeps {1}, empty
+3256| · can be upgraded to a longhouse with Settled life
+3257| · can be upgraded to a longhouse (sleeps 5)
+3258|Room in the whole village: wood, stone, food {1}; other goods {2} · {3}{4}
+3259|there is room
+3260| · keeps 50 food from spoiling
+3261|Under construction: {1}%{2}
+3262|{1} {1:pot|pots} · {2} food protected
+3263|{1} {1:tool|tools} ({2} {2:adult|adults}) · {3}: lasts {4} {4:day|days} · work {5}% faster
+3264| · next: {1}{2} ({3}): {4}{5}
+3265|, {1} {1:piece|pieces} in all
+3266| · {1} tower {1:arrow|arrows} ready
+3267| · {1} {1:piece|pieces} in reserve
+3268| · clothes 
+3269|, winter coats 
+3270| · {1} armor ({2} {2:fighter|fighters})
+3271|The boat is moored: the fisher sails from spring to autumn.
+3272|A fisher works at its end. The Raft discovery brings a boat.
+3273| · no fisher: assign one in Workers
+3274|{1} ill, {2} / {3} in bed here · {4} {4:healer|healers} · {5}{6}
+3275|: care without herbs works half the time
+3276|{1} · {2} {2:forester|foresters}
+3277|{1} · {2} {2:herbalist|herbalists}{3}
+3278| · no herbs grow in winter
+3279| · each treatment takes 1 herb
+3280|{1} / {2} firewood · {3} needed until winter ends · {4} · 1 wood = {5} firewood
+3281|{1} {1:person|people} splitting
+3282|the stock is enough
+3283|little wood to split
+3284|waiting for a splitter
+3285|{1} · guards: {2} · range 6 tiles
+3286|Out of arrows! 
+3287|The tribe's legacy is complete. Happiness +6.
+3288|{1} water left in the well · refills {2} a day\nBrings no illness, waters nearby fields
+3289|{1} firewood in the pile · {2} burns today\n{3} needed until winter ends{4}
+3290|: build a woodshed
+3291|Happiness +{1} · gives knowledge every {2} {2:day|days}
+3292|stonecutter
+3293|wood splitter
+3294|herbalist
+3295|miller
+3296|baker
+3297|forester
+3298|weaver
+3299|smelter
+3300|gatherer
+3301|farmer
+3302|hunter
+3303|fisher
+3304|potter
+3305|toolmaker
+3306|tailor
+3307|healer
+3308|herder
+3309|guard
+3310|shaman
+3311|{1} wood
+3312|{1} stone
+3313|{1} bronze {1:ingot|ingots}
+3314|Tribe
+3315|Details
+3316|Automatic rules
+3317|Events
+3318|Name the village
+3319|Tap an event with an orange edge to move the map there.
+3320|Attack!
+3321|Are you sure?
+3322|Everyone to arms
+3323|Upgrade
+3324|{1} will choose their own weapon.
+3325|{2} for {1} will be made in the workshop ({3}). {4}
+3326|Let them choose
+3327|Idle
+3328|Diary
+3329|Stop following
+3330|Follow
+3331|Send
+3332|Give a job
+3333|Weapon ›
+3334|Explore
+3335|All the places you can go to are known.
+3336|Paint the wall
+3337|Party on its way
+3338|Send the party
+3339|Call back
+3340|To arms is on
+3341|Priority
+3342|Give priority
+3343|Those around too
+3344|{1} {1:resource|resources} now have priority.
+3345|No others around.
+3346|Do this first
+3347|Keep it after all
+3348|{1} stays where it is.
+3349|this piece
+3350|{1} connected {1:piece|pieces}
+3351|Not enough materials: {1} per piece.
+3352|{1} {1:piece|pieces} will become: {2}.
+3353|Materials were enough for {1} {1:piece|pieces} (of {2}), they will become: {3}.
+3354|Strengthen ›
+3355|Stop strengthening
+3356|Upgrade: {1}
+3357|{1} ({2} wood, {3} stone): {4}
+3358|From now on we sow {1}. {2}
+3359|Crop ›
+3360|Size
+3361|Let it rest
+3362|Ceremonies ›
+3363|The shaman is preparing {1}: {2}
+3364|+ Worker
+3365|Move
+3366|Cancel
+3367|Seeds
+3368|Epic
+3369|Scenario
+3370|Season
+3371|Winter supplies
+3372|Spoilage
+3373|Storage
+3374|Clothes
+3375|Health
+3376|Ages
+3377|War
+3378|Animals
+3379|Danger
+3380|The dead
+3381|Hunting pressure
+3382|Difficulty
+3383|Mood
+3384|Homes
+3385|TOO LITTLE ROOM
+3386|fire
+3387|raid
+3388|Season: {1} · {2}
+3389|Food: {1}{2}{3} · {4} eaten a day · lasts {5} {5:day|days}
+3390|{1} raw meat
+3391|{1} dried meat
+3392| + {1} grain and flour
+3393|Winter supplies: {1} food {2} · {3} firewood {4}
+3394|ready
+3395|: split {1} wood for it
+3396|missing (you have {1})
+3397|, the woodshed is being built
+3398|, build a woodshed
+3399|Spoilage: ~{1} food a day · pots and salt protect it, dried meat never spoils
+3400|Storage: {1} · {2} needed for winter, TOO LITTLE ROOM: build a storehouse or granary
+3401|Storage: {1} (wood, stone, food, grain) · other goods {2}{3}
+3402| · no room for: 
+3403|Water: {1} / {2} · {3} drunk a day · {4} {4:well|wells}{5}
+3404| · the stream freezes in winter
+3405|Clothes: {1} · Tools: {2} ({3})
+3406|Health: {1} ill · {2} freezing · {3} healing {3:herb|herbs}
+3407|Materials: raw hide {1} · leather {2} · cloth {3} · wool {4} · bone {5} · flint {6}{7}
+3408| · copper {1} · bronze {2}
+3409|War: {1}{2}
+3410| · pack animals at work
+3411|Animals: {1} in pens{2} · {3} straw · {4} {4:dog|dogs}{5}
+3412| ({1} oxen)
+3413| (hungry, won't fight)
+3414|Homes: {1} {1:person has|people have} a home · {2} sleep by the hearth
+3415|Tower arrows: {1}
+3416|no towers
+3417|{1} {1:tower|towers} with {2} {2:arrow|arrows} · {3} in the workshop{4}
+3418| · {1} {1:tower is|towers are} out!
+3419|Danger: {1}
+3420|Progress: {1} · {2} knowledge · {3} {3:discovery|discoveries}
+3421|Culture: {1} / {2} (culture victory in the Bronze Age) · Faith: {3}
+3422|not chosen yet (Progress: Spirit of the ancestors)
+3423|The dead: {1} waiting to be buried · {2} {2:graveyard|graveyards}
+3424|Raider camp: {1}{2} · {3} {3:trap|traps}
+3425|to the {1} (tap it to attack)
+3426| · great raid in {1} {1:day|days}
+3427|Hunting pressure: {1} · {2} forester's {2:hut|huts}{3}
+3428| · fire!
+3429|Difficulty: {1} · danger: {2}
+3430|Epic: {1} · glory {2}/{3} · {4}/{5} great {5:work|works}
+3431|Scenario: {1} · {2} ({3}/{4}){5}{6}
+3432| · won
+3433| · time is up
+3434| · {1} {1:day|days} left
+3435|Map: {1} · {2}% explored
+3436| · there are hidden places
+3437|Prepare a distant expedition
+3438|Expedition on its way
+3439|Distant expedition: 
+3440|{1} / {2} earned
+3441|with grain {1} {1:day|days}
+3442|lasts {1} {1:day|days}
+3443|{1} needed
+3444|{1} water a day
+3445|food worker
+3446|Add food and wood workers for winter in autumn
+3447|If {1} falls below {2}, add: {3}
+3448|Rename the village
+3449|No events yet.
+3450| became friends.
+3451|'s dream came true: 
+3452|{1} new {1:friendship|friendships}: {2}{3}.
+3453| and {1} more {1:pair|pairs}
+3454|The dreams of {1} {1:person|people} came true ({2}): {3}{4}.
+3455| and {1} more {1:person|people}
+3456|Map
+3457|Six people, one fire. Drag the map, pinch to zoom in. Time starts when you do.
+3458|To grow you need huts. Tap Build at the bottom right, choose Hut and place it near the hearth.
+3459|Villagers build the hut themselves. Open Workers and add a stonecutter with +.
+3460|Open a field for food (Build, then Field). When it is ready assign a farmer in Workers.
+3461|Plain wood doesn't burn in the hearth. Build a Woodshed: the wood splitter turns wood into firewood.
+3462|One water carrier is not enough. In Workers take one {1} away with − and add a water carrier with +.
+3463|Tap a villager: you can see what they do and change their job.
+3464|In winter food and firewood run low and wolves come. Open Tribe and see what is missing.
+3465|Goals earn knowledge points. Learn your first discovery in Progress: Healing herbs help against illness.
+3466|Last step: survive the first winter! Store food and firewood, finish the huts.
+3467|Build a hut from Build.
+3468|Add a stonecutter in Workers.
+3469|Build a field from Build.
+3470|Build a woodshed from Build.
+3471|Add a water carrier in Workers.
+3472|tap a villager.
+3473|Open Tribe.
+3474|Open Progress.
+3475|Tip · 
+3476|Open Build
+3477|How it's made
+3478|Which goods are made where. A building in red isn't in the village; the discovery of a faded row isn't learned.
+3479| · Progress: 
+3480| left
+3481|days
+3482|Every line that is ready lowers the losses. Fewer raiders come to a village that is prepared.
+3483|Every missing line has a price. If all three are ready, the village gets through without loss and earns a reward.
+3484|Tasks
+3485|Start
+3486|Skip
+3487|Close the tutorial?
+3488|Later you can find how everything is done under Menu › How it's made. The goals are in the Tribe panel.
+3489|Keep the tutorial
+3490|Goals
+3491|Compare the three ways
+3492|Tutorial

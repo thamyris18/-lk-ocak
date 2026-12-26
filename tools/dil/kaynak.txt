@@ -1,0 +1,3951 @@
+== acilis.gd
+0|Buz Çağı'nın sonunda altı kişi ilk ateşini yakıyor. Onları Tunç Çağı'na taşı.
+1|Öğreticiyle başla
+2|Kendim seçeyim
+3|Ocak hâlâ yanıyor. Kabilen seni bekliyor.
+4|Devam et
+5|Yeni kabile
+6|Kayıtlar
+7|Ayarlar
+8|Yedek
+9|{1}Gün {2} · {3}  «(g.ad + " · ") if g.ad != "" else ; g.day + 1; Game.SEASONS[g.season()]»
+10|{1} gün  «fc.food_days]»
+11|kış
+12|Gün {1}: {2}  «imp[-1].d + 1; imp[-1].m»
+== agil.gd
+13|Ağıl doldu: çoban fazla {1} kesti. Et ve deri depoya gidiyor.  «g.WILDP[kes].name»
+14|Ağılda yem bitti: hayvanlar aç, süt yok. Saman tahıl hasadından kalır.
+15|{1} açlıktan öldü.
+16|Ağılda yeni bir {1} doğdu.  «?»
+17|oğlak
+18|Ağıldaki bir 
+19|Kurt ağıla girdi, bir {1} kaptı! Ağılın çevresini çitle çevir ya da kule kur.  «g.WILDP[an[0].t].name»
+20|{1} keçi, {2} koyun{3}  «say(an, "goat"); say(an, "sheep"); ", öküz" if say(an, "ox") > 0 else»
+21|, öküz
+22|{1} · {2} saman · {3}  «t; int(g.st.sm); "hayvanlar aç!" if int(b.get("ac",»
+23|hayvanlar aç!
+24|bugünkü bakım bitti
+25|çobanı bekliyor
+== arayis.gd
+26|Kile kum katmak
+27|çömlek işi %{1} hızlı
+28|Kaplar ateşte çatlamasın diye kile ince kum katılacak.
+29|Kemik olta
+30|balıkçılar %{1} hızlı
+31|İnce kemik iki ucundan yontulup oltaya bağlanacak.
+32|İz okumak
+33|avcılar %{1} hızlı
+34|Hangi iz taze, hangi hayvan yaralı: gençlere ormanda gösterilecek.
+35|Sırt sepeti
+36|toplayıcılar %{1} hızlı
+37|Söğüt dalından, iki eli boş bırakan bir sepet örülecek.
+38|Baltaya sap yuvası
+39|oduncular %{1} hızlı
+40|Balta başı deriyle bağlanmayıp sapın içine oturtulacak.
+41|Taşı kamayla yarmak
+42|taşçılar %{1} hızlı
+43|Çatlağa kuru kama çakılıp ıslatılacak: şişen odun taşı yarar.
+44|İri tohumu ayırmak
+45|tarla işi %{1} hızlı
+46|Her hasatta en iri başaklar ayrılıp yalnız onlar ekilecek.
+47|Çamura saman katmak
+48|inşaat %{1} hızlı
+49|Duvar çamuru samanla yoğrulursa kuruyunca çatlamaz.
+50|Çoban ıslığı
+51|çobanlar %{1} hızlı
+52|Sürü her ıslığın anlamını öğrenecek: dön, dur, gel.
+53|Taşı perdahlamak
+54|zanaat işleri %{1} hızlı
+55|Yontulan alet ıslak kumla ovulup pürüzsüz edilecek.
+56|Reçineli merhem
+57|hastalanma %{1} az
+58|Çam reçinesi, kül ve ot birlikte kaynatılacak.
+59|Et isi
+60|bozulma %{1} az
+61|Yiyecek ocağın dumanında bekletilirse daha geç bozulur.
+62|Közü külle örtmek
+63|kış yakacağı %{1} az
+64|Gece köz külle örtülürse sabaha kadar sönmez.
+65|Asma raflar
+66|depo yeri %{1} çok
+67|Depoların tavanına asma raf bağlanacak.
+68|Kestirme yollar
+69|herkes %{1} hızlı yürür
+70|Ağaçlara işaret kazınacak, herkes en kısa yolu bilecek.
+71|Yeni ezgiler
+72|herkesin keyfi +{1}
+73|Akşamları ocak başında yeni bir ezgi denenecek.
+74|Kök boyası
+75|5 günde +{1} kültür
+76|Köklerden kırmızı, kabuklardan sarı boya çıkarılacak.
+77|Orta Taş Çağı'nda açılır
+78|önce süren arayış bitsin
+79|{1} bilgi gerek  «c[0]»
+80|{1} {2} gerek  «c[2]; g.RESN[c[1]]»
+81|köyde yetişkin yok
+82|{1} üstünde çalışmaya başladı.  «T[k].n»
+83|{1} kolları sıvadı: {2}. {3} gün sürer.  «v.name; T[k].n.to_lower(); sure(g, k)»
+84|Yarım kalan işi {1} sürdürüyor: {2}.  «y.name; T[a.k].n.to_lower()»
+85|. {1} umduğumuzdan iyi iş çıkardı  «v.name»
+86|. Uğraşırken bir şey daha gördü: {1}, {2}  «T[yan].n.to_lower(); etki_yazi(g, yan)»
+87|Yeni bir yol buldu
+88|{1}: köye yeni bir şey öğretti.  «T[k].n»
+89|Arayış bitti. {1}.  «m»
+90|{1} köye yeni bir yol gösterdi: {2}.  «v.name; T[k].n.to_lower()»
+== arayis_pen.gd
+91|Ustalar üç yol öneriyor, birini seç. Kendi işini bırakmadan uğraşır; kazanç küçük ama kalıcıdır.
+92|{1} gün kaldı. Sonunda: {2}.  «Game.Ara.kalan(g); Game.Ara.etki_yazi(g, a.k, Game.Ar»
+93|Başlat
+94|{1} · {2} gün  «u.name; Game.Ara.sure(g, k)»
+95|Bütün yollar
+96|{1}/{2} kademe    «top; L.size() * Game.Ara.EN»
+== audio.gd
+97|Music
+98|Sfx
+99|Master
+== bahce.gd
+100|Elma ağacı ilk meyvesini verdi: toplayıcılar toplar.
+101|{1} ilk balı aldı. Bal hem sofraya hem şifaya gider.  «v.name»
+102|Kovanda {1} bal · depoda {2}{3}  «floori(float(b.get("bal", 0.0))); int(g.st.bl); " · günde %s" % str(snappedf(bal_h»
+103| · günde {1}  «str»
+104| · arılar ilkbahar ve yazın çalışır
+105|{1}: {2} gün sonra meyve verecek yaşa gelir.  «["Fidan", "Genç ağaç"][e]; g.SDAYS * 4 - (g.day - int(b.get("»
+106|Fidan
+107|Genç ağaç
+108|Dalında {1} elma  «int(b.el)»
+109|Her sonbahar {1} elma verir{2}  «verim(g, b); "" if kovanli(g, b) else "; yakını»
+110|; yakınında kovan olursa {1} fazla  «?»
+== baslangic.gd
+111|Vadide yersiz bir aile dolaşıyor. Boş bir kulübemiz olursa ateşimize gelirler.
+112|Dumanı gören aile
+113|Ateşimizin dumanını gören {1} kapımızda. Yanlarında {2} yiyecek var, çalışmaya hazırlar.  «"bir çift ile çocukları" if n >= 3; AZIK»
+114|bir çift ile çocukları
+115|genç bir çift
+116|Ateşe buyur et
+117|Yiyecek ver, uğurla (5)
+118|Geri çevir
+119|Aileye yiyecek verip uğurladık. Kabile bundan gurur duydu.
+120|Aileyi geri çevirdik.
+121|Verecek yiyeceğimiz yoktu, aile eli boş gitti.
+122| ve çocukları {1}  «c.name»
+123|{1} ile {2}  «a.name; b.name»
+124|Ateşimizin dumanını görüp ailesiyle geldi.
+125|{1} aramıza katıldı.  «ad»
+126|Dumanımızı gören ilk aile geldi: {1}.  «ad»
+127|İlk kışı atlattığımızı duyup geldi.
+128|Kışı atlattığımız duyulmuş: {1} azığıyla geldi ve kabileye katıldı.  «"»
+== bos.gd
+129|Sohbet ediyor
+130|Aşık kemiği oynuyor
+131|Ağaç yontuyor
+132|Oturup dinleniyor
+133|Çocuklara masal anlatıyor
+134|Yaşlılardan masal dinledi
+135|Çocuklara masal anlattı
+136|Masal dinliyor
+== cocuk.gd
+137|Su taşıyıp yardım etti
+138|Yemiş toplayıp yardım etti
+139|{1} yanında iş öğrendi  «g.ek(o.name, "in")»
+140|{1} yanında çıraklığa başladı.  «g.ek(o.name, "in")»
+== donanim.gd
+141|Kemik uçlu mızrak
+142|Çakmaktaşı uçlu mızrak
+143|Bakır uçlu mızrak
+144|Tunç uçlu mızrak
+145|Mızrak
+146|Yakından savaşır; mamut, gergedan, bizon ve ayıya vuruşu +1. Kalkanla taşınır.
+147|Yay, kemik uçlu ok
+148|Yay, çakmaktaşı uçlu ok
+149|Yay, bakır uçlu ok
+150|Yay, tunç uçlu ok
+151|Yay
+152|Uzaktan vurur; av ve kule için en iyisi. İki el ister, kalkan taşınmaz.
+153|Taş topuz
+154|Çakmaktaşı topuz
+155|Bakır topuz
+156|Tunç topuz
+157|Topuz
+158|Akıncılara vuruşu +1; dibine girmek gerekir. Kalkanla taşınır.
+159|Sapan
+160|Uzaktan taş atar; vuruşu zayıf ama ucuz: yalnız 1 deri.
+161|Ucu yakılmış sopa
+162|taş
+163|çakmaktaşı
+164|bakır külçe
+165|tunç külçe
+166|Silahı kırıldı: {1}.  «eski»
+167|{1} silahsız kaldı: {2} kırıldı.  «v.name; eski»
+168|{1} silahsız kaldı: {2} kırıldı. Silahların ömrü var; atölyede alet ustası olursa eskiyenleri kırılmadan tamir eder.  «v.name; eski»
+169|Zırhı parçalandı.
+170|Kalkanı kırıldı.
+171|Zırhı onarıldı.
+172|Silahı onarıldı: {1}.  «ad(o)»
+173|Kalkanı onarıldı.
+174|Atölyeden ilk silah çıktı: {1}. Her avcı ve bekçi kendi silahını taşır; köylü kartında "Silah"tan seçebilirsin.  «?»
+175|Deri kalkan
+176|Yeni silahını aldı: {1}.  «ad(v)»
+177| (ömrü {1})  «yuzde(v.wo)»
+178|, kalkan ({1})  «yuzde(v.so)»
+179|bakır pullu zırh
+180|deri zırh
+181| · vuruş {1}  «vurus(g, v)»
+182|{1} savaşçı · {2} silahlı · {3} zırhlı · {4} kalkanlı  «f.size(); f.filter(func(v): return v.wp != "; f.filter(func(v): return v.ar).siz; f.filter(func(v): return v.sh).siz»
+183|{1} silah ya da kalkan kırılmak üzere: İşçiler'den alet ustası ver, tamir etsin.  «n»
+184|{1} savaşçı yalnız sopayla dövüşüyor: Alet atölyesi kur, silahlar orada yapılır.  «n»
+185|{1} savaşçının silahı yok: İşçiler'den alet ustası ver.  «n»
+== dugun.gd
+186|{1} ile {2} evleniyor: düğün bu akşam ateş başında!  «a.name; b.name»
+187|{1} ile {2} ateş başında evlendi.  «a.name; b.name»
+188|Düğün başladı: {1} ile {2} el ele, köy ateşin çevresinde.  «a.name; b.name»
+== ezgi.gd
+189|{1} ateş başında kaval çalıyor, {2} davulla eşlik ediyor.  «L[0].name; L[1].name»
+190|Ateş başında ilk kez kaval ve davul çalındı.
+== game.gd
+191|İlkbahar
+192|Yaz
+193|Sonbahar
+194|Kış
+195|Kulübe
+196|3 kişilik ev: aile birlikte yerleşir. Evi olmayan ocağın başında yatar.
+197|Tarla
+198|Boyunu sen çizersin: ne kadar büyükse o kadar çok yiyecek. 4 kare 10 odun. Kışın ekim olmaz.
+199|Kuyu
+200|Temiz su: sucular dereye gitmez, hastalık getirmez. Günde 90 su verir (kuraklıkta 45). Yakın tarlaları sular.
+201|Depo
+202|Her malın yeri sınırlıdır. Bir depo odun, taş ve yiyecek için 240, öteki mallar (deri, kemik, külçe…) için 40, su için 90 yer açar. Dolunca bir tane daha kur.
+203|Odunluk
+204|Odun burada yarılıp istiflenir: 1 odundan 2 yakacak çıkar. Düz odun yanmaz: ocak her gün yemek pişirir, kışın da köyü ısıtır. İlk kıştan önce kur.
+205|Patika
+206|Köylüler patikada daha hızlı yürür. Art arda dokunarak çiz.
+207|Köprü
+208|Dereyi yürüyerek geçirir, iki kıyıyı kendisi bulur (en çok 8 kare). Kurtlar ve akıncılar da geçebilir.
+209|Oyun yeri
+210|Çocuklar gündüz burada salıncağa ve tahterevalliye biner, kütüklerde sıçrar. Oynayan çocuk daha mutlu olur.
+211|Duvar kapısı
+212|Köylüler yaklaşınca açılır, kurda ve akıncıya kapalıdır. Kapı varken köylüler duvardan değil buradan geçer.
+213|Toprak set
+214|Çevresindeki üç kareyi bahar taşkınından korur. Akarsuyun kıyısına kurulur, üstünden geçilir.
+215|İskele
+216|Ucunda bir balıkçı daha çok balık tutar. Sal bilinince kayık bağlanır: balıkçı açılıp dolu döner.
+217|Arı kovanı
+218|İlkbahar ve yazın bal verir; yakınında çiçek, tarla, elma ağacı varsa daha çok. Bal sofraya, şifaya ve şölene gider.
+219|Elma ağacı
+220|Bir yılda büyür, sonra her sonbahar elma verir. Yakınındaki kovan verimini artırır.
+221|Meşale
+222|Gece çevresini aydınlatır. Süslü köy daha keyifli olur: her ayrı çeşit süs biraz katar.
+223|Çiçeklik
+224|Taş çevrili çiçekler. Kışın kar altında kalır, baharda yeniden açar.
+225|Oturma kütüğü
+226|Yorulan köylüler burada yan yana oturup soluklanır.
+227|Kabile bayrağı
+228|Üstünde aşı boyasıyla güneş işareti olan deri bayrak.
+229|Boynuzlu direk
+230|Bizon kafatası, tüyler ve boncuklar: avcıların uğuru.
+231|Kazık duvar
+232|Akıncılar zor kırar; köylüler geçer, kurtlar geçemez. Art arda dokunarak çiz.
+233|Taş duvar
+234|Akıncıların en zor kırdığı duvar. Art arda dokunarak çiz.
+235|Gözetleme kulesi
+236|Bekçi tehlikeleri uzaktan okla vurur. Oku sayılıdır (30): atölyede yapılır, kuleye taşınır; bitince kulede "!" çıkar. Kurtları uzak tutar.
+237|Taş anıt
+238|Kabilenin mirası, en büyük iş: 30 tunç külçe de ister (Döküm ocağında bakır ve kalaydan). Tamamlanınca oyunu kazanırsın.
+239|Kurt çukuru
+240|Üstüne basan kurt ölür, ayı ve akıncı ağır yaralanır. Sonra yeniden kurulur. Her çukur kurtları biraz caydırır (en çok 4).
+241|Çit
+242|Kurtları durdurur, köylüler geçer. Art arda dokunarak çiz.
+243|Av kulübesi
+244|2 avcıya yer açar. Avcılar geyik ve mamut avlar, tehlikelere karşı savaşır.
+245|Balıkçı kulübesi
+246|Su kenarına kurulur. 2 balıkçıya yer açar.
+247|Çömlekçi
+248|Kilden çömlek yapılır. Her çömlek 20 yiyeceği bozulmaktan korur.
+249|Alet atölyesi
+250|Alet, mızrak, yay, topuz, sapan, kalkan ve kule oku yapılır. Aletler bütün işleri hızlandırır; her savaşçı kendi silahını buradan alır.
+251|Dikimevi
+252|Deri, kumaş ve yünden giysi, kışlık ve zırh dikilir. Giysisiz köylüler kışın üşür, hastalanır.
+253|Kurutma çardağı
+254|Et ve balık burada kurutulur: 5 etten 4 kuru et. Kuru et hiç bozulmaz, kışa saklanır. Tütsüleme ile tütsühane olur.
+255|Şifacı kulübesi
+256|Hastalar burada yatar (4 yatak). Şifacı onları şifalı otla kesin iyileştirir; ot yoksa her bakım yarı yarıya tutar.
+257|Öğütme taşı
+258|Tahıl burada un olur. Un fırında ekmeğe dönüşür.
+259|Fırın
+260|Undan ekmek pişer: 4 un ve 1 yakacak 6 yiyecek eder. Lapaya göre bir buçuk kat doyurur.
+261|Deri germe yeri
+262|Avdan gelen ham deri burada gerilip kazınır. Giysi, zırh, kalkan ve yay işlenmiş deri ister; ham deriden dikilmez.
+263|Otçu kulübesi
+264|Otçular haritadaki şifalı otları buraya getirip kurutur (80 ot sığar). Şifacı hastaları ve yaralıları bu otlarla iyileştirir. Kışın ot yetişmez: önceden topla.
+265|Totem
+266|Atalara saygı: mutluluk ve bilgi verir.
+267|Ağıl
+268|Çoban keçi ve koyun evcilleştirir, her gün sağar, kırkar, fazlasını keser. Kışın saman ister (tahıl hasadından kalır). Çitle çevir: kurt girmesin.
+269|Ormancı kulübesi
+270|Ormancılar işaretli alanda (9×9 kare) fidan diker, büyüyeni keser: odun hiç tükenmez. Oduncular bu alana girmez.
+271|Döküm ocağı
+272|Cevher burada eritilir: 1 bakır cevheri ve 2 yakacaktan 3 bakır külçe; Tunç Çağı'nda kalayla tunç. Bakır ve tunç uçlar, aletler, zırh külçe ister.
+273|Dokuma tezgâhı
+274|Keten ve pamuk lifi burada kumaş olur (2 lif bir kumaş). Dikimevi kumaştan giysi diker; deri savaşçılara kalır.
+275|Mezarlık
+276|Ölüler buraya gömülür: yas kısalır, hastalık yayılmaz.
+277|Şaman çadırı
+278|Şaman ritüel ve tören yapar (yağmur, av, şifa, atalar; sonraki çağlarda şölen, masal, taş töreni) ve kültür üretir.
+279|Dikili taş
+280|Kabilenin gururu: her gün kültür ve biraz mutluluk verir.
+281|Pazar yeri
+282|Dost komşularla ticaret yolu açılır: kervanlar düzenli mal getirir. Kabile panelindeki Komşular bölümünden yol ve ittifak kurulur.
+283|Ocak
+284|Kabilenin kalbi.
+285|Oduncu
+286|Ağaç keser
+287|Taşçı
+288|Kaya kırar; bulunan yataklardan bakır, obsidyen ve tuz getirir
+289|Toplayıcı
+290|Çalılardan meyve toplar
+291|Sucu
+292|Dereden ya da kuyudan su taşır
+293|Çiftçi
+294|Tarlaları eker, hasat eder
+295|Avcı
+296|Geyik avlar, kurtlarla savaşır
+297|Balıkçı
+298|Suya yakın kulübede balık tutar
+299|Baltacı
+300|Odunu yarar, kışlık yakacak istifler
+301|Ormancı
+302|Alanında fidan diker, ağaç keser
+303|Öğütücü
+304|Tahılı una çevirir
+305|Fırıncı
+306|Undan ekmek pişirir
+307|Kurutucu
+308|Et ve balığı kurutur
+309|Dokumacı
+310|Liften kumaş dokur
+311|Dökümcü
+312|Cevheri külçeye döker
+313|Derici
+314|Ham deriyi gerip kazır
+315|Kil kazar, çömlek yapar
+316|Alet ustası
+317|Alet, silah, kalkan ve kule oku yapar
+318|Dikişçi
+319|Giysi, kışlık ve zırh diker
+320|Otçu
+321|Şifalı ot toplar, kurutur
+322|Şifacı
+323|Hasta ve yaralıyı otla iyileştirir
+324|Çoban
+325|Hayvan evcilleştirir, sağar, kırkar, keser
+326|Şaman
+327|Ritüel yapar, kültür üretir
+328|Bekçi
+329|Kulede nöbet tutar, okla vurur
+330|Odun
+331|Taş
+332|Toplama
+333|Tarım
+334|Avcılık
+335|Balıkçılık
+336|Çömlek
+337|İnşaat
+338|Zanaat
+339|Şifa
+340|Çobanlık
+341|Yağmur
+342|Kuraklık
+343|Sert kış
+344|Kemik aletler
+345|Alet atölyesi açılır: aletler bütün işleri hızlandırır, savaşçılara kemik uçlu mızrak yapılır.
+346|Deri giysiler
+347|Deri germe yeri ve Dikimevi açılır: ham deri gerilir, deriden giysi dikilir. Giysiler kış soğuğundan korur. Atölyede sapan yapılır.
+348|Yiyecek kurutma
+349|Kurutma çardağı açılır: et ve balık kurutulur, kuru et bozulmaz.
+350|Şifalı otlar
+351|Şifacı kulübesi ve otçu kulübesi açılır: otlar toplanır, hastalar otla iyileşir.
+352|Kuyu kazma
+353|Kuyu açılır: temiz su, kısa yol; yakındaki tarlalar sulanır.
+354|Atalar ruhu
+355|Totem ve şaman çadırı açılır. Ertesi gün kabile bir inanç seçer.
+356|Köpek evcilleştirme
+357|Her av kulübesine bir köpek gelir; köpekler avcılarla birlikte savaşır.
+358|Orta Taş Çağı
+359|Yeni çağ: çakmaktaşı, hayvan evcilleştirme, yay ve ok. Kabile yerleşmeye başlar: balık üçte bir artar, tarlalar biraz daha iyi verir.
+360|Çakmaktaşı aletler
+361|Daha iyi aletler: iş hızı +%30, 15 gün dayanır. Atölyede akıncılara karşı taş topuz yapılır.
+362|Hayvan evcilleştirme
+363|Ağıl açılır: keçi ve koyun. Arı kovanı da kurulur: bal.
+364|Yay ve ok
+365|Atölyede yay yapılır (2 odun, 1 deri, 1 kemik): avcı ve bekçiler uzaktan vurur. Gözetleme kulesi açılır.
+366|Sanat
+367|Dikili taş açılır. Kültür birikir; Tunç Çağı'nda 30 000 kültüre ulaşan kabile kazanır.
+368|Kazık çit
+369|Kazık duvar ve köprü açılır; akıncılar çitleri de çok daha zor kırar.
+370|Ekmek
+371|Öğütme taşı ve Fırın açılır: tahıl un, un ekmek olur. Ekmek lapaya göre bir buçuk kat doyurur (4 tahıl 6 yiyecek).
+372|Tütsüleme
+373|Kurutma çardağı tütsühaneye yükseltilir: et ve balık dumanda iki kat hızlı, hiç eksilmeden kurur.
+374|Sal
+375|Balıkçılar sallarla derin suya açılır: balık dörtte bir artar. İskelesi olan köyde kayık bağlanır.
+376|Ok ucu ustalığı
+377|Atölyede mızrak, ok ve topuzlara çakmaktaşı uç takılır (kayalardan çıkar): vuruş +1, ömrü 1,5 kat. Avcılar %15 hızlı.
+378|Bitki bilgisi
+379|Hangi otun neye iyi geldiği bilinir: hastalıktan ölüm %35 azalır, her ot öbeğinden 2 yerine 3 ot toplanır.
+380|Mevsim takvimi
+381|Ay ve yıldızlarla ekim zamanı bilinir: ekin %10 hızlı büyür, hasat %10 fazla.
+382|Cilalı Taş Çağı
+383|Yeni çağ: saban ve dokuma. Kabile çiftçi ve çoban olur: tarlalar tam verir, toplama ve av hız kaybeder.
+384|Saban
+385|Tarlalar sürülür: hasat dörtte bir artar. Çoban ağıla bir bizon alıştırırsa saban öküzle çekilir, artış yarıyı geçer.
+386|Dokuma
+387|Dokuma tezgâhı açılır: keten ve pamuk lifi kumaş olur, giysi kumaştan dikilir. Kumaş yoksa giysiye 2 yerine 1 deri yeter.
+388|Deri zırh
+389|Dikişçiler giysiden artan deriyle zırh diker. Zırhı giyen avcı ve bekçi yarı hasar alır.
+390|Kürk kışlık
+391|Dikişçi soğuğa dayanıklı kışlık diker (2 yün ya da 3 deri): giyen sert kışta da üşümez, karda yavaşlamaz.
+392|Atölyede ağaç çerçeveye deri gerilir (2 odun, 2 deri): mızraklı ve topuzlu savaşçılar %25 az yaralanır.
+393|Yerleşik yaşam
+394|Kulübeler uzun eve yükseltilebilir (5 kişilik).
+395|Ambar
+396|Depolar ambara yükseltilebilir: her ambar 50 yiyeceği bozulmaktan korur.
+397|Gübreleme
+398|Ağıl yakınındaki tarlaların toprağı her gün güçlenir.
+399|Bakır Çağı
+400|6 bakır cevheri ister (tüccardan ya da bakır damarından). Döküm ocağı açılır. Madencilik ve ticaret: taş kırma hızlanır, tüccar iki kat sık gelir.
+401|Yük hayvanları
+402|Ağılda hayvan varsa taşıyıcılar %30 hızlı yürür, yükleri yarı yarıya artar.
+403|Bakır uçlar
+404|3 bakır cevheri ister. Atölyede mızrak, ok ve topuzlara bakır uç takılır (1 bakır külçe): vuruş +1 daha, daha uzun ömürlü.
+405|Bakır pullu zırh
+406|3 bakır cevheri ister. Dikişçi zırha bakır pul diker (1 bakır külçe): giyen hasarın yalnızca üçte birini alır.
+407|Ticaret yolları
+408|Pazar yeri açılır. Dost komşularla ticaret yolu (kervanlar) ve ittifak kurulur; Tunç Çağı'nda bütün komşularla bir yıl süren ittifak birlik zaferi getirir.
+409|Tunç Çağı
+410|6 bakır ve 6 kalay ister (kalay tüccarlardan, tüccar komşudan ve seferlerden gelir). Bakır kalayla eritilir: zanaatkârlar ve savaşçılar çağı; bütün işler %10 hızlı.
+411|Tunç aletler
+412|2 bakır, 2 kalay ister. Aletler tunç olur: iş hızı artar, 25 gün dayanır.
+413|Tunç uçlar
+414|2 bakır, 3 kalay ister. Atölyede mızrak, ok ve topuzların ucu tunç olur: vuruş +1 daha, en uzun ömürlü.
+415|Tekerlek ve kağnı
+416|Yük taşıyan köylüler %20 hızlı yürür.
+417|Mühür ve işaretler
+418|Her 5 günde +2 bilgi; tüccarlarla her takas bir kez fazla yapılır.
+419|Avcı-toplayıcılar
+420|Toplama %25 hızlı, av %25 bol; tarlalar yabani tahıl, az verir.
+421|Yerleşmeye başlayanlar
+422|Toplama %10 hızlı, av %25, balık üçte bir bol; tarlalar biraz daha iyi.
+423|Çiftçiler ve çobanlar
+424|Tarlalar tam verir; ağıl ve saban köyü besler. Toplama ve avın ek bolluğu biter.
+425|Madenciler ve tüccarlar
+426|Taş kırma üçte bir hızlı, tüccar iki kat sık gelir; tarlalar tam verir.
+427|Zanaatkârlar ve savaşçılar
+428|Bütün işler %10 hızlı, taş kırma hızlı, tüccar sık gelir ve kalay getirir.
+429|Uzun ev
+430|5 kişilik
+431|50 yiyeceği bozulmaktan korur
+432|Tütsühane
+433|iki kat hızlı kurutur, et eksilmez; 5 ete 1 yakacak
+434|Usta Oduncu
+435|Taş Ustası
+436|Bilge Toplayıcı
+437|Usta Çiftçi
+438|Usta Avcı
+439|Usta Balıkçı
+440|Usta Çömlekçi
+441|Usta Yapıcı
+442|Usta Zanaatkâr
+443|Bilge Şifacı
+444|Usta Çoban
+445|Toplayıcılık
+446|toplama %{1} hızlı
+447|av ve balık %{1} hızlı
+448|ekim ve hasat %{1} hızlı
+449|Yapı ustalığı
+450|inşaat, odun ve taş %{1} hızlı
+451|Şifa bilgisi
+452|Ocak geleneği
+453|kış yakacağı ve bozulma %{1} az
+454|Av payı
+455|Av ve balık %15 hızlı; ötekiler biraz küskün
+456|Avcı en büyük payı alır: av ve balık %15 hızlı, yönetici bir avcı fazla tutar; avcı olmayanlar biraz küskün.
+457|Ortak kazan
+458|Zor günde stres yarıya iner; av %8 yavaş
+459|Her lokma eşit bölünür: zor günlerde stres yarı yarıya az birikir; av ve balık %8 yavaş.
+460|Yaşlıya saygı
+461|Yaşlılar uzun yaşar ve öğretir, ağır çalışır
+462|Yaşlılar korunur: yaşlılıktan ölüm %25 az, ustalar her gün öğretir; yaşlılar daha yavaş çalışır.
+463|Herkes çalışır
+464|Yaşlılar gençler kadar çalışır, ömürleri kısalır
+465|Yaşlılar da gençler kadar hızlı çalışır; yaşlılıktan ölüm %20 çok.
+466|Toprağa ver
+467|Gömü kültür ve huzur getirir; mezarlık ister
+468|Her gömü daha çok kültür ve huzur getirir; gömülmeyen ölü daha çok üzer.
+469|Ölüleri yak
+470|Mezarlık gerekmez, hastalık yok; kültür gelmez
+471|Ölü yerinde yakılır (8 yakacak): mezarlık gerekmez (çağ şartında da), hastalık yaymaz; kültür gelmez.
+472|Kapımız açık
+473|Göçmen sık gelir; hasta gelme olasılığı iki kat
+474|Göçmenler daha sık ve kalabalık gelir; aralarında hasta olma olasılığı iki kat.
+475|Kapalı ocak
+476|Göçmen gelmez; hastalık %30 az, bebek daha sık
+477|Göçmen gelmez (göçmen kartı ve büyük göç de); hastalanma %30 az, bebekler daha sık doğar.
+478|Paylaşılan sofra
+479|Stres %40 az birikir; yiyecek %5 çok gider
+480|Bol yenir: yiyecek tüketimi %5 çok, stres %40 az birikir.
+481|Kanaat
+482|Yiyecek %10 az gider; keyif düşer
+483|Az yenir: yiyecek tüketimi %10 az, keyifler düşük.
+484|Savaşçı töresi
+485|Vuruşlar +1 güçlü; komşular bizden soğur
+486|Vuruşlar +1 güçlü; komşular bizden çekinir, ilişkiler 10 düşük kalır.
+487|Barış töresi
+488|Komşular dost, akın seyrek; vuruşlar −1
+489|Komşularla ilişkiler 20 yüksek kalır; akınlar seyrek (×1,5 aralık) ve 1 kişi küçük; komşulara saldırılamaz, vuruş −1.
+490|en üst kademe
+491|sonraki kademe sonraki çağda
+492|Gelenek güçlendi: {1} {2}. kademe ({3}).  «TRAD[k].n; trad[k]; TRAD[k].d % trad_pct(k)»
+493|Yağmur duası
+494|Kuraklığı bitirir, yağmur getirir.
+495|Av büyüsü
+496|2 gün avcılar %30 hızlı.
+497|Şifa töreni
+498|Bir hastayı iyileştirir, 2 gün hastalık azalır.
+499|Atalara saygı
+500|Kabile mutlu olur, bilgi ve kültür gelir.
+501|Şölen
+502|Kabile toplanır: +20 kültür, mutluluk, komşularla ilişki +5.
+503|Masallar
+504|Yaşlılar bildiklerini anlatır: her bilgi 5 kültür olur (8 bilgiyle +40). Cilalı Taş Çağı'ndan sonra 2 günde bir yapılabilir ve biriken bilginin üçte birini (en çok 40) birden anlatır.
+505|Taş töreni
+506|Büyük taşlar dikilir: +40 kültür, +1 bilgi.
+507|Ayı Ruhu
+508|avcılar güçlü ve hızlı, tarım biraz zayıf
+509|Toprak Ana
+510|hasat bol, doğumlar sık, av biraz zayıf
+511|Kartal Ruhu
+512|bekçiler uzağı vurur, yapılar hızlı biter, kışlar daha soğuk
+513|Ilıman vadi
+514|Dengeli: orman, kaya, dere.
+515|Göl kıyısı
+516|Bol su ve balık; kara daha dar.
+517|Dağlık
+518|Bol taş; ağaç ve su az.
+519|Sık orman
+520|Bol odun ve meyve; taş az.
+521|Soğuk bozkır
+522|Az ağaç ve meyve; kışlar sert.
+523|Mağara
+524|Kayaya oyulmuş derin bir mağara. Duvarlarına resim yapılırsa her gün kültür verir.
+525|Eski kalıntı
+526|Çok eski bir yerleşimin yıkık taşları. Bulunduğunda bilgi verdi.
+527|Okra ocağı
+528|Kırmızı boya toprağı: her gün biraz kültür, şenlikler daha görkemli.
+529|Tuz kaynağı
+530|Taşçı gidip tuz toplar. Depoda tuz varken yiyecek yarı yarıya az bozulur.
+531|Obsidyen yatağı
+532|Kara cam taşı: Orta Taş Çağı'ndan sonra taşçı gidip kazar, her seferde 5 çakmaktaşı getirir.
+533|Bakır damarı
+534|Yeşil damarlı kayalar: Cilalı Taş Çağı'ndan sonra taşçı gidip kazar, her seferde 2 cevher getirir.
+535|Su taşıma
+536|Yiyecek toplama
+537|Odun kesme
+538|Taş kırma
+539|Az
+540|Normal
+541|Yüksek
+542|Cesur
+543|savaşta az yaralanır, yaralanınca kaçmaz
+544|Çalışkan
+545|işleri %15 hızlı
+546|Tembel
+547|işleri %15 yavaş ama keyfi yerinde
+548|Neşeli
+549|hep biraz daha mutlu
+550|Huysuz
+551|zor memnun olur
+552|Dayanıklı
+553|hastalığa dirençli
+554|Şifalı eller
+555|hastaları hızlı iyileştirir
+556|Nüfusu 15'e çıkar
+557|Orta Taş Çağı'na ulaş
+558|200 yiyecek biriktir
+559|3 büyük av yap
+560|6 kulübe kur
+561|5 buluş yap
+562|Bol erzak
+563|+40 yiyecek, +30 odun
+564|Kalabalık
+565|+2 köylü
+566|Bilge
+567|+4 bilgi
+568|Usta eller
+569|Kemik aletler ve 4 alet hazır
+570|Eski Taş Çağı
+571|Ahşap
+572|Kemik
+573|Çakmaktaşı
+574|Tunç
+575|yaban domuzu
+576|yünlü gergedan
+577|keçi
+578|öküz
+579|yaban atı
+580|bozkır bizonu
+581|ren geyiği
+582|dev geyik
+583|tavşan
+584|dağ keçisi
+585|Serbest oyun
+586|Kendi hızında kur. Taş anıtı dikersen, Tunç Çağı'nda 30 000 kültür biriktirirsen ya da bütün komşularla ittifakı bir yıl korursan kazanırsın.
+587|Barışçıl vadi
+588|Sakin oyun: akın ve ayı yok, kurt seyrek. Dilediğin gibi kur. Hedef: nüfusu 30'a çıkar.
+589|Sert kuzey
+590|Her kış sert, başlangıç kıt. Hedef: 2 yıl boyunca en az 8 kişiyle ayakta kal.
+591|Mamut göçü
+592|Büyük sürüler geçiyor. Hedef: 12 büyük av (mamut, bizon, domuz gibi).
+593|Sürgün
+594|3 kişi, kulübesiz başlarsın; akınlar erken gelir. Hedef: 3 akını püskürt.
+595|Günlük meydan okuma
+596|Bugün herkese aynı harita ve aynı hedef; her gün değişir. Hedef: günün hedefini 20 günde tamamla.
+597|Çağ koşusu
+598|20 gün içinde Cilalı Taş Çağı'na ulaş. Kazandıkça miras puanı birikir, sonraki koşularda avantaj alırsın.
+599|bakır cevheri
+600|çömlek
+601|arpa tohumu
+602|buğday tohumu
+603|mercimek tohumu
+604|çavdar tohumu
+605|keten tohumu
+606|pamuk tohumu
+607|yün
+608|kışlık
+609|şifalı ot
+610|tahıl
+611|ham deri
+612|çiğ et
+613|kuru et
+614|kumaş
+615|İlk kış
+616|İlk kışı atlat
+617|Savunmacı
+618|Bir akını püskürt
+619|Kale gibi
+620|5 akını püskürt
+621|Mamut avcısı
+622|Bir mamut avla
+623|Ayı avcısı
+624|Bir mağara ayısını öldür
+625|Zırhlı bölük
+626|3 zırh biriktir
+627|Yerleşik köy
+628|3 uzun ev
+629|Çağ koşucusu
+630|Bir çağ koşusunu kazan
+631|Günün kabilesi
+632|Bir günlük meydan okumayı tamamla
+633|Kalabalık kabile
+634|Nüfusu 30'a çıkar
+635|Bakırın sesi
+636|Bakır Çağı'na ulaş
+637|Tunç ustası
+638|Tunç Çağı'na ulaş
+639|Fırtınalara dayanan
+640|5 büyük olay atlat
+641|Her yıla hazır
+642|5 zor günü eksiksiz hazırlıkla atlat
+643|Yedi kuşak
+644|7 reis gör
+645|İlham perisi
+646|25 ilham anı
+647|Hayaller gerçek olur
+648|25 köylünün hayali gerçekleşsin
+649|Töre ehli
+650|4 töre koy
+651|Kulağı açık
+652|20 köylünün isteğini karşıla
+653|Yıldızların altında
+654|Ata tapınağını bitir
+655|Yeni ocaklar
+656|Bir yavru köyü Köy düzeyine büyüt
+657|Uzun yol
+658|10 kervan döndür
+659|Meraklı eller
+660|10 arayış bitir
+661|Miras
+662|Taş anıtı tamamla
+663|Anlatacak bir şey
+664|Bir hikâye zincirini tamamla
+665|Destan kuşağı
+666|Bir oyunda 4 hikâye zinciri tamamla
+667|Tüccar dostu
+668|10 takas yap
+669|10 göçmen kabul et
+670|Zorlu yıllar
+671|Zor'da 2 yıl ayakta kal
+672|Kayıpsız
+673|2 yıl hiç ölüm olmadan geçir
+674|Hedef avcısı
+675|Tüm hedefleri tamamla
+676|Senaryo ustası
+677|Bir senaryoyu kazan
+678|Efsane
+679|Tüm senaryoları kazan
+680|Huzurlu
+681|Zor
+682|Akın ve ayı yok, kurtlar seyrek, hastalık az. Rahat kurmak için.
+683|Dengeli: tehlikeler köy büyüdükçe artar.
+684|Akınlar erken ve kalabalık, kurtlar ve hastalık daha sık. İlk yıldan sonra köy daha çok yer ve yakar, daha yavaş büyür.
+685|İkinci kulübeyi kur
+686|Odunluk kur (düz odun yanmaz)
+687|Bir tarla aç
+688|Depo kur
+689|Kuyu kaz
+690|Av kulübesi kur
+691|Nüfusu 8'e çıkar
+692|İlk buluşu öğren
+693|10 çömlek biriktir
+694|Alet atölyesi kur
+695|Herkese giysi yap
+696|2 hayvan evcilleştir
+697|Totem dik
+698|300 yiyecek biriktir
+699|Nüfusu 22'ye çıkar
+700|3 yıl ayakta kal
+701|Nüfusu 40'a çıkar
+702|Tunç uçları öğren
+703|Akşam oldu: köylüler ateşin başında toplanıyor.
+704|{1} ateş başında eski bir masal anlattı.  «teller.name»
+705|Gelişim: 
+706|{1} odun, {2} taş gerekli  «u.cost.w; u.cost.s»
+707|{1} yükseltiliyor: {2}.  «BD[b.k].name; u.name»
+708|Çömlekler yağmur suyuyla doldu: +{1} su.  «add»
+709|Su azalıyor ({1}, günde {2} içiliyor). Sucu ata{3}.  «st.wa; need; " ya da kuyu kaz" if tech.has("kuy»
+710| ya da kuyu kaz
+711|Su bitti! Kabile susuz. Sucu ata{1}.  «?»
+712|, kuyu kaz
+713|Keşif: {1} bulundu! {2}  «SPECS[sp.spk].n; SPECS[sp.spk].d»
+714|eski kalıntılar
+715|Keşfe çıktı.
+716|duvarlar zaten resimli
+717|boşta bir köylü (ya da toplayıcı) gerek
+718|{1} mağaraya yola çıktı  «v.name»
+719|mağaraya yol bulunamadı
+720|Akıncılar {1} yönde bir kamp kurmuş. Avcılarla saldırıp dağıtabilirsin.  «dir_word(camp.x, camp.y)»
+721|doğu
+722|kuzeydoğu
+723|kuzeybatı
+724|batı
+725|güneybatı
+726|güney
+727|güneydoğu
+728|Avcılar ve bekçiler akıncı kampına yürüyor!
+729|Savaşçılar geri çağrıldı.
+730|Tehlike geçti, herkes işine döndü.
+731|{1} kurt çukuruna düştü!  «?»
+732|Bir kurt
+733|Ayı
+734|Bir akıncı
+735|Bir hayvan
+736|Kampta {1} akıncı silaha sarıldı!  «n»
+737|Akıncı kampı dağıtıldı! Ganimet: 30 yiyecek, 6 deri, 3 çakmaktaşı.
+738|akıncı kampı dağıtıldı
+739|Kamp saldırısı dağıldı, savaşçılar köye döndü. Kampta {1} akıncı kaldı; iyileşince yeniden saldır.  «campers.size()»
+740|akıncı kampında öldü
+741|BÜYÜK AKIN! Reisleriyle birlikte {1} savaşçı geliyor. Reis düşerse diğerleri kaçar.  «?»
+742|Çok avlandık: hayvanlar ürküyor, sürüler azalacak. Avcılara bir süre başka iş ver.
+743|yüksek, hayvanlar azalıyor
+744|düşük
+745|Bir geyik sürüsü avcılardan kaçıp uzaklara göç etti.
+746|Yağmur yangını söndürdü.
+747|Yıldırım düştü, orman yanıyor! Köye yaklaşırsa köylüler söndürmeye koşar.
+748|{1} alev aldı! Söndürün!  «bname(b)»
+749|Tarla yandı, ekin kül oldu.
+750|{1} yanıp kül oldu!  «bname(b)»
+751|{1} mamutluk bir sürü göç ediyor ve köyün yakınından geçecek: büyük av fırsatı!  «n»
+752|şaman çadırı yok
+753|önce bir şaman ata (+ İşçi)
+754|şaman başka bir ritüelle meşgul
+755|{1} gün sonra yeniden yapılabilir  «?»
+756|sonraki çağda açılır
+757|kışın yağmur duası tutmaz
+758|hasta yok
+759|{1} bilgi  «masal_kp()»
+760|{1} yaptı.  «RITUALS[k].n»
+761|{1} yağmur duası etti; gökyüzü karardı.  «v.name»
+762|{1} av büyüsü yaptı: avcılar {2} gün hızlı.  «v.name; gs(3)»
+763|Şifa töreninde iyileşti.
+764|{1} şifa töreni yaptı.  «v.name»
+765|atalara saygı töreni
+766|{1} atalara saygı töreni yaptı.  «v.name»
+767|Büyük şölen: bütün kabile ocağın başında. {1}  «?»
+768|Ballı ekmek dağıtıldı, komşular da geldi.
+769|Komşular da davet edildi.
+770|{1} kış masallarını anlattı; çocuklar ezberledi (+{2} kültür).  «v.name; 5 * rit_kp»
+771|taş dikme töreni
+772|{1} taş dikme törenini yönetti. Taşlar yüzyıllarca duracak.  «v.name»
+773|Kabilenin kültürü efsane oldu: {1} kültür! Kültür zaferi.  «CULT_WIN»
+774|{1} ile dost oldu.  «b.name»
+775|{1} ile {2} dost oldu.  «a.name; b.name»
+776|{1} ile küstü.  «b.name»
+777|{1} ile {2} birbirine küstü.  «a.name; b.name»
+778|{1} ile tartıştı.  «o.name»
+779|{1} {2} becerisinde {3}. seviyeye çıktı.  «v.name; SKN[k].to_lower(); now»
+780|{1} becerisinde {2}. seviyeye çıktı.  «SKN[k]; now»
+781|"{1}" unvanını aldı.  «TITLES[k]»
+782|{1} artık {2}! Bu işte daha da hızlı.  «v.name; TITLES[k]»
+783|kabilenin yeni ustası
+784|henüz beceri yok
+785|çok mutlu
+786|çok mutsuz
+787|{1} kuruluyor: iş, bitince açılır.  «BD[R.need].name»
+788|Daha fazla {1} için {2} kur.  «R.name.to_lower(); BD[R.need].name.to_lower()»
+789|Serbest köylü yok. Önce başka bir işten al.
+790|Boşta yalnız {1} var; yaşlı olduğu için ağır iş yapamaz.  «b[0].name»
+791|Boştakilerin hepsi yaşlı, ağır iş yapamazlar.
+792| Başka bir işten birini al.
+793|Kabilenin ilk ateşini yakanlardandı.
+794|Kabileyi buraya getiren yolu o biliyordu.
+795|Arpa
+796|Kuraklığa dayanır. Yabanisi doğada bulunur.
+797|Buğday
+798|En bol ürün; yavaş büyür, toprağı çok yorar. Yabanisi seyrektir.
+799|Mercimek
+800|Az verir ama toprağı güçlendirir. Yabanisi seyrektir.
+801|Çavdar
+802|Kışın da ekilir ve büyür, donmaz. Tohumu tüccarda.
+803|Keten
+804|Az yiyecek, 4 kareden 2 lif: Dokuma ile giysi olur. Tohumu tüccarda.
+805|Pamuk
+806|Yiyecek vermez; 4 kareden 6 lif. Yalnız bahar ve yazda ekilir, su kenarında ya da kuyu yakınında iyi büyür. Tohumu Bakır Çağı'nda tüccarda.
+807|Yeni tohum: {1}{2}. Tarla kartında Ekin'den seç.  «EKIN[ek].n.to_lower(); nereden»
+808|Buraya tarla olmaz.
+809|inşa edilemez
+810|tarla açılamaz
+811|Köşeden dışa çek: büyür. İçe çek: küçülür.
+812|{1} odun gerek, {2} var.  «inf.cost; int(st.w)»
+813|Tarla küçüldü{1}.  «?»
+814|, {1} odun yerde kaldı  «gw»
+815|{1} tehlikeden kaçıyor!  «v.name»
+816|Depo dolu, yeni depo kur
+817|Yakında kesilecek ağaç yok
+818|Yakında kırılacak kaya yok
+819|Yakında meyveli çalı yok
+820|Yakında av hayvanı yok
+821|Balıkçı kulübesinin yanında boş kıyı yok
+822|Çömlek fırınına yakacak gerekli
+823| (Odunluk kur)
+824|Çömlekçinin yakınında kil (su kıyısı) yok
+825|{1} gerekli{2}  «cr.substr(0, 1).to_upper() + cr.su; _deri_notu(cr)»
+826|Yakında keçi ya da koyun yok
+827|Su alınacak yer yok
+828|Alanda dikecek yer ya da kesecek ağaç yok
+829|Yarılacak odun az
+830|Yakında toplanacak şifalı ot kalmadı
+831|Tohum kalmadı: yabani ekin topla ya da tüccardan al
+832|Ekilecek ya da biçilecek tarla yok
+833|Büyük soğuk geliyor: yakacak ve yiyecek biriktir, kışlık dik.
+834|Kurak yıl geliyor: su biriktir, kuyu kaz, çömlek yap.
+835|Yer sarsılabilir: yapı ustalarını hazır tut.
+836|Büyük göç geliyor: yer ve yiyecek ayır.
+837|İki komşu savaşacak: hangisinin yanında olacağını düşün.
+838|Gökte işaret var: biraz yiyecek ayır, şaman ritüel isteyecek.
+839|Bereketli bir bahar geliyor: avcı ve toplayıcıları hazırla.
+840|Büyük bir olay yaklaşıyor.
+841|Hikâye: {1}. Mor işaretli yere dokun ya da Kabile › Durum'dan yola çıkar.  «saga.tk.ad»
+842|Yiyecek {1} gün yeter: İşçiler'den toplayıcı, avcı ya da çiftçi ekle.  «fc.food_days»
+843|Su azalıyor: sucu ata{1}.  «?»
+844| ya da Gelişim'den kuyu kazmayı öğren
+845|Kışın yiyeceği depoya sığmaz ({1} gerekir, yer {2}): depo kur ya da ambara yükselt.  «fc.store_need; scap()»
+846|Tohum az ({1}): yabani arpa, buğday topla ya da tüccardan tohum al.  «seeds_all()»
+847|Tarla az: {1} kişiye {2} kare tarla var, en az {3} gerek. Kışa yiyecek yetmeyebilir: yeni tarla aç ya da tarlaya dokunup Boyutlandır.  «pop; count("field") * 4; (count("field") + fs) * 4»
+848|Bir kışlık yakacak Odunluğa sığmaz ({1} gerek, yer {2}): bir Odunluk daha kur.  «fc.winter_wood; Odun.yer(self)»
+849|Kışa {1} gün var, {2} eksik: Kabile panelinden kış kuralını aç.  «fc.to_winter; "yiyecek" if not fc.ok_food else "»
+850|Kulübelerde yer kalmadı ({1}/{2}): yeni kulübe kur ya da uzun eve yükselt.  «pop; cap()»
+851|{1} hasta var: şifacı ata (Gelişim: Şifalı otlar).  «sick»
+852|Şifalı ot az ({1}): {2} Kışın ot yetişmez.  «st.ot; "otçu ata." if count("otcu") > 0 e»
+853|otçu ata.
+854|Otçu kulübesi kur, hastalar otla kesin iyileşir.
+855|{1} ham deri bekliyor: Deri germe yeri kur, işlenmeden giysi olmaz.  «st.hd»
+856|{1} tahıl var: {2} kur. Ekmek lapadan bir buçuk kat çok doyurur.  «st.ta; "Öğütme taşı" if count("ogut") == »
+857|Herkes lapa yiyor: {1} fırın daha kur (öğütme taşı ve fırıncı da ekle). Ekmek yetince köy büyür.  «fa»
+858|Herkes lapa yiyor, bebek de doğmuyor: İşçiler'den öğütücü ve fırıncı ekle.
+859|{1} köylünün giysisi yok: dikimevi kur, dikişçi ata.  «cold»
+860|{1} ölü gömülmeyi bekliyor: mezarlık kur.  «bodies.size()»
+861|Depo doldu ({1}): bir depo daha kur{2}, yoksa yenisi yerde kalır.  «", ".join(dl.slice(0, 3)); " ya da ambara yükselt" if tech.ha»
+862| ya da ambara yükselt
+863|{1} bakır cevheri bekliyor: Döküm ocağı kur, külçesiz bakır uç ve alet yapılmaz.  «st.cu»
+864|{1} lif bekliyor: Dokuma tezgâhı kur, kumaş olmadan giysi dikilmez.  «st.li»
+865|{1} çiğ et var, çabuk kokar: Kurutma çardağı kur.  «st.et»
+866|Çağ şartlarından yalnız kış kaldı: Gelişim › Gelenekler'den {1} ile {2} kış kazan ({3}).  «PREP[prep_age()].n; PREP_W; prep_cost_txt(prep_age())»
+867|{1} {2} istiyor, elinde var: Kabile › Durum'dan ver.  «qv.name; Ist.ne(self, q).to_lower()»
+868|Ustaların bir önerisi var: Gelişim › Arayışlar'dan bir yol seç, küçük ama kalıcı bir kazanç getirir.
+869|{1} bilgi puanın var: Gelişim panelinden bir buluş öğren.  «kp»
+870|{1} bilgi puanın var: Gelişim panelinin başındaki Gelenekler'den birini güçlendir.  «kp»
+871|{1} bilgi birikti: Gelişim › Gelenekler'den Masallar ile kültüre çevir ({2} bilgiyle +{3} kültür).  «kp; masal_kp(); 5 * masal_kp()»
+872|{1} köylü boşta: İşçiler panelinden iş ver.  «fr»
+873|Tehlike var: "Silah başı!" ile herkesi savaşa çağırabilirsin.
+874|Akıncı kampı yakında ama savaşçın az: avcı ekle, duvar ve kule kur.
+875|{1} için köy hazırlanıyor: {2}.  «AGES[x.up]; ", ".join(miss)»
+876|Taş anıt kabilenin mirasıdır: 200 odun, 500 taş ve 30 tunç külçe biriktir (şimdi {1} külçe).  «int(st.tn)»
+877|Gelişim'den Ticaret yollarını öğren: kervanlar ve ittifaklar geç oyunun yoludur.
+878|Pazar yeri kur: komşularla ticaret yolu açılır.
+879|{1} ile ticaret yolu aç (Kabile › Komşular).  «tbx.n»
+880|{1} ile ittifak için ilişki {2} olmalı (şimdi {3}): hediye gönder.  «tbx.n; ALLY_REL; tbx.rel»
+881|{1} ittifaka hazır: Kabile › Komşular › İttifak.  «tbx.n»
+882|Çevre hâlâ bilinmiyor: bir köylüyü keşfe gönder.
+883|Destan ({1}): {2} · {3}/{4}.  «epic_title(); en.n; mini(ep[0], ep[1]); ep[1]»
+884|Her şey yolunda. Sıradaki hedefler bu panelin başında.
+885|Açlık
+886|Susuzluk
+887|Seferde kayıp
+888|Soğuk
+889|Hastalık
+890|Kurtlar
+891|Akıncılar
+892|Av hayvanları
+893|Yaşlılık
+894|Diğer
+895|açlık
+896|soğuk
+897|hastalık
+898|ayı
+899|akıncı
+900|yaşlılık
+901|tarafından
+902|{1} ateşe verildi.  «v.name»
+903|Ölüyü gömecek yer yok. Mezarlık kur: gömülmeyen ölü hastalık ve huzursuzluk getirir.
+904|Dostu {1} öldü. Çok üzgün.  «v.name»
+905|{1}{2} {3}. Kabile yasta.  «(TITLES[v.ti] + " ") if v.get("ti"; v.name; why»
+906|{1} tamamlandı.  «BD[b.k].name»
+907|Kuleye bir bekçi atandı.
+908|Odunluğa bir baltacı
+909|Otçu kulübesine bir otçu
+910|Öğütme taşına bir öğütücü
+911|Fırına bir fırıncı
+912|Deri germe yerine bir derici
+913|Ormancı kulübesine bir ormancı
+914|Kurutma çardağına bir kurutucu
+915|Döküm ocağına bir dökümcü
+916|Dokuma tezgâhına bir dokumacı
+917|Ağıla bir çoban
+918|{1} atandı.  «e[2]»
+919|{1} büyüdü, artık çalışabilir.  «v.name»
+920|Büyüdü, çalışmaya başladı.
+921| (yabanisini topladık)
+922|{1} tamamlandı ({2}).  «UPG[b.k].name; UPG[b.k].d»
+923|{1} yaralandı ve avdan çekildi.  «v.name»
+924|{1} ilk geyiği avladı.  «v.name»
+925|ilk av
+926|{1} bir {2} avladı!{3}  «v.name; P.name; (" %d et, %d ham deri, %d kemik ta»
+927| {1} et, {2} ham deri, {3} kemik taşınacak.  «etn; P.h; P.b»
+928|Bir {1} avladı.  «P.name»
+929| avı
+930| tarafından öldürüldü
+931|Ağır yaralandı, savaştan çekildi.
+932|{1} ağır yaralandı ve geri çekiliyor. Yaralılar iyileşene kadar savaşmaz.  «v.name»
+933|{1} ilk balığı tuttu.  «v.name»
+934|Keşiften döndü.
+935|Mağara duvarına av sahneleri çizdi.
+936|{1} mağara duvarını resimlerle süsledi. Her gün kültür gelecek.  «v.name»
+937|{1} ateşi söndürdü.  «v.name»
+938|Bir yangını söndürdü.
+939|{1} toprağa verdi.  «ek(bd.name, "i")»
+940|{1} toprağa verildi. Kabile biraz rahatladı.  «bd.name»
+941|Dere dondu: {1} buzu kırıp su alıyor, uzun sürüyor. Kuyu kışın da akar.  «v.name»
+942|{1} {2} su getiriyor.  «v.name; "kuyudan" if j.b != null else "der»
+943|İlk çömlek yapıldı: {1} yiyecek bozulmaktan korunuyor.  «roundi(10 * GU)»
+944|Bir tarlanın toprağı yoruldu. Kartından dinlendir.
+945|İlk hasat yapıldı: {1} {2}.{3}  «v.carry.n; RESN[v.carry.r]; " Tahıl lapa olarak yenir; öğütüp »
+946| Tahıl lapa olarak yenir; öğütüp ekmek yaparsan daha çok doyurur.
+947|ilk alet yapıldı
+948|İlk deri zırh dikildi. Zırhlı avcı ve bekçiler daha az yaralanır.
+949|ilk kışlık dikildi
+950|ilk giysi dikildi
+951|{1} bir bizonu alıştırdı: artık sabanı öküz çekiyor, hasat artacak.  «v.name»
+952|{1} bir {2} evcilleştirdi.  «v.name; WILDP[an.t].name»
+953|ilk hayvan evcilleştirildi
+954|Kışa 5 gün var. 
+955|{1} yiyecek  «?»
+956|{1} yakacak  «?»
+957|yarın
+958|{1} gün sonra  «fc.to_winter»
+959|Kış {1} geliyor ve {2} eksik! {3}  «w; " ve ".join(miss); "Toplayıcı, avcı ya da oduncu ekle»
+960|Toplayıcı, avcı ya da oduncu ekle.
+961|{1} sona erdi.  «WEATHER[weather.k]»
+962|Kış geldi. Ocak her gün {1} yakacak ister.  «Odun.gunluk(self)»
+963|{1} başladı.  «SEASONS[s]»
+964|Kışa hazırlık: bahara kadar {1} yiyecek ve {2} yakacak gerekiyor.  «fc.need_food; fc.winter_wood»
+965|Kışın yiyeceği depoya sığmıyor ({1} gerekir, yer {2}): depo kur ya da ambara yükselt.  «fc.store_need; scap()»
+966|Hasat edilmeyen ekinler dondu.
+967|Toprağı yorulan bir tarla dinlenmeye bırakıldı.
+968|Dinlenen tarla yeniden ekime hazır.
+969|Yiyecek yetmedi: {1} kişi aç kaldı!  «?»
+970|Yiyecek bitti. Kabile aç!
+971|Yakacak bitti: yemek pişmedi, çiğ yenince hastalık artar.{1}  «?»
+972|Yakacak bitti, ocak söndü. Kabile üşüyor!{1}  «?»
+973|{1} çiğ et koktu.{2}  «etl; " Kurutucu ata, et kurutulsun." if»
+974| Kurutucu ata, et kurutulsun.
+975| Kurutma çardağı kur.
+976| Gelişim: Yiyecek kurutma.
+977|{1} yiyecek bozuldu.{2}  «loss; " Çömlek yap!" if st.p < 3 else " »
+978| Çömlek yap!
+979| Daha çok çömlek gerek.
+980|{1} köylü giysisiz, soğuktan hastalanabilir.{2}  «n_cold; " Dikimevinde giysi dik." if tech.»
+981| Dikimevinde giysi dik.
+982| Gelişim: Deri giysiler.
+983|{1} kendi kendine iyileşti.  «v.name»
+984|Hastalığı geçti.
+985|hastalıktan öldü
+986|Hastalandı.
+987|Dere suyu hastalık taşıyabilir. Kuyu suyu temizdir.{1}  «?»
+988| Gelişim: Kuyu kazma.
+989|{1} hastalandı.{2}  «v.name; "" if count("healer") else (" Şifa»
+990| Şifacı kulübesi kur.
+991| Gelişim: Şifalı otlar.
+992|nüfus {1} oldu  «m»
+993|bir yıl daha atlatıldı
+994|Tohum bitmişti: yaşlılar kırdan 4 avuç yabani arpa topladı.
+995|Tarla az: {1} kişiye {2} kare tarla. Bu yıl {3} kare daha açılmazsa kışa yiyecek yetmeyebilir.  «vil.size(); count("field") * 4; fs * 4»
+996|atalara saygı
+997|mühürlü kayıtlar
+998|yaşlılar bilgilerini aktarıyor
+999|Tüccar kafilesi yola çıktı.
+1000|Gözcüler haber getirdi: büyük bir akıncı ordusu {1} gün içinde burada olacak! Avcı, silah ve kule hazırla.{2}  «hg; " Hazırlık listesi sağ üstte." if »
+1001| Hazırlık listesi sağ üstte.
+1002|Büyük akına {1} gün kaldı!  «?»
+1003|{1} savaşçıları yola çıktı. Yarın akın olabilir!  «rt0.n»
+1004|Uzakta yabancı bir kabilenin dumanı görüldü. Yarın akın olabilir!
+1005|soğuktan öldü
+1006|açlıktan öldü
+1007|susuzluktan öldü
+1008|yaşlılıktan öldü
+1009|Yeni bir bebek doğdu: {1}  «v.name»
+1010|{1} ile {2} bebeği doğdu: {3}  «pr[0].name; ek(pr[1].name, "in"); v.name»
+1011|Ocağın başında doğdu.
+1012|Yeni doğum için kulübe gerek.
+1013|Bütün komşularla barış içindeyiz; akın gelmedi.
+1014|Yağmur başladı: tarlalar hızlı büyür, köylüler yavaş yürür.
+1015|Kuraklık! Çalılar meyve vermiyor, tarlalar yavaş büyüyor.
+1016|Sert kış! Yakacak ve yiyecek daha çok gidiyor, kurtlar aç.
+1017|{1} kurt uluyarak köye yaklaşıyor!{2}  «n; " Avcılar savunmaya çıkıyor, uzakt»
+1018| Avcılar savunmaya çıkıyor, uzaktakiler eve dönüyor.
+1019| Köylüler ateşe ve kulübelere sığınacak.
+1020|Kurtlar ateşe yaklaşamaz ve çitleri geçemez.
+1021|kurtların saldırısında öldü
+1022|Harita dışı.
+1023|Burası henüz keşfedilmedi.
+1024|Suya inşa edilemez.
+1025|Kayalık tepeye inşa edilemez.
+1026|Burada zaten bir yapı var.
+1027|Burada ağaç var: önce kesilmeli.
+1028|Burada kaya var: önce kırılmalı.
+1029|Burada çalı var: önce toplanmalı.
+1030|Burası dolu.
+1031|Burası özel bir yer: üstüne inşa edilemez.
+1032|Burası hikâyemizin yeri: üstüne inşa edilemez.
+1033|Komşu kabilenin topraklarına çok yakın.
+1034|Balıkçı kulübesi su kenarına kurulmalı.
+1035|Buraya inşa edilemez.
+1036|Yeterli kaynak yok.
+1037|Kabilemiz
+1038|Adı artık {1} (eskiden {2}).  «yeni; v.name»
+1039|Yağmurdan sonra köyün üstünde gökkuşağı belirdi.
+1040|Kış gecesi gökte yeşil ışıklar dans etti, kar renk renk parladı.
+1041|+{1} bilgi: {2}  «n; why»
+1042|Büyük tarla açımı
+1043|Ormanlık bir yamaç temizlenip toprağa hazırlanır.
+1044|Maden arayışı
+1045|Ustalar dağlarda yeşil taşlı damarları arar.
+1046|Bakırı ve kalayı eritecek büyük ocak yapılır.
+1047|{1} odun, {2} taş, {3} yiyecek, {4} bilgi  «c.w; c.s; c.f; c.kp»
+1048|bu çağda hazırlık yok
+1049|bu oyunda çağ şartı yok
+1050|kış şartı tamam
+1051|önce öteki şartlar: 
+1052|bu çağ için hazırlık sınırı doldu ({1} kış)  «prep_cap(a)»
+1053|{1} gün sonra yeniden  «?»
+1054|yeterli malzeme ve bilgi gerek
+1055|{1} tamamlandı: {2} çağ şartından {3} kış düştü.  «PREP[a].n; AGES[a]; PREP_W»
+1056|Bu çağdan gelişim
+1057|Kış atlat
+1058|Nüfus
+1059|Totem dik (çağın büyük işi)
+1060|Kültür
+1061|2 dikili taş (çağın büyük işi)
+1062|Tarla karesi
+1063|4 uzun ev (çağın büyük işi)
+1064|2 alet atölyesi (çağın büyük işi)
+1065|Önce 
+1066|Önce: 
+1067|Önce bu çağdan {1} gelişim ({2}/{3})  «x.need; n; x.need»
+1068|{1} bakır cevheri gerekli ({2}/{3}, tüccardan)  «x.cu; st.get("cu", 0); x.cu»
+1069|{1} kalay gerekli ({2}/{3}, tüccardan ya da seferden)  «x.sn; st.get("sn", 0); x.sn»
+1070|Köy henüz hazır değil
+1071|Yeni çağ: {1}! Yaşam biçimi: {2}. {3}  «AGES[age]; ERA[age].n; ERA[age].d»
+1072|İklim ısınıyor: keçi, koyun ve yaban domuzu sürüleri göründü.
+1073|Kabilen Bakır Çağı'na ulaştı! Sırada Tunç Çağı ve taş anıt var.
+1074|Ocaklarda tunç eriyor! Kabilen Tunç Çağı'na ulaştı.
+1075|{1} öğrenildi. {2}  «x.name; x.d»
+1076|Yaşlılar kabilenin yolunu konuşuyor. Yarın bir inanç seçeceksin.
+1077|çakmaktaşı ya da kemik
+1078|tunç külçe, çakmaktaşı ya da kemik
+1079| (ham deri var: {1})  «?»
+1080|Deri germe yeri kur
+1081|derici ata
+1082| (avcılar getirir)
+1083|{1} bekliyor: {2} gerekli{3}.  «"Alet ustası" if kind == "tool" el; r; _deri_notu(r)»
+1084|Aşırı avdan ürken hayvanlar bu bahar geri dönmedi.
+1085|Mamutlar, yünlü gergedanlar, ren geyikleri ve dev geyikler kuzeye çekildi. Buz Çağı sona erdi.
+1086|Ağır yaralandı.
+1087|Bir mağara ayısı köyün yakınında dolaşıyor! Yakındakiler kaçıyor, avcılar onu durdurabilir.
+1088|ilk kez ayı görüldü
+1089|mağara ayısının saldırısında öldü
+1090|{1} kabilesinden akın!   «tb.n»
+1091|Akın! 
+1092|{1} yabancı savaşçı köye saldırıyor.{2}  «n; " Avcılar savunmaya çıkıyor." if v»
+1093| Avcılar savunmaya çıkıyor.
+1094| Köylüler kulübelere sığınacak.
+1095|Akıncılar {1} yiyecek ve {2} odun çaldı!  «f; wd»
+1096|Akın püskürtüldü!
+1097|Akıncılar yağmalayıp çekildi. Daha çok avcı, kule ve duvar gerek.
+1098|büyük akın püskürtüldü
+1099|Büyük akın püskürtüldü! Kabilenin adı dört bir yana yayıldı.
+1100|Büyük akın püskürtüldü.
+1101|ilk akın püskürtüldü
+1102|Akıncılar bir {1} kırdı!  «?»
+1103|çiti
+1104|kazık duvarı
+1105|taş duvarı
+1106|akıncılar tarafından öldürüldü
+1107|Bir mağara ayısını öldürdü.
+1108|Bir akıncıyı yere serdi.
+1109|Bir kurdu öldürdü.
+1110|{1} mağara ayısını öldürdü!  «?»
+1111|Köpekler
+1112|ilk ayı avı
+1113|Akıncı reisi düştü!
+1114|Akıncılar bozguna uğradı, kaçıyorlar!
+1115|{1} bir kurdu öldürdü.  «?»
+1116|Bir köpek
+1117|ilk kurt öldürüldü
+1118|Av kulübesine bir köpek geldi.
+1119|Tarla bozuldu. {1} odun geri alındı.  «floori(w)»
+1120|{1} yıkıldı.{2}  «BD[b.k].name; " Malzemenin yarısı geri alındı." »
+1121| Malzemenin yarısı geri alındı.
+1122| Malzeme geri alındı.
+1123|Buraya taşınamaz.
+1124|{1} taşınıyor; köylüler yeni yerde yeniden kuracak.  «BD[b.k].name»
+1125|Bu iş için yer yok.
+1126|{1} artık {2}.  «v.name; role_def(r).name.to_lower() if r !»
+1127|Oraya gidilemez.
+1128|{1} oraya gidiyor.  «v.name»
+1129|Oraya yol yok.
+1130|Dengeli
+1131|Yiyecek
+1132|Yapı
+1133|Savunma
+1134|Otomatik kural: bir köylü {1} oldu.  «role_def(role)»
+1135|köy zor durumda, tehlikeler seyrek
+1136|yüksek
+1137|Nüfusu {1} kişiye çıkar
+1138|Tarlaları {1} kareye büyüt  «?»
+1139| ({1}. kez)
+1140|Bir kulübeyi uzun eve yükselt
+1141|Bir depoyu ambara yükselt
+1142|{1} {2} biriktir  «want_n; {"f": "yiyecek", "w": "odun", "s":»
+1143|{1} av getir
+1144|{1} balık tut
+1145|{1} hasat kaldır
+1146|{1} hayvan evcilleştir
+1147|{1} ritüel yap
+1148|Kültürü {1} çıkar  «sayi_e»
+1149|Yeni bir buluş öğren
+1150|Yeni bir özel yer keşfet
+1151|Kışı kimse ölmeden geçir
+1152|Tarlaları
+1153|Süresi geçti: {1}. Kabile yeni bir hedef seçti.  «q.name»
+1154|Hedef kaçtı: {1}.  «q.name»
+1155|, kabile sevinçli
+1156|, +{1} yiyecek  «?»
+1157|, +{1} odun  «?»
+1158|hedef tamam · 
+1159|Kulede ok kalmadı! 
+1160|Alet ustası yeni ok yapsın.
+1161|Alet atölyesi kur, oklar orada yapılır.
+1162|Ateşimizin dumanını görüp gelerek kabileye katıldı.
+1163|{1} ateşimizin dumanını görüp geldi ve kabileye katıldı.{2}  «", ".join(who) if n > 1 else who[0; " Biri hasta!" if sick else ""»
+1164| Biri hasta!
+1165|Salgın
+1166|Komşu topraklardan gelen bir öksürük ocağımıza ulaştı. {1} köylü hastalandı ve yayılıyor.  «n»
+1167|Hastaları ayrı çadıra al (yayılmaz, kabile üzülür)
+1168|Şamana dua ettir (10 yiyecek)
+1169|Bir şey yapma
+1170|Çekirge sürüsü
+1171|Gökyüzü karardı: bir çekirge sürüsü tarlalara iniyor.
+1172|Duman yakıp kovala (10 odun)
+1173|Bekle, geçip gitsin
+1174|Hasat şenliği
+1175|Bahar şenliği
+1176|Ürün toplandı, kış kapıda. 
+1177|Kar eridi, sürüler döndü. 
+1178|Kabile ocağın başında dans etmek istiyor. Öğlene kadar iş durur; mutluluk, dostluk ve kültür gelir.
+1179|Şenlik yap ({1} yiyecek)  «cost»
+1180|Bu yıl yapma
+1181|Kabilenin yolu
+1182|Yaşlılar hangi ruhu izleyeceğimizi soruyor. Bu seçim kalıcıdır.
+1183|Kavga
+1184|{1} ile {2} yine kavga etti. Köy ikiye bölünüyor; herkes bir tarafı tutuyor.  «pr[0].name; pr[1].name»
+1185|Barıştır: şölen ver (8 yiyecek)
+1186|Yaşlılar konuşsun
+1187|Karışma
+1188|Göçmen aile
+1189|{1} kişilik bir aile ocağımıza geldi. Yanlarında {2} yiyecek var.{3}{4} Aralarında hasta olabilir.  «n; food; " Kulübe yeri yetmez, sıkışık kalı; " Dikkat: yiyeceğimiz kışa yetmiyo»
+1190| Kulübe yeri yetmez, sıkışık kalırlar.
+1191| Dikkat: yiyeceğimiz kışa yetmiyor.
+1192|Kabul et
+1193|Yiyecek ver, uğurla (10)
+1194|Aç yabancılar
+1195|Kışı zor geçirmiş birkaç yabancı yiyecek istiyor. Karşılığında bildiklerini anlatacaklarını söylüyorlar.
+1196|Yiyecek ver (20)
+1197|Ruhlara adak
+1198|Yaşlılar, kış yaklaşırken ruhlara adak sunulmasını istiyor. Kabile bunu bekliyor.
+1199|Adak sun (15 yiyecek)
+1200|Sunma
+1201|Şifalı bitki
+1202|Bir toplayıcı uzak bir vadide şifalı bitkiler gördüğünü söylüyor. Gidip toplamak bir gün sürer.
+1203|Toplayıcıyı gönder
+1204|Boş ver
+1205|Büyük av
+1206|Avcılar uzakta büyük bir sürü gördü. Peşine düşmek bol et getirir ama tehlikelidir.
+1207|Ava çıkın
+1208|Riske girme
+1209|Yaşlı anlatıcı
+1210|Kabilenin en yaşlısı, atalarının hikâyelerini anlatmak için bir şölen istiyor.
+1211|Şölen ver (20 yiyecek)
+1212|Şimdi değil
+1213|Komşu kabilenin elçisi
+1214|Dumanını gördüğümüz kabileden bir elçi geldi. Hediye verirsek akını erteleyeceklerini söylüyor.
+1215|Hediye ver (15 yiyecek, 5 deri)
+1216|Reddet
+1217|Bunun için yeterli malımız yok; hiçbir şey yapılamadı.
+1218|Salgında hastalandı.
+1219|Salgın: {1} köylü hasta.{2}  «n; " Hastalar ayrı tutuluyor." if k =»
+1220| Hastalar ayrı tutuluyor.
+1221|Çekirgeler {1}.  «?»
+1222|dumandan kaçtı; zarar az
+1223|tarlaları ve çalıları yiyip gitti
+1224|Şenlikte dans etti
+1225|{1}nde dans etti.  «e.t»
+1226|{1} başladı! Öğlene kadar herkes ocağın başında.  «e.t»
+1227|Şenlik yapılmadı. Kabile biraz küskün.
+1228|Kabile {1} yolunu seçti: {2}.  «FAITHS[faith].n; FAITHS[faith].d»
+1229|{1} ile şölende barıştı.  «b.name»
+1230|Şölende {1} ile {2} barıştı.  «a.name; b.name»
+1231|Yaşlılar araya girdi; {1} ile {2} artık selamlaşıyor.  «a.name; b.name»
+1232|Yaşlıların sözü dinlenmedi. Küslük sürüyor.
+1233|{1} ile yumruk yumruğa kavga etti.  «b.name»
+1234|{1} ile {2} kavga edip birbirini yaraladı!  «a.name; b.name»
+1235|Kabileye göçmen olarak katıldı.
+1236|{1} göçmen kabileye katıldı.{2}  «e.n; " Biri hasta!" if sick else ""»
+1237|yabancılar bildiklerini anlattı
+1238|Yabancılar söylenerek gitti. Kabile huzursuz.
+1239|Adak sunuldu. Kabile umutlu.
+1240|Adak sunulmadı. Yaşlılar kızgın.
+1241|Şifalı bitkiler {1} hastayı iyileştirdi.  «n»
+1242|Büyük av: 35 et, 4 ham deri, 4 kemik. {1} yaralandı!  «h.name»
+1243|Büyük av başarılı: 35 et, 4 ham deri, 4 kemik.
+1244|atalarımızın hikâyeleri
+1245|Hediye kabul edildi. Akın en az {1} gün ertelendi.  «gs(10)»
+1246|Elçi öfkeyle gitti. Akın yakında!
+1247|Tüccar ocağın yakınında duracak yer bulamadı: ocağın çevresinde bir kare boş bırak.
+1248|Bir tüccar kafilesi geldi! 2 gün kalacak; ona dokunup takas yap.
+1249|Takas: {1} {2} verdik, {3} {4} aldık.  «o.gn; RESN[o.give]; o.gt; RESN[o.get]»
+1250|{1} ({2} gün içinde)  «DAILY[daily_g][2]; time_limit()»
+1251|Kazandın! {1} tamamlandı.  «SCEN[scen].name»
+1252|Kabilenin mirası tamamlandı.
+1253|{1} kazanıldı.  «SCEN[scen].name»
+1254|Süre doldu: {1} bitti.  «SCEN[scen].name»
+1255|Kartal Kayası
+1256|Kızıl Irmak
+1257|Boz Kurt
+1258|Ak Geyik
+1259|Yıldız Tepe
+1260|Kara Orman
+1261|Tuz Gölü
+1262|Sisli Vadi
+1263|barışçıl
+1264|Avcı-toplayıcı, yabancılara güler yüzlü.
+1265|tüccar
+1266|Uzak yollarla takas yapıyor; bakır ve deri taşıyorlar.
+1267|savaşçı
+1268|Mızrakları keskin; zayıf komşuları yağmalıyorlar.
+1269|Dost
+1270|Barışçıl
+1271|Gergin
+1272|Düşman
+1273|Yeni bir kabile bulundu: {1} ({2} yönde).  «tb.n; dir_word(tb.i + 0.5, tb.j + 0.5)»
+1274|Son hediyenin üstünden {1} gün geçmeli.  «gs(5)»
+1275|20 yiyecek gerek.
+1276|{1} kabilesine hediye gönderildi. İlişki: {2}.  «tb.n; tribe_rel_word(tb.rel)»
+1277|Zaten savaşta değiliz.
+1278|30 yiyecek ve 10 deri gerek.
+1279|{1} ile barış yapıldı.  «tb.n»
+1280|Barış töresi komşulara saldırmayı yasaklıyor.
+1281|En az 3 avcı ya da bekçi gerek.
+1282|Savaşçılar daha dinleniyor ({1} gün).  «?»
+1283|{1} yağmalandı! {2} yiyecek, {3} deri{4} getirildi.  «tb.n; lf; lh; (", %d bakır" % cu) if cu > 0 else»
+1284|, {1} bakır  «cu»
+1285|savaşta öldü
+1286|{1} savaşçıları bizi püskürttü. {2} öldü.  «tb.n; ", ".join(names)»
+1287|Ticaret yolları buluşu gerek (Bakır Çağı).
+1288|Ticaret yolu zaten açık.
+1289|Önce bir pazar yeri kur.
+1290|İlişki en az Barışçıl (10) olmalı.
+1291|40 odun ve 30 taş gerek.
+1292|{1} ile ticaret yolu açıldı. Kervanlar birkaç günde bir pazar yerine gelecek.  «tb.n»
+1293|Zaten müttefikiz.
+1294|İlişki en az {1} olmalı (şimdi {2}). Hediye gönder.  «ALLY_REL; tb.rel»
+1295|40 yiyecek, 10 deri ve 2 bakır cevheri gerek.
+1296|{1} ile ittifak kuruldu! Bize akın etmezler, öteki akınlar da küçülür.  «tb.n»
+1297|Üç zafer: taş anıt, kültür ve birlik
+1298|120 kişilik kabile
+1299|180 kişilik kabile
+1300|50 000 kültür
+1301|10 reislik soy
+1302|Ellinci yıl
+1303|10 unvanlı usta
+1304|12 dikili taş
+1305|Bütün komşular müttefik
+1306|Bolluk: 3000 yiyecek, odun ve taş
+1307|Üç yıl kimse açlıktan ölmesin
+1308|Ata tapınağının dört aşaması
+1309|Üç yavru köy
+1310|Destan boyunca 10 akın püskürt
+1311|Ocak halkı
+1312|Ünlü kabile
+1313|Büyük kabile
+1314|Efsane halkı
+1315|Ulu soy
+1316|Destanların halkı
+1317|Destan başladı: {1} büyük iş kabileni bekliyor (Kabile › Durum).  «EPIC.size()»
+1318|Destan: {1}! +{2} şan.  «e.n; e.s»
+1319|Destan: {1}.  «e.n»
+1320|Kabile artık "{1}" diye anılıyor.  «epic_title()»
+1321|Birlik bozuldu: bir komşu artık müttefik değil.
+1322|Bütün komşular müttefik! Birlik bir yıl ({1} gün) bozulmazsa Birlik zaferi.  «BIRLIK_GUN»
+1323|Kabileler birliği kuruldu! Bütün komşular ocağımızın çevresinde birleşti. Birlik zaferi.
+1324|{1} ile ittifak bozuldu.  «tb.n»
+1325|{1} ticaret yolunu kapadı.  «tb.n»
+1326|Müttefik {1} armağan gönderdi: 15 yiyecek.  «tb.n»
+1327|{1} kervanı geldi ama verecek fazla malımız yok (60'tan çok odun, taş ya da yiyecek gerek).  «tb.n»
+1328|bakır
+1329|3 deri
+1330|5 deri
+1331|15 yiyecek
+1332|2 alet
+1333|4 kemik
+1334|{1} kervanı geldi: 20 {2} karşılığında {3}.  «tb.n; {"w": "odun", "s": "taş", "f": "yi; ", ".join(got)»
+1335|{1} yönde {2} kişilik bir kabile yaşıyor: {3}. Gözcülerimize göre {4} bir kabile. {5}  «buyuk(dir_word(tb.i + 0.5, tb.j + ; tb.pop; nm; TATT[tb.att].n; TATT[tb.att].d»
+1336|Hediye götür (10 yiyecek)
+1337|Uzak dur
+1338|Gözdağı ver
+1339| hediye yolladı
+1340|{1} kabilesinden gelenler kuru et ve post getirdi. Karşılık verirsek dostluk pekişir.  «nm»
+1341|Karşılık ver (8 odun)
+1342|Teşekkür et
+1343|Evlilik isteği
+1344|{1} kabilesinden bir genç, bizim ocağımıza gelin ya da damat olmak istiyor. Düğün için şölen gerekir.  «nm»
+1345|Kabul et (10 yiyecek)
+1346| tüccarları
+1347|{1} kabilesinin tüccarları yük hayvanlarıyla geldi. Bakır cevheri ve taş getirmişler.  «nm»
+1348|30 yiyecek ver, 2 bakır{1} al  «?»
+1349| ve 2 kalay
+1350|6 deri ver, 25 taş al
+1351|Takas yapma
+1352| haraç istiyor
+1353|{1} savaşçıları sınırda göründü. 20 yiyecek ve 5 deri istiyorlar; vermezsek köyü yağmalayacaklarını söylüyorlar.  «nm»
+1354|Haracı öde
+1355| yardıma geldi
+1356|{1} kabilesi zor günler geçirdiğimizi duymuş. Sırtlarında yiyecek ve su getirdiler.  «nm»
+1357|Minnetle kabul et
+1358|{1} hediyemizi kabul etti. İlişki: {2}.  «nm; tribe_rel_word(tb.rel)»
+1359|{1} bizden çekiniyor, ama bunu unutmayacaklar.  «nm»
+1360|{1} ile aramıza mesafe koyduk.  «nm»
+1361|{1} hediyesi: 15 yiyecek, 3 deri.  «nm»
+1362|{1} kabilesinden evlenip geldi.  «nm»
+1363|Düğün! {1} kabilesinden {2} aramıza katıldı.  «nm; v.name»
+1364|{1} kırıldı.  «nm»
+1365|2 bakır cevheri ve 2 kalay alındı.
+1366|2 bakır cevheri alındı.
+1367|25 taş alındı.
+1368|Haraç ödendi. {1} bir süre rahat bırakacak.  «nm»
+1369|{1} öfkelendi. Akın yakında!  «nm»
+1370|{1} yardımı: 25 yiyecek ve su.  «nm»
+1371|Kayan yıldız
+1372|Gece gökyüzünü uzun bir ışık yardı. Çocuklar korktu, yaşlılar bunun bir işaret olduğunu söylüyor.
+1373|Şaman yorumlasın
+1374|Dilek tutun ve uyuyun
+1375|Yaban arısı kovanı
+1376|Toplayıcılar yaşlı bir meşenin kovuğunda bal dolu bir kovan buldu. Arılar kızgın.
+1377|Dumanla kovanı al
+1378|Arılara dokunma
+1379|Kurt yavrusu
+1380|Avcılar annesini kaybetmiş bir kurt yavrusu buldu. Beslenirse köpek gibi bize bağlanabilir.
+1381|Yavruyu besle (5 yiyecek)
+1382|Ormana bırak
+1383|Eski bir mezar
+1384|Taş toplayanlar toprağın altında çok eski bir mezar buldu. İçinde çakmaktaşı bıçaklar ve bir boncuk dizisi var.
+1385|Eşyaları al
+1386|Saygıyla kapat
+1387|Rüya
+1388|{1} rüyasında {2} yönde gizli bir yer gördüğünü anlatıyor. Kimi güldü, kimi inandı.  «v.name if v != null else "Bir köyl; dir_word(sp.i + 0.5, sp.j + 0.5) i»
+1389|Bir köylü
+1390|uzak bir
+1391|Rüyaya inan, iz sür
+1392|Rüyadır, geçer
+1393|İkizler doğdu
+1394|Ocağımızda ikiz bebekler doğdu! Yaşlılar bunun bereket getireceğine inanıyor.
+1395|Şölen ver (10 yiyecek)
+1396|Sade bir kutlama
+1397|Balık sürüsü
+1398|Balıkçılar suyun kaynadığını gördü: büyük bir balık sürüsü kıyıya yaklaşıyor.
+1399|Herkes ağa! (bugün başka iş yok)
+1400|Balıkçılar yetsin
+1401|Kayıp yiyecek
+1402|Depodan yiyecek eksilmiş. {1}, gece {2} depo yanında gördüğünü söylüyor.  «pr[0].name; ek(pr[1].name, "i")»
+1403|Yaşlılar sorgulasın
+1404|Üstüne gitme
+1405|Kış masalı
+1406|Kar dışarıda uğulduyor. Kabile ateşin başında toplandı; yaşlılar eski avları anlatmak istiyor.
+1407|Gece boyu masal (10 yiyecek)
+1408|Erken yatın
+1409|Gezgin usta
+1410|Uzaklardan gelen bir taş ustası, deri karşılığında yeni bir yontma yolu öğretmeyi öneriyor.
+1411|Öğret (6 deri)
+1412|Yaralı yabancı
+1413|Oduncular ormanda bacağı kırık bir yabancı buldu. Konuşamayacak kadar bitkin.
+1414|Bakımını üstlen (10 yiyecek)
+1415|Yoluna gitsin
+1416|Yabancı iyileşti
+1417|Baktığımız yabancı ayağa kalktı. Adının Tamar olduğunu, {1} anlatıyor. Kalmak da istiyor, gitmek de.  «?»
+1418|{1} kabilesinden geldiğini  «tb.n»
+1419|uzak bir kabileden geldiğini
+1420|Aramıza katılsın
+1421|Halkına dönsün, selam götürsün
+1422|Ak geyik
+1423|Avcılar bembeyaz bir geyik gördü. Şaman onun ormanın ruhu olduğunu söylüyor; avcılar ise etine bakıyor.
+1424|Avlayın
+1425|Bağışlayın
+1426|Ak geyiğin armağanı
+1427|Bağışladığımız ak geyik yeniden göründü. Avcılar peşinden gidince bilinmeyen bir yere ulaştı.
+1428|Şükret
+1429|Ormanın öfkesi
+1430|Ak geyiği avladığımızdan beri köyde huzursuzluk var. Birkaç kişi ateşlendi; şaman bunun ruhların öfkesi olduğunu söylüyor.
+1431|Şaman arınma yapsın (10 yiyecek)
+1432|Geçer
+1433|Yabancı tohumlar
+1434|Bir gezgin, güneyden getirdiği iri taneli tohumları yiyecek karşılığında vermek istiyor.
+1435|Al (10 yiyecek)
+1436|Bizim tohum yeter
+1437|Yeni tohumlar filizlendi
+1438|Gezginin tohumları tarlalarda gür filizler verdi. Çiftçiler bu tohumu saklamak istiyor.
+1439|Tohumu sakla
+1440|Kayıp çocuk
+1441|{1} akşam olduğu hâlde dönmedi. Son olarak dere kenarında oynarken görülmüş.  «c.name»
+1442|Arama ekibi çıkar
+1443|Sabahı bekle
+1444|Çocuk döndü
+1445|{1} ertesi gün çıkageldi: üstü başı çamur, elinde parlak, kara bir taş. Bir mağarada saklanmış.  «str»
+1446|Sarıl ve taşı göster
+1447|Bunun için yeterli malımız yok.
+1448|Şaman yıldızı iyiye yordu: kabile umutlu.
+1449|15 bal ve petek alındı. {1} arılar soktu!  «ek(v.name, "i")»
+1450|15 bal ve petek alındı. Çocuklar sevinçten zıplıyor.
+1451|Kurt yavrusu ocağımızın köpeği oldu.
+1452|6 çakmaktaşı ve bir alet alındı. Yaşlılar bundan hoşlanmadı.
+1453|Mezar kapatıldı, üstüne taş dizildi.
+1454|İz sürenler eli boş döndü. Rüya yalnızca rüyaymış.
+1455|İkiz olarak doğdu.
+1456|İkizler kabileye katıldı.
+1457|Ağlar doldu: {1} balık!  «?»
+1458|Balıkçılar 8 balık getirdi.
+1459|Yiyecek saklarken yakalandı.
+1460|{1} yiyeceği sakladığını itiraf etti; 10 yiyecek geri geldi.  «b.name»
+1461|{1} suçsuz çıktı ve {2} çok kırıldı.  «b.name; ek(a.name, "e")»
+1462|Yiyecek kaybolmaya devam etti.
+1463|kış masalları
+1464|gezgin usta
+1465|Usta yeni yontma yolunu öğretti: 3 alet yapıldı.
+1466|Yabancıyı bir kulübeye yatırdık.
+1467|Tamar
+1468|Yaralı bulundu, iyileşince kabileye katıldı.
+1469|Tamar aramıza katıldı.
+1470|Tamar {1} kabilesine döndü. Bize minnettarlar.  «tb.n»
+1471|Tamar'ın anlattıkları
+1472|Ak geyik avlandı: 25 et, 3 ham deri. Şaman başını iki yana salladı.
+1473|Ak geyik ormana süzüldü.
+1474|ak geyiğin yolu
+1475|Arınma yapıldı. Ruhlar yatıştı.
+1476|İki köylü hastalandı.
+1477|yeni tohumlar
+1478|Arama ekibi {1} mağara ağzında buldu.  «?»
+1479|çocuğu
+1480|Gece boyu ateş yakıldı; çocuktan haber yok.
+1481|çocuğun bulduğu mağara
+1482|{1} bildikleri kabileye kaldı  «ek(v.name, "in")»
+1483|Yaşlandı; artık ağır işlere gitmiyor, bildiklerini gençlere öğretiyor.
+1484|{1} yaşlandı ({2}) ve {3} işini bıraktı; bildiklerini gençlere öğretecek.  «v.name; int(v.age); role_name(r).to_lower()»
+1485|{1} yaşlandı ({2}); bildiklerini gençlere öğretecek.  «v.name; int(v.age)»
+1486|Büyük soğuk
+1487|Kuşlar erken göçtü, hayvanların kürkü kalınlaştı. Yaşlılar çok sert bir kış geleceğini söylüyor: odun ve yiyecek biriktir!
+1488|Kurak yıl
+1489|Kar az yağdı, kaynaklar zayıf akıyor. Bu yaz büyük bir kuraklık olabilir: su biriktir, kuyu kaz.
+1490|Deprem
+1491|Hayvanlar huzursuz, kuyunun suyu bulandı. Yaşlılar yerin altından bir uğultu duyduklarını söylüyor.
+1492|Büyük göç
+1493|Ufukta çok sayıda duman yükseliyor. Kalabalık bir topluluk bu yöne geliyor.
+1494|Komşu savaşı
+1495|İki komşu kabile arasında gerginlik var; ikisi de silahlanıyor.
+1496|Güneş tutulması
+1497|Şaman göklerde bir işaret gördüğünü, güneşin yakında yutulacağını söylüyor.
+1498|Bolluk yılı
+1499|Kış ılık geçti, sürüler çoğaldı. Bu bahar bereketli olacak gibi.
+1500|{1} ile {2} arasında gerginlik var; iki kabile de silahlanıyor.  «tribe_by_id(d.a).n; tribe_by_id(d.b).n»
+1501|İşaret: 
+1502|{1} yaklaşıyor{2}  «GREAT[plan.k].n.to_lower(); (" (%d gün)" % left) if left > 0 e»
+1503| ({1} gün)  «left»
+1504|İşaretler doğru çıktı: dondurucu bir kış bastırdı. Dere taş gibi dondu, rüzgâr kulübelerin arasından ıslık çalıyor. Bu kış her zamankinden uzun sürecek ({1} gün).  «?»
+1505|Ocakları birleştir: herkes birlikte ısınsın (yakacak az gider, kabile sıkışık)
+1506|Ruhlara kurban sun (20 yiyecek, soğuk erken biter)
+1507|Dayan
+1508|Gökte tek bulut yok. Dere ince bir çizgiye döndü, toprak çatladı. Kuraklık {1} gün sürecek; su her zamankinden değerli.  «?»
+1509|Su payını kıs (az su içilir, kabile huzursuz)
+1510|Yağmur ritüeli yap (15 yiyecek)
+1511|Bekle
+1512|{1} yıkıldı! Yeniden kurulmalı.  «bname(b)»
+1513|Depremde yaralandı.
+1514|Yer sarsıldı! {1} yıkıldı.{2} Sarsıntının açtığı yarıkta parlak taşlar görülüyor.  «", ".join(names) if not names.is_e; (" %s yaralandı." % ", ".join(hurt»
+1515|Hiçbir yapı
+1516| {1} yaralandı.  «"»
+1517|Yarığı araştır
+1518|Önce yaralılara bak
+1519|Ruhları yatıştır (10 yiyecek)
+1520|Yurtlarını sel basmış {1} kişilik bir topluluk ocağımıza geldi. Yanlarında {2} yiyecek var. Hepsini almak kabileyi büyütür ama yer ve yiyecek ister; aralarında hasta olabilir.  «n; food»
+1521| Dikkat: hepsini alırsak kışa {1} yiyecek eksik kalır.  «short»
+1522|Hepsini al
+1523|Yalnız gençleri al ({1} kişi)  «?»
+1524|Yiyecek ver, uğurla (20)
+1525|{1} ile {2} savaşa tutuştu. İki kabilenin elçileri de ocağımıza gelip yardım istiyor. Kimin yanında olacağımızı unutmayacaklar.  «a.n; b.n»
+1526|{1} yardım et (15 yiyecek)  «ek(a.n, "e")»
+1527|Arabulucu ol (25 yiyecek)
+1528|Gün ortasında güneş kararmaya başladı! Kuşlar sustu, köpekler uluyor. Çocuklar ağlıyor, herkes şamana bakıyor.
+1529|Büyük ritüel yap (20 yiyecek)
+1530|Yaşlılar eski hikâyeyi anlatsın
+1531|Saklanın!
+1532|Çalılar meyveyle eğildi, sürüler her yanda. Böyle bir bahar yaşlılar bile görmedi. Bu bereket {1} gün sürecek.  «?»
+1533|Avcılar sürülerin peşine (av bol olur)
+1534|Toplayıcılar ormana (toplama hızlanır)
+1535|Bereket şenliği (10 yiyecek)
+1536|Kabile ocak başında toplandı: yakacak daha az gidiyor.
+1537|Kurban sunuldu. Şaman soğuğun erken kırılacağını söylüyor.
+1538|Kabile dişini sıktı. Yakacak ve yiyecek hızla gidecek.
+1539|Su payı kısıldı: herkes daha az içecek.
+1540|Ritüelden sonra ufukta bulutlar belirdi: kuraklık erken bitecek!
+1541|Ritüel yapıldı ama gök sessiz kaldı.
+1542|Kuraklıkla baş başayız. Sucuları artır.
+1543|Yarıktan 12 taş ve 4 çakmaktaşı çıkarıldı.
+1544|Yaralıların yaraları sarıldı.
+1545|Şaman yerin ruhunu yatıştırdı. Kabile biraz rahatladı.
+1546|Büyük göçle kabileye katıldı.
+1547| {1} hasta!  «sick_n»
+1548|Göçmenler yiyecekle uğurlandı. Adımız komşulara iyi duyuldu.
+1549|Göçmenleri geri çevirdik. Kimse bundan söz etmek istemiyor.
+1550|{1} yardımımızla kazandı ve bize minnettar. {2} bunu unutmayacak!  «win.n; los.n»
+1551|Ocağımızda barış yapıldı. İki kabile de bize saygı duyuyor.
+1552|İki kabile birbirini yıprattı. Kimse bize kızmadı ama kimse sevmedi de.
+1553|Ritüelin sonunda güneş geri geldi! Kabile şamanına hiç olmadığı kadar inanıyor.
+1554|Yaşlılar, güneşin bir kez daha yutulup geri geldiğini anlattı.
+1555|Kimse eski hikâyeyi tam hatırlamıyor; korku biraz azaldı.
+1556|Herkes kulübelere kapandı. Güneş geri geldi ama korku dağılmadı.
+1557|Avcılar sürülerin peşinde: av bol olacak.
+1558|Toplayıcılar ormana dağıldı: toplama hızlandı.
+1559|Bereket şenliği yapıldı. Ocağın başında sabaha kadar dans edildi.
+1560|Bu zaten töremiz.
+1561|Karşıt töre konmuş: {1}.  «TORE[TORE[k].x].n»
+1562|En çok {1} töre (çağ ilerledikçe artar).  «tore_max()»
+1563|Yeni töre için {1} gün daha.  «?»
+1564|Yeni töre: {1}. Ocağın başında and içildi; bu söz geri alınmaz.  «TORE[k].n»
+1565|ı
+1566|İ
+1567|aıouâeiöüî
+1568|aıouâ
+1569|ö
+1570|ü
+1571|fstkçşhp
+1572|{1} %10 hızlı  «SKN[sk].to_lower()»
+1573|bütün işler %3 hızlı
+1574|işler %3 yavaş, keyifler yerinde
+1575|herkes daha neşeli
+1576|keyifler biraz düşük
+1577|hastalanma %10 az
+1578|av %8 hızlı
+1579|etkisi yok
+1580|reisin çocuğu
+1581|en usta
+1582|en sevilen
+1583|en bilge
+1584|Kabilenin reisi oldu.
+1585|{1} reis oldu.  «v.name»
+1586|ilk reis
+1587|{1} kabilenin reisi. Reisin en iyi becerisi bütün kabileye güç verir.  «c[0][0].name»
+1588|geri dönmedi
+1589|Yaşlılar toplandı: yeni bir töre konabilir (Kabile › Kurallar).
+1590|Reisimiz {1} {2}. Kabile yeni reisini seçecek.  «v.name; why»
+1591|Reis {1} {2}.  «v.name; why»
+1592|{1} ({2}, {3} yaş{4}): {5}  «v.name; x[1]; int(v.age); (", " + TRAITS[tr].n.to_lower()) i; chief_desc(v)»
+1593|Yeni reis
+1594|{1} ocağın başında yas tutuluyor. Kabile kimin önünde eğileceğini soruyor; seçilmeyenler gücenebilir.  «?»
+1595|{1} için  «last»
+1596|Reis
+1597|kabile seçti
+1598|Reis seçilmedi; {1} gücendi.  «ek(pick.name, "e")»
+1599|{1} kabilenin yeni reisi. {2}.  «pick.name; buyuk(chief_desc(pick))»
+1600|Küsme
+1601|Küsmüş, kimseyle konuşmuyor
+1602|Öfke
+1603|Öfkeden gözü dönmüş
+1604|Ağlama
+1605|Ateşin başında ağlıyor
+1606|Kaçma
+1607|Her şeyi bırakıp ormana kaçtı
+1608|Tıkınma
+1609|Derdini yiyecekle bastırıyor
+1610|Bir eş bulmak
+1611|Bir çocuğu olsun
+1612|İşinde usta olmak
+1613|Bir şenlikte dans etmek
+1614|Ambarların dolduğunu görmek
+1615|Yeni bir kulübe yapılsın
+1616|çok gergin
+1617|biraz gergin
+1618|İçine ilham doğdu
+1619|{1} ilhamı  «ek(v.name, "in")»
+1620|{1} ilham geldi: yeni bir yol buldu (+1 bilgi).  «ek(v.name, "e")»
+1621|{1} ilham geldi: bugün iki kat çalışıyor.  «ek(v.name, "e")»
+1622|{1} her şeyden bıktı: küstü, işini bıraktı.  «v.name»
+1623|{1} öfkeden çıldırdı, taşlara vurdu.  «v.name»
+1624|{1} ona saldırdı  «v.name»
+1625|{1} öfkeyle üstüne yürüdü.  «v.name»
+1626|{1} öfkeden çıldırdı, {2} ile kavgaya tutuştu!  «v.name; o.name»
+1627|{1} çöktü; ateşin başında ağlıyor.  «v.name»
+1628|{1} her şeyi bırakıp ormana kaçtı!  «v.name»
+1629|{1} derdini yiyecekle bastırdı: {2} yiyecek yedi.  «v.name; e»
+1630|Kendini kaybetti ({1})  «CRISIS[kind].n.to_lower()»
+1631|kabileyi bırakıp gitti
+1632|Kendine geldi.
+1633|{1} kendine geldi ve işine döndü.  «v.name»
+1634|{1} onu teselli etti  «o.name»
+1635|{1} teselli etti  «ek(v.name, "i")»
+1636|{1} yanına gelip teselli etti.  «o.name»
+1637|Çocuğu {1} ile oynadı  «o.name»
+1638|Annesi ya da babasıyla oynadı
+1639|Eşi {1} ile vakit geçirdi  «o.name»
+1640|{1} ile sohbet etti  «o.name»
+1641|{1} ile eş oldu  «best.name»
+1642|{1} ile eş oldu.  «best.name»
+1643|Çocuğu {1} doğdu  «c.name»
+1644|Çocuğu {1} doğdu.  «c.name»
+1645|Kardeşi {1} doğdu  «c.name»
+1646|Annesi {1}, babası {2}.  «m.name; f.name»
+1647|{1} {2} öğrendi.  «ek(p.name, "den"); SKN[k].to_lower()»
+1648|Eşi {1} gitti
+1649|Eşi {1} öldü  «v.name»
+1650|Çocuğu {1} gitti
+1651|Çocuğu {1} öldü  «v.name»
+1652|{1} gitti
+1653|{1} öldü  «?»
+1654|Babası 
+1655|Bir hayali var: {1}.  «DREAMS[v.dr].to_lower()»
+1656|Hayali solup gitti
+1657|Hayali gerçekleşti: {1}  «DREAMS[k].to_lower()»
+1658|Hayali gerçekleşti: {1}.  «DREAMS[k].to_lower()»
+1659|{1} hayali gerçekleşti: {2}.  «ek(v.name, "in"); DREAMS[k].to_lower()»
+== giysi.gd
+1660|{1} giysi, {2} kışlık · {3} köylü  «g.st.c; g.st.get("kc", 0); g.vil.size()»
+== hakkinda.gd
+1661|26 Aralık 2026
+1662|Tasarım ve yapım
+1663|Müzik ve sesler
+1664|Ezgiler bu oyun için yazıldı. Çalgı kayıtları: Versilian Community Sample Library (kamu malı, CC0).
+1665|Oyun motoru
+1666|Godot Engine · Juan Linietsky, Ariel Manzur ve katkıda bulunanlar
+1667|Üç boyutlu modelleme
+1668|Blender
+1669|Başlık yazısı
+1670|Skranji · Font Diner. Türkçe harfler eklendi.
+1671|{1} adresine yazabilirsin.  «EPOSTA»
+1672|Google Play'deki Stone Age Village sayfasında, geliştirici iletişim bilgilerinde yazan e-posta adresine yazabilirsin.
+1673|Kısaca
+1674|Stone Age Village senden hiçbir kişisel bilgi toplamaz ve hiçbir bilgiyi geliştiriciye göndermez. Oyunda hesap, reklam, izleme ya da istatistik toplayan bir araç yoktur. Oyun internetsiz çalışır.
+1675|Kim için
+1676|Bu politika, {1} tarafından yapılan Stone Age Village: Tribe Sim oyununun Android ve tarayıcı sürümleri için geçerlidir.  «YAPIMCI]]»
+1677|Cihazında saklananlar
+1678|Köyünün kaydı, kayıt yuvaların, ayarların, miras puanın ve başarımların yalnız kendi cihazında, oyunun kendi alanında durur. Geliştirici bunları göremez.
+1679|İzinler
+1680|Android sürümünün tek izni titreşimdir; hiçbir bilgiye erişmez ve oyunun Ayarlar bölümünden kapatılır. İnternet, konum, kamera, mikrofon, rehber ya da dosyalarına erişim izni yoktur.
+1681|Yalnız sen isteyince yapılanlar
+1682|Fotoğraf kipinde Kaydet'e basarsan köyünün resmi Resimler klasörüne yazılır.
+1683|Yedek al'a basarsan kayıtların bir kod olarak panoya kopyalanır ve İndirilenler klasörüne yazılır. Bu kodda yalnız oyun kayıtların ve ayarların bulunur.
+1684|Geri yükle'ye basarsan yalnız o anda panodaki yazı ya da seçtiğin dosya okunur.
+1685|Google'ın hizmetleri
+1686|Telefonunda Google yedeklemesi açıksa Android, oyun kayıtlarını senin Google hesabına yedekleyebilir. Geliştirici bu yedeğe erişemez. Telefonunun yedekleme ayarlarından kapatabilirsin.
+1687|Oyunu Google Play'den aldığında ödemeyi Google yürütür; geliştirici kart bilgini görmez. Telefonunda kullanım ve teşhis bilgisi paylaşımı açıksa Google, çökmelerle ilgili teknik bilgiyi kimliğini belirtmeden geliştiriciye gösterebilir.
+1688|Bunlar Google'ın gizlilik politikasına bağlıdır: policies.google.com/privacy
+1689|Tarayıcı sürümü
+1690|Tarayıcı sürümü GitHub Pages üzerinde durur. GitHub, sayfayı açanların IP adresini güvenlik için kaydeder; geliştirici bu kayıtları görmez. Oyun çerez kullanmaz; kayıtların tarayıcının kendi alanında durur. GitHub'ın politikası: docs.github.com (GitHub Privacy Statement)
+1691|Çocuklar
+1692|Oyun, çocuklar dahil hiç kimseden kişisel bilgi toplamaz. Oyunda sohbet, reklam ya da oyun içi satın alma yoktur.
+1693|Saklama ve silme
+1694|Geliştiricide sana ait bir veri olmadığı için silinecek bir şey de yoktur. Uygulamayı kaldırınca cihazındaki kayıtlar silinir; tarayıcıda site verilerini temizlemek yeterlidir.
+1695|Resimler ve İndirilenler klasörlerine kaydettiğin dosyalar sende kalır, istersen kendin silersin. Google yedeğini Google hesabından silebilirsin.
+1696|Güvenlik
+1697|Oyun hiçbir bilgiyi cihazından dışarı göndermediği için kayıtların telefonunun kendi güvenliğiyle korunur. Yedek kodunu paylaşırsan alan kişi köyünü açabilir.
+1698|Değişiklikler
+1699|Bu politika değişirse yeni metin ve tarihi bu sayfada ve oyunun içinde yayımlanır.
+1700|İletişim
+1701|Gizlilikle ilgili soruların için 
+1702| Yazarsan e-posta adresin yalnız sana yanıt vermek için kullanılır.
+1703|<a href="https://policies.google.com/privacy">policies.google.com/privacy</a>
+1704|docs.github.com (GitHub Privacy Statement)
+1705|<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>
+1706|<!doctype html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Stone Age Village Gizlilik Politikası</title>\n<style>\n:root{color-scheme:light dark;--zemin:#faf5ec;--yazi:#2f261d;--soluk:#6d5d4c;--vurgu:#97500f}\n@media (prefers-color-scheme:dark){:root{--zemin:#1e1812;--yazi:#efe4d2;--soluk:#b9a88f;--vurgu:#f0a850}}\nbody{margin:0;background:var(--zemin);color:var(--yazi);font:17px/1.6 system-ui,sans-serif}\nmain{max-width:42rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}\nh1{font-size:1.8rem;line-height:1.2;margin:0 0 .25rem}\nh2{font-size:1.15rem;margin:2rem 0 .4rem;color:var(--vurgu)}\np{margin:.5rem 0;overflow-wrap:anywhere}\n.tarih{color:var(--soluk);margin:0}\na{color:var(--vurgu)}\n</style>\n</head>\n<body>\n<main>\n<h1>Stone Age Village Gizlilik Politikası</h1>\n<p class="tarih">Geçerlilik tarihi: {1}</p>\n{2}</main>\n</body>\n</html>\n  «TARIH; s»
+1707|Hakkında
+1708|Yapımcılar
+1709|Gizlilik
+1710|Lisanslar
+1711|Stone Age Village
+1712|Sürüm {1}  «ProjectSettings.get_setting("appli»
+1713|Oynadığın için teşekkürler.
+1714|Geçerlilik tarihi: 
+1715|Stone Age Village açık kaynak parçalar kullanır. Lisans metinleri, lisansların istediği gibi İngilizce asıllarıyla verilir.
+1716|Godot Engine (MIT)
+1717|Skranji yazı tipi (OFL 1.1)
+1718|Motorun kullandığı parçalar
+1719|Bu parçaların lisans metinleri
+1720|Godot Engine
+1721|Kotlin Standard Library (Android)\n© JetBrains s.r.o. and Kotlin Programming Language contributors\nLisans: Apache-2.0
+== harita_on.gd
+1722|Su
+1723|Meyve
+== ilkkis.gd
+1724|İlk kışı {1} kişi atlattı.  «g.vil.size()»
+1725|Ateşi en çok {1} besledi: {2} yakacak hazırladı.  «g.ad_no(int(y[0]), str(I.ad[y[0]]); y[1]»
+1726|Sofraya en çok {1} getirdi: {2} yiyecek.  «g.ad_no(int(f[0]), str(I.ad[f[0]]); f[1]»
+1727|Kimseyi kaybetmedik.
+1728|Bahara çıkamayanlar: {1}.  «"»
+1729|Bahara çıkamayanlar: {1} ve {2} kişi daha.  «", ".join(I.olen.slice(0, 3)); I.olen.size() - 3»
+1730|Senin kararın · {1}: “{2}”  «I.sec[0]; I.sec[1]»
+1731|{1} kişi başladık, bahara {2} kişi çıktık.  «int(I.n0); int(I.son.n)»
+== imece.gd
+1732|Kazı ve temel
+1733|Herkesin keyfi +2
+1734|Yaşlılar yeri seçti. Önce toprak kazılacak, sonra ilk taş sırası dizilecek.
+1735|Temel taşları yerine oturdu. Artık herkes akşamları burada toplanıyor; yer daha bitmeden adını aldı: Ata tapınağı.
+1736|Taş halka
+1737|Günde +6 kültür
+1738|Duvar üç sıra yükselecek, içine herkesin oturacağı bir seki dönecek.
+1739|Halka kapandı. İçeride konuşan birinin sesi, en arkadaki çocuğa kadar gidiyor.
+1740|Dikilitaşlar
+1741|Bütün işler %3 hızlı, günde +8 kültür
+1742|On büyük taş kızakla çekilip duvarın içine dikilecek: her soy için bir taş.
+1743|On taşın onu da ayakta. Her soy kendi taşını biliyor, geçerken elini sürüyor.
+1744|Ata taşları ve sunak
+1745|Her yaz Yıldız töreni, günde +10 kültür
+1746|Ortaya iki ulu taş dikilecek. Tunç uçlu kalemlerle üstlerine güneş ve geyik işlenecek.
+1747|İki ulu taş göğe bakıyor, arasında sunağın ateşi yanıyor. Komşular uzaktan dumanı görüp yola çıktı bile.
+1748|Orta
+1749|Çok
+1750|Mal
+1751|Dostluk
+1752|Bilgi
+1753|Oba
+1754|Köy
+1755|Su kıyısı
+1756|Balık ve tuz yollar.
+1757|Sazlık
+1758|Akpınar
+1759|Derebaşı
+1760|Dağ eteği
+1761|Taş ve bakır, sonraları kalay yollar.
+1762|Akkaya
+1763|Yamaçlı
+1764|Bakırtepe
+1765|Orman içi
+1766|Odun, deri ve bal yollar.
+1767|Çamlı
+1768|Meşelik
+1769|Karaorman
+1770|Açık ova
+1771|Yün ve kumaş yollar.
+1772|Yenice
+1773|Genişova
+1774|Çayırlı
+1775|{k}: ambar boş
+1776|Fareler {k} ambarını bitirmiş. {a} iki gün yürüyüp geldi, yüzü solgun: "Hasada kadar dayanacak tahıl yeter."
+1777|{k}: hastalık
+1778|{k} kulübelerinde öksürük başlamış, şifalı otları tükenmiş. {a} otçularımızın kapısında bekliyor.
+1779|{k}: fırtına
+1780|Gece kopan fırtına {k} damlarını almış. {a}: "Çocuklar açıkta yatıyor. Direk ve taş lazım."
+1781|{k}: kör baltalar
+1782|{a} kırık bir baltayla geldi. {k} yakınında iyi taş yokmuş, işler yavaşlamış.
+1783|{k}: düğün var
+1784|{a} neşeyle geldi: {k} ilk düğününü yapıyor, eski ocağından da sofraya bir şey bekliyor.
+1785|{k}: soğuk geceler
+1786|{a} titreyerek ocağın başına oturdu. {k} avı bu yıl az, postlar yetmiyor.
+1787|5×5 boş ve düz bir yer yok: biraz ağaç kes ya da yer aç
+1788|{1} eksik  «"»
+1789|tapınak bitti
+1790|iş sürüyor
+1791|{1}'nda başlar  «g.AGES[int(TAP[ev].age)»
+1792|önce yer seç
+1793|orası artık boş değil
+1794|İmece başladı: {1}. Boştaki köylüler tapınağa gidiyor.  «TAP[t.ev].n»
+1795|Köy imeceyle bir ata tapınağı kurmaya başladı.
+1796|sen durdurdun
+1797|önce tehlike geçsin
+1798|yiyecek az, imece aşı çıkmıyor
+1799|Ata tapınağı: {1} bitti.  «a.n»
+1800|Ata tapınağı · {1}/{2}  «t.ev; TAP.size()»
+1801|{1}\n+{2} kültür. {3}.  «a.b; a.k; a.p»
+1802|Ne güzel oldu!
+1803|\nSırada: {1} ({2}).  «TAP[t.ev].n.to_lower(); mal_yazi(g, TAP[t.ev].c)»
+1804|Sıradaki aşamaya başla
+1805|Biraz dinlenelim
+1806|Ata tapınağı: {1} bitti! +{2} kültür. {3}.  «a.n; a.k; a.p»
+1807|bağ +{1}  «o.bag»
+1808|ilişki +{1}  «o.rel»
+1809|{1} kültür  «o.cult»
+1810|gidecek yer yok
+1811|oraya giden kervan var
+1812|aynı anda en çok {1} kervan  «KERV_EN»
+1813|önce barış yap
+1814|köye tahıl kalmaz
+1815|{1} kişi boşta olmalı  «EKIP[b]»
+1816|{1} yoluna kervanla çıktı.  «q.n»
+1817|Kervan {1} yoluna çıktı: {2} kişi, {3} {4}. {5} gün sonra döner.  «q.n; kay.size(); n; g.RESN[r]; d»
+1818|Kervan döndü: {1} artık yerinde değil.  «x.ad»
+1819|kervanın anlattıkları
+1820|{1} kervanı döndü: {2}.  «x.ad; karsilik_yazi(g, o)»
+1821| Haydutlar yolda yükün yarısını aldı.
+1822|{1} kervanı bu kez beklemede: {2}.  «x.ad; w»
+1823|en çok {1} yavru köy olur  «KOY_EN»
+1824|köy {1} kişi olmalı (şimdi {2})  «NUF; g.vil.size()»
+1825|önce son kurulan köy Oba olsun
+1826|kışın göç edilmez
+1827|{1} genç yetişkin boşta olmalı (şimdi {2})  «GOC; n»
+1828|{1} kişi göçüp {2} ocağını yaktı. Başlarında {3} var.  «kim.size(); ad; kim[0].name»
+1829|{1} kişi yola çıktı: {2} kuruluyor! +150 kültür.  «kim.size(); ad»
+1830|{1} bize küstü: artık mal yollamıyor. Bir kervan yollarsan gönlü olur.  «q.ad»
+1831|{1} eski ocağına küstü.  «q.ad»
+1832|{1} ile barıştık, yeniden mal yollayacak.  «q.ad»
+1833|{1} büyüdü, artık bir {2}! +{3} kültür.{4}  «q.ad; SVN[sv - 1].to_lower(); 100 * sv; " Akınlarda yardıma gelecekler." i»
+1834| Akınlarda yardıma gelecekler.
+1835|{1} büyüdü: {2} oldu.  «q.ad; SVN[sv - 1].to_lower()»
+1836|{1} kervanı geldi: {2}.  «q.ad; mal_yazi(g, m)»
+1837|İmece
+1838|Boşta duran eller
+1839|Ambar dolu, köy kalabalık. Akşam ocağın başında yaşlılar aynı şeyi konuştu: bu kadar el bir araya gelirse ne yapamaz? Atalara bir tapınak, komşulara kervan, uzakta yeni bir ocak…\nKabile › İmece'den bir iş seç.
+1840|Bakalım neler var
+1841|Sonra bakarım
+1842|Ata tapınağı
+1843|Yıldız töreni
+1844|Yılın en kısa gecesi. Güneş iki ulu taşın tam arasından doğacak. Bütün köy hazır, komşuların yolu da buraya düşebilir.
+1845|Komşuları da çağıralım (120 yiyecek)
+1846|Kendi aramızda (30 yiyecek)
+1847|{1} · yavru köyümüz  «q.ad»
+1848|Yolla ({1})  «mal_yazi(g, m)»
+1849|Yarısını yolla ({1})  «mal_yazi(g, yr)»
+1850|Bu kez olmaz
+1851|Sofraya koyacak yiyecek yok; tören sessiz geçti.
+1852|Güneş iki taşın arasından doğdu. +{1} kültür{2}.  «250 if n == 0 else 100; ", bütün komşularla ilişki +12" if»
+1853|, bütün komşularla ilişki +12
+1854|Ata tapınağında Yıldız töreni yapıldı.
+1855|bunu unutmayacak (bağ +14)
+1856|teşekkür etti (bağ +4)
+1857|{1} kendi başının çaresine bakacak (bağ −14).  «q.ad»
+1858|Yaşlılar burayı beğendi. İlk aşama: {1} ({2}). Boştaki köylüler çalışır.  «TAP[0].n.to_lower(); mal_yazi(g, TAP[0].c)»
+1859|{1}. {2} {3} kişi ve {4} gider.  «TIP[m.tip].n; TIP[m.tip].d; GOC; mal_yazi(g, KOY_C)»
+1860|{1} kişi çalışıyor.  «calisan(g)»
+1861|Duruyor: {1}.  «w]»
+1862|Köyün ortak eseri. Her yaz burada Yıldız töreni yapılır.
+1863|{1}/{2} aşama bitti. Sırada: {3} ({4}).{5}  «ev; TAP.size(); TAP[ev].n.to_lower(); mal_yazi(g, TAP[ev].c); "" if w2 == "" else " %s." % g.buy»
+1864|{1} · {2} kişi · bağ {3}.{4}  «SVN[int(m.sv) - 1]; int(m.n); roundi(m.bag); " Bize küs: kervan yolla." if m.ko»
+1865| Bize küs: kervan yolla.
+1866| {1} gün sonra {2} yollar.  «maxi(1, int(m.mal) - g.day); mal_yazi(g, sevk(g, m))»
+1867|{1} kişi boşta: Kabile › İmece'den {2}.  «bs; "ata tapınağına başla" if g.imece.»
+1868|ata tapınağına başla
+1869|tapınağın sıradaki aşamasını başlat
+1870|Köy kalabalık: Kabile › İmece'den yeni bir köy kurmaya aile yolla.
+1871|Ambarda {1} tahıl birikti: Kabile › İmece'den komşuya kervan yolla.  «int(g.st.ta)»
+== imece_pen.gd
+1872|{1} kişi çalışıyor  «Game.Ime.calisan(g)»
+1873|{1}/{2} aşama  «ev; T.size()»
+1874|Köyün ortak eseri bitti. Her yaz Yıldız töreni yapılır; istersen komşular da gelir.
+1875|Bitince: {1}, +{2} kültür.  «T[ev].p; T[ev].k»
+1876|Sürdür
+1877|Ara ver
+1878|Yer göster
+1879|Aşamayı başlat
+1880|Haritada göster
+1881|Kervan
+1882|{1} kervan döndü  «int(g.imece.kn)»
+1883|{1} yolunda: {2} kişi, {3} {4} · {5}  «x.ad; x.m.size(); x.n; g.RESN[x.r]; "dönüyor" if x.gel else "%d gün so»
+1884|dönüyor
+1885|{1} gün sonra döner  «maxi»
+1886|Son sefer olsun
+1887|Fazla malı komşuya götürüp karşılığını getirir. Henüz komşu bulunmadı: haritanın köşelerine izci yolla.
+1888|Kime
+1889|Yük
+1890|Tahıl
+1891|Ne kadar
+1892|İstenen
+1893|Getirir: {1}.  «Game.Ime.karsilik_yazi»
+1894|{1} boştaki köylü gider, {2} gün sürer. Yolda soygun olasılığı %{3}.  «Game.Ime.EKIP[kb]; Game.Ime.gunu(g, q); th»
+1895|Yola çıkar
+1896|Dönünce yine gitsin
+1897|Yavru köyler
+1898|{1} · {2} · {3} kişi  «q.ad; Game.Ime.SVN[int(q.sv) - 1]; int(q.n)»
+1899|Bağ
+1900|Bize küs: kervan yolla, gönlünü al.
+1901|{1} gün sonra: {2}.  «maxi(1, int(q.mal) - g.day); Game.Ime.mal_yazi(g, Game.Ime.sevk»
+1902|Göster
+1903|{1} genç yetişkin göçüp yeni bir ocak yakar. Köy büyüdükçe mal yollar, akınlarda yardıma gelir, arada senden destek ister.  «Game.Ime.GOC»
+1904|Nereye? Seçince yer haritada görünür.
+== ipucu.gd
+1905|Yakacak
+1906|Ocakta düz odun yanmaz. Odunlukta baltacı odunu yarar: 1 odun 2 yakacak olur. Yemek ve kış ısısı yakacak ister.
+1907|Deri ve giysi
+1908|Avdan ham deri gelir. Önce Deri germe yerinde işlenir, sonra Dikimevinde giysi olur. Giysisiz köylü kışın üşür.
+1909|Kuru et
+1910|Çiğ et ve balık çabuk kokar. Çardakta kurutulursa hiç bozulmaz, kışa saklanır.
+1911|Yabani ot
+1912|Kuru ot
+1913|Otçu otları toplayıp kurutur, şifacı hastayı otla kesin iyileştirir. Kışın ot yetişmez: önceden topla.
+1914|Alet ve silah
+1915|Kemik, odun
+1916|Alet
+1917|Aletler bütün işleri hızlandırır, eskidikçe yenisi yapılır. Avcı ve bekçiler silahını da atölyeden alır.
+1918|Tarladan tahıl gelir, Öğütme taşında un, Fırında ekmek olur. 4 tahıldan 6 yiyecek çıkar. İki bina da gerekir.
+1919|Saman
+1920|Süt, et
+1921|Çoban keçi ve koyunu ağıla getirir, her gün sağar ve kırkar. Kışın saman yerler, saman tahıl hasadından kalır. Çevresine çit çek.
+1922|Kule oku
+1923|Odun, kemik
+1924|Kuledeki bekçinin oku sayılıdır. Ok atölyede yapılır, kuleye taşınır. Oku biten kulede "!" çıkar.
+1925|Kışlık
+1926|Yün ya da deri
+1927|Dikişçi 2 yünden ya da 3 deriden kışlık diker. Giyen sert kışta da üşümez, karda yavaşlamaz.
+1928|Kumaş
+1929|Keten, pamuk
+1930|Keten ya da pamuk ek (tohumu tüccarda). Lifi Dokuma tezgâhında kumaş, Dikimevinde giysi olur; deri savaşçılara kalır.
+1931|Öküzlü saban
+1932|Bizon
+1933|Bol tahıl
+1934|Saban hasadı artırır. Ağılda yer varsa çoban bir bizon alıştırır; saban öküzle çekilince artış iki katına çıkar.
+1935|Bakır
+1936|Bakır uç
+1937|Cevheri taşçılar bulunan yataktan kazar, tüccar da satar. Döküm ocağı 1 cevher ve 2 yakacaktan 3 külçe çıkarır; uçlar ve zırh külçe ister.
+1938|Ticaret
+1939|Komşular
+1940|Önce Pazar yeri kur. Sonra Kabile › Komşular'dan dost bir köyle ticaret yolu aç: kervanlar düzenli mal getirir.
+1941|Bakır cevheri
+1942|Tunç uç
+1943|Döküm ocağı bakırla kalayı birlikte eritir. Kalay tüccardan, tüccar komşudan ve seferden gelir.
+1944|Yerdeki mallar
+1945|Av, yıkıntı
+1946|Yığın
+1947|Mallar yerde yığın kalır, boştaki köylüler ve avcılar depoya taşır. Depo doluysa yerde bekler, et iki günde kokar: yeni depo kur.
+== iskele.gd
+1948|İskele kıyıdan suya uzanır: kayasız bir kıyıya, önü açık suya dokun.
+1949|{1} kayıkla açıldı, dolu dolu döndü.  «v.name»
+== istek.gd
+1950|Uzun bir gündü, herkes aç. Bu akşam büyük bir sofra kuralım.
+1951|Akşam ocak başında büyük sofra kuruldu.
+1952|Kulübelerin içi çamur oluyor. Yere kütük döşeyelim.
+1953|Kulübelerin zemini kütükle döşendi.
+1954|Rüzgâr çatıları söktü. Yeni dal gerek.
+1955|Çatılar yenilendi, artık damlamıyor.
+1956|Yağmur duvar diplerini oyuyor. Çevresine taş dizelim.
+1957|Duvar dipleri taşla örüldü.
+1958|Geceler çok karanlık. Kapıların önünde de ateş yakalım.
+1959|O gece her kapının önünde ateş yandı.
+1960|Kuru otun üstünde üşüyoruz. Altımıza post serin.
+1961|Çocuklar artık post üstünde uyuyor.
+1962|Su taşımaktan yorulduk. Her eve bir küp düşsün.
+1963|Evlere birer su küpü dağıtıldı.
+1964|Dizlerim soğukta sızlıyor. Biraz ot kaynatalım.
+1965|Yaşlılar için ot kaynatıldı.
+1966|Uzağa gidenler aç dönüyor. Yanlarına kuru et verelim.
+1967|Yola çıkanların heybesine kuru et kondu.
+1968|Gençler kemikten kolye dizmek istiyor.
+1969|Herkesin boynunda yeni bir kolye var.
+1970|Ekmek kokusu geldi mi uyuyamıyoruz. Bize de çörek yapın.
+1971|Çocuklar sıcak çöreği elden ele dolaştırdı.
+1972|Kovanda bal var, tadına bakmadık daha.
+1973|Çocukların eli yüzü bal oldu.
+1974|Kışın yer çok soğuk. Yataklara yün dolduralım.
+1975|Yataklar yünle dolduruldu.
+1976|Kapı aralığından rüzgâr giriyor. Kumaş örtü asalım.
+1977|Kapılara kumaş örtü asıldı.
+1978|Kapıya bakır çan asalım, gelen giden belli olsun.
+1979|Kapılardan çan sesi geliyor.
+1980|Koşacak yerimiz yok, hep ayak altındayız. Bize bir oyun yeri yapın.
+1981|Gece yolumuzu göremiyoruz. Köye bir meşale dikelim.
+1982|Köy hep toz toprak. Bir çiçeklik yapalım, içimiz açılsın.
+1983|Yolda soluklanacak yer yok. Bir oturma kütüğü koyalım.
+1984|Uzaktan gelen buranın kimin köyü olduğunu bilsin. Bir bayrak dikelim.
+1985|Avcılığımızı herkes görsün. Köyün girişine boynuzlu direk dikelim.
+1986|Atalarımızı unuttuk. Onlara bir totem dikelim.
+1987|Kuyunun başında sıra bitmiyor. Bir kuyu daha kazalım.
+1988|Üst üste yatıyoruz. Yeni bir kulübe kuralım.
+1989|{1} bir şey istiyor: {2}. Başındaki balona dokun.  «v.name; ne(g, q)»
+1990|önce kurulmalı
+1991|{1} {2} daha gerek  «gerek(q) - elde(g, q); g.RESN[q.r]»
+1992|köylü
+1993|İsteğim karşılandı
+1994|İsteği karşılandı: {1}.  «ne(g, q)»
+1995|{1} {2} isteği yerine geldi, köy sevindi. +1 bilgi.  «MAL[q.k].o if not yapi else "%s ha; g.ek(ad, "in")»
+1996|{1} hazır.  «ne(g, q)»
+1997|İsteğime kulak asılmadı
+1998|İsteği karşılanmadı: {1}.  «ne(g, q)»
+1999|{1} boynunu büktü: bu kez olmadı.  «v.name»
+2000|{1} boşuna bekledi: {2} verilmedi. Köy buna içerledi.  «v.name; ne(g, q).to_lower()»
+== istek_pen.gd
+2001|Köyün istekleri
+2002|Köylü
+2003|{1}{2} gün bekler.  «"" if w == "" or q.b != "" else Ga; Game.Ist.kalan(g, q)»
+2004|{1} kur  «Game.BD[q.b].name»
+2005|Ver · 
+2006|Olmaz
+== kart.gd
+2007|kişi
+2008|kulübe
+2009|buluş
+2010|akın savuldu
+2011|İlk kışımız
+2012|{1}. yıl, {2} · {3}  «g.day / (g.SDAYS * 4) + 1; str(g.SEASONS[g.season()]).to_lowe; g.AGES[g.age]»
+== keyif.gd
+2013|acı anılar
+2014|güzel anılar
+2015|{1} çeşit yemek  «g.cesit»
+2016|tek çeşit yemek
+2017|hasat zamanı
+2018|son olaylar
+2019|inanç yapıları
+2020|süsler
+2021|sönük ocak
+2022|gömülmeyen ölüler
+2023|Üzen: {1}.  «"»
+2024|Sevindiren: {1}.  «"»
+2025|Keyif: ortalama {1}  «roundi»
+2026| Köy iyi güne alıştı (−{1}): yeni bir şey sevindirir.  «roundi»
+== kisi.gd
+2027|Kaya
+2028|Öner
+2029|Papatya
+2030|Küçük
+2031|Uzun
+2032|Sarı
+2033|Kara
+2034|Ak
+2035|Genç
+== kisoyun.gd
+2036|Kardan adam yaptı
+2037|Çocuklar kardan adam yaptı.
+== kopru.gd
+2038|Burada zaten köprü var.
+2039|Köprü suyun üstüne kurulur: derenin dar bir yerine dokun.
+2040|Burada köprü işe yaramaz: iki yan zaten yürüyerek birleşiyor.
+2041|Su burada çok geniş: köprü en çok {1} kare uzanır, iki ucu da kayasız kıyıya basmalı.  «COK»
+== kuleok.gd
+2042|Atölyede kule için ilk ok demeti bağlandı. Bekçi ya da boştaki bir köylü kuleye taşır.
+2043|{1} kulede ok bitti:   «n»
+2044|Kulenin oku bitti: 
+2045|atölyede {1} ok var, taşıyacak boş biri gerek.  «int(g.st.ok)»
+2046|İşçiler'den alet ustası ver, ok yapsın.
+2047|ok için {1} gerekli.  «y»
+2048|alet ustası yeni ok yapacak.
+2049|{1} / {2} ok{3}  «int(b.ok); YER; " · atölyede %d ok" % int(g.st.ok)»
+2050| · atölyede {1} ok  «int(g.st.ok)»
+== maden.gd
+2051|Bakır cevheri kazıyor
+2052|Obsidyen koparıyor
+2053|Tuz topluyor
+2054|{1} yataktan ilk yükü getiriyor: {2}.  «v.name; g.RESN[y.r]»
+== main.gd
+2055|Çıkmak için geri tuşuna bir daha bas. Oyun kaydediliyor.
+2056|Açık harita: sis yok, oyun kaydedilmez.
+2057|Kayıtlı köyün açılamadı. Dosyası silinmedi, saklandı. Kayıt yuvandan ya da yedeğinden devam edebilirsin.
+2058|Son kayıt yarım kalmıştı; köyün bir önceki kayıttan açıldı.
+2059|Deneme
+2060|Kızıl Kaya
+2061|İlk kulübe.
+2062|İlk av.
+2063|Orta Taş Çağı başladı.
+2064|Bora reis oldu.
+2065|1. kış geride kaldı: 9 kişi, kayıp yok.
+2066|Reis Bora yaşlılıktan öldü.
+2067|Ayla reis oldu.
+2068|Dondurucu kış: köy hazırdı, kayıpsız atlatıldı.
+2069|2. kış geride kaldı: 17 kişi, 1 kayıp.
+2070|Cilalı Taş Çağı başladı.
+2071|Eski Pınar
+2072|Kartın resmini görmek için deneme.
+2073|Tamam
+2074|Yaşlı Ata
+2075|Bir mamut avladı.
+2076|Bugünün hedefi: 
+2077|~{1} kişi doyurur · yılda ~{2} {3}  «inf.feeds; inf.year; "tahıl" if Game.EKIN[fekin].get("t»
+2078|yılda ~{1} kişiye giysi\nHasatta ~{2}, yılda ~{3} lif  «inf.lif_y / 2; inf.lif; inf.lif_y»
+2079| · yılda ~{1} yiyecek  «inf.year»
+2080| (sulanırsa)
+2081|Tarla {1}×{2} · {3}\nBedel: {4} odun, {5} tohum · {6} çiftçi  «r.size.x; r.size.y; ver; inf.cost; inf.seed; inf.farmers»
+2082|Tarla {1}×{2} · {3}\n{4} kare kalkar, {5} odun yerde kalır{6}  «r.size.x; r.size.y; ver; inf.gone; Game.Yik.kucul_odun(g, view.fr_fg,; " · bedel %d odun" % inf.cost if i»
+2083| · bedel {1} odun  «inf.cost»
+2084|{1} ağaç/çalı  «inf.trees»
+2085|{1} kaya  «inf.rocks»
+2086|\nKöşeden çek: dışa büyür, içe küçülür.
+2087|\nKöşesinden çek: boyu. İçinden sürükle: yeri.
+2088|\n{1} tohumu az ({2}): bir kısmı ekilir, hasatta tohum artar.  «Game.EKIN[fekin].n; g.seeds(fekin)»
+2089|Kur
+2090|Alanı köşelerinden çek, içinden sürükleyip taşı.
+2091|Sökülmekten vazgeçilecek: {1}  «o.ad»
+2092|Alanda sökülecek yapı yok.
+2093|Yıkılacak: {1}{2}\n{3}  «o.ad; "\nGeri dönecek: " + g2 if g2 != "; "Köylüler söker, malzemesini yerde»
+2094|\nGeri dönecek: 
+2095|Köylüler söker, malzemesini yerden taşır.
+2096|Alanda yıkılacak yapı yok.\n
+2097|Kaldır
+2098|Yık
+2099|{1} yapı yerinde kalacak.
+2100|{1} yapı sökülecek: boştaki köylüler gelir.  «n»
+2101|{1}: alanın bir köşesine, sonra karşı köşesine dokun  «?»
+2102|Kesme yasağı (ağaç kesilmez)
+2103|Toplama alanı (toplayıcılar önce buraya gider)
+2104|Silinecek bölgenin içine dokun
+2105|Duvarın bir parçasına dokun: orası kapı olur
+2106|Suyun kıyısına dokun
+2107|Mavi yer su altında kalır, yeşil yer kuru kalır
+2108|{1} için karelere art arda dokun  «Game.BD[k].name»
+2109|Gideceği yere dokun
+2110|Yeni yere dokun
+2111|Derenin dar bir yerine dokun
+2112|Patika için karelere art arda dokun
+2113|Su kenarında bir kareye dokun
+2114|Çit için karelere art arda dokun
+2115|{1} için bir kareye dokun  «Game.BD[k].name»
+2116| Art arda dokunarak çiz.
+2117|Parmağınla sürükle, sonra Kur
+2118|binayı sürükleyip yeni yerine götür, sonra Kur
+2119|Su kenarına sürükle, sonra Kur
+2120|tıkla
+2121|Kaydet
+2122|Kapat
+2123|Köy kartı
+2124|Paylaş
+2125|Köy kartı indirildi.
+2126|Fotoğraf indirildi.
+2127|Fotoğraf {1} klasörüne kaydedildi.  «?»
+2128|Pictures
+2129|Resimler
+2130|Kamera (DCIM)
+2131|Fotoğraf kaydedilemedi: telefon klasöre yazmaya izin vermedi. Ekran görüntüsü alabilirsin.
+2132|Bilinmeyen yer · izci gönderip keşfet
+2133|çocuk
+2134|boşta
+2135|\nTakıldı: 
+2136|\nAç
+2137|{1} kabilesi · {2} · {3} kişi\nİlişki: {4} · dokun: Kabile paneli  «tb.n; Game.TATT.get(tb.att, {}).get("n",; int(tb.pop); g.tribe_rel_word(int(tb.rel))»
+2138|Akıncı kampı · tehlikeli\nDokun: saldırı ya da silah başı
+2139|Gezgin tüccar · dokun: takas
+2140|Geyik\nAvcıların sevdiği av: et ve deri verir
+2141|Köpek\nKöyü korur, kurtlara havlar
+2142|Kurt\nTehlikeli: köylülere saldırır. Avcılar ve kule korur
+2143|Ayı\nÇok tehlikeli: avcıları topla
+2144|Akıncı reisi
+2145|Akıncı\nKöyü yağmalamaya geldi: Silah başı!
+2146|{1}\nEvcil: ağılda  «nm»
+2147|{1}\nÇoban ağıla götürüp evcilleştirebilir  «nm»
+2148|ürkek, yaklaşınca kaçar
+2149|2 avcı gerekir
+2150|{1} et  «P.meat»
+2151|{1}\nSökülecek  «bs»
+2152|{1}\nGüçlendiriliyor: {2}  «bs; Game.BD[b.dg].name.to_lower()»
+2153|{1}\nYükseltiliyor  «bs»
+2154|{1}\nİnşa ediliyor: %{2}  «bs; mini(99, int(b.prog / g.work_of(b)»
+2155|\nBugün kalan su: {1} / {2}  «int(b.get("wy", 0)); g.well_yield()»
+2156|\nYakacak: {1} / {2}  «int(g.st.yk); Game.Odun.yer(g)»
+2157|\nŞifalı ot: 
+2158|Şifalı ot: {1}\nOtçular toplar, şifacı hastalara verir  «Game.Sifa.AD[q.k].to_lower()»
+2159|Ağaç\n{1} odun  «o.amt»
+2160|Kesilmiş ağaç\nZamanla yeniden büyür
+2161|Kaya\n{1} taş  «o.amt»
+2162|Yabani {1}\n{2} tane · toplayınca tohum da gelir  «Game.EKIN[o.to].n.to_lower(); o.amt»
+2163|Meyve çalısı\n{1} meyve  «o.amt»
+2164|Akarsu\nSucular su alır, balıkçılar balık tutar
+2165|Göl\nSucular su alır, balıkçılar balık tutar
+2166|Sığ geçit\nAkarsuyun yürünerek geçilen yeri
+2167|Kayalık tepe\nYürümek yavaş, bina kurulmaz, bol kaya
+2168|Çayır\nBina kurmaya uygun boş yer
+2169|Bölge silindi.
+2170|Burada bölge yok.
+2171|Şimdi karşı köşeye dokun
+2172|{1} çizildi ({2}×{3}).  «"Kesme yasağı" if z.k == "nocut" e; z.i1 - z.i0 + 1; z.j1 - z.j0 + 1»
+2173|Kesme yasağı
+2174|Toplama alanı
+2175|Malzeme bitti, çizim durdu.
+2176|Oyunun yeni sürümü indi: sayfayı kapatıp açınca gelir.
+2177|Oyun kaydedilemedi! Telefonda boş yer kalmamış olabilir. Son sağlam kayıt duruyor.
+2178|Boş
+2179|Bozuk kayıt
+2180|{1}Gün {2} · {3} kişi · {4} · {5}  «(str(d.ad) + " · ") if str(d.get("; int(d.get("day", 0)) + 1; d.get("vil", []).size(); Game.SCEN.get(sc, Game.SCEN[""]).n; _tarih(str(d.get("saved_at", "")))»
+2181|Açılamayan eski köyün kurtarıldı: Kayıtlar, {1}. yuva.  «k»
+2182|Henüz yedeklenecek bir köyün yok.
+2183|Yedek panoya kopyalandı{1}. Bir mesaja ya da nota yapıştırıp sakla.  «?»
+2184| ve İndirilenler'e yazıldı ({1})  «name»
+2185| Geçmiş mevsimler yalnız dosyada.
+2186| Geçmiş mevsimler sığmadı.
+2187|Yedek indirildi ve panoya kopyalandı ({1}). {2}  «name; "Geçmiş mevsimler yalnız dosyada; »
+2188|Geçmiş mevsimler yalnız dosyada; dosyayı sakla.
+2189|Güvenli bir yerde sakla.
+2190|Bu, bu oyunun yedeği değil.
+2191|Yedek kodu bozuk ya da eksik.
+2192|{1}gün {2}, {3} kişi  «(str(d.ad) + " · ") if str(d.get("; int(d.get("day", 0)) + 1; d.get("vil", []).size()»
+2193|Yedekteki köy: {1}.{2}  «_koy_ozet(a); "" if ui.ilk_acilis and ui.acilis_»
+2194| Şimdiki köyün Kayıtlar › Geçmişe dön'de saklanır.
+2195|{1}. yuva: {2}{3}  «k; _koy_ozet(y); " (eldekinin yerine geçer)" if Kay»
+2196| (eldekinin yerine geçer)
+2197|Geçmişe dön: {1} kayıt (boş yerlere eklenir, eldekiler silinmez)  «gc»
+2198|Miras puanı, başarımlar ve ayarlar da yedekteki gibi olur.
+2199|Yedekteki oyun kaydı okunamadı.
+2200|Şimdiki köyün saklanamadı, telefonda boş yer kalmamış olabilir. Hiçbir şey değişmedi.
+2201|Köy geri geldi: {1}  «_koy_ozet(gd)»
+2202|Yedek yazılamadı: telefonda boş yer kalmamış olabilir.
+2203|eldeki duruyor
+2204|boş kaldı
+2205|{1}. yuva yedekte yoktu, {2}  «k; elde»
+2206|{1}. yuva yedekte bozuk, {2}  «k; elde»
+2207|{1}. yuva yazılamadı (yer kalmamış olabilir), {2}  «k; elde»
+2208|{1}. yuva geri geldi: {2}  «k; _koy_ozet(yd)»
+2209|Geçmişe dön: {1} kayıt geldi  «n.geldi»
+2210|Geçmişe dön: kayıtlar zaten burada
+2211|{1} geçmiş kayda yer yoktu, eldekiler duruyor  «n.yer»
+2212|{1} geçmiş kayıt yedekte bozuk  «n.bozuk»
+2213|{1} geçmiş kayıt yazılamadı (yer kalmamış olabilir)  «n.yazilamadi»
+2214|Yedeği geri yükle
+2215|Geri yükle
+2216|Yedek dosyası
+2217|Dosyayı açıp içindeki kodu kopyala, sonra "Panodaki koddan geri yükle"ye bas.
+2218|Tekrar hoş geldin!
+2219|Başarım kazanıldı: {1} · {2}  «a.name; a.d»
+== odunluk.gd
+2220|ilk yakacak yarıldı
+2221|Baltacı ata, odun yarsın.
+2222|Odunluğun yapımı bitince odun yarılır: inşaatçı bırak.
+2223|Düz odun yanmaz: hemen Odunluk kur.
+2224|Odunluk hazır değil: yapımı bitince odun yarılır. Boşta inşaatçı bırak.
+2225|Odunluk yok: düz odun yanmaz. İnşa › Köy'den Odunluk kur, baltacı odunu yakacağa çevirsin.
+2226|Yakacak az: {1} gerek, {2} var. {3} odun daha topla.  «isi; int(g.st.yk); maxi(1, odun_gerek(g, isi) - int(g»
+== orman.gd
+2227|ilk fidan dikildi
+2228|{1} büyük ağaç · {2} fidan · {3} kütük. İşaretli alanda ormancı diker ve keser; fidan {4} günde ağaç olur  «b1; f1; ag.size() - b1 - f1; ceili(20.0 / (BOY * g.GU))»
+== oyku.gd
+2229|Boz Kartal
+2230|Gökırmak
+2231|Kara Meşe
+2232|Taş Ocak
+2233|Ulu Çınar
+2234|Sarı Vadi
+2235|Yaban Kazı
+2236|Kuzey Işığı
+2237|Alaca Dağ
+2238|Göçmen Turna
+2239|Yedi Kamış
+2240|Akça Tepe
+2241|{1} kişi ilk ateşi yaktı.  «g.vil.size()»
+2242|nüfus 
+2243|Köy {1} kişi oldu.  «why.get_slice(" ", 1)»
+2244|{1}. kış geride kaldı: {2} kişi{3}.  «g.day / (g.SDAYS * 4); g.vil.size(); ", %d kayıp" % k if k > 0 else ", »
+2245|, {1} kayıp  «k»
+2246|, kayıp yok
+2247|Kabile ilk ateşini yaktı.
+2248|Reis {1} öldü.  «c.n]»
+2249|{1}, {2} kişi. Öykü bundan sonra gün gün yazılıyor.  «g.AGES[g.age]; g.vil.size()»
+2250|{1}. yıl, {2}  «gun / (g.SDAYS * 4) + 1; str(g.SEASONS[(gun / g.SDAYS) % 4]»
+2251|{1} · {2} gün\n  «g.kabile(); g.day + 1»
+2252|\n\nStone Age Village
+== oyku_pen.gd
+2253|Öyküyü kopyala
+2254|Köyün öyküsü panoya kopyalandı.
+2255|{1}: köyün öyküsü  «g.kabile()»
+2256|Köyün öyküsü
+2257|Yalnız büyük anlar
+2258|Küçük anları da göster
+2259|{1}. yıl  «?»
+2260|Kuruluştan bugüne {1} an.  «n»
+2261|Bir ad yaz
+== saga.gd
+2262|Kayıp ocak
+2263|Yarım gerdanlık
+2264|Su kıyısında yarısı kopmuş bir gerdanlık bulundu. {y} görünce sustu, sonra anlattı: buz yıllarında kabile ikiye ayrılmış, öteki yarısı dağların ardına yürümüş.
+2265|İzlerini sürelim
+2266|Kopuk gerdanlığın öteki yarısını aramaya karar verdik.
+2267|Eski ize kafile gönder
+2268|Geçmiş geçmişte kalsın
+2269|Yarım gerdanlığı toprağa gömdük, izini sürmedik.
+2270|Soğuk ocak
+2271|Kafile sönmüş bir ocak buldu. Taşları bizimki gibi dizilmiş. Külün altında çocuk oyuncakları var; ayak izleri dağa doğru gidiyor. Onlara nasıl seslenelim?
+2272|Tepede büyük bir duman yakalım
+2273|Tepede günlerce duman yaktık.
+2274|Duman için 120 odun taşı
+2275|Kayalara işaret bırakalım
+2276|Yol boyunca kayalara ocağımızın işaretini çizdik.
+2277|İşaretler için 40 kültür kazan
+2278|Uzaktan bir yanıt
+2279|Ufukta ince bir duman yükseldi. İki gün sonra üç yorgun yolcu geldi, birinin boynunda gerdanlığın öteki yarısı var. Kışları ağır geçmiş, çocukları aç.
+2280|Kayalardaki işaretlerin yanına yenileri çizilmiş! İki gün sonra üç yorgun yolcu geldi, birinin boynunda gerdanlığın öteki yarısı var. Kışları ağır geçmiş, çocukları aç.
+2281|Yanlarına erzak verelim
+2282|Aç kardeşlerimize erzak yolladık.
+2283|Erzakı kardeş ocağa götür
+2284|Önce onları görelim
+2285|Kardeş ocağı kendi gözümüzle görmek istedik.
+2286|Kardeş ocağa kafile gönder
+2287|Kardeş ocak
+2288|Kardeş ocağın reisi Umay kafileyi ateşinin başına oturttu. Sözü kısaydı: "Biz azaldık. Ya sizin ocağınıza geliriz ya da iki ocak yan yana yanar. Siz söyleyin."
+2289|Gelin, tek ocak olalım
+2290|Umay'ın halkını ocağımıza çağırdık.
+2291|Kardeşler için kulübe kur
+2292|İki ocak, tek soy
+2293|İki ocağın yan yana yanmasına karar verdik.
+2294|Kardeşlik şöleni için 4 av getir
+2295|Gerdanlık tamam
+2296|Umay ve yanındakiler eşyalarını sırtlayıp geldi. {y} iki yarım gerdanlığı aynı ipe dizdi. Buz yıllarından beri ilk kez bütün soy tek ateşin başında.
+2297|Şölende iki ocağın halkı yan yana oturdu. {y} iki yarım gerdanlığı aynı ipe dizdi. Umay söz verdi: iyi günde de kötü günde de dumanımız dumanınızı görecek.
+2298|Ateşe birlikte odun atalım
+2299|Umay'ın halkı aramıza katıldı. Gerdanlık tamamlandı.
+2300|Kardeş ocak haritada yanmaya devam ediyor; ara sıra armağan yolluyorlar.
+2301|Kara Pençe
+2302|Gecenin sesi
+2303|Üç gecedir karanlıktan aynı kükreme geliyor. Bu sabah kulübelerin arasında el ayasından büyük pençe izleri vardı. Çocuklar ona Kara Pençe adını taktı.
+2304|İzlerin peşine düşelim
+2305|Kara Pençe'nin izlerini sürmeye karar verdik.
+2306|Pençe izlerine kafile gönder
+2307|Ateşleri büyütüp bekleyelim
+2308|Geceleri ateşleri büyüttük, nöbet tuttuk.
+2309|Gece ateşleri için 130 odun ayır
+2310|İki yeşil göz
+2311|Kara Pençe'yi gördüler: tek kulağı kopuk, yaşlı bir dişi mağara aslanı. İnine et taşıyordu. İçeriden incecik sesler geliyordu; yavruları var.
+2312|Tuzak kuralım, bu iş bitsin
+2313|Kara Pençe için tuzak kurmaya karar verdik.
+2314|2 kurt çukuru kaz
+2315|Tuzak için 140 odun ayır
+2316|Köyün dışına et bırakalım
+2317|Kara Pençe'ye köyün dışında pay ayırdık.
+2318|Aslanın payı için 3 av getir
+2319|Boş çukur
+2320|Çukurların çevresinde dolaşmış ama hiçbirine basmamış. En yaşlı avcı başını salladı: "Bizi bizden iyi tanıyor. Onu inine kadar sürmek gerek."
+2321|Ateşle sürelim
+2322|Kara Pençe'yi ateşle dağa sürdük.
+2323|Avcıları inin ağzına gönder
+2324|Sabırla izleyelim
+2325|Günlerce pusuda bekledik.
+2326|Yaralı yavru
+2327|Kara Pençe eti alıp gitti, köye yaklaşmadı. Bugün toplayıcılar yavrularından birini kayaların arasına sıkışmış buldu. Ağlıyor; anası uzakta olamaz.
+2328|Kurtarıp inine götürelim
+2329|Yaralı yavruyu kurtardık.
+2330|Yavruyu inine götür
+2331|Yarasını saralım, sonra götürelim
+2332|Yavruyu köyde iyileştirdik.
+2333|İnin ağzında
+2334|Yaşlı aslan inin ağzında dikildi. Arkasında yavruları var, kaçmıyor. {u} mızrağını kaldırdı ve herkese baktı. Karar senin.
+2335|Avı bitirin
+2336|Kara Pençe inin ağzında son kez kükredi.
+2337|Avcılar ustalaşsın: 4 av getir
+2338|Mızrakları indirin
+2339|Son anda mızrakları indirdik, Kara Pençe'yi bağışladık.
+2340|Bu geceyi duvarlara çiz: 50 kültür kazan
+2341|Yavru koşup anasına sokuldu. Yaşlı aslan kafileye uzun uzun baktı. Kimse kıpırdamadı. Sonra başını çevirdi ve inine girdi. {u} fısıldadı: "Bizi tanıdı."
+2342|Payını her yıl bırakalım
+2343|Kara Pençe'ye her yıl pay bırakmaya söz verdik.
+2344|Söz verilen pay: 3 av getir
+2345|Bu geceyi duvarlara çizelim
+2346|Aslanla karşılaştığımız geceyi duvarlara çizdik.
+2347|Duvar resimleri için 50 kültür kazan
+2348|Sessiz bekçi
+2349|Kışın ilk kurt sürüsü köye yaklaştı. Karanlıktan o eski kükreme geldi ve kurtlar dağıldı. Kara Pençe artık bizim sınırımızda dolaşıyor.
+2350|Kara Pençe'nin postu
+2351|Büyük kara post av kulübesine asıldı. Gençler ona dokunmadan ava çıkmıyor. Yavruları da {u} dağın ötesine kendi eliyle bıraktı.
+2352|Karanlığa bir pay et bırakın
+2353|Kara Pençe sınırımızın sessiz bekçisi oldu. Kurtlar daha seyrek geliyor.
+2354|Avcıların şarkısını söyleyin
+2355|Kara Pençe'nin postu avcılara güç veriyor.
+2356|El izleri
+2357|Duvardaki eller
+2358|{c} oynarken kayaların arasında bir oyuk bulmuş. Duvarı yüzlerce kırmızı el iziyle dolu. En alttaki küçük elin serçe parmağı yok. {y} duyunca elini arkasına sakladı: onun da yok.
+2359|Meşale yakıp içeri girelim
+2360|El izleriyle dolu oyuğu aramaya çıktık.
+2361|El izli mağaraya kafile gönder
+2362|Eskilerin yerine dokunmayalım
+2363|Mağaranın ağzına taş dizip eskileri rahat bıraktık.
+2364|Boyanın anlattığı
+2365|Meşale ışığında resimler sıraya girdi: önce bir köy, sonra kabaran bir ırmak, kaçan insanlar, en sonda üstünde filiz çizili bir taş. {y} titreyen elini küçük izin üstüne koydu. Tam oturdu.
+2366|Filizli taşı arayalım
+2367|Mağaradaki filizli taşın peşine düştük.
+2368|Filizli taşa kafile gönder
+2369|Önce biz de elimizi basalım
+2370|Eskilerin yanına kendi el izlerimizi bastık.
+2371|El izleri için 40 kültür kazan
+2372|Taşın altı
+2373|Filizli taşın altından ağzı kille sıvanmış bir çömlek çıktı, içi tohum dolu. Kilin üstünde küçük bir el izi daha var. Bunu saklayan, bir gün bulunmasını istemiş.
+2374|Boyamız kuruyunca {c} bağırdı: eski ellerin hepsi aynı yöne bakıyor! O yönde filiz çizili bir taş, altında da ağzı kille sıvanmış bir çömlek vardı. İçi tohum dolu.
+2375|Tohumu kendi tarlamıza ekelim
+2376|Eskilerin tohumunu tarlamıza ektik.
+2377|Eskilerin tohumuyla 3 hasat kaldır
+2378|Yarısını komşulara verelim
+2379|Eskilerin tohumunu komşu ocaklarla paylaştık.
+2380|Tohum şöleni için 100 yiyecek ayır
+2381|Eksik parmak
+2382|{y} sonunda anlattı: "Irmak taştığı gece anam beni bu mağaradan sırtında çıkardı. Parmağımı o gece kaybettim. Bana hep 'iz bırak ki geri dönebilesin' derdi." Ateşin başında kimse konuşmadı.
+2383|Mağarayı yeniden boyayalım
+2384|Solmuş el izlerini aşı boyasıyla tazeledik.
+2385|Aşı boyası şarkıları: 60 kültür kazan
+2386|Anasının adına taş dizelim
+2387|Mağaranın ağzına anaların taşını diktik.
+2388|Anaların taşı için 90 taş ayır
+2389|Yeni eller
+2390|Bütün köy mağarada toplandı. En yaşlısından en küçüğüne herkes elini boyaya batırıp duvara bastı. {y} sona kaldı; kendi izini anasının izinin yanına koydu.
+2391|Bütün köy mağarada toplandı, tohum verdiğimiz komşular da geldi. Herkes elini duvara bastı; artık orada üç ocağın eli var. {y} kendi izini anasının izinin yanına koydu.
+2392|Doğan her çocuğun elini de basalım
+2393|Her doğan çocuğun eli mağaranın duvarına basılıyor. Kimse unutulmuyor.
+2394|Gölgenin yolu
+2395|{c} dikili taşın gölgesine her sabah bir çakıl koymuş. Çakıllar yıl boyunca aynı yayı çizip geri dönmüş. Şaman heyecanlandı: "Güneşin bir yolu varsa bir evi de olmalı."
+2396|Güneşe taştan bir ev kuralım
+2397|Güneş için taştan bir halka kurmaya karar verdik.
+2398|Halkanın yerini kazıklarla işaretle
+2399|Taşlar tarlada işe yarar
+2400|Halkadan vazgeçtik, taşları tarlaya taşıdık.
+2401|Hangi taş?
+2402|Kazıklar çakıldı, ipler gerildi. Şimdi taş gerek. Yakındaki gri kaya bol. Ama {y} çocukken uzak bir yamaçta vurunca çınlayan mavi taşlar gördüğünü söylüyor.
+2403|Yakındaki gri kaya yeter
+2404|Halka için gri kayaları seçtik.
+2405|Halka için 220 taş ayır
+2406|Çınlayan mavi taşları bulalım
+2407|Uzak yamaçtaki mavi taşların peşine düştük.
+2408|Mavi taş yamacına kafile gönder
+2409|Yürüyen taşlar
+2410|Taşların en küçüğü bile on kişiden ağır. Ustalar kızak ve yağlı kütük istiyor. Gençler ise omuz omuza verip çekmek istiyor, şarkısını bile yapmışlar.
+2411|Kızak ve kütük yapın
+2412|Taşları kızaklarla yürüttük.
+2413|Dolgu için 240 taş ayır
+2414|Hep birlikte çekelim
+2415|Taşları şarkı söyleyerek omuz omuza çektik.
+2416|Taş çekme şarkıları: 80 kültür kazan
+2417|Meraklı komşular
+2418|Taşların yürüdüğünü duyan uzak ocaklardan insanlar geldi. Kimi ip getirmiş kimi yiyecek. Biri sordu: "Güneş hepimize doğuyor. Bizim de bir taşımız olabilir mi?"
+2419|Halka herkesindir
+2420|Halkaya bütün komşular birer taş koydu.
+2421|Halkada 2 ritüel yap
+2422|Bu halka soyumuzundur
+2423|Halkayı yalnız kendi soyumuz için diktik.
+2424|İlk ışık
+2425|Yılın en uzun gününde herkes karanlıkta bekledi. Güneş tam iki taşın arasından doğdu, ışığı ortadaki sunağa düştü. {c} fısıldadı: "Eve geldi."
+2426|Yılın en uzun gününde herkes karanlıkta bekledi. Güneş tam iki taşın arasından doğdu; ısınan mavi taşlar tek tek çınladı. {c} fısıldadı: "Eve geldi."
+2427|Güneşi selamlayın
+2428|Taş halka tamamlandı. Her gün kültür veriyor.
+2429|Taşların şarkısını dinleyin
+2430|Çınlayan taş halka tamamlandı. Her gün bol kültür veriyor.
+2431|Eriyen buz
+2432|Yaz ortasında soğuk su
+2433|Yazın ortasında dere buz gibi ve bulanık akıyor. Sucular suyun her gün bir parmak yükseldiğini söylüyor. {y} dağa baktı: "Koca kış eriyor."
+2434|Suyun başına gidelim
+2435|Soğuk suyun kaynağını aramaya çıktık.
+2436|Buz duvarına kafile gönder
+2437|Dere yolunu bilir
+2438|Yükselen suyu kendi hâline bıraktık.
+2439|Buzun ardındaki göl
+2440|Vadinin başında dev bir buz duvarı var. Ardında ucu görünmeyen bir göl birikmiş, duvar çatırdıyor. Bir gün yıkılacak ve bütün o su vadiye inecek.
+2441|Suya yeni bir yol kazalım
+2442|Suyu köyden uzağa çevirmek için kanal kazdık.
+2443|Kanal desteği için 240 odun ayır
+2444|Erzakı yükseğe taşıyalım
+2445|Erzakı yüksekteki yeni depoya taşıdık.
+2446|Yeni bir depo kur
+2447|Çatırtı
+2448|Gece dağdan gök gürültüsü gibi bir ses geldi ama gökte bulut yoktu. Buz duvarı yerinden oynadı. Zaman azalıyor, köy korku içinde.
+2449|Herkes işe koşsun
+2450|Gece gündüz çalıştık.
+2451|Set için 240 taş ayır
+2452|Dağın ruhunu yatıştıralım
+2453|Dağın ruhu için törenler yaptık.
+2454|Dağ için 2 ritüel yap
+2455|Su geliyor
+2456|Duvar şafakta yıkıldı. Kahverengi bir dağ gibi gelen su bizim yatağımıza döndü ve köyün yanından gürleyerek geçti. Kimsenin burnu kanamadı. Şimdi vadide yeni bir göl var.
+2457|Duvar şafakta yıkıldı. Su vadiyi bastı ama erzak yüksekteydi, herkes tepeye yetişti. Sular çekilince geride kapkara, yumuşacık bir toprak kaldı.
+2458|Balçığı tarlalara serelim
+2459|Selin getirdiği kara toprağı tarlalara serdik.
+2460|Kara topraktan 6 hasat kaldır
+2461|Yeni göle balık bırakalım
+2462|Yeni göle ağlarla balık taşıdık.
+2463|Yeni gölde 30 balık tut
+2464|Yeni toprak
+2465|Buz geride çıplak bir vadi bırakmıştı. Bu bahar orada ilk otlar bitti. {y} kara toprağı avucunda ufaladı: "Kış, borcunu ödedi."
+2466|Yeni göl
+2467|Bu bahar yeni göl balıkla kaynıyor. Turnalar bile yolunu değiştirip kıyısına kondu. {y} güldü: "Kış, borcunu ödedi."
+2468|Toprağa teşekkür edin
+2469|Kara toprak tarlalarımızı bereketlendirdi.
+2470|Suya teşekkür edin
+2471|Buzun bıraktığı göl balıkla doldu.
+2472|Sessiz çoban
+2473|Sırttaki kaval
+2474|Alacakaranlıkta sırtın üstünden bir kaval sesi geldi. Yanında yirmi keçiyle bir genç köyün dışında durdu. Kim olduğunu sorduk, nereden geldiğini sorduk. Yanıt vermedi, yalnız çaldı.
+2475|Ateşe çağıralım
+2476|Konuşmayan çobanı ateşimize çağırdık.
+2477|Çoban ve sürüsü için 90 yiyecek ayır
+2478|Sessiz çoban sabah olmadan gitti, ezgisi köyde kaldı.
+2479|Konuşan ezgiler
+2480|Günlerdir tek söz etmedi ama {c} fark etti: her ezgi bir şey söylüyor. Biri su, biri kurt, biri ana demek. Dün gece sabaha kadar aynısını çaldı: kurt, kurt, ana.
+2481|Geldiği yere gidelim
+2482|Sessiz çobanın geldiği yere kafile yolladık.
+2483|Sırtın ardına kafile gönder
+2484|Ezgilerin dilini öğrenelim
+2485|Çocuklar çobanın ezgilerini tek tek öğrendi.
+2486|Ezgileri öğrenirken 70 kültür kazan
+2487|Adı Alaz
+2488|Öğrendiğimiz ezgilerle sorduk, o da çalarak anlattı. Adı Alaz. Kurtlar ağılı basmış; anası "sürüyü kurtar" deyip onu yollamış. Üç gün arkasına bakmadan yürümüş.
+2489|Yıkık ağıl
+2490|Kafile sırtın ardında yıkılmış bir ağıl buldu, kapısında kırık bir kaval asılıydı: anasının kavalı. Genç onu görünce ilk kez ağladı. Kavalın üstüne bir ad kazınmıştı: Alaz.
+2491|Sürüsüne bizde ağıl yapalım
+2492|Alaz'ın keçilerine köyde yer açtık.
+2493|Alaz'ın sürüsü için ağıl kur
+2494|Ağıl için 150 odun ayır
+2495|Kurtların peşine düşelim
+2496|Alaz'ın kurtlarına karşı ava çıktık.
+2497|Kurtların yolunu kesmek için 5 av yap
+2498|Kurt gecesi
+2499|Kurtlar kokuyu alıp geldi. Alaz çitin önüne çıktı ve o ezgiyi çaldı. Keçiler tek ses çıkarmadan dizildi. Kurtlar uzun uzun dinledi, sonra dönüp gitti. Kimse nefes almıyordu.
+2500|Bu ezgiyi çocuklara öğretsin
+2501|Alaz kurt ezgisini çocuklara öğretti.
+2502|Kurt ezgisi: 90 kültür kazan
+2503|Her gece bir ateş yakıp dinleyelim
+2504|Geceleri ağılın yanında ateş yakıp Alaz'ı dinledik.
+2505|Ağıl ateşi için 170 odun ayır
+2506|İlk söz
+2507|Bir sabah {c} kavalı ters tutup üfledi. Çıkan sese bütün köy güldü. Alaz da güldü ve herkesin duyduğu ilk sözünü söyledi: "Öyle değil. Bak."
+2508|Kal, çobanımız ol
+2509|Alaz
+2510|Sürüsüyle geldi, köyün çobanı oldu.
+2511|Alaz köyde kaldı. Sürülerimiz artık onun kavalıyla yürüyor.
+2512|Yol senin, kapımız açık
+2513|Alaz sürüsüyle yola çıktı. Her mevsim uğrayıp yün ve peynir bırakıyor.
+2514|Yeşil alev
+2515|{c} ateşe bir taş attı ve alev yeşile döndü. Sabah külün içinde parmak kadar, güneş renginde bir damla vardı: bakır! Hem de tüccarın getirdiğinden parlak.
+2516|Bu taşı nereden buldun?
+2517|Yeşil alevli taşın geldiği yeri aramaya çıktık.
+2518|Yeşil taş yamacına kafile gönder
+2519|Damlayı saklayalım, yeter
+2520|Yeşil alevin peşine düşmedik, bakır damlasını sakladık.
+2521|Dağın karnı
+2522|Yamaçta kol kalınlığında yeşil bir damar var ve dağın içine iniyor. İçerisi dar ve karanlık. {u} çıraklarına bakıp düşünüyor.
+2523|Destek dikip derine inelim
+2524|Dağın içine ahşap destekli bir galeri açtık.
+2525|Galeri desteği için 320 odun ayır
+2526|Yüzeyden sabırla toplayalım
+2527|Damarı yüzeyden, acele etmeden işledik.
+2528|Yamacı açmak için 320 taş taşı
+2529|Yabancı dökümcü
+2530|Uzak bir ülkeden Daru adında yaşlı bir dökümcü geldi. Elleri yanık izi dolu. "Taşınız iyi, ocağınız kötü" dedi. "Beni kış boyu doyurun, bildiğimi öğreteyim."
+2531|Göçük
+2532|Galeride bir gürültü koptu, içeride iki çırak kaldı. Tam o sırada yoldan geçen Daru adlı yaşlı bir dökümcü sepetini attı ve kazmaya koştu. Çıraklar kurtuldu; Daru kalıp bildiğini öğretmek istiyor.
+2533|Kış boyu soframız onun
+2534|Daru kış boyu ocağımızda kaldı.
+2535|Daru'nun öğrettikleri: 150 kültür kazan
+2536|Çalışan doyar, bizimle taş taşısın
+2537|Daru bizimle omuz omuza çalıştı.
+2538|Yeni ocak için 340 taş ayır
+2539|Ustanın sırrı
+2540|Daru hastalandı. {u} başucunda oturuyor. Yaşlı adam son sırrını fısıldadı: ocağa üflenen havanın yolu. "Bunu saklarsanız zengin olursunuz. Paylaşırsanız hatırlanırsınız."
+2541|Bütün komşulara öğretelim
+2542|Daru'nun sırrını bütün komşularla paylaştık.
+2543|Daru'nun anısına 3 ritüel yap
+2544|Sır bizim ocağımızda kalsın
+2545|Daru'nun sırrını kendimize sakladık.
+2546|Büyük ocak için 360 odun ayır
+2547|Daru'nun ocağı
+2548|Bahar geldi, Daru'nun ocağı ilk kez yandı. Alev önce yeşil, sonra beyaz oldu. Çıraklar kalıba dökülen bakırı görünce sustu. Ustanın el izi hâlâ ocağın kilinde duruyor.
+2549|İlk baltaya adını verin
+2550|Daru'nun sırrı bizde kaldı. Bütün ustalar biraz daha hızlı çalışıyor.
+2551|Daru'nun öğrettiği komşular bize ara sıra bakır yolluyor.
+2552|Büyük su
+2553|Uğuldayan kabuk
+2554|Tüccar giderken {c} için küçük bir kabuk bıraktı. Kulağa tutunca içinden hiç susmayan bir su sesi geliyor. "Akarsuyun bittiği yerden" demiş. Kimse akarsuyun bittiğini duymamıştı.
+2555|O suyu görmeye gidelim
+2556|Akarsuyun bittiği yeri görmeye karar verdik.
+2557|Büyük sal için 300 odun ayır
+2558|Kabuk çocuğun oyuncağı olsun
+2559|Kabuğu çocuklara bıraktık, yola çıkmadık.
+2560|Kim gidecek?
+2561|Sal suyun kenarında hazır, direğine çizgili bir bez gerildi. Gençler hazırlanmaya başladı bile. Ustalar ise akıntıyı bilen biri olmadan gitmenin delilik olduğunu söylüyor.
+2562|Gençler gitsin, dünya onların
+2563|Büyük suya gençleri yolladık.
+2564|Yol azığı için 220 yiyecek ayır
+2565|Ustalar gitsin, geri dönsünler
+2566|Büyük suya deneyimli ustaları yolladık.
+2567|Yola çıkış
+2568|Azık sala yüklendi. Bütün köy yolcularla birlikte suya kadar yürümek istiyor. {y} hepsinin alnına aşı boyası sürdü ki su onları tanısın.
+2569|Hep birlikte uğurlayalım
+2570|Yolcuları bütün köy uğurladı.
+2571|Yolcuları salın yanına götür
+2572|Şafakta sessizce gitsinler
+2573|Yolcular şafakta sessizce yola çıktı.
+2574|Haber yok
+2575|On dört gün geçti, akarsudan yalnız boş dallar geliyor. Yolcuların çocukları her akşam kıyıya iniyor. Köy umudunu diri tutmak istiyor.
+2576|Kıyıda her gece ateş yakalım
+2577|Dönüş yolunu bulsunlar diye kıyıda ateş yaktık.
+2578|Kıyı şarkıları: 120 kültür kazan
+2579|Ruhlara seslenelim
+2580|Yolcular için ritüeller yaptık.
+2581|Yolcular için 3 ritüel yap
+2582|Denizi görenler
+2583|Sal akşamüstü göründü, hepsi üstünde! Yüzleri tuzdan bembeyaz. Bir suyun gökle birleştiğini, balıkların kulübeden büyük olduğunu anlattılar. Kimse inanmadı, herkes dinledi.
+2584|Sal akşamüstü göründü, hepsi üstünde! Giden gençler başka insanlar olmuş. Bir suyun gökle birleştiğini, balıkların kulübeden büyük olduğunu anlattılar. Kimse inanmadı, herkes dinledi.
+2585|Her kış anlatsınlar
+2586|Denizi görenler her gün yeni bir şey anlatıyor. Kültürümüz büyüyor.
+2587|Kabukları herkese dağıtın
+2588|Herkesin boynunda bir deniz kabuğu var. Köy daha neşeli.
+2589|Güneş taşı
+2590|Boş araba
+2591|Çayırda bir tüccar arabası duruyor. Yükü yerinde ama öküzü yok, insanı yok. Tekerleğin altından bal renginde bir taş çıktı; içinde kanatları açık bir sinek uyuyor.
+2592|Sahibini arayalım
+2593|Boş arabanın sahibini aramaya çıktık.
+2594|Boş arabaya kafile gönder
+2595|Yükü alıp köye dönelim
+2596|Sahipsiz arabanın yükünü aldık. Kimse bununla övünmedi.
+2597|İki iz
+2598|Arabadan iki iz çıkıyor. Biri koşan ayaklar, ormana giriyor. Öteki on kişinin ağır adımları, tepeye çıkıyor. {u} toprağı yokladı: ikisi de üç günlük.
+2599|Koşanın izini sürelim
+2600|Ormana kaçan ayak izlerinin peşine düştük.
+2601|Ormanı tararken 4 av getir
+2602|Tepeyi uzaktan gözleyelim
+2603|Tepedekileri günlerce uzaktan gözledik.
+2604|Gözcü ateşleri için 220 odun ayır
+2605|Ağaçtaki tüccar
+2606|Tüccar Miro'yu bir meşenin tepesinde bulduk, aç ve öfkeliydi. "Güneş taşı taşıyanı soyuyorlar" dedi, sonra sesi kısıldı: "Kızım onların elinde."
+2607|Tepedeki kamp
+2608|Tepede bir haydut kampı var: on adam, köşede eli bağlı bir kız. Dönüşte yolda babası Miro'ya rastladık. "Güneş taşımızı istiyorlar" dedi. "Kızım onların elinde."
+2609|Kızı yiyecekle geri alalım
+2610|Miro'nun kızı için haydutlarla pazarlık ettik.
+2611|Kurtulmalık olarak 260 yiyecek ayır
+2612|Gece kampı basalım
+2613|Haydut kampını gece bastık.
+2614|Haydut kampına kafile gönder
+2615|Avuçtaki ışık
+2616|Kız sağ salim köyde. Avucunu açtı: içinde yumruk kadar bir güneş taşı var. "Bunun için peşimizdeydiler" dedi. "Fırtınadan sonra kuzey kıyısına vuruyor. Arabamız olsa yine gideriz."
+2617|Kampı ses çıkarmadan bastık, haydutlar silahlarını bırakıp kaçtı. Kız avucunu açtı: içinde yumruk kadar bir güneş taşı. "Bunu hiç bulamadılar" dedi gülerek. "Arabamız olsa kıyıya yine gideriz."
+2618|Arabanızı onaralım, borcunuz yok
+2619|Miro'nun arabasını karşılıksız onardık.
+2620|Miro'nun arabası için 260 odun ayır
+2621|Onarırız ama payımızı isteriz
+2622|Arabayı onardık, güneş taşlarından pay istedik.
+2623|Güneş taşı yolu
+2624|Araba yeniden yola çıktı. Miro giderken köyün girişine bir direk dikti, tepesine bir güneş taşı bağladı. "Bunu gören tüccar bilsin" dedi. "Burada insan var."
+2625|Araba yeniden yola çıktı. Miro payımızı sayıp bıraktı, elini uzatmadan gitti. Kızı ise dönüp baktı ve avucundaki son taşı çocuklara attı.
+2626|Yolunuz açık olsun
+2627|Tüccarlar güneş taşı asılı direği biliyor. Köye daha sık uğruyorlar.
+2628|Taşları kapıların üstüne asalım
+2629|Kapıların üstünde güneş taşları parlıyor. Her gün kültür veriyor.
+2630|Uyanan dağ
+2631|Ilık dere
+2632|Dere günlerdir ılık akıyor, balıklar yüzeye vuruyor. Geceleri uzaktaki dağın tepesi kızarıyor. {y} dedesinden duymuş: "Dağ uyanınca gök kararır, tarla susar."
+2633|Dağa gözcü yollayalım
+2634|Uyanan dağa gözcü yolladık.
+2635|Dağın eteğine kafile gönder
+2636|Dağlar insanla uğraşmaz
+2637|Dağı kendi hâline bıraktık. Haftalarca kül kokusuyla uyuduk.
+2638|Dağın nefesi
+2639|Yamaçta toprak ayak yakıyor, çatlaklardan çürük yumurta kokan duman çıkıyor. {u} kulağını dağa dayadı. "İçinde bir şey yürüyor" dedi. "Az vaktimiz var."
+2640|Çatıları destekleyip kalalım
+2641|Kül yağmuruna karşı çatıları destekledik.
+2642|Çatı desteği için 420 odun ayır
+2643|Çocuklarla yaşlıları uzağa alalım
+2644|Çocuklarla yaşlıları kül yağmayan bir vadiye götürdük.
+2645|Vadidekiler için 380 yiyecek ayır
+2646|Kara kar
+2647|Öğle vakti gök karardı. Kar gibi kül yağdı, çatılar inledi ama dayandı. {c} avucuna alıp üfledi: "Kar bu, ama kuru." Kimse gülmedi. Tarlalar gri bir örtünün altında.
+2648|Öğle vakti gök karardı, kar gibi kül yağdı. Köyde yalnız sağlam olanlar kaldı; çatıları gece gündüz kürüdüler. Çocuklar uzaktan bakıp soruyor: "Ev hâlâ orada mı?" Tarlalar gri.
+2649|Külü tarlalardan kürüyelim
+2650|Günlerce tarlalardan kül kürüdük.
+2651|Külün altından 5 hasat kurtar
+2652|Dağ için taş dikip susmasını dileyelim
+2653|Dağa dönük taşlar dikip susmasını diledik.
+2654|Dağa dönük taşlar için 380 taş ayır
+2655|Kül içindekiler
+2656|Dağın eteğindeki ocaklardan insanlar geliyor, saçları kül beyazı. Aralarında dostlarımız da var, eskiden kavga ettiklerimiz de. İçeri girmiyorlar, köyün kıyısında bekliyorlar.
+2657|Herkese yer var
+2658|Külden kaçan herkesi köye aldık.
+2659|Külden gelenler için 2 kulübe kur
+2660|Azık verip yola koyalım
+2661|Külden kaçanlara azık verip yola koyduk.
+2662|Gidenlerin ardından: 150 kültür kazan
+2663|Siyah toprak
+2664|Yağmurlar külü toprağa karıştırdı. İlk ekin diz boyu değil, bel boyu çıktı. Dağ sustu, tepesi yeniden kar tuttu. {y} toprağı avuçlayıp güldü: "Yaktığı kadar da doyurdu."
+2665|Dağa teşekkür edelim
+2666|Dağ sustu. Külüyle yumuşayan toprakta tarla işi hızlandı.
+2667|Sofrayı bütün ocaklara açalım
+2668|Dağın külünden kaçıp geldi, köyde kaldı.
+2669|Külden gelenler artık bizden. Kara toprak hepimizi doyuruyor.
+2670|5 günde bir armağan yollar
+2671|avcılar %6 hızlı
+2672|kurtlar %25 seyrek gelir
+2673|günde +3 kültür
+2674|Çınlayan taş halka
+2675|günde +5 kültür
+2676|Kara toprak
+2677|tarla işi %6 hızlı
+2678|Buzun gölü
+2679|balıkçılar %10 hızlı
+2680|Daru'nun sırrı
+2681|Daru'nun çırakları
+2682|8 günde bir bakır ve deri yollar
+2683|günde +6 kültür
+2684|Deniz kabukları
+2685|herkesin keyfi +2
+2686|El izleri mağarası
+2687|5 günde bir +1 bilgi
+2688|Alaz'ın kavalı
+2689|çobanlar %15 hızlı, kurtlar %15 seyrek
+2690|Alaz'ın yolu
+2691|5 günde bir yün ve yiyecek bırakır
+2692|Güneş taşı direği
+2693|tüccar kafilesi daha sık uğrar
+2694|Güneş taşları
+2695|günde +4 kültür
+2696|Dağın külü
+2697|tarla işi %10 hızlı
+2698|Sönmüş ocak
+2699|Pençe izleri
+2700|Kara Pençe'nin ini
+2701|Kazıklı meydan
+2702|Mavi taş yamacı
+2703|Buz duvarı
+2704|Yeşil taş damarı
+2705|Büyük sal
+2706|El izli mağara
+2707|Filizli taş
+2708|Miro'nun arabası
+2709|Haydut kampı
+2710|Dumanlı yamaç
+2711|Yavru köy
+2712|En yaşlımız
+2713|Küçük bir çocuk
+2714|Ustamız
+2715|Kardeş ocaktan armağan geldi: +{1} {2}.  «n; "yiyecek" if r == "f" else "deri"»
+2716|mağaradaki el izleri
+2717|Alaz sürüsüyle uğradı: +3 yün, +12 yiyecek.
+2718|Daru'nun çırakları selam yolladı: +1 bakır, +4 deri.
+2719|Bütün köy hikâye işine el verdi: iş yarıya indi.
+2720|{1} · bölüm {2}/{3}  «s.n; int(g.saga.c) + 1; s.ch.size()»
+2721|Kardeş ocaktan geldi.
+2722|Şarkı ve resimlerle an: {1} kültür kazan  «?»
+2723|Ortak sofra için 80 yiyecek ayır
+2724|Hikâye: {1}.  «tk.ad»
+2725|Kafile yoldan döndü. Tehlike geçince sabah yeniden çıkacak.
+2726|Hikâye işi tamam: {1}.  «g.saga.tk.ad»
+2727|gidilecek yer yok
+2728|kafile yolda
+2729|sağlam iki yetişkin gerek
+2730|{1} için yola çıktı.  «bul(g.saga.k)»
+2731|oraya yol yok
+2732|{1} kişilik kafile {2}yola çıktı: {3}.  «n; "yeniden " if g.saga.tk.has("don"); YER[s.hk][0]»
+2733|Kafile vardı: {1}.  «YER[s.hk][0]»
+2734|Hikâyenin devamı yakında.
+2735|Kafile yolda.
+2736|En çok {1} yetişkin gider, varınca döner.  «KISI]»
+2737|Umay'ın halkının ocağı. Dumanı dumanımızı görüyor.
+2738|Karanlıkta iki yeşil göz parlıyor. Yaklaşmadan geçmek en iyisi.
+2739|Güneşin evi. Yılın en uzun günü tam iki taşın arasından doğar.
+2740|Koca kıştan kalan son buz. Önünde küçük bir göl var.
+2741|Yeşil alevin taşı buradan çıkıyor.
+2742|Denizi gören sal. Çocuklar üstünde oynuyor.
+2743|Duvarında bütün köyün elleri var. Her doğan çocuk buraya getiriliyor.
+2744|Tepesinde güneş taşı asılı direk. Uzak tüccarlar yolu buradan buluyor.
+2745|Toprağı hâlâ ılık. Dağ uyuyor.
+2746|Hikâyemizin geçtiği bir yer.
+== sefer.gd
+2747|Bilinmeyen diyar
+2748|Kimsenin gitmediği topraklar. Yeni yerler, yeni insanlar, yeni bilgiler.
+2749|Buzlu kuzey
+2750|Büyük sürülerin yurdu. Bol deri, kemik ve kuru et getirir ama tehlikelidir.
+2751|Dağların ardı
+2752|Çakmaktaşı, bakır, sonraları kalay. Yol dik, taş ağır.
+2753|Sıcak güney
+2754|Tohum, şifalı ot ve bal. Yolu uzun ama güvenli.
+2755|Tuz ve deniz kabuğu. Dönenlerin anlattıkları kültürü büyütür.
+2756|Kar köprüsü
+2757|Önlerine derin bir yarık çıktı, üstünde yalnız ince bir kar köprüsü var. {a} "Tek tek geçersek tutar" diyor.
+2758|Tek tek geçsinler
+2759|Köprü tuttu, yolun kısasından gittiler.
+2760|Çevresinden dolansınlar (+1 gün)
+2761|Yarığın çevresinden dolanıyorlar.
+2762|Yolda bir yabancı
+2763|{a} çalıların arasında ayağı kırık bir yabancı buldu. Günlerdir aç, dilini kimse bilmiyor.
+2764|Sırtlayıp getirsinler (+1 gün)
+2765|Yabancıyı sırtlayıp yola devam ettiler.
+2766|Yiyecek bırakıp geçsinler
+2767|Yanına yiyecek ve su bırakıp yola devam ettiler.
+2768|Büyük izler
+2769|Karda kulübe kapısı kadar ayak izleri var. {a} yakında bir mamut sürüsü olduğundan emin.
+2770|Peşine düşsünler
+2771|İzlerin peşine düştüler.
+2772|Uzağından geçsinler
+2773|Rüzgârı arkalarına alıp uzaktan geçtiler.
+2774|Uzakta bir ateş
+2775|Gece karşı yamaçta bir ateş gördüler. Başında oturanlar şarkı söylüyor. {a} yanlarına gitmek istiyor.
+2776|Ateşlerine otursunlar
+2777|Yabancıların ateşinde yeni şeyler öğrendiler.
+2778|Sessizce geçsinler
+2779|Ateşi söndürüp karanlıkta sessizce geçtiler.
+2780|Geniş ırmak
+2781|Önlerini geniş, hızlı bir ırmak kesti. Geçit yok, karşı kıyı güçlükle görünüyor.
+2782|Sal yapsınlar (+1 gün)
+2783|Kütükleri bağlayıp karşıya geçtiler.
+2784|Yüzerek geçsinler
+2785|Suya girdiler, hepsi karşıya çıktı.
+2786|Resimli mağara
+2787|Fırtınadan kaçarken duvarları el izleriyle dolu bir mağaraya girdiler. İzlerin en eskisi atalarımızdan yaşlı.
+2788|Kendi ellerini de bassınlar
+2789|Duvara kabilemizin el izlerini bıraktılar.
+2790|Resimleri iyice öğrensinler
+2791|Duvardaki av resimlerini akıllarına yazdılar.
+2792|Arı vadisi
+2793|Kayalıkların yüzü kovan dolu, bal aşağı damlıyor. {a} şimdiden ot topluyor, duman yapacak.
+2794|Balı alsınlar
+2795|Duman işe yaradı, kaplar balla doldu.
+2796|Çevredeki otları toplasınlar
+2797|Arılara dokunmadan şifalı ot topladılar.
+2798|Çekilen su
+2799|Büyük su bir anda geri çekildi, kumda parıldayan kabuklar kaldı. {a} suyun neden gittiğini soruyor.
+2800|Koşup kabukları toplasınlar
+2801|Su dönmeden kucak dolusu kabuk topladılar.
+2802|Yüksekten seyretsinler
+2803|Tepeye çıktılar; az sonra su dağ gibi geri geldi.
+2804|Yorgun yolcular
+2805|Ayaklar yara içinde. {a} "Yeter, dönelim" diyor, ötekiler yolun sonunu görmek istiyor.
+2806|Sonuna kadar gitsinler
+2807|Bir gece dinlenip yola devam ettiler.
+2808|Bulduklarıyla dönsünler (az yük, az tehlike)
+2809|Erken dönmeye karar verdiler.
+2810|Dinmeyen fırtına
+2811|Fırtına bastırdı, göz gözü görmüyor. Azığın yarısı ıslandı. {a} bir kaya kovuğu buldu.
+2812|Fırtına dinene dek beklesinler (+1 gün)
+2813|Kovukta fırtınanın dinmesini bekliyorlar.
+2814|Durmadan yürüsünler
+2815|Fırtınanın içinden yürüdüler.
+2816|bir sefer zaten yolda
+2817|{1} gerek  «g.AGES[int(YER[y].age)»
+2818|{1} yiyecek gerek  «azik(y, n)»
+2819|köyde en az 2 kişi kalmalı
+2820|en az 2 kişi gerek
+2821|{1} yolculuğuna çıktı.  «YER[y].n»
+2822|{1} kişi yola çıktı: {2}. {3} gün sonra dönecekler.  «m.size(); YER[y].n; d»
+2823|{1} · yoldan haber  «_yer(g)»
+2824|uzak sefer
+2825| {1} gün sonra dönerler.  «maxi»
+2826|Uzak bir kabilenin ateşinde yeni şeyler öğrendiler (+{1} bilgi).  «n»
+2827|{1} avuç {2} getirdiler.  «tn; g.RESN.get("to_" + ek, "tohum")»
+2828|Herkese deniz kabuğu dağıttılar (+{1} kültür).  «c»
+2829|Sırtlarında {1} var.  «"»
+2830|Uzak seferden gelenlerle kabileye katıldı.
+2831|Yolda tanıştıkları {1} kişi de onlarla geldi.  «int(x.ks)»
+2832|Uzak diyarları gezip sağ salim döndüler.
+2833|{1} yolculuğundan döndü.  «YER[y].n»
+2834|{1} seferi döndü. {2}  «YER[y].n; m»
+2835|Yolcular döndü
+2836|Hoş geldiniz!
+2837|Sefer döndü. 
+2838|Uzakta duman gördüler: {1} kabilesinin köyünü haritaya işlediler.  «tb.n»
+2839|Gezdikleri yerleri bir bir anlattılar (+4 bilgi).
+2840|Yeni bir yer buldular, haritaya işlediler: {1}.  «g.SPECS[sp.spk].n.to_lower()»
+2841|Yolda bir ayıyla karşılaştılar; {1} geri dönemedi.  «o.name»
+2842|Dönüşte kurtlar yolu kesti: yükün yarısı kaldı, hepsi yaralı.
+2843|Uzak diyarlara sefer yolla: yeri ve gidecekleri sen seçersin, yolda haber gelir.
+2844|{1} seferi yolda: {2}. {3} gün sonra dönecek.  «_yer(g).n; ", ".join(g.exped.m.map(func(v): r; maxi(0, int(g.exped.ret) - g.day)»
+== sefer_pen.gd
+2845|Uzak sefer
+2846|Kimler gitsin (2–{1} kişi)  «Game.Sef.EN_COK»
+2847|{1} {2} gün sürer.  «Y.d; Game.Sef.gunu(g, yer)»
+2848|av {1}  «lv»
+2849|En çok {1} kişi gidebilir.  «Game.Sef.EN_COK»
+2850|en az 2 kişi seç
+2851|Yola çıkacakları seç.
+2852|{1} kişi · {2} yiyecek · tehlike {3}{4}  «m.size(); Game.Sef.azik(yer, m.size()); Game.Sef.tehlike_ad(Game.Sef.tehli; "" if w == "ok" else "\nÇıkamaz: %»
+2853|\nÇıkamaz: {1}.  «w]»
+2854|Sefer çıkamaz: 
+== sel.gd
+2855|Dağlarda kar çok: akarsu {1} gün sonra taşacak. {2}  «HABER; "Kıyıdaki %d yapı su altında kalır»
+2856|Kıyıdaki {1} yapı su altında kalır; İnşa › Savunma'dan set kur.  «n»
+2857|Kıyıda yapımız yok, köy güvende.
+2858|Akarsu yarın taşıyor! Setsiz kalan {1} yapı var.  «n»
+2859|Akarsu taştı! Kıyılar iki gün su altında.
+2860|Sular çekildi. Kıyıda kara çamur kaldı: buradaki tarlalar bu yıl daha çok verir.
+2861|{1} parselin ekini gitti  «ekin»
+2862|{1} yiyecek ıslandı  «n»
+2863|{1} evin içi su doldu  «ev»
+2864|onarıma {1} odun gitti  «w»
+2865|Taşkın: {1}.  «"»
+2866|setler taşkını tuttu
+2867|Setler tuttu! {1} yapı kuru kaldı.  «int(g.sel.kr)»
+2868|Akarsu taştı, setler köyü kuru tuttu.
+2869|Çevresinde üç kareyi taşkından korur{1}  «?»
+2870| ({1} alçak kare)  «n»
+2871|: ama burası zaten yüksek, akarsuya yakın kur
+== sifa.gd
+2872|Adaçayı
+2873|Sarı kantaron
+2874|{1} yarasını {2} sardı.  «v.name; "balla" if balla else "otla"»
+2875|Şifalı ot yok: {1} bu sefer iyileşmedi. {2}  «pt.name; "Otçu ata." if g.count("otcu") > 0»
+2876|Otçu ata.
+2877|Otçu kulübesi kur.
+2878|{1}, {2} adlı köylüyü {3} iyileştirdi.  «v.name; pt.name; "balla" if balla else "otlarla" if»
+2879|{1} onu iyileştirdi.  «v.name»
+2880|{1} / {2} ot  «int(g.st.ot); yer(g)»
+== sinav.gd
+2881|Zorlu kış
+2882|Kuşlar erken göçtü, hayvanların kürkü kalın. Yaşlılar çok sert bir kış bekliyor.
+2883|Ayaz bastırdı, dere dondu. Bu kış ocak iki kat yakacak ister.
+2884|Büyük kuraklık
+2885|Kar az yağdı, kaynaklar zayıf akıyor. Bu yaz büyük bir kuraklık bekleniyor.
+2886|Gökte tek bulut yok, dere ince bir çizgiye döndü. Kuraklık bütün yaz sürecek.
+2887|Tüccarlar komşu köylerde bir hastalığın yayıldığını anlatıyor. Bize de uğrayacak.
+2888|Hastalık köye ulaştı. Öksürük geceleri kulübeden kulübeye dolaşıyor.
+2889|Fare yılı
+2890|Kırlarda fareler çok üredi. Sonbaharda ambarlara inecekler.
+2891|Fareler sürüyle depolara indi. Gece boyunca kemirme sesi duyuluyor.
+2892|Büyük akın
+2893|Büyük ateşler yak: kayıp yarıya iner
+2894|Komşudan su taşıt: kayıp yarıya iner
+2895|Hastaları ayır ve iyi besle: kayıp yarıya iner
+2896|Depoların tabanını yenile: kayıp yarıya iner
+2897|bugün
+2898|Odun ve yakacağın üçte biri ıslanır
+2899|Oduncu ekle. Depodaki odun iki kat yakacak sayılır.
+2900|Kışlık yiyecek
+2901|Yiyeceğin üçte biri donar
+2902|Çiftçi, balıkçı ya da avcı ekle; sığmıyorsa depo kur.
+2903|Kışlık giysi
+2904|Giysisizler hastalanır
+2905|Dikimevinde kışlık diktir.
+2906|Suyun yarısı kurur
+2907|Sucu ekle. Çömlek ve depo su kabı sayılır.
+2908|Bulanık dere suyu hasta eder
+2909|Kuyu kaz.
+2910|Sulanan tarla
+2911|Susuz tarlaların yarısı kurur
+2912|Tarlaların yanına kuyu kaz ya da su kıyısına tarla aç.
+2913|Daha çok kişi hastalanır
+2914|Şifacı kulübesi kur.
+2915|Şifalı ot
+2916|Otçu ekle; yer yetmezse otçu kulübesi kur.
+2917|Boş yatak
+2918|Kalabalık kulübelerde hastalık yayılır
+2919|Kulübe kur ya da uzun eve yükselt.
+2920|Açıktaki tahılı fareler yer
+2921|Çömlekçi ekle.
+2922|Yer depolarına fare girer
+2923|Depoya dokunup ambara yükselt.
+2924|Üst üste yığılan yiyecek küflenir
+2925|Depo kur.
+2926|Köpek
+2927|Fareleri kovalayan olmaz
+2928|Her av kulübesi bir köpek yetiştirir.
+2929|Çiğ yiyecek kemirilir
+2930|Kurutucu ekle: kuru et asılı durur.
+2931|Savaşçı
+2932|Daha çok akıncı gelir, bir bina yakarlar
+2933|Avcı ekle (yer yoksa av kulübesi kur) ya da kuleye bekçi ver.
+2934|Silahlı savaşçı
+2935|Alet ustası ekle: silahı o yapar.
+2936|Kule kur, okçu bekçiler oradan atar.
+2937|{1} ({2} kaldı): {3} Hazırlık listesi sağ üstte.  «T[s.k].n; kalan(g, {"at": s.at}); T[s.k].w»
+2938|{1} {2} gün sonra. Eksik: {3}.  «T[s.k].n; g.gs(3); ", ".join(e.map(func(q): return "%»
+2939|Hazır: {1}.  «a[q][0].to_lower()»
+2940|Eksik: {1} ({2}/{3}). {4}.  «a[q][0].to_lower(); a[q][1]; a[q][2]; a[q][3]»
+2941|\nKöy {1} gün toparlanamaz, bebek doğmaz.  «?»
+2942|: hazırdık
+2943|Ocak başında kutlayalım (keyif artar)
+2944|Bundan ders çıkaralım (+{1} bilgi)  «_bilgi(g)»
+2945|Göğüs gerelim
+2946|{1}: köy hazırdı, kayıpsız atlatıldı.  «T[k].n»
+2947|{1} köyü yıkamadı. Ocak başında sabaha kadar şarkı söylendi.  «T[k].n»
+2948|{1} kayıpsız atlatıldı  «T[k].n.to_lower()»
+2949|Bunun için yeterli malımız yok: göğüs germek kaldı.
+2950|{1} odun ve yakacak ıslandı  «a»
+2951|{1} yiyecek dondu  «_azalt(g, ["f", "et", "ke", "ta", »
+2952|{1} kişi hastalandı  «_hasta(g, 0.2 * f)»
+2953|{1} su kurudu  «_azalt(g, ["wa"], 0.5 * f)»
+2954|{1} tarla kurudu  «_tarla_kur(g, 0.5 * f)»
+2955|{1} yiyecek gitti  «_azalt(g, ["f", "et", "ta", "un"],»
+2956|{1} kişi hasta  «g.vil.filter»
+2957|Akıncılar ateş verdi: {1} yanıyor! Söndürün!  «g.bname(en)»
+2958|Zor günlerde hastalandı.
+== tech_tree.gd
+2959|Gelişim
+2960|Buluşlar
+2961|Arayışlar
+2962|Gelenekler
+2963|Öğren
+2964|Geliştir
+2965|Anlat
+2966|Bilgi kültüre döner
+2967|Şaman masallara hazırlanıyor: {1} bilgiyle +{2} kültür.  «g.rit_kp; 5 * g.rit_kp»
+2968|Çağ hazırlığı
+2969|Yap
+2970|Çağ hazırlığı: 
+2971|Bilgi: {1} · {2}  «g.kp; Game.AGES[g.age]»
+2972|Bir buluş seç
+2973|Soldaki kartlara dokun. Yeşil kartlar öğrenildi, parlak kenarlılar şimdi alınabilir. Çizgiler ön koşulları gösterir; her çağın sonundaki büyük kart yeni çağa geçiştir.
+2974|Öğrenildi
+2975|Şimdi alınabilir
+2976|Bilgi yetmiyor ({1}/{2})  «g.kp; int(x.cost)»
+2977|Koşul eksik
+2978|Sonraki çağlarda
+2979|\n\nÖn koşul: {1}{2}  «g.tech_def(x.req).name; " (öğrenildi)" if g.tech.has(x.req»
+2980| (öğrenildi)
+2981|\nBu çağdan en az {1} buluş ({2}/{3})  «int(x.need); g._age_done(int(x.age)); int(x.need)»
+2982|\n\nÇağa geçmek için:
+2983|\nKöy hazır, bütün şartlar tamam.
+2984|\nHazır olanlar: 
+2985|Köy henüz
+2986| · {1} bakır  «int(x.cu)»
+2987| · {1} kalay  «int(x.sn)»
+2988|Öğren · {1} bilgi{2}  «int(x.cost); extra»
+2989|Gelenekler Orta Taş Çağı'nda açılır.
+2990|Her kademe o işi kalıcı güçlendirir. Kademe sınırı şimdi {1}, çağ ilerledikçe artar.  «g.trad_max()»
+2991|Çağ hazırlığı · kazanılan {1}/{2} kış  «g.prep_got(pa); g.prep_cap(pa)»
+2992|{1} {2} kış yakın  «Game.AGES[pa]; Game.PREP_W»
+2993|+{1} kültür · {2} günde bir  «5 * mk; g.rit_gap("masal")»
+2994|Sonraki çağ
+2995|Label
+2996|Çağ atlandı
+== ui.gd
+2997|Barınak, depo, orman, yakacak, su ve yollar.
+2998|Av, balık, ekmek, ağıl, meyve ve bal.
+2999|Çömlek, alet, deri, kumaş, maden, şifa ve ticaret.
+3000|İnanç
+3001|Kültür, mutluluk ve kabilenin mirası.
+3002|Kurtlara, akıncılara ve taşkına karşı.
+3003|Süs
+3004|Köyü güzelleştirir, köylülerin keyfine biraz katar.
+3005|Bölge
+3006|Haritada alan çiz: köylüler buna göre çalışır.
+3007|büyüdü, artık
+3008|Otomatik kural
+3009|dinlenmeye bırakıldı
+3010|silahsız kaldı
+3011|yeniden ekime hazır
+3012|Duraklat / sürdür
+3013|Hız
+3014|Menü
+3015|İptal
+3016|İnşa et
+3017|{1} için Gelişim'den “{2}” öğren.  «Game.BD[kk].name; g.tech_def(tk).name»
+3018|{1}: {2} gerekli.  «Game.BD[kk].name; _cost_s(c)»
+3019|ağaç kesilmez
+3020|önce burası
+3021|Bölge sil
+3022|içine dokun
+3023|alan çiz
+3024|İşçiler
+3025|Kendisi dağıtsın
+3026|Köy artık işleri kendisi dağıtıyor. Sen yalnızca odağı seç.
+3027|İşleri yine sen dağıtıyorsun.
+3028| {1} gerekir.  «Game.BD[need].name»
+3029|Boştakilerin önceliği
+3030|İşi olmayan köylüler hangi işe önce koşsun?
+3031|Bilgi puanı; ilk kez yapılan işler, nüfus artışı, her yeni yıl ve totemlerle kazanılır.
+3032|İnşa
+3033|Kabile dağıldı
+3034|Yeni kabile kur
+3035|Önceki mevsime dön
+3036|Button
+3037| Soluk yapının altında gereken buluş yazar.
+3038|Panel açıkken ve tehlike anında oyun yavaşlar, sonra kendiliğinden hızlanır.
+3039|Kendi kendine yönetim kapandı: işleri yine sen dağıtıyorsun.
+3040|Her işe ihtiyaca göre kişi verir, biraz boşta bırakır (inşaat için).
+3041|Yiyeceğe daha çok kişi: tarla, balık, av, toplama.
+3042|Daha çok boşta köylü (inşaat) ve odun, taş.
+3043|Daha çok avcı, kulelere bekçi.
+3044|{1}/{2} yer  «cnt[R.k]; sl»
+3045|Kilitli işleri gizle
+3046|Yapısı kurulunca açılacak {1} iş  «kilitli»
+3047|Serbest: {1}  «fc»
+3048| Elle değiştirirsen kapanır.
+3049|Gelenekler · kademe sınırı {1} (çağ ilerledikçe artar)  «g.trad_max()»
+3050|Şimdi: 
+3051|Henüz alınmadı
+3052|\nSonraki kademe: {1} bilgi, {2} {3}  «c[0]; c[2]; "odun" if c[1] == "w" else "taş"»
+3053| · {1} buluş öğrenildi  «learned[a]»
+3054| · şimdiki çağ{1}\nYaşam biçimi: {2}. {3}  «ln; Game.ERA[a].n; Game.ERA[a].d»
+3055| · geçildi
+3056|Öğren · {1}  «x.cost»
+3057|tamamlandı
+3058|öğrenildi
+3059|püskürtüldü
+3060|katıldı
+3061|Yeni çağ
+3062|{1}\n{2} tohum  «Game.EKIN[ek].n; g.seeds(ek)»
+3063|{1} ({2} tohum)  «Game.EKIN[ek].n; g.seeds(ek)»
+3064|{1} kare  «u.area»
+3065|hasatta ~{1}, yılda ~{2} {3}  «roundi(har); roundi(har * g.field_turns(ek) / 1; "tahıl" if Game.EKIN[ek].get("ta",»
+3066|hasatta ~{1}, yılda ~{2} lif  «roundi(lf); roundi(lf * g.field_turns(ek))»
+3067|SUSUZ: yavaş büyür, kuyu ya da su kenarı ister
+3068|açılıyor %{1}  «int(u.prog * 100)»
+3069|{1} {2} biçilmeyi bekliyor  «roundi(u.food); "tahıl" if Game.EKIN[ek].get("ta",»
+3070|hasat bekliyor
+3071|ekin %{1} büyüdü  «int(u.g * 100)»
+3072|kış: ekim baharda
+3073|TOHUM YOK: yabani ekin topla ya da tüccardan al
+3074|ekim bekliyor
+3075|ekim için çiftçi ata
+3076|toprak %{1}{2}  «roundi(u.fert * 100); ", sulanıyor" if u.wet * 2 > u.are»
+3077|, sulanıyor
+3078|Bitti
+3079|art arda
+3080|Gün {1} · {2}  «g.day + 1; m»
+3081|Gün {1}  «?»
+3082|Silah başı: AÇIK
+3083|Silah başı!
+3084|BÜYÜK AKIN!
+3085|Akın var!
+3086|Büyük akına {1} gün  «?»
+3087|Ayı yakında!
+3088|Kurtlar geldi!
+3089|{1} yakın  «Game.GREAT[g.great.plan.k].n»
+3090|Akarsu taştı
+3091|Taşkına {1} gün  «Game.Sel.kalan(g)»
+3092|kışa {1} gün  «fc.to_winter»
+3093|bahara {1} gün  «fc.winter_left»
+3094|{1} {2} gün yaşadı.  «g.kabile(); g.day»
+3095|Yapı ve ocak
+3096|Malzeme
+3097|Maden
+3098|Köylülerin üstünde
+3099|Depo dolu, fazlası sığmaz: yeni depo kur.
+3100|Yiyecek {1}/{2}  «g.sofra(); g.scap()»
+3101|Köyün yemeği. Günde {1} yenir, tahıl ve unla {2} gün yeter.
+3102|Köyün yemeği. Günde {1} yenir, {2} gün yeter.  «fc.eat_now; fc.food_days»
+3103|Az kaldı
+3104|: toplayıcı, avcı ya da çiftçi ata.
+3105|Köylüler içer. Günde {1} gider, sucular taşır.  «g.water_need()»
+3106|: sucu ata, uzaksa kuyu kur.
+3107|Kaplar dolu. Depo ve çömlek yeri artırır.
+3108|Odun {1}/{2}  «int(st.w); g.scap()»
+3109|Yapı kurmaya ve yakacak yarmaya gider. Oduncular ağaç keser.
+3110|Azaldı
+3111|: oduncu ata.
+3112|Yakacak {1}/{2}  «int(st.yk); yer»
+3113|Yakacak {1}  «int(st.yk)»
+3114|Ocağı yakar, kışın köyü ısıtır. Bugün {1} gider, kış sonuna kadar {2} gerek.  «Game.Odun.bugun(g); fc.winter_wood»
+3115|Odunluk kur: odun orada yarılıp yakacak olur.
+3116|: odun kes, baltacı ata.
+3117|Odunluk dolu.
+3118|Taş {1}/{2}  «int(st.s); g.scap()»
+3119|Yapı ve alet için. Taşçılar kaya kırar.
+3120|: taşçı ata.
+3121|Köylü {1}, yatacak yer {2}  «g.vil.size(); g.cap()»
+3122|{1} yetişkin, {2} çocuk. {3} kişi işsiz.  «g.vil.size() - ck; ck; g.free_count() - Game.Ime.calisan(»
+3123|Yer kalmadı: kulübe kurarsan köy büyür.
+3124|Keyif {1}/100  «ah»
+3125|Mutlu köylü hızlı, mutsuz köylü yavaş çalışır. {1}  «Game.Key.ozet(g)»
+3126|Düşük: mutsuz köylü köyden ayrılabilir.
+3127|Yıl {1}, gün {2}  «g.day / (Game.SDAYS * 4) + 1; g.day + 1»
+3128|{1} {2} gün daha sürer  «Game.WEATHER[g.weather.k]; maxi(1, int(g.weather.until) - g.d»
+3129|Hava açık
+3130|Kışa {1} gün.  «fc.to_winter»
+3131|Bahara {1} gün.  «fc.winter_left»
+3132|Kış için {1} yetmiyor.  «?»
+3133|Halk
+3134|Nasıl yapılır?
+3135|Hazır yiyecek
+3136|Bakır zırh
+3137|{1} · odun, taş, yiyecek ve tahılın her birine {2}, öteki malların her birine {3} yer.\n{4}  «"%d depo, %d ambar" % [sade, amb] ; g.scap(); Game.Yig.mal_yer(g); ("DOLU: %s. Yeni gelen yerde kalır»
+3138|{1} depo, {2} ambar  «sade; amb»
+3139|{1} ambar  «amb»
+3140|{1} depo  «sade»
+3141|DOLU: {1}. Yeni gelen yerde kalır: bir depo daha kur{2}.  «", ".join(dl); " ya da ambara yükselt" if g.tech.»
+3142|Bir mal dolunca yenisi yerde kalır; yer açmak için bir depo daha kur.
+3143|Bekliyor
+3144|Odun kesiyor
+3145|Taş kırıyor
+3146|Meyve topluyor
+3147|Hasat ediyor
+3148|Tohum ekiyor
+3149|Tarlaya gidiyor
+3150|Kaynak taşıyor
+3151|Söküyor
+3152|Duvar güçlendiriyor
+3153|İnşa ediyor
+3154|Yerdeki malı taşımaya gidiyor
+3155|Avını yüzüyor
+3156|Yükleniyor
+3157|Kuleye ok taşıyor
+3158|Kule için ok almaya gidiyor
+3159|Fidan dikiyor
+3160|Fidan dikmeye gidiyor
+3161|Yatağa gidiyor: {1}  «Game.SPECS[j.sp.spk].n.to_lower()»
+3162|Ağılda hayvanlara bakıyor
+3163|Odun yarıyor
+3164|Odunluğa gidiyor
+3165|Şifalı ot topluyor ({1})  «Game.Sifa.AD[j.o.k].to_lower()»
+3166|Şifalı ot aramaya gidiyor
+3167|Ata tapınağında çalışıyor
+3168|Ata tapınağına gidiyor
+3169|Dinleniyor
+3170|Dolaşıyor
+3171|Arkadaşlarının yanına gidiyor
+3172|Oturacak yer arıyor
+3173|Geyik avlıyor
+3174|{1} avlıyor  «Game.buyuk(Game.WILDP[j.pt].name)»
+3175|Ayıyla savaşıyor
+3176|Akıncılarla savaşıyor
+3177|Akıncı kampında savaşıyor
+3178|Kurtla savaşıyor
+3179|Akıncı kampına yürüyor
+3180|Tehlikeden kaçıyor
+3181|Kule için ok yapıyor
+3182|Kalkan
+3183|tamir ediyor
+3184|yapıyor
+3185|Alet yapıyor
+3186|Zırh onarıyor
+3187|Kışlık dikiyor
+3188|Zırh dikiyor
+3189|Giysi dikiyor
+3190|Hastaya ot veriyor
+3191|Yarayı otla sarıyor
+3192|Hastaya bakıyor (ot yok)
+3193|Hayvan evcilleştiriyor
+3194|Saklanıyor
+3195|Gönderildiği yere gidiyor
+3196|Kulede nöbet tutuyor
+3197|Balık tutuyor
+3198|Çömlek yapıyor
+3199|Su taşıyor
+3200|Şenlikte dans ediyor
+3201|Ateşin başında oturuyor
+3202|Ateşin başına gidiyor
+3203|Ritüel yapıyor
+3204|Tütsü yakıyor, ataları anıyor
+3205|Ölüyü gömüyor
+3206|Yangın söndürüyor
+3207|Hikâye yolculuğunda: {1}  «?»
+3208|Keşfe çıktı, bilinmeyen yerlere gidiyor
+3209|Mağara duvarına resim yapıyor
+3210|Mağaraya gidiyor
+3211|Yoruldu, soluklanıyor
+3212|{1} görmeye gidiyor  «Game.ek(vo.name, "i")»
+3213|Birini görmeye gidiyor
+3214| (ilham geldi!)
+3215|{1}{2}{3}{4} · {5} yaş  «v.name; " · Reis" if int(v.id) == g.chief ; (" · " + ti) if ti != "" else ""; "" if ti.to_lower().ends_with(is_.; int(v.age)»
+3216| · Reis
+3217|{1} · çocuk · {2} yaş  «v.name; Game.Kisi.yas(v)»
+3218|{1} · bebek  «v.name»
+3219| · yaşlı
+3220|{1} · büyümesine {2} gün · {3} ({4})  «task; Game.Kisi.buyume(g, v); Game.mood_word(v.hap); roundi(v.hap)»
+3221|{1} · {2} · en iyi: {3}  «task; Game.mood_word(v.hap); g.best_skill(v)»
+3222|Takıldı: {1} · {2}  «bk; d»
+3223| · can {1}  «v.hp»
+3224| · aç ({1}/3)  «v.hunger»
+3225| · hasta
+3226| · giysisi yok, üşüyor
+3227|“{1}” {2} gün bekler.  «Game.Ist.soz(iq); Game.Ist.kalan(g, iq)»
+3228| Duvarlar resimli: her gün +2 kültür.
+3229| Duvarlar henüz boş.
+3230| (Şu an taşçı yok.)
+3231|Akıncı kampı
+3232|Akınlar buradan geliyor ({1}, köye {2} kare). Saldırınca kamptakiler silaha sarılır: {3} savunucu bekle. Dağıtırsan ganimet alırsın, akınlar uzun süre durur. Savaşçın: {4}.  «g.dir_word(sel.x, sel.y); int(sqrt(Game.d2(sel.x, sel.y, g.f; 3 + g.age + g.raid_size() / 2; g.fighters()»
+3233| Yalnız {1} tanesi silahlı: sopayla kamp dağıtılmaz, önce atölyede silah yaptır.  «sil»
+3234| · SALDIRI SÜRÜYOR ({1} savunucu kaldı)  «g.campers.size()»
+3235|Ağaç
+3236|Meyve çalısı
+3237|{1} odun kaldı  «o.amt»
+3238|{1}, yaklaşık {2} gün sonra yeniden büyür{3}  «"Fidan" if o.has("fd") else "Yandı; maxi(1, ceili((20 - o.rg) / float(; "" if o.has("fd") else " (ormancı »
+3239|Yandı
+3240|Kesildi
+3241| (ormancı hızlandırır)
+3242|{1} taş kaldı  «o.amt»
+3243|{1} tane · toplayınca tohum da gelir
+3244|{1} meyve · yenilenir  «o.amt»
+3245| · öncelikli
+3246|Sökülecek{1}{2}{3}  «" · %%%d" % int(b.ykp / Game.Yik.e; " · yerde kalacak: " + Game.Yik.be; " · öncelikli" if b.pri else ""»
+3247|: boştaki köylü bekleniyor
+3248| · yerde kalacak: 
+3249|Güçlendiriliyor: {1} · {2}{3}  «Game.BD[b.dg].name; "%%%d" % int(b.dgp / Game.BD[b.dg]; " · öncelikli" if b.pri else ""»
+3250|boştaki köylü bekleniyor
+3251|Yükseltiliyor: {1} · %{2}  «Game.UPG[b.k].name; int(b.uprog / Game.UPG[b.k].work *»
+3252|Taşınıyor
+3253|İnşa ediliyor
+3254|Oturanlar ({1}/{2}):   «ot.size(); Game.Ev.yatak(b)»
+3255|{1} kişilik, boş  «Game.Ev.yatak(b)»
+3256| · Yerleşik yaşam ile uzun eve yükseltilebilir
+3257| · uzun eve yükseltilebilir (5 kişi)
+3258|Bütün köyde yer: odun, taş, yiyecek {1}; öteki mallar {2} · {3}{4}  «g.scap(); Game.Yig.mal_yer(g); "dolu: " + ", ".join(dl) if not dl; " · 50 yiyeceği bozulmaktan korur"»
+3259|yer var
+3260| · 50 yiyeceği bozulmaktan korur
+3261|İnşa ediliyor: %{1}{2}  «mini(99, int(b.prog / g.work_of(b); " · öncelikli" if b.pri else ""»
+3262|{1} çömlek · {2} yiyecek korunuyor  «g.st.p; roundi(g.st.p * 10 * Game.GU)»
+3263|{1} alet ({2} yetişkin) · {3}: ömrü {4} gün · işler %{5} hızlı  «g.st.t; g.adults().size(); g.alet_ad().to_lower(); int(Game.TOOL_OM[clampi(roundi(g.t; roundi((g.tool_mult() - 1) * 100)»
+3264| · sırada {1}{2} ({3}): {4}{5}  «"kalkan" if ne == "kalkan" else Ga; " tamiri" if ek[0][3] else ""; ek[0][0].name; Game.Don.bedel_yazi(g, ne, ek[0][3; (", toplam %d parça" % ek.size()) »
+3265|, toplam {1} parça  «ek.size()»
+3266| · {1} kule oku hazır  «int(g.st.ok)»
+3267| · yedekte {1} parça  «g.gear.size()»
+3268| · giysi 
+3269|, kışlık 
+3270| · {1} zırh ({2} savaşçı)  «Game.Don.zirh_n(g); g.fighters()»
+3271|Kayık bağlı: balıkçı ilkbahardan sonbahara açılır.
+3272|Ucunda bir balıkçı çalışır. Sal buluşu kayık getirir.
+3273| · balıkçı yok: İşçiler'den ata
+3274|{1} hasta, burada {2} / {3} yatıyor · {4} şifacı · {5}{6}  «g.vil.filter(func(v): return v.sic; Game.Sifa.yatan(g, b); Game.Sifa.YATAK; g.vil.filter(func(v): return v.rol; Game.Sifa.ozet(g); "" if g.st.ot > 0 else ": otsuz ba»
+3275|: otsuz bakım yarı yarıya tutar
+3276|{1} · {2} ormancı  «Game.Orm.ozet(g, b); int(g.want.get("orman", 0))»
+3277|{1} · {2} otçu{3}  «Game.Sifa.ozet(g); g.vil.filter(func(v): return v.rol; " · kışın ot yetişmez" if g.season»
+3278| · kışın ot yetişmez
+3279| · her tedavi 1 ot
+3280|{1} / {2} yakacak · kış sonuna {3} gerek · {4} · 1 odun = {5} yakacak  «g.st.yk; Game.Odun.yer(g); g.forecast().winter_wood; ("%d kişi yarıyor" % yn) if yn > 0; Game.Odun.KAT»
+3281|{1} kişi yarıyor  «yn»
+3282|istif yeterli
+3283|yarılacak odun az
+3284|baltacı bekliyor
+3285|{1} · bekçi: {2} · menzil 6 kare  «Game.KuleOk.ozet(g, b) if int(b.ok; g.vil.filter(func(v): return v.job»
+3286|Oku bitti! 
+3287|Kabilenin mirası tamamlandı. Mutluluk +6.
+3288|Kuyuda {1} su kaldı · her gün {2} dolar\nHastalık getirmez, yakın tarlaları sular  «int(b.get("wy", 0)); g.well_yield()»
+3289|İstifte {1} yakacak · bugün {2} yanar\nKış sonuna kadar {3} gerek{4}  «int(g.st.yk); Game.Odun.bugun(g); Game.Odun.ihtiyac(g); "" if g.count("odunluk") > 0 else »
+3290|: Odunluk kur
+3291|Mutluluk +{1} · {2} günde bir bilgi verir  «g.faith_bonus(); Game.gs(8)»
+3292|taşçı
+3293|baltacı
+3294|otçu
+3295|öğütücü
+3296|fırıncı
+3297|ormancı
+3298|dokumacı
+3299|dökümcü
+3300|toplayıcı
+3301|çiftçi
+3302|avcı
+3303|balıkçı
+3304|çömlekçi
+3305|alet ustası
+3306|dikişçi
+3307|şifacı
+3308|çoban
+3309|bekçi
+3310|şaman
+3311|{1} odun  «c.w»
+3312|{1} taş  «c.s»
+3313|{1} tunç külçe  «c.tn»
+3314|Kabile
+3315|Ayrıntılar
+3316|Otomatik kurallar
+3317|Olaylar
+3318|Köye ad ver
+3319|Kenarı turuncu olaya dokununca harita oraya gider.
+3320|Saldır!
+3321|Emin misin?
+3322|Herkes silah başına
+3323|Yükselt
+3324|{1} silahını kendisi seçecek.  «v.name»
+3325|{1} için {2} atölyede yapılacak ({3}). {4}  «v.name; Game.Don.S[k].k.to_lower(); Game.Don.bedel_yazi(g, k); Game.Don.S[k].d»
+3326|Kendisi seçsin
+3327|Serbest
+3328|Günlük
+3329|Takibi bırak
+3330|Takip et
+3331|Gönder
+3332|İş ver
+3333|Silah ›
+3334|Keşfet
+3335|Gidilebilecek yerlerin hepsi biliniyor.
+3336|Duvar resmi yap
+3337|Kafile yolda
+3338|Kafileyi yolla
+3339|Geri çağır
+3340|Silah başı açık
+3341|Öncelikli
+3342|Öncelik ver
+3343|Çevredekiler de
+3344|{1} kaynak daha öncelikli.  «n»
+3345|Çevrede başka yok.
+3346|Önce bunu yap
+3347|Sökmekten vazgeç
+3348|{1} yerinde kalıyor.  «Game.BD[b.k].name»
+3349|bu parça
+3350|bitişik {1} parça  «L.size()»
+3351|Malzeme yetmiyor: parça başına {1} gerek.  «Game.Yik.bedel_s(fk)»
+3352|{1} parça {2} olacak.  «gn; Game.BD[gk2].name.to_lower()»
+3353|Malzeme {1} parçaya yetti ({2} parçadan): {3} olacak.  «gn; L.size(); Game.BD[gk2].name.to_lower()»
+3354|Güçlendir ›
+3355|Güçlendirmeyi bırak
+3356|Yükselt: {1}  «Game.UPG[b.k].name»
+3357|{1} ({2} odun, {3} taş): {4}  «Game.UPG[b.k].name; Game.UPG[b.k].cost.w; Game.UPG[b.k].cost.s; why»
+3358|Bundan sonra {1} ekilecek. {2}  «Game.EKIN[key2].n.to_lower(); Game.EKIN[key2].d»
+3359|Ekin ›
+3360|Boyut
+3361|Dinlendir
+3362|Törenler ›
+3363|Şaman {1} için hazırlanıyor: {2}  «Game.RITUALS[rkey].n.to_lower(); Game.RITUALS[rkey].d»
+3364|+ İşçi
+3365|Taşı
+3366|İptal et
+3367|Tohum
+3368|Destan
+3369|Senaryo
+3370|Mevsim
+3371|Kış hazırlığı
+3372|Bozulma
+3373|Depo yeri
+3374|Giysi
+3375|Sağlık
+3376|Yaşlar
+3377|Savaş
+3378|Hayvanlar
+3379|Tehlike
+3380|Ölüler
+3381|Av baskısı
+3382|Zorluk
+3383|Keyif
+3384|Evler
+3385|SIĞMAZ
+3386|yangın
+3387|akın
+3388|Mevsim: {1} · {2}  «Game.SEASONS[fc.s]; ("kışa %d gün" % fc.to_winter) if »
+3389|Yiyecek: {1}{2}{3} · günde {4} yenir · {5} gün yeter  «g.sofra(); " (%s)" % ", ".join(([] if g.st.et; (" + %d tahıl ve un" % (g.st.ta + ; fc.eat_now; fc.food_days»
+3390|{1} çiğ et  «g.st.et]»
+3391|{1} kuru et  «g.st.ke]»
+3392| + {1} tahıl ve un  «?»
+3393|Kış hazırlığı: {1} yiyecek {2} · {3} yakacak {4}  «fc.need_food; "yeter" if fc.ok_food else "eksik"; fc.winter_wood; "hazır" if g.st.yk >= fc.winter_wo»
+3394|hazır
+3395|için {1} odun yarılacak  «fc.wood_req»
+3396|eksik ({1} var)  «g.st.yk»
+3397|, Odunluk yapılıyor
+3398|, Odunluk kur
+3399|Bozulma: günde ~{1} yiyecek · çömlek ve tuz korur, kuru et bozulmaz  «fc.spoil»
+3400|Depo yeri: {1} · kışa {2} gerekir, SIĞMAZ: depo ya da ambar kur  «g.scap(); fc.store_need»
+3401|Depo yeri: {1} (odun, taş, yiyecek, tahıl) · öteki mallar {2}{3}  «g.scap(); Game.Yig.mal_yer(g); "" if Game.Yig.dolu(g).is_empty() »
+3402| · eksik yer: 
+3403|Su: {1} / {2} · günde {3} içilir · {4} kuyu{5}  «int(g.st.get("wa", 0)); g.wcap(); g.water_need(); g.count("well"); " · dere kışın donar" if g.count("»
+3404| · dere kışın donar
+3405|Giysi: {1} · Alet: {2} ({3})  «Game.Giy.ozet(g); g.st.t; g.alet_ad()»
+3406|Sağlık: {1} hasta · {2} üşüyor · şifalı ot {3}  «sick; cold; g.st.ot»
+3407|Malzeme: ham deri {1} · deri {2} · kumaş {3} · yün {4} · kemik {5} · çakmaktaşı {6}{7}  «g.st.hd; g.st.h; g.st.km; g.st.yu; g.st.b; g.st.fl; (" · bakır %d · tunç %d" % [g.st.b»
+3408| · bakır {1} · tunç {2}  «g.st.bk; g.st.tn»
+3409|Savaş: {1}{2}  «Game.Don.kabile(g); " · yük hayvanları çalışıyor" if g»
+3410| · yük hayvanları çalışıyor
+3411|Hayvanlar: {1} ağılda{2} · {3} saman · {4} köpek{5}  «pens; " (%d öküz)" % Game.Agil.okuz(g) i; int(g.st.sm); g.dogs.size(); " (aç, dövüşmez)" if g.kopek_ac an»
+3412| ({1} öküz)  «Game.Agil.okuz(g)»
+3413| (aç, dövüşmez)
+3414|Evler: {1} kişinin evi var · {2} kişi ocak başında yatıyor  «pop - Game.Ev.evsiz(g); Game.Ev.evsiz(g)»
+3415|Kule oku: {1}  «?»
+3416|kule yok
+3417|{1} kulede {2} ok · atölyede {3}{4}  «g.count("tower"); Game.KuleOk.kuleler(g).reduce(func; int(g.st.ok); " · %d kulede eksik!" % Game.KuleO»
+3418| · {1} kulede eksik!  «Game.KuleOk.biten(g)»
+3419|Tehlike: {1}  «?»
+3420|Gelişim: {1} · {2} bilgi · {3} buluş  «Game.AGES[g.age]; g.kp; g.tech.size()»
+3421|Kültür: {1} / {2} (Tunç Çağı'nda kültür zaferi) · İnanç: {3}  «int(g.cult); Game.CULT_WIN; (Game.FAITHS[g.faith].n + " (" + G»
+3422|henüz seçilmedi (Gelişim: Atalar ruhu)
+3423|Ölüler: {1} gömülmeyi bekliyor · {2} mezarlık  «g.bodies.size(); g.count("grave")»
+3424|Akıncı kampı: {1}{2} · {3} tuzak  «("%s yönde (dokunup saldırabilirsi; (" · büyük akına %d gün" % (g.hord; g.count("trap")»
+3425|{1} yönde (dokunup saldırabilirsin)  «g.dir_word(g.camp.x, g.camp.y)»
+3426| · büyük akına {1} gün  «?»
+3427|Av baskısı: {1} · {2} ormancı kulübesi{3}  «g.hunt_word(); g.count("forester"); " · yangın var!" if not g.burning.»
+3428| · yangın var!
+3429|Zorluk: {1} · tehlike: {2}  «Game.DIFFN[g.diff]; g.threat_word()»
+3430|Destan: {1} · şan {2}/{3} · {4}/{5} büyük iş  «g.epic_title(); int(g.epic.san); g.epic_max(); g.epic.done.size(); Game.EPIC.size()»
+3431|Senaryo: {1} · {2} ({3}/{4}){5}{6}  «Game.SCEN[g.scen].name; g.goal_text(); sp[0]; sp[1]; " · kazanıldı" if g.won else (" · ; (" · %d gün kaldı" % maxi(0, g.tim»
+3432| · kazanıldı
+3433| · süre doldu
+3434| · {1} gün kaldı  «maxi»
+3435|Harita: {1} · %{2} keşfedildi  «Game.MAPS[g.mtype].n; roundi(100.0 * seen_n / (Game.N * »
+3436| · gizli yerler var
+3437|Uzak sefer hazırla
+3438|Sefer yolda
+3439|Uzak sefer: 
+3440|{1} / {2} kazanıldı  «main.meta.ach.size(); Game.ACH.size()»
+3441|tahılla {1} gün
+3442|{1} gün yeter  «fc.food_days»
+3443|{1} gerek  «fc.winter_wood»
+3444|günde {1} su  «g.water_need()»
+3445|yiyecek işçisi
+3446|Sonbaharda kış için yiyecek ve odun işçisi ekle
+3447|{1} {2} altına düşerse {3} ekle  «row.name; g.auto[key].thr; role_n[key]»
+3448|Köy adını değiştir
+3449|Henüz olay yok.
+3450| dost oldu.
+3451| hayali gerçekleşti: 
+3452|{1} yeni dostluk: {2}{3}.  «top.size(); ilk; " ve %d çift daha" % kalan if kala»
+3453| ve {1} çift daha  «kalan»
+3454|{1} kişinin hayali gerçekleşti ({2}): {3}{4}.  «top.size(); tur; ilk; " ve %d kişi daha" % kalan if kala»
+3455| ve {1} kişi daha  «kalan»
+3456|Harita
+3457|Altı kişi, tek ateş. Haritayı sürükle, iki parmakla yakınlaş. Sen başlayınca zaman akar.
+3458|Büyümek için kulübe gerek. Sağ alttan İnşa'ya bas, Kulübe'yi seç, ocağa yakın bir yere kur.
+3459|Kulübeyi köylüler kendisi yapar. İşçiler'i aç, + ile bir taşçı ekle.
+3460|Yiyecek için bir tarla aç (İnşa, sonra Tarla). Tarla bitince İşçiler'den bir çiftçi ata.
+3461|Ocak düz odunla yanmaz. İnşa'dan Odunluk kur: baltacı odunu yakacağa çevirir.
+3462|Bir sucu yetmez. İşçiler'de {1} − ile birini al, sucuya + ile ver.
+3463|Bir köylüye dokun: ne yaptığını görür, işini değiştirebilirsin.
+3464|Kışın yiyecek ve yakacak azalır, kurtlar gelir. Kabile'yi aç, neyin eksik olduğuna bak.
+3465|Hedefler bilgi puanı kazandırır. Gelişim'den ilk buluşunu öğren: Şifalı otlar hastalığa iyi gelir.
+3466|Son adım: ilk kışı atlat! Yiyecek ve yakacak biriktir, kulübeleri tamamla.
+3467|İnşa'dan kulübe kur.
+3468|İşçiler'den taşçı ekle.
+3469|İnşa'dan tarla kur.
+3470|İnşa'dan Odunluk kur.
+3471|İşçiler'den sucu ekle.
+3472|bir köylüye dokun.
+3473|Kabile'yi aç.
+3474|Gelişim'i aç.
+3475|İpucu · 
+3476|İnşa'yı aç
+3477|Nasıl yapılır
+3478|Hangi mal nerede işlenir. Kırmızı adlı bina köyde yok; soluk satırın buluşu öğrenilmedi.
+3479| · Gelişim: 
+3480| kaldı
+3481|gün
+3482|Hazır olan her satır kaybı azaltır. Akın hazırlıklı köye daha az kişiyle gelir.
+3483|Eksik kalan her satırın bedeli olur. Üçü de hazırsa köy kayıpsız atlatır ve ödül alır.
+3484|Görevler
+3485|Başla
+3486|Atla
+3487|Öğretici kapansın mı?
+3488|Sonra Menü › Nasıl yapılır'dan her işin yolunu bulabilirsin. Hedefler Kabile panelinde.
+3489|Öğretici sürsün
+3490|Hedefler
+3491|Üç yolu karşılaştır
+3492|Öğretici
+3493|Köyün adı
+3494|Köyün adı: 
+3495|Vazgeç
+3496|Resmini yap
+3497|Bahara başla
+3498|Kazanmanın üç yolu
+3499|Anladım
+3500|Oyunu kazanmak için biri yeter.
+3501| Üçü de Tunç Çağı'nda tamamlanır.
+3502|Yeni çağa adım at
+3503|{1} kişi, {2} kış. Yeni yaşam: {3}. {4}  «g.vil.size(); g.day / (Game.SDAYS * 4); Game.ERA[a].n.to_lower(); Game.ERA[a].d»
+3504|{1} yenilik daha Gelişim'de.   «?»
+3505|Komşularla ticaret ve ittifak artık mümkün.
+3506|Son hedefler: taş anıt, {1} kültür ya da bütün komşularla bir yıl süren birlik.  «Game.CULT_WIN»
+3507|Başka harita
+3508|kendi hızında
+3509|sakin, akınsız
+3510|hep sert kış
+3511|12 büyük av
+3512|3 kişi, 3 akın
+3513|herkese aynı harita
+3514|20 günde çağ atla
+3515|{1} hedefle açılır  «Game.SCEN[k].need»
+3516|Soluk senaryolar hedef tamamladıkça açılır (şimdi {1}).  «main.goals_ever()»
+3517| Hastalık az.
+3518| Şimdiki köyün Kayıtlar'da kalır.
+3519|Bugün ({1}): {2}, {3} gün içinde.{4}\nZorluk Normal. Şimdiki köyün Kayıtlar'da kalır.  «main._tarih(dk); dg[2]; Game.KOSU_GUN; (" En iyin: %d gün." % int(main.me»
+3520| En iyin: {1} gün.  «int(main.meta.daily[dk])»
+3521|Miras puanı: {1} (seçilen {2}) · yalnız bu koşuda geçer  «main.meta.legacy; spent»
+3522|Öğretici bitti. Artık kabile senin! Hedefler Kabile panelinde.
+3523|Güzel!
+3524|toplayıcıdan
+3525|taşçıdan
+3526|çiftçiden
+3527|baltacıdan
+3528|Bir sucu yetmez. İşçiler'i aç, sucuya + ile bir kişi daha ver.
+3529|{1} seç: {2}.  «ad; _cost_s(Game.BD[k].cost)»
+3530|Kulübe'yi
+3531|Tarla'yı seç: en küçüğü {1}, büyüdükçe artar.  «_cost_s(Game.BD.field.cost)»
+3532|Tarla tamam. Şimdi İşçiler'den bir çiftçi ata.
+3533|Tarla kuruluyor. Bitince İşçiler'den bir çiftçi ata.
+3534|Taşçı satırında + düğmesine bas.
+3535|Çiftçi satırında + düğmesine bas.
+3536|Tarla kuruluyor. Bitince Çiftçi satırında + çıkar.
+3537|Sucu satırında + düğmesine bas.
+3538|Önce {1} − ile birini al, sonra sucuya + ile ver.  «SUCU_KIM[_sucu_kim()»
+3539|Paneli kapat, 
+3540|· {1} iş daha  «?»
+3541|{1} istiyor: {2}  «qv.name; Game.Ist.ne(g, q).to_lower()»
+3542|Ver
+3543| yaklaşıyor
+3544|Odunluğu bitir
+3545|Odunluk kur
+3546|+2 bilgi
+3547|Hikâye: {1}  «sg[0]»
+3548|Destan: {1}  «en.n»
+3549|+{1} şan  «en.s]»
+3550|+{1} bilgi  «q.kp]»
+3551|+1 bilgi
+3552|Hikâye defteri
+3553|Kafile çıkamadı: {1}.  «w»
+3554|Şimdilik sakin günler
+3555|Hikâyeler Orta Taş Çağı'nda başlar
+3556|Kazanılanlar: 
+3557|Köyün başına yeni bir şey gelince burada göreceksin.
+3558|Henüz yazılmış bir hikâye yok.
+3559|Destan: {1} · şan {2}/{3}  «g.epic_title(); int(g.epic.san); g.epic_max()»
+3560|Köyün hedefleri
+3561|Değişen hedefler (biri bitince yenisi gelir)
+3562|kış bitince
+3563|{1} hedef tamamlandı  «biten»
+3564|Yeni çağda {1} hedef daha açılır.  «left»
+3565|Taş anıtı dik
+3566|Taş anıtı dik (Tunç Çağı'nda)
+3567|Kültürü {1}'e çıkar{2}{3}  «Game.CULT_WIN; "" if g.age >= 4 else " (Tunç Çağı; (" · bu hızla %d gün" % kk) if kk »
+3568| (Tunç Çağı'nda sayılır)
+3569| · bu hızla {1} gün  «kk»
+3570|Birlik zaferi tamam
+3571|Bütün komşular müttefik · bozulmazsa {1} gün kaldı  «bk»
+3572|Bütün komşularla müttefik ol, bir yıl koru
+3573|Bulunan yerler
+3574|{1} · {2} yönde  «Game.SPECS[sp.spk].n; g.dir_word(sp.i + 0.5, sp.j + 0.5)»
+3575|Duvarları resimli: her gün kültür verir.
+3576|Control
+3577|Tekrar hoş geldin
+3578|Devam
+3579|Tüccar
+3580|Tüccar burada: takas et
+3581|Şimdi ne yapmalıyım?
+3582|Keşif
+3583|Başarımlar
+3584|{1} için toplam {2} hedef tamamla (şu an {3}).  «Game.SCEN[kk].name; Game.SCEN[kk].need; main.goals_ever()»
+3585|Durum
+3586|Komşu
+3587|Kurallar
+3588|Başarı
+3589|Köyün adı artık {1}.  «s»
+3590|{1} için yeni ad  «v.name»
+3591|Köyde bu adda biri var.
+3592|Burada başla
+3593|Buraya göç et
+3594|Başka yer
+3595|Kervan yolla
+3596|Adını değiştir
+3597|Köyün yeni adı
+3598|Hepsi
+3599|Çocuk
+3600|Yetişkin
+3601|Yaşlı
+3602|Hasta
+3603|{1} ve {2} kişi daha  «", ".join(a.slice(0, 7)); a.size() - 7»
+3604|Bu grupta kimse yok.
+3605|{1} kişi · kulübelerde {2} yer · {3} kadın, {4} erkek  «n; g.cap(); f; n - f»
+3606|Reis · 
+3607|{1} yaş · {2}  «Game.Kisi.yas(v); "çocuk" if v.child else _rn(v.role»
+3608|Gün {1} · {2} · {3}  «g.day + 1; Game.SEASONS[g.season()]; ("kışa %d gün" % fc.to_winter) if »
+3609|{1} köylü · yiyecek {2} gün yeter · tehlike: {3}  «g.vil.size(); fc.food_days; g.threat_word()»
+3610|Senaryo hedefi: {1} ({2}/{3})  «g.goal_text(); pr[0]; pr[1]»
+3611|Son olaylar:
+3612|· Gün {1}: {2}  «e.d + 1; e.m»
+3613|Büyük olay · 
+3614|Kabilenin mirası
+3615|{1} kazanıldı!  «Game.SCEN[g.scen].name»
+3616|Süre doldu: {1}  «Game.SCEN[g.scen].name»
+3617|Köy {1} gün yaşadı ({2}. yıl) · {3}  «g.day + 1; g.day / (Game.SDAYS * 4) + 1; Game.DIFFN[g.diff]»
+3618|Nüfus {1} (en çok {2}) · {3}  «g.vil.size(); maxi(int(st.get("maxpop", 0)), g.v; Game.AGES[g.age]»
+3619|{1} hedef · {2} buluş · {3} büyük av · {4} kültür{5}  «g.goals_done.size(); g.tech.size(); st.get("big", 0); int(g.cult); (" (kültür zaferi)" if st.get("cwi»
+3620| (kültür zaferi)
+3621| (birlik zaferi)
+3622|{1} akın püskürtüldü · {2} takas · {3} göçmen · {4} kayıp  «st.get("raids", 0); st.get("trades", 0); st.get("imm", 0); st.get("deaths", 0)»
+3623|Destan başladı: {1} büyük iş seni bekliyor. Her biri şan getirir ve kabilenin unvanını yükseltir. Hepsi Kabile › Durum'da.  «Game.EPIC.size()»
+3624|İstersen bu köyle oynamaya devam edebilirsin.
+3625|\nMiras puanı: +{1} (toplam {2}). Yeni koşuda avantaj alabilirsin.  «g.legacy_gain(); main.meta.legacy + (0 if g.stats.g»
+3626|\nBugünün hedefi {1} günde tamamlandı. En iyin: {2} gün.  «g.day + 1; int(main.meta.daily.get(g.daily_ke»
+3627|Şu an tüccar yok.
+3628|{1} gün daha kalacak. Bakır cevheri ve yeni tohumlar burada.  «maxi(1, g.trader.until - g.day)»
+3629|Takas
+3630|sende {1}  «sende»
+3631|tohum · 
+3632|{1} kez kaldı  «o.left»
+3633|Geri yüklenemedi
+3634|Yedeğin bir kısmı geldi
+3635|Yedek geri yüklendi
+3636|Ayarlar ve başarımlar geldi; yedekte köy yoktu.
+3637|Şimdiki köyün saklanamadı
+3638|{1} · gün {2} · {3} kişi\nTelefonda boş yer kalmamış olabilir. Sürdürürsen bu köy bir daha açılamaz.  «g.kabile(); g.day + 1; g.vil.size()»
+3639|Yine de sürdür
+3640|Bu kayıt açılamadı.
+3641|Yedekleme
+3642|İstatistik
+3643|Fotoğraf kipi
+3644|Yedekle / geri yükle
+3645|Uygulamayı silersen kayıtlar da silinir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir koda sığar; panoya kopyalanır ve İndirilenler klasörüne yazılır. Tarayıcıdaki köyünü buraya taşımak için orada yedek al, kodu kopyala, burada "Panodaki koddan geri yükle"ye bas.
+3646|Telefon tarayıcısı uzun süre girilmeyen sitelerin kayıtlarını silebilir. Ara sıra yedek al: köyün, yuvaların, miras puanın ve başarımların tek bir dosyaya iner, aynı kod panoya da kopyalanır. Başka telefona geçerken de işe yarar.
+3647| Geçmiş mevsimler de girer; köyün çok büyükse onlar yalnız dosyada olur.
+3648|Yedek al (dosya indir)
+3649|Dosyadan geri yükle
+3650|Panodaki koddan geri yükle
+3651|Herkes silah başına! İş durdu, köylüler savaşıyor.
+3652|Köylüler işlerine döndü; yalnızca avcılar savaşıyor.
+3653|{1} · {2} yaşında{3}  «"çocuk" if v.child else _rn(v.role; Game.Kisi.yas(v); " · yaşlı" if v.age >= Game.OLD_AG»
+3654|eşi {1}  «mt.name»
+3655|babası
+3656|çocukları 
+3657|Ailesi: {1}  «?»
+3658|İç dünyası: {1}{2}  «g.stress_word(v); (" · kriz: " + Game.CRISIS[cr].d.t»
+3659| · kriz: 
+3660|Hayali: {1}  «Game.DREAMS[v.dr].to_lower()»
+3661|Aklından geçenler: 
+3662|Dostları: {1}  «_adlar(fs)»
+3663|Dostları: henüz yok
+3664|Küs olduğu: {1} (yakınında çalışınca işi yavaşlar)  «_adlar(rs)»
+3665|Şu an bir dostunun yanında çalışıyor: işi %10 hızlı.
+3666|Günlüğü henüz boş.
+3667|Deneme: burada ilerleme kaydedilmez.
+3668|Köyün kendiliğinden kaydedilir. Yuvalar ayrı köyler içindir.
+3669|Kayıtlı köyüme dön
+3670|Kayıtlı yeni oyun başlat
+3671|Yükle
+3672|{1}. yuva yüklendi.  «kk»
+3673|{1}. yuvaya kaydedildi.  «k»
+3674|Kabile dağıldı: kaydedilecek köy yok.
+3675|Kaydedilemedi! Telefonda boş yer kalmamış olabilir.
+3676|{1}. yuvanın üstüne yazılsın mı?  «k»
+3677|Yuvadaki köy silinir: {1}\nYerine yazılacak: {2} · gün {3} · {4} kişi  «b; g.kabile(); g.day + 1; g.vil.size()»
+3678|Üstüne yaz
+3679|Geçmişe dön
+3680|Her mevsim başı kendiliğinden saklanır. Dönersen şimdiki köyün de burada kalır.
+3681|Her mevsim başı kendiliğinden saklanır. İlk kayıt ilk mevsim dönümünde oluşur.
+3682|Bırakılan köy
+3683|{1} başı  «Game.SEASONS[(gun / Game.SDAYS)»
+3684|{1} · {2}{3}. yıl, gün {4} · {5} kişi  «bas; (str(e.ad) + " · ") if str(e.ad) !; gun / (Game.SDAYS * 4) + 1; gun + 1; int(e.kisi)»
+3685|Dön
+3686|{1}: geri dönüldü.  «bas»
+3687|Arayüz
+3688|Büyük
+3689|Yazı
+3690|Çok büyük
+3691|Bilgi şeridi
+3692|Yalnız önemli bildirimler
+3693|Müzik
+3694|Kapalı
+3695|Ekran kenarı okları
+3696|Sesler
+3697|Çıkınca oyunu duraklat
+3698|Panelde ve tehlikede yavaşla
+3699|Titreşim
+3700|Pil tasarrufu (30 kare)
+3701|Koyu gece
+3702|Görüntü efektleri
+3703|İpuçları
+3704|Uzun gölgeler
+3705|Gündüz de ateş parlaması
+3706|Kırmızı-yeşil renk yardımı
+3707|Gün {1} · {2} · en kalabalık {3} kişi  «g.day + 1; Game.AGES[g.age]; maxi(int(st.get("maxpop", 0)), g.v»
+3708|{1} buluş · {2} hedef · {3} büyük av · {4} akın püskürtüldü · {5} takas · {6} göçmen  «g.tech.size(); g.goals_done.size(); st.get("big", 0); st.get("raids", 0); st.get("trades", 0); st.get("imm", 0)»
+3709|Kayıp yok.
+3710|Kayıplar ({1}): {2}  «st.get("deaths", 0); ", ".join(parts) if not parts.is_e»
+3711|kayıt öncesi
+3712| (en çok {1})  «m0»
+3713|Grafik birkaç gün sonra görünür.
+3714|{1} · {2} kişi · {3} yönde  «Game.TATT[tb.att].n; tb.pop; g.dir_word(tb.i + 0.5, tb.j + 0.5)»
+3715|Müttefik
+3716|İlişki
+3717|biz {1}, onlar {2}  «bz; on»
+3718|Ticaret yolu açık: kervan {1} gün sonra  «maxi»
+3719|Hediye: 20 yiyecek
+3720|Barış: 30 yiy, 10 deri
+3721|Ticaret yolu
+3722|İttifak
+3723|{1} kabile henüz bulunmadı: haritanın köşelerine izci ya da sefer gönder.  «unk»
+3724|Akınlar en düşman komşudan gelir; hepsi dostsa yalnız büyük akın gelir.
+3725|\nTicaret yolu: pazar yeri + 40 odun, 30 taş. İttifak: ilişki {1}+, 40 yiyecek, 10 deri, 2 bakır cevheri. Birlik: {2}/{3} müttefik{4}.  «Game.ALLY_REL; u[0]; u[1]; (" (birlik zaferine %d gün)" % g.b»
+3726| (birlik zaferine {1} gün)  «g.birlik_kalan()»
+3727| (Tunç Çağı'nda hepsi bir yıl müttefik kalınca birlik zaferi)
+3728|{1} kabilesine saldırmak için tekrar dokun. Kaybedersek bir iki savaşçı ölür.  «tb.n»
+3729|Yaşlar: {1} çocuk · {2} yetişkin · {3} yaşlı{4}  «ag[0]; ag[1]; ag[2]; (" · en yaşlı: %s (%d)" % [old.nam»
+3730| · en yaşlı: {1} ({2})  «old.name; int(old.age)»
+3731|Reis ve soy
+3732|Reis: {1}, {2} yaşında{3} · {4}  «cv.name; int(cv.age); (" · " + Game.TRAITS[tr].n) if Gam; g.chief_desc(cv)»
+3733|Kabilenin reisi yok: yeni reis seçilecek.
+3734|Reis seferde ya da henüz seçilmedi.
+3735|{1} ({2}. günden beri)  «c.n; int(c.d0) + 1»
+3736|{1} ({2}–{3}. gün)  «c.n; int(c.d0) + 1; int(c.d1) + 1»
+3737|Töreler
+3738|Töreyi koy (geri alınmaz)
+3739|yeni töre konabilir
+3740|yeni töreye {1} gün  «?»
+3741|Her çiftten biri seçilir, konan töre geri alınmaz. Konan {1} / {2} · {3}.  «g.tore.size(); g.tore_max(); nxt if g.tore.size() < g.tore_max(»
+3742|çağ ilerleyince yeni yer açılır
+3743| · töremiz
+3744|Töremiz ({1}. günden beri).  «?»
+== yancevir.gd
+3745|Telefonu yan çevir
+3746|Stone Age Village yatay oynanır.
+== yigin.gd
+3747|Depolar dolu: {1} sığmıyor. Yeni depo kur{2}.  «g.RESN[r]; " ya da ambara yükselt" if g.tech.»
+== yikim.gd
+3748|Çit, duvar
+3749|Binalar
+3750|İşaretli
+3751|{1} sökülecek: boştaki köylüler gelir.  «ad»
+3752|{1} söküldü, malzemesi yerde.  «g.BD[b.k].name»
+3753|{1} başka  «K.slice(4)»
+3754|Duvar güçlendirildi: {1}.  «g.BD[b.k].name.to_lower()»
+== yollar.gd
+3755|Taş anıtı dik: {1} odun, {2} taş, {3} tunç külçe.  «c.w; c.s; c.tn»
+3756|Dikildi
+3757|Şimdi dikebilirsin
+3758|Tunç Çağı'nda açılır
+3759|{1} kültür biriktir: tören yap, totem ve dikili taş kur.  «bin(g.CULT_WIN)»
+3760|Tamamlandı
+3761|\nbu hızla {1} gün  «bin(kk)»
+3762|Birlik
+3763|Bütün komşularla müttefik ol, bir yıl koru.
+3764|{1} gün kaldı  «bk»
+3765|{1} / {2} müttefik  «mini(up[0], up[1]); up[1]»
+3766|Kültüre ve komşularına şimdiden başlayabilirsin.
+3767|Hangisi köyüne uygunsa ona yüklen.
+== zincir.gd
+3768|Tahıl öğütüyor
+3769|Öğütme taşına gidiyor
+3770|ilk un öğütüldü
+3771|Ekmek pişiriyor
+3772|Fırına gidiyor
+3773|ilk ekmek pişti
+3774|Et ve balık kurutuyor
+3775|Kurutma çardağına gidiyor
+3776|ilk et kurutuldu
+3777|Cevher eritip döküyor
+3778|Döküm ocağına gidiyor
+3779|ilk külçe döküldü
+3780|Kumaş dokuyor
+3781|Dokuma tezgâhına gidiyor
+3782|ilk kumaş dokundu
+3783|Ham deriyi gerip kazıyor
+3784|Deri germe yerine gidiyor
+3785|ilk deri gerildi
+3786|Fırına yakacak gerekli
+3787|Un yok: Öğütme taşı kur
+3788|Döküm ocağına yakacak gerekli
+3789|{1} buluşuna saklanıyor ({2}/{3})  «s.ad; mini(g.st.cu, s.cu); s.cu»
+3790|tahıl bekliyor (hasatla gelir)
+3791|yakacak bekliyor
+3792|un bekliyor
+3793|ham deri bekliyor (avdan gelir)
+3794|et ve balık bekliyor
+3795|bakır cevheri bekliyor (damardan ya da tüccardan)
+3796|lif bekliyor (keten ya da pamuk tarlası)
+3797|un yeterli
+3798|yiyecek yeterli, tahıl saklanıyor
+3799|yakacak ocağa ayrıldı
+3800|deri yeterli
+3801|günlük et sofraya ayrıldı
+3802|kuru et yeterli
+3803|külçe yeterli
+3804|kumaş yeterli
+3805|işçi bekliyor
+3806|{1} tahıl · {2} / {3} un · {4}  «g.st.ta; g.st.un; sinir(g, k); c»
+3807|{1} un · 4 un + 1 yakacak = 6 yiyecek · {2}  «g.st.un; c»
+3808|{1} çiğ et ve balık · {2} kuru et (bozulmaz) · {3}  «g.st.et; g.st.ke; c»
+3809|{1} bakır cevheri, {2} kalay · {3} bakır, {4} tunç külçe · {5}  «g.st.cu; g.st.sn; g.st.bk; g.st.tn; c»
+3810|{1} lif · {2} kumaş · {3}  «g.st.li; g.st.km; c»
+3811|{1} ham deri · {2} deri · {3}  «g.st.hd; g.st.h; c»== kısa sözler (ek yapılar; tek başına ya da başka yazının içinde)
+3812|deri
+3813|bal
+3814|lif
+3815|un
+3816|ok
+3817|tuz
+3818|kalay
+3819|Dil
+3820|bebek
+3821|bedava
+3822|gece
+3823|gece oldu
+3824|Yok
+3825|yok
+3826| kabilesi
+3827|{1}/{2} kademe
+3828|{1} yiyecek yeter
+3829|{1} {2} ver, {3} {4} al
+3830|{1} tahıl ve un
+3831|{1} ile {2} eş oldu.
+3832|hasta
+3833|tehlikeli
+3834|tehlike
+3835|ürkek
+3836|yeter
+3837|eksik
+3838|tamam
+3839|gerek
+3840|bilinmiyor
+3841|duruyor: 
+3842| bitti
+3843|bitti
+3844| kuruluyor
+3845|dinleniyor
+3846|Kriz: 
+3847|Yabani 
+3848|dolu: 
+3849| tamiri
+3850|oduncu
+3851|kurutucu
+3852|sucu
+3853|kurtlar
+3854|Tohum: 
+3855|Masallar: 
+3856|Hedef: 
+3857|Hedefler:
+3858|Annesi 
+3859|annesi
+3860|olay
+3861|Hikâye
+3862|hikâye
+3863|yolda
+3864| yolda
+3865| gerek
+3866| tohumu
+3867|Soy: 
+3868|kaynar
+3869|Ortalama {1}
+3870|Lisans: 
+3871|durgun
+3872|mutlu
+3873|mutsuz
+3874|gergin
+3875|sakin
+3876|yetişkin
+3877|av
+3878|av ve balık
+3879|can
+3880| temizlenir
+3881|toplama
+3882|sütü
+3883|dostu
+3884|kardeşi
+3885|eşi
+3886|kervan
+3887|sefer
+3888|ilk {1}
+3889|ilk {1} avı
+3890|kuzu
+3891|tilki
+3892|kunduz
+3893|otlarla
+3894|balla
+3895|otsuz
+3896|Ev
+3897|{1} öküz
+3898|Bedel
+3899|{1} çiftçi
+3900|{1} tohum
+3901|{1}. kez
+3902|Hoş geldin

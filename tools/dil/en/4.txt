@@ -1,0 +1,579 @@
+1761|Sends stone and copper, later tin.
+1762|Whiterock
+1763|Slopeside
+1764|Copperhill
+1765|Woodland
+1766|Sends wood, leather and honey.
+1767|Pinewood
+1768|Oakgrove
+1769|Darkwood
+1770|Open plain
+1771|Sends wool and cloth.
+1772|Newstead
+1773|Broadplain
+1774|Meadowfield
+1775|{k}: empty granary
+1776|Mice have emptied the granary of {k}. {a} walked for two days to get here, pale-faced: "Grain to last until the harvest would do."
+1777|{k}: illness
+1778|A cough has started in the huts of {k} and their healing herbs are gone. {a} is waiting at our herbalists' door.
+1779|{k}: storm
+1780|A storm in the night took the roofs of {k}. {a}: "The children sleep in the open. We need poles and stone."
+1781|{k}: blunt axes
+1782|{a} came with a broken axe. There is no good stone near {k}, and work has slowed down.
+1783|{k}: a wedding
+1784|{a} came in high spirits: {k} is holding its first wedding and hopes for something for the table from its old hearth.
+1785|{k}: cold nights
+1786|{a} sat down shivering by the hearth. Hunting is poor at {k} this year and there aren't enough pelts.
+1787|there is no empty, flat 5×5 spot: cut some trees or make room
+1788|missing: {1}
+1789|the temple is finished
+1790|work is under way
+1791|starts in the {1}
+1792|choose a place first
+1793|that place is no longer free
+1794|Shared work has begun: {1}. The idle villagers are going to the temple.
+1795|The village began building an ancestor temple together.
+1796|you paused it
+1797|the danger must pass first
+1798|too little food for the shared meals
+1799|Ancestor temple: {1} finished.
+1800|Ancestor temple · {1}/{2}
+1801|{1}\n+{2} culture. {3}.
+1802|How beautiful!
+1803|\nNext: {1} ({2}).
+1804|Start the next stage
+1805|Let's rest a little
+1806|Ancestor temple: {1} finished! +{2} culture. {3}.
+1807|bond +{1}
+1808|relations +{1}
+1809|{1} culture
+1810|nowhere to go
+1811|a caravan is already on its way there
+1812|at most {1} {1:caravan|caravans} at a time
+1813|make peace first
+1814|no grain would be left for the village
+1815|{1} {1:person|people} must be idle
+1816|Set out for {1} with a caravan.
+1817|A caravan set out for {1}: {2} {2:person|people}, {3} {4}. Back in {5} {5:day|days}.
+1818|The caravan is back: {1} is no longer there.
+1819|the caravan's stories
+1820|The caravan to {1} is back: {2}.
+1821| Bandits took half the load on the way.
+1822|The caravan to {1} is waiting this time: {2}.
+1823|at most {1} daughter {1:village|villages}
+1824|the village must have {1} {1:person|people} (now {2})
+1825|the last village founded must become a Camp first
+1826|nobody moves in winter
+1827|{1} young {1:adult|adults} must be idle (now {2})
+1828|{1} {1:person|people} moved out and lit the hearth of {2}. They are led by {3}.
+1829|{1} {1:person|people} set out: {2} is being founded! +150 culture.
+1830|{1} is offended with us and no longer sends goods. A caravan would win them back.
+1831|{1} fell out with its old hearth.
+1832|We made up with {1}, they will send goods again.
+1833|{1} has grown, it is now a {2}! +{3} culture.{4}
+1834| They will come to help in raids.
+1835|{1} grew and became a {2}.
+1836|A caravan from {1} has come: {2}.
+1837|Shared work
+1838|Idle hands
+1839|The granary is full, the village is crowded. By the hearth in the evening the elders all said the same: what couldn't so many hands do together? A temple for the ancestors, caravans to the neighbours, a new hearth far away…\nChoose a task under Tribe › Shared work.
+1840|Let's see what there is
+1841|I'll look later
+1842|Ancestor temple
+1843|Star ceremony
+1844|The shortest night of the year. The sun will rise right between the two mighty stones. The whole village is ready, and the neighbours might come this way too.
+1845|Invite the neighbours too (120 food)
+1846|Just among ourselves (30 food)
+1847|{1} · our daughter village
+1848|Send it ({1})
+1849|Send half ({1})
+1850|Not this time
+1851|There was no food for the table; the ceremony passed quietly.
+1852|The sun rose between the two stones. +{1} culture{2}.
+1853|, relations with all neighbours +12
+1854|A Star ceremony was held at the ancestor temple.
+1855|won't forget this (bond +14)
+1856|said thanks (bond +4)
+1857|{1} will manage on its own (bond −14).
+1858|The elders like this place. First stage: {1} ({2}). Idle villagers do the work.
+1859|{1}. {2} Costs {3} {3:person|people} and {4}.
+1860|{1} {1:person is|people are} working.
+1861|Stopped: {1}.
+1862|The village's shared work. A Star ceremony is held here every summer.
+1863|{1}/{2} {2:stage|stages} done. Next: {3} ({4}).{5}
+1864|{1} · {2} {2:person|people} · bond {3}.{4}
+1865| Offended with us: send a caravan.
+1866| Sends {2} in {1} {1:day|days}.
+1867|{1} {1:person is|people are} idle: under Tribe › Shared work, {2}.
+1868|start the ancestor temple
+1869|start the temple's next stage
+1870|The village is crowded: send families to found a new village under Tribe › Shared work.
+1871|{1} grain has piled up in the granary: send a caravan to a neighbour under Tribe › Shared work.
+1872|{1} {1:person|people} working
+1873|{1}/{2} {2:stage|stages}
+1874|The village's shared work is finished. A Star ceremony is held every summer; the neighbours can come too if you like.
+1875|When finished: {1}, +{2} culture.
+1876|Resume
+1877|Pause
+1878|Choose a place
+1879|Start the stage
+1880|Show on the map
+1881|Caravan
+1882|{1} {1:caravan|caravans} returned
+1883|On the way to {1}: {2} {2:person|people}, {3} {4} · {5}
+1884|coming back
+1885|back in {1} {1:day|days}
+1886|Make this the last trip
+1887|Takes spare goods to a neighbour and brings something back. No neighbour found yet: send scouts to the corners of the map.
+1888|To whom
+1889|Load
+1890|Grain
+1891|How much
+1892|In return
+1893|Brings: {1}.
+1894|{1} idle {1:villager|villagers} go, it takes {2} {2:day|days}. Risk of robbery on the way: {3}%.
+1895|Send off
+1896|Go again after returning
+1897|Daughter villages
+1898|{1} · {2} · {3} {3:person|people}
+1899|Bond
+1900|Offended with us: send a caravan to win them back.
+1901|In {1} {1:day|days}: {2}.
+1902|Show
+1903|{1} young {1:adult|adults} move out and light a new hearth. As the village grows it sends goods, helps in raids and sometimes asks for your support.
+1904|Where to? Tap one to see the place on the map.
+1905|Firewood
+1906|Plain wood doesn't burn in the hearth. In the woodshed a wood splitter splits it: 1 wood gives 2 firewood. Cooking and winter heating need firewood.
+1907|Leather and clothes
+1908|Raw hide comes from the hunt. First it is worked on the Tanning rack, then sewn in the Tailor's hut. Villagers without clothes freeze in winter.
+1909|Dried meat
+1910|Raw meat and fish go bad quickly. Dried on the rack they never spoil and keep for the winter.
+1911|Wild herbs
+1912|Dried herbs
+1913|The herbalist gathers and dries herbs, and with them the healer surely cures the sick. No herbs grow in winter: gather ahead.
+1914|Tools and weapons
+1915|Bone, wood
+1916|Tool
+1917|Tools speed up all work, and new ones are made as they wear out. Hunters and guards get their weapons from the workshop too.
+1918|Grain comes from the field, becomes flour on the Grinding stone and bread in the Oven. 4 grain make 6 food. Both buildings are needed.
+1919|Straw
+1920|Milk, meat
+1921|The herder brings goats and sheep to the pen, milks and shears them daily. In winter they eat straw, left over from the grain harvest. Put a fence around it.
+1922|Tower arrows
+1923|Wood, bone
+1924|The tower guard's arrows are limited. They are made in the workshop and carried to the tower. A tower without arrows shows "!".
+1925|Winter coat
+1926|Wool or leather
+1927|The tailor sews winter coats from 2 wool or 3 leather. The wearer doesn't freeze even in a harsh winter and isn't slowed by snow.
+1928|Cloth
+1929|Flax, cotton
+1930|Sow flax or cotton (seeds from the trader). The fibre becomes cloth on the Loom and clothes in the Tailor's hut; leather is left for the fighters.
+1931|Ox plough
+1932|Bison
+1933|Plenty of grain
+1934|The plough raises harvests. With room in the pen, the herder tames a bison; when an ox pulls the plough, the bonus doubles.
+1935|Copper
+1936|Copper tip
+1937|Stonecutters dig ore from known deposits, and the trader sells it too. The Smelter makes 3 ingots from 1 ore and 2 firewood; tips and armor need ingots.
+1938|Trade
+1939|Neighbours
+1940|First build a Market. Then open a trade route with a friendly village under Tribe › Neighbours: caravans bring goods regularly.
+1941|Copper ore
+1942|Bronze tip
+1943|The Smelter melts copper and tin together. Tin comes from the trader, a trading neighbour and expeditions.
+1944|Goods on the ground
+1945|Game, ruins
+1946|Pile
+1947|Goods lie in piles on the ground until idle villagers and hunters carry them to storage. If storage is full they wait, and meat goes bad in two days: build another storehouse.
+1948|A dock reaches from the shore into the water: tap a shore without rocks facing open water.
+1949|{1} sailed out by boat and came back fully loaded.
+1950|It was a long day, everyone is hungry. Let's set a big table tonight.
+1951|In the evening a big table was set by the hearth.
+1952|The huts get muddy inside. Let's lay logs on the floor.
+1953|The hut floors were laid with logs.
+1954|The wind tore the roofs. We need new branches.
+1955|The roofs were renewed and no longer leak.
+1956|Rain is washing out the foot of the walls. Let's line them with stones.
+1957|The foot of the walls was lined with stone.
+1958|The nights are so dark. Let's light fires in front of the doors too.
+1959|That night a fire burned in front of every door.
+1960|We are cold sleeping on dry grass. Lay hides under us.
+1961|The children sleep on hides now.
+1962|We are tired of carrying water. Every home should have a jar.
+1963|Every home was given a water jar.
+1964|My knees ache in the cold. Let's boil some herbs.
+1965|Herbs were boiled for the elders.
+1966|Those who go far come back hungry. Let's give them dried meat to take along.
+1967|Dried meat was packed for those on the road.
+1968|The young want to string necklaces of bone.
+1969|Everyone wears a new necklace.
+1970|The smell of bread keeps us awake. Bake some buns for us too.
+1971|The children passed the warm buns from hand to hand.
+1972|There is honey in the hive and we haven't tasted it yet.
+1973|The children got honey all over their hands and faces.
+1974|The ground is so cold in winter. Let's fill the beds with wool.
+1975|The beds were filled with wool.
+1976|Wind comes in through the doorway. Let's hang up a cloth curtain.
+1977|Cloth curtains were hung in the doorways.
+1978|Let's hang copper bells on the doors so we hear who comes and goes.
+1979|Bells can be heard from the doors.
+1980|We have nowhere to run and are always underfoot. Build us a playground.
+1981|We can't see our way at night. Let's put up a torch in the village.
+1982|The village is all dust and dirt. Let's make a flower bed to cheer us up.
+1983|There is nowhere to rest along the way. Let's put down a log bench.
+1984|Those who come from afar should know whose village this is. Let's raise a banner.
+1985|Everyone should see how well we hunt. Let's put up a horned pole at the entrance to the village.
+1986|We have forgotten our ancestors. Let's raise a totem for them.
+1987|The queue at the well never ends. Let's dig another well.
+1988|We sleep on top of each other. Let's build a new hut.
+1989|{1} has a wish: {2}. Tap the bubble above their head.
+1990|must be built first
+1991|{1} more {2} needed
+1992|villager
+1993|My wish was granted
+1994|Their wish was granted: {1}.
+1995|{1} The wish of {2} came true and the village is glad. +1 knowledge.
+1996|{1} is ready.
+1997|My wish was ignored
+1998|Their wish was not granted: {1}.
+1999|{1} looked down: not this time.
+2000|{1} waited in vain: {2} was not given. The village resents it.
+2001|The village's wishes
+2002|Villager
+2003|{1}{2} {2:day|days} left.
+2004|Build: {1}
+2005|Give · 
+2006|No
+2007|people
+2008|huts
+2009|discoveries
+2010|raids repelled
+2011|Our first winter
+2012|Year {1}, {2} · {3}
+2013|painful memories
+2014|fond memories
+2015|{1} kinds of food
+2016|only one kind of food
+2017|harvest time
+2018|recent events
+2019|places of faith
+2020|decorations
+2021|a dead hearth
+2022|the unburied dead
+2023|What saddens: {1}.
+2024|What cheers: {1}.
+2025|Mood: average {1}
+2026| The village is used to good days (−{1}): something new would cheer it up.
+2027|Rock
+2028|Suggest
+2029|Chamomile
+2030|Little
+2031|Tall
+2032|Blond
+2033|Dark
+2034|White
+2035|Young
+2036|Built a snowman
+2037|The children built a snowman.
+2038|There is already a bridge here.
+2039|A bridge is built over water: tap a narrow part of the stream.
+2040|A bridge is no use here: the two sides are already connected on foot.
+2041|The water is too wide here: a bridge reaches at most {1} {1:tile|tiles}, and both ends need a shore without rocks.
+2042|The first bundle of tower arrows was tied in the workshop. The guard or an idle villager will carry it to the tower.
+2043|Towers out of arrows: {1}. 
+2044|The tower is out of arrows: 
+2045|there are {1} {1:arrow|arrows} in the workshop, someone idle must carry them.
+2046|assign a toolmaker in Workers to make arrows.
+2047|{1} needed for arrows.
+2048|the toolmaker will make new arrows.
+2049|{1} / {2} {2:arrow|arrows}{3}
+2050| · {1} {1:arrow|arrows} in the workshop
+2051|Digging copper ore
+2052|Breaking off obsidian
+2053|Gathering salt
+2054|{1} brings the first load from the deposit: {2}.
+2055|Press back again to exit. The game is being saved.
+2056|Open map: no fog, the game is not saved.
+2057|Your saved village could not be opened. Its file was kept, not deleted. You can continue from a save slot or a backup.
+2058|The last save was cut short; your village was opened from the save before it.
+2059|Trial
+2060|Red Rock
+2061|The first hut.
+2062|The first hunt.
+2063|The Middle Stone Age has begun.
+2064|Bora became chief.
+2065|Winter 1 is behind us: 9 people, no losses.
+2066|Chief Bora died of old age.
+2067|Ayla became chief.
+2068|Freezing winter: the village was ready and got through without loss.
+2069|Winter 2 is behind us: 17 people, 1 lost.
+2070|The New Stone Age has begun.
+2071|Old Spring
+2072|A trial to see the picture on the card.
+2073|OK
+2074|Old Father
+2075|Hunted a mammoth.
+2076|Today's goal: 
+2077|feeds ~{1} {1:person|people} · ~{2} {3} a year
+2078|clothes for ~{1} {1:person|people} a year\n~{2} fibre per harvest, ~{3} a year
+2079| · ~{1} food a year
+2080| (if watered)
+2081|Field {1}×{2} · {3}\nCost: {4} wood, {5} {5:seed|seeds} · {6} {6:farmer|farmers}
+2082|Field {1}×{2} · {3}\n{4} {4:tile|tiles} removed, {5} wood left on the ground{6}
+2083| · cost {1} wood
+2084|{1} {1:tree/bush|trees/bushes}
+2085|{1} {1:rock|rocks}
+2086|\nDrag a corner: out to enlarge, in to shrink.
+2087|\nDrag a corner to resize, drag inside to move.
+2088|\nFew seeds of {1} ({2}): only part is sown, the harvest gives more seeds.
+2089|Build
+2090|Drag the corners of the area, drag inside to move it.
+2091|Will not be taken down after all: {1}
+2092|Nothing in the area is being taken down.
+2093|To be taken down: {1}{2}\n{3}
+2094|\nYou get back: 
+2095|Villagers take it apart and carry the materials off the ground.
+2096|No buildings to take down in the area.\n
+2097|Remove
+2098|Take down
+2099|{1} {1:building|buildings} will stay.
+2100|{1} {1:building|buildings} will be taken down: idle villagers will come.
+2101|{1}: tap one corner of the area, then the opposite one
+2102|No-cut zone (trees are not cut)
+2103|Gathering zone (gatherers go here first)
+2104|Tap inside the zone to delete
+2105|Tap a piece of wall: it becomes a gate
+2106|Tap the water's edge
+2107|Blue will be under water, green stays dry
+2108|{1}: tap tile after tile
+2109|Tap where to go
+2110|Tap the new place
+2111|Tap a narrow part of the stream
+2112|Tap tile after tile for a path
+2113|Tap a tile by the water
+2114|Tap tile after tile for a fence
+2115|{1}: tap a tile
+2116| Tap tile after tile to draw.
+2117|Drag with your finger, then Build
+2118|drag the building to its new place, then Build
+2119|Drag it to the water's edge, then Build
+2120|click
+2121|Save
+2122|Close
+2123|Village card
+2124|Share
+2125|Village card downloaded.
+2126|Photo downloaded.
+2127|Photo saved to the {1} folder.
+2128|Pictures
+2129|Pictures
+2130|Camera (DCIM)
+2131|The photo couldn't be saved: the phone didn't allow writing to the folder. You can take a screenshot instead.
+2132|Unknown land · send a scout to explore
+2133|child
+2134|idle
+2135|\nStuck: 
+2136|\nHungry
+2137|{1} tribe · {2} · {3} {3:person|people}\nRelations: {4} · tap for the Tribe panel
+2138|Raider camp · dangerous\nTap: attack or call to arms
+2139|Wandering trader · tap to trade
+2140|Deer\nThe hunters' favourite game: gives meat and hide
+2141|Dog\nGuards the village, barks at wolves
+2142|Wolf\nDangerous: attacks villagers. Hunters and towers protect
+2143|Bear\nVery dangerous: gather the hunters
+2144|Raider chief
+2145|Raider\nHere to loot the village: To arms!
+2146|{1}\nTame: in the pen
+2147|{1}\nA herder can take it to the pen and tame it
+2148|shy, runs when you come near
+2149|needs 2 hunters
+2150|{1} meat
+2151|{1}\nTo be taken down
+2152|{1}\nBeing strengthened: {2}
+2153|{1}\nBeing upgraded
+2154|{1}\nUnder construction: {2}%
+2155|\nWater left today: {1} / {2}
+2156|\nFirewood: {1} / {2}
+2157|\nHealing herbs: 
+2158|Healing herb: {1}\nHerbalists gather it, the healer gives it to the sick
+2159|Tree\n{1} wood
+2160|Tree stump\nGrows back in time
+2161|Rock\n{1} stone
+2162|Wild crop: {1}\n{2} left · gathering also gives seeds
+2163|Berry bush\n{1} {1:berry|berries}
+2164|River\nWater carriers draw water, fishers catch fish
+2165|Lake\nWater carriers draw water, fishers catch fish
+2166|Ford\nA place where the river can be crossed on foot
+2167|Rocky hill\nSlow to walk, no building, plenty of rock
+2168|Meadow\nEmpty land good for building
+2169|Zone deleted.
+2170|There is no zone here.
+2171|Now tap the opposite corner
+2172|{1} drawn ({2}×{3}).
+2173|No-cut zone
+2174|Gathering zone
+2175|Out of materials, drawing stopped.
+2176|A new version of the game was downloaded: close and reopen the page to get it.
+2177|The game couldn't be saved! Your phone may be out of space. The last good save is kept.
+2178|Empty
+2179|Damaged save
+2180|{1}Day {2} · {3} {3:person|people} · {4} · {5}
+2181|Your old village that wouldn't open was rescued: Saves, slot {1}.
+2182|You don't have a village to back up yet.
+2183|The backup was copied to the clipboard{1}. Paste it into a message or note to keep it.
+2184| and written to Downloads ({1})
+2185| Past seasons are only in the file.
+2186| Past seasons didn't fit.
+2187|The backup was downloaded and copied to the clipboard ({1}). {2}
+2188|Past seasons are only in the file; keep the file.
+2189|Keep it in a safe place.
+2190|This is not a backup of this game.
+2191|The backup code is damaged or incomplete.
+2192|{1}day {2}, {3} {3:person|people}
+2193|Village in the backup: {1}.{2}
+2194| Your current village is kept under Saves › Go back in time.
+2195|Slot {1}: {2}{3}
+2196| (replaces the current one)
+2197|Go back in time: {1} {1:save|saves} (added to empty places, nothing is deleted)
+2198|Legacy points, achievements and settings will also be as in the backup.
+2199|The game save in the backup couldn't be read.
+2200|Your current village couldn't be stored, your phone may be out of space. Nothing was changed.
+2201|The village is back: {1}
+2202|The backup couldn't be written: your phone may be out of space.
+2203|the current one stays
+2204|left empty
+2205|Slot {1} was not in the backup, {2}
+2206|Slot {1} is damaged in the backup, {2}
+2207|Slot {1} couldn't be written (maybe out of space), {2}
+2208|Slot {1} is back: {2}
+2209|Go back in time: {1} {1:save|saves} restored
+2210|Go back in time: the saves are already here
+2211|No room for {1} past {1:save|saves}, the current ones stay
+2212|{1} past {1:save is|saves are} damaged in the backup
+2213|{1} past {1:save|saves} couldn't be written (maybe out of space)
+2214|Restore the backup
+2215|Restore
+2216|Backup file
+2217|Open the file, copy the code inside, then press "Restore from the code on the clipboard".
+2218|Welcome back!
+2219|Achievement earned: {1} · {2}
+2220|first firewood split
+2221|Assign a wood splitter to split the wood.
+2222|Wood will be split once the woodshed is finished: leave a builder free.
+2223|Plain wood doesn't burn: build a woodshed right away.
+2224|The woodshed isn't ready: wood will be split once it is finished. Leave a builder idle.
+2225|No woodshed: plain wood doesn't burn. Build a woodshed under Build › Village and let a splitter turn wood into firewood.
+2226|Little firewood: {1} needed, you have {2}. Gather {3} more wood.
+2227|first sapling planted
+2228|{1} grown {1:tree|trees} · {2} {2:sapling|saplings} · {3} {3:stump|stumps}. The forester plants and cuts in the marked area; a sapling becomes a tree in {4} {4:day|days}
+2229|Grey Eagle
+2230|Sky River
+2231|Black Oak
+2232|Stone Hearth
+2233|Great Plane Tree
+2234|Yellow Valley
+2235|Wild Goose
+2236|Northern Light
+2237|Dapple Mountain
+2238|Wandering Crane
+2239|Seven Reeds
+2240|Pale Hill
+2241|{1} {1:person|people} lit the first fire.
+2242|population 
+2243|The village reached {1} {1:person|people}.
+2244|Winter {1} is behind us: {2} {2:person|people}{3}.
+2245|, {1} lost
+2246|, no losses
+2247|The tribe lit its first fire.
+2248|Chief {1} died.
+2249|{1}, {2} {2:person|people}. From here on the story is written day by day.
+2250|Year {1}, {2}
+2251|{1} · {2} {2:day|days}\n
+2252|\n\nStone Age Village
+2253|Copy the story
+2254|The village's story was copied to the clipboard.
+2255|{1}: the village's story
+2256|The village's story
+2257|Great moments only
+2258|Show small moments too
+2259|Year {1}
+2260|{1} {1:moment|moments} since the founding.
+2261|Type a name
+2262|The lost hearth
+2263|Half a necklace
+2264|A necklace torn in half was found by the water. {y} fell silent at the sight of it, then told the tale: in the ice years the tribe split in two, and the other half walked beyond the mountains.
+2265|Let's follow their tracks
+2266|We decided to look for the other half of the torn necklace.
+2267|Send a party to the old trail
+2268|Let the past stay past
+2269|We buried the half necklace and did not follow its trail.
+2270|A cold hearth
+2271|The party found a dead hearth, its stones laid like ours. Children's toys lie under the ash; footprints lead to the mountain. How shall we call to them?
+2272|Raise a great smoke on the hill
+2273|We burned a smoke fire on the hill for days.
+2274|Carry 120 wood for the smoke
+2275|Leave signs on the rocks
+2276|We painted our hearth's sign on the rocks along the way.
+2277|Earn 40 culture for the signs
+2278|An answer from afar
+2279|A thin smoke rose on the horizon. Two days later three weary travellers came, one of them wearing the other half of the necklace. Their winters have been hard, their children are hungry.
+2280|New signs have been drawn next to ours on the rocks! Two days later three weary travellers came, one of them wearing the other half of the necklace. Their winters have been hard, their children are hungry.
+2281|Give them provisions
+2282|We sent provisions to our hungry kin.
+2283|Take the provisions to the kin's hearth
+2284|Let's see them first
+2285|We wanted to see the kin's hearth with our own eyes.
+2286|Send a party to the kin's hearth
+2287|The kin's hearth
+2288|Umay, chief of our kin, sat the party down by her fire. Her words were few: "We have dwindled. Either we come to your hearth, or two hearths burn side by side. You decide."
+2289|Come, let us be one hearth
+2290|We invited Umay's people to our hearth.
+2291|Build huts for the kin
+2292|Two hearths, one family
+2293|We decided that two hearths would burn side by side.
+2294|Bring home 4 game for the feast of kinship
+2295|The necklace is whole
+2296|Umay and her people shouldered their belongings and came. {y} strung the two half necklaces on one cord. For the first time since the ice years the whole family is around one fire.
+2297|At the feast the people of both hearths sat side by side. {y} strung the two half necklaces on one cord. Umay gave her word: in good days and bad, our smoke will see your smoke.
+2298|Let us feed the fire together
+2299|Umay's people joined us. The necklace is whole.
+2300|The kin's hearth still burns on the map; from time to time they send gifts.
+2301|Black Claw
+2302|The voice of the night
+2303|For three nights the same roar has come from the dark. This morning there were claw marks bigger than a hand between the huts. The children named it Black Claw.
+2304|Let's go after the tracks
+2305|We decided to track Black Claw.
+2306|Send a party to the claw marks
+2307|Build up the fires and wait
+2308|We built up the fires at night and kept watch.
+2309|Set aside 130 wood for the night fires
+2310|Two green eyes
+2311|They saw Black Claw: an old cave lioness with one torn ear, carrying meat to her den. Thin little voices came from inside; she has cubs.
+2312|Let's set a trap and end this
+2313|We decided to set a trap for Black Claw.
+2314|Dig 2 wolf pits
+2315|Set aside 140 wood for the trap
+2316|Leave meat outside the village
+2317|We set aside a share for Black Claw outside the village.
+2318|Bring home 3 game for the lioness's share
+2319|The empty pit
+2320|She walked around the pits but stepped on none of them. The oldest hunter nodded: "She knows us better than we do. We must drive her to her den."
+2321|Drive her off with fire
+2322|We drove Black Claw to the mountain with fire.
+2323|Send the hunters to the mouth of the den
+2324|Watch with patience
+2325|We lay in wait for days.
+2326|The wounded cub
+2327|Black Claw took the meat and left, and did not come near the village. Today the gatherers found one of her cubs stuck between the rocks. It is crying; its mother can't be far.
+2328|Free it and take it to the den
+2329|We rescued the wounded cub.
+2330|Take the cub to the den
+2331|Dress its wound first, then take it back
+2332|We healed the cub in the village.
+2333|At the mouth of the den
+2334|The old lioness stood up at the mouth of the den. Her cubs are behind her and she does not run. {u} raised a spear and looked at everyone. The decision is yours.
+2335|Finish the hunt
+2336|Black Claw roared one last time at the mouth of the den.
+2337|Let the hunters master it: bring home 4 game
+2338|Lower the spears
+2339|At the last moment we lowered our spears and spared Black Claw.

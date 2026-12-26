@@ -25,7 +25,7 @@ func _init(u) -> void:
 	m[1].add_child(r)
 	hb = ui._mbtn(r, "", func(): hepsi = not hepsi; doldur())
 	ui._mbtn(r, "Öyküyü kopyala", func():
-		DisplayServer.clipboard_set(ui.g.Oyku.metin(ui.g, hepsi))
+		DisplayServer.clipboard_set("\n".join(Array(ui.g.Oyku.metin(ui.g, hepsi).split("\n")).map(func(s): return ui.tr(s))))
 		ui.show_toast("Köyün öyküsü panoya kopyalandı.", false))
 	govde = VBoxContainer.new()
 	govde.add_theme_constant_override("separation", 3)
@@ -88,7 +88,7 @@ var ad_f: Callable
 ## f(yeni ad): boş bırakılırsa ya da vazgeçilirse çağrılmaz. Telefon tarayıcısında klavye için sayfanın kendi kutusu kullanılır
 func sor(baslik: String, simdi: String, oneri: bool, f: Callable) -> void:
 	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
-		var s = JavaScriptBridge.eval("prompt(%s,%s)" % [JSON.stringify(baslik), JSON.stringify(simdi if simdi != "" or not oneri else Game.Oyku.ADLAR.pick_random())], true)
+		var s = JavaScriptBridge.eval("prompt(%s,%s)" % [JSON.stringify(ui.tr(baslik)), JSON.stringify(simdi if simdi != "" or not oneri else ui.tr(Game.Oyku.ADLAR.pick_random()))], true)
 		_bitti(str(s) if s != null else "", f)
 		return
 	if ad_kutu == null:
@@ -117,7 +117,7 @@ func sor(baslik: String, simdi: String, oneri: bool, f: Callable) -> void:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 6)
 		m[1].add_child(r)
-		ad_on = ui._mbtn(r, "Öner", func(): ad_yaz.text = Game.Oyku.ADLAR.pick_random())
+		ad_on = ui._mbtn(r, "Öner", func(): ad_yaz.text = ui.tr(Game.Oyku.ADLAR.pick_random()))
 		ui._mbtn(r, "Tamam", _tamam, "", "ana")
 		ui.root_ref().add_child(ad_kutu)
 	ad_f = f

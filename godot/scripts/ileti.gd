@@ -43,6 +43,7 @@ func yaz(msg: String, uyari: bool) -> void:
 	var b: int = ui.yazi_boy.boy(15)
 	yazi.add_theme_font_size_override("font_size", b)
 	yazi.text = msg
+	msg = tr(msg)
 	yazi.custom_minimum_size.x = minf(yazi.get_theme_font("font").get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x + 4.0, EN)
 	kutu.visible = true
 	kutu.size = Vector2.ZERO   # önceki uzun iletinin boyunda kalmasın
