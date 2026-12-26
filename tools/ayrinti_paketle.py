@@ -232,7 +232,7 @@ detect_3d/compress_to=0
 def yaz(is_):
     ad, s, R, kalite = is_
     boy = max(y + h for _, _, y, _, h in s.dolu)
-    boy = (boy + 7) // 4 * 4
+    boy = (boy + (3 if ad == "koylu" else 7)) // 4 * 4      # köylü sayfası boyundan tanınır (keskin.gdshader): ötekilerle aynı olmasın
     T = np.zeros((boy, s.w, 4), np.uint8)
     for n, x, y, w, h in s.dolu:
         T[y:y + h, x:x + w] = R[n]

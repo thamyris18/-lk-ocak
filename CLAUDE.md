@@ -241,3 +241,4 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Kışlıkta atkı, zırhta kuşak:** `tools/boya.py` `kusak`; silah sayfası `godot/assets/silah.png` (`assets/sayfa` DEĞİL).
 - **Su** (`water.gdshader`): dalga yüksekliği `dalga()`, eğimden ışık, kıyı yansıması; akarsuda dalgalar akış boyunca uzar.
 - Yeni tek resim eklerken `.import` dosyası komşu resimden kopyalanır (uid, path, dest_files satırları silinir), sonra `--import`.
+- **Köylü sayfasının boyu öteki sayfalardan farklı kalmalı** (4092): keskinlik süzgeci hareketli sayfayı yüksekliğinden tanır (`keskin.gdshader` `canli`); paketleyici bunu sağlar, `arayuz_test` denetler.
