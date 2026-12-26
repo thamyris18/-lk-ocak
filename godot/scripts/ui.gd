@@ -1685,7 +1685,7 @@ func serit_uygula(kurulus := false) -> void:
 	gok.custom_minimum_size = Vector2.ONE * (36 if b else 22)
 	tday.add_theme_font_size_override("font_size", 16 if b else 13)
 	tsea.add_theme_font_size_override("font_size", 14 if b else 12)
-	ust_tv.add_theme_constant_override("separation", -5 if b else -6)
+	ust_tv.add_theme_constant_override("separation", -4 if b else -3)
 	for q in ust_c:
 		ust_c[q].custom_minimum_size.y = 4.0 if b else 3.0
 		(ust_c[q].get_parent() as Control).add_theme_constant_override("separation", -1 if b else -2)
@@ -2482,13 +2482,14 @@ func _ready_p4(lay: Control, cv: VBoxContainer) -> void:
 		rk2.add_child(r)
 		kb.add_child(rk2)
 		auto_rows[key] = row
-	kb.add_child(_hdr("Olaylar (dokun: oraya git)"))
+	kb.add_child(_hdr("Olaylar"))
 	var kr := HBoxContainer.new()
 	kr.add_theme_constant_override("separation", 6)
 	_mbtn(kr, "Köyün öyküsü", func(): oyku_ac(), "ik_hikaye")
 	ilk_b = _mbtn(kr, "İlk kışımız", func(): show_ilkkis(), "ic_snow")
 	ad_dg = _mbtn(kr, "Köye ad ver", func(): koy_adi())
 	kb.add_child(kr)
+	kb.add_child(Stil.yazi("Kenarı turuncu olaya dokununca harita oraya gider.", 13, Color(INK, 0.7), true))
 	log_box = VBoxContainer.new()
 	log_box.add_theme_constant_override("separation", 3)
 	kb.add_child(log_box)
@@ -2863,16 +2864,11 @@ func render_kab() -> void:
 	var seen_n := 0
 	for q in g.seen:
 		seen_n += q
-	var fl := []
-	for sp in g.specs:
-		if sp.found:
-			fl.append(Game.SPECS[sp.spk].n + (" (resimli)" if sp.spk == "cave" and sp.done else ""))
-	var tek := []   # aynı yerden birkaç tane: "2 mağara"
-	for q in fl:
-		if not tek.any(func(z): return z[0] == q):
-			tek.append([q, fl.count(q)])
-	fl = tek.map(func(z): return z[0] if z[1] == 1 else "%d %s" % [z[1], z[0].to_lower()])
-	var xt := "Harita: %s · %%%d keşfedildi · bulunan yerler: %s" % [Game.MAPS[g.mtype].n, roundi(100.0 * seen_n / (Game.N * Game.N)), ", ".join(fl) if not fl.is_empty() else "henüz yok"]
+	var bekleyen: bool = g.specs.any(func(sp): return not sp.found)
+	var xt := "Harita: %s · %%%d keşfedildi" % [Game.MAPS[g.mtype].n, roundi(100.0 * seen_n / (Game.N * Game.N))]
+	if bekleyen:
+		xt += " · gizli yerler var"
+	render_yerler()
 	xt += "\n" + Game.Sef.satir(g)
 	exped_lbl.text = xt
 	adv_lbl.visible = adv_on
@@ -2932,8 +2928,7 @@ func render_kab() -> void:
 			l.add_theme_font_size_override("font_size", 14)
 			log_box.add_child(l)
 		var n := 0
-		for k in range(g.elog.size() - 1, -1, -1):
-			var e: Dictionary = g.elog[k]
+		for e in gunluk_satir(g.elog):
 			var b := _button("Gün %d · %s" % [e.d + 1, e.m])
 			b.add_theme_font_size_override("font_size", 14)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -2955,6 +2950,43 @@ func render_kab() -> void:
 			if n >= 40:
 				break
 
+
+## günlüğün satırları, yeniden eskiye: aynı günün dostlukları ve gerçekleşen hayalleri tek satırda toplanır
+## (şenlik akşamı on beş ayrı satır oluyor, asıl olaylar aşağıda kalıyordu)
+static func gunluk_satir(elog: Array) -> Array:
+	const DOST := " dost oldu."
+	const HAYAL := " hayali gerçekleşti: "
+	var out := []
+	var yer := {}      # "gün|tür" -> [satır, adlar]
+	for k in range(elog.size() - 1, -1, -1):
+		var e: Dictionary = elog[k]
+		var m := String(e.m)
+		var tur := ""
+		var ad := ""
+		if m.ends_with(DOST) and " ile " in m:
+			tur = "dost"
+			ad = m.trim_suffix(DOST).replace(" ile ", " ve ")
+		elif HAYAL in m:
+			tur = m.get_slice(HAYAL, 1).trim_suffix(".")
+			ad = m.get_slice(HAYAL, 0).get_slice("'", 0)
+		if tur == "":
+			out.append(e)
+			continue
+		var an := "%d|%s" % [e.d, tur]
+		if not yer.has(an):
+			var y := e.duplicate()
+			out.append(y)
+			yer[an] = [y, [ad]]
+			continue
+		var top: Array = yer[an][1]
+		top.append(ad)
+		var ilk: String = ", ".join(top.slice(0, 3))
+		var kalan := top.size() - 3
+		if tur == "dost":
+			yer[an][0].m = "%d yeni dostluk: %s%s." % [top.size(), ilk, " ve %d çift daha" % kalan if kalan > 0 else ""]
+		else:
+			yer[an][0].m = "%d kişinin hayali gerçekleşti (%s): %s%s." % [top.size(), tur, ilk, " ve %d kişi daha" % kalan if kalan > 0 else ""]
+	return out
 
 class Mini extends Control:
 	const W := 150.0
@@ -4529,11 +4561,23 @@ func render_goals() -> void:
 		r[4].text = "tamam" if tamam else (w[3] if w[2] == 0 else "%d/%d" % [mini(w[1], w[2]), w[2]])
 		if r[5] != tur:
 			r[5] = tur
+			r[0].add_theme_stylebox_override("panel", hedef_bos if ara else hedef_kutu)   # ara başlık hedef gibi kutulu durmasın
 			r[1].visible = not ara
 			r[1].dolu = tamam
 			r[1].queue_redraw()
 			r[2].add_theme_color_override("font_color", FIRE if ara else (Color(INK, 0.6) if tamam else INK))
 			r[4].add_theme_color_override("font_color", Color("9be07a") if tamam else Color(INK, 0.85))
+
+var hedef_kutu: StyleBox = Stil.satir([6, 2, 8, 2], null, false)
+var hedef_bos: StyleBox = _bos_kutu(2, 5, 2, 0)
+
+static func _bos_kutu(l: float, t: float, r: float, b: float) -> StyleBoxEmpty:
+	var s := StyleBoxEmpty.new()
+	s.content_margin_left = l
+	s.content_margin_top = t
+	s.content_margin_right = r
+	s.content_margin_bottom = b
+	return s
 
 ## hedef kutucuğu: boş halka ya da yeşil onay
 class Onay extends Control:
@@ -4574,6 +4618,47 @@ var ach_lbl: Label
 var ach_rows := {}   # başarım -> [yıldız, ad]
 var kab_trade: Button
 var exped_lbl: Label
+var yer_box: VBoxContainer
+var yer_key := ""
+
+## Kabile › Keşif: bulunan yerler, ne işe yaradıkları ve haritadaki yerleri
+func render_yerler() -> void:
+	var bul: Array = g.specs.filter(func(sp): return sp.found)
+	var key := "|".join(bul.map(func(sp): return "%s%d,%d%s" % [sp.spk, sp.i, sp.j, sp.get("done", false)]))
+	if key == yer_key and (bul.is_empty() or yer_box.get_child_count() > 0):
+		return
+	yer_key = key
+	for c in yer_box.get_children():
+		yer_box.remove_child(c)
+		c.queue_free()
+	if bul.is_empty():
+		return
+	yer_box.add_child(Stil.yazi("Bulunan yerler", 14, FIRE))
+	for sp in bul:
+		var k := Stil.kutu([8, 5, 6, 5])
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		k.add_child(h)
+		var im := Stil.resim(self, "sp_" + str(sp.spk), 34)
+		im.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(im)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", -1)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(v)
+		v.add_child(Stil.yazi("%s · %s yönde" % [Game.SPECS[sp.spk].n, g.dir_word(sp.i + 0.5, sp.j + 0.5)], 14, null, true))
+		v.add_child(Stil.yazi("Duvarları resimli: her gün kültür verir." if sp.spk == "cave" and sp.get("done", false) else Game.SPECS[sp.spk].d, 13, Color(INK, 0.75), true))
+		var b := _button("Göster")
+		b.add_theme_font_size_override("font_size", 13)
+		b.custom_minimum_size = Vector2(62, 44)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.pressed.connect(func():
+			open_sheet(null)
+			main.view.sel = sp
+			main.jump_to(sp.i + 0.5, sp.j + 0.5))
+		h.add_child(b)
+		yer_box.add_child(k)
 var adv_lbl: Label
 var adv_on := false
 var exped_btns: Array = []
@@ -4903,6 +4988,10 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		eb.pressed.connect(show_sefer)
 		xr.add_child(eb)
 		exped_btns.append(eb)
+	yer_box = VBoxContainer.new()
+	yer_box.add_theme_constant_override("separation", 4)
+	kb.add_child(yer_box)
+	kb.move_child(yer_box, 6)
 	tribe_box = VBoxContainer.new()
 	tribe_box.add_theme_constant_override("separation", 4)
 	kb.add_child(tribe_box)
@@ -5009,7 +5098,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 
 ## Kabile paneli sekmeleri: gövdedeki bölümler başlıklarına göre sekme kutularına taşınır
 const KTABS := [["durum", "Durum", "ic_happy"], ["halk", "Halk", "ic_people"], ["komsu", "Komşu", "camp_tent"], ["imece", "İmece", "ic_cekic"], ["kesif", "Keşif", "sp_cave"], ["kural", "Kurallar", "b_menhir"], ["gunluk", "Günlük", "ik_takvim"], ["basari", "Başarı", "b_anit"]]
-const KHDR := {"Hikâye": "durum", "Hikâye defteri": "gunluk", "Hedefler": "durum", "Keşif": "kesif", "Otomatik kurallar": "kural", "Olaylar (dokun: oraya git)": "gunluk", "Başarımlar": "basari"}
+const KHDR := {"Hikâye": "durum", "Hikâye defteri": "gunluk", "Hedefler": "durum", "Keşif": "kesif", "Otomatik kurallar": "kural", "Olaylar": "gunluk", "Başarımlar": "basari"}
 var kab_tab := "durum"
 
 # ---------------- köyün öyküsü ve adlar (oyku.gd, oyku_pen.gd) ----------------

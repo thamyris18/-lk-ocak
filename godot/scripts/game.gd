@@ -646,7 +646,7 @@ func _init() -> void:
 func _on_toast(msg: String, warn: bool) -> void:
 	elog.append({"d": day, "m": msg, "w": warn, "at": [snappedf(at_hint.x, 0.01), snappedf(at_hint.y, 0.01)] if at_hint != null else null})
 	at_hint = null
-	if elog.size() > 80:
+	if elog.size() > 160:
 		elog.pop_front()
 
 func say(msg: String, warn: bool, x: float, y: float) -> void:

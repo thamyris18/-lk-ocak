@@ -4557,6 +4557,14 @@ func _imece(ok: Array) -> void:
 		hk.caravans.clear()
 		hy += 1 if Game.Ime._yuru(hk, hf.i + 1, hf.j + 1, tb.i, tb.j) and Game.Ime._yuru(hk, tb.i, tb.j, hf.i + 1, hf.j + 1) else 0
 	ok.append(["çevresi kapalı ocaktan kervan yola çıkar ve döner (%d/%d, düz yolla %d)" % [hy, hk.tribes.size(), he], hy > 0 and hy > he])
+	# günlük: aynı günün dostlukları ve hayalleri tek satır, öteki olaylar ve kayıt aynen
+	var el := [{"d": 3, "m": "Kaya ile Ay dost oldu.", "w": false, "at": null}, {"d": 4, "m": "Akın var!", "w": true, "at": null}]
+	for ad in ["Aras", "Nehir", "Aysu", "Korkut"]:
+		el.append({"d": 4, "m": "%s ile Tan dost oldu." % ad, "w": false, "at": [1.0, 2.0]})
+		el.append({"d": 4, "m": "%s'ın hayali gerçekleşti: bir şenlikte dans etmek." % ad, "w": false, "at": [1.0, 2.0]})
+	var gs: Array = load("res://scripts/ui.gd").gunluk_satir(el)
+	ok.append(["günlük aynı günün benzer olaylarını birleştirir", gs.size() == 4 and gs[0].m == "4 kişinin hayali gerçekleşti (bir şenlikte dans etmek): Korkut, Aysu, Nehir ve 1 kişi daha."
+		and gs[1].m == "4 yeni dostluk: Korkut ve Tan, Aysu ve Tan, Nehir ve Tan ve 1 çift daha." and gs[2].m == "Akın var!" and gs[3].m == "Kaya ile Ay dost oldu." and el.size() == 10 and el[2].m == "Aras ile Tan dost oldu."])
 	ok.append(["aynı yere ikinci kervan olmaz", Game.Ime.kerv_neden(g, h[0].h, "ta", 0) != ""])
 	ok.append(["yoldakiler sayılır", g.uzaktakiler().size() == 8])
 	# kayıt: kervan yoldayken kaydet, aç

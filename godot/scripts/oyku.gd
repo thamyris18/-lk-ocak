@@ -1,6 +1,6 @@
 ## Köyün öyküsü: kuruluştan bugüne önemli anlar. g.oyku = [[gün, tür, metin], …] (kayda girer).
 ## Yeni an: Game.Oyku.yaz(g, tür, metin). "ilk …" bilgileri gain_kp'den kendiliğinden gelir.
-## Olay günlüğü (elog) son 80 bildirimi tutar; bu ise bütün oyunu, yalnız büyük anlarla.
+## Olay günlüğü (elog) son 160 bildirimi tutar; bu ise bütün oyunu, yalnız büyük anlarla.
 
 const COK := 260     # en çok satır: dolunca önce küçük anlar (ilk, yıl) düşer
 const SIMGE := {"kurulus": "b_fire", "cag": "b_menhir", "reis": "ic_people", "olum": "b_grave", "yil": "ik_takvim", "ilk": "ik_kp", "savas": "ik_yay", "zor": "im_unlem", "olay": "im_rozet", "saga": "ik_hikaye", "zafer": "b_anit", "gok": "ic_happy", "nufus": "ic_people", "dugun": "ic_happy"}

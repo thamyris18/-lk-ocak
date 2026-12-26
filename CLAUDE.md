@@ -275,3 +275,5 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Kervan çizimi** (`draw_caravan`): kılavuz, yük atı (semerde flama), sırtı yüklü yardımcı; yön yumuşatılır. Uzak köylerin ocağı başındakiler `ocak_halki` ile çizilir.
 - **Gün yazısı** (`ui._gun_en`): kutu yazıya göre ölçülür; sabit genişlikte 100. günden sonra "Sonbahar" kesiliyordu.
 - **Gece parlaması** (`glow.gd`): yavru köyün ocağı ve bitmiş tapınağın ateşi, komşu köy ateşiyle aynı ölçüde parlar (kullanıcı onayladı). "Işık ve gölge aynen kalsın" kuralı bunun dışında sürüyor.
+- **Günlük sekmesi** (`ui.gunluk_satir`): aynı günün dostlukları ve gerçekleşen hayalleri yalnız gösterirken tek satırda birleşir, kayıt (elog, son 160) değişmez. **Keşif sekmesi** (`render_yerler`): bulunan yerler resimli satır + "Göster". Hedeflerin ara başlıkları kutusuz.
+- Süslü başlık yazı tipinde "g" harfi "q" gibi okunur: `_hdr` başlıklarını kısa tut, açıklamayı `Stil.yazi` ile altına koy.

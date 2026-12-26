@@ -2850,7 +2850,7 @@ func _imece_ciz(m: Dictionary, p: Vector2) -> void:
 	if sel == m:
 		ring(p + Vector2(0, 2), 78, 39)
 	if m.on:
-		bar(p + Vector2(0, -78 if ev < 3 else -100), Game.Ime.yuzde(g) / 100.0)
+		bar(p + Vector2(0, -106 if ev < 3 else -114), Game.Ime.yuzde(g) / 100.0)
 
 const YAVRU_EV := [Vector2(-1.5, -1.3), Vector2(1.5, -1.5), Vector2(-2.1, 0.9), Vector2(2.1, 0.6), Vector2(-0.3, 2.2), Vector2(0.1, -2.5)]
 func _yavru_ciz(m: Dictionary, p: Vector2) -> void:
