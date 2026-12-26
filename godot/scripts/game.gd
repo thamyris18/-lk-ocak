@@ -7315,8 +7315,12 @@ func saldir_yuru(w: Dictionary, dt: float, spd: float) -> void:
 func _serit(w: Dictionary, p: Array) -> Array:
 	var no: int = w.get("no", 0)
 	var o := Vector2.from_angle(no * 2.4) * 0.38 * sqrt((no % 12 + 0.5) / 12.0)
+	var son := Vector2(w.x, w.y)
 	for k in p.size():
-		p[k] += o
+		var q: Vector2 = p[k] + o
+		if seg_ok(son.x, son.y, q.x, q.y):   # şerit kıyı köşesini sıyırıyorsa karenin ortasından geçer
+			p[k] = q
+		son = p[k]
 	return p
 
 ## birbirine 0,45 kareden yakın duranlar usulca ayrılır
