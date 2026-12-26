@@ -261,3 +261,13 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - Kış tarlası yarı saydam örtüdür, altındaki kar dokusu görünür (`tarla.gdshader`).
 - **Resim sayfası yeniden yazılınca `godot --headless --path godot --import` koş**, yoksa `.godot` içindeki eski kopya kalır (kis2 böyle taşan resim verdi; `fix_test eski` "taşan resim yok" satırı yakalar).
 - `ekran_test` düğme yazısını iç boşluğu düşerek ölçer (`DÜĞME DAR`); sığmayan senaryo adı `ui._scen_sig` ile küçülür. Sürgün senaryosu en az Normal zorluktur (Huzurlu'da akın olmaz, hedefi 3 akın).
+
+## İmece: geç oyunun ortak işleri (26 Aralık, kullanıcı "geç oyunu canlandır" dedi)
+- **Neden:** geç oyunda 110 kişilik köyde 45–50 kişi boşta, ambarda 13–14 bin tahıl duruyordu. Kurallar `imece.gd` (`Game.Ime`, durum `g.imece`, kayda girer), pencere `imece_pen.gd` (Kabile › İmece, yalnız 2. çağdan sonra görünür).
+- **Ata tapınağı** (`imece.tap`): 4 aşama, bedel + kişi-emek (`TAP`). Boştakiler (`role == ""`) `decide` içinde `Ime.dene` ile kendiliğinden gider (en çok 16, boştakilerin %60'ı), iş türü `"imece"`. Aş ambardan çıkar (`AS`), yiyecek azsa ya da tehlike varsa durur. 3. aşama 3., 4. aşama 4. çağ ister. Kazançlar: keyif, günlük kültür, iş hızı, her yaz Yıldız töreni.
+- **Tapınağın içi yürünmez ama yapı değildir:** `g.engel` (kare sözlüğü) `kuru()` ve `_build_masks` içinde bakılır. Yeni engel eklenirse `_wdirty = true`.
+- **Kervan** (`imece.kerv`): boştakiler `vser` ile köyden çıkar, `kerv_don` ile döner. Köyde olmayan ama sayılan herkes için `g.uzaktakiler()` kullan (sefer + kervan): kimlik, reis, unutma buna bakar. Görseli `g.caravans` içindeki `kid`li kafile; köye varınca yükü o indirir, yolda kaybolursa ertesi gün `gun()` indirir.
+- **Yavru köy** (`imece.koy`): 60 kişi, 14 göçmen (eşler birlikte, küçük çocuğu olan, reis ve eşi kalır). Dört tür (`TIP`), kendi büyür, 6 günde bir mal yollar, 10–15 günde bir istek kartı (`IST`) getirir. Bağ 0 olursa küser. Oba olunca akını zayıflatır (`yardimci`).
+- Haritadaki yerleri `Saga.yerler` / `Saga.YER` üstünden gider (çizim, dokunma, küçük harita, yapı yasağı ortak); yer önerisi `imece.aday`.
+- **Çizim:** `tools/blender/tapinak.py <klasör> <aşama 0-4>[k = kar] <örnek>` → `tools/tapinak_paketle.py <klasör>` → `--import`. `ayrinti_paketle.py` koşulunca paketleme yeniden koşulur.
+- **Sınama:** `fix_test.gd -- imece` (kısa) ve ölçüm için `gec_test.gd` (oyuncu imece de yapar, `IMECE=0` ile kapanır, her 25 günde `imece:` satırı).

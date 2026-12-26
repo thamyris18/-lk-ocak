@@ -466,6 +466,7 @@ func tara() -> void:
 		ui.render_event()
 		await bak("olay " + id)
 		await kapat()
+	await imece_kartlari()
 	var Saga = load("res://scripts/saga.gd")
 	var saga0: Dictionary = g.saga
 	for s in Saga.SAGA:
@@ -592,3 +593,82 @@ func tara() -> void:
 		print("SORUN ", k, "  (", sorun[k][0], ", ", sorun[k][1], " ekran)")
 	print("sonuç: %d ekran, %d sorun" % [ekran, sorun.size()])
 	quit(0)
+
+## imece: sekmenin bütün hâlleri, haritadaki kartlar, olay kartları
+func imece_kartlari() -> void:
+	var I = load("res://scripts/imece.gd")
+	var i0: Dictionary = g.imece
+	var s0: Dictionary = g.st.duplicate()
+	var c0: int = g.age
+	var bul: Array = g.tribes.map(func(t): return t.found)
+	g.age = 4
+	for r in g.st:
+		g.st[r] = maxi(int(g.st[r]), 6000)
+	for t in g.tribes:
+		t.found = true
+	g.imece = I.bos()
+	g.imece.tan = true
+	await kapat()
+	if I.oner(g, "tapinak") == "":
+		ui.imece_goster(g.imece.aday)
+		await bak("imece yer tapınak")
+		I.tap_basla(g)
+	for tp in I.TIP:
+		if I.oner(g, tp) == "":
+			ui.imece_goster(g.imece.aday)
+			await bak("imece yer " + tp)
+			g.imece.koy.append({"i": g.imece.aday.i, "j": g.imece.aday.j, "hk": "yavru", "tip": tp, "ad": I.TIP[tp].ad[1], "n": 34.0, "bag": 62.0, "sv": 3, "kur": g.day, "mal": g.day + 4, "kopuk": tp == "dag", "bas": "Karatekin"})
+			ui.imece_goster(g.imece.koy[-1])
+			await bak("imece köy " + tp)
+	if g.imece.koy.size() > 3:
+		g.imece.koy.pop_back()
+	if not g.imece.tap.is_empty():
+		for ev in 5:
+			g.imece.tap.ev = ev
+			for on in [true, false]:
+				g.imece.tap.on = on and ev < 4
+				ui.imece_goster(g.imece.tap)
+				await bak("imece tapınak %d %s" % [ev, on])
+				ui.open_kab_tab("imece")
+				await bak("imece sekme %d %s" % [ev, on])
+				if on:
+					await kaydir(ui.kab_sheet, "imece sekme %d" % ev)
+	for h in I.hedefler(g):
+		for r in ["ta", "w", "s"]:
+			for ni in I.NIYET:
+				ui.ime_box.kh = h.h
+				ui.ime_box.kr = r
+				ui.ime_box.ki = ni
+				ui.ime_box.kb = 2
+				ui.ime_box.yenile()
+				await bekle(1)
+				await bak("imece kervan %s %s %s" % [h.n, r, ni])
+	await kapat()
+	var L := []
+	for q in g.imece.koy:
+		for k in I.IST:
+			L.append(I.istek(g, q, k))
+	g.imece.tan = false
+	L.append(I.kart(g))
+	for ev in range(4):
+		g.event = null
+		g.imece.tap.ev = ev
+		g.imece.tap.on = true
+		I._asama(g)
+		L.append(g.event)
+	for e in L:
+		g.event = e
+		ui.render_event()
+		await bak("imece kart " + str(e.t))
+	g.event = null
+	ui.render_event()
+	g.imece = i0
+	g.st = s0
+	g.age = c0
+	for i in bul.size():
+		g.tribes[i].found = bul[i]
+	I.engel_kur(g)
+	main_sel()
+
+func main_sel() -> void:
+	m.view.sel = null

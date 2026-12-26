@@ -35,6 +35,33 @@ func gec_day() -> void:
 			if not v.child and not v.sick and v.role == "" and g.send_scout(v):
 				break
 
+## imece: boşta kalan çoksa tapınak, göç, kervan (oyuncunun yapacağı gibi)
+var imk := {}
+func imece_day() -> void:
+	if OS.get_environment("IMECE") == "0" or not Game.Ime.acik(g):
+		return
+	if Game.Ime.tap_neden(g) == "" and g.imece.aday.is_empty():
+		var w := ""
+		if g.imece.tap.is_empty():
+			w = Game.Ime.oner(g, "tapinak")
+		if w == "":
+			w = Game.Ime.tap_basla(g)
+		yaz("   g%d tapınak %s" % [g.day, "başladı" if w == "" else w])
+	if Game.Ime.goc_neden(g) == "":
+		var w := Game.Ime.oner(g, Game.Ime.TIP.keys()[g.imece.koy.size()])
+		if w == "":
+			w = Game.Ime.goc(g)
+		yaz("   g%d göç %s" % [g.day, w if w != "" else g.imece.koy[-1].ad])
+	for h in Game.Ime.hedefler(g):
+		if g.day % 3 == 0 and g.st.ta > g.vil.size() * 20:
+			var b := 2 if Game.Ime.kerv_neden(g, h.h, "ta", 2) == "" else 0
+			if Game.Ime.kerv_basla(g, h.h, "ta", b, ["mal", "dost", "bilgi"][g.day % 3 if b == 0 else 0]) == "":
+				imk.kerv = int(imk.get("kerv", 0)) + 1
+
+func imece_satir() -> String:
+	var I: Dictionary = g.imece
+	return "   imece: çalışan %d boş %d tap %s %%%d kervan %d/%d köy %s" % [Game.Ime.calisan(g), g.free_count(), str(I.tap.get("ev", "-")), Game.Ime.yuzde(g), I.kerv.size(), int(I.kn), str(I.koy.map(func(q): return "%s n%d b%d s%d" % [q.ad, q.n, q.bag, q.sv]))]
+
 func satir(ms: float, dc0: Dictionary) -> String:
 	var dc: Dictionary = g.stats.get("dc", {})
 	var fk := []
@@ -81,6 +108,7 @@ func _initialize() -> void:
 		last = g.day
 		player_day()
 		gec_day()
+		imece_day()
 		if Game.Saga.git_neden(g) == "":
 			Game.Saga.git(g)
 		var olan := {"çağ%d" % g.age: true, "anıt": g.bld.any(func(b): return b.k == "anit" and b.done), "kültür": int(g.stats.get("cwin", 0)) == 1, "birlik": int(g.stats.get("uwin", 0)) == 1}
@@ -92,6 +120,7 @@ func _initialize() -> void:
 					bit = mini(bit, g.day + 60)
 		if g.day % 25 == 0:
 			yaz(satir((Time.get_ticks_msec() - t0) / 25.0, dc0))
+			yaz(imece_satir())
 			t0 = Time.get_ticks_msec()
 			dc0 = g.stats.get("dc", {}).duplicate()
 		if g.day % 100 == 0:

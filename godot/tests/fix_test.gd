@@ -1,6 +1,11 @@
 extends SceneTree
 # Oyun testinde bulunan hataların düzeltmelerini doğrular
 func _init():
+	if "imece" in OS.get_cmdline_user_args():   # ata tapınağı, kervan, yavru köy
+		var oki := []
+		_imece(oki)
+		_bitir(oki)
+		return
 	if "kopru" in OS.get_cmdline_user_args():   # yalnız köprü, oyun yeri, kaval ve davul
 		seed(1)
 		var okk := []
@@ -95,6 +100,7 @@ func _init():
 		_kalabalik(ok)
 		_harita_on(ok)
 		_ates_kafile(ok)
+		_imece(ok)
 		_takvim(ok)
 		_bitir(ok)
 		return
@@ -4468,3 +4474,143 @@ func _ates_kafile(ok: Array) -> void:
 	var k2 := Game.new()
 	k2.load_data(JSON.parse_string(JSON.stringify(k.ser())))
 	ok.append(["kafilenin sözü kayda girer", k2.saga.tk.has("yol")])
+
+## imece: ata tapınağı, kervan, yavru köy
+func _imece(ok: Array) -> void:
+	seed(9)
+	var g := _koy(1, 80)
+	ok.append(["imece Cilalı Taş'tan önce kapalı", not Game.Ime.acik(g)])
+	g.age = 2
+	g.raid_at = 9999
+	g.t = (g.day + 0.35) * Game.DAY
+	for r in ["w", "s", "ta", "f", "t", "tn", "h", "ot"]:
+		g.st[r] = 4000
+	for v in g.vil:
+		v.age = 25
+		v.hp = 100
+		v.role = ""
+		v.job = null
+	for k in g.want:
+		g.want[k] = 0
+	ok.append(["yer seçmeden başlamaz", Game.Ime.tap_basla(g) == "önce yer seç"])
+	ok.append(["tapınağa yer bulunur", Game.Ime.oner(g, "tapinak") == "" and not g.imece.aday.is_empty()])
+	var a1 := Vector2i(g.imece.aday.i, g.imece.aday.j)
+	Game.Ime.oner(g, "tapinak")
+	ok.append(["başka yer gerçekten başka", a1 != Vector2i(g.imece.aday.i, g.imece.aday.j)])
+	var s0: int = g.st.s
+	ok.append(["tapınak başlar, bedeli düşer", Game.Ime.tap_basla(g) == "" and s0 - int(g.st.s) == 150])
+	var t: Dictionary = g.imece.tap
+	ok.append(["tapınağın içi yürünmez, kenarı yürünür", not g.kuru(t.i, t.j) and not g.walk(t.i + 1, t.j - 1) and g.walk(t.i + 2, t.j)])
+	ok.append(["üstüne yapı kurulmaz", not g.can_place(t.i, t.j, "hut") and not g.can_place(t.i + 2, t.j, "hut")])
+	ok.append(["1. aşamada 3. aşama kapısı kapalı", Game.Ime.TAP[2].age == 3])
+	var en := 0
+	for q in 900:
+		g.update(0.1)
+		en = maxi(en, Game.Ime.calisan(g))
+	ok.append(["boştakiler tapınakta çalışır (en çok %d, iş %d)" % [en, t.p], en >= 8 and en <= Game.Ime.KISI and float(t.p) > 100.0])
+	ok.append(["kimse tapınağın içinde değil", not g.vil.any(func(v): return g.engel.has(floori(v.y) * g.N + floori(v.x)))])
+	t.dur = true
+	for q in 30:
+		g.update(0.1)
+	ok.append(["ara verince iş durur", Game.Ime.calisan(g) == 0])
+	t.dur = false
+	var ta0: int = g.st.ta
+	t.em = 1000.0
+	Game.Ime.gun(g)
+	ok.append(["imece aşı ambardan çıkar (%d)" % (ta0 - int(g.st.ta)), ta0 > int(g.st.ta)])
+	var k0: float = g.cult
+	t.p = Game.Ime.TAP[0].is
+	Game.Ime._asama(g)
+	ok.append(["aşama biter: kültür, kart", int(t.ev) == 1 and not t.on and g.cult >= k0 + 200 and g.event != null and g.event.id == "imece_a"])
+	g.resolve_event(0)
+	ok.append(["kartın düğmesi 2. aşamayı başlatır", t.on])
+	t.p = 1e9
+	Game.Ime._asama(g)
+	g.event = null
+	ok.append(["3. aşama çağ ister", Game.Ime.tap_neden(g).ends_with("başlar")])
+	# kervan
+	for v in g.vil:
+		v.job = null
+	ok.append(["komşu yokken kervan yok", Game.Ime.kerv_neden(g, "t0", "ta", 0) == "gidecek yer yok"])
+	for tb in g.tribes:
+		tb.found = true
+		tb.rel = 20
+	var h: Array = Game.Ime.hedefler(g)
+	ok.append(["komşular hedef olur (%d)" % h.size(), h.size() == g.tribes.size() and h.size() >= 2])
+	var n0 := g.vil.size()
+	ta0 = g.st.ta
+	var yk: int = Game.Ime.yuk(g, "ta", 1)
+	var w: String = Game.Ime.kerv_basla(g, h[0].h, "ta", 1, "dost")
+	ok.append(["kervan çıkar %s" % w, w == "" and g.vil.size() == n0 - 8 and ta0 - int(g.st.ta) == yk])
+	ok.append(["aynı yere ikinci kervan olmaz", Game.Ime.kerv_neden(g, h[0].h, "ta", 0) != ""])
+	ok.append(["yoldakiler sayılır", g.uzaktakiler().size() == 8])
+	# kayıt: kervan yoldayken kaydet, aç
+	var g2 := Game.new()
+	g2.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	ok.append(["kayıt: tapınak, kervan, engel", int(g2.imece.tap.ev) == 2 and g2.imece.kerv.size() == 1 and g2.engel.size() == 9 and not g2.walk(t.i, t.j)])
+	ok.append(["kayıt: yeni kimlik yoldakiyle çakışmaz", g2.uzaktakiler().all(func(m): return int(m.id) < g2.vid_next)])
+	for q2 in [g, g2]:
+		var rel0: int = q2.tribes[0].rel
+		q2.imece.kerv[0].rs = 0
+		q2.day = int(q2.imece.kerv[0].don)
+		q2.t = (q2.day + 0.3) * Game.DAY
+		q2.weather = null
+		q2.raid_at = 9999
+		Game.Ime.gun(q2)
+		for q in 2600:
+			if q2.imece.kerv.is_empty():
+				break
+			q2.update_caravans(0.1)
+		ok.append(["kervan döner, herkes köyde, ilişki artar (%d → %d)" % [rel0, q2.tribes[0].rel], q2.imece.kerv.is_empty() and q2.vil.size() == n0 and q2.tribes[0].rel > rel0])
+	# göç
+	for v in g.vil:
+		v.job = null
+		v.role = ""
+	ok.append(["yavru köye yer bulunur", Game.Ime.oner(g, "ova") == ""])
+	for tip in Game.Ime.TIP:
+		var y: Dictionary = Game.Ime.yer_bul(g, tip)
+		ok.append(["%s yeri uzakta ve boş" % tip, not y.is_empty() and Vector2(y.i - g.fire().i, y.j - g.fire().j).length() >= 24])
+	n0 = g.vil.size()
+	w = Game.Ime.goc(g)
+	ok.append(["göç olur %s" % w, w == "" and n0 - g.vil.size() >= Game.Ime.GOC and g.imece.koy.size() == 1])
+	ok.append(["reis göçmez", g.chief < 0 or g.vil_by_id(g.chief) != null])
+	ok.append(["ikinci göç bekler", Game.Ime.goc_neden(g) == "önce son kurulan köy Oba olsun" or g.vil.size() < Game.Ime.NUF])
+	var ky: Dictionary = g.imece.koy[0]
+	ky.n = 33.0
+	ky.mal = g.day
+	var yu0: int = g.st.yu
+	Game.Ime.gun(g)
+	ok.append(["köy büyür, mal yollar", int(ky.sv) == 3 and int(g.st.yu) - yu0 == 24])
+	ok.append(["büyük yavru köy akında yardımcı", Game.Ime.yardimci(g) == 1])
+	for k in Game.Ime.IST:
+		var bg: float = 50.0
+		ky.bag = bg
+		var e: Dictionary = Game.Ime.istek(g, ky, k)
+		Game.Ime.sec(g, e, 0)
+		var b1: float = ky.bag
+		ky.bag = bg
+		Game.Ime.sec(g, e, 2)
+		ok.append(["istek %s: yollarsan bağ artar, yollamazsan azalır" % k, b1 > bg and ky.bag < bg and not e.d.contains("{") and not e.t.contains("{")])
+	ky.bag = 5.0
+	Game.Ime._bag(g, ky, -10)
+	yu0 = g.st.yu
+	ky.mal = g.day
+	Game.Ime.gun(g)
+	ok.append(["küsen köy mal yollamaz", ky.kopuk and int(g.st.yu) == yu0])
+	Game.Ime._bag(g, ky, 25)
+	ok.append(["gönlü alınır", not ky.kopuk])
+	g.event = {"id": "imece_k", "ky": 0, "k": "aclik", "m": {"ta": 100}, "o": ["a", "b", "c"], "t": "", "d": ""}
+	g.resolve_event(0)
+	ok.append(["istek kartı seçimle kapanır", g.event == null])
+	# tören
+	t.ev = 4
+	g.day = (g.day / 20 + 1) * 20 + 7
+	g.imece.ist = g.day + 99
+	g.imece.tan = true
+	ok.append(["yazın Yıldız töreni", Game.Ime.sira(g) and Game.Ime.kart(g).id == "imece_t" and not Game.Ime.sira(g)])
+	# köyde kimse kalmazsa yoldakiler döner
+	Game.Ime.kerv_basla(g, h[1].h, "ta", 0, "mal")
+	var yol: int = g.uzaktakiler().size()
+	g.vil.clear()
+	Game.Ime.hepsi_don(g)
+	ok.append(["köy boşalırsa kervandakiler döner (%d)" % yol, yol == 5 and g.vil.size() == 5])

@@ -318,7 +318,7 @@ const PERK := {
 ## haritadaki yerler: [ad, çevresinde boş kalacak yarıçap]
 const YER := {"ocakizi": ["Sönmüş ocak", 1], "kamp": ["Kardeş ocak", 2], "iz": ["Pençe izleri", 1], "in": ["Kara Pençe'nin ini", 1], "kazik": ["Kazıklı meydan", 2], "halka": ["Taş halka", 2],
 	"tasocak": ["Mavi taş yamacı", 1], "buz": ["Buz duvarı", 2], "damar": ["Yeşil taş damarı", 1], "sal": ["Büyük sal", 1],
-	"elmagara": ["El izli mağara", 1], "filiz": ["Filizli taş", 1], "agilyeri": ["Yıkık ağıl", 1], "araba": ["Miro'nun arabası", 1], "haydut": ["Haydut kampı", 1], "dag": ["Dumanlı yamaç", 1]}
+	"elmagara": ["El izli mağara", 1], "filiz": ["Filizli taş", 1], "agilyeri": ["Yıkık ağıl", 1], "araba": ["Miro'nun arabası", 1], "haydut": ["Haydut kampı", 1], "dag": ["Dumanlı yamaç", 1], "tapinak": ["Ata tapınağı", 2], "yavru": ["Yavru köy", 3]}
 
 static func bos() -> Dictionary:
 	return {"k": "", "c": 0, "ph": "", "at": 0, "fl": [], "tk": {}, "site": null, "next": 0, "done": [], "book": [], "perk": [], "eski": {}}
@@ -630,6 +630,8 @@ static func yerler(g) -> Array:
 		var s = g.saga.site
 		if s != null and not o.any(func(m): return m.i == s.i and m.j == s.j):
 			o.append(s)
+	if not g.imece.tap.is_empty() or not g.imece.koy.is_empty() or not g.imece.aday.is_empty():
+		o.append_array(g.Ime.yerler(g))
 	return o
 
 static func _iz_birak(g, l: String) -> void:
@@ -744,6 +746,8 @@ static func ozet(g) -> Array:
 	return ["%s · bölüm %d/%d" % [s.n, int(g.saga.c) + 1, s.ch.size()], son, satir(g)]
 
 static func kart_yazi(g, m: Dictionary) -> String:
+	if m.hk in ["tapinak", "yavru"]:
+		return g.Ime.kart_yazi(g, m)
 	if is_same(m, g.saga.site) and g.saga.ph == "is":
 		return "%s. %s" % [g.saga.tk.ad, "Kafile yolda." if yolda(g) > 0 else "En çok %d yetişkin gider, varınca döner." % KISI]
 	return {"kamp": "Umay'ın halkının ocağı. Dumanı dumanımızı görüyor.", "in": "Karanlıkta iki yeşil göz parlıyor. Yaklaşmadan geçmek en iyisi.", "halka": "Güneşin evi. Yılın en uzun günü tam iki taşın arasından doğar.",

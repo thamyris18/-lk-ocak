@@ -36,6 +36,7 @@ const Ilk := preload("res://scripts/ilkkis.gd")
 const Yollar := preload("res://scripts/yollar.gd")
 const Sef := preload("res://scripts/sefer.gd")
 const Ara := preload("res://scripts/arayis.gd")
+const Ime := preload("res://scripts/imece.gd")
 const Ist := preload("res://scripts/istek.gd")
 static var N := 128              # harita kenarı (eski kayıtlar 128, yeni oyunlar NEW_N)
 const NEW_N := 192
@@ -465,6 +466,8 @@ var tribes: Array = []            # komşu kabileler (yalnız büyük haritada):
 var mgr := {"on": false, "f": "denge"}   # kendi kendine yönetim: işleri köy dağıtır, oyuncu odak seçer
 var mgr_t := 0.0
 var saga := Saga.bos()            # hikâye zinciri (saga.gd)
+var imece := Ime.bos()            # tapınak, kervan, yavru köy (imece.gd)
+var engel := {}                   # yapı olmadığı hâlde yürünmeyen kareler (tapınağın içi): {j*N+i: true}
 var marks: Array = []             # hikâyelerin haritadaki kalıcı izleri: {i, j, hk}
 var quests: Array = []             # değişen hedefler: {t, n, name, rw, ...}
 var qc := {}                       # hedef sayaçları: av, balık, hasat, evcil, ritüel
@@ -569,7 +572,7 @@ const SCEN := {
 	"gunluk": {"name": "Günlük meydan okuma", "d": "Bugün herkese aynı harita ve aynı hedef; her gün değişir. Hedef: günün hedefini 20 günde tamamla.", "need": 3, "mode": true},
 	"kosu": {"name": "Çağ koşusu", "d": "20 gün içinde Cilalı Taş Çağı'na ulaş. Kazandıkça miras puanı birikir, sonraki koşularda avantaj alırsın.", "need": 8, "mode": true},
 }
-const RESN := {"bl": "bal", "w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "sn": "kalay", "p": "çömlek", "kp": "bilgi", "wa": "su",
+const RESN := {"t": "alet", "bl": "bal", "w": "odun", "s": "taş", "f": "yiyecek", "h": "deri", "b": "kemik", "fl": "çakmaktaşı", "c": "giysi", "cu": "bakır cevheri", "sn": "kalay", "p": "çömlek", "kp": "bilgi", "wa": "su",
 	"to_arpa": "arpa tohumu", "to_bugday": "buğday tohumu", "to_mercimek": "mercimek tohumu", "to_cavdar": "çavdar tohumu", "to_keten": "keten tohumu", "to_pamuk": "pamuk tohumu", "li": "lif", "yu": "yün", "kc": "kışlık", "yk": "yakacak", "ot": "şifalı ot", "ta": "tahıl", "un": "un", "hd": "ham deri", "et": "çiğ et", "ke": "kuru et", "ok": "ok", "sm": "saman", "tz": "tuz", "km": "kumaş", "bk": "bakır külçe", "tn": "tunç külçe", "ab": "bakır pullu zırh"}
 const OFFERS := [["f", 30, "kp", 2], ["w", 25, "s", 12], ["h", 8, "f", 20], ["f", 20, "h", 6], ["s", 15, "fl", 5], ["c", 3, "cu", 2], ["f", 25, "cu", 2], ["b", 15, "kp", 2], ["h", 10, "cu", 3], ["w", 30, "p", 4], ["s", 20, "cu", 2], ["f", 15, "b", 8], ["f", 25, "sn", 2], ["h", 10, "sn", 3], ["s", 25, "sn", 2],
 	["li", 12, "cu", 2], ["yu", 8, "f", 25], ["w", 25, "yu", 6], ["kc", 2, "cu", 3], ["s", 15, "ot", 8]]
@@ -593,6 +596,9 @@ const ACH := [
 	{"k": "hayal", "name": "Hayaller gerçek olur", "d": "25 köylünün hayali gerçekleşsin"},
 	{"k": "tore4", "name": "Töre ehli", "d": "4 töre koy"},
 	{"k": "istek", "name": "Kulağı açık", "d": "20 köylünün isteğini karşıla"},
+	{"k": "tapinak", "name": "Yıldızların altında", "d": "Ata tapınağını bitir"},
+	{"k": "yavru", "name": "Yeni ocaklar", "d": "Bir yavru köyü Köy düzeyine büyüt"},
+	{"k": "kervan", "name": "Uzun yol", "d": "10 kervan döndür"},
 	{"k": "arayis", "name": "Meraklı eller", "d": "10 arayış bitir"},
 	{"k": "anit", "name": "Miras", "d": "Taş anıtı tamamla"},
 	{"k": "hikaye", "name": "Anlatacak bir şey", "d": "Bir hikâye zincirini tamamla"},
@@ -667,7 +673,7 @@ func is_water(i: int, j: int) -> bool:
 ## yürünecek zemin: kara ya da bitmiş köprü (harita içi kare)
 func kuru(i: int, j: int) -> bool:
 	if T(i, j).t != "w":
-		return true
+		return engel.is_empty() or not engel.has(j * N + i)
 	var b = bld_at[j * N + i]
 	return b != null and (b.k == "kopru" or b.k == "iskele") and b.done
 
@@ -1816,6 +1822,7 @@ func culture_day() -> void:
 				cult += 0.5 * GU
 	if exped != null and day >= int(exped.ret):
 		exped_return()
+	Ime.gun(self)
 	cult += (mini(5, count("menhir")) * 1.0 + count("totem") * 0.5 + (3.0 if count("anit") > 0 else 0.0) + 0.1 * Ara.etki(self, "boya")) * GU
 	if not stats.has("cgun"):
 		stats.cgun = []
@@ -2037,6 +2044,8 @@ func mult(v: Dictionary, k: String) -> float:
 		elif k == "herd" and saga.perk.has("coban"):
 			tm *= 1.15
 		tm *= (1.06 if (k == "hunt" and saga.perk.has("avci")) or (k == "farm" and saga.perk.has("bereket")) else (1.1 if k == "fish" and saga.perk.has("gol") else 1.0)) * (1.03 if saga.perk.has("dokum") else 1.0)
+	if imece.tap.get("ev", 0) >= 3:
+		tm *= 1.03   # dikilitaşlar
 	if int(v.get("insp", -1)) == day:
 		tm *= 2.0   # ilham
 	var old_k := 0.85
@@ -2449,6 +2458,8 @@ func fresh_game() -> void:
 func _reset_p6() -> void:
 	story = []
 	saga = Saga.bos()
+	imece = Ime.bos()
+	engel = {}
 	marks = []
 	great_reset()
 	sinav = Sinav.bos()
@@ -3017,7 +3028,7 @@ func _build_masks() -> void:
 		for i in N:
 			q += 1
 			var tl: Dictionary = tiles[q]
-			if tl.t == "w" and not kuru(i, j):
+			if (tl.t == "w" or (not engel.is_empty() and engel.has(q))) and not kuru(i, j):
 				o0[q] = 0
 				o1[q] = 0
 				o2[q] = 0
@@ -4156,6 +4167,8 @@ func decide(v: Dictionary) -> void:
 	var br := blk_reason(v)
 	v.blk_n = (int(v.get("blk_n", 0)) + 1) if br != "" and br == pblk else (1 if br != "" else 0)
 	v.blk = br
+	if r == "" and not imece.tap.is_empty() and Ime.dene(self, v):
+		return   # imece: boştakilerin yarıdan çoğu tapınakta
 	if free_tail(v):
 		return
 	if Bos.surdur(self, v):
@@ -4366,8 +4379,11 @@ func advice() -> Array:
 		out.append("%d bilgi birikti: Gelişim › Gelenekler'den Masallar ile kültüre çevir (%d bilgiyle +%d kültür)." % [kp, masal_kp(), 5 * masal_kp()])
 	if Don.ogut(self) != "":
 		out.append(Don.ogut(self))
-	var fr := free_count()
-	if fr >= 3:
+	var fr := free_count() - Ime.calisan(self)
+	var imo := Ime.oneri(self)
+	if imo != "":
+		out.append(imo)
+	elif fr >= 3:
 		out.append("%d köylü boşta: İşçiler panelinden iş ver." % fr)
 	if hostile_active():
 		out.append("Tehlike var: \"Silah başı!\" ile herkesi savaşa çağırabilirsin.")
@@ -4531,6 +4547,8 @@ func kill_vil(v: Dictionary, why: String) -> void:
 	if vil.is_empty() and exped != null:
 		exped_return()   # köyde kimse kalmadı: seferdekiler hemen döner
 	if vil.is_empty():
+		Ime.hepsi_don(self)
+	if vil.is_empty():
 		over = true
 		if time_limit() > 0 and not won:
 			lost = true
@@ -4539,10 +4557,13 @@ func kill_vil(v: Dictionary, why: String) -> void:
 func forget(vk: String) -> void:
 	for o in vil:
 		o.rel.erase(vk)
-	if exped != null:
-		for x in exped.m:
-			if x.has("rel"):
-				x.rel.erase(vk)
+	for x in uzaktakiler():
+		if x.has("rel"):
+			x.rel.erase(vk)
+
+## seferde ve kervanda olanların kayıtları (vser)
+func uzaktakiler() -> Array:
+	return (exped.m if exped != null else []) + Ime.uzakta(self)
 
 func built(b: Dictionary) -> void:
 	if (b.k == "kopru" or b.k == "iskele"):
@@ -5349,6 +5370,8 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.an += dt * an_k * 0.3
 		"saga":
 			Saga.is_yap(self, v, j, dt)
+		"imece":
+			Ime.is_yap(self, v, j, dt)
 		"goto":
 			if move(v, dt):
 				v.job = null
@@ -5693,6 +5716,9 @@ func new_day() -> void:
 		last_event = day
 	elif event == null and Saga.sira(self):
 		event = Saga.kart(self)
+		last_event = day
+	elif event == null and Ime.sira(self):
+		event = Ime.kart(self)
 		last_event = day
 	elif event == null and _story_pop():
 		last_event = day
@@ -6162,7 +6188,7 @@ func ser() -> Dictionary:
 		"trader": trader, "event": event, "lost": lost, "hist": hist, "daily_key": daily_key, "daily_g": daily_g,
 		"bodies": bodies, "fest_day": fest_day, "dugun": dugun, "sel": sel, "kardan": kardan.map(func(o): return [o.i, o.j, o.p]), "hearth_d": hearth_d, "rit_q": _pending_rit(), "rit_kp": rit_kp, "prep": prep, "prep_cd": prep_cd, "epic": epic, "rit_cd": rit_cd, "buffs": buffs, "faith": faith, "faith_ask": faith_ask, "cult": cult, "hunt_p": hunt_p, "camp": camp, "horde_at": horde_at, "mtype": mtype, "exped": exped, "prio": prio, "zones": zones,
 		"seen": Marshalls.raw_to_base64(seen.compress(FileAccess.COMPRESSION_DEFLATE)) if not seen.is_empty() else "", "wear": _wear_b64(), "specs": specs.map(func(sp): return [sp.found, sp.done]),
-		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "marks": marks, "otlar": otlar.map(func(o): return [o.i, o.j, o.k, o.r]), "gear": gear, "tw": tw, "great": great, "sinav": sinav, "arayis": arayis, "istek": istek, "tut": tut, "last_death": last_death,
+		"diff": diff, "goals": goals_done, "quests": quests, "qc": qc, "mgr": mgr, "tribes": tribes, "story": story, "saga": saga, "imece": imece, "marks": marks, "otlar": otlar.map(func(o): return [o.i, o.j, o.k, o.r]), "gear": gear, "tw": tw, "great": great, "sinav": sinav, "arayis": arayis, "istek": istek, "tut": tut, "last_death": last_death,
 		"kp": kp, "tech": tech, "age": age, "tool_tier": tool_tier, "raid_at": raid_at, "first_b": first_b,
 		"ad": ad, "oyku": oyku, "oyku_o": oyku_o, "gok": gok, "vid_next": vid_next, "trad": trad, "tore": tore, "tore_next": tore_next, "chief": chief, "chiefs": chiefs, "succ": succ, "raid_live": 2 if horde_on else (1 if raid_on > 0 else 0),
 		# yangın ve kamp savunucuları: kaydet/yükle ile söndürülemesin, dirilmesin
@@ -6367,6 +6393,8 @@ func load_data(d: Dictionary) -> bool:
 	fog_ver += 1
 	fog_full = true
 	exped = Sef.yukle(d.get("exped", null))
+	imece = Ime.yukle(d.get("imece"))
+	Ime.engel_kur(self)
 	snow = 1.0 if season() == 3 else 0.0
 	wet = 0.0
 	prio = {"build": 1, "water": 1, "food": 1, "wood": 1, "stone": 1}
@@ -6478,12 +6506,11 @@ func load_data(d: Dictionary) -> bool:
 		if c is Dictionary:
 			chiefs.append({"id": int(c.get("id", -1)), "n": str(c.get("n", "?")), "sx": str(c.get("sx", "m")), "d0": int(c.get("d0", 0)), "d1": int(c.get("d1", -1)), "sk": str(c.get("sk", "")), "tr": str(c.get("tr", "")), "why": str(c.get("why", ""))})
 	succ = bool(d.get("succ", false))
-	if exped != null:   # seferdekilerin kimlikleri yeni doğanlara verilmesin
-		for x in exped.m:
-			vid_next = maxi(vid_next, int(x.get("id", 0)) + 1)
+	for x in uzaktakiler():   # seferdekilerin kimlikleri yeni doğanlara verilmesin
+		vid_next = maxi(vid_next, int(x.get("id", 0)) + 1)
 	# eski sürümün otomatik kuralı istenen işçi sayısını sessizce büyütüyordu: gerçek sayının en çok 2 üstü
 	for k in want:
-		want[k] = mini(want[k], (vil + (exped.m if exped != null else [])).filter(func(v): return str(v.get("role", "")) == k).size() + 2)
+		want[k] = mini(want[k], (vil + uzaktakiler()).filter(func(v): return str(v.get("role", "")) == k).size() + 2)
 	name_idx = int(d.name_idx)
 	Don.yukle(self, d.get("gear"))
 	otlar = []
@@ -8328,7 +8355,7 @@ func scap() -> int:
 	return roundi(n * DK * Ara.arti(self, "raf"))   # gün uzadı, günlük tüketim de: depolar aynı sayıda günü taşısın
 
 func raid_size() -> int:
-	var n := 1 + vil.size() / 8 + (age + 1) / 2 + strength() / 8 + Zor.akin(self) - mini(2, allies()) - (1 if tore.has("baris") else 0)   # müttefikler yardıma gelir
+	var n := 1 + vil.size() / 8 + (age + 1) / 2 + strength() / 8 + Zor.akin(self) - mini(2, allies()) - Ime.yardimci(self) - (1 if tore.has("baris") else 0)   # müttefikler yardıma gelir
 	return clampi(n, 2, 13 if diff == 2 else 9)
 
 func threat_word() -> String:
@@ -8794,6 +8821,9 @@ func _resolve_event(k: int) -> void:
 		return
 	if e.id == "s_kart":
 		Saga.sec(self, e, k)
+		return
+	if str(e.id).begins_with("imece"):
+		Ime.sec(self, e, k)
 		return
 	var short := false
 	match e.id:
@@ -9296,6 +9326,9 @@ func ach_ok(k: String, meta: Dictionary) -> bool:
 		"tore4": return tore.size() >= 4
 		"istek": return int(istek.n) >= 20
 		"arayis": return int(arayis.n) >= 10
+		"tapinak": return Ime.tap_ev(self) >= 4
+		"yavru": return imece.koy.any(func(q): return int(q.sv) >= 3)
+		"kervan": return int(imece.kn) >= 10
 		"anit": return count("anit") > 0
 		"hikaye": return int(stats.get("saga", 0)) >= 1
 		"hikaye4": return int(stats.get("saga", 0)) >= 4
@@ -9585,6 +9618,8 @@ const EPIC := [
 	{"k": "birlik", "n": "Bütün komşular müttefik", "s": 2},
 	{"k": "bolluk", "n": "Bolluk: 3000 yiyecek, odun ve taş", "s": 1},
 	{"k": "tok", "n": "Üç yıl kimse açlıktan ölmesin", "s": 2},
+	{"k": "tapinak", "n": "Ata tapınağının dört aşaması", "s": 3},
+	{"k": "yavru", "n": "Üç yavru köy", "s": 2},
 	{"k": "akin10", "n": "Destan boyunca 10 akın püskürt", "s": 2},
 ]
 const EPIC_T := [[0, "Ocak halkı"], [3, "Ünlü kabile"], [7, "Büyük kabile"], [12, "Efsane halkı"], [18, "Ulu soy"], [24, "Destanların halkı"]]
@@ -9625,6 +9660,8 @@ func epic_prog(k: String) -> Array:
 		"birlik": return union_prog()
 		"bolluk": return [mini(yiyecek(), mini(int(st.w), int(st.s))), 3000]
 		"tok": return [mini(60, day - int(epic.get("ac_day", day))), 60]
+		"tapinak": return [Ime.tap_ev(self), 4]
+		"yavru": return [imece.koy.size(), 3]
 		"akin10": return [int(stats.get("raids", 0)) - int(epic.get("r0", 0)), 10]
 	return [0, 1]
 
@@ -9777,6 +9814,8 @@ func update_caravans(dt: float) -> void:
 			continue
 		if step_path(c, dt, 2.4):
 			c.wait = 8.0
+			if c.has("kid"):
+				Ime.kerv_don(self, int(c.kid))
 
 func raid_tribe():
 	# akını en düşman komşu yapar; hepsi dostsa akın yok
@@ -10730,6 +10769,8 @@ func tore_hap(v: Dictionary) -> int:
 		n -= 6
 	if saga.perk.has("kabuk"):
 		n += 2
+	if imece.tap.get("ev", 0) >= 1:
+		n += 2   # ata tapınağı
 	return n
 
 func tore_food() -> float:
@@ -10753,8 +10794,8 @@ func chief_v():
 func _chief_alive() -> bool:
 	if chief_v() != null:
 		return true
-	if exped != null and chief >= 0:
-		for x in exped.m:
+	if chief >= 0:
+		for x in uzaktakiler():
 			if int(x.get("id", -1)) == chief:
 				return true
 	return false
@@ -11211,6 +11252,8 @@ func leave_vil(v: Dictionary, why: String) -> void:
 	jobs_changed.emit()
 	if vil.is_empty() and exped != null:
 		exped_return()   # köyde kimse kalmadı: seferdekiler hemen döner
+	if vil.is_empty():
+		Ime.hepsi_don(self)
 	if vil.is_empty():
 		over = true
 		if time_limit() > 0 and not won:

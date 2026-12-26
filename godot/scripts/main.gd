@@ -2830,7 +2830,7 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 			view.sel = sp
 			return
 	for m in Game.Saga.yerler(g):
-		if (Game.iso(m.i + 0.5, m.j + 0.5) - Vector2(0, 12)).distance_to(w) < (52.0 if m.hk in ["halka", "buz", "kamp"] else 32.0) and not g.vil.any(func(v): return not v.hidden and (view.vil_nerede(v) - Vector2(0, 14)).distance_to(w) < 14):
+		if (Game.iso(m.i + 0.5, m.j + 0.5) - Vector2(0, 12)).distance_to(w) < (62.0 if m.hk in ["tapinak", "yavru"] else 52.0 if m.hk in ["halka", "buz", "kamp"] else 32.0) and not g.vil.any(func(v): return not v.hidden and (view.vil_nerede(v) - Vector2(0, 14)).distance_to(w) < 14):
 			view.sel = m
 			return
 	# köylü: parmak indiğinde orada olan (bırakana kadar uzaklaşmış olabilir)
@@ -3289,7 +3289,7 @@ func _notification(what: int) -> void:
 
 func jump_to(x: float, y: float) -> void:
 	view.follow = null
-	cam.position = Game.iso(x, y) + Vector2(side_to, 0)   # panel açıksa hedef panelin solundaki boş alanın ortasına gelsin
+	cam.position = Game.iso(x, y) + Vector2(side_cur, 0)   # kayma sürüyorsa _side_tick kalanını ekler: hedef, panel açıkken soldaki boş alanın, kapanınca ekranın ortasında durur
 	_clamp_cam()
 
 # ---------------- panel açıkken kamera kayar ----------------

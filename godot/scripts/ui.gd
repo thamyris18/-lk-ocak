@@ -1288,7 +1288,7 @@ func render_jobs() -> void:
 
 ## İşçiler düğmesindeki sayı: boşta biri ve ona verilecek iş varken görünür (kendi kendine yönetimde hiç)
 func _bos_rozet() -> void:
-	var n: int = 0 if g.mgr.on else g.free_count()
+	var n: int = 0 if g.mgr.on else g.free_count() - Game.Ime.calisan(g)
 	free_badge.text = str(n)   # yazı görünmeden önce verilir: sonra verilirse kutu eski ende kalıyordu
 	free_badge.visible = n > 0 and Game.ROLES.any(func(R): return g.want.get(R.k, 0) < g.slots(R.k))
 
@@ -1738,6 +1738,8 @@ func _ust_sigdir() -> void:
 
 var ref_us := 0
 func refresh() -> void:
+	if not g.imece.aday.is_empty() and not is_same(main.view.sel, g.imece.aday):
+		g.imece.aday = {}   # yer önerisinin kartı kapandı
 	var t0 := Time.get_ticks_usec()
 	_refresh()
 	ref_us = Time.get_ticks_usec() - t0
@@ -1892,7 +1894,7 @@ func acik_yazi(k: String) -> Array:
 				dolu if st.s >= g.scap() else (_az(st.s, "Azaldı") + ": taşçı ata." if st.s < 5 else "")]
 		"p":
 			var ck := g.vil.filter(func(v): return v.child).size()
-			return ["Köylü %d, yatacak yer %d" % [g.vil.size(), g.cap()], "%d yetişkin, %d çocuk. %d kişi işsiz." % [g.vil.size() - ck, ck, g.free_count()],
+			return ["Köylü %d, yatacak yer %d" % [g.vil.size(), g.cap()], "%d yetişkin, %d çocuk. %d kişi işsiz." % [g.vil.size() - ck, ck, g.free_count() - Game.Ime.calisan(g)],
 				"Yer kalmadı: kulübe kurarsan köy büyür." if g.vil.size() >= g.cap() else ""]
 		"h":
 			var ah := roundi(g.avg_hap())
@@ -2072,6 +2074,7 @@ func task_of(v: Dictionary) -> String:
 			"bakim": task = "Ağılda hayvanlara bakıyor"
 			"yar": task = "Odun yarıyor" if j.ph == "work" else "Odunluğa gidiyor"
 			"ot": task = "Şifalı ot topluyor (%s)" % Game.Sifa.AD[j.o.k].to_lower() if j.ph == "work" else "Şifalı ot aramaya gidiyor"
+			"imece": task = "Ata tapınağında çalışıyor" if j.ph == "work" else "Ata tapınağına gidiyor"
 			"sleep": task = "Dinleniyor"
 			"wander": task = "Dolaşıyor"
 			"bos": task = Game.Bos.ad(v) if j.ph == "work" else "Arkadaşlarının yanına gidiyor" if Game.Bos.EN_AZ[j.k] > 1 else "Oturacak yer arıyor"
@@ -2219,7 +2222,7 @@ func _card() -> void:
 			main.view.sel = null
 			card.visible = false
 			return
-		t = Game.Saga.YER[sel.hk][0]
+		t = sel.get("ad", Game.Saga.YER[sel.hk][0])
 		d = Game.Saga.kart_yazi(g, sel)
 	elif sel.has("camp"):
 		if g.camp != sel:
@@ -2360,7 +2363,7 @@ func _card_resim(sel, compact: bool) -> void:
 	elif sel.has("spk"):
 		ad = "sp_" + str(sel.spk)
 	elif sel.has("hk"):
-		ad = "ik_hikaye"
+		ad = "tp%d" % int(sel.get("ev", 0)) if sel.hk == "tapinak" else ("b_hut" if sel.hk == "yavru" else "ik_hikaye")
 	elif sel.has("camp"):
 		ad = "camp_tent"
 	elif sel.has("amt"):
@@ -2595,7 +2598,7 @@ func render_acts(sel) -> void:
 		if sel.has("hunger"):
 			var iq = Game.Ist.onun(g, sel)
 			key += "|i-" if iq == null else "|i%s%s" % [iq.k, Game.Ist.yeter(g, iq)]
-		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + str(sj is Dictionary and str(sj.get("type", "")) == "scout") + "|" + (g.saga.ph + str(Game.Saga.yolda(g)) if sel.has("hk") else "")
+		key += "|" + str(sel.get("role", "")) + "|" + str(g.free_count()) + "|" + str(sel.get("k", "")) + "|" + str(sel.get("atk", false)) + str(g.alarm) + "|" + str(sj is Dictionary and str(sj.get("type", "")) == "scout") + "|" + (g.saga.ph + str(Game.Saga.yolda(g)) + str(sel.get("ev", "")) + str(sel.get("on", "")) + str(sel.get("dur", "")) + (Game.Ime.tap_neden(g) if sel.hk == "tapinak" else "") if sel.has("hk") else "")
 	if key == acts_key:
 		return
 	acts_key = key
@@ -2647,6 +2650,8 @@ func render_acts(sel) -> void:
 		var sp: Dictionary = sel
 		if sp.spk == "cave" and not sp.done:
 			_act("Duvar resmi yap", func(): show_toast(g.order_paint(sp), false))
+	elif sel.has("hk") and sel.hk in ["tapinak", "yavru"]:
+		_imece_act(sel)
 	elif sel.has("hk"):
 		if is_same(sel, g.saga.site) and g.saga.ph == "is" and g.saga.tk.get("t", "") == "yer":
 			_act("Kafile yolda" if Game.Saga.yolda(g) > 0 else "Kafileyi yolla", saga_yolla, Game.Saga.yolda(g) > 0)
@@ -2873,6 +2878,13 @@ func render_kab() -> void:
 		render_soy()
 	elif kab_tab == "kural":
 		render_tore()
+	if ime_box != null:
+		kab_tbtns.imece.visible = Game.Ime.acik(g)
+		if kab_tab == "imece":
+			if Game.Ime.acik(g):
+				ime_box.yaz()
+			else:
+				_kab_show("durum")   # başka kayıt açıldı, orada henüz yok
 	ach_lbl.text = "%d / %d kazanıldı" % [main.meta.ach.size(), Game.ACH.size()]
 	for a in Game.ACH:
 		var al: Array = ach_rows[a.k]
@@ -4986,7 +4998,7 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 	perk_box.visible = false
 
 ## Kabile paneli sekmeleri: gövdedeki bölümler başlıklarına göre sekme kutularına taşınır
-const KTABS := [["durum", "Durum", "ic_happy"], ["halk", "Halk", "ic_people"], ["komsu", "Komşu", "camp_tent"], ["kesif", "Keşif", "sp_cave"], ["kural", "Kurallar", "b_menhir"], ["gunluk", "Günlük", "ik_takvim"], ["basari", "Başarı", "b_anit"]]
+const KTABS := [["durum", "Durum", "ic_happy"], ["halk", "Halk", "ic_people"], ["komsu", "Komşu", "camp_tent"], ["imece", "İmece", "ic_cekic"], ["kesif", "Keşif", "sp_cave"], ["kural", "Kurallar", "b_menhir"], ["gunluk", "Günlük", "ik_takvim"], ["basari", "Başarı", "b_anit"]]
 const KHDR := {"Hikâye": "durum", "Hikâye defteri": "gunluk", "Hedefler": "durum", "Keşif": "kesif", "Otomatik kurallar": "kural", "Olaylar (dokun: oraya git)": "gunluk", "Başarımlar": "basari"}
 var kab_tab := "durum"
 
@@ -5020,6 +5032,53 @@ func kisi_adi(v: Dictionary) -> void:
 
 var kab_boxes := {}
 var kab_tbtns := {}
+var ime_box     # İmece sekmesi (imece_pen.gd)
+
+## tapınak ya da yavru köy için haritada yer önerir; onay haritadaki karttan verilir
+func imece_yer(tur: String) -> void:
+	var w: String = Game.Ime.oner(g, tur)
+	if w != "":
+		show_toast(Game.buyuk(w) + ".", false)
+		return
+	imece_goster(g.imece.aday)
+
+func imece_goster(m: Dictionary) -> void:
+	open_sheet(null)
+	main.jump_to(m.i + 0.5, m.j + 0.5)
+	main.view.sel = m
+
+func _imece_act(m: Dictionary) -> void:
+	if is_same(m, g.imece.aday):
+		var tp: bool = m.tip == "tapinak"
+		Stil.giydir(_act("Burada başla" if tp else "Buraya göç et", func():
+			var w: String = Game.Ime.tap_basla(g) if tp else Game.Ime.goc(g)
+			if w != "":
+				show_toast(Game.buyuk(w) + ".", false)
+				return
+			main.view.sel = g.imece.tap if tp else g.imece.koy[-1]), "ana")
+		_act("Başka yer", func(): imece_yer(m.tip))
+		_act("Vazgeç", func():
+			g.imece.aday = {}
+			main.view.sel = null)
+		return
+	if m.hk == "tapinak":
+		if m.on:
+			_act("Sürdür" if m.dur else "Ara ver", func(): m.dur = not m.dur)
+		elif int(m.ev) < Game.Ime.TAP.size():
+			var b := _act("Aşamayı başlat", func():
+				var w: String = Game.Ime.tap_basla(g)
+				if w != "":
+					show_toast(Game.buyuk(w) + ".", false))
+			Stil.giydir(b, "ana")
+			b.disabled = Game.Ime.tap_neden(g) != ""
+	else:
+		_act("Kervan yolla", func():
+			open_kab_tab("imece")
+			ime_box.kh = "k%d" % g.imece.koy.find(m)
+			ime_box.yenile())
+		_act("Adını değiştir", func(): _oyk().sor("Köyün yeni adı", m.ad, false, func(s: String): m.ad = s))
+	_act("İmece", func(): open_kab_tab("imece"))
+
 var ist_box     # Durum'un başındaki "Köyün istekleri" (istek_pen.gd)
 
 ## köylünün isteğine cevap: karttaki, Durum'daki düğmeler
@@ -5053,6 +5112,7 @@ func _kab_tabs_build() -> void:
 		var b := _button("")
 		row.add_child(b)
 		Stil.sekme_ic(self, b, t[2], t[1])
+		(b.get_child(1) as Label).add_theme_font_size_override("font_size", 12)   # sekiz sekme yan yana
 		var k: String = t[0]
 		b.pressed.connect(func(): _kab_show(k))
 		kab_tbtns[k] = b
@@ -5078,6 +5138,9 @@ func _kab_tabs_build() -> void:
 	ist_box.setup(self)
 	kab_boxes["durum"].add_child(ist_box)
 	kab_boxes["durum"].move_child(ist_box, 1)
+	ime_box = preload("res://scripts/imece_pen.gd").new()
+	ime_box.setup(self)
+	kab_boxes["imece"].add_child(ime_box)
 	_halk_build()
 	_soy_build()
 	_tore_build()
@@ -5355,7 +5418,13 @@ func render_event() -> void:
 		b.custom_minimum_size = Vector2(0, 44)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # uzun seçenek pencereyi genişletmesin
 		var kk: int = k
-		b.pressed.connect(func(): g.resolve_event(kk); render_event(); render_jobs())
+		b.pressed.connect(func():
+			var im: bool = str(g.event.id) == "imece_ilk" and kk == 0 if g.event != null else false
+			g.resolve_event(kk)
+			render_event()
+			render_jobs()
+			if im:
+				open_kab_tab("imece"))   # ilk tanışma kartı: sekmeyi açar
 		# kart açıldığı anda haritaya yapılan dokunuş seçenek sayılmasın: kısa bir süre kapalı
 		b.disabled = true
 		bs.append(b)

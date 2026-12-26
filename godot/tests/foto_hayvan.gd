@@ -72,7 +72,7 @@ func bitki() -> void:
 			g.res.append(o)
 	yaz(orta + Vector2(-gen * 0.45, -yuk * 0.4), "çam/meşe")
 func yerler() -> void:
-	gir(6, 5, 2000.0 / 1.9, 1200.0 / 1.9)
+	gir(7, 6, 2000.0 / 1.6, 1200.0 / 1.6)
 	g.specs.clear(); g.marks.clear()
 	for k in Game.SPECS.keys():
 		var e := yeri() + orta; var w := dunya(e)
@@ -80,6 +80,12 @@ func yerler() -> void:
 	for k in ["halka", "kazik", "buz", "sal", "ocakizi", "kamp", "iz", "in", "elmagara", "filiz", "agilyeri", "araba", "haydut", "dag", "tasocak", "damar"]:
 		var e := yeri() + orta; var w := dunya(e)
 		g.marks.append({"i": int(w.x), "j": int(w.y), "hk": k}); yaz(e, k)
+	for ev in 6:      # imece: tapınağın aşamaları, yavru köy
+		var e := yeri() + orta; var w := dunya(e)
+		var mk := {"i": int(w.x), "j": int(w.y), "hk": "tapinak", "ev": ev, "on": ev < 4, "p": 2000.0, "dur": false}
+		if ev == 5:
+			mk = {"i": int(w.x), "j": int(w.y), "hk": "yavru", "n": 22.0, "sv": 2, "ad": "Yenice", "kopuk": false, "bag": 60.0, "tip": "ova", "mal": 0}
+		g.marks.append(mk); yaz(e, "%s%d" % [mk.hk, ev])
 	for k in ["savas", "dost"]:
 		var e := yeri() + orta; var w := dunya(e)
 		g.tribes.append({"id": 0, "n": k, "i": int(w.x), "j": int(w.y), "pop": 30, "att": k, "rel": 0, "found": true, "cd": 0, "col": "4a90d9"})

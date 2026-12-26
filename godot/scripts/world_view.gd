@@ -1374,7 +1374,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	if j != null and not walking:
 		if j.type == "gather" and j.ph == "work":
 			return ["v_chop" if j.node.k == "tree" else ("v_build" if j.node.k == "rock" else "v_grind"), false, true]
-		if j.type == "build" and j.ph == "work":
+		if (j.type == "build" or j.type == "imece") and j.ph == "work":
 			return ["v_build", false, true]
 		if j.type == "farm" and j.ph == "work":
 			return ["v_grind", false, true]
@@ -1534,6 +1534,9 @@ func rig_pose(v: Dictionary) -> Array:
 			"build":
 				if j.ph == "work":
 					return ["chop", "hammer", false]
+			"imece":
+				if j.ph == "work":
+					return [["mine", "hammer", false], ["chop", "hammer", false], ["bend", "", false]][int(j.pz)]
 			"farm":
 				if j.ph == "work":
 					return ["bend", "", false]
@@ -2810,8 +2813,83 @@ func _iz_resim(r: Rect2, orta: Vector2, en: float) -> void:
 	var b := Vector2(en, en * r.size.y / r.size.x)
 	draw_texture_rect_region(IZ_T, Rect2(orta - b * 0.5, b), r)
 
+## imece: ata tapınağı, yavru köyler ve seçilen yerin işareti (imece.gd)
+func _imece_ciz(m: Dictionary, p: Vector2) -> void:
+	if is_same(m, g.imece.aday):
+		var a := 0.5 + 0.5 * sin(rt * 2.6)
+		var K := [p + Vector2(0, -80), p + Vector2(160, 0), p + Vector2(0, 80), p + Vector2(-160, 0)]      # 5×5 kare
+		draw_colored_polygon(PackedVector2Array(K), Color(1.0, 0.75, 0.35, 0.10 + 0.08 * a))
+		draw_polyline(PackedVector2Array(K + [K[0]]), Color(1.0, 0.82, 0.45, 0.9), 2.0, true)
+		if m.tip == "tapinak":
+			spr("tp0", p, 1.0, false, Color(1, 1, 1, 0.75))
+		else:
+			spr(age_sp("hut"), p + Vector2(-26, 0), 0.85, false, Color(1, 1, 1, 0.75))
+			spr("b_fire", p + Vector2(22, 10), 0.8, false, Color(1, 1, 1, 0.75))
+		return
+	if m.hk == "yavru":
+		_yavru_ciz(m, p)
+		return
+	var ev := int(m.ev)
+	spr("tp%d" % ev, p)
+	if ev >= 4:
+		flame(p + Vector2(0, -8), 0.42, 1.3)
+	var gt: float = g.t - float(m.get("bit", -99.0))
+	if gt < 2.4 and gt >= 0.0:      # aşama bitti: toz kalkar
+		for q in 14:
+			var u := Vector2.from_angle(q * TAU / 14.0)
+			puff(q % 3, p + Vector2(u.x * (50 + gt * 22), u.y * (25 + gt * 10) - gt * 8), 7.0 + gt * 6.0, Color(0.86, 0.80, 0.68, 0.55 * (1.0 - gt / 2.4)))
+	if sel == m:
+		ring(p + Vector2(0, 2), 78, 39)
+	if m.on:
+		bar(p + Vector2(0, -78 if ev < 3 else -100), Game.Ime.yuzde(g) / 100.0)
+
+const YAVRU_EV := [Vector2(-1.5, -1.3), Vector2(1.5, -1.5), Vector2(-2.1, 0.9), Vector2(2.1, 0.6), Vector2(-0.3, 2.2), Vector2(0.1, -2.5)]
+func _yavru_ciz(m: Dictionary, p: Vector2) -> void:
+	if sel == m:
+		ring(p + Vector2(0, 2), 100, 50)
+	var kar: bool = g.vis_season() == 3
+	draw_set_transform(p + Vector2(0, 2), 0.0, Vector2(1.0, 0.5))
+	for q in 9:      # çiğnenmiş toprak: ortada koyu, kenarda çimene karışır
+		draw_circle(Vector2.ZERO, 108.0 - q * 8.0, Color(0.62, 0.68, 0.76, 0.035) if kar else Color(0.44, 0.33, 0.19, 0.07))
+	draw_set_transform(Vector2.ZERO)
+	var L := []      # [derinlik, tür, yer, sıra]
+	var hn := age_sp("hut")
+	for q in clampi(1 + int(m.n) / 7, 3, 6):
+		var o: Vector2 = YAVRU_EV[q]
+		L.append([o.x + o.y, 0, Game.iso(o.x, o.y) - Game.iso(0, 0), q])
+	if int(m.sv) >= 2:
+		L.append([0.6, 1, Game.iso(1.7, 2.2) - Game.iso(0, 0), 0])
+	L.append([0.05, 2, Vector2(0, 3), 0])
+	var gece: bool = g.is_night()
+	for q in 1 if gece else 2 + int(m.sv):      # köylüler ocağın çevresinde
+		var u := Vector2.from_angle(q * 2.1 + m.i) * 0.95
+		L.append([u.x + u.y, 3, Game.iso(u.x, u.y) - Game.iso(0, 0), q])
+	L.sort_custom(func(a, b): return a[0] < b[0])
+	for e in L:
+		var r: Vector2 = p + e[2]
+		match e[1]:
+			0:
+				var v := "%s_v%d" % [hn, (e[3] + int(m.i)) % 4]
+				spr(v if SP.has(v) else hn, r + Vector2(0, 4), 0.82)
+			1:
+				spr(age_sp("store"), r + Vector2(0, 4), 0.8)
+			2:
+				spr("b_fire", r, 0.9)
+				if not m.kopuk:
+					flame(r + Vector2(0, -3), 0.5, float(m.i))
+				banner(r + Vector2(17, -4), 52.0, 19.0, 11.0, Color("e8a33c") if not m.kopuk else Color("8a7f72"))
+			3:
+				var P := Rig.pose(["sit", "idle", "bend", "idle", "sit"][e[3]], rt * 0.8 + e[3] * 1.7)
+				ellipse(r + Vector2(0, 1), 7, 3, SHADOW)
+				if e[3] % 4 == 0:
+					spr("tabure", r + Vector2(0.6, 0))
+				Rig.draw(self, atlas2, SP, _look("f" if e[3] % 2 == 1 else "m", e[3] + int(m.j)), P, r, 1.0 if e[2].x < 0 else -1.0, 1.0, Color.WHITE, "", 1.4)
+
 ## hikâyelerin haritadaki yerleri
 func draw_mark(m: Dictionary, p: Vector2) -> void:
+	if m.hk == "tapinak" or m.hk == "yavru":
+		_imece_ciz(m, p)
+		return
 	match str(m.hk):
 		"halka":
 			spr("hk_halka_a", p, 1.0, false, HK_MAVI if g.saga.perk.has("halkam") else Color.WHITE)
