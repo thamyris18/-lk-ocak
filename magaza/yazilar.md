@@ -3,50 +3,11 @@
 ## Uygulama adı (en çok 30 harf; Türkiye dahil her ülkede aynı)
 Stone Age Village: Tribe Sim
 
-## Kısa açıklama (en çok 80 harf)
-Taş Devri köy kurma oyunu: ateşi yak, kabileni büyüt. Reklamsız, internetsiz.
-
-## Tam açıklama (en çok 4000 harf)
-Buz Çağı'nın sonu. Altı kişi, bir ateş ve yaklaşan ilk kış.
-
-Stone Age Village, küçük bir kabileyi Eski Taş Çağı'ndan Tunç Çağı'na taşıdığın sakin ama düşündüren bir Taş Devri köy kurma ve strateji oyunudur. Oyun baştan sona Türkçedir. Kulübeni kur, tarlanı aç, odununu yar, kışa hazırlan. Köylülerin her birinin bir adı, ailesi, dostları ve hayalleri var.
-
-KÖYÜNÜ KUR
-• Kulübe, depo, kuyu, tarla, ağıl, fırın, atölye ve daha fazlası
-• Tarlanın yerini ve boyunu kendin çiz, ekinini kendin seç
-• İstersen işleri tek tek dağıt, istersen köy kendi kendini yönetsin
-
-MEVSİMLERLE YAŞA
-• Baharda ek, güzde biç, kışın ateşin başında toplan
-• Kar, taşkın, kuraklık ve sert kışlar: hazırlıklı köy ayakta kalır
-• Akşam olunca köylüler ocağın çevresine oturur, kaval ve davul çalar
-
-BEŞ ÇAĞ
-• Eski Taş, Orta Taş, Cilalı Taş, Bakır ve Tunç Çağı
-• Her çağda yeni buluşlar, yeni yapılar, yeni bir yaşam biçimi
-• Tahıldan una, undan ekmeğe; cevherden bakıra, bakırdan tunca
-
-YABAN VE KOMŞULAR
-• Mamutlar, bizonlar, geyikler; kurtlara ve ayılara dikkat
-• Komşu kabilelerle ticaret yap, dost ol ya da köyünü akınlara karşı savun
-• Uzak seferlere çık, mağaraları ve gizli yerleri bul
-
-BİR KÖYÜN ÖYKÜSÜ
-• Seçimlerine göre ilerleyen hikâyeler
-• Düğünler, doğumlar, ustalar, reisler ve atalar
-• Kazanmanın üç yolu, zaferden sonra süren uzun bir oyun
-
-RAHAT OYNA
-• Bir kez satın al: reklam yok, oyun içi satın alma yok
-• İnternet gerekmez
-• Üç zorluk: Huzurlu, Normal, Zor
-• Yazı ve düğme boyu ayarı, renk körlüğü yardımı, pil tasarrufu
-• Kayıtların yalnız kendi telefonunda durur
-
-Ateşi yak. Gerisi sana kalmış.
+## Kısa ve tam açıklama
+Her dil ayrı dosyada: `magaza/diller/<dil>.txt` (ilk satır kısa açıklama, `---` altı tam açıklama). Dosyalar: tr, en, de, fr, es, pt, it, pl, ru, id, ja, ko, zh, ar. Mağazada varsayılan dil İngilizce (en-US) seçilir; Türkiye için Türkçe (tr-TR), öteki dilleri "Çevirileri yönet" ile ekle. Resmi olmayan dilde Google varsayılan dilin (İngilizce) resimlerini gösterir.
 
 ## Bölüm ve etiketler
-Oyun › Strateji (ya da Simülasyon). Dil: Türkçe. Reklam: yok. Uygulama içi satın alma: yok.
+Oyun › Strateji (ya da Simülasyon). Dil: 14 dil. Reklam: yok. Uygulama içi satın alma: yok.
 
 ## Gizlilik politikası
 https://thamyris18.github.io/-lk-ocak/gizlilik.html

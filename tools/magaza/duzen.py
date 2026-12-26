@@ -1,4 +1,4 @@
-# duz.py [no…]: mağaza vitrini düzeni (1920x1080)
+# [DIL=en] duzen.py [no…]: mağaza vitrini düzeni (1920x1080). Dilin taşları t_<dil>/, oyun ekranları s_<dil>/ klasöründe
 import sys, os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
 V='/tmp/olc/vit/'; F='/home/user/-lk-ocak/godot/assets/yazi/baslik.ttf'
@@ -10,6 +10,9 @@ L={1:('s/kur.png','Altı kişi, bir ateş ve yaklaşan ilk kış'),
    6:('s/savun.png','Akıncılara karşı köyünün başında dur'),
    7:('tel:hik:aksam','Seçimlerine göre değişen hikâyeler'),
    8:('s/buyuk.png','Küçük bir ateşten koca bir köye')}
+D=os.environ.get('DIL','tr'); EK='' if D=='tr' else '_'+D
+ALT={'en':['Six people, one fire and the first winter coming','Huts, fields, craftspeople and newborns','Follow your prey where the mammoths roam','Split the wood, fill the stores, keep the fire alive','Learn new discoveries through five ages','Stand with your village against the raiders','Stories that change with your choices','From a small fire to a great village']}
+if D!='tr': L={n:(k,ALT[D][n-1]) for n,(k,_) in L.items()}
 def ac(p): return Image.open(p).convert('RGB')
 def yaz(im,t,y,b=50):
     f=ImageFont.truetype(F,b); w=f.getlength(t); g=Image.new('L',im.size); d=ImageDraw.Draw(g); x=(1920-w)/2
@@ -25,10 +28,10 @@ for n in map(int,sys.argv[1:] or L):
     k,alt=L[n]
     try:
         if k.startswith('tel:'):
-            _,e,b=k.split(':'); p=V+f's/{e}.png'; p=p if os.path.exists(p) else f'/tmp/olc/tam/mags/{e}.png'
+            _,e,b=k.split(':'); p=V+f's{EK}/{e}.png'; p=p if os.path.exists(p) else f'/tmp/olc/tam/mags/{e}.png'
             z=V+f'm/{b}_v.png'; im=ac(z).filter(ImageFilter.GaussianBlur(5)); im=ImageEnhance.Brightness(im).enhance(.82); ek=ac(p); ek=ek.crop({'hik':(310,175,1610,906),'ag':(0,0,1250,703)}.get(e,(0,0,1920,1080)))
         else: im=ac(V+k); ek=None
-        t=Image.open(V+f't/{n}.png').convert('RGBA')
+        t=Image.open(V+f't{EK}/{n}.png').convert('RGBA')
     except FileNotFoundError as h: print('eksik',n,h.filename); continue
     a=np.asarray(im).astype(float); yy=np.arange(1080)[:,None,None]; a*=1-.34*np.clip(1-yy/360,0,1)**.8; im=Image.fromarray(a.astype('uint8'))
     if n==4:      # kar: uzak, orta, yakın taneler
@@ -41,4 +44,4 @@ for n in map(int,sys.argv[1:] or L):
     if ek: telefon(im,ek)
     o=min(1180/t.width,(168 if ek else 215)/ (t.height)*1.0); o=min(.95,max(o,.84)) if not ek else o; t=t.resize((round(t.width*o),round(t.height*o)),Image.LANCZOS); y=10 if ek else 34
     im.paste(t,((1920-t.width)//2,y),t); yaz(im,alt,y+t.height-(6 if ek else 16),44 if ek else 54)
-    im.save(V+f'son/{n}.jpg',quality=93,subsampling=0); print(n,'tamam')
+    im.save(V+f'son{EK}/{n}.jpg',quality=93,subsampling=0); print(n,'tamam')
