@@ -407,9 +407,9 @@ func tara() -> void:
 	ui.open_menu()
 	await bak("menü deneme")
 	await kapat()
-	for es in [false, true]:
-		ui.show_tam(es)
-		await bak("tam sürüm " + ("eşik" if es else "menü"))
+	for esk in [false, true]:
+		ui.show_tam(esk)
+		await bak("tam sürüm " + ("eşik" if esk else "menü"))
 		await kapat()
 	ui.show_acilis(true)
 	await bak("açılış deneme")
