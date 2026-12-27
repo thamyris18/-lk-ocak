@@ -3,7 +3,7 @@
 ## değiştirince o betiği yeniden koş, TARIH'i güncelle; Play Console'daki "Veri güvenliği" formu da aynı şeyi söylemeli.
 const Stil := preload("res://scripts/stil.gd")
 
-const YAPIMCI := "thamyris18"      # mağazadaki geliştirici adıyla aynı olmalı
+const YAPIMCI := "ESAKA"           # mağazadaki geliştirici adıyla aynı olmalı
 const EPOSTA := ""                 # boşken "mağaza sayfasındaki adres" denir
 const TARIH := "26 Aralık 2026"
 const OFL := "res://assets/yazi/OFL.txt"
