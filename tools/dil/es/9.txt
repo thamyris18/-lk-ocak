@@ -53,3 +53,32 @@
 3959|del pozo
 3960|del arroyo
 3961|leñador
+3962|Versión completa
+3963|Conseguir la versión completa
+3964|Versión completa · {1}
+3965|Restaurar compra
+3966|Cuatro eras nuevas: Mesolítico, Neolítico, cobre y bronce
+3967|Rebaños, pan, tejido, trabajo del cobre y del bronce
+3968|Rutas comerciales, alianzas, historias y el Templo ancestral
+3969|Carrera de las eras y un reto nuevo cada día
+3970|Este poblado se construyó en la versión completa. La necesitas para seguir; tu poblado no se borra, te espera aquí.
+3971|¡Tu poblado está listo para el Mesolítico! La parte gratuita termina aquí. Con la versión completa, el mismo poblado sigue desde este punto.
+3972|Esta es la parte gratuita: la primera era no cuesta nada. Con la versión completa, el mismo poblado llega hasta la Edad del Bronce.
+3973|Un solo pago. Sin suscripción, sin anuncios.
+3974|La parte gratuita termina con esta era. La nueva era se abre en la versión completa.
+3975|Nueva era · versión completa
+3976|versión completa
+3977|Al final de la Edad de Hielo, seis personas encienden su primer fuego. La primera era es gratis; un solo pago abre el resto.
+3978|No se pudo conectar con Google Play. Activa internet e inténtalo de nuevo.
+3979|Tu pago está pendiente de aprobación. Después, la versión completa se abrirá sola.
+3980|No se pudo completar el pago. Puedes intentarlo de nuevo en un momento.
+3981|No se encontró ninguna compra en esta cuenta de Google.
+3982|La versión completa está abierta. ¡Gracias y a disfrutar!
+3983|27 de diciembre de 2026
+3984|Stone Age Village no te pide datos personales ni envía tus partidas al desarrollador. El juego no tiene cuentas, anuncios ni herramientas de seguimiento o estadísticas. Se juega sin conexión; internet solo se usa cuando compras la versión completa en Google Play y cuando se comprueba esa compra.
+3985|La versión de Android tiene estos permisos: vibración, compras con Google Play y el acceso a internet y al estado de la red que eso necesita. La vibración se apaga en los Ajustes del juego; solo el componente de pago de Google usa internet. No hay permiso para ubicación, cámara, micrófono, contactos ni tus archivos.
+3986|La versión completa se compra dentro del juego con Google Play. Google gestiona el pago; el desarrollador no ve los datos de tu tarjeta, solo el pedido (fecha, importe, país, número). El juego pregunta a Google Play si tienes la versión completa y guarda la respuesta en tu teléfono. El componente de pago de Google puede enviar registros técnicos a Google.
+3987|Si en tu teléfono está activado compartir datos de uso y diagnóstico, Google puede mostrar al desarrollador información técnica sobre los cierres inesperados sin identificarte.
+3988|El juego no pide datos personales a nadie, tampoco a los niños. No tiene chat ni anuncios. La única compra es la versión completa del juego; se paga una vez.
+3989|Tus partidas no están en manos del desarrollador, así que no hay nada que borrar. Tu compra consta en tu cuenta de Google. Al desinstalar la aplicación se borran las partidas de tu dispositivo; en un navegador basta con borrar los datos del sitio.
+3990|Como el juego no envía tus partidas fuera de tu dispositivo, las protege la seguridad de tu propio teléfono. Si compartes tu código de copia, quien lo reciba puede abrir tu poblado.

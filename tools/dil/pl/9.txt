@@ -53,3 +53,32 @@
 3959|ze studni
 3960|ze strumienia
 3961|drwala
+3962|Pełna wersja
+3963|Kup pełną wersję
+3964|Pełna wersja · {1}
+3965|Przywróć zakup
+3966|Cztery nowe epoki: mezolit, neolit, epoka miedzi i brązu
+3967|Stada, chleb, tkactwo, obróbka miedzi i brązu
+3968|Szlaki handlowe, sojusze, opowieści i Świątynia przodków
+3969|Wyścig epok i nowe wyzwanie każdego dnia
+3970|Ta wioska powstała w pełnej wersji. Aby grać dalej, potrzebujesz pełnej wersji; wioska nie zostanie usunięta, czeka tutaj.
+3971|Twoja wioska jest gotowa na mezolit! Darmowa część kończy się tutaj. W pełnej wersji ta sama wioska trwa dalej od tego miejsca.
+3972|To darmowa część: pierwsza epoka nic nie kosztuje. W pełnej wersji ta sama wioska dojdzie aż do epoki brązu.
+3973|Jedna płatność. Bez abonamentu, bez reklam.
+3974|Darmowa część kończy się z tą epoką. Nowa epoka otwiera się w pełnej wersji.
+3975|Nowa epoka · pełna wersja
+3976|w pełnej wersji
+3977|Pod koniec epoki lodowcowej sześć osób rozpala swój pierwszy ogień. Pierwsza epoka jest darmowa; jedna płatność otwiera resztę.
+3978|Brak połączenia z Google Play. Włącz internet i spróbuj ponownie.
+3979|Twoja płatność czeka na zatwierdzenie. Potem pełna wersja otworzy się sama.
+3980|Nie udało się dokończyć płatności. Za chwilę możesz spróbować ponownie.
+3981|Na tym koncie Google nie znaleziono zakupu.
+3982|Pełna wersja jest otwarta. Dziękujemy i miłej gry!
+3983|27 grudnia 2026
+3984|Stone Age Village nie prosi o dane osobowe i nie wysyła zapisów gry do twórcy. W grze nie ma kont, reklam ani narzędzi śledzących lub statystycznych. Gra działa bez internetu; jest on używany tylko wtedy, gdy kupujesz pełną wersję w Google Play i gdy ten zakup jest sprawdzany.
+3985|Wersja na Androida ma te uprawnienia: wibracje, zakupy przez Google Play oraz potrzebny do tego dostęp do internetu i stanu sieci. Wibracje wyłączysz w Ustawieniach gry; z internetu korzysta tylko moduł płatności Google. Nie ma uprawnień do lokalizacji, aparatu, mikrofonu, kontaktów ani plików.
+3986|Pełną wersję kupujesz w grze przez Google Play. Płatność obsługuje Google; twórca nie widzi danych karty, tylko zamówienie (data, kwota, kraj, numer). Gra pyta Google Play, czy masz pełną wersję, i zapisuje odpowiedź w telefonie. Moduł płatności Google może wysyłać do Google zapisy techniczne.
+3987|Jeśli w telefonie włączone jest udostępnianie danych o użyciu i diagnostyce, Google może pokazać twórcy techniczne informacje o awariach bez ujawniania, kim jesteś.
+3988|Gra nie prosi o dane osobowe nikogo, także dzieci. Nie ma w niej czatu ani reklam. Jedynym zakupem jest pełna wersja gry; płacisz raz.
+3989|Twórca nie ma twoich zapisów gry, więc nie ma czego usuwać. Zakup jest zapisany na twoim koncie Google. Odinstalowanie aplikacji usuwa zapisy z urządzenia; w przeglądarce wystarczy wyczyścić dane witryny.
+3990|Gra nie wysyła zapisów poza urządzenie, więc chronią je zabezpieczenia twojego telefonu. Jeśli udostępnisz kod kopii, odbiorca może otworzyć twoją wioskę.

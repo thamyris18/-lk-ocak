@@ -53,3 +53,32 @@
 3959|vom Brunnen
 3960|vom Bach
 3961|Holzfäller
+3962|Vollversion
+3963|Vollversion kaufen
+3964|Vollversion kaufen · {1}
+3965|Kauf wiederherstellen
+3966|Vier neue Zeitalter: Mittel- und Jungsteinzeit, Kupfer- und Bronzezeit
+3967|Herden, Brot, Weberei, Kupfer- und Bronzearbeit
+3968|Handelswege, Bündnisse, Geschichten und der Ahnentempel
+3969|Zeitenlauf und jeden Tag eine neue Herausforderung
+3970|Dieses Dorf wurde in der Vollversion gebaut. Zum Weiterspielen brauchst du die Vollversion; dein Dorf wird nicht gelöscht, es wartet hier.
+3971|Dein Dorf ist bereit für die Mittelsteinzeit! Der kostenlose Teil endet hier. Mit der Vollversion geht dasselbe Dorf genau hier weiter.
+3972|Das ist der kostenlose Teil: Das erste Zeitalter kostet nichts. Mit der Vollversion geht dasselbe Dorf bis in die Bronzezeit weiter.
+3973|Eine Zahlung. Kein Abo, keine Werbung.
+3974|Der kostenlose Teil endet mit diesem Zeitalter. Das neue Zeitalter öffnet sich in der Vollversion.
+3975|Neues Zeitalter · Vollversion
+3976|in der Vollversion
+3977|Am Ende der Eiszeit entzünden sechs Menschen ihr erstes Feuer. Das erste Zeitalter ist kostenlos; eine Zahlung öffnet den Rest.
+3978|Google Play ist nicht erreichbar. Schalte das Internet ein und versuche es noch einmal.
+3979|Deine Zahlung wartet auf Bestätigung. Danach öffnet sich die Vollversion von selbst.
+3980|Die Zahlung konnte nicht abgeschlossen werden. Du kannst es gleich noch einmal versuchen.
+3981|In diesem Google-Konto wurde kein Kauf gefunden.
+3982|Die Vollversion ist offen. Danke und viel Spaß!
+3983|27. Dezember 2026
+3984|Stone Age Village fragt dich nicht nach persönlichen Daten und sendet deine Spielstände nicht an den Entwickler. Im Spiel gibt es keine Konten, keine Werbung, keine Nachverfolgung und keine Statistikwerkzeuge. Es wird offline gespielt; das Internet wird nur genutzt, wenn du die Vollversion bei Google Play kaufst und wenn dieser Kauf geprüft wird.
+3985|Die Android-Version hat diese Berechtigungen: Vibration, Käufe über Google Play sowie den dafür nötigen Zugriff auf Internet und Netzwerkstatus. Die Vibration lässt sich in den Einstellungen des Spiels ausschalten; das Internet nutzt nur Googles Zahlungskomponente. Es gibt keine Berechtigung für Standort, Kamera, Mikrofon, Kontakte oder deine Dateien.
+3986|Die Vollversion kaufst du im Spiel über Google Play. Google wickelt die Zahlung ab; der Entwickler sieht deine Kartendaten nicht, nur die Bestellung (Datum, Betrag, Land, Bestellnummer). Das Spiel fragt Google Play, ob du die Vollversion besitzt, und speichert die Antwort auf deinem Telefon. Googles Zahlungskomponente kann technische Protokolle an Google senden.
+3987|Ist auf deinem Telefon das Teilen von Nutzungs- und Diagnosedaten eingeschaltet, kann Google dem Entwickler technische Angaben zu Abstürzen zeigen, ohne dich zu nennen.
+3988|Das Spiel fragt niemanden nach persönlichen Daten, auch Kinder nicht. Es enthält keinen Chat und keine Werbung. Der einzige Kauf ist die Vollversion des Spiels; du zahlst einmal.
+3989|Deine Spielstände liegen nicht beim Entwickler, daher gibt es dort nichts zu löschen. Dein Kauf ist in deinem Google-Konto verzeichnet. Beim Deinstallieren werden die Spielstände auf deinem Gerät gelöscht; im Browser genügt es, die Websitedaten zu löschen.
+3990|Da das Spiel deine Spielstände nicht von deinem Gerät sendet, schützt sie die Sicherheit deines Telefons. Wenn du deinen Sicherungscode weitergibst, kann der Empfänger dein Dorf öffnen.

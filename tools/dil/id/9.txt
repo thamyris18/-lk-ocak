@@ -53,3 +53,32 @@
 3959|dari sumur
 3960|dari sungai
 3961|penebang
+3962|Versi lengkap
+3963|Beli versi lengkap
+3964|Versi lengkap · {1}
+3965|Pulihkan pembelian
+3966|Empat zaman baru: Batu Tengah, Batu Baru, Tembaga, dan Perunggu
+3967|Ternak, roti, tenun, pengolahan tembaga dan perunggu
+3968|Jalur dagang, persekutuan, kisah, dan Kuil leluhur
+3969|Lomba zaman dan tantangan baru setiap hari
+3970|Desa ini dibangun di versi lengkap. Kamu perlu versi lengkap untuk melanjutkan; desamu tidak dihapus, ia menunggu di sini.
+3971|Desamu siap memasuki Zaman Batu Tengah! Bagian gratis berakhir di sini. Dengan versi lengkap, desa yang sama berlanjut dari titik ini.
+3972|Ini bagian gratis: zaman pertama tidak dipungut biaya. Dengan versi lengkap, desa yang sama berlanjut sampai Zaman Perunggu.
+3973|Sekali bayar. Tanpa langganan, tanpa iklan.
+3974|Bagian gratis berakhir di zaman ini. Zaman baru terbuka di versi lengkap.
+3975|Zaman baru · versi lengkap
+3976|di versi lengkap
+3977|Di akhir Zaman Es, enam orang menyalakan api pertama mereka. Zaman pertama gratis; sekali bayar membuka sisanya.
+3978|Google Play tidak dapat dihubungi. Nyalakan internet lalu coba lagi.
+3979|Pembayaranmu menunggu persetujuan. Setelah itu versi lengkap terbuka sendiri.
+3980|Pembayaran tidak selesai. Kamu bisa mencoba lagi sebentar lagi.
+3981|Tidak ada pembelian di akun Google ini.
+3982|Versi lengkap sudah terbuka. Terima kasih, selamat bermain!
+3983|27 Desember 2026
+3984|Stone Age Village tidak meminta data pribadi dan tidak mengirim simpananmu ke pengembang. Permainan ini tidak punya akun, iklan, atau alat pelacak dan statistik. Permainan dimainkan tanpa internet; internet hanya dipakai saat kamu membeli versi lengkap di Google Play dan saat pembelian itu diperiksa.
+3985|Izin versi Android: getaran, pembelian lewat Google Play, serta akses internet dan status jaringan yang diperlukan untuk itu. Getaran bisa dimatikan di Pengaturan permainan; internet hanya dipakai komponen pembayaran Google. Tidak ada izin untuk lokasi, kamera, mikrofon, kontak, atau berkasmu.
+3986|Versi lengkap dibeli di dalam permainan lewat Google Play. Google memproses pembayaran; pengembang tidak melihat data kartumu, hanya pesanannya (tanggal, jumlah, negara, nomor). Permainan menanyakan ke Google Play apakah kamu memiliki versi lengkap dan menyimpan jawabannya di ponselmu. Komponen pembayaran Google dapat mengirim catatan teknis ke Google.
+3987|Jika berbagi data penggunaan dan diagnostik aktif di ponselmu, Google dapat menunjukkan informasi teknis tentang kerusakan kepada pengembang tanpa menyebut identitasmu.
+3988|Permainan ini tidak meminta data pribadi siapa pun, termasuk anak-anak. Tidak ada obrolan dan iklan. Satu-satunya pembelian adalah versi lengkap permainan; bayar sekali saja.
+3989|Simpananmu tidak ada pada pengembang, jadi tidak ada yang perlu dihapus. Catatan pembelianmu ada di akun Google. Mencopot aplikasi menghapus simpanan di perangkatmu; di peramban, cukup hapus data situs.
+3990|Karena permainan tidak mengirim simpananmu keluar dari perangkat, simpanan dilindungi keamanan ponselmu sendiri. Jika kamu membagikan kode cadangan, penerimanya bisa membuka desamu.

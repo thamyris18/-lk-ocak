@@ -4,6 +4,7 @@ extends RefCounted
 
 signal toast(msg: String, warn: bool)
 signal jobs_changed
+signal tam_gerek               # deneme sürümünün sınırına gelindi (satin.gd)
 
 const Saga := preload("res://scripts/saga.gd")
 const Don := preload("res://scripts/donanim.gd")
@@ -431,6 +432,7 @@ var wolf_roll := -1
 var kp := 0
 var tech := {}
 var age := 0
+var cag_sinir := 99               # deneme sürümünde bu çağa geçilmez (satin.sinir(); kayda girmez)
 var age_free := false              # testler için: çağ atlarken köy şartı aranmaz
 var tool_tier := 0
 var tq := 0.0                      # eldeki aletlerin ortalama niteliği (0–3): malzeme neyse o (kemik 1, çakmaktaşı 2, tunç 3)
@@ -6858,6 +6860,9 @@ func tech_why(x: Dictionary) -> String:
 func research(k: String) -> bool:
 	var x := tech_def(k)
 	if x.is_empty() or not tech_avail(x) or kp < x.cost:
+		return false
+	if x.has("up") and int(x.up) >= cag_sinir:
+		tam_gerek.emit()
 		return false
 	kp -= x.cost
 	tech[k] = 1

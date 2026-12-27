@@ -277,7 +277,7 @@ func refresh() -> void:
 	g = ui.g
 	if not visible or g == null:
 		return
-	var k := "%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [size.x, ui.yazi_boy.kat, tab, g.kp, g.tech.size(), g.age, int(g.st.get("cu", 0)), int(g.st.get("sn", 0)), g.day, sel, str(g.trad), (g.ritual_why("masal") + g.prep_why()) if tab == "trad" else (ara.anahtar(g) if tab == "ara" else "")]
+	var k := "%d|%d|%s|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [size.x, ui.yazi_boy.kat, tab, g.kp, g.tech.size(), g.age, int(g.st.get("cu", 0)), int(g.st.get("sn", 0)), g.day, sel, str(g.trad), (g.ritual_why("masal") + g.prep_why()) if tab == "trad" else (ara.anahtar(g) if tab == "ara" else "")] + str(g.cag_sinir)
 	if k == key:
 		return
 	key = k
@@ -329,6 +329,9 @@ func _detail() -> void:
 					txt += "\n• %s: %d/%d" % [q[0], q[2], q[3]]
 			if not olan.is_empty():
 				txt += "\nKöy hazır, bütün şartlar tamam." if olan.size() == rq.size() else "\nHazır olanlar: " + ", ".join(olan)
+	var sinirda: bool = s != 0 and x.has("up") and int(x.up) >= g.cag_sinir
+	if sinirda:
+		txt += "\n\nDeneme bu çağda biter. Yeni çağ tam sürümde açılır."
 	if s == 3:
 		var why: String = g.tech_why(x)
 		if why != "" and not why.begins_with("Köy henüz"):
@@ -341,6 +344,8 @@ func _detail() -> void:
 		extra += " · %d kalay" % int(x.sn)
 	d_btn.text = "Öğrenildi" if s == 0 else "Öğren · %d bilgi%s" % [int(x.cost), extra]
 	d_btn.disabled = s != 1
+	if sinirda and s == 1:
+		d_btn.text = "Yeni çağa geç · tam sürüm"
 
 func _learn() -> void:
 	if sel == "":

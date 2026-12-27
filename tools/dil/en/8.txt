@@ -148,3 +148,32 @@
 3959|from the well
 3960|from the stream
 3961|woodcutter
+3962|Full version
+3963|Get the full version
+3964|Get the full version · {1}
+3965|Restore purchase
+3966|Four new ages: Middle and New Stone Age, Copper and Bronze
+3967|Herds, bread, weaving, copper and bronze working
+3968|Trade routes, alliances, stories and the Ancestor Temple
+3969|Age race and a new challenge every day
+3970|This village was built in the full version. You need the full version to go on; your village is not deleted, it waits here.
+3971|Your village is ready for the Middle Stone Age! The free part ends here. With the full version the same village carries on from this point.
+3972|This is the free part: the first age costs nothing. With the full version the same village goes on to the Bronze Age.
+3973|One payment. No subscription, no ads.
+3974|The free part ends with this age. The new age opens in the full version.
+3975|Enter the new age · full version
+3976|in the full version
+3977|At the end of the Ice Age six people light their first fire. The first age is free; one payment opens the rest.
+3978|Could not reach Google Play. Turn on your internet and try again.
+3979|Your payment is awaiting approval. The full version opens by itself once it is approved.
+3980|The payment could not be completed. You can try again in a little while.
+3981|No purchase was found on this Google account.
+3982|The full version is open. Thank you, and have fun!
+3983|27 December 2026
+3984|Stone Age Village does not ask you for personal information and does not send your saved games to the developer. The game has no accounts, no ads and no tools that track you or collect statistics. It is played offline; the internet is used only when you get the full version from Google Play and when that purchase is checked.
+3985|The Android version has these permissions: vibration, purchases through Google Play, and the internet and network state access this needs. Vibration can be turned off in the game's Settings; only Google's payment component uses the internet. There is no permission for location, camera, microphone, contacts or your files.
+3986|You get the full version inside the game through Google Play. Google handles the payment; the developer does not see your card details, only the order (date, amount, country, order number). The game asks Google Play whether you own the full version and keeps the answer on your phone. Google's payment component may send technical logs to Google.
+3987|If sharing usage and diagnostics is turned on on your phone, Google may show the developer technical information about crashes without identifying you.
+3988|The game does not ask anyone, including children, for personal information. It has no chat and no ads. The only purchase is the full version of the game; you pay once.
+3989|The developer does not hold your saved games, so there is nothing to delete. Your purchase record is in your Google account. Uninstalling the app deletes the saves on your device; in a browser, clearing the site data is enough.
+3990|Because the game does not send your saves out of your device, they are protected by your phone's own security. If you share your backup code, the person who receives it can open your village.

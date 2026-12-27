@@ -10,6 +10,7 @@ var cfg := {"boy": 1, "dil": "", "yazi": -1, "serit": 0, "mini_tum": false, "min
 var audio: Node
 var bg_paused := false
 var g := Game.new()
+var satin := preload("res://scripts/satin.gd").new()   # deneme / tam sürüm
 var ground: Node2D
 var fog: Node2D
 var glow: Node2D
@@ -271,12 +272,20 @@ func _ready() -> void:
 			_pwa_update.call_deferred()
 	var hs := str(JavaScriptBridge.eval("decodeURIComponent(location.hash)")) if OS.has_feature("web") else OS.get_environment("ILKOCAK_DENEME")   # bilgisayarda deneme adresi ortam değişkeninden
 	hs = hs.replace(" ", "").to_lower()   # "# demoharita", "#DemoHarita" de çalışsın
+	_satin_kur(hs)
 	if hs.begins_with("#acik"):
 		# açık harita: yeni bir oyun, bütün harita görünür; kayıt yapılmaz (asıl kayda dokunmaz)
 		demo = true
 		_start_fresh(1, false)
 		g.seen.fill(1)
 		g.fog_full = true
+		if hs == "#acikdeneme":
+			# satış akışını görmek için: köy yeni çağın eşiğinde, ödeme gerçek değil
+			g.age_free = true
+			for k in ["kemik", "deri", "kurutma", "otlar", "ruhlar"]:
+				g.tech[k] = 1
+			g.kp = 40
+			ui.show_acilis(true)
 		if hs == "#acik":
 			ui.show_acilis(false, "Açık harita: sis yok, oyun kaydedilmez.")   # deneme sahnelerini kapatmasın
 		if hs.begins_with("#aciksenlik"):
@@ -3271,7 +3280,25 @@ func _load(path := SAVE) -> bool:
 	ground.refresh()
 	return false
 
+func _satin_kur(hs: String) -> void:
+	add_child(satin)
+	satin.haber.connect(func(t, u): ui.show_toast(t, u))
+	satin.degisti.connect(_satin_degisti)
+	satin.kur(OS.has_feature("satis"), hs == "#acikdeneme")
+	g.tam_gerek.connect(func(): ui.show_tam(true))
+	_satin_degisti()
+
+func _satin_degisti() -> void:
+	g.cag_sinir = satin.sinir()
+	ui.tam_degisti()
+
+## tam sürüm köyü ama satın alım yok (iade, başka hesap): köy durur, silinmez
+func kilitli() -> bool:
+	return g.age >= satin.sinir() and not g.over
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		satin.bak()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and ui != null:
 		_geri()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:

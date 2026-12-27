@@ -400,6 +400,28 @@ func tara() -> void:
 		ui.show_hakkinda(hk)
 		await bak("hakkında " + hk)
 		await kapat()
+	# tam sürüm penceresi: denemede, çağ eşiğinde, kilitli köyde
+	m.satin.kur(true, true)
+	m.satin.fiyat = "1.149,99 TL"
+	m._satin_degisti()
+	ui.open_menu()
+	await bak("menü deneme")
+	await kapat()
+	for es in [false, true]:
+		ui.show_tam(es)
+		await bak("tam sürüm " + ("eşik" if es else "menü"))
+		await kapat()
+	ui.show_acilis(true)
+	await bak("açılış deneme")
+	ui.acilis.visible = false
+	var cg: int = g.age
+	g.age = 2
+	ui.show_tam()
+	await bak("tam sürüm kilitli")
+	g.age = cg
+	m.satin.kur(false)
+	m._satin_degisti()
+	await kapat()
 	ui.oyku_ac()
 	await bak("öykü")
 	await kaydir(ui.oyk.kutu, "öykü")

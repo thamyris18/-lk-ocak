@@ -215,6 +215,9 @@ func kos() -> void:
 	await ekranda("nasıl", func(): ui.show_nasil(), 30)
 	for hk in ["yapim", "gizli", "lisans"]:
 		await ekranda("hakkında " + hk, func(): ui.show_hakkinda(hk), 12)
+	await ekranda("tam sürüm", func(): m.satin.kur(true, true); m._satin_degisti(); ui.show_tam(true), 8)
+	m.satin.kur(false)
+	m._satin_degisti()
 	await ekranda("öykü", func(): ui.oyku_ac(), 12)
 	await ekranda("ad sor", func(): ui.koy_adi(), 8)
 	await ekranda("yeni kabile", func(): ui.open_newg(), 50)

@@ -5,7 +5,7 @@ const Stil := preload("res://scripts/stil.gd")
 
 const YAPIMCI := "ESAKA"           # mağazadaki geliştirici adıyla aynı olmalı
 const EPOSTA := ""                 # boşken "mağaza sayfasındaki adres" denir
-const TARIH := "26 Aralık 2026"
+const TARIH := "27 Aralık 2026"
 const OFL := "res://assets/yazi/OFL.txt"
 
 const YAPIM := [
@@ -23,24 +23,25 @@ static func iletisim() -> String:
 ## [başlık, [paragraf…]]
 static func gizlilik() -> Array:
 	return [
-		["Kısaca", ["Stone Age Village senden hiçbir kişisel bilgi toplamaz ve hiçbir bilgiyi geliştiriciye göndermez. Oyunda hesap, reklam, izleme ya da istatistik toplayan bir araç yoktur. Oyun internetsiz çalışır."]],
+		["Kısaca", ["Stone Age Village senden kişisel bilgi istemez ve oyun kayıtlarını geliştiriciye göndermez. Oyunda hesap, reklam, izleme ya da istatistik toplayan bir araç yoktur. Oyun internetsiz oynanır; internet yalnız Google Play'den tam sürümü alırken ve satın alımını denetlerken kullanılır."]],
 		["Kim için", ["Bu politika, %s tarafından yapılan Stone Age Village: Tribe Sim oyununun Android ve tarayıcı sürümleri için geçerlidir." % YAPIMCI]],
 		["Cihazında saklananlar", ["Köyünün kaydı, kayıt yuvaların, ayarların, miras puanın ve başarımların yalnız kendi cihazında, oyunun kendi alanında durur. Geliştirici bunları göremez."]],
-		["İzinler", ["Android sürümünün tek izni titreşimdir; hiçbir bilgiye erişmez ve oyunun Ayarlar bölümünden kapatılır. İnternet, konum, kamera, mikrofon, rehber ya da dosyalarına erişim izni yoktur."]],
+		["İzinler", ["Android sürümünün izinleri titreşim, Google Play'den satın alma ve bunun için gereken internet ile ağ durumudur. Titreşim oyunun Ayarlar bölümünden kapatılır; interneti yalnız Google'ın ödeme bileşeni kullanır. Konum, kamera, mikrofon, rehber ya da dosyalarına erişim izni yoktur."]],
 		["Yalnız sen isteyince yapılanlar", [
 			"Fotoğraf kipinde Kaydet'e basarsan köyünün resmi Resimler klasörüne yazılır.",
 			"Yedek al'a basarsan kayıtların bir kod olarak panoya kopyalanır ve İndirilenler klasörüne yazılır. Bu kodda yalnız oyun kayıtların ve ayarların bulunur.",
 			"Geri yükle'ye basarsan yalnız o anda panodaki yazı ya da seçtiğin dosya okunur."]],
 		["Google'ın hizmetleri", [
 			"Telefonunda Google yedeklemesi açıksa Android, oyun kayıtlarını senin Google hesabına yedekleyebilir. Geliştirici bu yedeğe erişemez. Telefonunun yedekleme ayarlarından kapatabilirsin.",
-			"Oyunu Google Play'den aldığında ödemeyi Google yürütür; geliştirici kart bilgini görmez. Telefonunda kullanım ve teşhis bilgisi paylaşımı açıksa Google, çökmelerle ilgili teknik bilgiyi kimliğini belirtmeden geliştiriciye gösterebilir.",
+			"Tam sürümü oyunun içinden Google Play ile alırsın. Ödemeyi Google yürütür; geliştirici kart bilgini görmez, yalnız siparişi (tarih, tutar, ülke, sipariş numarası) görür. Oyun, tam sürümün sende olup olmadığını Google Play'e sorar ve yanıtı telefonunda saklar. Google'ın ödeme bileşeni Google'a teknik kayıtlar gönderebilir.",
+			"Telefonunda kullanım ve teşhis bilgisi paylaşımı açıksa Google, çökmelerle ilgili teknik bilgiyi kimliğini belirtmeden geliştiriciye gösterebilir.",
 			"Bunlar Google'ın gizlilik politikasına bağlıdır: policies.google.com/privacy"]],
 		["Tarayıcı sürümü", ["Tarayıcı sürümü GitHub Pages üzerinde durur. GitHub, sayfayı açanların IP adresini güvenlik için kaydeder; geliştirici bu kayıtları görmez. Oyun çerez kullanmaz; kayıtların tarayıcının kendi alanında durur. GitHub'ın politikası: docs.github.com (GitHub Privacy Statement)"]],
-		["Çocuklar", ["Oyun, çocuklar dahil hiç kimseden kişisel bilgi toplamaz. Oyunda sohbet, reklam ya da oyun içi satın alma yoktur."]],
+		["Çocuklar", ["Oyun, çocuklar dahil hiç kimseden kişisel bilgi istemez. Oyunda sohbet ya da reklam yoktur. Tek satın alma oyunun tam sürümüdür; bir kez ödenir."]],
 		["Saklama ve silme", [
-			"Geliştiricide sana ait bir veri olmadığı için silinecek bir şey de yoktur. Uygulamayı kaldırınca cihazındaki kayıtlar silinir; tarayıcıda site verilerini temizlemek yeterlidir.",
+			"Oyun kayıtların geliştiricide durmaz, bu yüzden silinecek bir şey yoktur. Satın alma kaydın Google hesabındadır. Uygulamayı kaldırınca cihazındaki kayıtlar silinir; tarayıcıda site verilerini temizlemek yeterlidir.",
 			"Resimler ve İndirilenler klasörlerine kaydettiğin dosyalar sende kalır, istersen kendin silersin. Google yedeğini Google hesabından silebilirsin."]],
-		["Güvenlik", ["Oyun hiçbir bilgiyi cihazından dışarı göndermediği için kayıtların telefonunun kendi güvenliğiyle korunur. Yedek kodunu paylaşırsan alan kişi köyünü açabilir."]],
+		["Güvenlik", ["Oyun, kayıtlarını cihazından dışarı göndermediği için kayıtların telefonunun kendi güvenliğiyle korunur. Yedek kodunu paylaşırsan alan kişi köyünü açabilir."]],
 		["Değişiklikler", ["Bu politika değişirse yeni metin ve tarihi bu sayfada ve oyunun içinde yayımlanır."]],
 		["İletişim", ["Gizlilikle ilgili soruların için " + iletisim() + " Yazarsan e-posta adresin yalnız sana yanıt vermek için kullanılır."]],
 	]
@@ -193,6 +194,9 @@ const EK_PARCA := [
 	["kotlinx.coroutines (Android)", "2000-2020 JetBrains s.r.o. and Kotlin Programming Language contributors", "Apache-2.0"],
 	["AndroidX: Activity, Annotation, Arch Core, Collection, Concurrent, Core, Core SplashScreen, CustomView, DocumentFile, Fragment, Lifecycle, Loader, ProfileInstaller, SavedState, Startup, Tracing, VersionedParcelable, ViewPager (Android)", "The Android Open Source Project", "Apache-2.0"],
 	["Guava ListenableFuture (Android)", "The Guava Authors", "Apache-2.0"],
+	["Godot Google Play Billing plugin (Android)", "2020 Godot Engine contributors", "Expat"],
+	["Google Data Transport, Firebase Encoders, javax.inject (Android)", "Google LLC, The JSR-330 Expert Group", "Apache-2.0"],
+	["Google Play Billing Library, Google Play services (Android)", "Google LLC", "Android Software Development Kit License: developer.android.com/studio/terms"],
 	["JSpecify (Android)", "The JSpecify Authors", "Apache-2.0"],
 	["LLVM libc++ (Android, Web)", "LLVM Project contributors", "Apache-2.0 WITH LLVM-exception"],
 	["Emscripten (Web)", "2010-2014 Emscripten authors", "Expat"],

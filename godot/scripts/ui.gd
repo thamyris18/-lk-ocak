@@ -1766,6 +1766,8 @@ func refresh() -> void:
 
 func _refresh() -> void:
 	fit_modals()
+	if main.kilitli() and not modal_open() and not acilis_acik():
+		show_tam()
 	if g.age_new >= 0:
 		show_age(g.age_new)
 		g.age_new = -1
@@ -3550,6 +3552,28 @@ func yazi_yenile(n: Node) -> void:
 	for c in n.get_children():
 		yazi_yenile(c)
 
+# ---------------- tam sürüm (satin.gd, tam_pen.gd) ----------------
+var tamp
+var tam_b: Button       # menüdeki düğme, yalnız deneme sürümünde
+
+func show_tam(esik := false) -> void:
+	if tamp == null:
+		tamp = preload("res://scripts/tam_pen.gd").new(self)
+		root_ref().add_child(tamp.kutu)
+	if tree != null and tree.visible:
+		tree.close()
+	tamp.ac(esik)
+
+## satın alma durumu ya da fiyat değişti
+func tam_degisti() -> void:
+	tam_b.visible = main.satin.sinir() < 99
+	if tamp == null or not tamp.kutu.visible:
+		return
+	if main.satin.tam:
+		tamp.kutu.visible = false
+	else:
+		tamp.yaz()
+
 func show_hakkinda(k := "yapim") -> void:
 	if hak == null:
 		hak = Hakkinda.new(self)
@@ -4170,7 +4194,7 @@ func _harita_goster() -> void:
 
 func open_newg() -> void:
 	newg_diff = g.diff
-	newg_scen = g.scen if main.goals_ever() >= Game.SCEN[g.scen].need else ""
+	newg_scen = g.scen if main.goals_ever() >= Game.SCEN[g.scen].need and not tam_ister(g.scen) else ""
 	newg_tut.button_pressed = g.day < 25 and g.tut >= 0
 	for k in har_bas.size():
 		har_bas[k].get_parent().move_child(har_bas[k], k)
@@ -4182,6 +4206,10 @@ func open_newg() -> void:
 	newg.visible = true
 
 const SCEN_ALT := {"": "kendi hızında", "vadi": "sakin, akınsız", "kuzey": "hep sert kış", "mamut": "12 büyük av", "surgun": "3 kişi, 3 akın", "gunluk": "herkese aynı harita", "kosu": "20 günde çağ atla"}
+
+## denemede kapalı kipler: çağ koşusu ve günlük meydan okuma
+func tam_ister(k: String) -> bool:
+	return g.cag_sinir < 99 and Game.SCEN[k].get("mode", false)
 
 func _sync_newg() -> void:
 	for k in 3:
@@ -4197,7 +4225,9 @@ func _sync_newg() -> void:
 	for k in scen_btns:
 		var lock: bool = main.goals_ever() < Game.SCEN[k].need
 		scen_btns[k].button_pressed = k == newg_scen
-		scen_btns[k].text = Game.SCEN[k].name + "\n" + ("%d hedefle açılır" % Game.SCEN[k].need if lock else SCEN_ALT[k])
+		var tl: bool = tam_ister(k)
+		scen_btns[k].text = Game.SCEN[k].name + "\n" + ("tam sürümde" if tl else ("%d hedefle açılır" % Game.SCEN[k].need if lock else SCEN_ALT[k]))
+		lock = lock or tl
 		scen_btns[k].modulate = Color(1, 1, 1, 0.5 if lock else 1.0)
 		_scen_sig.call_deferred(scen_btns[k])
 	scen_not.text = "Soluk senaryolar hedef tamamladıkça açılır (şimdi %d)." % main.goals_ever()
@@ -5095,6 +5125,10 @@ func _ready_p6(root: Control, kb: VBoxContainer, nv: VBoxContainer) -> void:
 		b.clip_text = true
 		var kk: String = k
 		b.pressed.connect(func():
+			if tam_ister(kk):
+				b.button_pressed = false
+				show_tam()
+				return
 			if main.goals_ever() < Game.SCEN[kk].need:
 				b.button_pressed = false
 				show_toast("%s için toplam %d hedef tamamla (şu an %d)." % [Game.SCEN[kk].name, Game.SCEN[kk].need, main.goals_ever()], false)
@@ -5507,7 +5541,7 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (dilp != null and dilp.kutu.visible) or (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (yol_box != null and yol_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (tamp != null and tamp.kutu.visible) or (dilp != null and dilp.kutu.visible) or (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (yol_box != null and yol_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := Game.HIZLI
 func show_back(_head: String) -> void:
@@ -5912,6 +5946,8 @@ func _ready_d(root: Control) -> void:
 	_mbtn(mv, "Ayarlar", func(): menu_box.visible = false; render_cfg(); cfg_box.visible = true, "ayar")
 	_mbtn(mv, "Fotoğraf kipi", func(): menu_box.visible = false; main.photo_mode(true), "foto")
 	_mbtn(mv, "Köy kartı", func(): menu_box.visible = false; main.koy_karti(), "kart")
+	tam_b = _mbtn(m[1], "Tam sürüm", func(): menu_box.visible = false; show_tam(), "", "ana")
+	tam_b.visible = false
 	_mbtn(m[1], "Hakkında", func(): menu_box.visible = false; show_hakkinda(), "kisi")
 	root.add_child(menu_box)
 	# kayıt yuvaları
@@ -6005,7 +6041,9 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [dilp.kutu if dilp != null else null, onay_box, ilk_box, yol_box, oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	if tamp != null and tamp.kutu.visible and main.kilitli():
+		return false
+	for p in [tamp.kutu if tamp != null else null, dilp.kutu if dilp != null else null, onay_box, ilk_box, yol_box, oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed

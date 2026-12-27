@@ -53,3 +53,32 @@
 3959|dal pozzo
 3960|dal ruscello
 3961|boscaiolo
+3962|Versione completa
+3963|Ottieni la versione completa
+3964|Versione completa · {1}
+3965|Ripristina acquisto
+3966|Quattro nuove ere: Mesolitico, Neolitico, rame e bronzo
+3967|Greggi, pane, tessitura, lavorazione di rame e bronzo
+3968|Vie commerciali, alleanze, storie e il Tempio degli avi
+3969|Corsa delle ere e una nuova sfida ogni giorno
+3970|Questo villaggio è nato nella versione completa. Ti serve per continuare; il villaggio non viene cancellato, ti aspetta qui.
+3971|Il tuo villaggio è pronto per il Mesolitico! La parte gratuita finisce qui. Con la versione completa lo stesso villaggio continua da questo punto.
+3972|Questa è la parte gratuita: la prima era non costa nulla. Con la versione completa lo stesso villaggio arriva fino all'Età del Bronzo.
+3973|Un solo pagamento. Niente abbonamento, niente pubblicità.
+3974|La parte gratuita finisce con questa era. La nuova era si apre nella versione completa.
+3975|Nuova era · versione completa
+3976|versione completa
+3977|Alla fine dell'Era glaciale sei persone accendono il loro primo fuoco. La prima era è gratuita; un solo pagamento apre il resto.
+3978|Impossibile raggiungere Google Play. Attiva internet e riprova.
+3979|Il pagamento è in attesa di approvazione. Poi la versione completa si aprirà da sola.
+3980|Il pagamento non è andato a buon fine. Puoi riprovare tra poco.
+3981|Nessun acquisto trovato in questo account Google.
+3982|La versione completa è aperta. Grazie e buon gioco!
+3983|27 dicembre 2026
+3984|Stone Age Village non ti chiede dati personali e non invia i tuoi salvataggi allo sviluppatore. Il gioco non ha account, pubblicità né strumenti di tracciamento o statistica. Si gioca offline; internet serve solo quando acquisti la versione completa su Google Play e quando quell'acquisto viene verificato.
+3985|La versione Android ha questi permessi: vibrazione, acquisti con Google Play e l'accesso a internet e allo stato della rete che ciò richiede. La vibrazione si spegne nelle Impostazioni del gioco; internet è usato solo dal componente di pagamento di Google. Non ci sono permessi per posizione, fotocamera, microfono, contatti o i tuoi file.
+3986|La versione completa si acquista nel gioco tramite Google Play. Google gestisce il pagamento; lo sviluppatore non vede i dati della tua carta, solo l'ordine (data, importo, paese, numero). Il gioco chiede a Google Play se possiedi la versione completa e conserva la risposta sul telefono. Il componente di pagamento di Google può inviare registri tecnici a Google.
+3987|Se sul telefono è attiva la condivisione dei dati di utilizzo e diagnostica, Google può mostrare allo sviluppatore informazioni tecniche sugli arresti anomali senza identificarti.
+3988|Il gioco non chiede dati personali a nessuno, bambini compresi. Non ha chat né pubblicità. L'unico acquisto è la versione completa del gioco; si paga una volta.
+3989|I tuoi salvataggi non sono presso lo sviluppatore, quindi non c'è nulla da cancellare. L'acquisto è registrato nel tuo account Google. Disinstallando l'app si cancellano i salvataggi sul dispositivo; nel browser basta cancellare i dati del sito.
+3990|Poiché il gioco non invia i salvataggi fuori dal dispositivo, li protegge la sicurezza del tuo telefono. Se condividi il codice di backup, chi lo riceve può aprire il tuo villaggio.
