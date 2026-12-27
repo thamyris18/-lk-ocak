@@ -135,3 +135,4 @@
 3946|{1} {1:copper ingot|copper ingots}
 3947|{1} {1:person|people}
 3948|peak {1} {1:person|people}
+3949|{1} know. · {2} copper · {3} tin

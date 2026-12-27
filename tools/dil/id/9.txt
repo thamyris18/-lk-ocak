@@ -40,3 +40,4 @@
 3946|{1} ingot tembaga
 3947|{1} orang
 3948|terbanyak {1} orang
+3949|{1} ilmu · {2} tembaga · {3} timah

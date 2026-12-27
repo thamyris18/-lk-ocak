@@ -40,3 +40,4 @@
 3946|{1} {1:lingote de cobre|lingotes de cobre}
 3947|{1} {1:pessoa|pessoas}
 3948|recorde {1} {1:pessoa|pessoas}
+3949|{1} saber · {2} cobre · {3} estanho

@@ -4,7 +4,7 @@
 Stone Age Village: Tribe Sim
 
 ## Kısa ve tam açıklama
-Her dil ayrı dosyada: `magaza/diller/<dil>.txt` (ilk satır kısa açıklama, `---` altı tam açıklama). Dosyalar: tr, en, de, fr, es, pt, it, pl, ru, id, ja, ko, zh, ar. Mağazada varsayılan dil İngilizce (en-US) seçilir; Türkiye için Türkçe (tr-TR), öteki dilleri "Çevirileri yönet" ile ekle. Resmi olmayan dilde Google varsayılan dilin (İngilizce) resimlerini gösterir.
+Her dil ayrı dosyada: `magaza/diller/<dil>.txt` (ilk satır kısa açıklama, `---` altı tam açıklama). Dosyalar: tr, en, de, fr, es, pt, it, pl, ru, id, ja, ko, zh, ar. Mağazada varsayılan dil İngilizce (en-US) seçilir; Türkiye için Türkçe (tr-TR), öteki dilleri "Çevirileri yönet" ile ekle. Resimler: Türkçe `magaza/ekran-1..8.jpg`, öteki diller `magaza/<dil>/ekran-1..8.jpg`; her dilin sayfasına kendi sekizi yüklenir.
 
 ## Bölüm ve etiketler
 Oyun › Strateji (ya da Simülasyon). Dil: 14 dil. Reklam: yok. Uygulama içi satın alma: yok.

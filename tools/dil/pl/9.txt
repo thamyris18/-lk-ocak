@@ -40,3 +40,4 @@
 3946|{1} {1:sztabka miedzi|sztabki miedzi|sztabek miedzi}
 3947|{1} {1:osoba|osoby|osób}
 3948|rekord {1} {1:osoba|osoby|osób}
+3949|{1} wiedzy · {2} miedzi · {3} cyny

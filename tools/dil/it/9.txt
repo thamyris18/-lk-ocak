@@ -40,3 +40,4 @@
 3946|{1} {1:lingotto di rame|lingotti di rame}
 3947|{1} {1:persona|persone}
 3948|record {1} {1:persona|persone}
+3949|{1} sapere · {2} rame · {3} stagno

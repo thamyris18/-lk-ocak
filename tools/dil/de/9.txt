@@ -40,3 +40,4 @@
 3946|{1} {1:Kupferbarren|Kupferbarren}
 3947|{1} {1:Person|Personen}
 3948|Höchststand {1} {1:Person|Leute}
+3949|{1} Wissen · {2} Kupfer · {3} Zinn
