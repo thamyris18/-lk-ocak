@@ -41,3 +41,15 @@
 3947|{1} orang
 3948|terbanyak {1} orang
 3949|{1} ilmu · {2} tembaga · {3} timah
+3950|tewas saat berburu ({1})
+3951|Seekor beruang
+3952|kurang pakaian
+3953|kurang pondok
+3954|Tembikar
+3955|Sudah habis
+3956|habis terjual
+3957|mamut
+3958|domba
+3959|dari sumur
+3960|dari sungai
+3961|penebang

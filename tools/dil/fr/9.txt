@@ -41,3 +41,15 @@
 3947|{1} {1:personne|personnes}
 3948|record {1} {1:habitant|habitants}
 3949|{1} savoir · {2} cuivre · {3} étain
+3950|a péri à la chasse ({1})
+3951|Un ours
+3952|manque de vêtements
+3953|manque de huttes
+3954|Pots
+3955|Il n’y en a plus
+3956|épuisé
+3957|mammouth
+3958|mouton
+3959|du puits
+3960|du ruisseau
+3961|bûcheron

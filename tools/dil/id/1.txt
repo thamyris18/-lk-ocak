@@ -499,7 +499,7 @@
 501|Jamuan
 502|Suku berkumpul: +20 budaya, kebahagiaan, +5 hubungan dengan tetangga.
 503|Dongeng
-504|Tetua menceritakan yang mereka tahu: setiap ilmu menjadi 5 budaya (+40 untuk 8 ilmu). Setelah Zaman Batu Muda, bisa diadakan tiap 2 hari dan menceritakan sepertiga ilmu yang tersimpan (sampai 40) sekaligus.
+504|Tetua menceritakan yang mereka tahu: setiap ilmu menjadi 5 budaya (+40 untuk 8 ilmu). Sejak Zaman Batu Muda, bisa diadakan tiap 2 hari dan menceritakan sepertiga ilmu yang tersimpan (sampai 40) sekaligus.
 505|Upacara batu
 506|Batu-batu besar ditegakkan: +40 budaya, +1 ilmu.
 507|Roh Beruang
@@ -527,9 +527,9 @@
 529|Mata air garam
 530|Pemecah batu pergi mengumpulkan garam. Dengan garam di gudang, makanan busuk separuh lebih lambat.
 531|Endapan obsidian
-532|Batu kaca hitam: setelah Zaman Batu Tengah, pemecah batu pergi menggali dan membawa 5 batu api setiap kali.
+532|Batu kaca hitam: sejak Zaman Batu Tengah, pemecah batu pergi menggali dan membawa 5 batu api setiap kali.
 533|Urat tembaga
-534|Batu berurat hijau: setelah Zaman Batu Muda, pemecah batu pergi menggali dan membawa 2 bijih setiap kali.
+534|Batu berurat hijau: sejak Zaman Batu Muda, pemecah batu pergi menggali dan membawa 2 bijih setiap kali.
 535|Mengangkut air
 536|Mengumpulkan makanan
 537|Menebang kayu

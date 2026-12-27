@@ -27,7 +27,7 @@
 3838|beres
 3839|perlu
 3840|tak dikenal
-3841|berdiri: 
+3841|berhenti: 
 3842| selesai
 3843|selesai
 3844| sedang dibangun

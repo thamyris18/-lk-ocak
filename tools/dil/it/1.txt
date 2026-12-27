@@ -499,7 +499,7 @@
 501|Banchetto
 502|La tribù si riunisce: +20 cultura, felicità, +5 relazioni con i vicini.
 503|Racconti
-504|Gli anziani raccontano ciò che sanno: ogni punto di sapere diventa 5 di cultura (+40 per 8 di sapere). Dopo il Neolitico si può tenere ogni 2 giorni e racconta in una volta un terzo del sapere accumulato (fino a 40).
+504|Gli anziani raccontano ciò che sanno: ogni punto di sapere diventa 5 di cultura (+40 per 8 di sapere). Dal Neolitico si può tenere ogni 2 giorni e racconta in una volta un terzo del sapere accumulato (fino a 40).
 505|Rito della pietra
 506|Si innalzano grandi pietre: +40 cultura, +1 sapere.
 507|Spirito Orso
@@ -527,9 +527,9 @@
 529|Fonte salata
 530|Lo spaccapietre ci va e raccoglie sale. Con il sale in magazzino, il cibo si guasta la metà più piano.
 531|Cava di ossidiana
-532|Pietra nera come vetro: dopo il Mesolitico lo spaccapietre ci va a scavare e porta 5 selce ogni volta.
+532|Pietra nera come vetro: dal Mesolitico lo spaccapietre ci va a scavare e porta 5 selce ogni volta.
 533|Vena di rame
-534|Rocce con venature verdi: dopo il Neolitico lo spaccapietre ci va a scavare e porta 2 minerale ogni volta.
+534|Rocce con venature verdi: dal Neolitico lo spaccapietre ci va a scavare e porta 2 minerale ogni volta.
 535|Portare acqua
 536|Raccogliere cibo
 537|Tagliare legno

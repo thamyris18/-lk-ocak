@@ -1459,7 +1459,7 @@ func war_tick() -> void:
 			b.done = false
 			b.prog = 0.0
 			b.sprung = true
-			say("%s kurt çukuruna düştü!" % {"wolf": "Bir kurt", "bear": "Ayı", "raider": "Bir akıncı", "camper": "Bir akıncı"}.get(w.kind, "Bir hayvan"), false, b.i + 0.5, b.j + 0.5)
+			say("%s kurt çukuruna düştü!" % {"wolf": "Bir kurt", "bear": "Bir ayı", "raider": "Bir akıncı", "camper": "Bir akıncı"}.get(w.kind, "Bir hayvan"), false, b.i + 0.5, b.j + 0.5)
 			if w.hp <= 0:
 				kill_foe(w, null)
 			break
@@ -4560,6 +4560,8 @@ func forget(vk: String) -> void:
 	for x in uzaktakiler():
 		if x.has("rel"):
 			x.rel.erase(vk)
+		if str(x.get("mate", -1)) == vk:
+			x.mate = -1      # eşi o yokken öldü ya da gitti: dönünce yeniden eş bulabilsin
 
 ## seferde ve kervanda olanların kayıtları (vser)
 func uzaktakiler() -> Array:
@@ -4846,7 +4848,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 					d.hit = 2.6 if j.pt == "mammoth" else 1.8
 					hurt(v, P.dmg)
 					if v.hp <= 0:
-						kill_vil(v, P.name + " tarafından öldürüldü")
+						kill_vil(v, "avda %s tarafından öldürüldü" % P.name.to_lower())
 						return
 			elif v.path.is_empty() and j.rt > 0.9:
 				v.job = null

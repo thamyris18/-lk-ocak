@@ -1,7 +1,7 @@
 1210|The tribe's oldest member wants a feast to tell the stories of the ancestors.
 1211|Hold a feast (20 food)
 1212|Not now
-1213|Envoy of the neighbour tribe
+1213|Envoy of the neighbouring tribe
 1214|An envoy has come from the tribe whose smoke we saw. They say they will put off the raid if we give a gift.
 1215|Give a gift (15 food, 5 leather)
 1216|Refuse
@@ -53,7 +53,7 @@
 1262|Misty Valley
 1263|peaceful
 1264|Hunter-gatherers, friendly to strangers.
-1265|trading
+1265|traders
 1266|They trade over long roads, carrying copper and hides.
 1267|warlike
 1268|Their spears are sharp; they loot weak neighbours.
@@ -123,8 +123,8 @@
 1332|2 tools
 1333|4 bone
 1334|The caravan of {1} came: {3} in exchange for 20 {2}.
-1335|{1} lives a tribe of {2} {2:person|people}: {3}. Our scouts say they are {4}. {5}
-1336|Bring a gift (10 food)
+1335|To the {1} lives a tribe of {2} {2:person|people}: {3}. Our scouts say they are {4}. {5}
+1336|Take them a gift (10 food)
 1337|Stay away
 1338|Threaten them
 1339| sent a gift
@@ -149,7 +149,7 @@
 1358|{1} accepted our gift. Relations: {2}.
 1359|{1} are wary of us, but they won't forget this.
 1360|We kept our distance from {1}.
-1361|Gift of {1}: 15 food, 3 leather.
+1361|Gift from {1}: 15 food, 3 leather.
 1362|Came from the {1} tribe by marriage.
 1363|A wedding! {2} from the {1} tribe joined us.
 1364|{1} took offence.
@@ -176,9 +176,9 @@
 1385|Take the things
 1386|Close it with respect
 1387|A dream
-1388|{1} tells of a hidden place to the {2}, seen in a dream. Some laughed, some believed it.
+1388|{1} tells of a hidden place in the {2}, seen in a dream. Some laughed, some believed it.
 1389|A villager
-1390|a distant
+1390|distance
 1391|Trust the dream, follow the trail
 1392|Just a dream
 1393|Twins were born
@@ -194,7 +194,7 @@
 1403|Let the elders question them
 1404|Let it go
 1405|A winter tale
-1406|The snow howls outside. The tribe has gathered around the fire; the elders want to tell of old hunts.
+1406|A snowstorm howls outside. The tribe has gathered around the fire; the elders want to tell of old hunts.
 1407|Tales all night (10 food)
 1408|Go to bed early
 1409|Wandering master
@@ -205,7 +205,7 @@
 1414|Take care of them (10 food)
 1415|Let them go their way
 1416|The stranger has recovered
-1417|The stranger we cared for is back on their feet. Their name is Tamar, and they {1}. They would like to stay, and to leave as well.
+1417|The stranger we cared for is back on their feet. Their name is Tamar, and they {1}. They are torn between staying and leaving.
 1418|come from the {1} tribe
 1419|come from a distant tribe
 1420|Let them join us
@@ -283,7 +283,7 @@
 1492|Great migration
 1493|Many columns of smoke rise on the horizon. A large group is coming this way.
 1494|Neighbours at war
-1495|There is tension between two neighbour tribes; both are taking up arms.
+1495|There is tension between two neighbouring tribes; both are taking up arms.
 1496|Solar eclipse
 1497|The shaman saw a sign in the sky and says the sun will soon be swallowed.
 1498|Year of plenty
@@ -435,7 +435,7 @@
 1644|Their child {1} was born.
 1645|Their sibling {1} was born
 1646|Mother: {1}, father: {2}.
-1647|Learned {2} from {1}.
+1647|Learned {2} skills from {1}.
 1648|Their partner {1} left
 1649|Their partner {1} died
 1650|Their child {1} left

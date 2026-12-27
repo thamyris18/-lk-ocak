@@ -32,8 +32,8 @@
 31|A thin bone will be sharpened at both ends and tied to the line.
 32|Reading tracks
 33|hunters {1}% faster
-34|Which track is fresh, which animal is wounded: the young will be shown in the forest.
-35|Back basket
+34|Which track is fresh, which animal is wounded: the young will be taught in the forest.
+35|Pack basket
 36|gatherers {1}% faster
 37|A basket of willow twigs that leaves both hands free will be woven.
 38|Socketed axe handle
@@ -59,7 +59,7 @@
 58|Pine resin, ash and herbs will be boiled together.
 59|Smoke for meat
 60|{1}% less spoilage
-61|Food kept in the smoke of the hearth spoils later.
+61|Food kept in the smoke of the hearth keeps longer.
 62|Embers under ash
 63|{1}% less winter firewood
 64|Embers covered with ash at night stay alive until morning.
@@ -167,9 +167,9 @@
 166|Weapon broke: {1}.
 167|{1} is left without a weapon: {2} broke.
 168|{1} is left without a weapon: {2} broke. Weapons wear out; a toolmaker in the workshop repairs worn ones before they break.
-169|Armor fell apart.
+169|Armour fell apart.
 170|Shield broke.
-171|Armor was repaired.
+171|Armour was repaired.
 172|Weapon was repaired: {1}.
 173|Shield was repaired.
 174|The first weapon came out of the workshop: {1}. Every hunter and guard carries their own; you can choose it under "Weapon" on the villager card.
@@ -177,11 +177,11 @@
 176|Got a new weapon: {1}.
 177| (condition {1})
 178|, shield ({1})
-179|copper scale armor
-180|leather armor
+179|copper scale armour
+180|leather armour
 181| · damage {1}
-182|{1} {1:fighter|fighters} · {2} armed · {3} armored · {4} with shields
-183|{1} weapons or shields are about to break: assign a toolmaker in Workers to repair them.
+182|{1} {1:fighter|fighters} · {2} armed · {3} armoured · {4} with shields
+183|{1} {1:weapon or shield is|weapons or shields are} about to break: assign a toolmaker in Workers to repair them.
 184|{1} {1:fighter has|fighters have} only a stick: build a Tool workshop, weapons are made there.
 185|{1} {1:fighter has|fighters have} no weapon: assign a toolmaker in Workers.
 186|{1} and {2} are getting married: the wedding is tonight by the fire!
@@ -214,7 +214,7 @@
 213|Earth bank
 214|Protects the three tiles around it from the spring flood. Build it on the river bank; people can walk over it.
 215|Dock
-216|A fisher at its end catches more fish. With rafts known, a boat is tied to it: the fisher sails out and returns full.
+216|A fisher at its end catches more fish. With rafts known, a boat is tied to it: the fisher sails out and comes back with a full boat.
 217|Beehive
 218|Gives honey in spring and summer; more with flowers, fields or apple trees nearby. Honey goes to the table, healing and feasts.
 219|Apple tree
@@ -250,7 +250,7 @@
 249|Tool workshop
 250|Makes tools, spears, bows, maces, slings, shields and tower arrows. Tools speed up all work; every fighter gets their weapon here.
 251|Tailor's hut
-252|Clothes, winter coats and armor are sewn from leather, cloth and wool. Villagers without clothes freeze and fall ill in winter.
+252|Clothes, winter coats and armour are sewn from leather, cloth and wool. Villagers without clothes freeze and fall ill in winter.
 253|Drying rack
 254|Meat and fish are dried here: 5 meat gives 4 dried meat. Dried meat never spoils and keeps for the winter. With Smoking it becomes a smokehouse.
 255|Healer's hut
@@ -260,7 +260,7 @@
 259|Oven
 260|Bread is baked from flour: 4 flour and 1 firewood make 6 food. It feeds one and a half times better than porridge.
 261|Tanning rack
-262|Raw hides from the hunt are stretched and scraped here. Clothes, armor, shields and bows need finished leather, not raw hide.
+262|Raw hides from the hunt are stretched and scraped here. Clothes, armour, shields and bows need finished leather, not raw hide.
 263|Herbalist's hut
 264|Herbalists bring healing herbs from the map here and dry them (holds 80). The healer treats the sick and wounded with them. No herbs grow in winter: gather ahead.
 265|Totem
@@ -270,7 +270,7 @@
 269|Forester's hut
 270|Foresters plant saplings in the marked area (9×9 tiles) and cut the grown ones: wood never runs out. Woodcutters stay out of it.
 271|Smelter
-272|Ore is melted here: 1 copper ore and 2 firewood give 3 copper ingots; in the Bronze Age, bronze with tin. Copper and bronze tips, tools and armor need ingots.
+272|Ore is melted here: 1 copper ore and 2 firewood give 3 copper ingots; in the Bronze Age, bronze with tin. Copper and bronze tips, tools and armour need ingots.
 273|Loom
 274|Flax and cotton fibre becomes cloth here (2 fibre per cloth). The tailor sews clothes from cloth; leather is left for the fighters.
 275|Graveyard
@@ -317,7 +317,7 @@
 316|Toolmaker
 317|Makes tools, weapons, shields and tower arrows
 318|Tailor
-319|Sews clothes, winter coats and armor
+319|Sews clothes, winter coats and armour
 320|Herbalist
 321|Gathers and dries healing herbs
 322|Healer
@@ -334,7 +334,7 @@
 333|Farming
 334|Hunting
 335|Fishing
-336|Potter
+336|Pottery
 337|Building
 338|Crafting
 339|Healing
@@ -386,8 +386,8 @@
 385|Fields are ploughed: harvests grow by a quarter. If the herder tames a bison for the pen, an ox pulls the plough and the bonus passes a half.
 386|Weaving
 387|Unlocks the Loom: flax and cotton fibre becomes cloth, and clothes are sewn from it. Without cloth, clothes need only 1 leather instead of 2.
-388|Leather armor
-389|Tailors sew armor from leather left over after clothing. Hunters and guards wearing it take half damage.
+388|Leather armour
+389|Tailors sew armour from leather left over after clothing. Hunters and guards wearing it take half damage.
 390|Fur coat
 391|The tailor sews warm winter coats (2 wool or 3 leather): the wearer doesn't freeze even in a harsh winter and isn't slowed by snow.
 392|The workshop stretches leather over a wooden frame (2 wood, 2 leather): fighters with spears and maces take 25% less damage.
@@ -403,8 +403,8 @@
 402|With animals in the pen, carriers walk 30% faster and carry half as much again.
 403|Copper tips
 404|Needs 3 copper ore. The workshop fits copper tips to spears, arrows and maces (1 copper ingot): another +1 damage, and they last longer.
-405|Copper scale armor
-406|Needs 3 copper ore. The tailor sews copper scales onto armor (1 copper ingot): the wearer takes only a third of the damage.
+405|Copper scale armour
+406|Needs 3 copper ore. The tailor sews copper scales onto armour (1 copper ingot): the wearer takes only a third of the damage.
 407|Trade routes
 408|Unlocks the Market. Trade routes (caravans) and alliances with friendly neighbours; in the Bronze Age, a year-long alliance with all neighbours brings the unity victory.
 409|Bronze Age
@@ -454,7 +454,7 @@
 453|{1}% less winter firewood and spoilage
 454|Hunter's share
 455|Hunting and fishing 15% faster; the others sulk a little
-456|The hunter takes the biggest share: hunting and fishing 15% faster, the manager keeps one more hunter; those who don't hunt sulk a little.
+456|The hunter takes the biggest share: hunting and fishing 15% faster, auto-assign keeps one more hunter; those who don't hunt sulk a little.
 457|Common pot
 458|Half the stress in hard times; hunting 8% slower
 459|Every bite is shared equally: in hard times stress builds up half as fast; hunting and fishing 8% slower.
@@ -502,7 +502,7 @@
 501|Feast
 502|The tribe gathers: +20 culture, happiness, +5 relations with neighbours.
 503|Tales
-504|Elders tell what they know: each knowledge becomes 5 culture (+40 for 8 knowledge). After the New Stone Age it can be held every 2 days and tells a third of the stored knowledge (up to 40) at once.
+504|Elders tell what they know: each knowledge becomes 5 culture (+40 for 8 knowledge). From the New Stone Age on it can be held every 2 days and tells a third of the stored knowledge (up to 40) at once.
 505|Stone ceremony
 506|Great stones are raised: +40 culture, +1 knowledge.
 507|Bear Spirit
@@ -526,13 +526,13 @@
 525|Old ruin
 526|The fallen stones of a very old settlement. Finding it gave knowledge.
 527|Ochre pit
-528|Red paint earth: a little culture every day, more splendid festivals.
+528|Red earth for paint: a little culture every day, more splendid festivals.
 529|Salt spring
 530|The stonecutter goes and gathers salt. With salt in storage, food spoils half as fast.
 531|Obsidian deposit
-532|Black glass stone: after the Middle Stone Age the stonecutter goes and digs, bringing 5 flint each time.
+532|Black glass stone: from the Middle Stone Age on the stonecutter goes and digs, bringing 5 flint each time.
 533|Copper vein
-534|Rocks with green veins: after the New Stone Age the stonecutter goes and digs, bringing 2 ore each time.
+534|Rocks with green veins: from the New Stone Age on the stonecutter goes and digs, bringing 2 ore each time.
 535|Carrying water
 536|Gathering food
 537|Cutting wood

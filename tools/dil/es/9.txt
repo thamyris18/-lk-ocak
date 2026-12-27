@@ -41,3 +41,15 @@
 3947|{1} {1:persona|personas}
 3948|récord {1} {1:persona|personas}
 3949|{1} saber · {2} cobre · {3} estaño
+3950|murió en la caza ({1})
+3951|Un oso
+3952|falta de ropa
+3953|falta de chozas
+3954|Vasijas
+3955|No queda nada
+3956|agotado
+3957|mamut
+3958|oveja
+3959|del pozo
+3960|del arroyo
+3961|leñador

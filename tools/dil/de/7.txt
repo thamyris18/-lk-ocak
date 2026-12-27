@@ -49,7 +49,7 @@
 3541|{1} will: {2}
 3542|Geben
 3543| naht
-3544|Holzschuppen fertigstellen
+3544|Schuppen fertigbauen
 3545|Holzschuppen bauen
 3546|+2 Wissen
 3547|Geschichte: {1}

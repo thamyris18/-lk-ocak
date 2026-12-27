@@ -174,7 +174,7 @@
 1934|The plough raises harvests. With room in the pen, the herder tames a bison; when an ox pulls the plough, the bonus doubles.
 1935|Copper
 1936|Copper tip
-1937|Stonecutters dig ore from known deposits, and the trader sells it too. The Smelter makes 3 ingots from 1 ore and 2 firewood; tips and armor need ingots.
+1937|Stonecutters dig ore from known deposits, and the trader sells it too. The Smelter makes 3 ingots from 1 ore and 2 firewood; tips and armour need ingots.
 1938|Trade
 1939|Neighbours
 1940|First build a Market. Then open a trade route with a friendly village under Tribe › Neighbours: caravans bring goods regularly.
@@ -182,7 +182,7 @@
 1942|Bronze tip
 1943|The Smelter melts copper and tin together. Tin comes from the trader, a trading neighbour and expeditions.
 1944|Goods on the ground
-1945|Game, ruins
+1945|Hunting, rubble
 1946|Pile
 1947|Goods lie in piles on the ground until idle villagers and hunters carry them to storage. If storage is full they wait, and meat goes bad in two days: build another storehouse.
 1948|A dock reaches from the shore into the water: tap a shore without rocks facing open water.
@@ -260,8 +260,8 @@
 2020|decorations
 2021|a dead hearth
 2022|the unburied dead
-2023|What saddens: {1}.
-2024|What cheers: {1}.
+2023|Saddened by: {1}.
+2024|Cheered by: {1}.
 2025|Mood: average {1}
 2026| The village is used to good days (−{1}): something new would cheer it up.
 2027|Rock
@@ -280,7 +280,7 @@
 2040|A bridge is no use here: the two sides are already connected on foot.
 2041|The water is too wide here: a bridge reaches at most {1} {1:tile|tiles}, and both ends need a shore without rocks.
 2042|The first bundle of tower arrows was tied in the workshop. The guard or an idle villager will carry it to the tower.
-2043|Towers out of arrows: {1}. 
+2043|{1} {1:tower is|towers are} out of arrows: 
 2044|The tower is out of arrows: 
 2045|there are {1} {1:arrow|arrows} in the workshop, someone idle must carry them.
 2046|assign a toolmaker in Workers to make arrows.
@@ -379,7 +379,7 @@
 2139|Wandering trader · tap to trade
 2140|Deer\nThe hunters' favourite game: gives meat and hide
 2141|Dog\nGuards the village, barks at wolves
-2142|Wolf\nDangerous: attacks villagers. Hunters and towers protect
+2142|Wolf\nDangerous: attacks villagers. Hunters and towers keep it away
 2143|Bear\nVery dangerous: gather the hunters
 2144|Raider chief
 2145|Raider\nHere to loot the village: To arms!
@@ -462,7 +462,7 @@
 2222|Wood will be split once the woodshed is finished: leave a builder free.
 2223|Plain wood doesn't burn: build a woodshed right away.
 2224|The woodshed isn't ready: wood will be split once it is finished. Leave a builder idle.
-2225|No woodshed: plain wood doesn't burn. Build a woodshed under Build › Village and let a splitter turn wood into firewood.
+2225|No woodshed: plain wood doesn't burn. Build a woodshed under Build › Village and let a wood splitter turn wood into firewood.
 2226|Little firewood: {1} needed, you have {2}. Gather {3} more wood.
 2227|first sapling planted
 2228|{1} grown {1:tree|trees} · {2} {2:sapling|saplings} · {3} {3:stump|stumps}. The forester plants and cuts in the marked area; a sapling becomes a tree in {4} {4:day|days}
@@ -505,7 +505,7 @@
 2265|Let's follow their tracks
 2266|We decided to look for the other half of the torn necklace.
 2267|Send a party to the old trail
-2268|Let the past stay past
+2268|Leave the past in the past
 2269|We buried the half necklace and did not follow its trail.
 2270|A cold hearth
 2271|The party found a dead hearth, its stones laid like ours. Children's toys lie under the ash; footprints lead to the mountain. How shall we call to them?
@@ -531,7 +531,7 @@
 2291|Build huts for the kin
 2292|Two hearths, one family
 2293|We decided that two hearths would burn side by side.
-2294|Bring home 4 game for the feast of kinship
+2294|Hunt 4 animals for the feast of kinship
 2295|The necklace is whole
 2296|Umay and her people shouldered their belongings and came. {y} strung the two half necklaces on one cord. For the first time since the ice years the whole family is around one fire.
 2297|At the feast the people of both hearths sat side by side. {y} strung the two half necklaces on one cord. Umay gave her word: in good days and bad, our smoke will see your smoke.
@@ -555,9 +555,9 @@
 2315|Set aside 140 wood for the trap
 2316|Leave meat outside the village
 2317|We set aside a share for Black Claw outside the village.
-2318|Bring home 3 game for the lioness's share
+2318|Hunt 3 animals for the lioness's share
 2319|The empty pit
-2320|She walked around the pits but stepped on none of them. The oldest hunter nodded: "She knows us better than we do. We must drive her to her den."
+2320|She walked around the pits but stepped on none of them. The oldest hunter nodded: "She knows us better than we know ourselves. We must drive her to her den."
 2321|Drive her off with fire
 2322|We drove Black Claw to the mountain with fire.
 2323|Send the hunters to the mouth of the den
@@ -574,6 +574,6 @@
 2334|The old lioness stood up at the mouth of the den. Her cubs are behind her and she does not run. {u} raised a spear and looked at everyone. The decision is yours.
 2335|Finish the hunt
 2336|Black Claw roared one last time at the mouth of the den.
-2337|Let the hunters master it: bring home 4 game
+2337|Let the hunters master it: hunt 4 animals
 2338|Lower the spears
 2339|At the last moment we lowered our spears and spared Black Claw.

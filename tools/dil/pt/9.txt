@@ -41,3 +41,15 @@
 3947|{1} {1:pessoa|pessoas}
 3948|recorde {1} {1:pessoa|pessoas}
 3949|{1} saber · {2} cobre · {3} estanho
+3950|morreu na caçada ({1})
+3951|Um urso
+3952|falta de roupas
+3953|falta de cabanas
+3954|Potes
+3955|Acabou
+3956|esgotado
+3957|mamute
+3958|ovelha
+3959|do poço
+3960|do riacho
+3961|lenhador

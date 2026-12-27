@@ -2,19 +2,19 @@
 2853|\nCan't leave: {1}.
 2854|The expedition can't leave: 
 2855|There is a lot of snow in the mountains: the river will flood in {1} {1:day|days}. {2}
-2856|{1} {1:building|buildings} by the shore will be under water; build a levee under Build › Defence.
+2856|{1} {1:building|buildings} by the shore will be under water; build an earth bank under Build › Defence.
 2857|We have no buildings by the shore, the village is safe.
-2858|The river floods tomorrow! {1} {1:building has|buildings have} no levee.
+2858|The river floods tomorrow! {1} {1:building has|buildings have} no earth bank.
 2859|The river has flooded! The shores are under water for two days.
 2860|The water drew back. Dark silt is left on the shore: fields there will give more this year.
-2861|the crops of {1} {1:plot was|plots were} lost
+2861|the crops of {1} {1:plot|plots} were lost
 2862|{1} food got wet
 2863|{1} {1:home was|homes were} flooded
 2864|{1} wood went into repairs
 2865|Flood: {1}.
-2866|the levees held back the flood
-2867|The levees held! {1} {1:building|buildings} stayed dry.
-2868|The river flooded, the levees kept the village dry.
+2866|the earth banks held back the flood
+2867|The earth banks held! {1} {1:building|buildings} stayed dry.
+2868|The river flooded, the earth banks kept the village dry.
 2869|Protects three tiles around it from floods{1}
 2870| ({1} low {1:tile|tiles})
 2871|: but this place is already high, build near the river
@@ -58,7 +58,7 @@
 2909|Dig a well.
 2910|Watered fields
 2911|Half of the unwatered fields dry up
-2912|Dig a well next to the fields or open a field by the water.
+2912|Dig a well next to the fields or lay out a field by the water.
 2913|More people fall ill
 2914|Build a healer's hut.
 2915|Healing herbs
@@ -76,7 +76,7 @@
 2927|There is nobody to chase the mice
 2928|Every hunting lodge raises a dog.
 2929|Raw food gets gnawed
-2930|Add dryers: dried meat hangs out of reach.
+2930|Add meat dryers: dried meat hangs out of reach.
 2931|Fighters
 2932|More raiders come, and they burn a building
 2933|Add hunters (build a hunting lodge if there is no room) or a guard for the tower.
@@ -94,7 +94,7 @@
 2945|Stand firm
 2946|{1}: the village was ready and got through without loss.
 2947|{1} could not break the village. They sang by the hearth until morning.
-2948|{1} was survived without loss
+2948|got through without loss: {1}
 2949|We don't have enough goods for this: all we can do is stand firm.
 2950|{1} wood and firewood got wet
 2951|{1} food froze
@@ -171,11 +171,11 @@
 3022|tap inside
 3023|draw an area
 3024|Workers
-3025|Share work by itself
+3025|Auto-assign jobs
 3026|The village now shares out the work itself. You only choose the focus.
 3027|You assign the jobs again.
 3028| Needs: {1}.
-3029|Priority of the idle
+3029|Idle villagers' priority
 3030|Which work should villagers without a job do first?
 3031|Knowledge points; earned by doing things for the first time, population growth, each new year and totems.
 3032|Build
@@ -185,7 +185,7 @@
 3036|-
 3037| The discovery you need is shown under a faded building.
 3038|The game slows down while a panel is open and in danger, then speeds up again by itself.
-3039|Self-management is off: you assign the jobs again.
+3039|Auto-assign is off: you assign the jobs again.
 3040|Gives each job the people it needs and leaves some idle (for building).
 3041|More people on food: fields, fishing, hunting, gathering.
 3042|More idle villagers (building), and wood and stone.
@@ -214,7 +214,7 @@
 3065|~{1} per harvest, ~{2} {3} a year
 3066|~{1} per harvest, ~{2} fibre a year
 3067|DRY: grows slowly, needs a well or a place by the water
-3068|being opened {1}%
+3068|being cleared {1}%
 3069|{1} {2} waiting to be cut
 3070|waiting for harvest
 3071|crop {1}% grown
@@ -282,7 +282,7 @@
 3133|People
 3134|How is it made?
 3135|Ready food
-3136|Copper armor
+3136|Copper armour
 3137|{1} · room for {2} each of wood, stone, food and grain, {3} each of other goods.\n{4}
 3138|{1} {1:storehouse|storehouses}, {2} {2:granary|granaries}
 3139|{1} {1:granary|granaries}
@@ -332,9 +332,9 @@
 3183|repairing
 3184|making
 3185|Making tools
-3186|Mending armor
+3186|Mending armour
 3187|Sewing a winter coat
-3188|Sewing armor
+3188|Sewing armour
 3189|Sewing clothes
 3190|Giving herbs to the sick
 3191|Dressing the wound with herbs
@@ -416,7 +416,7 @@
 3267| · {1} {1:piece|pieces} in reserve
 3268| · clothes 
 3269|, winter coats 
-3270| · {1} armor ({2} {2:fighter|fighters})
+3270| · {1} armour ({2} {2:fighter|fighters})
 3271|The boat is moored: the fisher sails from spring to autumn.
 3272|A fisher works at its end. The Raft discovery brings a boat.
 3273| · no fisher: assign one in Workers
@@ -430,7 +430,7 @@
 3281|{1} {1:person|people} splitting
 3282|the stock is enough
 3283|little wood to split
-3284|waiting for a splitter
+3284|waiting for a wood splitter
 3285|{1} · guards: {2} · range 6 tiles
 3286|Out of arrows! 
 3287|The tribe's legacy is complete. Happiness +6.
@@ -445,7 +445,7 @@
 3296|baker
 3297|forester
 3298|weaver
-3299|smelter
+3299|smelter worker
 3300|gatherer
 3301|farmer
 3302|hunter
@@ -506,7 +506,7 @@
 3357|{1} ({2} wood, {3} stone): {4}
 3358|From now on we sow {1}. {2}
 3359|Crop ›
-3360|Size
+3360|Resize
 3361|Let it rest
 3362|Ceremonies ›
 3363|The shaman is preparing {1}: {2}
@@ -539,10 +539,10 @@
 3390|{1} raw meat
 3391|{1} dried meat
 3392| + {1} grain and flour
-3393|Winter supplies: {1} food {2} · {3} firewood {4}
+3393|Winter supplies: {1} food: {2} · {3} firewood: {4}
 3394|ready
-3395|: split {1} wood for it
-3396|missing (you have {1})
+3395|split {1} wood for it
+3396|not enough (you have {1})
 3397|, the woodshed is being built
 3398|, build a woodshed
 3399|Spoilage: ~{1} food a day · pots and salt protect it, dried meat never spoils
@@ -558,9 +558,9 @@
 3409|War: {1}{2}
 3410| · pack animals at work
 3411|Animals: {1} in pens{2} · {3} straw · {4} {4:dog|dogs}{5}
-3412| ({1} oxen)
+3412| ({1} {1:ox|oxen})
 3413| (hungry, won't fight)
-3414|Homes: {1} {1:person has|people have} a home · {2} sleep by the hearth
+3414|Homes: {1} {1:person has|people have} a home · {2} {2:sleeps|sleep} by the hearth
 3415|Tower arrows: {1}
 3416|no towers
 3417|{1} {1:tower|towers} with {2} {2:arrow|arrows} · {3} in the workshop{4}
@@ -606,21 +606,21 @@
 3457|Six people, one fire. Drag the map, pinch to zoom in. Time starts when you do.
 3458|To grow you need huts. Tap Build at the bottom right, choose Hut and place it near the hearth.
 3459|Villagers build the hut themselves. Open Workers and add a stonecutter with +.
-3460|Open a field for food (Build, then Field). When it is ready assign a farmer in Workers.
+3460|Lay out a field for food (Build, then Field). When it is ready assign a farmer in Workers.
 3461|Plain wood doesn't burn in the hearth. Build a Woodshed: the wood splitter turns wood into firewood.
 3462|One water carrier is not enough. In Workers take one {1} away with − and add a water carrier with +.
 3463|Tap a villager: you can see what they do and change their job.
 3464|In winter food and firewood run low and wolves come. Open Tribe and see what is missing.
 3465|Goals earn knowledge points. Learn your first discovery in Progress: Healing herbs help against illness.
 3466|Last step: survive the first winter! Store food and firewood, finish the huts.
-3467|Build a hut from Build.
-3468|Add a stonecutter in Workers.
-3469|Build a field from Build.
-3470|Build a woodshed from Build.
-3471|Add a water carrier in Workers.
+3467|choose Hut under Build.
+3468|add a stonecutter in Workers.
+3469|choose Field under Build.
+3470|choose Woodshed under Build.
+3471|add a water carrier in Workers.
 3472|tap a villager.
-3473|Open Tribe.
-3474|Open Progress.
+3473|open Tribe.
+3474|open Progress.
 3475|Tip · 
 3476|Open Build
 3477|How it's made

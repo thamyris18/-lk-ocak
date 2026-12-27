@@ -499,7 +499,7 @@
 501|Banquete
 502|La tribu se reúne: +20 de cultura, felicidad, +5 de relación con los vecinos.
 503|Cuentos
-504|Los ancianos cuentan lo que saben: cada punto de saber se vuelve 5 de cultura (+40 por 8 de saber). Después del Neolítico se puede hacer cada 2 días y cuenta de una vez un tercio del saber guardado (hasta 40).
+504|Los ancianos cuentan lo que saben: cada punto de saber se vuelve 5 de cultura (+40 por 8 de saber). Desde el Neolítico se puede hacer cada 2 días y cuenta de una vez un tercio del saber guardado (hasta 40).
 505|Rito de la piedra
 506|Se levantan grandes piedras: +40 de cultura, +1 de saber.
 507|Espíritu del Oso
@@ -527,9 +527,9 @@
 529|Salina
 530|El cantero va y recoge sal. Con sal en el almacén, la comida se estropea la mitad de rápido.
 531|Obsidiana
-532|Piedra de vidrio negro: después del Mesolítico el cantero va a cavar y trae 5 de sílex cada vez.
+532|Piedra de vidrio negro: desde el Mesolítico el cantero va a cavar y trae 5 de sílex cada vez.
 533|Veta de cobre
-534|Rocas con vetas verdes: después del Neolítico el cantero va a cavar y trae 2 de mineral cada vez.
+534|Rocas con vetas verdes: desde el Neolítico el cantero va a cavar y trae 2 de mineral cada vez.
 535|Llevar agua
 536|Recoger comida
 537|Talar madera

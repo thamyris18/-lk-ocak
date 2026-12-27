@@ -23,11 +23,11 @@
 3834|danger
 3835|timid
 3836|enough
-3837|missing
+3837|not enough
 3838|done
 3839|needed
 3840|unknown
-3841|standing: 
+3841|stopped: 
 3842| is finished
 3843|finished
 3844| is being built
@@ -53,7 +53,7 @@
 3864| on the way
 3865| needed
 3866| seed
-3867|Line: 
+3867|Lineage: 
 3868|boils
 3869|Average {1}
 3870|Licence: 
@@ -136,3 +136,15 @@
 3947|{1} {1:person|people}
 3948|peak {1} {1:person|people}
 3949|{1} know. · {2} copper · {3} tin
+3950|was killed on a hunt ({1})
+3951|A bear
+3952|no clothes
+3953|no homes
+3954|Pots
+3955|None left
+3956|sold out
+3957|mammoth
+3958|sheep
+3959|from the well
+3960|from the stream
+3961|woodcutter

@@ -41,3 +41,15 @@
 3947|{1} {1:Person|Personen}
 3948|Höchststand {1} {1:Person|Leute}
 3949|{1} Wissen · {2} Kupfer · {3} Zinn
+3950|wurde auf der Jagd getötet ({1})
+3951|Ein Bär
+3952|fehlende Kleidung
+3953|fehlende Hütten
+3954|Töpfe
+3955|Aufgebraucht
+3956|ausverkauft
+3957|Mammut
+3958|Schaf
+3959|vom Brunnen
+3960|vom Bach
+3961|Holzfäller

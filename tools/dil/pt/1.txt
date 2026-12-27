@@ -499,7 +499,7 @@
 501|Banquete
 502|A tribo se reúne: +20 de cultura, alegria, +5 nas relações com os vizinhos.
 503|Contos
-504|Os anciãos contam o que sabem: cada ponto de saber vira 5 de cultura (+40 por 8 de saber). Depois do Neolítico dá para repetir a cada 2 dias e conta de uma vez um terço do saber guardado (até 40).
+504|Os anciãos contam o que sabem: cada ponto de saber vira 5 de cultura (+40 por 8 de saber). A partir do Neolítico dá para repetir a cada 2 dias e conta de uma vez um terço do saber guardado (até 40).
 505|Cerimônia das pedras
 506|Grandes pedras são erguidas: +40 de cultura, +1 de saber.
 507|Espírito do Urso
@@ -527,9 +527,9 @@
 529|Fonte de sal
 530|O pedreiro vai lá e recolhe sal. Com sal no depósito, a comida estraga pela metade.
 531|Jazida de obsidiana
-532|Pedra de vidro negro: depois do Mesolítico, o pedreiro vai cavar e traz 5 de sílex por vez.
+532|Pedra de vidro negro: a partir do Mesolítico, o pedreiro vai cavar e traz 5 de sílex por vez.
 533|Veio de cobre
-534|Rochas com veios verdes: depois do Neolítico, o pedreiro vai cavar e traz 2 de minério por vez.
+534|Rochas com veios verdes: a partir do Neolítico, o pedreiro vai cavar e traz 2 de minério por vez.
 535|Carregar água
 536|Colher comida
 537|Cortar madeira

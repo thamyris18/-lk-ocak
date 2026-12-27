@@ -27,7 +27,7 @@
 3838|fertig
 3839|nötig
 3840|unbekannt
-3841|steht still: 
+3841|ruht: 
 3842| fertig
 3843|fertig
 3844| im Bau

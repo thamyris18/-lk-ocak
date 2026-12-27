@@ -3173,6 +3173,7 @@ func backup_restore(code: String) -> String:
 	if typeof(d.get("cfg")) == TYPE_DICTIONARY:
 		_cfg_al(d.cfg)
 		cfg_set("ui", cfg.ui)
+		cfg_set("dil", cfg.dil)
 		_fit_ui()
 		if audio != null:
 			audio.apply_cfg()   # geri yüklenen ses düzeyi hemen geçerli olsun

@@ -182,8 +182,27 @@ func _acilir(ad: String, f: Callable) -> void:
 		for t in f.call():   # her karede bir metin: telefonda pencere donmasın
 			if not is_instance_valid(v) or not v.is_inside_tree():
 				return
-			v.add_child(Stil.yazi(t, 13, Color(ui.INK, 0.9), true))
+			var y: Label = Stil.yazi(t, 13, Color(ui.INK, 0.9), true)
+			y.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # lisanslar asıl hâliyle: çevirici "can" sözcüğünü Türkçe sanıyordu
+			v.add_child(y)
 			await v.get_tree().process_frame)
+
+## motorun kendi listesinde olmayan parçalar (Android paketi: BUNDLE-METADATA/…/dependencies.pb; tarayıcı sürümü: Emscripten)
+const EK_PARCA := [
+	["Kotlin Standard Library, JetBrains Annotations (Android)", "JetBrains s.r.o. and Kotlin Programming Language contributors", "Apache-2.0"],
+	["kotlinx.coroutines (Android)", "2000-2020 JetBrains s.r.o. and Kotlin Programming Language contributors", "Apache-2.0"],
+	["AndroidX: Activity, Annotation, Arch Core, Collection, Concurrent, Core, Core SplashScreen, CustomView, DocumentFile, Fragment, Lifecycle, Loader, ProfileInstaller, SavedState, Startup, Tracing, VersionedParcelable, ViewPager (Android)", "The Android Open Source Project", "Apache-2.0"],
+	["Guava ListenableFuture (Android)", "The Guava Authors", "Apache-2.0"],
+	["JSpecify (Android)", "The JSpecify Authors", "Apache-2.0"],
+	["LLVM libc++ (Android, Web)", "LLVM Project contributors", "Apache-2.0 WITH LLVM-exception"],
+	["Emscripten (Web)", "2010-2014 Emscripten authors", "Expat"],
+	["musl libc (Web)", "2005-2020 Rich Felker, et al.", "Expat"],
+]
+const LLVM := """LLVM-exception
+
+As an exception, if, as a result of your compiling your source code, portions of this Software are embedded into an Object form of such source code, you may redistribute such embedded portions in such Object form without complying with the conditions of Sections 4(a), 4(b) and 4(d) of the License.
+
+In addition, if you combine or link compiled forms of this Software with software that is licensed under the GPLv2 ("Combined Software") and if a court of competent jurisdiction determines that the patent provision (Section 3), the indemnity provision (Section 9) or other Section of the License conflicts with the conditions of the GPLv2, you may retroactively and prospectively choose to deem waived or otherwise exclude such Section(s) of the License, but only in their entirety and only with respect to the Combined Software."""
 
 static func parcalar() -> Array:
 	var out := []
@@ -194,9 +213,10 @@ static func parcalar() -> Array:
 		for p in c.parts:
 			for x in p.copyright:
 				s += "\n© " + x
-			s += "\nLisans: " + p.license
+			s += "\n" + p.license
 		out.append(s)
-	out.append("Kotlin Standard Library (Android)\n© JetBrains s.r.o. and Kotlin Programming Language contributors\nLisans: Apache-2.0")
+	for e in EK_PARCA:
+		out.append("%s\n© %s\n%s" % e)
 	return out
 
 static func metinler() -> Array:
@@ -204,4 +224,5 @@ static func metinler() -> Array:
 	var out := []
 	for k in L:
 		out.append("%s\n\n%s" % [k, L[k]])
+	out.append(LLVM)
 	return out

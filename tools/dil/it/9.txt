@@ -41,3 +41,15 @@
 3947|{1} {1:persona|persone}
 3948|record {1} {1:persona|persone}
 3949|{1} sapere · {2} rame · {3} stagno
+3950|morte a caccia ({1})
+3951|Un orso
+3952|mancanza di vestiti
+3953|mancanza di capanne
+3954|Vasi
+3955|Non ce n’è più
+3956|esaurito
+3957|mammut
+3958|pecora
+3959|dal pozzo
+3960|dal ruscello
+3961|boscaiolo

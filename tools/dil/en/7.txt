@@ -91,7 +91,7 @@
 3583|Achievements
 3584|For {1} complete {2} {2:goal|goals} in all (now {3}).
 3585|Status
-3586|Tribes
+3586|Neighbours
 3587|Rules
 3588|Feats
 3589|The village is now called {1}.
@@ -164,7 +164,7 @@
 3656|children 
 3657|Family: {1}
 3658|State of mind: {1}{2}
-3659| · crisis: 
+3659| · breakdown: 
 3660|Dream: {1}
 3661|On their mind: 
 3662|Friends: {1}
@@ -247,7 +247,7 @@
 3739|a new law can be set
 3740|{1} {1:day|days} to a new law
 3741|One of each pair is chosen, and a law can't be taken back. Set {1} / {2} · {3}.
-3742|a new place opens in the next age
+3742|a new slot opens in the next age
 3743| · our law
 3744|Our law (since day {1}).
 3745|Turn your phone sideways

@@ -1,5 +1,6 @@
 extends SceneTree
-## Çeviri sınaması. DIL_EKSIK=<dosya> godot --headless --path . -s tests/dil_test.gd -- <dil> kalip | oyna <gün> <kayıt…>
+## Çeviri sınaması. DIL_EKSIK=<dosya> godot --headless --path . -s tests/dil_test.gd -- <dil> kalip | oyna <gün> <kayıt…> | yazi <dosya>
+## yazi: dosyanın her satırındaki yazı (ilk sütun, satır sonu \\n) çevrilir, çevrilmeyen harfi kalanlar yazılır.
 ## kalip: sözlükteki her satır örnek değerlerle doldurulur, çevirici kendi karşılığını bulmalı.
 ## oyna: kayıtlı köyler yüklenir ve oynatılır; günlük, öykü, anı, haber ve olay kartlarında çevrilmeyen yazı aranır.
 const Kayit := preload("res://scripts/kayit.gd")
@@ -37,6 +38,19 @@ func _init() -> void:
 				kotu += 1
 				print("%d %d | %s | %s | %s" % [i, r[1], s, r[0], b])
 		print("sonuç: %d/%d farklı" % [kotu, C.o.K.size()])
+		C.kur("tr")
+		quit.call_deferred()
+		return
+	if a[1] == "yazi":
+		var kalan := 0
+		for l in FileAccess.get_file_as_string(a[2]).split("\n", false):
+			var k := l.get_slice("\t", 0).replace("\\n", "\n")
+			C.o.but = C.BUTCE
+			var r: Array = C.o._cev(k, 0)
+			if r[1] > 0:
+				kalan += 1
+				print("%d | %s | %s" % [r[1], k.c_escape(), str(r[0]).c_escape()])
+		print("sonuç: %d yazı kaldı" % kalan)
 		C.kur("tr")
 		quit.call_deferred()
 		return

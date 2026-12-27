@@ -43,6 +43,8 @@ static func bul(ayar: String) -> String:
 	if ayar in L:
 		return ayar
 	var t := OS.get_locale_language()
+	if t == "in":      # Android 14 ve öncesi Endonezceyi eski koduyla bildirir
+		t = "id"
 	return t if t in L else "en"
 
 static func kur(dil: String) -> void:
@@ -299,7 +301,23 @@ func _cev(s: String, d: int) -> Array:
 	bellek[s] = r
 	return r
 
+## oyuncunun koyduğu adlar: sözlükte olsalar da çevrilmez ("Can" İngilizcede "health" oluyordu)
+static var ozel := {}
+static func adlari_tani(g) -> void:
+	ozel.clear()
+	for v in g.vil + g.uzaktakiler():
+		var a := str(v.get("name", ""))
+		if not (a in g.Kisi.M or a in g.Kisi.F):
+			ozel[a] = true
+	for a in [g.ad] + g.imece.koy.map(func(q): return q.ad):
+		if not str(a) in g.Oyku.ADLAR:
+			ozel[str(a)] = true
+	if o != null:
+		o.bellek.clear()
+
 func _cev2(s: String, d: int) -> Array:
+	if ozel.has(s):
+		return [s, 0]
 	if tam.has(s):
 		return [tam[s], 0]
 	if not _harf(s):
@@ -311,14 +329,28 @@ func _cev2(s: String, d: int) -> Array:
 		var q := _cev(t, d)
 		var ard := s.substr(a + t.length())
 		return [s.left(a) + (q[0].strip_edges(false) if ard.begins_with(" ") else q[0]) + ard, q[1]]
-	for on in ["• ", "· ", "— "]:   # madde imi
+	# çok satırlı yazı satır satır, her satırın deneme payı ayrı (baştaki "Gün 12" ya da madde imi bütün yazıyı bölmesin)
+	var satirli := []
+	if d == 0 and "\n" in s:
+		var r := PackedStringArray()
+		var top := 0
+		for l in s.split("\n"):
+			but = BUTCE
+			var q := _cev(l, 1)
+			r.append(q[0])
+			top += q[1]
+		satirli = ["\n".join(r), top]
+		if top == 0:
+			return satirli
+		but = BUTCE
+	for on in ["• ", "· ", "— "] if satirli.is_empty() else []:   # madde imi
 		if s.begins_with(on) and s.length() > on.length() + 1:
 			var q := _cev(s.substr(on.length()), d)
 			return [on + q[0], q[1]]
 	if s.begins_with("(") and s.ends_with(")") and s.length() > 3:
 		var q := _cev(s.substr(1, s.length() - 2), d)
 		return ["(" + q[0] + ")", q[1]]
-	if s.begins_with("Gün "):   # "Gün 12: …", "Gün 12 · …": gün ayrı çevrilir, kalıba karışmasın
+	if satirli.is_empty() and s.begins_with("Gün "):   # "Gün 12: …", "Gün 12 · …": gün ayrı çevrilir, kalıba karışmasın
 		for ay in [": ", " · "]:
 			var p := s.find(ay)
 			if p > 4 and s.substr(4, p - 4).is_valid_int() and p + ay.length() < s.length():
@@ -334,20 +366,8 @@ func _cev2(s: String, d: int) -> Array:
 		return [s, 0]
 	var ham := _say(s)
 	var en := [s, maxi(ham, 1)]   # içinde yalnız ad görünse de kalıplar denenir ("toprak %91": Toprak ad da olur)
-	# çok satırlı yazı satır satır, her satırın deneme payı ayrı
-	if d == 0 and "\n" in s:
-		var r := PackedStringArray()
-		var top := 0
-		for l in s.split("\n"):
-			but = BUTCE
-			var q := _cev(l, 1)
-			r.append(q[0])
-			top += q[1]
-		if top < en[1]:
-			en = ["\n".join(r), top]
-		if top == 0:
-			return en
-		but = BUTCE
+	if not satirli.is_empty() and satirli[1] < en[1]:
+		en = satirli
 	but -= 1
 	if d > 6 or but < 0:
 		return [s, 0] if ham == 0 else _sozcuk(s, d)

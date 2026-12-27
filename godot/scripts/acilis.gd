@@ -169,7 +169,10 @@ func _durum(g: Game) -> void:
 		if n >= 2:
 			break
 		n += 1
-		bilgi_v.add_child(ui.hedef_satiri(r))
+		var hs: Control = ui.hedef_satiri(r)
+		if TranslationServer.get_locale() != "tr":
+			hs.get_child(2).visible = false   # uzun dillerde çubuk yerine görev adı sığsın (sayısı yanında yazar)
+		bilgi_v.add_child(hs)
 	# son önemli olay
 	var imp := g.elog.filter(func(e): return e.get("w", false) or not ui.MINOR.any(func(m): return m in str(e.m)))
 	if not imp.is_empty():

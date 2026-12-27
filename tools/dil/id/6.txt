@@ -436,7 +436,7 @@
 3289|{1} kayu bakar di tumpukan · {2} terbakar hari ini\n{3} diperlukan sampai musim dingin usai{4}
 3290|: bangun gubuk kayu
 3291|Kebahagiaan +{1} · memberi ilmu tiap {2} hari
-3292|pemecah batu
+3292|tukang batu
 3293|pembelah kayu
 3294|peramu
 3295|penggiling

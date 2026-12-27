@@ -1888,7 +1888,7 @@ var acik_son := 0      # bu andan sonra kendiliğinden kapanır (ms)
 const ACIK_SN := 8
 
 func _az(n: int, y: String) -> String:
-	return "Bitti" if n <= 0 else y
+	return "Kalmadı" if n <= 0 else y
 
 ## [başlık, ne işe yarar ve şimdiki durum, uyarı ("" yok)]
 func acik_yazi(k: String) -> Array:
@@ -2028,7 +2028,7 @@ func show_depo() -> void:
 				h.add_child(v)
 				var hh := HBoxContainer.new()
 				v.add_child(hh)
-				var ad := Stil.yazi({"f": "Hazır yiyecek", "t": "Alet", "ok": "Kule oku", "cu": "Bakır cevheri", "ab": "Bakır zırh", "ar": "Deri zırh"}.get(r, Game.buyuk(Game.RESN.get(r, r))), 13, Color(INK, 0.85))
+				var ad := Stil.yazi({"f": "Hazır yiyecek", "t": "Alet", "ok": "Kule oku", "cu": "Bakır cevheri", "ab": "Bakır zırh", "ar": "Deri zırh", "p": "Çömlekler"}.get(r, Game.buyuk(Game.RESN.get(r, r))), 13, Color(INK, 0.85))
 				ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				hh.add_child(ad)
 				var n := Stil.yazi("0", 15)
@@ -2184,6 +2184,10 @@ func yeni_koy() -> void:
 	del_b = null
 	if ist_box != null:
 		ist_box.key = ""
+	if ime_box != null:
+		ime_box.key = "?"
+	yer_key = "?"
+	DilPen.Ceviri.adlari_tani(g)
 	if haber_p != null:
 		haber_temizle()
 
@@ -5416,8 +5420,13 @@ func render_halk() -> void:
 			alt += "%d yaş" % Game.Kisi.yas(v)
 		else:
 			alt += "bebek" if v.child and Game.Kisi.yas(v) < 1 else "%d yaş · %s" % [Game.Kisi.yas(v), "çocuk" if v.child else _rn(v.role)]
-		if v.sick:
-			alt += " · hasta"
+		if v.sick:   # sığsın diye: öteki dillerde hastanın, Türkçede hasta reisin işi yalnız kartında yazar
+			if TranslationServer.get_locale() != "tr":
+				alt = "%d yaş · hasta" % Game.Kisi.yas(v)
+			elif int(v.id) == g.chief:
+				alt = "Reis · %d yaş · hasta" % Game.Kisi.yas(v)
+			else:
+				alt += " · hasta"
 		r.alt.text = alt
 		Stil.sig_ayar(r.alt)
 		r.alt.add_theme_color_override("font_color", Color("ffab8c") if v.sick else Color(INK, 0.72))
@@ -5498,10 +5507,10 @@ func _kab_show(k: String) -> void:
 	sc.scroll_vertical = 0
 
 func modal_open() -> bool:
-	return (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (yol_box != null and yol_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
+	return (dilp != null and dilp.kutu.visible) or (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (yol_box != null and yol_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
 var back_speed := Game.HIZLI
-func show_back(head: String) -> void:
+func show_back(_head: String) -> void:
 	if g.event != null or acilis_acik():
 		return   # bekleyen olay penceresi açılacak ya da açılış ekranı zaten özetliyor; iki pencere üst üste binmesin
 	if g.speed > 0:
@@ -5509,7 +5518,7 @@ func show_back(head: String) -> void:
 	g.speed = 0
 	_sync_speed()
 	var fc := g.forecast()
-	var rows := [head]
+	var rows := []   # selam penceresinin başlığında zaten var
 	rows.append("Gün %d · %s · %s" % [g.day + 1, Game.SEASONS[g.season()], ("kışa %d gün" % fc.to_winter) if fc.s < 3 else ("bahara %d gün" % fc.winter_left)])
 	rows.append("%d köylü · yiyecek %d gün yeter · tehlike: %s" % [g.vil.size(), fc.food_days, g.threat_word()])
 	if g.scen != "" and not g.won:
@@ -5669,7 +5678,7 @@ func _trade_sync() -> void:
 		var sende := int(g.eldeki(o.give))
 		trade_ui[k][0].text = "sende %d" % sende
 		trade_ui[k][0].add_theme_color_override("font_color", Color("ffab8c") if sende < int(o.gn) else Color(INK, 0.7))
-		trade_ui[k][2].text = ("tohum · " if o.get.begins_with("to_") else "") + ("%d kez kaldı" % o.left if o.left > 0 else "bitti")
+		trade_ui[k][2].text = ("tohum · " if o.get.begins_with("to_") else "") + ("%d kez kaldı" % o.left if o.left > 0 else "tükendi")
 		for q in [0, 2]:
 			Stil.sig_ayar(trade_ui[k][q])
 		trade_ui[k][1].disabled = not g.can_trade(o)
@@ -5996,7 +6005,7 @@ func geri() -> bool:
 	if newg != null and newg.visible:
 		newg.visible = g.over   # kabile dağıldıysa yeni oyun penceresi kalır
 		return true
-	for p in [onay_box, ilk_box, yol_box, oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
+	for p in [dilp.kutu if dilp != null else null, onay_box, ilk_box, yol_box, oyk.ad_kutu if oyk != null else null, oyk.kutu if oyk != null else null, hak_box, sef_box, nasil_box, sinav_box, depo_box, age_box, slot_box, bak_box, cfg_box, stat_box, vlog_box, back_box, menu_box]:
 		if p != null and p.visible:
 			if p == back_box:
 				g.speed = back_speed
@@ -6255,6 +6264,7 @@ class Graph extends Control:
 		var r := Rect2(Vector2(0, 0), size)
 		draw_rect(r, Color(0, 0, 0, 0.25))
 		var font := get_theme_default_font()
+		var lx := 8.0   # açıklamalar yan yana, her dilde kendi eni kadar
 		for k in 3:
 			var nm: String = NAMES[k]
 			if hist.size() >= 2:
@@ -6262,8 +6272,9 @@ class Graph extends Control:
 				for e in hist:
 					m0 = maxi(m0, int(e[k + 1]))
 				nm += " (en çok %d)" % m0
-			draw_rect(Rect2(8 + k * 150, 6, 10, 10), COLS[k])
-			draw_string(font, Vector2(22 + k * 150, 16), tr(nm), HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+			draw_rect(Rect2(lx, 6, 10, 10), COLS[k])
+			draw_string(font, Vector2(lx + 14, 16), tr(nm), HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+			lx += maxf(150.0 if TranslationServer.get_locale() == "tr" else 0.0, 32.0 + font.get_string_size(tr(nm), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)
 		if hist.size() < 2:
 			draw_string(font, Vector2(8, size.y / 2), tr("Grafik birkaç gün sonra görünür."), HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
 			return

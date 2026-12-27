@@ -41,3 +41,15 @@
 3947|{1} {1:osoba|osoby|osób}
 3948|rekord {1} {1:osoba|osoby|osób}
 3949|{1} wiedzy · {2} miedzi · {3} cyny
+3950|ginie na polowaniu ({1})
+3951|Niedźwiedź
+3952|brak ubrań
+3953|brak chat
+3954|Garnki
+3955|Brak zapasów
+3956|wyprzedane
+3957|mamut
+3958|owca
+3959|ze studni
+3960|ze strumienia
+3961|drwala

@@ -251,6 +251,23 @@ func senaryo() -> void:
 		var kap: Node = b.get_parent().get_child(b.get_index() + 1)
 		uz.append([kap.get_children().reduce(func(t, l): return t + l.text.length(), 0), en])
 	ok.append(["lisans metinleri dolu [harf, en uzun kare ms] %s" % [uz], uz.size() == 4 and uz[0][0] > 1000 and uz[1][0] > 3000 and uz[2][0] > 5000 and uz[3][0] > 50000])
+	# lisanslar her dilde asıl hâliyle; dil penceresini geri tuşu kapatır; oyuncunun koyduğu ad çevrilmez
+	var Cv = ui.DilPen.Ceviri
+	Cv.kur("en")
+	await bekle()
+	var lt: Array = H.govde.find_children("*", "Label", true, false).filter(func(l): return l.text.length() > 1000)
+	ok.append(["lisans metinleri çevrilmez (%d)" % lt.size(), lt.size() > 10 and lt.all(func(l): return not l.can_auto_translate())])
+	var ad0: String = g.vil[0].name
+	g.vil[0].name = "Can"
+	Cv.adlari_tani(g)
+	var c1: String = ui.tr("Can")
+	g.vil[0].name = ad0
+	Cv.adlari_tani(g)
+	ok.append(["oyuncunun koyduğu ad çevrilmez (%s)" % c1, c1 == "Can"])
+	Cv.kur("tr")
+	ui.show_dil()
+	await bekle()
+	ok.append(["geri tuşu dil penceresini kapatır", ui.dilp.kutu.visible and ui.modal_open() and ui.geri() and not ui.dilp.kutu.visible and H.kutu.visible])
 	ok.append(["geri tuşu hakkında penceresini kapatır", ui.geri() and not H.kutu.visible and not ui.modal_open()])
 	# 9: site ile oyundaki gizlilik metni aynı (değişince tests/gizlilik_yaz.gd koşulur)
 	ok.append(["docs/gizlilik.html güncel", FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/gizlilik.html")) == H.html()])
@@ -669,7 +686,7 @@ func _oyku(m) -> void:
 	var yz: String = m.down_yazi
 	ko.x += 3.0
 	fare.call(false)
-	ok.append(["basıldığı anda oradaki köylü seçilir, uzun basınca da onu anlatır (%s)" % yz.get_slice("\n", 0), is_same(m.view.sel, ko) and yz.begins_with(ko.name)])
+	ok.append(["basıldığı anda oradaki köylü seçilir, uzun basınca da onu anlatır (%s; seçilen %s, kenar oku %s, tüccar %s)" % [yz.get_slice("\n", 0), str(m.view.sel).left(60), ui.edge_hit(bsy) != null, g.trader_hit(m._to_world(bsy))], is_same(m.view.sel, ko) and yz.begins_with(ko.name)])
 	for oq in g.vil:
 		if yerler.has(oq.id):
 			oq.x = yerler[oq.id].x

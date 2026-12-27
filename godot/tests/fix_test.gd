@@ -4478,6 +4478,13 @@ func _ates_kafile(ok: Array) -> void:
 	ok.append(["kafilenin sözü kayda girer", k2.saga.tk.has("yol")])
 
 ## imece: ata tapınağı, kervan, yavru köy
+func _geri(g):   # kaydet, aç
+	var y := Game.new()
+	y.load_data(JSON.parse_string(JSON.stringify(g.ser())))
+	y.raid_at = 9999
+	y.weather = null
+	return y
+
 func _imece(ok: Array) -> void:
 	seed(9)
 	var g := _koy(1, 80)
@@ -4587,6 +4594,30 @@ func _imece(ok: Array) -> void:
 				break
 			q2.update_caravans(0.1)
 		ok.append(["kervan döner, herkes köyde, ilişki artar (%d → %d)" % [rel0, q2.tribes[0].rel], q2.imece.kerv.is_empty() and q2.vil.size() == n0 and q2.tribes[0].rel > rel0])
+	# yinelenen kervan: engel varken bekler, kalkınca kendiliğinden çıkar; evde ölen eş unutulur, yoldakinin adı verilmez
+	var tb0: int = g.st.ta
+	Game.Ime.kerv_basla(g, h[0].h, "ta", 1, "dost", true)
+	var yolcu: Dictionary = g.imece.kerv[0].m[0]
+	var esi: Dictionary = g.vil[0]
+	yolcu.mate = esi.id
+	g.forget(str(esi.id))
+	ok.append(["evde ölen eş yoldakinin kaydından silinir", int(yolcu.mate) == -1])
+	g.ad_k[yolcu.name] = 1
+	ok.append(["yoldakinin adı yeni köylüye verilmez", Game.Kisi.ad(g, [str(yolcu.name), "Zeytin"], 0) == "Zeytin"])
+	g.st.ta = 0
+	Game.Ime.kerv_don(g, int(g.imece.kerv[0].id))
+	ok.append(["yinelenen kervan mal yokken bekler", g.imece.kerv.is_empty() and g.imece.bek != {}])
+	g.st.ta = tb0
+	for v in g.vil:
+		v.job = null
+		v.role = ""
+	g = _geri(g)
+	h = Game.Ime.hedefler(g)
+	t = g.imece.tap
+	Game.Ime.gun(g)
+	ok.append(["engel kalkınca kervan yeniden çıkar", g.imece.kerv.size() == 1 and g.imece.bek == {}])
+	g.imece.kerv[0].oto = false
+	Game.Ime.kerv_don(g, int(g.imece.kerv[0].id))
 	# göç
 	for v in g.vil:
 		v.job = null

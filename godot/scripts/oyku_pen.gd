@@ -2,6 +2,7 @@
 const Stil := preload("res://scripts/stil.gd")
 const AD_COK := 16     # en uzun ad
 
+const Ceviri := preload("res://scripts/ceviri.gd")
 var ui
 var kutu: PanelContainer
 var bas: Label
@@ -122,7 +123,7 @@ func sor(baslik: String, simdi: String, oneri: bool, f: Callable) -> void:
 		ui.root_ref().add_child(ad_kutu)
 	ad_f = f
 	ad_bas.text = baslik
-	ad_yaz.text = simdi
+	ad_yaz.text = simdi if Ceviri.ozel.has(simdi) else ui.tr(simdi)   # hazır adlar dile göre yazılır
 	ad_yaz.placeholder_text = "Bir ad yaz"
 	ad_on.visible = oneri
 	ad_kutu.visible = true
@@ -138,3 +139,4 @@ func _bitti(s: String, f: Callable) -> void:
 	s = temiz(s)
 	if s != "":
 		f.call(s)
+		Ceviri.adlari_tani(ui.g)

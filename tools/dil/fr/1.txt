@@ -499,7 +499,7 @@
 501|Festin
 502|La tribu se rassemble: +20 culture, du bonheur, +5 relations avec les voisins.
 503|Contes
-504|Les anciens racontent ce qu'ils savent: chaque savoir devient 5 culture (+40 pour 8 savoir). Après le Néolithique, on peut le faire tous les 2 jours et un tiers du savoir gardé (jusqu'à 40) est raconté d'un coup.
+504|Les anciens racontent ce qu'ils savent: chaque savoir devient 5 culture (+40 pour 8 savoir). Dès le Néolithique, on peut le faire tous les 2 jours et un tiers du savoir gardé (jusqu'à 40) est raconté d'un coup.
 505|Cérémonie de la pierre
 506|On dresse de grandes pierres: +40 culture, +1 savoir.
 507|Esprit de l'Ours
@@ -527,9 +527,9 @@
 529|Source salée
 530|Le carrier va y ramasser du sel. Avec du sel en réserve, les vivres se gâtent deux fois moins vite.
 531|Gisement d'obsidienne
-532|De la pierre de verre noire: après le Mésolithique, le carrier va creuser et rapporte 5 silex à chaque fois.
+532|De la pierre de verre noire: dès le Mésolithique, le carrier va creuser et rapporte 5 silex à chaque fois.
 533|Filon de cuivre
-534|Des rochers aux veines vertes: après le Néolithique, le carrier va creuser et rapporte 2 minerais à chaque fois.
+534|Des rochers aux veines vertes: dès le Néolithique, le carrier va creuser et rapporte 2 minerais à chaque fois.
 535|Porter l'eau
 536|Chercher à manger
 537|Couper du bois

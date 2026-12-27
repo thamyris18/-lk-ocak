@@ -27,7 +27,7 @@
 3838|pronto
 3839|é preciso
 3840|incerto
-3841|parou: 
+3841|parado: 
 3842| · obra pronta
 3843|pronto
 3844| em construção

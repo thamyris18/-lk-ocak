@@ -2,7 +2,7 @@
 2341|The cub ran and nestled against its mother. The old lioness looked at the party for a long time. Nobody moved. Then she turned her head and went into her den. {u} whispered: "She knew us."
 2342|Let's leave her a share every year
 2343|We promised to leave Black Claw a share every year.
-2344|The promised share: bring home 3 game
+2344|The promised share: hunt 3 animals
 2345|Let's paint this night on the walls
 2346|We painted the night we met the lioness on the walls.
 2347|Earn 50 culture for the wall paintings
@@ -23,7 +23,7 @@
 2362|Let's not disturb the place of the old ones
 2363|We laid stones at the mouth of the cave and left the old ones in peace.
 2364|What the paint tells
-2365|In the torchlight the pictures fell into order: first a village, then a rising river, people fleeing, and last a stone with a sprout drawn on it. {y} laid a trembling hand on the small print. It fit exactly.
+2365|In the torchlight the pictures fell into order: first a village, then a rising river, people fleeing, and last a stone with a sprout drawn on it. {y} laid a trembling hand on the small print. It fitted exactly.
 2366|Look for the stone with the sprout
 2367|We set out to find the stone with the sprout.
 2368|Send a party to the sprout stone
@@ -155,7 +155,7 @@
 2494|Set aside 150 wood for the pen
 2495|Go after the wolves
 2496|We went hunting for Alaz's wolves.
-2497|Make 5 hunts to cut off the wolves
+2497|Go on 5 hunts to cut off the wolves
 2498|Night of the wolves
 2499|The wolves caught the scent and came. Alaz stepped before the fence and played that melody. The goats lined up without a sound. The wolves listened for a long time, then turned and left. Nobody dared to breathe.
 2500|Teach this melody to the children
@@ -259,7 +259,7 @@
 2598|Two trails lead away from the cart. One is running feet, into the forest. The other is the heavy steps of ten men, up the hill. {u} felt the ground: both are three days old.
 2599|Follow the runner's trail
 2600|We followed the footprints that fled into the forest.
-2601|Bring home 4 game while searching the forest
+2601|Hunt 4 animals while searching the forest
 2602|Watch the hill from afar
 2603|We watched the people on the hill from afar for days.
 2604|Set aside 220 wood for the watch fires
@@ -327,7 +327,7 @@
 2666|The mountain is silent. In soil softened by its ash, field work goes faster.
 2667|Open our table to every hearth
 2668|Fled the mountain's ash and stayed in the village.
-2669|Those from the ash are one of us now. The black soil feeds us all.
+2669|Those from the ash are our own people now. The black soil feeds us all.
 2670|sends a gift every 5 days
 2671|hunters 6% faster
 2672|wolves come 25% less often

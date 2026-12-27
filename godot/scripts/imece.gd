@@ -22,6 +22,7 @@ const KULTUR := [0, 0, 6, 14, 24]     # biten aşamaya göre günde
 
 ## kervan
 const KERV_EN := 3
+const BEK := 10                   # yola çıkamayan yinelenen kervan bu kadar gün daha dener
 const EKIP := [5, 8, 12]
 const PAY := [0.05, 0.12, 0.25]       # yük: elimizdekinin payı
 const ALT := [60, 120, 200]           # en az
@@ -54,7 +55,7 @@ const IST := {
 }
 
 static func bos() -> Dictionary:
-	return {"tap": {}, "kerv": [], "koy": [], "aday": {}, "kid": 0, "kn": 0, "goc": -99, "ist": 0, "tan": false, "toren": -99}
+	return {"tap": {}, "bek": {}, "kerv": [], "koy": [], "aday": {}, "kid": 0, "kn": 0, "goc": -99, "ist": 0, "tan": false, "toren": -99}
 
 static func yukle(d) -> Dictionary:
 	var s := bos()
@@ -567,6 +568,7 @@ static func kerv_don(g, id: int) -> void:
 		var w := kerv_basla(g, x.h, x.r, int(x.b), x.ni, true)
 		if w != "":
 			g.toast.emit("%s kervanı bu kez beklemede: %s." % [x.ad, w], false)
+			g.imece.bek = {"h": x.h, "r": x.r, "b": int(x.b), "ni": x.ni, "son": g.day + BEK}
 
 ## köyde kimse kalmadı: yoldakiler hemen döner
 static func hepsi_don(g) -> void:
@@ -601,6 +603,8 @@ static func gocecek(g) -> Array:
 	for v in bosta(g):
 		var m := int(v.get("mate", -1))
 		var e = g.vil_by_id(m) if m >= 0 else null
+		if m >= 0 and e == null:
+			continue      # eşi yolda: o dönmeden göç etmez
 		if olur.call(v) and (e == null or olur.call(e)):
 			L.append([(2 if str(v.get("ti", "")) != "" else 0) + (0 if e != null else 1), v, e])
 	L.sort_custom(func(a, b): return a[0] < b[0])
@@ -699,6 +703,10 @@ static func gun(g) -> void:
 		var a := mini(n, int(g.st.ta))
 		g.st.ta -= a
 		g.sofra_al(n - a)
+	if B.get("bek", {}) != {}:      # yinelenen kervan: engel kalkınca yola çıkar
+		var k: Dictionary = B.bek
+		if g.day > int(k.son) or B.kerv.any(func(q): return q.h == k.h) or kerv_basla(g, k.h, k.r, int(k.b), k.ni, true) == "":
+			B.bek = {}
 	for x in B.kerv.duplicate():
 		if g.day < int(x.don) or x.gel:
 			if x.gel and g.day > int(x.don) + 1:      # görseli yolda kaybolduysa (kayıt, kapanan yol) içeri al

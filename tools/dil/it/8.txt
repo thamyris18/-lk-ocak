@@ -27,7 +27,7 @@
 3838|fatto
 3839|serve
 3840|ignoto
-3841|in piedi: 
+3841|fermo: 
 3842| (fatto)
 3843|fatto
 3844| (in costruzione)

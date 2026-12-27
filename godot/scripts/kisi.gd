@@ -33,9 +33,8 @@ static func ad(g, liste: Array, bas: int) -> String:
 	var yas := {}
 	for o in g.vil:
 		yas[o.name] = 1
-	if g.exped != null:
-		for o in g.exped.get("m", []):
-			yas[str(o.get("name", ""))] = 1
+	for o in g.uzaktakiler():
+		yas[str(o.get("name", ""))] = 1
 	var iki := ""
 	for k in liste.size():
 		var n: String = liste[(bas + k) % liste.size()]
@@ -58,9 +57,8 @@ static func ad(g, liste: Array, bas: int) -> String:
 ## eski kayıtta adaşlar: köye önce gelen adını korur, sonrakiler yeni ad alır (günlüğüne yazılır)
 static func adas(g) -> void:
 	var alinan := {}
-	if g.exped != null:
-		for o in g.exped.get("m", []):
-			alinan[str(o.get("name", ""))] = 1
+	for o in g.uzaktakiler():
+		alinan[str(o.get("name", ""))] = 1
 	var l: Array = g.vil.duplicate()
 	l.sort_custom(func(a, b): return int(a.id) < int(b.id))
 	for v in l:

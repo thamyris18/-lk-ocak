@@ -27,7 +27,7 @@
 3838|hecho
 3839|hace falta
 3840|desconocido
-3841|en pie: 
+3841|parado: 
 3842| ya está
 3843|terminado
 3844| en obras

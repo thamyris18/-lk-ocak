@@ -499,7 +499,7 @@
 501|Festmahl
 502|Der Stamm kommt zusammen: +20 Kultur, Freude, +5 Beziehung zu den Nachbarn.
 503|Sagen
-504|Die Alten erzählen, was sie wissen: Aus jedem Wissen werden 5 Kultur (+40 für 8 Wissen). Nach der Jungsteinzeit ist es alle 2 Tage möglich und erzählt auf einmal ein Drittel des Wissens (bis zu 40).
+504|Die Alten erzählen, was sie wissen: Aus jedem Wissen werden 5 Kultur (+40 für 8 Wissen). Ab der Jungsteinzeit ist es alle 2 Tage möglich und erzählt auf einmal ein Drittel des Wissens (bis zu 40).
 505|Steinzeremonie
 506|Große Steine werden aufgerichtet: +40 Kultur, +1 Wissen.
 507|Bärengeist
@@ -527,9 +527,9 @@
 529|Salzquelle
 530|Der Steinhauer geht hin und holt Salz. Mit Salz im Lager verdirbt Nahrung halb so schnell.
 531|Obsidianader
-532|Schwarzer Glasstein: Nach der Mittelsteinzeit gräbt der Steinhauer hier und bringt jedes Mal 5 Feuerstein.
+532|Schwarzer Glasstein: Ab der Mittelsteinzeit gräbt der Steinhauer hier und bringt jedes Mal 5 Feuerstein.
 533|Kupferader
-534|Felsen mit grünen Adern: Nach der Jungsteinzeit gräbt der Steinhauer hier und bringt jedes Mal 2 Erz.
+534|Felsen mit grünen Adern: Ab der Jungsteinzeit gräbt der Steinhauer hier und bringt jedes Mal 2 Erz.
 535|Wasser tragen
 536|Nahrung sammeln
 537|Holz fällen
