@@ -30,6 +30,17 @@ https://thamyris18.github.io/-lk-ocak/gizlilik.html
 - **Haber, sağlık, finans, devlet uygulaması:** Hayır.
 - **Reklam kimliği (Advertising ID):** Kullanılmıyor.
 
+- **Yapay zekâ beyanı:** Play mağaza sayfası kaydedilirken sorar. Oyunun çizimlerinin bir bölümü yapay zekâ aracıyla üretildi: "yapay zekâyla oluşturulmuş veya düzenlenmiş" seçilir, simge, öne çıkan görsel ve bütün ekran resimleri etiketlenir. Oyunun içinde yapay zekâyla içerik üreten bir özellik yok.
+- **Tacirlik:** Evet, satıcı durumu bu uygulama için geçerli (içinde satış var).
+- **Form faktörü:** Yalnız telefon ve tablet. "PC'de Google Play Games" oyunlarda kendiliğinden açık gelir, kapatılır (fare ve klavyeyle Play sürümü denenmedi).
+
+## Yükleme sırası
+1. Paketi imzala (imzasız `.aab` gelir): anahtarın bulunduğu bilgisayarda `jarsigner -keystore <anahtar> -signedjar stone-age-village.aab stone-age-village-<sürüm>-imzasiz.aab <takma ad>`; parolayı ekranda sorar. Play uygulama imzalama açık kalır, bu yalnız yükleme anahtarıdır; sonraki bütün paketler aynı anahtarla imzalanır.
+2. Play Console › Uygulama oluştur (ücretsiz, oyun) › İç test › paketi yükle.
+3. `tam_surum` ürününü ekle ve etkinleştir; lisans testi listesini doldur; telefonda satın almayı dene.
+4. Uygulama içeriği formları ve mağaza sayfası (14 dil).
+5. Kapalı test: kişisel hesapta en az 12 kişi, kesintisiz 14 gün. Kontrol paneli bu oyun için istiyorsa yapılır, istemiyorsa doğrudan üretime geçilir.
+
 ## Kapalı testte sorulacak üç soru
 1. İlk on dakikada takıldığın, ne yapacağını bilemediğin yer oldu mu?
 2. Telefonun ısındı mı, oyun takıldı ya da kapandı mı? (Telefon modeli)
