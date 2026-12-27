@@ -17,9 +17,10 @@ ARAP={'direction':'rtl','language':'ar'} if D=='ar' else {}
 if D!='tr': L={n:(k,B[D][1][n-1]) for n,(k,_) in L.items()}
 def ac(p): return Image.open(p).convert('RGB')
 def yaz(im,t,y,b=50):
+    b=round(b*{'ar':1.3,'zh':1.12,'ko':1.12,'ja':1.05}.get(D,1))      # küçük görünen alfabeler
     f=ImageFont.truetype(F,b); w=f.getlength(t,**ARAP)
     if w>1640: b=int(b*1640/w); f=ImageFont.truetype(F,b); w=f.getlength(t,**ARAP)      # uzun dillerde küçülür
-    y+=54-f.getmetrics()[0] if D in YAZI else 0
+    y+={'ar':46}.get(D,54)-f.getmetrics()[0] if D in YAZI else 0
     g=Image.new('L',im.size); d=ImageDraw.Draw(g); x=(1920-w)/2
     d.text((x,y+4),t,font=f,fill=255,stroke_width=5,**ARAP); g=g.filter(ImageFilter.GaussianBlur(5)).point(lambda v:min(255,int(v*1.5)))
     im.paste((22,12,7),(0,0),g); ImageDraw.Draw(im).text((x,y),t,font=f,fill=(255,236,200),stroke_width=2,stroke_fill=(44,24,12),**ARAP)

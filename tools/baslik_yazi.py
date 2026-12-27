@@ -1,4 +1,4 @@
-"""Başlık yazı tipi: Skranji (OFL) + eksik Türkçe (Ğ ğ İ Ş ş) ve Lehçe harfler. Çalıştır: python3 baslik_yazi.py <Skranji-*.ttf> <çıktı.ttf>
+"""Başlık yazı tipi: Skranji (OFL) + eksik Türkçe (Ğ ğ İ Ş ş) ve Lehçe harfler. Çalıştır: python3 baslik_yazi.py <Skranji-*.ttf> <çıktı.ttf> [nokta kaydırma; tools/blender/baslik_kalin.ttf için 75]
 OFL gereği ad değiştirildi ("Ocak Baslik"); lisans godot/assets/yazi/OFL.txt içinde."""
 import sys
 from fontTools.ttLib import TTFont
@@ -82,6 +82,12 @@ def kuyruk(w, h):
     return [('moveTo', ((w * .2, h * .12),)), ('qCurveTo', ((-w * .55, -h * .35), (-w * .35, -h), (w * .5, -h * .88))), ('lineTo', ((w * .44, -h * .62),)), ('qCurveTo', ((w * .02, -h * .66), (0, -h * .35), (w * .52, h * .12))), ('closePath', ())]
 for h, t in zip('ąęĄĘ', 'aeAE'):
     b = kutu(cm[ord(t)]); ekle('u%04X' % ord(h), ord(h), cm[ord(t)], [kuyruk(em * .2, em * .19)], b[2] - em * .14 if t != 'e' else orta(b) + em * .06, b[1])
+if len(sys.argv) > 3:   # taş harfler (kalın): kabartma noktayı gövdeye yapıştırmasın, i ve j noktası yukarı alınır
+    for c in 'ij':
+        G = gl[cm[ord(c)]]; s = 0; en = [min(q[1] for q in G.coordinates[a:b + 1]) for a, b in zip([0] + [e + 1 for e in G.endPtsOfContours[:-1]], G.endPtsOfContours)]
+        k = en.index(max(en)); a = 0 if k == 0 else G.endPtsOfContours[k - 1] + 1
+        for q in range(a, G.endPtsOfContours[k] + 1): G.coordinates[q] = (G.coordinates[q][0], G.coordinates[q][1] + int(sys.argv[3]))
+        G.recalcBounds(gl)
 f['maxp'].numGlyphs = len(f.getGlyphOrder())
 for n in f['name'].names:
     if n.nameID in (1, 3, 4, 6, 16): n.string = 'OcakBaslik' if n.nameID == 6 else 'Ocak Baslik'

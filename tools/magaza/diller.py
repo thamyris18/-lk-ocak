@@ -1,5 +1,6 @@
 """Mağaza resimlerinin başlık ve alt yazıları (sıra: kur, büyüt, avlan, kış, çağlar, savun, karar, ateş)."""
 B = {
+ 'tr': (['Köyünü Kur', 'Kabileni Büyüt', 'Avlan ve Doy', 'Kışı Atlat', 'Taştan Tunca', 'Köyünü Savun', 'Kararı Sen Ver', 'Ocağını Yaşat'], None),   # alt yazıları duzen.py L
  'en': (['Build a Village', 'Grow Your Tribe', 'Hunt and Feast', 'Survive Winter', 'Stone to Bronze', 'Defend Home', 'You Decide', 'Keep the Fire'],
         ['Six people, one fire and the first winter coming', 'Huts, fields, craftspeople and newborns', 'Follow your prey where the mammoths roam', 'Split the wood, fill the stores, keep the fire alive', 'Learn new discoveries through five ages', 'Stand with your village against the raiders', 'Stories that change with your choices', 'From a small fire to a great village']),
  'de': (['Bau dein Dorf', 'Stärke den Stamm', 'Jagd und Festmahl', 'Übersteh den Winter', 'Von Stein zu Bronze', 'Schütze dein Dorf', 'Du entscheidest', 'Hüte das Feuer'],
