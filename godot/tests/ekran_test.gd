@@ -402,7 +402,7 @@ func tara() -> void:
 		await kapat()
 	# tam sürüm penceresi: denemede, çağ eşiğinde, kilitli köyde
 	m.satin.kur(true, true)
-	m.satin.fiyat = "1.149,99 TL"
+	m.satin.fiyat = "1 149,99 TL"
 	m._satin_degisti()
 	ui.open_menu()
 	await bak("menü deneme")
