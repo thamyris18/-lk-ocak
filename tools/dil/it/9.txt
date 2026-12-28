@@ -82,3 +82,5 @@
 3988|Il gioco non chiede dati personali a nessuno, bambini compresi. Non ha chat né pubblicità. L'unico acquisto è la versione completa del gioco; si paga una volta.
 3989|I tuoi salvataggi non sono presso lo sviluppatore, quindi non c'è nulla da cancellare. L'acquisto è registrato nel tuo account Google. Disinstallando l'app si cancellano i salvataggi sul dispositivo; nel browser basta cancellare i dati del sito.
 3990|Poiché il gioco non invia i salvataggi fuori dal dispositivo, li protegge la sicurezza del tuo telefono. Se condividi il codice di backup, chi lo riceve può aprire il tuo villaggio.
+3991|Prima si taglia l'albero, poi si costruisce
+3992|Qui brucia un albero.

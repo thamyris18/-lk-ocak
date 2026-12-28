@@ -82,3 +82,5 @@
 3988|Le jeu ne demande de données personnelles à personne, enfants compris. Il n'a ni discussion ni publicité. Le seul achat est la version complète du jeu ; tu la paies une fois.
 3989|Tes parties ne sont pas chez le développeur, il n'y a donc rien à y effacer. Ton achat est inscrit dans ton compte Google. Désinstaller l'application efface les parties de ton appareil ; dans un navigateur, il suffit d'effacer les données du site.
 3990|Comme le jeu n'envoie pas tes parties hors de ton appareil, elles sont protégées par la sécurité de ton téléphone. Si tu partages ton code de sauvegarde, la personne qui le reçoit peut ouvrir ton village.
+3991|On coupe d'abord l'arbre, puis on construit
+3992|Un arbre brûle ici.

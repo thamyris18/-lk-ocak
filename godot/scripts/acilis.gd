@@ -131,7 +131,7 @@ func ac(ilk: bool, not_ := "") -> void:
 	_bosalt(bilgi_v)
 	if ilk:
 		alt_l.text = not_ if not_ != "" else ("Buz Çağı'nın sonunda altı kişi ilk ateşini yakıyor. Onları Tunç Çağı'na taşı." if g.cag_sinir > 4 else "Buz Çağı'nın sonunda altı kişi ilk ateşini yakıyor. İlk çağ ücretsiz; devamı tek ödemeyle açılır.")
-		ui._mbtn(dugme, "Öğreticiyle başla", func(): kapat(Game.HIZLI), "", "ana")
+		ui._mbtn(dugme, "Öğreticiyle başla", func(): kapat(Game.BASLA_HIZ), "", "ana")
 		ui._mbtn(dugme, "Kendim seçeyim", func(): ui.ustte(ui.newg); ui.open_newg(), "yeni")
 		bilgi.visible = false
 	else:

@@ -422,13 +422,13 @@ func _draw_all() -> void:
 		if mode == "goto":
 			ok = g.walk(hover.x, hover.y)
 		elif mode == "move":
-			ok = sel != null and sel.has("k") and Game.BD.has(sel.k) and g.can_place(hover.x, hover.y, sel.k)
+			ok = sel != null and sel.has("k") and Game.BD.has(sel.k) and g.can_place(hover.x, hover.y, sel.k, true)
 		elif mode.begins_with("zone_"):
 			ok = true
 			if zone_a.x >= 0:
 				zquad(mini(zone_a.x, hover.x), mini(zone_a.y, hover.y), maxi(zone_a.x, hover.x), maxi(zone_a.y, hover.y), Color(1, 1, 1, 0.18), Color(1, 1, 1, 0.8))
 		else:
-			ok = g.can_place(hover.x, hover.y, mode) and g.afford(mode)
+			ok = g.can_place(hover.x, hover.y, mode, true) and g.afford(mode)
 		dia(c, Color(0.45, 0.9, 0.35, 0.45) if ok else Color(0.9, 0.27, 0.2, 0.45))
 		ghost_ok = ok
 	var zon: bool = mode.begins_with("zone_")
@@ -465,6 +465,7 @@ func _draw_all() -> void:
 			if o == null and b == null and dk == 0 and not pud:
 				continue
 			var p := Vector2((i - j) * 32.0, (i + j + 1) * 16.0)
+			var bp := p   # yapının yeri (ağaç kareden biraz kayık çizilir)
 			if dk == 16:
 				if s != 3 and g.is_seen(i + 0.5, j + 0.5):
 					fq.append([p, i * 31 + j * 17])
@@ -480,6 +481,7 @@ func _draw_all() -> void:
 				if hp % 19 == 0 and g.T(i, j).t != "w" and not Game.Sel.suda(g, i, j):
 					puddle(p, hp / 19)
 			if b != null:
+				p = bp
 				if b.k == "field":
 					seen_f[b.j * N + b.i] = b
 					var eh: int = absi((i * 73856093) ^ (j * 19349663)) >> 4 & 1023
@@ -493,7 +495,7 @@ func _draw_all() -> void:
 					if kopru_var(b, i, j) >= 1.0:
 						L.append([i + j + 1.55, 34, b, p])
 				else:
-					L.append([i + j + 1.0, 1, b, p])
+					L.append([i + j + (0.98 if o != null else 1.0), 1, b, p])   # kesilecek ağaç, ayrılan yerin önünde
 					if b.k == "pen" and b.done:   # ön çit, içindeki hayvanlardan sonra
 						L.append([i + j + 1.2, 37, b, p])
 	if s != 3 and not lod:   # şifalı ot öbekleri (sifa.gd)
@@ -668,7 +670,10 @@ func _draw_all() -> void:
 				if o.pri:
 					flag(p + Vector2(8, -20))
 			1:
-				draw_bld(o, p, s)
+				if g.yer_agac(o) != null:
+					_yer_ayrildi(o, p)
+				else:
+					draw_bld(o, p, s)
 				if o.k == "fire" and o.done and not g.sonuk():
 					sparks(p, o.i * 1.3 + o.j)
 				if o.done and not lod and (o.k == "hut" or o.k == "fire") and not g.sonuk():
@@ -1001,6 +1006,13 @@ func _set_yeri(p: Vector2) -> void:
 			dia(Game.iso(i + 0.5, j + 0.5), Color(0.55, 0.95, 0.5, 0.42) if kr else Color(0.3, 0.62, 0.95, 0.34))
 	var r: float = Game.Sel.YARICAP * 45.0
 	ring(p, r, r * 0.5)
+
+## ağacı daha kesilmemiş şantiye: yerde çerçeve, arkada kurulacak yapının soluk resmi
+func _yer_ayrildi(b: Dictionary, p: Vector2) -> void:
+	dia(p, Color(0.93, 0.80, 0.48, 0.30))
+	draw_polyline(PackedVector2Array([p + Vector2(0, -16), p + Vector2(32, 0), p + Vector2(0, 16), p + Vector2(-32, 0), p + Vector2(0, -16)]), Color(1.0, 0.88, 0.55, 0.85), 1.6, true)
+	if not Game.WALLS.has(b.k):
+		spr("b_" + b.k, p + Vector2(0, 0 if b.k in ["well", "trap", "forester", "grave", "shaman", "menhir", "tower", "anit"] else 4), 1.0, false, Color(1, 1, 1, 0.62))
 
 ## inşa kipinde seçilen karede binanın yarı saydam hayaleti
 func draw_ghost() -> void:

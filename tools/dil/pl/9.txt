@@ -82,3 +82,5 @@
 3988|Gra nie prosi o dane osobowe nikogo, także dzieci. Nie ma w niej czatu ani reklam. Jedynym zakupem jest pełna wersja gry; płacisz raz.
 3989|Twórca nie ma twoich zapisów gry, więc nie ma czego usuwać. Zakup jest zapisany na twoim koncie Google. Odinstalowanie aplikacji usuwa zapisy z urządzenia; w przeglądarce wystarczy wyczyścić dane witryny.
 3990|Gra nie wysyła zapisów poza urządzenie, więc chronią je zabezpieczenia twojego telefonu. Jeśli udostępnisz kod kopii, odbiorca może otworzyć twoją wioskę.
+3991|Najpierw zetną drzewo, potem zbudują
+3992|Pali się tu drzewo.

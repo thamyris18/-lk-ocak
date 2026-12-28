@@ -1801,9 +1801,9 @@ func _sync_ghost() -> void:
 	var ok := false
 	if single_mode() and g.inb(hv.x, hv.y):
 		if view.mode == "move":
-			ok = view.sel != null and view.sel.has("k") and g.can_place(hv.x, hv.y, view.sel.k)
+			ok = view.sel != null and view.sel.has("k") and g.can_place(hv.x, hv.y, view.sel.k, true)
 		else:
-			ok = g.can_place(hv.x, hv.y, view.mode) and g.afford(view.mode)
+			ok = g.can_place(hv.x, hv.y, view.mode, true) and g.afford(view.mode)
 	ui.set_hint_ok(single_mode() and not mouse_hover and g.inb(hv.x, hv.y), ok)
 
 # ---------------- sürükleyerek yerleştirme (telefon) ----------------
@@ -2547,6 +2547,8 @@ func _peek(p: Vector2) -> String:
 			return "%s\nGüçlendiriliyor: %s" % [bs, Game.BD[b.dg].name.to_lower()]
 		if b.up:
 			return "%s\nYükseltiliyor" % bs
+		if g.yer_agac(b) != null:
+			return "%s\nÖnce ağaç kesilecek, sonra yapı kurulacak" % bs
 		if not b.done:
 			return "%s\nİnşa ediliyor: %%%d" % [bs, mini(99, int(b.prog / g.work_of(b) * 100))]
 		# durum satırı: kuyuda bugün kalan su, tarlada ekin ve verim, ağılda hayvan sayısı
@@ -2629,7 +2631,7 @@ const TEH_SN := 1.5      # tehlike geçince hemen hızlanmasın (gerçek saniye)
 var yav := ""            # şu an neden yavaş: "" değil, "tehlike" ya da "is" (panel açık, yapı kuruluyor)
 var yav_gec := {}        # oyuncunun hız düğmesiyle geçtiği nedenler; neden bitince unutulur
 var teh_t := 0.0
-var akis := 3.0          # oyunun şimdiki akışı (yumuşak geçer)
+var akis := 1.0          # oyunun şimdiki akışı (yumuşak geçer)
 
 func _hiz_tick(dt: float) -> void:
 	var ned := []

@@ -405,8 +405,9 @@ var t := 0.0
 var day := 0
 var st := {}
 var want := {}
-const HIZLI := 3                   # olağan akış: gün 90 saniye sürer; 1× (gün 4,5 dakika) iş yaparken ve bakarken
-var speed := HIZLI                 # oyuncunun seçtiği hız: 0 durur, 1, 3 (kendiliğinden yavaşlama main.gd'de)
+const HIZLI := 3                   # hızlı akış: gün 90 saniye sürer; 1× (gün 4,5 dakika) iş yaparken ve bakarken
+const BASLA_HIZ := 1               # yeni oyun bu hızla başlar; 3×'e oyuncu kendi geçer
+var speed := BASLA_HIZ                 # oyuncunun seçtiği hız: 0 durur, 1, 3 (kendiliğinden yavaşlama main.gd'de)
 var an_k := 1.0                    # hızlı akışta iş devinimi (balta, çapa, halay) bu katla yavaşlar (pervaneye dönmesin)
 var akis := 1.0                    # oyunun şimdiki akışı (1× ya da 3×; main._hiz_tick): bacaklar gerçekte gidilen hıza uyar
 var eg_t := 0.0                    # eğlence saati (an_k ile akar): hızlı akışta halay koşuya dönmesin
@@ -2400,7 +2401,7 @@ func fresh_game() -> void:
 	_reset_p4()
 	_reset_p5()
 	_reset_p6()
-	speed = HIZLI
+	speed = BASLA_HIZ
 	name_idx = 0
 	ad_k = {}
 	alis = -1.0
@@ -2603,11 +2604,49 @@ func add_bld(k: String, i: int, j: int, done: bool) -> Dictionary:
 		fg_next += 1
 	bld.append(b)
 	bld_at[j * N + i] = b
+	yer_ac(b)
 	cell_dirty(i, j)
 	_fr_day = -1   # şenlik dans yerleri yeniden hesaplansın
 	if k == "forester" and done:
 		Orm.kur(self)
 	return b
+
+# ---------------- ağaçlı kareye kurma ----------------
+## Oyuncu yapıyı ağacın üstüne koyabilir: yer ayrılır, ağaç durur (res_at), köylüler önce onu keser (try_build "gather" işi verir),
+## kesilince kütük yapının altında kalır (fres; tarladaki gibi) ve kurma başlar. Yapı kalkınca kütük geri gelir, yeniden büyür.
+static func kesilir(o) -> bool:
+	return o != null and o.k == "tree" and o.get("burn", 0.0) <= 0.0
+
+## kurulacak yapının yerinde duran ağaç (yoksa null)
+func yer_agac(b: Dictionary) -> Variant:
+	if b.done or b.k == "field" or b.k == "kopru" or b.k == "iskele":
+		return null
+	var o = res_at[b.j * N + b.i]
+	return o if o != null and o.k == "tree" and o.amt > 0 else null
+
+## yapının yerinde yalnız kütük kaldıysa kaldırır
+func yer_ac(b: Dictionary) -> void:
+	if b.k == "field" or b.k == "kopru" or b.k == "iskele":
+		return
+	var o = res_at[b.j * N + b.i]
+	if o != null and o.k == "tree" and o.amt <= 0:
+		_bury_res(b.j * N + b.i)
+
+## yapı kalktı ya da taşındı: kesilmemiş ağacın önceliği düşer
+func _agac_birak(q: int) -> void:
+	var o = res_at[q]
+	if o != null and o.k == "tree":
+		o.pri = false
+		_pri_t = -99.0
+
+## yeni konan ya da taşınan yapının yerindeki ağaç öne alınır; true: önce kesilecek
+func _once_kes(b: Dictionary) -> bool:
+	var o = yer_agac(b)
+	if o == null:
+		return false
+	o.pri = true
+	_pri_t = -99.0
+	return true
 
 # ---------------- tarla: boyunu oyuncu çizer ----------------
 ## Oyuncu dikdörtgen çizer; içi 2×2 (tek sayıda kenarda 3) karelik parsellere bölünür. Her parsel bld içinde ayrı
@@ -3876,6 +3915,9 @@ func try_build(v: Dictionary) -> bool:
 	var acik := []
 	for b in bld:
 		if acik_is(b):
+			var ag = yer_agac(b)
+			if ag != null and (ag.cl >= 2 or ag.bad >= t or ag.get("burn", 0.0) > 0.0):
+				continue   # ağacını kesenler var (ya da yanıyor, ulaşılamıyor): sıradaki şantiyeye bakılsın
 			acik.append(b)
 	if acik.is_empty():
 		return false
@@ -3886,9 +3928,16 @@ func try_build(v: Dictionary) -> bool:
 	var open := acik.filter(func(b): return kim.reduce(func(t, q): return t + (1 if is_same(q, b) else 0), 0) < (3 if b.pri else (1 if WALLS.has(b.k) and b.done else 2)))
 	open.sort_custom(func(a, b): return (-1e4 if a.pri else 0.0) + d2(a.i, a.j, v.x, v.y) < (-1e4 if b.pri else 0.0) + d2(b.i, b.j, v.x, v.y))
 	for b in open.slice(0, 3):   # ulaşılamayan bir şantiye ötekileri durdurmasın
+		var ag = yer_agac(b)
 		if Kop.git(self, v, b) if (b.k == "kopru" or b.k == "iskele") else go_to(v, b.i, b.j):
+			if ag != null:   # önce yerindeki ağaç kesilir
+				ag.cl += 1
+				v.job = {"type": "gather", "node": ag, "ph": "go", "yn": _yanina(v, ag)}
+				return true
 			v.job = {"type": "build", "b": b, "ph": "go"}
 			return true
+		if ag != null:
+			ag.bad = t + 20.0
 	return false
 
 func try_gather(v: Dictionary, kinds: Array) -> bool:
@@ -4688,6 +4737,9 @@ func update_v(v: Dictionary, dt: float) -> void:
 					if nd.amt <= 0:
 						nd.rg = 0
 						nd.pri = false
+						var yb = bld_at[nd.j * N + nd.i]
+						if yb != null:
+							yer_ac(yb)   # ağacın yerine yapı kurulacak: yer açıldı
 					release(v)
 					xp_sefer(v, KIND_SKILL[nd.k], float(j.get("r", 1.0)))
 					if n > 0:
@@ -4707,7 +4759,7 @@ func update_v(v: Dictionary, dt: float) -> void:
 				v.cool = 0.2
 		"build":
 			var b = j.b
-			if not acik_is(b) or not bld.has(b):
+			if not acik_is(b) or not bld.has(b) or yer_agac(b) != null:
 				v.job = null
 				return
 			if j.ph == "go":
@@ -6076,14 +6128,15 @@ func update_wolves(dt: float) -> void:
 
 
 # ---------------- inşa ----------------
-func can_place(i: int, j: int, k := "") -> bool:
+## agac: ağaçlı kare de olur (oyuncu koyarken: önce ağaç kesilir). Kendi yer arayanlar (fidan, ipucu yeri) boş kare ister
+func can_place(i: int, j: int, k := "", agac := false) -> bool:
 	if k == "kopru":
 		return not Kop.bul(self, i, j).is_empty()
 	if k == "iskele":
 		return not Isk.bul(self, i, j).is_empty()
 	if k == "kapi" and Kapi.donusur(self, i, j):
 		return true
-	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and not Saga.iz_yakin(self, i, j) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and res_at[j * N + i] == null and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
+	return inb(i, j) and (seen.size() != N * N or seen[j * N + i] == 1) and not spec_at.has(j * N + i) and not Saga.iz_yakin(self, i, j) and (tribes.is_empty() or not tribe_near(i, j)) and T(i, j).t != "w" and not T(i, j).get("hl", false) and (res_at[j * N + i] == null or (agac and kesilir(res_at[j * N + i]))) and bld_at[j * N + i] == null and (k != "fish" or near_water(i, j))
 
 ## yer neden uygun değil: oyuncuya tek cümle
 func place_why(i: int, j: int, k := "") -> String:
@@ -6102,9 +6155,9 @@ func place_why(i: int, j: int, k := "") -> String:
 		return "Kayalık tepeye inşa edilemez."
 	if bld_at[q] != null:
 		return "Burada zaten bir yapı var."
-	if res_at[q] != null:
+	if res_at[q] != null and not kesilir(res_at[q]):
 		var o = res_at[q]
-		return {"tree": "Burada ağaç var: önce kesilmeli.", "rock": "Burada kaya var: önce kırılmalı.", "bush": "Burada çalı var: önce toplanmalı."}.get(o.k, "Burası dolu.")
+		return {"tree": "Burada ağaç yanıyor.", "rock": "Burada kaya var: önce kırılmalı.", "bush": "Burada çalı var: önce toplanmalı."}.get(o.k, "Burası dolu.")
 	if spec_at.has(q):
 		return "Burası özel bir yer: üstüne inşa edilemez."
 	if Saga.iz_yakin(self, i, j):
@@ -6120,7 +6173,7 @@ func afford(k: String) -> bool:
 	return st.w >= c.w and st.s >= c.s and int(st.get("tn", 0)) >= int(c.get("tn", 0))
 
 func place(k: String, i: int, j: int) -> Variant:
-	if not can_place(i, j, k):
+	if not can_place(i, j, k, true):
 		if (WALLS.has(k) or k == "road") and inb(i, j) and bld_at[j * N + i] != null and bld_at[j * N + i].k == k:
 			return null
 		toast.emit(place_why(i, j, k), false)
@@ -6138,8 +6191,12 @@ func place(k: String, i: int, j: int) -> Variant:
 		var ib := Isk.bul(self, i, j)
 		return Isk.ekle(self, ib.i, ib.j, ib.w, ib.h, ib.yon, ib.ky, false)
 	if k == "kapi":
-		return Kapi.kur(self, i, j)
+		var kb := Kapi.kur(self, i, j)
+		_once_kes(kb)
+		return kb
 	var b := add_bld(k, i, j, false)
+	if _once_kes(b) and k != "road" and not WALLS.has(k):
+		toast.emit("Önce ağaç kesilecek, sonra yapı kurulacak", false)
 	if k == "odunluk" and count("odunluk") == 0:
 		b.pri = true   # ilk odunluk öncelikli: kış yakacaksız geçmez
 	if k != "field" and k != "road" and not WALLS.has(k):
@@ -7579,6 +7636,8 @@ func remove_bld(b: Dictionary) -> void:
 	for c in bld_cells(b):
 		bld_at[c.y * N + c.x] = null
 		_unbury_res(c.y * N + c.x)
+		if not b.done:
+			_agac_birak(c.y * N + c.x)
 		cell_dirty(c.x, c.y)
 	for v in vil:
 		var j = v.job
@@ -7881,11 +7940,13 @@ func demolish(b: Dictionary, yere := false) -> void:
 	jobs_changed.emit()
 
 func move_bld(b: Dictionary, i: int, j: int) -> bool:
-	if not can_place(i, j, b.k):
+	if not can_place(i, j, b.k, true):
 		toast.emit("Balıkçı kulübesi su kenarına kurulmalı." if b.k == "fish" and inb(i, j) and not near_water(i, j) else "Buraya taşınamaz.", false)
 		return false
 	_fr_day = -1
 	bld_at[b.j * N + b.i] = null
+	_unbury_res(b.j * N + b.i)   # eski yerin kütüğü geri gelir
+	_agac_birak(b.j * N + b.i)
 	cell_dirty(b.i, b.j)
 	for v in vil:
 		var jb = v.job
@@ -7911,6 +7972,8 @@ func move_bld(b: Dictionary, i: int, j: int) -> bool:
 	b.prog = 0.0
 	b.stage = "empty"
 	b.g = 0.0
+	yer_ac(b)
+	_once_kes(b)
 	for a in wild:
 		if a.pen == b:
 			a.x = i + 0.5

@@ -16,6 +16,8 @@ static func yaz(p: String, metin: String) -> bool:
 	if ok:   # disk dolunca yazma yarım kalabilir: gerçekten hepsi yazıldı mı
 		var r := FileAccess.open(tmp, FileAccess.READ)
 		ok = r != null and r.get_length() == veri.size()
+		if r != null:
+			r.close()   # Windows açık dosyanın adını değiştirmez: kapanmazsa kayıt yazılamıyordu
 	if not ok:
 		DirAccess.remove_absolute(tmp)
 		return false

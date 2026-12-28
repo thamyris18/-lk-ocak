@@ -70,6 +70,12 @@ func _init():
 		_mallar(okz)
 		_bitir(okz)
 		return
+	if "agac" in OS.get_cmdline_user_args():   # ağaçlı kareye kurma, 1× başlangıç
+		seed(1)
+		var oka := []
+		_agacli(oka)
+		_bitir(oka)
+		return
 	if "yikim" in OS.get_cmdline_user_args():   # yalnız yıkma denetimleri (-- yikim)
 		seed(1)
 		var oky := []
@@ -87,6 +93,7 @@ func _init():
 		_ekmek(ok)
 		_mallar(ok)
 		_yikim(ok)
+		_agacli(ok)
 		_kucuk(ok)
 		_kopru(ok)
 		_oyun_ezgi(ok)
@@ -868,10 +875,10 @@ func _init():
 	ok.append(["değişen hedef sabit hedefle çakışmaz", not r3.quests.any(func(r3q): return r3._goal_clash().has(r3._quest_key(r3q)))])
 	var r3t = null
 	for r3o in r3.res:
-		if r3o.k == "tree" and r3.is_seen(r3o.i, r3o.j):
+		if r3o.k == "rock" and r3.is_seen(r3o.i, r3o.j) and not r3.T(r3o.i, r3o.j).get("hl", false):
 			r3t = r3o
 			break
-	ok.append(["kurulamayan yerde neden yazar", r3t == null or r3.place_why(r3t.i, r3t.j, "hut").begins_with("Burada ağaç")])
+	ok.append(["kurulamayan yerde neden yazar", r3t == null or r3.place_why(r3t.i, r3t.j, "hut").begins_with("Burada kaya")])
 	# çocuklar yetişkinlerden çok olmaz
 	for r3k in 6:
 		r3.add_vil(Game.N / 2 + 0.5, Game.N / 2 + 1.5, true)
@@ -2771,6 +2778,101 @@ func _mallar(ok: Array) -> void:
 	ok.append(["eski kayıt açılır: kule oklu, külçe payı var", g3.load_data(dd) and g3.bld.any(func(b): return b.k == "tower" and b.ok == Game.KuleOk.YER) and g3.st.bk == 4 and g3.tq == 3.0])
 
 ## Yıkma, duvar güçlendirme, tarla küçültme (yikim.gd)
+## ocağa yakın, görülen, üstüne kurulabilen ağaç
+func _yakin_agac(g: Game) -> Dictionary:
+	var c := Vector2(g.fire().i, g.fire().j)
+	var best := {}
+	for o in g.res:
+		if o.k == "tree" and o.amt > 0 and g.can_place(o.i, o.j, "hut", true) and Vector2(o.i, o.j).distance_to(c) > 3.5 and (best.is_empty() or Vector2(o.i, o.j).distance_to(c) < Vector2(best.i, best.j).distance_to(c)):
+			best = o
+	return best
+
+func _agacli(ok: Array) -> void:
+	var g := Game.new()
+	g.seed_override = 4242
+	g.fresh_game()
+	ok.append(["yeni oyun 1× hızla başlar", g.speed == 1])
+	g.tut = -1
+	g.st.w = 200
+	g.st.s = 100
+	var o := _yakin_agac(g)
+	ok.append(["yakında üstüne kurulabilecek ağaç var", not o.is_empty()])
+	if o.is_empty():
+		return
+	var q: int = o.j * Game.N + o.i
+	ok.append(["yer arayanlar (fidan, ipucu) ağaçlı kareyi boş saymaz", not g.can_place(o.i, o.j, "hut")])
+	var tas := [0, 0, 0]
+	for r in g.res:
+		if r.k != "tree" and r.amt > 0 and g.can_place(r.i, r.j, "hut", true):
+			tas[0 if r.k == "rock" else 1] += 1
+	for j in Game.N:
+		for i in Game.N:
+			if g.T(i, j).t == "w" and g.can_place(i, j, "hut", true):
+				tas[2] += 1
+	ok.append(["kayaya, çalıya ve suya kurulmaz %s" % [tas], tas == [0, 0, 0]])
+	o.burn = 5.0
+	ok.append(["yanan ağacın yerine kurulmaz, nedeni yazar", not g.can_place(o.i, o.j, "hut", true) and "yanıyor" in g.place_why(o.i, o.j, "hut")])
+	o.erase("burn")
+	# iptal: ağaç yerinde kalır, malzeme döner
+	var w0: int = g.st.w
+	var b0 = g.place("hut", o.i, o.j)
+	ok.append(["ağacın üstüne konur, ağaç durur", b0 != null and g.bld_at[q] == b0 and g.res_at[q] == o and o.amt > 0 and o.pri and not b0.done])
+	if b0 == null:
+		return
+	g.demolish(b0)
+	ok.append(["vazgeçince ağaç yerinde kalır, malzeme döner", g.bld_at[q] == null and g.res_at[q] == o and o.amt > 0 and not o.pri and int(g.st.w) == w0])
+	# kesmeden kaydet, aç
+	var b = g.place("hut", o.i, o.j)
+	var y = _geri(g)
+	ok.append(["kesilmeden kaydedilen şantiye açılınca ağaç da durur", y.bld_at[q] != null and not y.bld_at[q].done and y.res_at[q] != null and y.res_at[q].amt == o.amt and y.yer_agac(y.bld_at[q]) != null])
+	# köy kendi yapsın
+	g.raid_at = 9999
+	g.prio.build = 2
+	var erken := false
+	var kesen := 0
+	var acildi := -1.0
+	var t0: float = g.t
+	for n in 24000:
+		g.st.f = 200
+		g.st.wa = 100
+		g.wolves = []
+		g.event = null
+		g.update(0.1)
+		if g.res_at[q] != null:
+			erken = erken or b.prog > 0.0
+			kesen = maxi(kesen, g.vil.filter(func(v): return v.job != null and v.job.type == "gather" and is_same(v.job.node, o)).size())
+		elif acildi < 0.0:
+			acildi = g.t - t0
+		if b.done:
+			break
+	ok.append(["önce ağaç kesilir, kesilmeden kurma başlamaz (kesen en çok %d)" % kesen, not erken and kesen >= 1 and kesen <= 2 and acildi >= 0.0])
+	ok.append(["sonra yapı biter (ağaç %.0f sn, yapı %.0f sn)" % [acildi, g.t - t0], b.done and g.res_at[q] == null and o.amt == 0 and o.has("fld")])
+	# bitmiş yapı: kütük altında kalır, yeniden büyümez, kayıttan sonra da
+	y = _geri(g)
+	for n in 30:
+		y.Orm.gun(y)
+	ok.append(["kayıttan sonra da kütük yapının altında, büyümez", y.bld_at[q] != null and y.bld_at[q].done and y.res_at[q] == null and y.fres.has(q) and y.fres[q].amt == 0])
+	# taşıma: ağaçlı yere
+	var o2 := _yakin_agac(g)
+	var q2: int = o2.j * Game.N + o2.i
+	ok.append(["yapı ağaçlı yere taşınır, eski yerin kütüğü geri gelir", g.move_bld(b, o2.i, o2.j) and g.bld_at[q2] == b and g.res_at[q2] == o2 and o2.pri and g.yer_agac(b) == o2 and g.res_at[q] == o and not o.has("fld")])
+	# kütük kalmış yer: beklemeden kurulur
+	g.demolish(b)
+	var b3 = g.place("well", o.i, o.j)
+	ok.append(["kütüğün üstüne konunca kütük hemen kalkar", b3 != null and g.res_at[q] == null and g.yer_agac(b3) == null])
+	g.remove_bld(b3)
+	ok.append(["yapı kalkınca kütük geri gelir", g.res_at[q] == o and not o.has("fld")])
+	# çit ve patika
+	var o4 := _yakin_agac(g)
+	var b4 = g.place("fence", o4.i, o4.j) if g.can_place(o4.i, o4.j, "fence", true) else null
+	ok.append(["çit de ağaçlı kareye çizilir", b4 != null and g.yer_agac(b4) == o4])
+	# yanan ağaç kül olunca yer açılır
+	if b4 != null:
+		o4.amt = 0
+		o4.burnt = true
+		g.yer_ac(b4)
+		ok.append(["ağaç yanıp bittiyse yer açılır", g.res_at[o4.j * Game.N + o4.i] == null])
+
 func _yikim(ok: Array) -> void:
 	var Y = Game.Yik
 	var g := Game.new()

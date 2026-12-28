@@ -20,7 +20,7 @@ var tsea: Label
 var dur_b: Button        # duraklat / sürdür
 var hiz_b: Button        # 1× ile 3× arasında geçer; kendiliğinden yavaşlayınca turuncu 1× yazar
 var yav_im: Control      # hız düğmesindeki "yavaşladı" işareti
-var son_hiz := Game.HIZLI   # duraklatmadan önceki hız
+var son_hiz := Game.BASLA_HIZ   # duraklatmadan önceki hız
 var ust_rh: HBoxContainer
 const Yazi := preload("res://scripts/yazi.gd")
 var yazi_boy: RefCounted   # yazı boyu ayarı
@@ -195,7 +195,7 @@ func _ready() -> void:
 			return
 		g.speed = son_hiz if g.speed == 0 else 0
 		_sync_speed())
-	hiz_b = _button("3×")
+	hiz_b = _button("1×")
 	hiz_b.tooltip_text = "Hız"
 	hiz_b.add_theme_font_size_override("font_size", 18)
 	yav_im = Yavas.new()
@@ -2292,6 +2292,8 @@ func _card() -> void:
 			d = "Yükseltiliyor: %s · %%%d" % [Game.UPG[b.k].name, int(b.uprog / Game.UPG[b.k].work * 100)]
 		elif b.k == "field":
 			d = _field_line(b)
+		elif g.yer_agac(b) != null:
+			d = "Önce ağaç kesilecek, sonra yapı kurulacak" + (" · öncelikli" if b.pri else "")
 		elif not b.done:
 			d = "%s: %%%d%s" % ["Taşınıyor" if b.get("moved", false) else "İnşa ediliyor", mini(99, int(b.prog / g.work_of(b) * 100)), " · öncelikli" if b.pri else ""]
 		elif b.k == "hut":
@@ -5543,7 +5545,7 @@ func _kab_show(k: String) -> void:
 func modal_open() -> bool:
 	return (tamp != null and tamp.kutu.visible) or (dilp != null and dilp.kutu.visible) or (onay_box != null and onay_box.visible) or (ilk_box != null and ilk_box.visible) or (yol_box != null and yol_box.visible) or (oyk != null and (oyk.kutu.visible or (oyk.ad_kutu != null and oyk.ad_kutu.visible))) or (depo_box != null and depo_box.visible) or (hak_box != null and hak_box.visible) or (sef_box != null and sef_box.visible) or (nasil_box != null and nasil_box.visible) or (sinav_box != null and sinav_box.visible) or (tree != null and tree.visible) or acilis_acik() or (age_box != null and age_box.visible) or (ev_box != null and (ev_box.visible or back_box.visible or win_box.visible)) or (newg != null and newg.visible) or (menu_box != null and (menu_box.visible or slot_box.visible or bak_box.visible or cfg_box.visible or stat_box.visible or vlog_box.visible))
 
-var back_speed := Game.HIZLI
+var back_speed := Game.BASLA_HIZ
 func show_back(_head: String) -> void:
 	if g.event != null or acilis_acik():
 		return   # bekleyen olay penceresi açılacak ya da açılış ekranı zaten özetliyor; iki pencere üst üste binmesin

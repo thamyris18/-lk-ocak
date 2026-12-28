@@ -82,3 +82,5 @@
 3988|Permainan ini tidak meminta data pribadi siapa pun, termasuk anak-anak. Tidak ada obrolan dan iklan. Satu-satunya pembelian adalah versi lengkap permainan; bayar sekali saja.
 3989|Simpananmu tidak ada pada pengembang, jadi tidak ada yang perlu dihapus. Catatan pembelianmu ada di akun Google. Mencopot aplikasi menghapus simpanan di perangkatmu; di peramban, cukup hapus data situs.
 3990|Karena permainan tidak mengirim simpananmu keluar dari perangkat, simpanan dilindungi keamanan ponselmu sendiri. Jika kamu membagikan kode cadangan, penerimanya bisa membuka desamu.
+3991|Pohon ditebang dulu, lalu bangunan didirikan
+3992|Ada pohon terbakar di sini.

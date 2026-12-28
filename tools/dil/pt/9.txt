@@ -82,3 +82,5 @@
 3988|O jogo não pede informações pessoais a ninguém, nem a crianças. Não tem chat nem anúncios. A única compra é a versão completa do jogo; você paga uma vez.
 3989|Seus jogos salvos não ficam com o desenvolvedor, então não há nada para apagar. Sua compra fica registrada na sua conta do Google. Desinstalar o aplicativo apaga os jogos salvos do aparelho; no navegador, basta limpar os dados do site.
 3990|Como o jogo não envia seus jogos salvos para fora do aparelho, eles são protegidos pela segurança do seu próprio telefone. Se você compartilhar seu código de backup, quem o receber poderá abrir sua aldeia.
+3991|Primeiro corta-se a árvore, depois constrói-se
+3992|Há uma árvore a arder aqui.
