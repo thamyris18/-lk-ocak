@@ -1803,6 +1803,17 @@ func yon_of(v: Dictionary, p: Vector2, kind: String) -> int:
 	_yonler[id] = y
 	return y
 
+## bir bacak döngüsünde ayağın gövdeye göre alacağı yol (Game.adimla'nın yazdığı `adb`, yandan gidişe göredir).
+## Önden ve arkadan çizimde ileri yön ekranda kısalır (Rig._iz) ve yol yöne göre değişir: ayak yine yere uysun.
+static func adim_boyu(o: Dictionary, d: Vector2) -> float:
+	var al: float = o.get("adb", 30.0)
+	if d.length_squared() < 0.01 or yon_bul(d) == 0:
+		return al
+	var a := d.x / 32.0
+	var b := d.y / 16.0
+	var kare := sqrt((a * a + b * b) * 0.5)
+	return al * clampf((absf(d.x) * 0.616 + absf(d.y) * 0.268) / 0.451 / (kare * Game.KARE_PX), 0.6, 1.2)
+
 ## ekrandaki gidiş yönü -> 1 önden, -1 arkadan, 0 yandan
 static func yon_bul(d: Vector2) -> int:
 	return 0 if absf(d.y) <= absf(d.x) * 0.25 else (1 if d.y > 0.0 else -1)
@@ -1867,7 +1878,12 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	var faz: float = float(v.get("af", 0.0)) if yol else -1.0
 	if kind == "sabanla":   # tarlada adım adım: bacaklar gerçekten alınan yola göre
 		faz = fposmod(yol_say(-7000 - int(v.id), p, 29.5) / 29.5 * TAU, TAU)
-	var P := Rig.pose(kind, t, faz, float(v.get("ks", 0.0)) if yol else 0.0)
+	var ab := 30.0
+	if kind == "sabanla":
+		ab = 29.5
+	elif yol:
+		ab = adim_boyu(v, Game.iso_v(v.path[0]) - p) / (0.54 + 0.32 * float(v.grow) if v.child else 1.0)
+	var P := Rig.pose(kind, t, faz, float(v.get("ks", 0.0)) if yol else 0.0, ab)
 	if not rp[2] and kind in ["carry", "carryb", "spear", "elder"]:
 		# durarken yük taşıyan: bacaklar dik
 		P.thn = 0.04
@@ -2511,7 +2527,8 @@ func draw_raider(w: Dictionary, p: Vector2) -> void:
 			kind = "spear"
 	else:
 		t = rt + no * 0.37
-	var P := Rig.pose(kind, t, float(w.get("af", 0.0)) if yol else -1.0, float(w.get("ks", 0.0)) if yol else 0.0)
+	var P := Rig.pose(kind, t, float(w.get("af", 0.0)) if yol else -1.0, float(w.get("ks", 0.0)) if yol else 0.0,
+		adim_boyu(w, d) / (1.2 if reis else 1.03 + 0.03 * (no * 5 % 3)) if yol else 30.0)
 	if reis:
 		if kind == "vur":
 			esya = "reis_baltav"
@@ -3267,7 +3284,7 @@ func draw_caravan(c: Dictionary, p: Vector2) -> void:
 		var n: int = e[1]
 		var r: Vector2 = on if n == 0 else arka
 		ellipse(r + Vector2(1, 1), 8, 3, SHADOW)
-		var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", rt + n * 0.4, fposmod(float(c.get("af", 0.0)) + n * 1.9, TAU) if go else -1.0, float(c.get("ks", 0.0)))
+		var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", rt + n * 0.4, fposmod(float(c.get("af", 0.0)) + n * 1.9, TAU) if go else -1.0, float(c.get("ks", 0.0)), adim_boyu(c, v))
 		Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 4 + n + int(c.no) % 3), P, r, float(dx), 1.0, Color(1, 1, 1, _al), "staff" if n == 0 else "b_wood", float(P.tool), {"yon": yon_bul(v) if go else 0})
 
 func _look(cl: String, n: int) -> String:
@@ -3334,7 +3351,7 @@ func draw_trw(n: int, p: Vector2) -> void:
 		draw_polyline(pts, Color(0.42, 0.31, 0.18, a), 0.45, true)
 		return
 	ellipse(p + Vector2(1, 1), 8, 3, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
-	var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", rt + n * 0.4, fposmod(float(w.get("af", 0.0)) + n * 1.9, TAU) if go else -1.0, float(w.get("ks", 0.0)))
+	var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", rt + n * 0.4, fposmod(float(w.get("af", 0.0)) + n * 1.9, TAU) if go else -1.0, float(w.get("ks", 0.0)), adim_boyu(w, v))
 	Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 7 if n == 0 else 5), P, p, float(dx), 1.0, Color(1, 1, 1, a), "staff" if n == 0 else "b_wood", float(P.tool), {"yon": yon_bul(v) if go else 0})
 
 

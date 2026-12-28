@@ -43,7 +43,8 @@ func check_pos(kind: String, o: Dictionary, land_only: bool) -> void:
 		return
 	if land_only and g.T(i, j).t == "w":
 		var jb = o.get("job")
-		note(kind + ": suyun üstünde", "%s %.2f,%.2f tx=%s wp=%d iş=%s" % [o.get("t", o.get("kind", o.get("name", ""))), x, y, str(o.get("tx")), o.get("wp", []).size(), (jb.type + "/" + str(jb.get("ph", ""))) if jb != null else "-"])
+		var yo = o.path if o.get("path") is Array else o.get("wp")   # köylüde wp silahtır, yol değil
+		note(kind + ": suyun üstünde", "%s %.2f,%.2f tx=%s yol=%s iş=%s" % [o.get("t", o.get("kind", o.get("name", ""))), x, y, str(o.get("tx")), str(yo).left(60) if yo is Array else "-", (jb.type + "/" + str(jb.get("ph", ""))) if jb != null else "-"])
 	var b = g.bld_at[j * Game.N + i]
 	if not (kind in ["köylü", "akıncı", "kurt", "ayı"]) and b != null and b.done and not (b.k in ["field", "road", "trap", "pen"]) and not Game.WALLS.has(b.k):
 		if o.get("pen") == null:
@@ -123,14 +124,15 @@ func run_map(mt: String, sd: int, df: int) -> void:
 			break
 	print("%s/%d/%d: gün %d, köylü %d, geyik %d, yabani %d" % [mt, sd, df, g.day, g.vil.size(), g.deer.size(), g.wild.size()])
 
-## -- 0 ya da -- 1: oyunların yalnız bir yarısı (iki parça yan yana koşsun)
+## -- 0 ya da -- 1: oyunların yalnız bir yarısı; -- tek <0-9>: tek oyun (on parça yan yana koşabilir)
 func _init() -> void:
 	var yari := OS.get_cmdline_user_args()
 	var sd := 1000
 	for mt in Game.MAPS:
 		for k in 2:
 			sd += 17
-			if yari.is_empty() or int(yari[0]) == k:
+			var no := (sd - 1017) / 17
+			if yari.is_empty() or (int(yari[1]) == no if yari[0] == "tek" else int(yari[0]) == k):
 				run_map(mt, sd, 1 + k % 2)
 	print("---- ihlaller ----")
 	if bad.is_empty():

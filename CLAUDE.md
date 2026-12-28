@@ -320,3 +320,11 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - `g.yer_agac(b)`: şantiyedeki kesilmemiş ağaç. Çizim o sürede `_yer_ayrildi` (çerçeve + soluk yapı resmi). `can_place(i, j, k, true)` ağaçlı kareyi kabul eder; kendi yer arayan kod (fidan, hayaletin ilk yeri) dördüncü değeri VERMEZ, boş kare arar.
 - Yapı kalkınca ya da taşınınca kütük geri gelir. Kayda yeni alan girmez: açılışta `add_bld` → `yer_ac` kütüğü yeniden gömer.
 - Sınama: `fix_test.gd -- agac`. Çeviri 3991–3992. Python yoksa sözlük `.br` dosyalarının sonuna Node ile satır eklenebilir (bütün dillerde satır sayısı aynı kalmalı).
+
+## Yürüyüş: ayak yere basınca kaymaz (28 Aralık, kullanıcı istedi)
+- **Belirti → neden:** ayaklar yerde kayıyordu. Bacak açıları sinüstü, gidilen yola bağlı değildi; üstelik `devir` döngüyü sınırladığı için 1×'te bile adım yola yetişmiyordu (yolun 77 pikselinin 66'sı).
+- **Kural:** önce ayağın yeri, sonra açı. `Game.adimla` bir döngüde alınan yolu `o.adb`'ye yazar, `world_view.adim_boyu(o, d)` onu görünüşe (yan/ön/arka) çevirir, `Rig._adim` basan ayağı o kadar geri götürür, diz ve kalça `_iki_kemik` ile bulunur. Yeni yürüyen kişi çizerken `Rig.pose(..., faz, kos, boy)`'a `adim_boyu / çizim boyu` ver.
+- Tam koşu (3×) bilerek eski `_kosu`: denendi, yeni yöntem orada hem çirkin durdu hem daha çok kaydı.
+- Omuz bacaktan `OMUZ_GEC`, dirsek omuzdan `DIRSEK_GEC` kadar geç gelir; omuzlar kalçaya karşı döner (`P.tw`), gövde yaylanır, baş sabit kalır.
+- **Doğrulama:** `yuruyus_test.gd` (~5 sn; kayma payı, eklem sınırı, kare arası sıçrama, bütün duruşlar). Yalnız sayıya güvenme: `foto_yuruyus.gd` ile kareleri yan yana diz, bak (`ESKI=<eski rig.gd>` üstte eskisini gösterir). Yeni duruş ekleyince `T` listesine yaz.
+- **Açık kalan (28 Aralık):** `inv_test` köylü suda ihlalini yazarken çöküp "HİÇ YOK" diyordu, düzeltildi (`-- tek <0-9>` ile on harita yan yana koşar). O koşuda bir kez "köylü suyun üstünde", sonra iki kez "köpek binanın içinde" çıktı, hepsi tek anlık; kıyı haritaları on kez daha koşuldu, yinelenmedi. Nedeni bulunmadı; yine görülürse örnek satırındaki iş ve yola bak.

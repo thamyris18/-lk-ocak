@@ -3638,7 +3638,9 @@ func adimla(o: Dictionary, dt: float, spd: float, k := 1.0) -> void:
 	var ks := clampf((px - 68.0) / 92.0, 0.0, 1.0)
 	ks = move_toward(float(o.get("ks", ks)), ks, dt / a * 3.0)   # yola çıkınca birden sıçramasın
 	o.ks = ks
-	o.af = fposmod(float(o.get("af", 0.0)) + TAU * devir(px, lerpf(30.0, 62.0, ks)) * dt / a, TAU)
+	var f := devir(px, lerpf(30.0, 62.0, ks))
+	o.adb = px * k / maxf(0.2, f)   # bir döngüde ekranda alınan yol: ayak bu kadar geri gider (Rig._adim)
+	o.af = fposmod(float(o.get("af", 0.0)) + TAU * f * dt / a, TAU)
 
 func step_path(o: Dictionary, dt: float, spd: float, k := 1.0) -> bool:
 	if o.path.is_empty():

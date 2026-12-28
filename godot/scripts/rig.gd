@@ -14,11 +14,12 @@ const FARM := 6.4
 const FAR := Color(0.74, 0.72, 0.7)   # arkadaki kol ve bacak biraz koyu
 
 ## faz ve kos: yol alan kişinin bacak döngüsü (Game.adimla): faz radyan, kos 0 yürüyüş – 1 koşu. faz < 0: yerinde, döngü t'den.
-static func pose(kind: String, t: float, faz := -1.0, kos := 0.0) -> Dictionary:
+## boy: bir döngüde yerde alınan yol (kemik ölçüsüyle); basan ayak buna göre geri gider, yerde kaymaz.
+static func pose(kind: String, t: float, faz := -1.0, kos := 0.0, boy := 30.0) -> Dictionary:
 	# açı sözlüğü: lean (gövde), thn/thf (üst bacak: yakın/uzak), knn/knf (diz bükümü), uan/uaf (üst kol),
 	# eln/elf (dirsek bükümü), hd (baş eğimi), hop (zıplama), tool (elde tutulan şeyin açısı, kola göre)
 	var P := {"lean": 0.03, "thn": 0.04, "thf": -0.04, "knn": 0.06, "knf": 0.06, "uan": 0.06, "uaf": -0.04,
-		"eln": 0.18, "elf": 0.18, "hd": 0.0, "hop": 0.0, "tool": 1.4}
+		"eln": 0.18, "elf": 0.18, "hd": 0.0, "hop": 0.0, "tool": 1.4, "tw": 0.0}
 	match kind:
 		"idle":
 			var b := sin(t * 1.6)
@@ -27,20 +28,33 @@ static func pose(kind: String, t: float, faz := -1.0, kos := 0.0) -> Dictionary:
 			P.hd = 0.03 * sin(t * 0.7)
 		"walk", "elder", "carry", "carryb", "spear", "dance", "cek", "sabanla":
 			var ph := t * (5.2 if kind == "elder" else 7.0)
-			if faz >= 0.0 and kind != "dance":
-				ph = faz
-				_adim(P, ph, 0.36 if kind == "elder" else 0.48, kos * (0.35 if kind == "elder" else (0.8 if kind.begins_with("carry") else 1.0)))
+			if kind == "dance":
+				_legs(P, ph, 0.42)
 			else:
-				kos = 0.0
-				_legs(P, ph, 0.3 if kind == "elder" else 0.42)
-			var s := sin(ph)
-			# koşarken dirsekler kırık, kollar bacaklara karşı geniş savrulur, gövde öne yatar, baş ileri bakar
+				if faz >= 0.0:
+					ph = faz
+				else:
+					kos = 0.0
+					boy = 21.0 if kind == "elder" else 27.0
+				_adim(P, ph, boy, 0.25 if kind == "elder" else 0.0)
+				# tam koşuda geniş açılan, topuğu arkaya savrulan adım: orada ayak zaten yola yetişir
+				var ko := 0.0 if kind == "elder" else smoothstep(0.55, 0.95, kos)
+				if ko > 0.0:
+					var Q := P.duplicate()
+					_kosu(Q, ph, kos * (0.8 if kind.begins_with("carry") else 1.0))
+					for q in BACAKLAR:
+						P[q] = lerpf(P[q], Q[q], ko)
+			# kollar bacaklara karşı savrulur; omuz bacaktan, dirsek omuzdan biraz geç gelir (kolun ağırlığı)
+			var s := sin(ph - OMUZ_GEC)
+			var sd := sin(ph - OMUZ_GEC - DIRSEK_GEC)
+			# koşarken dirsekler kırık, kollar geniş savrulur, gövde öne yatar, baş ileri bakar
 			P.uan = lerpf(-0.36 * s, -0.74 * s - 0.08, kos)
 			P.uaf = lerpf(0.36 * s, 0.74 * s - 0.08, kos)
-			P.eln = lerpf(0.28 + 0.22 * maxf(0.0, -s), 1.38 - 0.22 * s, kos)
-			P.elf = lerpf(0.28 + 0.22 * maxf(0.0, s), 1.38 + 0.22 * s, kos)
+			P.eln = lerpf(0.39 - 0.15 * sd, 1.38 - 0.22 * sd, kos)
+			P.elf = lerpf(0.39 + 0.15 * sd, 1.38 + 0.22 * sd, kos)
 			P.lean = 0.07 + 0.13 * kos
 			P.hd = -0.09 * kos
+			P.tw = -0.9 * s   # omuzlar kalçaya karşı döner: yakın bacak öndeyken yakın omuz geride
 			if kind == "elder":
 				P.lean = 0.3
 				P.uan = 0.55
@@ -80,6 +94,13 @@ static func pose(kind: String, t: float, faz := -1.0, kos := 0.0) -> Dictionary:
 				P.elf = 0.5
 				P.hop = absf(sin(ph)) * 2.2
 				P.hd = 0.12 * sin(t * 3.0)
+				P.tw = 0.0
+			if kind in ["carry", "carryb", "cek", "sabanla"]:
+				P.tw *= 0.4   # iki eli dolu: gövde az döner
+			if kind != "dance":   # gövde her adımda hafifçe öne yaylanır, baş yerinde kalır
+				var yay := 0.022 * cos(2.0 * ph)
+				P.lean += yay
+				P.hd -= yay
 		"chop", "mine":
 			# kaldır (yavaş), indir (hızlı), toparlan
 			var u := fmod(t / (0.95 if kind == "chop" else 0.8), 1.0)
@@ -335,9 +356,11 @@ static func _legs(P: Dictionary, ph: float, amp: float) -> void:
 	P.knn = 0.08 + 0.95 * pow(maxf(0.0, cos(ph)), 1.6)
 	P.knf = 0.08 + 0.95 * pow(maxf(0.0, cos(ph + PI)), 1.6)
 
-## yol alırken: adım boyu amp ile, koşuda uzar; öne savrulan bacağın dizi iyice bükülür, iki adım arasında ayaklar yerden kesilir
-static func _adim(P: Dictionary, ph: float, amp: float, kos: float) -> void:
-	var a := amp * (1.0 + 0.70 * kos)
+const BACAKLAR := ["thn", "thf", "knn", "knf", "hop"]
+
+## koşu: bacaklar geniş açılır, öne savrulanın dizi iyice bükülür, iki adım arasında ayaklar yerden kesilir
+static func _kosu(P: Dictionary, ph: float, kos: float) -> void:
+	var a := 0.48 * (1.0 + 0.70 * kos)
 	P.thn = a * sin(ph) + 0.10 * kos
 	P.thf = -a * sin(ph) + 0.10 * kos
 	var kn := 0.08 + 0.20 * kos
@@ -345,12 +368,73 @@ static func _adim(P: Dictionary, ph: float, amp: float, kos: float) -> void:
 	var us := 1.6 - 0.35 * kos
 	P.knn = kn + kk * pow(maxf(0.0, cos(ph + 0.25 * kos)), us)
 	P.knf = kn + kk * pow(maxf(0.0, -cos(ph + 0.25 * kos)), us)
-	if kos > 0.0:
-		var boy := maxf(THIGH * cos(P.thn) + SHIN * cos(P.thn - P.knn), THIGH * cos(P.thf) + SHIN * cos(P.thf - P.knf))
-		P.hop = kos * 0.72 * maxf(0.0, 15.4 - boy)
+	var boy := maxf(THIGH * cos(P.thn) + SHIN * cos(P.thn - P.knn), THIGH * cos(P.thf) + SHIN * cos(P.thf - P.knf))
+	P.hop = kos * 0.72 * maxf(0.0, 15.4 - boy)
+
+const OMUZ_GEC := 0.22     # radyan
+const DIRSEK_GEC := 0.50
+const BASIS_YOL := 17.0   # basan ayağın önden arkaya en çok gidebileceği yol (bacak boyu 16)
+const BASIS_EN_AZ := 0.18  # koşuda bile döngünün en az bu kadarında ayak yerdedir
+
+## döngünün ne kadarında bir ayak yerde: kısa adımda yarısı (yürüyüş), uzadıkça azalır (koşu, iki adım arası havada)
+static func basis(boy: float) -> float:
+	return clampf(BASIS_YOL / maxf(1.0, boy), BASIS_EN_AZ, 0.5)
+
+## yol alırken bacaklar. Önce ayağın yeri bulunur, kalça ve diz açısı ondan hesaplanır (iki kemikli IK):
+## basan ayak gövde ne kadar ilerlerse o kadar geri gider, yani yerde durur; öteki kalkıp öne geçer.
+## Yakın ayak ph = PI/2'de basar. cok: dizler ne kadar kırık (yaşlı).
+static func _adim(P: Dictionary, ph: float, boy: float, cok: float) -> void:
+	var d := basis(boy)
+	var yari := minf(d * boy, BASIS_YOL) * 0.5
+	var kos := clampf((0.5 - d) / 0.26, 0.0, 1.0)
+	var kay := -0.5 * kos          # koşan ayağını gövdesinin altına basar, arkadan iter
+	var uc := yari + absf(kay)
+	var alt := sqrt(BACAK * BACAK - uc * uc) - cok   # iki ayak açıkken kalça alçak, tek ayak üstünde yüksek
+	var u := fposmod(ph / TAU - 0.25, 1.0)
+	var yu := fmod(u, 0.5)
+	var h: float
+	if yu < d:
+		h = alt + (BACAK - 0.1 - cok - alt) * lerpf(1.0, 0.8, kos) * pow(maxf(0.0, sin(PI * yu / d)), 0.7)
+	else:
+		var w := (yu - d) / (0.5 - d)
+		h = alt + 7.0 * (0.5 - d) * 4.0 * w * (1.0 - w)   # iki adım arasında havada
+	var n := _ayak(u, d, yari, kay, h, kos)
+	var f := _ayak(fmod(u + 0.5, 1.0), d, yari, kay, h, kos)
+	P.thn = n.x
+	P.knn = n.y
+	P.thf = f.x
+	P.knf = f.y
+	var iner := maxf(THIGH * cos(n.x) + SHIN * cos(n.x - n.y), THIGH * cos(f.x) + SHIN * cos(f.x - f.y))
+	P.hop = maxf(0.0, h - iner)
+
+const BACAK := 15.6   # kemiklerin toplamından (16) kısa: diz kilitlenmez, açılırken de sıçramaz
+
+## bir ayağın döngüdeki yeri (u: 0 basar, d kalkar) -> [üst bacak açısı, diz bükümü]
+static func _ayak(u: float, d: float, yari: float, kay: float, h: float, kos: float) -> Vector2:
+	var x: float
+	var y := h
+	if u < d:
+		x = yari * (1.0 - 2.0 * u / d)
+	else:
+		var w := (u - d) / (1.0 - d)
+		var m := -minf(2.0 * yari / d * (1.0 - d), 3.0 * yari)   # yerden kalkarken ve basarken hızı yerle aynı
+		var w2 := w * w
+		var w3 := w2 * w
+		x = -yari * (2.0 * w3 - 3.0 * w2 + 1.0) + m * (w3 - 2.0 * w2 + w) + yari * (3.0 * w2 - 2.0 * w3) + m * (w3 - w2)
+		y -= lerpf(2.4, 4.6, kos) * maxf(0.0, sin(PI * pow(w, 0.75)))   # önce topuk kalkar, öne gelirken ayak alçalır
+	return _iki_kemik(x + kay, y)
+
+## kalçaya göre (ileri, aşağı) noktasına basan bacağın açıları; diz hep öne kırılır
+static func _iki_kemik(x: float, y: float) -> Vector2:
+	var u2 := minf(x * x + y * y, BACAK * BACAK)
+	var q := acos(clampf((u2 - THIGH * THIGH - SHIN * SHIN) / (2.0 * THIGH * SHIN), -1.0, 1.0))
+	q = minf(q, DIZ_EN)
+	return Vector2(atan2(x, y) + atan2(SHIN * sin(q), THIGH + SHIN * cos(q)), q)
+
+const DIZ_EN := 2.4   # dizin en çok bükümü
 
 ## iki duruş arası (u 0–1): durup işe başlarken, otururken, kalkarken kol ve bacak bir anda sıçramasın
-const KARIS := ["lean", "thn", "thf", "knn", "knf", "uan", "uaf", "eln", "elf", "hd", "hop", "tool"]
+const KARIS := ["lean", "thn", "thf", "knn", "knf", "uan", "uaf", "eln", "elf", "hd", "hop", "tool", "tw"]
 static func karistir(a: Dictionary, b: Dictionary, u: float) -> void:
 	for q in KARIS:
 		b[q] = lerpf(a[q], b[q], u)
@@ -392,6 +476,8 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: String, P:
 		var o: Vector2 = K[6]
 		sh = hip + o.rotated(lean)
 		shf_ = hip + (o + Vector2(4.0, 0)).rotated(lean)
+	sh.x += float(P.tw)
+	shf_.x -= float(P.tw)
 	var uan: float = P.uan
 	var uaf: float = P.uaf
 	var fan := uan + float(P.eln)
@@ -627,6 +713,9 @@ static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: Strin
 	var gr := atan2(neck.x - hip.x, hip.y - neck.y)
 	var sn: Vector2 = hip + (Y[4] as Vector2).rotated(gr)
 	var sf: Vector2 = hip + (Y[5] as Vector2).rotated(gr)
+	var don := _iz(P.tw, 0, 0, yn)
+	sn += don
+	sf -= don
 	# kollar: omuzdan sarkar, açıları yan duruştaki gibi
 	var uan: float = P.uan
 	var uaf: float = P.uaf
