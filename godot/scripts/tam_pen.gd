@@ -12,6 +12,9 @@ var resim
 var satirlar := []
 var x_b: Button         # sağ üstteki kapatma
 var hazir := false      # köy yeni çağın eşiğinde
+var dokun := 0          # resme art arda dokunuş: KOD_DOKUN olunca inceleme kodu sorulur
+
+const KOD_DOKUN := 7
 
 const ICINDE := [
 	["cag2", "Dört yeni çağ: Orta Taş, Cilalı Taş, Bakır ve Tunç"],
@@ -31,6 +34,13 @@ func _init(u) -> void:
 	x_b = bas.get_parent().get_child(-1)
 	resim = ui._sahne(84)
 	resim.ad = "cag1"
+	resim.mouse_filter = Control.MOUSE_FILTER_PASS
+	resim.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			dokun += 1
+			if dokun >= KOD_DOKUN:
+				dokun = 0
+				kod_sor())
 	m[1].add_child(resim)
 	m[1].move_child(resim, 0)
 	for e in ICINDE:
@@ -69,8 +79,17 @@ func kapat() -> void:
 	if not ui.main.kilitli():
 		kutu.visible = false
 
+## Google'ın inceleme ekibi için (Play Console › Oturum açma bilgileri). Yanlış kodda kutu boş olarak yeniden açılır; yazılar bilerek İngilizce
+func kod_sor() -> void:
+	ui._oyk().sor("Code", "", false, func(s: String):
+		if not ui.main.satin.kod(s):
+			kod_sor.call_deferred())
+	if ui.oyk.ad_yaz != null:
+		ui.oyk.ad_yaz.placeholder_text = "Code"
+
 func ac(esik := false) -> void:
 	hazir = esik
+	dokun = 0
 	yaz()
 	kutu.visible = true
 	ui.ustte(kutu)

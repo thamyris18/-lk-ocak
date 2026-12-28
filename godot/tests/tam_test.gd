@@ -4,6 +4,7 @@ extends SceneTree
 const Kayit := preload("res://scripts/kayit.gd")
 const Game := preload("res://scripts/game.gd")
 const Satin := preload("res://scripts/satin.gd")
+const KOD_OZET := "9bd53fa0241d4d064c2d292fdcb673bfba9c2ae0b036104e405cd76624ef987b"   # SINAMAKOD2
 var ok := []
 var son := ""
 
@@ -41,8 +42,10 @@ func bekle(n := 3) -> void:
 		await process_frame
 
 ## yeni açılış: dosyayı okur, sahte Play'e bağlanır
-func acilis(c: Sahte) -> Node:
+func acilis(c: Sahte, ozet := "") -> Node:
 	var s = Satin.new()
+	if ozet != "":
+		s.ozet = ozet
 	root.add_child(s)
 	s.haber.connect(func(t, _u): son = t)
 	s.kur(true)
@@ -126,6 +129,40 @@ func calis() -> void:
 	s.free()
 	if FileAccess.file_exists(Satin.DOSYA):
 		DirAccess.remove_absolute(Satin.DOSYA)
+	# --- inceleme kodu (Google'ın ekibi satın alamaz) ---
+	c.alinan = []
+	s = acilis(c)
+	ok.append(["inceleme kodu: yanlış ve boş kod açmaz", not s.kod("YANLISKOD2345678") and not s.kod("") and not s.tam and s.sinir() == 1])
+	s.ozet = KOD_OZET
+	son = ""
+	ok.append(["inceleme kodu: doğrusu açar (küçük harf, boşluk, tire fark etmez)", s.kod(" sinama-kod2 ") and s.tam and s.sinir() == 99 and son.begins_with("Tam sürüm açıldı")])
+	s.free()
+	l = []
+	for i in 5:
+		s = acilis(c, KOD_OZET)
+		l.append(s.tam)
+		s.free()
+	ok.append(["inceleme kodu: satın alım olmasa da açık kalır %s" % [l], not false in l])
+	s = acilis(c, "baska")
+	ok.append(["inceleme kodu değişince eski kodla açılan kapanır", not s.tam])
+	s.free()
+	s = acilis(c, KOD_OZET)
+	c.alinan = [p(1, true)]
+	s.bak()
+	s.free()
+	c.alinan = []
+	l = []
+	for i in 3:
+		s = acilis(c, KOD_OZET)
+		l.append(s.tam)
+		s.free()
+	ok.append(["kodla açıkken satın alınırsa satın alım geçerli olur, iadede kilitler %s" % [l], l == [true, true, false]])
+	DirAccess.remove_absolute(Satin.DOSYA)
+	if OS.has_environment("INCELEME_KODU"):   # gerçek kod depoda yok: elde varsa özetle uyuştuğu denenir
+		s = acilis(c)
+		ok.append(["elimizdeki gerçek kod oyundaki özetle uyuşuyor", s.kod(OS.get_environment("INCELEME_KODU"))])
+		s.free()
+		DirAccess.remove_absolute(Satin.DOSYA)
 	# --- oyunda ---
 	root.size = Vector2i(844, 390)
 	var m = load("res://main.tscn").instantiate()
@@ -172,6 +209,29 @@ func calis() -> void:
 	ok.append(["menüde Tam sürüm düğmesi", ui.tam_b.visible])
 	await foto("menu")
 	ui.menu_box.visible = false
+	# inceleme kodu: pencerenin resmine 7 dokunuş
+	ui.show_tam()
+	await bekle(6)
+	for i in 6:
+		await dokun(ui.tamp.resim)
+	ok.append(["6 dokunuş kod sormaz", ui.oyk == null or ui.oyk.ad_kutu == null or not ui.oyk.ad_kutu.visible])
+	await dokun(ui.tamp.resim)
+	await bekle(6)
+	ok.append(["7. dokunuşta kod sorulur", ui.oyk != null and ui.oyk.ad_kutu != null and ui.oyk.ad_kutu.visible])
+	await foto("kod")
+	ui.oyk.ad_yaz.text = "YANLIS"
+	ui.oyk._tamam()
+	await bekle(4)
+	ok.append(["yanlış kodda kutu boş olarak yeniden açılır", ui.oyk.ad_kutu.visible and ui.oyk.ad_yaz.text == "" and not m.satin.tam])
+	m.satin.ozet = KOD_OZET
+	ui.oyk.ad_yaz.text = "SINAMAKOD2"
+	ui.oyk._tamam()
+	await bekle(4)
+	ok.append(["doğru kodda pencereler kapanır, tam sürüm açılır", m.satin.tam and not ui.oyk.ad_kutu.visible and not ui.tamp.kutu.visible and not ui.tam_b.visible and g.cag_sinir == 99])
+	await foto("kod-acildi")
+	m.satin.tam = false
+	m.satin.inceleme = false
+	m._satin_degisti()
 	# tam sürüm köyü, satın alım yok
 	g.age = 2
 	ui.refresh()
@@ -194,6 +254,17 @@ func calis() -> void:
 		print("OK   " if o[1] else "HATA ", o[0])
 	print("sonuç: %d/%d" % [ok.size() - h, ok.size()])
 	quit(1 if h > 0 else 0)
+
+## gerçek dokunuş: fare olayı ekrandan geçer
+func dokun(n: Control) -> void:
+	for b in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = b
+		e.position = n.get_global_rect().get_center()
+		e.global_position = e.position
+		root.push_input(e)
+		await process_frame
 
 func foto(ad: String) -> void:
 	var a := OS.get_cmdline_user_args()

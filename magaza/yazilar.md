@@ -22,7 +22,7 @@ Play Console'da kurulacak ürün (Para kazanma › Ürünler › tek seferlik ü
 https://thamyris18.github.io/-lk-ocak/gizlilik.html
 
 ## Form yanıtları
-- **Uygulama erişimi:** Giriş ya da hesap yok. İkinci çağdan sonrası tek seferlik satın almayla açılır; form açıklama isterse bunu yaz.
+- **Uygulama erişimi:** Giriş ya da hesap yok. İkinci çağdan sonrası tek seferlik satın almayla açılır. Google bunu "kısıtlı erişim: Evet" sayar; inceleme kodu ve kullanım yolu (Menü › Tam sürüm › üstteki resme 7 dokunuş › kod) forma yazılır. Kod bu depoda durmaz (1.10.1 ve sonrası).
 - **Reklamlar:** Hayır.
 - **Veri güvenliği:** Veri toplanıyor ya da paylaşılıyor mu? Geliştirici hiçbir şey toplamaz, ama pakette Google'ın ödeme kitaplığı ve onun internet izni var. Temkinli yanıt: **Finansal bilgiler › Satın alma geçmişi**: toplanıyor, paylaşılmıyor, amaç "uygulama işlevi", aktarımda şifreli. Öteki bütün türler: hayır. (Google'ın bu kitaplık için kesin bir yanıtı bulunamadı; formu doldururken Google'ın güncel yardım metnine bak.)
 - **Hedef yaş:** 13–15, 16–17, 18 ve üzeri. (13 altı seçilirse Google'ın ek aile kuralları başlar.)
