@@ -250,6 +250,14 @@ static func pose(kind: String, t: float, faz := -1.0, kos := 0.0) -> Dictionary:
 				P.eln = 0.95
 				P.uaf = 0.75 - 0.38 * u6
 				P.elf = 0.95
+		"yas":   # mezar başında: eller önde, baş eğik
+			var ys := sin(t * 1.1)
+			P.uan = 0.34
+			P.uaf = 0.30
+			P.eln = 0.62
+			P.elf = 0.66
+			P.lean = 0.10 + 0.01 * ys
+			P.hd = 0.42 + 0.03 * ys
 		"buzbalik":   # buzdaki deliğin başında oturup kısa oltayla bekler; arada oltayı oynatır
 			var oy := 1.0 if fmod(t, 3.4) > 2.5 else 0.0
 			P.thn = 1.45

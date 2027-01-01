@@ -19,7 +19,7 @@ static func mal_yer(g) -> int:
 static func bos(g, r: String) -> int:
 	if SOFRA.has(r):
 		return maxi(0, g.scap() - int(g.st.f) - int(g.st.et) - int(g.st.ke))
-	if r == "w" or r == "s" or r == "ta":
+	if r == "w" or r == "s" or r == "ta" or r == "fi":
 		return maxi(0, g.scap() - int(g.st[r]))
 	if MAL.has(r):
 		return maxi(0, mal_yer(g) - int(g.st[r]))

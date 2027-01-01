@@ -15,6 +15,10 @@ const L := {
 		"d": "Çiğ et ve balık çabuk kokar. Çardakta kurutulursa hiç bozulmaz, kışa saklanır."},
 	"ot": {"n": "Şifa", "h": [["ot", "Yabani ot"], "bina:otcu", ["ot", "Kuru ot"], "bina:healer"], "kat": "zan", "tech": "otlar",
 		"d": "Otçu otları toplayıp kurutur, şifacı hastayı otla kesin iyileştirir. Kışın ot yetişmez: önceden topla."},
+	"sepet": {"n": "Balık", "h": [["bina:fish", "Balıkçı kulübesi"], ["bina:sepet", "Sepet"], ["et", "Balık"]], "kat": "yiy", "hz": true,
+		"d": "Çok tutulan suda balık azalır, birkaç gün dinlenince çoğalır. Kıyıya konan sepet kendi dolar, boştaki biri boşaltır."},
+	"yemis": {"n": "Fındık ve mantar", "h": [["=fn_dolu", "Sonbahar"], ["is:gather", "Toplayıcı"], ["fi", "Fındık"], ["bina:fire", "Kış sofrası"]], "kat": "yiy", "hz": true,
+		"d": "Sonbaharda toplayıcılar fındık ve mantar getirir. Mantar hemen yenir; fındık hiç bozulmaz, kışın sofraya gelir."},
 	"alet": {"n": "Alet ve silah", "h": [["b", "Kemik, odun"], "bina:workshop", ["t", "Alet"]], "kat": "zan", "tech": "kemik",
 		"d": "Aletler bütün işleri hızlandırır, eskidikçe yenisi yapılır. Avcı ve bekçiler silahını da atölyeden alır."},
 	"ekmek": {"n": "Ekmek", "h": ["ta", "bina:ogut", "un", "bina:firin", ["=ik_ekmek", "Ekmek"]], "kat": "yiy", "tech": "ekmek",
@@ -44,6 +48,8 @@ const ARA := 40.0      # iki ipucu arası (saniye)
 static func hazir(g, k: String) -> bool:
 	match k:
 		"odun": return g.day >= g.gs(2) and g.count("odunluk") == 0
+		"sepet": return g.count("fish") > 0 and g.count("sepet") == 0 and g.Bal.ortalama(g) >= g.Bal.RAHAT
+		"yemis": return g.season() == 2
 		"yigin": return g.yig.size() >= 2 and (g.day >= g.gs(8) or not g.Yig.dolu(g).is_empty())
 	return g.tech.has(L[k].get("tech", ""))
 

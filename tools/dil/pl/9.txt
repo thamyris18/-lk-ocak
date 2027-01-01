@@ -85,3 +85,70 @@
 3991|Woda zamarzła: {1} rozbija lód i łowi ryby przez otwór.
 3992|Rozbija lód
 3993|Łowi ryby przez otwór w lodzie
+3994|Kosz na ryby
+3995|Stoi przy brzegu i sam napełnia się rybami. Opróżnia go rybak lub ktoś wolny. Nie działa, gdy woda zamarznie.
+3996|orzechy laskowe
+3997|Orzechy laskowe
+3998|orzechy laskowe: {1}
+3999|Przy chacie jest mniej ryb i łowi się dłużej. Gdy przez kilka dni złowi się mniej, ryb znów przybędzie.
+4000|Przy chacie jest mniej ryb: daj jednemu rybakowi inną pracę albo zbuduj chatę na innym brzegu.
+4001|dużo ryb
+4002|Dużo ryb
+4003|trochę mniej ryb
+4004|Trochę mniej ryb
+4005|mniej ryb
+4006|Mniej ryb
+4007|bardzo mało ryb, niech odpocznie
+4008|Bardzo mało ryb, niech odpocznie
+4009|rybacy: {1}
+4010|Kosz stoi w wodzie tuż przy brzegu; dwa kosze nie mogą stać obok siebie.
+4011|{1} opróżnia kosz: ryby w środku: {2}.
+4012|Woda zamarzła: kosz czeka na wiosnę.
+4013|ryby w koszu: {1}
+4014|dziennie: {1}
+4015|Leszczyna
+4016|Grzyby
+4017|grzyby
+4018|Żółte grzyby
+4019|Nadeszła jesień: dojrzały orzechy, a pod drzewami rosną grzyby. Zbierają je zbieracze; orzechy zostają na zimę.
+4020|{1} zbiera pierwsze orzechy: nie psują się, są na zimę.
+4021|{1} zbiera grzyby pod drzewami.
+4022|Zbierają je zbieracze, zostają na zimę
+4023|Zbierają je zbieracze, jedzone od razu
+4024|Jesienią daje orzechy
+4025|Je prażone orzechy przy ogniu
+4026|Składa kwiaty na grobie ku pamięci: {1}
+4027|Składa kwiaty na grobie ku pamięci: {1}.
+4028|{1} składa kwiaty na grobie ku pamięci: {2}.
+4029|Stary pies {1} zmarł, wiek: {2}.
+4030|Pies z wioski, {1}, zmarł, wiek: {2}.
+4031|Pies {1} zmarł
+4032|{1} ma szczeniaka: {2}.
+4033|{1} ma szczenięta: {2} i {3}.
+4034|{1} ma szczenięta: słychać je w całej wiosce.
+4035|W wiosce są szczenięta
+4036|Szczeniak, dorośnie za dni: {1}
+4037|biega za dziećmi
+4038|wiek: {1}
+4039|pilnuje wioski
+4040|poluje razem z: {1}
+4041|szczeniak
+4042|pies
+4043|Do chaty łowców przyszedł pies: {1}.
+4044|Wilczek został psem naszego ogniska. Imię: {1}.
+4045|Zbiera orzechy
+4046|Zbiera grzyby
+4047|Idzie szukać orzechów i grzybów
+4048|Opróżnia kosz na ryby
+4049|Idzie do kosza na ryby
+4050|Idzie na grób
+4051|Składa kwiaty na grobie
+4052|Praży orzechy na ogniu
+4053|Nowe imię psa
+4054|Jest już pies o tym imieniu.
+4055|Kosz
+4056|Ryby
+4057|Gdy łowi się dużo, ryb ubywa; po kilku dniach odpoczynku znów przybywa. Kosz przy brzegu napełnia się sam, opróżnia go ktoś wolny.
+4058|Orzechy i grzyby
+4059|Zimowe posiłki
+4060|Jesienią zbieracze przynoszą orzechy i grzyby. Grzyby je się od razu; orzechy nie psują się i są na zimę.

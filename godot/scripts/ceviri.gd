@@ -312,6 +312,9 @@ static func adlari_tani(g) -> void:
 	for a in [g.ad] + g.imece.koy.map(func(q): return q.ad):
 		if not str(a) in g.Oyku.ADLAR:
 			ozel[str(a)] = true
+	for d in g.dogs:
+		if not str(d.get("nm", "")) in ["", "Duman", "Toprak"]:
+			ozel[str(d.nm)] = true
 	if o != null:
 		o.bellek.clear()
 

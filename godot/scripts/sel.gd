@@ -58,7 +58,7 @@ static func bolge(g, setsiz := false) -> Dictionary:
 
 ## bölgede kalan yapılar (kendisi suya dayananlar hariç)
 static func yapilar(g, k: Dictionary) -> Array:
-	return g.bld.filter(func(b): return b.done and k.has(b.j * g.N + b.i) and not b.k in ["fire", "road", "grave", "set", "kopru", "iskele", "fish", "bahce", "well", "trap"] and not g.WALLS.has(b.k) and not g.Sus.sus_mu(b.k))
+	return g.bld.filter(func(b): return b.done and k.has(b.j * g.N + b.i) and not b.k in ["fire", "road", "grave", "set", "kopru", "iskele", "sepet", "fish", "bahce", "well", "trap"] and not g.WALLS.has(b.k) and not g.Sus.sus_mu(b.k))
 
 ## yaklaşan taşkına kalan gün; yoksa -1
 static func kalan(g) -> int:

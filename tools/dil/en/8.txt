@@ -180,3 +180,70 @@
 3991|The water froze over: {1} breaks the ice and fishes through the hole.
 3992|Breaking the ice
 3993|Fishing through a hole in the ice
+3994|Fish trap
+3995|Placed by the shore, it fills with fish on its own. A fisher or an idle villager empties it. Stops when the water freezes.
+3996|hazelnuts
+3997|Hazelnuts
+3998|{1} {1:hazelnut|hazelnuts}
+3999|Fish are running low near the hut and take longer to catch. Fish less for a few days and they will recover.
+4000|Fish are running low near the hut: give one fisher another job or build a hut on another shore.
+4001|plenty of fish
+4002|Plenty of fish
+4003|a few fewer fish
+4004|A few fewer fish
+4005|fish are running low
+4006|Fish are running low
+4007|very few fish, let it rest
+4008|Very few fish, let it rest
+4009|{1} {1:fisher|fishers}
+4010|A fish trap goes in the water right by the shore; two traps cannot be side by side.
+4011|{1} emptied the fish trap: {2} fish inside.
+4012|The water is frozen: the trap waits for spring.
+4013|{1} fish in the trap
+4014|{1} per day
+4015|Hazel bush
+4016|Mushrooms
+4017|mushrooms
+4018|Yellow mushrooms
+4019|Autumn is here: hazelnuts are ripe and mushrooms grow under the trees. Gatherers collect them; the nuts keep for winter.
+4020|{1} gathered the first hazelnuts: they never spoil and are eaten in winter.
+4021|{1} gathered mushrooms under the trees.
+4022|Gatherers collect them, they keep for winter
+4023|Gatherers collect them, eaten fresh
+4024|Bears hazelnuts in autumn
+4025|Ate roasted hazelnuts by the fire
+4026|Left flowers on the grave in memory of {1}
+4027|Left flowers on the grave in memory of {1}.
+4028|{1} left flowers on the grave in memory of {2}.
+4029|The old dog {1} died at the age of {2}.
+4030|The village dog {1} died at the age of {2}.
+4031|The dog {1} died
+4032|{1} had a puppy: {2}.
+4033|{1} had puppies: {2} and {3}.
+4034|{1} had puppies: the village is full of their barking.
+4035|There are puppies in the village
+4036|Puppy, grown in {1} {1:day|days}
+4037|runs after the children
+4038|{1} {1:year|years} old
+4039|guards the village
+4040|hunts with {1}
+4041|puppy
+4042|dog
+4043|A dog joined the hunting lodge: {1}.
+4044|The wolf cub became our hearth's dog. Its name is {1}.
+4045|Gathering hazelnuts
+4046|Gathering mushrooms
+4047|Going to look for nuts and mushrooms
+4048|Emptying the fish trap
+4049|Going to the fish trap
+4050|Going to visit a grave
+4051|Leaving flowers on a grave
+4052|Roasting hazelnuts on the fire
+4053|The dog's new name
+4054|There is already a dog with this name.
+4055|Trap
+4056|Fish
+4057|Water fished too much runs low; rested for a few days, it recovers. A trap by the shore fills on its own and an idle villager empties it.
+4058|Nuts and mushrooms
+4059|Winter meals
+4060|In autumn gatherers bring hazelnuts and mushrooms. Mushrooms are eaten fresh; nuts never spoil and are eaten in winter.

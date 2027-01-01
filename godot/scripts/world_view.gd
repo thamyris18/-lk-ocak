@@ -503,6 +503,15 @@ func _draw_all() -> void:
 			var p := Vector2((o.i - o.j) * 32.0, (o.i + o.j + 1) * 16.0)
 			if vr.has_point(p) and g.is_seen(o.i, o.j):
 				L.append([o.i + o.j + 0.99, 32, o, p])
+	if not lod:   # fındık çalıları ve mantarlar (yemis.gd)
+		for o in g.yemis:
+			if o.i < i0 or o.i > i1 or o.j < j0 or o.j > j1 or bld_at[o.j * N + o.i] != null:
+				continue
+			var p := Vector2((o.i - o.j) * 32.0, (o.i + o.j + 1) * 16.0)
+			if vr.has_point(p) and g.is_seen(o.i, o.j):
+				var yr: String = Game.Yem.resim(g, o, s)
+				if yr != "":
+					L.append([o.i + o.j + 0.99, 38, yr, p, o])
 	var av := Vector2i(g.day, g.bld.size())
 	if av != _avlu_an:
 		_avlu_an = av
@@ -711,6 +720,10 @@ func _draw_all() -> void:
 				spr("kp_%sf%s" % ["xy"[int(o.yon)], "_snow" if s == 3 else ""], p)
 			32:
 				spr(SOT[e[2].k], e[3])
+			38:
+				if e[4].k == 0:
+					ellipse(e[3] + Vector2(2, 1), 11, 5, Color(0.08, 0.12, 0.04, 0.26))
+				spr(e[2], e[3], 0.86 if e[4].k == 0 else 0.62, (e[4].i * 7 + e[4].j * 3) % 2 == 0)
 			31:   # korkuluk
 				ellipse(p + Vector2(1.5, 0), 6, 2.3, SHADOW)
 				spr(KORK[o & 1], p, 0.82, (o & 2) != 0)
@@ -774,7 +787,7 @@ func _draw_all() -> void:
 			8:
 				ellipse(p + Vector2(1, 0), 7, 2.4, Color(0.08, 0.12, 0.04, 0.25))
 				var mv: bool = not o.path.is_empty()
-				spr(Cizim.kare("dog_run", float(o.get("ad", 0.0))) if mv else "dog_sit", p, 1.0, o.face < 0)
+				spr(Cizim.kare("dog_run", float(o.get("ad", 0.0))) if mv else "dog_sit", p, Game.Kpk.boy(g, o), o.face < 0)
 	draw_birds(vr)
 	draw_ambient(vr)
 	draw_fx()
@@ -833,7 +846,7 @@ func _draw_all() -> void:
 
 ## Köylü ile bina: kapalı bir binanın karesine giren köylü çatının üstünde yürümez, kapıdan girer gibi silinir. İşi
 ## o binadaysa (alet ustası, dikişçi, şifacı, arıcı, inşaatçı…) evin önünde, herkes ayrı yerde çalışır.
-const ACIK := {"field": 1, "road": 1, "trap": 1, "set": 1, "kopru": 1, "iskele": 1, "fence": 1, "wall": 1, "swall": 1, "kapi": 1, "pen": 1, "grave": 1, "oyun": 1, "kutuk": 1, "market": 1, "anit": 1, "bahce": 1, "ciceklik": 1, "mesale": 1, "flama": 1, "kafatasi": 1}
+const ACIK := {"field": 1, "road": 1, "trap": 1, "set": 1, "kopru": 1, "iskele": 1, "sepet": 1, "fence": 1, "wall": 1, "swall": 1, "kapi": 1, "pen": 1, "grave": 1, "oyun": 1, "kutuk": 1, "market": 1, "anit": 1, "bahce": 1, "ciceklik": 1, "mesale": 1, "flama": 1, "kafatasi": 1}
 const ONDE_YER := [Vector2(-15, 9), Vector2(15, 9), Vector2(0, 15), Vector2(-27, 3), Vector2(27, 3), Vector2(-8, 20), Vector2(9, 21)]
 var _onde := {}      # köylü id -> [bina, yer no, görünürlük]
 var _onde_t := 0.0
@@ -1227,6 +1240,8 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 	var prog: float = 1.0 if b.done else b.prog / maxf(0.01, Game.BD[b.k].work)
 	if b.k == "fire":
 		var fn := age_sp("fire")
+		if not lod and Game.Yem.kavruluyor(g):   # kenarda yassı taşta fındık kavrulur
+			spr("fn_tas", p + Vector2(-25, 15), 0.95)
 		if g.sonuk():   # yakacak bitti: ateş söndü
 			if fn == "b_fire" and SP.has("fire_ring"):
 				spr("fire_ring", p + Vector2(0, 2), 1.05, false, Color(0.62, 0.64, 0.7))
@@ -1305,6 +1320,8 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		return
 	if b.k == "grave":
 		draw_grave(b, p, prog, s)
+		if not g.anma.c.is_empty() and not lod:
+			_mezar_cicek(b, p)
 		return
 	if b.k == "forester":
 		draw_forester(b, p, prog, s)
@@ -1320,6 +1337,9 @@ func draw_bld(b: Dictionary, p: Vector2, s: int) -> void:
 		return
 	if b.k == "market":
 		draw_market(b, p, prog, s)
+		return
+	if b.k == "sepet":
+		_sepet(b, p, prog)
 		return
 	if b.k == "odunluk":
 		# istif stokla birlikte büyür ve erir (tools/blender/yapilar.py: odunluk)
@@ -1427,7 +1447,7 @@ func vil_sprite(v: Dictionary) -> Array:
 	return ["v_walk0", false]
 
 var rig_demo := false   # #demorig: herkes geçici parçalarla eklemli çizilir
-const RIG_CARRY := {"bal": "c_clay", "elma": "c_berry", "w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "deri": "c_hide", "kemik": "c_stone", "cevher": "c_stone", "ok": "b_wood", "milk": "c_clay", "li": "c_lif", "lif": "c_lif", "ot": "c_ot"}
+const RIG_CARRY := {"findik": "c_grain", "mantar": "c_berry", "bal": "c_clay", "elma": "c_berry", "w": "b_wood", "s": "c_stone", "berry": "c_berry", "grain": "c_grain", "meat": "c_meat", "fish": "c_fish", "clay": "c_clay", "wa": "c_water", "body": "c_hide", "hide": "c_hide", "deri": "c_hide", "kemik": "c_stone", "cevher": "c_stone", "ok": "b_wood", "milk": "c_clay", "li": "c_lif", "lif": "c_lif", "ot": "c_ot"}
 
 var _look_n := {}   # sınıf -> hazır ön ekler (her karede yazı biçimlememek için)
 var _role_c := {}   # görev -> rozet rengi
@@ -1531,7 +1551,9 @@ func rig_pose(v: Dictionary) -> Array:
 			"zin":
 				if j.ph == "work":
 					return ["kneel", "", false]
-			"ot", "dik":
+			"anma":
+				return ["bend" if j.ph == "birak" else "yas", "", false]
+			"ot", "dik", "yemis", "sepet":
 				if j.ph == "work":
 					return ["bend", "", false]
 			"tasi", "okt":
@@ -1982,6 +2004,53 @@ func _buz_ip(v: Dictionary) -> void:
 	if c > 0.05:
 		Props.draw(self, atlas2, SP, "c_fish", Vector2.ZERO, 0.0, uc + Vector2(0, 2.0), -1.0 if v.face < 0 else 1.0, 0.85)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
+
+## balık sepeti: yarısı suyun içinde, kazıklarına bağlı; buzda donmuş kalır
+func _sepet(b: Dictionary, p: Vector2, prog: float) -> void:
+	var buz: bool = Game.Buz.dondu(g)
+	var n := "bs_kis" if buz else ("bs_dolu" if float(b.get("bk", 0.0)) >= 2.0 and b.done else "b_sepet")
+	var sol: bool = int(b.get("wa", 0)) - int(b.get("wb", 0)) < 0
+	var q := p + Vector2(0, 4)
+	if not buz:
+		_oval(q + Vector2(0, -2), 21, 7.5, Color(0.06, 0.17, 0.22, 0.28))
+	spr(n, q, 0.9, sol, Color(1, 1, 1, _ins(prog)) if not b.done else Color.WHITE)
+	if lod:
+		return
+	if buz:
+		_oval(q + Vector2(0, -0.5), 20, 5.0, Color(0.93, 0.97, 1.0, 0.85))
+		return
+	_oval(q + Vector2(0, 0.5), 21, 5.2, Color(0.20, 0.42, 0.50, 0.62))   # suyun altında kalan yarısı
+	for k in 2:
+		var u := fmod(rt * 0.4 + k * 0.5 + p.x * 0.017, 1.0)
+		draw_set_transform(q + Vector2(0, -0.5), 0.0, Vector2(1.0, 0.30))
+		draw_arc(Vector2.ZERO, 15.0 + 9.0 * u, 0.0, TAU, 22, Color(0.82, 0.94, 0.96, 0.34 * (1.0 - u)), 0.8, true)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+	if not b.done:
+		bar(p + Vector2(0, -34), prog)
+
+## mezara bırakılan çiçekler; kışın çam dalı
+const CICEK := [Vector2(-9, 5), Vector2(-3, 8), Vector2(5, 7), Vector2(-14, 1)]
+const CICEK_R := [Color(1.0, 0.95, 0.85), Color(1.0, 0.75, 0.35), Color(0.85, 0.7, 1.0), Color(1.0, 0.65, 0.6)]
+func _mezar_cicek(b: Dictionary, p: Vector2) -> void:
+	for q in g.anma.c:
+		if int(q[0]) == int(b.i) and int(q[1]) == int(b.j):
+			for n in int(q[3]):
+				var c: Vector2 = p + CICEK[n]
+				if int(q[4]) == 1:
+					_cam_dali(c, n % 2 == 0)
+				else:
+					draw_line(c + Vector2(-3.4, 1.8), c, Color(0.24, 0.38, 0.13), 0.7)
+					draw_line(c + Vector2(-3.0, 0.2), c + Vector2(0.8, -1.2), Color(0.30, 0.44, 0.16), 0.6)
+					spr("cic", c + Vector2(0, 1.6), 0.55, false, CICEK_R[n])
+					spr("cic", c + Vector2(1.8, 0.2), 0.45, false, CICEK_R[(n + 1) % 4])
+
+func _cam_dali(c: Vector2, sol: bool) -> void:
+	var f := -1.0 if sol else 1.0
+	draw_line(c + Vector2(-4.5 * f, 1.6), c + Vector2(4.5 * f, -1.4), Color(0.30, 0.20, 0.12), 0.9)
+	for k in 7:
+		var o := c + Vector2((-3.4 + k * 1.25) * f, 1.2 - k * 0.42)
+		draw_line(o, o + Vector2(1.9 * f, -1.9), Color(0.13, 0.27, 0.15), 0.7)
+		draw_line(o, o + Vector2(2.1 * f, 1.2), Color(0.17, 0.33, 0.18), 0.7)
 
 ## köprünün bu karesi ne kadar kuruldu (0–1): döşeme bir uçtan ötekine ilerler
 func kopru_var(b: Dictionary, i: int, j: int) -> float:
@@ -3664,7 +3733,7 @@ func draw_ambient(vr: Rect2) -> void:
 			draw_texture_rect_region(Cizim.SAYFA.yaprak, Rect2(-3.2, -1.8, 6.4, 3.6), Rect2(lz[0], lz[1], lz[2], lz[3]), c2)
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 
-const POPI := {"et": "ik_et", "ke": "ik_ke", "hd": "ik_hd", "b": "ik_b", "fl": "ik_fl", "cu": "ik_cu", "tz": "ik_tz", "km": "ik_km", "bk": "ik_bk", "tn": "ik_tn", "ok": "ik_okd", "sm": "ik_sm", "w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ik_h", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot", "ta": "ik_ta", "un": "ik_un", "ek": "ik_ekmek"}
+const POPI := {"fi": "ik_fi", "et": "ik_et", "ke": "ik_ke", "hd": "ik_hd", "b": "ik_b", "fl": "ik_fl", "cu": "ik_cu", "tz": "ik_tz", "km": "ik_km", "bk": "ik_bk", "tn": "ik_tn", "ok": "ik_okd", "sm": "ik_sm", "w": "ic_wood", "s": "ic_stone", "f": "ic_berry", "h": "ik_h", "li": "ik_lif", "yk": "ik_yak", "ot": "ik_ot", "ta": "ik_ta", "un": "ik_un", "ek": "ik_ekmek"}
 
 ## yeni "+N" yanındaki başka bir "+N"nin üstüne binmesin: boş yer bulana kadar yukarı kayar
 func _pop_yer(e: Dictionary) -> float:

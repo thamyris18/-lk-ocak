@@ -85,3 +85,70 @@
 3991|L'acqua è gelata: {1} rompe il ghiaccio e pesca dal buco.
 3992|Rompe il ghiaccio
 3993|Pesca da un buco nel ghiaccio
+3994|Nassa
+3995|Posta vicino alla riva, si riempie di pesci da sola. La svuota un pescatore o chi è libero. Si ferma quando l'acqua gela.
+3996|nocciole
+3997|Nocciole
+3998|{1} {1:nocciola|nocciole}
+3999|Vicino alla capanna i pesci scarseggiano e pescare richiede più tempo. Se per qualche giorno si pesca meno, tornano.
+4000|Vicino alla capanna i pesci scarseggiano: dai un altro lavoro a un pescatore o costruisci una capanna su un'altra riva.
+4001|pesci in abbondanza
+4002|Pesci in abbondanza
+4003|un po' meno pesci
+4004|Un po' meno pesci
+4005|i pesci scarseggiano
+4006|I pesci scarseggiano
+4007|pochissimi pesci, serve riposo
+4008|Pochissimi pesci, serve riposo
+4009|{1} {1:pescatore|pescatori}
+4010|La nassa va nell'acqua vicino alla riva; due nasse non possono stare vicine.
+4011|{1} ha svuotato la nassa: c'erano {2} pesci.
+4012|L'acqua è gelata: la nassa aspetta la primavera.
+4013|{1} {1:pesce|pesci} nella nassa
+4014|{1} al giorno
+4015|Nocciolo
+4016|Funghi
+4017|funghi
+4018|Funghi gialli
+4019|È arrivato l'autunno: le nocciole sono mature e sotto gli alberi ci sono funghi. I raccoglitori li prendono; le nocciole si conservano per l'inverno.
+4020|{1} ha raccolto le prime nocciole: non si guastano e si mangiano d'inverno.
+4021|{1} ha raccolto funghi sotto gli alberi.
+4022|I raccoglitori le prendono, si conservano per l'inverno
+4023|I raccoglitori li prendono, si mangiano freschi
+4024|Dà nocciole in autunno
+4025|Ha mangiato nocciole tostate vicino al fuoco
+4026|Ha lasciato fiori sulla tomba in ricordo di {1}
+4027|Ha lasciato fiori sulla tomba in ricordo di {1}.
+4028|{1} ha lasciato fiori sulla tomba in ricordo di {2}.
+4029|Il vecchio cane {1} è morto a {2} anni.
+4030|Il cane del villaggio, {1}, è morto a {2} anni.
+4031|È morto il cane {1}
+4032|{1} ha avuto un cucciolo: {2}.
+4033|{1} ha avuto cuccioli: {2} e {3}.
+4034|{1} ha avuto cuccioli: si sentono in tutto il villaggio.
+4035|Ci sono cuccioli nel villaggio
+4036|Cucciolo, adulto tra {1} {1:giorno|giorni}
+4037|corre dietro ai bambini
+4038|{1} {1:anno|anni}
+4039|fa la guardia al villaggio
+4040|caccia con {1}
+4041|cucciolo
+4042|cane
+4043|Un cane è arrivato alla capanna di caccia: {1}.
+4044|Il lupacchiotto è diventato il cane del nostro focolare. Si chiama {1}.
+4045|Raccoglie nocciole
+4046|Raccoglie funghi
+4047|Va a cercare nocciole e funghi
+4048|Svuota la nassa
+4049|Va alla nassa
+4050|Va a visitare una tomba
+4051|Lascia fiori su una tomba
+4052|Tosta nocciole sul fuoco
+4053|Nuovo nome del cane
+4054|C'è già un cane con questo nome.
+4055|Nassa
+4056|Pesce
+4057|Dove si pesca troppo i pesci scarseggiano; dopo qualche giorno di riposo tornano. La nassa vicino alla riva si riempie da sola e chi è libero la svuota.
+4058|Nocciole e funghi
+4059|Pasti d'inverno
+4060|In autunno i raccoglitori portano nocciole e funghi. I funghi si mangiano freschi; le nocciole non si guastano e si mangiano d'inverno.

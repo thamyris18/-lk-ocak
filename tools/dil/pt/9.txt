@@ -85,3 +85,70 @@
 3991|A água congelou: {1} quebra o gelo e pesca pelo buraco.
 3992|Quebrando o gelo
 3993|Pescando por um buraco no gelo
+3994|Armadilha de peixe
+3995|Fica junto à margem e enche-se de peixes sozinha. Um pescador ou alguém livre a esvazia. Para quando a água congela.
+3996|avelãs
+3997|Avelãs
+3998|{1} {1:avelã|avelãs}
+3999|Há menos peixes perto da cabana e pescar demora mais. Pescando menos por alguns dias, eles voltam.
+4000|Há menos peixes perto da cabana: dê outro trabalho a um pescador ou construa uma cabana em outra margem.
+4001|muitos peixes
+4002|Muitos peixes
+4003|um pouco menos peixes
+4004|Um pouco menos peixes
+4005|há menos peixes
+4006|Há menos peixes
+4007|pouquíssimos peixes, deixe descansar
+4008|Pouquíssimos peixes, deixe descansar
+4009|{1} {1:pescador|pescadores}
+4010|A armadilha fica na água junto à margem; duas não podem ficar lado a lado.
+4011|{1} esvaziou a armadilha: havia {2} peixes.
+4012|A água congelou: a armadilha espera a primavera.
+4013|{1} {1:peixe|peixes} na armadilha
+4014|{1} por dia
+4015|Aveleira
+4016|Cogumelos
+4017|cogumelos
+4018|Cogumelos amarelos
+4019|O outono chegou: as avelãs estão maduras e há cogumelos sob as árvores. Os coletores os pegam; as avelãs ficam para o inverno.
+4020|{1} colheu as primeiras avelãs: não estragam e são comidas no inverno.
+4021|{1} colheu cogumelos sob as árvores.
+4022|Os coletores as pegam, ficam para o inverno
+4023|Os coletores os pegam, comidos frescos
+4024|Dá avelãs no outono
+4025|Comeu avelãs assadas junto ao fogo
+4026|Deixou flores no túmulo em memória de {1}
+4027|Deixou flores no túmulo em memória de {1}.
+4028|{1} deixou flores no túmulo em memória de {2}.
+4029|O velho cão {1} morreu com {2} anos.
+4030|O cão da aldeia, {1}, morreu com {2} anos.
+4031|O cão {1} morreu
+4032|{1} teve um filhote: {2}.
+4033|{1} teve filhotes: {2} e {3}.
+4034|{1} teve filhotes: ouve-se o som deles na aldeia.
+4035|Há filhotes na aldeia
+4036|Filhote, adulto em {1} {1:dia|dias}
+4037|corre atrás das crianças
+4038|{1} {1:ano|anos}
+4039|guarda a aldeia
+4040|caça com {1}
+4041|filhote
+4042|cão
+4043|Um cão chegou à cabana de caça: {1}.
+4044|O filhote de lobo virou o cão da nossa fogueira. O nome é {1}.
+4045|Colhendo avelãs
+4046|Colhendo cogumelos
+4047|Vai procurar avelãs e cogumelos
+4048|Esvaziando a armadilha
+4049|Vai à armadilha
+4050|Vai visitar um túmulo
+4051|Deixando flores em um túmulo
+4052|Assando avelãs no fogo
+4053|Novo nome do cão
+4054|Já existe um cão com esse nome.
+4055|Armadilha
+4056|Peixe
+4057|Onde se pesca demais há menos peixes; após alguns dias de descanso, eles voltam. A armadilha na margem enche-se sozinha e alguém livre a esvazia.
+4058|Avelãs e cogumelos
+4059|Refeições de inverno
+4060|No outono os coletores trazem avelãs e cogumelos. Os cogumelos são comidos frescos; as avelãs não estragam e são comidas no inverno.

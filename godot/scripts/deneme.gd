@@ -303,3 +303,115 @@ static func zincir(main, hs: String) -> void:
 			view.fishfx = [0.08, 0.3, 0.5, 0.7, 0.92].map(func(u): return {"p": o + Vector2(-70 + 150 * u, 34), "t0": view.rt - 0.8 * u, "dx": 10.0 if y < 4 else -10.0})
 			view.set_process(false)
 			view.queue_redraw()).call_deferred()
+
+## doğa ve mevsim ayrıntıları: #demodoga-findik (sonbahar), -sepet[kis], -iz (karda ayak izi), -mezar[kis], -kopek, -kavur (akşam ocağı)
+static func doga(main, hs: String) -> void:
+	var g = main.g
+	g.tut = -1
+	g.raiders = []
+	g.wolves = []
+	g.bears = []
+	g.trader = null
+	g.faith = "toprak"
+	g.faith_ask = false
+	g.event = null
+	g.bodies = []
+	g.seen.fill(1)
+	var kis: bool = hs.ends_with("kis") or hs.contains("-iz")
+	g.day = g.SDAYS * (3 if kis else 2) + 1
+	g.snow = 1.0 if kis else 0.0
+	g.t = (g.day + (0.9 if hs.contains("kavur") else 0.3)) * g.DAY
+	var f: Dictionary = g.fire()
+	var A: Array = g.vil.filter(func(v): return not v.child)
+	for v in g.vil:
+		v.job = null
+		v.path = []
+		v.carry = null
+	var o := Vector2(f.i + 0.5, f.j + 0.5)
+	var yak := 2.4
+	if hs.contains("findik"):
+		var L: Array = g.yemis.duplicate()
+		L.sort_custom(func(a, b): return g.d2(a.i, a.j, f.i, f.j) < g.d2(b.i, b.j, f.i, f.j))
+		for n in 6:   # yan yana dizilsin
+			var e: Dictionary = L[n]
+			for q in 200:
+				var i: int = f.i + 5 + (n % 3) * 2 + q % 7
+				var j: int = f.j - 2 + (n / 3) * 2 + q / 7
+				if g.Sifa._uygun(g, i, j) and not g.yemis.any(func(w): return w.i == i and w.j == j):
+					e.i = i
+					e.j = j
+					break
+			e.k = [0, 1, 0, 2, 0, 1][n]
+			e.r = 99 if n == 4 else 0
+			if n < 4:
+				A[n].role = "gather"
+				A[n].x = e.i + 0.5
+				A[n].y = e.j + 0.5
+				A[n].job = {"type": "yemis", "o": e, "ph": "go"}
+			o += (Vector2(e.i + 0.5, e.j + 0.5) - o) / (1.0 if n == 0 else n + 1.0)
+	elif hs.contains("sepet"):
+		var n := 0
+		for r in range(3, 45):
+			for q in 40:
+				var a := TAU * q / 40.0
+				var e: Dictionary = g.Bal.bul(g, f.i + int(cos(a) * r), f.j + int(sin(a) * r)) if n < 4 and g.inb(f.i + int(cos(a) * r), f.j + int(sin(a) * r)) else {}
+				if e.is_empty() or (n > 0 and g.d2(e.i, e.j, o.x, o.y) > 90.0):
+					continue
+				var b: Dictionary = g.Bal.ekle(g, e, n != 3)
+				b.bk = [6.0, 0.0, 5.0, 0.0][n]
+				b.prog = 1.5
+				if n == 0:
+					o = Vector2(e.i, e.j)
+				if n in [0, 2]:
+					var k: Vector2i = g.Bal.kiyi(b)
+					A[n].x = k.x + 0.5
+					A[n].y = k.y + 0.5
+					A[n].job = {"type": "sepet", "b": b, "ph": "go"}
+				n += 1
+	elif hs.contains("mezar"):
+		var b = null
+		for q in 300:
+			var i: int = f.i + 4 + q % 9
+			var j: int = f.j + 3 + q / 9
+			if b == null and g.can_place(i, j, "grave"):
+				b = g.add_bld("grave", i, j, true)
+		b.gn = 4
+		g.anma.c = [[int(b.i), int(b.j), g.day, 3, 1 if kis else 0]]
+		A[0].x = b.i + 0.3
+		A[0].y = b.j + 1.2
+		A[0].job = {"type": "anma", "b": b, "ad": "Umay", "ph": "go"}
+		o = Vector2(b.i + 0.5, b.j + 0.5)
+		yak = 3.0
+	elif hs.contains("kopek"):
+		g.tech["kopek"] = 1
+		for q in 2:
+			g.dogs.append(g.Kpk.kur(g, g.kopek_yap(f.i + 2.5 + q, f.j + 2.5)))
+			g.dogs[-1].ds = q
+		g.Kpk.dogur(g, 2, g.dogs.duplicate())
+		for q in 2:
+			var c: Dictionary = g.add_vil(f.i + 1.5 + q, f.j + 3.0, true)
+			c.age = 8.0
+		main.view.sel = g.dogs[-1]
+	elif hs.contains("iz"):
+		g.spawn_herds(g.rng_from(5))
+		var yn := 0
+		g.wild = g.wild.filter(func(a): return a.t != "mammoth")
+		for a in g.wild.slice(0, 5) + g.deer.slice(0, 5):
+			a.x = o.x + 5.0 + (yn % 4) * 1.3
+			a.y = o.y - 3.0 + (yn / 4) * 1.5
+			yn += 1
+		for n in A.size():
+			A[n].x = o.x + 3.0
+			A[n].y = o.y - 2.0 + n
+			g.go_to(A[n], int(o.x) + 12, int(o.y) - 4 + n * 2)
+			A[n].job = {"type": "goto", "ph": "go"}
+		o += Vector2(6, 0)
+	elif hs.contains("kavur"):
+		g.st.fi = 60
+		g.hearth_d = -1
+	main.cam.position = Game_iso(o)
+	main.cam.zoom = Vector2(yak, yak)
+	(func(): g.speed = 1).call_deferred()
+
+static func Game_iso(p: Vector2) -> Vector2:
+	return Vector2((p.x - p.y) * 32.0, (p.x + p.y) * 16.0)

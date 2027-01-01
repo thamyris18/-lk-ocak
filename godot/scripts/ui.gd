@@ -60,7 +60,7 @@ var bsira := ""
 ## inşa kategorileri (Game.BORDER sırası korunur)
 const BCAT := {
 	"koy": {"n": "Köy", "i": "b_hut", "k": ["hut", "store", "odunluk", "forester", "well", "road", "kopru", "field", "yik"], "d": "Barınak, depo, orman, yakacak, su ve yollar."},
-	"yiy": {"n": "Yiyecek", "i": "ic_berry", "k": ["lodge", "fish", "iskele", "ogut", "firin", "rack", "pen", "bahce", "ari"], "d": "Av, balık, ekmek, ağıl, meyve ve bal."},
+	"yiy": {"n": "Yiyecek", "i": "ic_berry", "k": ["lodge", "fish", "sepet", "iskele", "ogut", "firin", "rack", "pen", "bahce", "ari"], "d": "Av, balık, ekmek, ağıl, meyve ve bal."},
 	"zan": {"n": "Zanaat", "i": "ic_pot", "k": ["pottery", "workshop", "gergi", "tezgah", "tailor", "dokum", "healer", "otcu", "market"], "d": "Çömlek, alet, deri, kumaş, maden, şifa ve ticaret."},
 	"inan": {"n": "İnanç", "i": "b_totem", "k": ["grave", "totem", "shaman", "menhir", "anit"], "d": "Kültür, mutluluk ve kabilenin mirası."},
 	"sav": {"n": "Savunma", "i": "ik_yay", "k": ["fence", "wall", "swall", "kapi", "trap", "tower", "set", "yik"], "d": "Kurtlara, akıncılara ve taşkına karşı."},
@@ -1877,7 +1877,7 @@ var depo_box: PanelContainer
 var depo_v: VBoxContainer
 var depo_s := []      # [mal, sayı yazısı, çubuk]
 var depo_l: Label
-const DEPO := [["Yiyecek", ["f", "et", "ke", "ta", "un", "tz", "bl"]], ["Yapı ve ocak", ["w", "s", "yk", "ot", "sm", "p"]], ["Malzeme", ["hd", "h", "b", "fl", "li", "km", "yu"]], ["Maden", ["cu", "sn", "bk", "tn"]], ["Köylülerin üstünde", ["t", "c", "kc", "ar", "ab", "ok"]]]
+const DEPO := [["Yiyecek", ["f", "et", "ke", "ta", "un", "fi", "tz", "bl"]], ["Yapı ve ocak", ["w", "s", "yk", "ot", "sm", "p"]], ["Malzeme", ["hd", "h", "b", "fl", "li", "km", "yu"]], ["Maden", ["cu", "sn", "bk", "tn"]], ["Köylülerin üstünde", ["t", "c", "kc", "ar", "ab", "ok"]]]
 
 # ---------------- üst şeritteki değerlerin kısa açıklaması (dokununca altında açılır) ----------------
 var acik_box: PanelContainer
@@ -2050,7 +2050,7 @@ func show_depo() -> void:
 	ustte(depo_box)
 
 func _depo_yer(r: String) -> int:
-	if Game.Yig.SOFRA.has(r) or r in ["w", "s", "ta"]:
+	if Game.Yig.SOFRA.has(r) or r in ["w", "s", "ta", "fi"]:
 		return g.scap()
 	if Game.Yig.MAL.has(r):
 		return Game.Yig.mal_yer(g)
@@ -2096,6 +2096,9 @@ func task_of(v: Dictionary) -> String:
 			"bakim": task = "Ağılda hayvanlara bakıyor"
 			"yar": task = "Odun yarıyor" if j.ph == "work" else "Odunluğa gidiyor"
 			"ot": task = "Şifalı ot topluyor (%s)" % Game.Sifa.AD[j.o.k].to_lower() if j.ph == "work" else "Şifalı ot aramaya gidiyor"
+			"yemis": task = ("Fındık topluyor" if j.o.k == 0 else "Mantar topluyor") if j.ph == "work" else "Fındık ve mantar aramaya gidiyor"
+			"sepet": task = "Balık sepetini boşaltıyor" if j.ph == "work" else "Balık sepetine gidiyor"
+			"anma": task = "Mezar ziyaretine gidiyor" if j.ph == "go" else "Mezara çiçek bırakıyor"
 			"imece": task = "Ata tapınağında çalışıyor" if j.ph == "work" else "Ata tapınağına gidiyor"
 			"sleep": task = "Dinleniyor"
 			"wander": task = "Dolaşıyor"
@@ -2114,7 +2117,7 @@ func task_of(v: Dictionary) -> String:
 			"clay": task = "Çömlek yapıyor"
 			"water": task = "Buzu kırıyor" if j.ph == "kir" else "Su taşıyor"
 			"dance": task = "Şenlikte dans ediyor"
-			"hearth": task = "Ateşin başında oturuyor" if j.ph == "sit" else "Ateşin başına gidiyor"
+			"hearth": task = ("Ateşte fındık kavuruyor" if int(j.n) == 0 and Game.Yem.kavruluyor(g) else "Ateşin başında oturuyor") if j.ph == "sit" else "Ateşin başına gidiyor"
 			"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"
 			"bury": task = "Ölüyü gömüyor"
 			"douse": task = "Yangın söndürüyor"
@@ -2235,6 +2238,13 @@ func _card() -> void:
 		var iq = Game.Ist.onun(g, v)
 		if iq != null:
 			d = "“%s” %d gün bekler." % [Game.Ist.soz(iq), Game.Ist.kalan(g, iq)] + ("" if Game.Ist.yeter(g, iq) or iq.b != "" else " %s." % Game.buyuk(Game.Ist.neden(g, iq)))
+	elif sel.has("nm"):
+		if not g.dogs.any(func(q): return is_same(q, sel)):
+			main.view.sel = null
+			card.visible = false
+			return
+		t = "%s · yavru köpek" % sel.nm if Game.Kpk.kucuk(g, sel) else "%s · köpek" % sel.nm
+		d = Game.Kpk.ozet(g, sel)
 	elif sel.has("spk"):
 		var sp: Dictionary = sel
 		t = Game.SPECS[sp.spk].n
@@ -2322,6 +2332,8 @@ func _card() -> void:
 				d += " · %d zırh (%d savaşçı)" % [Game.Don.zirh_n(g), g.fighters()]
 		elif b.k == "ari" or b.k == "bahce":
 			d = Game.Bah.ozet(g, b)
+		elif b.k == "sepet":
+			d = Game.Bal.ozet(g, b)
 		elif b.k == "set":
 			d = Game.Sel.ozet(g, b)
 		elif b.k == "iskele":
@@ -2343,6 +2355,8 @@ func _card() -> void:
 			d = Game.Agil.ozet(g, b)
 		elif b.k == "tower":
 			d = "%s · bekçi: %d · menzil 6 kare" % [Game.KuleOk.ozet(g, b) if int(b.ok) > 0 else "Oku bitti! " + Game.buyuk(Game.KuleOk.uyari(g).get_slice(": ", 1)),  g.vil.filter(func(v): return v.job != null and v.job.type == "watch" and v.job.b == b).size()]
+		elif b.k == "fish":
+			d = "%d balıkçı · %s" % [g.vil.filter(func(v): return v.role == "fish").size(), Game.Bal.soz(Game.Bal.ortalama(g))]
 		elif b.k == "anit":
 			d = "Kabilenin mirası tamamlandı. Mutluluk +6."
 		elif b.k == "well" and b.done:
@@ -2386,6 +2400,8 @@ func _card_resim(sel, compact: bool) -> void:
 			card_yuz.v = sel
 			card_yuz.set_meta("r", str(sel.role))
 			card_yuz.queue_redraw()
+	elif sel.has("nm"):
+		ad = "dog_sit"
 	elif sel.has("spk"):
 		ad = "sp_" + str(sel.spk)
 	elif sel.has("hk"):
@@ -2620,7 +2636,7 @@ func render_acts(sel) -> void:
 	var key := ""
 	if sel != null:
 		# kimlik kararlı olmalı: hash(sel) köylü her adım yürüdükçe değişir, düğmeler basılırken yeniden kurulurdu
-		var sid: int = sel.get_instance_id() if sel is Object else (int(sel.id) * 7919 if sel.has("hunger") and sel.has("id") else hash(sel.get("name", "")) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)))
+		var sid: int = sel.get_instance_id() if sel is Object else (int(sel.id) * 7919 if sel.has("hunger") and sel.has("id") else hash(sel.get("name", sel.get("nm", ""))) + int(sel.get("i", 0)) * 1000 + int(sel.get("j", 0)))
 		key = "%d|%s|%s|%s|%s|%d" % [sid, sel.get("pri", false), main.view.follow == sel, str(sel.get("done", false)) + str(sel.get("lv", 0)) + str(sel.get("up", false)) + str(sel.get("rest", false)) + str(sel.get("yk", false)) + str(sel.get("dg", "")) + str(acts_sil) + str(sel.get("wc", "")) + str(sel.get("wp", "")), acts_role, 1 if Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, sel) else 0]
 		var sj = sel.get("job")
 		if sel.has("hunger"):
@@ -2634,6 +2650,12 @@ func render_acts(sel) -> void:
 		acts.remove_child(c)
 		c.queue_free()
 	if sel == null:
+		return
+	if sel.has("nm"):
+		_act("Adını değiştir", func(): _oyk().sor("Köpeğin yeni adı", sel.nm, false, func(s: String):
+			if not Game.Kpk.ad_ver(g, sel, s):
+				show_toast("Bu adda bir köpek zaten var.", false)
+			DilPen.Ceviri.adlari_tani(g)))
 		return
 	if sel.has("hunger"):
 		var v: Dictionary = sel
@@ -2764,7 +2786,7 @@ func render_acts(sel) -> void:
 		var rk := _need_role(b.k)
 		if b.done and rk != "":
 			_act("+ İşçi", func(): g.add_worker(rk))
-		if not Game.WALLS.has(b.k) and b.k != "road" and b.k != "field" and b.k != "kopru" and b.k != "iskele":
+		if not Game.WALLS.has(b.k) and b.k != "road" and b.k != "field" and b.k != "kopru" and b.k != "iskele" and b.k != "sepet":
 			_act("Taşı", func(): main.set_mode("move"))
 		var armed := Time.get_ticks_msec() - del_t < 3000 and is_same(del_b, b)
 		_act("Emin misin?" if armed else ("Yık" if b.done else "İptal et"), func():

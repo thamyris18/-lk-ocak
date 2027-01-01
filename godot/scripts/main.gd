@@ -11,6 +11,7 @@ var audio: Node
 var bg_paused := false
 var g := Game.new()
 var satin := preload("res://scripts/satin.gd").new()   # deneme / tam sürüm
+var iz: MultiMeshInstance2D
 var ground: Node2D
 var fog: Node2D
 var glow: Node2D
@@ -194,6 +195,10 @@ func _ready() -> void:
 	ground.set_script(load("res://scripts/ground.gd"))
 	ground.g = g
 	add_child(ground)
+	iz = MultiMeshInstance2D.new()   # karda ayak izleri: zeminin üstünde, gölgelerin altında
+	iz.set_script(load("res://scripts/iz.gd"))
+	add_child(iz)
+	iz.kur(g)
 	view = Node2D.new()
 	view.set_script(load("res://scripts/world_view.gd"))
 	net = ShaderMaterial.new()
@@ -1194,6 +1199,8 @@ func _ready() -> void:
 			g.speed = 1 if hs.contains("canli") else 0
 			cam.position = Game.iso(dc.x - 1.6, dc.y + 0.9) if not hs.contains("sonuk") and not hs.contains("ekmek") else Game.iso(dc.x + 0.5, dc.y + 1.2) if hs.contains("ekmek") else Game.iso(g.fire().i + 0.5, g.fire().j + 0.5)
 			cam.zoom = Vector2.ONE * (2.2 if hs.contains("ekmek") else 3.0)
+		elif hs.begins_with("#demodoga"):
+			load("res://scripts/deneme.gd").doga(self, hs)
 		elif hs.begins_with("#demozincir"):
 			preload("res://scripts/deneme.gd").zincir(self, hs)
 		elif hs.begins_with("#demokislik"):
@@ -2154,7 +2161,7 @@ func set_mode(k: String) -> void:
 		h = "Silinecek bölgenin içine dokun"
 	elif k == "kapi":
 		h = "Duvarın bir parçasına dokun: orası kapı olur"
-	elif k == "iskele":
+	elif k == "iskele" or k == "sepet":
 		h = "Suyun kıyısına dokun"
 	elif k == "set":
 		h = "Mavi yer su altında kalır, yeşil yer kuru kalır"
@@ -2555,7 +2562,7 @@ func _peek(p: Vector2) -> String:
 			"d":
 				return "Geyik\nAvcıların sevdiği av: et ve deri verir"
 			"c":
-				return "Köpek\nKöyü korur, kurtlara havlar"
+				return "%s\n%s" % [a.nm, Game.Kpk.ozet(g, a)] if a.has("nm") else "Köpek\nKöyü korur, kurtlara havlar"
 			"k":
 				match a.kind:
 					"wolf": return "Kurt\nTehlikeli: köylülere saldırır. Avcılar ve kule korur"
@@ -2608,10 +2615,15 @@ func _peek(p: Vector2) -> String:
 			return bs + "\n" + ui._field_line(b)
 		elif b.k == "pen":
 			stl = "\n" + Game.Agil.ozet(g, b)
+		elif b.k == "sepet":
+			return bs + "\n" + Game.Bal.ozet(g, b)
 		return bs + stl + ("\n" + Game.BD[b.k].desc if Game.BD.has(b.k) else "")
 	for q in g.otlar:
 		if q.i == i and q.j == j and Game.Sifa.hazir(g, q):
 			return "Şifalı ot: %s\nOtçular toplar, şifacı hastalara verir" % Game.Sifa.AD[q.k].to_lower()
+	for q in g.yemis:
+		if q.i == i and q.j == j and (q.k == 0 or Game.Yem.hazir(g, q)):
+			return Game.Yem.AD[q.k] + "\n" + (("Toplayıcılar toplar, kışa saklanır" if q.k == 0 else "Toplayıcılar toplar, hemen yenir") if Game.Yem.hazir(g, q) else "Sonbaharda fındık verir")
 	var o = g.res_at[j * Game.N + i]
 	if o != null:
 		match o.k:
@@ -2620,7 +2632,7 @@ func _peek(p: Vector2) -> String:
 			_: return ("Yabani %s\n%d tane · toplayınca tohum da gelir" % [Game.EKIN[o.to].n.to_lower(), o.amt]) if o.has("to") else "Meyve çalısı\n%d meyve" % o.amt
 	var tt: Dictionary = g.T(i, j)
 	if tt.t == "w" and g.bld_at[j * Game.N + i] == null:
-		return "Akarsu\nSucular su alır, balıkçılar balık tutar" if tt.get("rv", false) else "Göl\nSucular su alır, balıkçılar balık tutar"
+		return ("Akarsu" if tt.get("rv", false) else "Göl") + "\n" + Game.buyuk(Game.Bal.soz(Game.Bal.pay(g, i, j)))
 	if tt.get("fd", false):
 		return "Sığ geçit\nAkarsuyun yürünerek geçilen yeri"
 	if tt.get("hl", false):
@@ -2899,6 +2911,10 @@ func _tap_tile(i: int, j: int, p = null) -> void:
 	if best != null and g.vil.has(best) and not best.hidden:
 		view.sel = best
 		return
+	for d in g.dogs:
+		if d.has("nm") and (Game.iso(d.x, d.y) - Vector2(0, 8)).distance_to(w) < 16.0:
+			view.sel = d
+			return
 	if g.inb(i, j) and g.is_seen(i, j):
 		if g.bld_at[j * Game.N + i] != null:
 			view.sel = g.bld_at[j * Game.N + i]

@@ -192,11 +192,12 @@ static func isle(g, v: Dictionary, dt: float) -> void:
 # ---------------- sofra ----------------
 ## yenebilecek her şey: yiyecek, çiğ et, kuru et + lapa olacak tahıl ve un
 static func yiyecek(g) -> int:
-	return int(g.st.f) + int(g.st.et) + int(g.st.ke) + int(g.st.ta) + int(g.st.un)
+	return int(g.st.f) + int(g.st.et) + int(g.st.ke) + int(g.st.ta) + int(g.st.un) + int(g.st.fi)
 
 ## sofradan n yiyecek alır: önce et ve balık (çabuk kokar), en son kuru et. Fırın yokken günün yarısı lapadır (tahıl), varken tahıl ancak yiyecek yetmezse yenir.
 static func ye(g, n: int) -> void:
 	var top := n
+	n = g.Yem.ye(g, n)   # kışın bir kısmı fındık
 	var et := mini(int(g.st.et), n)
 	g.st.et -= et
 	n -= et
@@ -212,11 +213,12 @@ static func ye(g, n: int) -> void:
 	n -= ke
 	if ke > 0:
 		g.food_today["meat"] = 1
-	for r in ["ta", "un"]:
+	for r in ["ta", "un", "fi"]:
 		var a := mini(int(g.st[r]), n)
 		g.st[r] -= a
 		n -= a
-		lapa += a
+		if r != "fi":
+			lapa += a
 	if lapa > 0:
 		g.food_today["grain"] = 1
 	g.lapa = 0.0 if top <= 0 else float(lapa) / top

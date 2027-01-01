@@ -171,6 +171,7 @@ static func adim(g, v: Dictionary, j: Dictionary, dt: float) -> void:
 	if j.get("ok", false):
 		g.xp_sefer(v, "fish", _uzun(g))
 		v.carry = {"r": "et", "n": g.yuk((8 + (2 if g.age >= 2 else 0)) * _uzun(g)), "k": "fish"}
+		g.Bal.tut(g, floori(j.yol[-1].x), floori(j.yol[-1].y), v.carry.n)
 		g.qc_add("fish")
 		if not g.first.has("kayik"):
 			g.first.kayik = 1

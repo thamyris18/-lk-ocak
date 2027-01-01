@@ -565,6 +565,13 @@ func tara() -> void:
 		m.view.sel = w
 		ui._card()
 		await bak("kart hayvan " + str(w.get("k", "köpek")))
+	while g.dogs.size() < 2:   # köpek ve yavru kartı
+		g.dogs.append(Game.Kpk.kur(g, g.kopek_yap(c0.i + 2.0, c0.j + 2.0), not g.dogs.is_empty()))
+	g.dogs[1].dg = g.day
+	for w in g.dogs.slice(0, 2):
+		m.view.sel = w
+		ui._card()
+		await bak("kart köpek " + w.nm)
 	await kapat()
 	# yerleştirme kutusu
 	for bk in Game.BD:

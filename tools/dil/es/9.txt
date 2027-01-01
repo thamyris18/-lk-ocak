@@ -85,3 +85,70 @@
 3991|El agua se heló: {1} rompe el hielo y pesca por el agujero.
 3992|Rompiendo el hielo
 3993|Pescando por un agujero en el hielo
+3994|Nasa de pesca
+3995|Se coloca junto a la orilla y se llena sola de peces. La vacía un pescador o alguien libre. No funciona si el agua se hiela.
+3996|avellanas
+3997|Avellanas
+3998|{1} {1:avellana|avellanas}
+3999|Quedan pocos peces junto a la cabaña y se tarda más en pescar. Si se pesca menos unos días, se recuperan.
+4000|Quedan pocos peces junto a la cabaña: da otro trabajo a un pescador o construye una cabaña en otra orilla.
+4001|muchos peces
+4002|Muchos peces
+4003|algo menos de peces
+4004|Algo menos de peces
+4005|quedan pocos peces
+4006|Quedan pocos peces
+4007|muy pocos peces, hay que esperar
+4008|Muy pocos peces, hay que esperar
+4009|{1} {1:pescador|pescadores}
+4010|La nasa va en el agua junto a la orilla; no puede haber dos juntas.
+4011|{1} vació la nasa: había {2} peces.
+4012|El agua está helada: la nasa espera la primavera.
+4013|{1} {1:pez|peces} en la nasa
+4014|{1} al día
+4015|Avellano
+4016|Setas
+4017|setas
+4018|Setas amarillas
+4019|Llegó el otoño: las avellanas maduraron y hay setas bajo los árboles. Los recolectores las juntan; las avellanas se guardan para el invierno.
+4020|{1} juntó las primeras avellanas: no se estropean y se comen en invierno.
+4021|{1} juntó setas bajo los árboles.
+4022|Los recolectores las juntan, se guardan para el invierno
+4023|Los recolectores las juntan, se comen frescas
+4024|Da avellanas en otoño
+4025|Comió avellanas tostadas junto al fuego
+4026|Dejó flores en la tumba en memoria de {1}
+4027|Dejó flores en la tumba en memoria de {1}.
+4028|{1} dejó flores en la tumba en memoria de {2}.
+4029|El viejo perro {1} murió con {2} años.
+4030|El perro del pueblo, {1}, murió con {2} años.
+4031|Murió el perro {1}
+4032|{1} tuvo un cachorro: {2}.
+4033|{1} tuvo cachorros: {2} y {3}.
+4034|{1} tuvo cachorros: se los oye por todo el pueblo.
+4035|Hay cachorros en el pueblo
+4036|Cachorro, adulto en {1} {1:día|días}
+4037|corre tras los niños
+4038|{1} {1:año|años}
+4039|cuida el pueblo
+4040|caza con {1}
+4041|cachorro
+4042|perro
+4043|Un perro llegó a la cabaña de caza: {1}.
+4044|El lobezno es ahora el perro de nuestro hogar. Se llama {1}.
+4045|Juntando avellanas
+4046|Juntando setas
+4047|Va a buscar avellanas y setas
+4048|Vaciando la nasa
+4049|Va a la nasa
+4050|Va a visitar una tumba
+4051|Dejando flores en una tumba
+4052|Tostando avellanas al fuego
+4053|Nuevo nombre del perro
+4054|Ya hay un perro con ese nombre.
+4055|Nasa
+4056|Pescado
+4057|Donde se pesca mucho quedan pocos peces; tras unos días de descanso se recuperan. La nasa de la orilla se llena sola y alguien libre la vacía.
+4058|Avellanas y setas
+4059|Comida de invierno
+4060|En otoño los recolectores traen avellanas y setas. Las setas se comen frescas; las avellanas no se estropean y se comen en invierno.

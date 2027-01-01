@@ -4040,3 +4040,70 @@
 3991|Su buz tuttu: {1} buzu kırıp açtığı delikten balık tutuyor.
 3992|Buzu kırıyor
 3993|Buzdaki delikten balık tutuyor
+3994|Balık sepeti
+3995|Kıyının dibine konur, kendi kendine balık dolar. Balıkçı ya da boştaki biri boşaltır. Su donunca çalışmaz.
+3996|fındık
+3997|Fındık
+3998|{1} fındık
+3999|Kulübenin suyunda balık azaldı, tutmak uzun sürüyor. Birkaç gün az avlanırsa çoğalır.
+4000|Kulübenin suyunda balık azaldı: balıkçıların birini başka işe ver ya da başka kıyıya kulübe kur.
+4001|balık bol
+4002|Balık bol
+4003|balık biraz azaldı
+4004|Balık biraz azaldı
+4005|balık azaldı
+4006|Balık azaldı
+4007|balık çok azaldı, dinlenmeli
+4008|Balık çok azaldı, dinlenmeli
+4009|{1} balıkçı
+4010|Sepet kıyının dibindeki suya konur, iki sepet yan yana olmaz.
+4011|{1} balık sepetini boşalttı: içinden {2} balık çıktı.
+4012|Su buz tuttu: sepet baharı bekliyor.
+4013|Sepette {1} balık
+4014|günde {1}
+4015|Fındık çalısı
+4016|Mantar
+4017|mantar
+4018|Sarı mantar
+4019|Sonbahar geldi: fındıklar olgunlaştı, ağaç diplerinde mantar çıktı. Toplayıcılar toplar, fındık kışa saklanır.
+4020|{1} ilk fındıkları topladı: bozulmaz, kışın sofraya gelir.
+4021|{1} ağaçların dibinden mantar topladı.
+4022|Toplayıcılar toplar, kışa saklanır
+4023|Toplayıcılar toplar, hemen yenir
+4024|Sonbaharda fındık verir
+4025|Ateş başında kavrulmuş fındık yedi
+4026|{1} anısına mezara çiçek bıraktı
+4027|{1} anısına mezara çiçek bıraktı.
+4028|{1}, {2} anısına mezara çiçek bıraktı.
+4029|Yaşlı köpek {1} öldü, {2} yaşındaydı.
+4030|Köyün köpeği {1} {2} yaşında öldü.
+4031|Köpek {1} öldü
+4032|{1} yavruladı: {2}.
+4033|{1} yavruladı: {2} ve {3}.
+4034|{1} yavruladı: köyde yavru köpek sesi var.
+4035|Köyde yavru köpek var
+4036|Yavru, büyümesine {1} gün
+4037|çocukların peşinden koşar
+4038|{1} yaşında
+4039|köyü bekler
+4040|{1} ile ava çıkar
+4041|yavru köpek
+4042|köpek
+4043|Av kulübesine bir köpek geldi: {1}.
+4044|Kurt yavrusu ocağımızın köpeği oldu. Adı {1}.
+4045|Fındık topluyor
+4046|Mantar topluyor
+4047|Fındık ve mantar aramaya gidiyor
+4048|Balık sepetini boşaltıyor
+4049|Balık sepetine gidiyor
+4050|Mezar ziyaretine gidiyor
+4051|Mezara çiçek bırakıyor
+4052|Ateşte fındık kavuruyor
+4053|Köpeğin yeni adı
+4054|Bu adda bir köpek zaten var.
+4055|Sepet
+4056|Balık
+4057|Çok tutulan suda balık azalır, birkaç gün dinlenince çoğalır. Kıyıya konan sepet kendi dolar, boştaki biri boşaltır.
+4058|Fındık ve mantar
+4059|Kış sofrası
+4060|Sonbaharda toplayıcılar fındık ve mantar getirir. Mantar hemen yenir; fındık hiç bozulmaz, kışın sofraya gelir.

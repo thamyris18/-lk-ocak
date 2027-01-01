@@ -13,6 +13,12 @@ func _init():
 		_oyun_ezgi(okk)
 		_bitir(okk)
 		return
+	if "doga" in OS.get_cmdline_user_args():   # balık azalması, sepet, fındık, mantar, mezar ziyareti, köpekler
+		seed(1)
+		var okdg := []
+		_doga(okdg)
+		_bitir(okdg)
+		return
 	if "buz" in OS.get_cmdline_user_args():   # donmuş suda delik açıp balık tutma
 		seed(1)
 		var okbz := []
@@ -109,6 +115,7 @@ func _init():
 		_imece(ok)
 		_takvim(ok)
 		_buz(ok)
+		_doga(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -1797,6 +1804,138 @@ func _buz_kadar(g: Game, v: Dictionary, son: Callable, sn := 40.0) -> float:
 		if son.call():
 			return u
 	return -1.0
+
+func _doga(ok: Array) -> void:
+	var g := _koy(1, 14)
+	g.seen.fill(1)
+	g.raiders = []
+	g.wolves = []
+	g.bears = []
+	g.weather = null
+	g.event = null
+	g.day = Game.SDAYS * 2 + 1
+	g.t = (g.day + 0.3) * Game.DAY
+	g.snow = 0.0
+	var f := g.fire()
+	var A := g.vil.filter(func(q): return not q.child)
+	for v in g.vil:
+		v.job = null
+		v.path = []
+		v.carry = null
+		v.sick = 0
+	# --- balık azalır ve çoğalır
+	var S := g.shore.duplicate()
+	S.sort_custom(func(a, b): return g.d2(a.i, a.j, f.i, f.j) < g.d2(b.i, b.j, f.i, f.j))
+	var sp: Dictionary = S[0]
+	var wi: int = sp.i + sp.wa
+	var wj: int = sp.j + sp.wb
+	ok.append(["başta balık bol", Game.Bal.hiz(g, wi, wj) == 1.0])
+	for q in 200:
+		Game.Bal.tut(g, wi, wj, 1.0)
+	ok.append(["çok tutulan suda balık azalır ama bitmez", Game.Bal.pay(g, wi, wj) == 1.0 and is_equal_approx(Game.Bal.hiz(g, wi, wj), 0.4)])
+	for q in 6:
+		Game.Bal.gun(g)
+	ok.append(["dinlenen suda balık çoğalır", Game.Bal.pay(g, wi, wj) < 0.05])
+	# --- sepet
+	var e := Game.Bal.bul(g, wi, wj)
+	g.st.w = 50
+	var sb = g.place("sepet", wi, wj)
+	ok.append(["sepet suya konur, bedeli ödenir", sb != null and g.T(sb.i, sb.j).t == "w" and int(g.st.w) == 44 and not e.is_empty()])
+	ok.append(["karaya konmaz, yan yana olmaz", not g.can_place(f.i + 1, f.j + 1, "sepet") and not Game.Bal._olur(g, sb.i + sb.wa, sb.j + sb.wb)])
+	ok.append(["kuran köylü kıyıda durur", Game.Bal.git(g, A[0], sb) and g.walk(Game.Bal.kiyi(sb).x, Game.Bal.kiyi(sb).y)])
+	var kur := 0.0
+	A[0].job = {"type": "build", "b": sb, "ph": "go"}
+	while not sb.done and kur < 400.0:
+		g.t += 0.1
+		g.update_v(A[0], 0.1)
+		kur += 0.1
+	ok.append(["sepet kurulur (%d sn)" % kur, sb.done])
+	for q in 2:
+		Game.Bal.gun(g)
+	ok.append(["sepet kendi dolar (%.1f)" % sb.bk, sb.bk >= Game.Bal.AL])
+	A[1].role = "fish"
+	A[1].job = null
+	A[1].carry = null
+	var al := Game.Bal.dene(g, A[1])
+	var u1 := _buz_kadar(g, A[1], func(): return A[1].carry != null, 200.0)
+	ok.append(["balıkçı sepeti boşaltır", al and u1 > 0.0 and A[1].carry.k == "fish" and sb.bk < 1.0])
+	g.day = Game.SDAYS * 3 + 1
+	g.snow = 1.0
+	sb.bk = 0.0
+	Game.Bal.gun(g)
+	ok.append(["buzda sepet çalışmaz", sb.bk == 0.0])
+	g.day = Game.SDAYS * 2 + 1
+	g.snow = 0.0
+	# --- fındık ve mantar
+	ok.append(["haritada fındık ve mantar var", g.yemis.filter(func(o): return o.k == 0).size() > 20 and g.yemis.filter(func(o): return o.k > 0).size() > 20])
+	var v: Dictionary = A[2]
+	v.role = "gather"
+	v.job = null
+	var fn: Dictionary = g.yemis.filter(func(o): return o.k == 0)[0]
+	v.x = fn.i + 0.5
+	v.y = fn.j + 0.5
+	v.job = {"type": "yemis", "o": fn, "ph": "go"}
+	_buz_kadar(g, v, func(): return v.carry != null, 200.0)
+	ok.append(["fındık toplanır", v.carry != null and v.carry.r == "fi" and int(v.carry.n) >= 1])
+	g.st.fi = 0
+	g.deposit(v)
+	ok.append(["fındık depoya girer, köyün yiyeceği sayılır", int(g.st.fi) >= 1 and g.RESN.has("fi") and Game.Zin.yiyecek(g) >= int(g.st.fi)])
+	g.day = 2
+	ok.append(["baharda yemiş toplanmaz", not Game.Yem.dene(g, v) and Game.Yem.resim(g, fn, 0) == "fn_yaz"])
+	g.day = Game.SDAYS * 3 + 1
+	g.st.fi = 40
+	g.st.f = 100
+	g.st.et = 0
+	g.st.ke = 0
+	g.st.ta = 0
+	var y0 := Game.Zin.yiyecek(g)
+	Game.Zin.ye(g, 20)
+	ok.append(["kışın sofranın bir kısmı fındıktan", int(g.st.fi) == 34 and Game.Zin.yiyecek(g) == y0 - 20 and g.food_today.has("findik")])
+	# --- mezar ziyareti
+	g.day = Game.SDAYS * 4 + 1
+	g.t = (g.day + 0.3) * Game.DAY
+	var gr = null
+	for q in 400:
+		if gr == null and g.can_place(f.i - 9 + q % 20, f.j - 9 + q / 20, "grave"):
+			gr = g.add_bld("grave", f.i - 9 + q % 20, f.j - 9 + q / 20, true)
+	A[3].mate = A[4].id
+	A[4].mate = A[3].id
+	g.kill_vil(A[4], "öldü (deneme)")
+	g.bodies = []
+	ok.append(["eşini kaybeden mezara gitmeyi aklına koyar", g.anma.l.any(func(q): return int(q.v) == int(A[3].id) and q.ad == A[4].name)])
+	g.day += 3
+	g.t = (g.day + 0.3) * Game.DAY
+	A[3].job = null
+	A[3].carry = null
+	A[3].sick = 0
+	var gt := Game.Anma.dene(g, A[3])
+	_buz_kadar(g, A[3], func(): return A[3].job == null, 200.0)
+	ok.append(["mezara gidip çiçek bırakır", gt and g.anma.c.size() == 1 and A[3].mem.any(func(m): return m[0] == "anma")])
+	ok.append(["hemen yeniden gitmez", not Game.Anma.dene(g, A[3])])
+	# --- köpekler
+	g.dogs = []
+	g.stats.erase("yav")
+	g.stats.pup = 2
+	g.sync_dogs(true)
+	ok.append(["köpeklerin ayrı adı ve yaşı var", g.dogs.size() == 2 and g.dogs[0].nm != "" and g.dogs[0].nm != g.dogs[1].nm and Game.Kpk.yas(g, g.dogs[0]) >= 1])
+	g.dogs[0].ds = 1
+	Game.Kpk.dogur(g, 1, g.dogs.duplicate())
+	ok.append(["yavru doğar, küçük görünür", g.dogs.size() == 3 and g.dog_target() == 3 and Game.Kpk.kucuk(g, g.dogs[2]) and Game.Kpk.boy(g, g.dogs[2]) < 0.6])
+	ok.append(["ad değişir, aynı ad verilmez", Game.Kpk.ad_ver(g, g.dogs[2], "Zıpzıp") and not Game.Kpk.ad_ver(g, g.dogs[1], "Zıpzıp")])
+	for q in 40:
+		g.update_dogs(0.1)
+	# --- kayıt
+	g.balik = {5003: 0.5}
+	var d = JSON.parse_string(JSON.stringify(g.ser()))
+	var h := Game.new()
+	ok.append(["kaydedilip açılır", h.load_data(d)])
+	ok.append(["köpekler, çiçek, balık, yemiş ve sepet kayıtta", h.dogs.size() == 3 and h.dogs[2].nm == "Zıpzıp" and h.anma.c.size() == 1 and h.anma.l.size() == g.anma.l.size() and is_equal_approx(float(h.balik.get(5003, 0.0)), 0.5) and h.yemis.size() == g.yemis.size() and h.bld.any(func(b): return b.k == "sepet" and int(b.wa) == int(sb.wa) and int(b.wb) == int(sb.wb))])
+	d.erase("yemis")
+	d.erase("kopek")
+	d.erase("anma")
+	d.erase("balik")
+	var h2 := Game.new()
+	ok.append(["eski kayıtta fındık serpilir, köpeğe ad verilir", h2.load_data(d) and h2.yemis.size() > 40 and h2.dogs.all(func(q): return q.nm != "")])
 
 func _buz(ok: Array) -> void:
 	var g := _koy(1, 12)

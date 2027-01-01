@@ -85,3 +85,70 @@
 3991|Air membeku: {1} memecah es lalu memancing lewat lubangnya.
 3992|Memecah es
 3993|Memancing lewat lubang di es
+3994|Bubu ikan
+3995|Diletakkan di tepi air, terisi ikan sendiri. Nelayan atau warga yang senggang mengosongkannya. Berhenti saat air membeku.
+3996|kacang hazel
+3997|Kacang hazel
+3998|{1} kacang hazel
+3999|Ikan di dekat pondok berkurang dan lebih lama ditangkap. Kurangi memancing beberapa hari agar pulih.
+4000|Ikan di dekat pondok berkurang: beri satu nelayan kerja lain atau bangun pondok di tepi lain.
+4001|ikan melimpah
+4002|Ikan melimpah
+4003|ikan agak berkurang
+4004|Ikan agak berkurang
+4005|ikan berkurang
+4006|Ikan berkurang
+4007|ikan sangat sedikit, biarkan pulih
+4008|Ikan sangat sedikit, biarkan pulih
+4009|{1} nelayan
+4010|Bubu diletakkan di air dekat tepi; dua bubu tidak boleh bersebelahan.
+4011|{1} mengosongkan bubu: ada {2} ikan.
+4012|Air membeku: bubu menunggu musim semi.
+4013|{1} ikan di bubu
+4014|{1} per hari
+4015|Semak hazel
+4016|Jamur
+4017|jamur
+4018|Jamur kuning
+4019|Musim gugur tiba: kacang hazel matang dan jamur tumbuh di bawah pohon. Pengumpul memungutnya; kacang disimpan untuk musim dingin.
+4020|{1} memungut kacang hazel pertama: tidak busuk dan dimakan di musim dingin.
+4021|{1} memungut jamur di bawah pohon.
+4022|Dipungut pengumpul, disimpan untuk musim dingin
+4023|Dipungut pengumpul, dimakan segar
+4024|Berbuah di musim gugur
+4025|Makan kacang hazel panggang di dekat api
+4026|Menaruh bunga di makam untuk mengenang {1}
+4027|Menaruh bunga di makam untuk mengenang {1}.
+4028|{1} menaruh bunga di makam untuk mengenang {2}.
+4029|Anjing tua {1} mati pada umur {2}.
+4030|Anjing desa {1} mati pada umur {2}.
+4031|Anjing {1} mati
+4032|{1} melahirkan anak anjing: {2}.
+4033|{1} melahirkan anak anjing: {2} dan {3}.
+4034|{1} melahirkan: suara anak anjing terdengar di desa.
+4035|Ada anak anjing di desa
+4036|Anak anjing, dewasa dalam {1} hari
+4037|berlari mengejar anak-anak
+4038|umur {1} tahun
+4039|menjaga desa
+4040|berburu bersama {1}
+4041|anak anjing
+4042|anjing
+4043|Seekor anjing datang ke pondok berburu: {1}.
+4044|Anak serigala menjadi anjing kita. Namanya {1}.
+4045|Memungut kacang hazel
+4046|Memungut jamur
+4047|Pergi mencari kacang dan jamur
+4048|Mengosongkan bubu
+4049|Pergi ke bubu
+4050|Pergi mengunjungi makam
+4051|Menaruh bunga di makam
+4052|Memanggang kacang di api
+4053|Nama baru anjing
+4054|Sudah ada anjing dengan nama ini.
+4055|Bubu
+4056|Ikan
+4057|Jika terlalu banyak dipancing, ikan berkurang; setelah beberapa hari istirahat ikan pulih. Bubu di tepi terisi sendiri dan dikosongkan warga yang senggang.
+4058|Kacang dan jamur
+4059|Makanan musim dingin
+4060|Di musim gugur pengumpul membawa kacang hazel dan jamur. Jamur dimakan segar; kacang tidak busuk dan dimakan di musim dingin.

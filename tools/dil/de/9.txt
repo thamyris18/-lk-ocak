@@ -85,3 +85,70 @@
 3991|Das Wasser ist zugefroren: {1} hackt das Eis auf und fischt durch das Loch.
 3992|Hackt das Eis auf
 3993|Fischt durch ein Loch im Eis
+3994|Fischreuse
+3995|Liegt am Ufer und füllt sich von selbst mit Fisch. Ein Fischer oder ein freier Dorfbewohner leert sie. Bei Eis ruht sie.
+3996|Haselnüsse
+3997|Haselnüsse
+3998|{1} {1:Haselnuss|Haselnüsse}
+3999|Bei der Hütte gibt es weniger Fisch, das Fangen dauert länger. Wird ein paar Tage weniger gefischt, erholt er sich.
+4000|Bei der Hütte gibt es weniger Fisch: Gib einem Fischer andere Arbeit oder baue eine Hütte an einem anderen Ufer.
+4001|viel Fisch
+4002|Viel Fisch
+4003|etwas weniger Fisch
+4004|Etwas weniger Fisch
+4005|weniger Fisch
+4006|Weniger Fisch
+4007|sehr wenig Fisch, braucht Ruhe
+4008|Sehr wenig Fisch, braucht Ruhe
+4009|{1} Fischer
+4010|Eine Reuse kommt ins Wasser direkt am Ufer; zwei Reusen dürfen nicht nebeneinander liegen.
+4011|{1} hat die Reuse geleert: {2} Fische waren darin.
+4012|Das Wasser ist gefroren: Die Reuse wartet auf den Frühling.
+4013|{1} {1:Fisch|Fische} in der Reuse
+4014|{1} pro Tag
+4015|Haselstrauch
+4016|Pilze
+4017|Pilze
+4018|Gelbe Pilze
+4019|Der Herbst ist da: Die Haselnüsse sind reif, unter den Bäumen wachsen Pilze. Sammler holen sie, die Nüsse halten bis in den Winter.
+4020|{1} hat die ersten Haselnüsse gesammelt: Sie verderben nie und werden im Winter gegessen.
+4021|{1} hat unter den Bäumen Pilze gesammelt.
+4022|Sammler holen sie, sie halten bis in den Winter
+4023|Sammler holen sie, sie werden frisch gegessen
+4024|Trägt im Herbst Haselnüsse
+4025|Aß geröstete Haselnüsse am Feuer
+4026|Legte in Gedenken an {1} Blumen aufs Grab
+4027|Legte in Gedenken an {1} Blumen aufs Grab.
+4028|{1} legte in Gedenken an {2} Blumen aufs Grab.
+4029|Der alte Hund {1} starb mit {2} Jahren.
+4030|Der Dorfhund {1} starb mit {2} Jahren.
+4031|Der Hund {1} starb
+4032|{1} hat einen Welpen: {2}.
+4033|{1} hat Welpen: {2} und {3}.
+4034|{1} hat Welpen: Im Dorf hört man sie bellen.
+4035|Im Dorf gibt es Welpen
+4036|Welpe, ausgewachsen in {1} {1:Tag|Tagen}
+4037|läuft den Kindern nach
+4038|{1} {1:Jahr|Jahre} alt
+4039|bewacht das Dorf
+4040|jagt mit {1}
+4041|Welpe
+4042|Hund
+4043|Ein Hund kam zur Jagdhütte: {1}.
+4044|Das Wolfsjunge wurde der Hund unseres Feuers. Sein Name ist {1}.
+4045|Sammelt Haselnüsse
+4046|Sammelt Pilze
+4047|Sucht Nüsse und Pilze
+4048|Leert die Reuse
+4049|Geht zur Reuse
+4050|Geht zu einem Grab
+4051|Legt Blumen auf ein Grab
+4052|Röstet Haselnüsse am Feuer
+4053|Neuer Name des Hundes
+4054|Es gibt schon einen Hund mit diesem Namen.
+4055|Reuse
+4056|Fisch
+4057|Wird viel gefischt, wird der Fisch weniger; nach ein paar Tagen Ruhe erholt er sich. Eine Reuse am Ufer füllt sich von selbst, ein freier Dorfbewohner leert sie.
+4058|Nüsse und Pilze
+4059|Winteressen
+4060|Im Herbst bringen Sammler Haselnüsse und Pilze. Pilze werden frisch gegessen; Nüsse verderben nie und werden im Winter gegessen.

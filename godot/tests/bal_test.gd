@@ -192,7 +192,7 @@ func _initialize() -> void:
 					for v in g.vil:
 						if not v.child:
 							rc[v.role] = rc.get(v.role, 0) + 1
-					rows.append("      roller %s tarla%d çocuk%d" % [str(rc), g.count("field"), g.vil.filter(func(v): return v.child).size()])
+					rows.append("      roller %s balık-%.2f fındık%d tarla%d çocuk%d" % [str(rc), g.Bal.ortalama(g), int(g.st.fi), g.count("field"), g.vil.filter(func(v): return v.child).size()])
 		print("=== oyun %d (tohum %d, zorluk %d) %.0f sn ===" % [gi, sd + gi * 7, df, (Time.get_ticks_msec() - t0) / 1000.0])
 		for r in rows:
 			print("  ", r)
@@ -203,6 +203,7 @@ func _initialize() -> void:
 		print("  ölümler: ", g.stats.get("dc", {}), " toplam ", g.stats.get("deaths", 0))
 		print("  gelenekler ", g.trad)
 		print("  hikâye: ", g.saga.book.map(func(q): return "g%d %s" % [q[0], q[1]]), " bitti ", g.saga.done, " şimdi ", g.saga.k, " ", g.saga.tk, " armağan ", g.saga.perk)
+		print("  doğa: balık eksiği %.2f · tutulan %d · fındık %d · sepet %d · köpek %d (yavru yeri %d) · mezar ziyareti sözü %d" % [g.Bal.ortalama(g), int(g.qc.get("fish", 0)), int(g.st.fi), g.count("sepet"), g.dogs.size(), int(g.stats.get("yav", 0)), g.anma.l.size()])
 		print("  akın ", g.stats.get("raids", 0), " büyük olay ", g.great.get("n", 0), " takas ", g.stats.get("trades", 0), " göçmen ", g.stats.get("imm", 0))
 		print("  zincir: un %d, ekmek %d, deri %d · depoda tahıl %d, un %d, ham deri %d, yakacak %d, ot %d" % [g.stats.get("z_ogut", 0), g.stats.get("z_firin", 0), g.stats.get("z_derici", 0), g.st.ta, g.st.un, g.st.hd, g.st.yk, g.st.ot])
 		print("  yeni: kuru et %d, kumaş %d, külçe %d · fidan %d · kule oku yapılan %d atılan %d · kesilen hayvan %d, kurt kapan %d · öküz %d saman %d · cevher %d tuz %d çakmak %d · alet niteliği %.1f · dolu %s · yığın %d · depo %d" % [g.stats.get("z_kurut", 0), g.stats.get("z_doku", 0), g.stats.get("z_dokum", 0), g.stats.get("fidan", 0), g.stats.get("okn", 0), g.stats.get("okat", 0), g.stats.get("kes", 0), g.stats.get("agil_kurt", 0), Game.Agil.okuz(g), g.st.sm, g.st.cu, g.st.tz, g.st.fl, g.tq, str(Game.Yig.dolu(g)), g.yig.size(), g.count("store")])

@@ -85,3 +85,70 @@
 3991|L'eau est gelée: {1} casse la glace et pêche par le trou.
 3992|Casse la glace
 3993|Pêche par un trou dans la glace
+3994|Nasse
+3995|Posée près de la rive, elle se remplit seule de poissons. Un pêcheur ou un villageois libre la vide. Arrêtée quand l'eau gèle.
+3996|noisettes
+3997|Noisettes
+3998|{1} {1:noisette|noisettes}
+3999|Le poisson se fait rare près de la hutte et la pêche est plus longue. Pêche moins quelques jours et il reviendra.
+4000|Le poisson se fait rare près de la hutte: donne un autre travail à un pêcheur ou bâtis une hutte sur une autre rive.
+4001|poisson abondant
+4002|Poisson abondant
+4003|un peu moins de poisson
+4004|Un peu moins de poisson
+4005|le poisson se fait rare
+4006|Le poisson se fait rare
+4007|très peu de poisson, laisse reposer
+4008|Très peu de poisson, laisse reposer
+4009|{1} {1:pêcheur|pêcheurs}
+4010|La nasse va dans l'eau près de la rive; deux nasses ne peuvent pas se toucher.
+4011|{1} a vidé la nasse: {2} poissons dedans.
+4012|L'eau est gelée: la nasse attend le printemps.
+4013|{1} {1:poisson|poissons} dans la nasse
+4014|{1} par jour
+4015|Noisetier
+4016|Champignons
+4017|champignons
+4018|Champignons jaunes
+4019|L'automne est là: les noisettes sont mûres et des champignons poussent sous les arbres. Les cueilleurs les ramassent; les noisettes se gardent pour l'hiver.
+4020|{1} a ramassé les premières noisettes: elles ne pourrissent pas et se mangent en hiver.
+4021|{1} a ramassé des champignons sous les arbres.
+4022|Les cueilleurs les ramassent, elles se gardent pour l'hiver
+4023|Les cueilleurs les ramassent, mangés frais
+4024|Donne des noisettes en automne
+4025|A mangé des noisettes grillées près du feu
+4026|A posé des fleurs sur la tombe en mémoire de {1}
+4027|A posé des fleurs sur la tombe en mémoire de {1}.
+4028|{1} a posé des fleurs sur la tombe en mémoire de {2}.
+4029|Le vieux chien {1} est mort à {2} ans.
+4030|Le chien du village, {1}, est mort à {2} ans.
+4031|Le chien {1} est mort
+4032|{1} a eu un chiot: {2}.
+4033|{1} a eu des chiots: {2} et {3}.
+4034|{1} a eu des chiots: on les entend dans tout le village.
+4035|Il y a des chiots au village
+4036|Chiot, adulte dans {1} {1:jour|jours}
+4037|court après les enfants
+4038|{1} {1:an|ans}
+4039|garde le village
+4040|chasse avec {1}
+4041|chiot
+4042|chien
+4043|Un chien a rejoint la hutte de chasse: {1}.
+4044|Le louveteau est devenu le chien de notre foyer. Il s'appelle {1}.
+4045|Ramasse des noisettes
+4046|Ramasse des champignons
+4047|Va chercher noisettes et champignons
+4048|Vide la nasse
+4049|Va à la nasse
+4050|Va se recueillir sur une tombe
+4051|Pose des fleurs sur une tombe
+4052|Grille des noisettes au feu
+4053|Nouveau nom du chien
+4054|Un chien porte déjà ce nom.
+4055|Nasse
+4056|Poisson
+4057|Trop pêchée, l'eau se vide; après quelques jours de repos, le poisson revient. Une nasse près de la rive se remplit seule et un villageois libre la vide.
+4058|Noisettes et champignons
+4059|Repas d'hiver
+4060|En automne, les cueilleurs rapportent noisettes et champignons. Les champignons se mangent frais; les noisettes ne pourrissent pas et se mangent en hiver.
