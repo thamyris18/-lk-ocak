@@ -16,6 +16,8 @@ static func silah_yukle() -> void:
 		sil = load("res://assets/silah.png")
 		SJ = JSON.parse_string(FileAccess.open("res://assets/silah.json", FileAccess.READ).get_as_text())
 
+static var olta_uc := Vector2.ZERO   # son çizilen buz oltasının ucu (world_view ipi buradan indirir)
+
 static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: Vector2, r: float, p: Vector2, f: float, k: float, col := Color.WHITE) -> void:
 	if n == "c_lif":   # hasat edilen pamuk: sepet, hep dik durur
 		_spr(ci, sil, SJ.sl_lif, at, 0.0, p, f, k)
@@ -62,6 +64,10 @@ static func draw(ci: CanvasItem, tex: Texture2D, sp: Dictionary, n: String, at: 
 			line.call(Vector2(0, -1), Vector2(0, 17), Color(0.55, 0.4, 0.22), 0.8)
 			var tip: Vector2 = T.call(Vector2(0, 17))
 			ci.draw_line(tip, tip + Vector2(f * 2.0, 12.0) * k, Color(0.9, 0.9, 0.85, 0.6), 0.5 * k)
+		"rodk":   # buz oltası: kısa değnek, ipi deliğe iner (ucu: olta_ip)
+			line.call(Vector2(0, -2), Vector2(0, 11.5), Color(0.45, 0.31, 0.18), 1.0)
+			line.call(Vector2(0, 4), Vector2(0, 11.5), Color(0.62, 0.46, 0.27), 0.6)
+			olta_uc = T.call(Vector2(0, 11.5))
 		"staff":
 			# değnek: elden yere
 			ci.draw_line(p + Vector2(at.x * f, at.y) * k, p + Vector2((at.x + 1.5) * f, 0) * k, WOOD, 1.2 * k)

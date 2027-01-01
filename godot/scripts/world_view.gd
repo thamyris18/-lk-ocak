@@ -622,6 +622,7 @@ func _draw_all() -> void:
 				draw_line(e[1] + Vector2(0, -2), kp + Vector2(0, -4), Color("b59560"), 0.8, true)
 				_kayik(kp, int(e[0].yon), false)
 				_kayik(kp, int(e[0].yon), true)
+	Game.Buz.ciz(self, g, vr.grow(20), lod, rt)
 	for e in flat:
 		draw_bld(e[0], e[1], s)
 		if is_same(e[0], sel):
@@ -847,11 +848,22 @@ func _onde_mi(v: Dictionary, b: Dictionary) -> bool:
 	return not ACIK.has(b.k) if b.done else v.job.type == "build"
 
 ## köylünün çizileceği yer (x, y) ve görünürlüğü (z)
+var _bk := {}   # köylü kimliği -> buzun üstüne adım (kare)
 func _vil_yer(v: Dictionary, ddt: float) -> Vector3:
 	var p := Game.iso(v.x, v.y)
 	var e = _onde.get(v.id)
 	var b = g.bld_at[clampi(floori(v.y), 0, Game.N - 1) * Game.N + clampi(floori(v.x), 0, Game.N - 1)]
 	if b == null and e == null:
+		# donmuş suda deliğin başında: kıyıdan buzun üstüne bir adım (yalnız görüntü)
+		var bh := Vector2.ZERO
+		if v.job != null and v.job.has("buz") and not v.job.has("isk") and v.job.ph != "go":
+			bh = Vector2(v.job.spot.wa, v.job.spot.wb) * 0.26
+		if bh != Vector2.ZERO or _bk.has(v.id):
+			var bs: Vector2 = _bk.get(v.id, Vector2.ZERO).move_toward(bh, ddt * 0.6)
+			_bk[v.id] = bs
+			if bs == Vector2.ZERO:
+				_bk.erase(v.id)
+			p += Game.iso_v(bs)
 		return Vector3(p.x, p.y, 1.0)
 	var on: bool = b != null and _onde_mi(v, b)
 	if on and v.job.type == "watch":
@@ -1378,6 +1390,8 @@ func vil_sprite(v: Dictionary) -> Array:
 			return ["v_build", false, true]
 		if j.type == "farm" and j.ph == "work":
 			return ["v_grind", false, true]
+		if (j.type == "fish" or j.type == "water") and j.ph == "kir":
+			return ["v_build", false, true]
 		if j.type == "fish" and j.ph == "work":
 			return ["v_fish1" if int(v.an / 1.6) % 3 == 2 else "v_fish0", false]
 		if j.type == "dance" and j.ph == "work":
@@ -1541,8 +1555,10 @@ func rig_pose(v: Dictionary) -> Array:
 				if j.ph == "work":
 					return ["bend", "", false]
 			"fish":
+				if j.ph == "kir":
+					return ["mine", "hammer", false]
 				if j.ph == "work":
-					return ["fish", "rod", false]
+					return ["buzbalik", "rodk", false] if j.has("buz") else ["fish", "rod", false]
 			"dance":
 				if j.ph == "work":
 					return ["dance", "", true]
@@ -1553,6 +1569,8 @@ func rig_pose(v: Dictionary) -> Array:
 				if j.ph != "go" and j.ph != "back":
 					return ["bend", "", false]
 			"water":
+				if j.ph == "kir":
+					return ["mine", "hammer", false]
 				if j.ph == "draw":
 					return ["bend", "", false]
 			"clay":
@@ -1903,7 +1921,7 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		ellipse(p + Vector2(2, 1), 7, 3, Color(0.08, 0.12, 0.04, 0.28 * _al))
 		ek.yon = yon_of(v, p, kind)
 	var bos: bool = v.job != null and v.job.type == "bos" and v.job.ph == "work"
-	if ((kind == "sit" or kind == "kaval" or kind == "davul") and v.job != null and TABURE.has(v.job.type)) or (bos and v.job.k != "sohbet") or (kind == "otur" and not bos and not v.job.has("b")):
+	if ((kind == "sit" or kind == "kaval" or kind == "davul") and v.job != null and TABURE.has(v.job.type)) or (bos and v.job.k != "sohbet") or (kind == "otur" and not bos and not v.job.has("b")) or kind == "buzbalik":
 		if ek.get("yon", 0) < 0:
 			ek.tabure = draw_stool.bind(p, 0.0, k)   # arkadan: tabure bacakların önünde kalır, Rig sırasında çizer
 		else:
@@ -1916,6 +1934,10 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		_kartopu(v, p)
 	if bos and not lod:
 		_bos_ek(v, p, top)
+	if kind == "buzbalik":
+		_buz_ip(v)
+	elif v.job != null and v.job.get("ph", "") == "kir" and not lod:
+		Game.Buz.kirinti(self, Game.iso(v.job.spot.i + 0.5 + v.job.spot.wa, v.job.spot.j + 0.5 + v.job.spot.wb), v.an)
 	if kind == "eltut":
 		_tac(top, v)
 	if kind == "kaval" or kind == "davul":
@@ -1949,6 +1971,17 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		states.append([top + Vector2(9, -2 + sin(rt * 2.0)), "im_hasta"])
 	elif v.cold:
 		states.append([top + Vector2(9, -2), "im_usume"])
+
+## buz oltasının ipi: değneğin ucundan deliğe; balık gelince ipin ucunda yukarı çıkar
+func _buz_ip(v: Dictionary) -> void:
+	var u: Vector2 = Props.olta_uc
+	var d := Game.iso(v.job.spot.i + 0.5 + v.job.spot.wa, v.job.spot.j + 0.5 + v.job.spot.wb) + Vector2(0, 1)
+	var c := clampf(1.0 - float(v.timer) / 0.9, 0.0, 1.0)   # son 0,9 saniye: çekiyor
+	var uc := d.lerp(Vector2(u.x, u.y + 5.0), c * c * (3.0 - 2.0 * c))
+	draw_line(u, uc, Color(0.93, 0.94, 0.90, 0.8), 0.3, true)
+	if c > 0.05:
+		Props.draw(self, atlas2, SP, "c_fish", Vector2.ZERO, 0.0, uc + Vector2(0, 2.0), -1.0 if v.face < 0 else 1.0, 0.85)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 ## köprünün bu karesi ne kadar kuruldu (0–1): döşeme bir uçtan ötekine ilerler
 func kopru_var(b: Dictionary, i: int, j: int) -> float:

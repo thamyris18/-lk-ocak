@@ -735,6 +735,45 @@ func _ready() -> void:
 						Game.Isk.dene(g, bl[0])
 				cam.position = Game.iso_v(Vector2(Game.Isk.uc(b)) + Vector2(Game.Isk.yonu(b)) * 1.5)
 				cam.zoom = Vector2(2.4, 2.4)
+		elif hs.begins_with("#demobuz"):
+			# donmuş gölde balıkçılar: kimi buzu kırar, kimi delikten tutar; #demobuz, #demobuzgece
+			g.tut = -1
+			g.raiders = []
+			g.wolves = []
+			g.bears = []
+			g.trader = null
+			g.faith = "toprak"
+			g.faith_ask = false
+			g.event = null
+			g.seen.fill(1)
+			g.day = Game.SDAYS * 3 + 1
+			g.snow = 1.0
+			g.t = g.day * Game.DAY + Game.DAY * (0.05 if hs.ends_with("gece") else 0.3)
+			var fb := g.fire()
+			var sp := g.shore.filter(func(q): return g.bld_at[q.j * Game.N + q.i] == null and g.wd[(q.j + q.wb) * Game.N + q.i + q.wa] >= 1)
+			sp.sort_custom(func(a, b): return g.d2(a.i, a.j, fb.i, fb.j) - (400.0 if a.wa + a.wb > 0 else 0.0) < g.d2(b.i, b.j, fb.i, fb.j) - (400.0 if b.wa + b.wb > 0 else 0.0))
+			var sec := []
+			for q in sp:   # aynı kıyıda, aralıklı altı yer
+				if sec.size() < 6 and (sec.is_empty() or g.d2(q.i, q.j, sec[0].i, sec[0].j) < 50.0) and not sec.any(func(z): return g.d2(q.i, q.j, z.i, z.j) < 2.5):
+					sec.append(q)
+			var og := Vector2.ZERO
+			for n in sec.size():
+				while g.vil.filter(func(v): return not v.child).size() <= n:
+					g.add_vil(fb.i + 1.5, fb.j + 1.5, false)
+				var bv: Dictionary = g.vil.filter(func(v): return not v.child)[n]
+				bv.role = "fish" if n < 5 else "water"
+				bv.x = sec[n].i + 0.5
+				bv.y = sec[n].j + 0.5
+				bv.path = []
+				bv.carry = null
+				bv.job = {"type": "fish", "spot": sec[n], "ph": "go"} if n < 5 else {"type": "water", "spot": sec[n], "b": null, "ph": "go"}
+				if n in [0, 3, 4]:   # delikleri açık
+					g.delik[Game.Buz.kare(g, sec[n])] = {"i": sec[n].i + sec[n].wa, "j": sec[n].j + sec[n].wb, "t": g.t, "p": 1.0}
+				og += Vector2(sec[n].i + 0.5, sec[n].j + 0.5) / sec.size()
+			if not sec.is_empty():
+				cam.position = Game.iso_v(og)
+				cam.zoom = Vector2(2.8, 2.8)
+			(func(): g.speed = 1).call_deferred()
 		elif hs.begins_with("#demokapi"):
 			# duvar kapısı: #demokapi (kazık), #demokapitas, #demokapikis
 			g.tut = -1

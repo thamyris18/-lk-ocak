@@ -177,3 +177,6 @@
 3988|The game does not ask anyone, including children, for personal information. It has no chat and no ads. The only purchase is the full version of the game; you pay once.
 3989|The developer does not hold your saved games, so there is nothing to delete. Your purchase record is in your Google account. Uninstalling the app deletes the saves on your device; in a browser, clearing the site data is enough.
 3990|Because the game does not send your saves out of your device, they are protected by your phone's own security. If you share your backup code, the person who receives it can open your village.
+3991|The water froze over: {1} breaks the ice and fishes through the hole.
+3992|Breaking the ice
+3993|Fishing through a hole in the ice

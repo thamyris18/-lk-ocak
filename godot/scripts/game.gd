@@ -32,6 +32,7 @@ const Bos := preload("res://scripts/bos.gd")
 const Bah := preload("res://scripts/bahce.gd")
 const Kapi := preload("res://scripts/kapi.gd")
 const Isk := preload("res://scripts/iskele.gd")
+const Buz := preload("res://scripts/buz.gd")
 const Sel := preload("res://scripts/sel.gd")
 const Ilk := preload("res://scripts/ilkkis.gd")
 const Yollar := preload("res://scripts/yollar.gd")
@@ -423,6 +424,7 @@ var tiles: Array = []
 var res_at: Array = []
 var bld_at: Array = []
 var shore: Array = []
+var delik := {}   # buzda açılan delikler (buz.gd)
 var wd := PackedFloat32Array()
 var deer: Array = []
 var herds: Array = []
@@ -2537,6 +2539,7 @@ func _onbellek_sil() -> void:
 	_rb_snt = -99.0
 	fx = []
 	fres = {}
+	delik = {}
 	fg_next = 1
 
 func _reset_p3() -> void:
@@ -3989,7 +3992,8 @@ func try_fish(v: Dictionary) -> bool:
 		if o != v and o.job != null and o.job.type == "fish":
 			taken.append(o.job.spot)
 	var c := shore.filter(func(sp): return not taken.has(sp) and walk(sp.i, sp.j) and huts.any(func(h): return d2(h.i, h.j, sp.i, sp.j) <= 49))
-	c.sort_custom(func(a, b): return d2(a.i, a.j, v.x, v.y) < d2(b.i, b.j, v.x, v.y))
+	# kışın açık duran deliğe dönülür
+	c.sort_custom(func(a, b): return d2(a.i, a.j, v.x, v.y) - (60.0 if not delik.is_empty() and Buz.acik(self, a) else 0.0) < d2(b.i, b.j, v.x, v.y) - (60.0 if not delik.is_empty() and Buz.acik(self, b) else 0.0))
 	for n in mini(3, c.size()):
 		if go_to(v, c[n].i, c[n].j):
 			v.job = {"type": "fish", "spot": c[n], "ph": "go"}
@@ -4895,10 +4899,22 @@ func update_v(v: Dictionary, dt: float) -> void:
 		"fish":
 			if j.ph == "go":
 				if move(v, dt):
-					j.ph = "work"
-					v.timer = (9.0 if season() == 3 else 5.5) / mult(v, "fish")
 					v.face = 1 if j.spot.wa - j.spot.wb >= 0 else -1
+					if Buz.dondu(self) and not Buz.hazir(self, v, j, Buz.KIR / mult(v, "fish")):
+						if not first.has("icefish"):
+							first.icefish = 1
+							say("Su buz tuttu: %s buzu kırıp açtığı delikten balık tutuyor." % v.name, false, v.x, v.y)
+						return
+					j.ph = "work"
+					v.timer = (Buz.TUT if j.has("buz") else (9.0 if season() == 3 else 5.5)) / mult(v, "fish")
+			elif j.ph == "kir":
+				if Buz.kir(self, v, j, dt):
+					j.ph = "work"
+					v.an = 0.0
+					v.timer = Buz.TUT / mult(v, "fish")
 			else:
+				if j.has("buz"):
+					Buz.basinda(self, v, j, dt)
 				v.timer -= dt
 				v.an += dt * an_k
 				if v.timer <= 0:
@@ -5072,9 +5088,9 @@ func update_v(v: Dictionary, dt: float) -> void:
 				return
 			if j.ph == "go":
 				if move(v, dt):
+					var frozen: bool = j.b == null and Buz.dondu(self)
 					j.ph = "draw"
-					var frozen: bool = j.b == null and season() == 3
-					v.timer = (1.5 if j.b != null else (4.0 if frozen else 2.0)) / mult(v, "gather")
+					v.timer = (1.5 if j.b != null else (2.6 if frozen else 2.0)) / mult(v, "gather")
 					if j.b == null:
 						v.face = 1 if j.spot.wa - j.spot.wb >= 0 else -1
 					else:   # ip çeken köylü kuyuya döner
@@ -5082,7 +5098,15 @@ func update_v(v: Dictionary, dt: float) -> void:
 					if frozen and not first.has("ice"):
 						first.ice = 1
 						say("Dere dondu: %s buzu kırıp su alıyor, uzun sürüyor. Kuyu kışın da akar." % v.name, false, v.x, v.y)
+					if frozen:   # delik kapalıysa önce kırar (ph "kir")
+						Buz.hazir(self, v, j, Buz.KIR_SU / mult(v, "gather"))
+			elif j.ph == "kir":
+				if Buz.kir(self, v, j, dt):
+					j.ph = "draw"
+					v.timer = 2.6 / mult(v, "gather")
 			else:
+				if j.has("buz"):
+					Buz.basinda(self, v, j, dt)
 				v.timer -= dt
 				v.an += dt * an_k
 				if v.timer <= 0:

@@ -2110,9 +2110,9 @@ func task_of(v: Dictionary) -> String:
 			"hide": task = "Saklanıyor"
 			"goto": task = "Gönderildiği yere gidiyor"
 			"watch": task = "Kulede nöbet tutuyor"
-			"fish": task = "Balık tutuyor"
+			"fish": task = "Buzu kırıyor" if j.ph == "kir" else ("Buzdaki delikten balık tutuyor" if j.has("buz") else "Balık tutuyor")
 			"clay": task = "Çömlek yapıyor"
-			"water": task = "Su taşıyor"
+			"water": task = "Buzu kırıyor" if j.ph == "kir" else "Su taşıyor"
 			"dance": task = "Şenlikte dans ediyor"
 			"hearth": task = "Ateşin başında oturuyor" if j.ph == "sit" else "Ateşin başına gidiyor"
 			"shaman": task = "Ritüel yapıyor" if j.rit != "" else "Tütsü yakıyor, ataları anıyor"

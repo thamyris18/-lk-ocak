@@ -4037,3 +4037,6 @@
 3988|Oyun, çocuklar dahil hiç kimseden kişisel bilgi istemez. Oyunda sohbet ya da reklam yoktur. Tek satın alma oyunun tam sürümüdür; bir kez ödenir.
 3989|Oyun kayıtların geliştiricide durmaz, bu yüzden silinecek bir şey yoktur. Satın alma kaydın Google hesabındadır. Uygulamayı kaldırınca cihazındaki kayıtlar silinir; tarayıcıda site verilerini temizlemek yeterlidir.
 3990|Oyun, kayıtlarını cihazından dışarı göndermediği için kayıtların telefonunun kendi güvenliğiyle korunur. Yedek kodunu paylaşırsan alan kişi köyünü açabilir.
+3991|Su buz tuttu: {1} buzu kırıp açtığı delikten balık tutuyor.
+3992|Buzu kırıyor
+3993|Buzdaki delikten balık tutuyor

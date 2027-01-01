@@ -82,3 +82,6 @@
 3988|Das Spiel fragt niemanden nach persönlichen Daten, auch Kinder nicht. Es enthält keinen Chat und keine Werbung. Der einzige Kauf ist die Vollversion des Spiels; du zahlst einmal.
 3989|Deine Spielstände liegen nicht beim Entwickler, daher gibt es dort nichts zu löschen. Dein Kauf ist in deinem Google-Konto verzeichnet. Beim Deinstallieren werden die Spielstände auf deinem Gerät gelöscht; im Browser genügt es, die Websitedaten zu löschen.
 3990|Da das Spiel deine Spielstände nicht von deinem Gerät sendet, schützt sie die Sicherheit deines Telefons. Wenn du deinen Sicherungscode weitergibst, kann der Empfänger dein Dorf öffnen.
+3991|Das Wasser ist zugefroren: {1} hackt das Eis auf und fischt durch das Loch.
+3992|Hackt das Eis auf
+3993|Fischt durch ein Loch im Eis

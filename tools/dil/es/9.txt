@@ -82,3 +82,6 @@
 3988|El juego no pide datos personales a nadie, tampoco a los niños. No tiene chat ni anuncios. La única compra es la versión completa del juego; se paga una vez.
 3989|Tus partidas no están en manos del desarrollador, así que no hay nada que borrar. Tu compra consta en tu cuenta de Google. Al desinstalar la aplicación se borran las partidas de tu dispositivo; en un navegador basta con borrar los datos del sitio.
 3990|Como el juego no envía tus partidas fuera de tu dispositivo, las protege la seguridad de tu propio teléfono. Si compartes tu código de copia, quien lo reciba puede abrir tu poblado.
+3991|El agua se heló: {1} rompe el hielo y pesca por el agujero.
+3992|Rompiendo el hielo
+3993|Pescando por un agujero en el hielo

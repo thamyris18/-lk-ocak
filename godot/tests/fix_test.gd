@@ -13,6 +13,12 @@ func _init():
 		_oyun_ezgi(okk)
 		_bitir(okk)
 		return
+	if "buz" in OS.get_cmdline_user_args():   # donmuş suda delik açıp balık tutma
+		seed(1)
+		var okbz := []
+		_buz(okbz)
+		_bitir(okbz)
+		return
 	if "bos" in OS.get_cmdline_user_args():
 		seed(1)
 		var okb := []
@@ -102,6 +108,7 @@ func _init():
 		_ates_kafile(ok)
 		_imece(ok)
 		_takvim(ok)
+		_buz(ok)
 		_bitir(ok)
 		return
 	var g := Game.new()
@@ -1779,6 +1786,75 @@ func _init():
 		_kalabalik(ok)
 		_harita_on(ok)
 	_bitir(ok)
+
+## işi bu evreye gelene dek yürüt (sn sınırı); geçen süreyi verir, olmazsa -1
+func _buz_kadar(g: Game, v: Dictionary, son: Callable, sn := 40.0) -> float:
+	var u := 0.0
+	while u < sn:
+		g.t += 0.05
+		g.update_v(v, 0.05)
+		u += 0.05
+		if son.call():
+			return u
+	return -1.0
+
+func _buz(ok: Array) -> void:
+	var g := _koy(1, 12)
+	g.seen.fill(1)
+	g.raiders = []
+	g.wolves = []
+	g.bears = []
+	g.weather = null
+	g.day = Game.SDAYS * 3 + 2
+	g.t = (g.day + 0.3) * Game.DAY
+	g.snow = 0.5
+	ok.append(["kar tam örtmeden su donmuş sayılmaz", not Game.Buz.dondu(g)])
+	g.snow = 1.0
+	ok.append(["kışın kar örtünce su donar", Game.Buz.dondu(g)])
+	var f := g.fire()
+	var S := g.shore.duplicate()
+	S.sort_custom(func(a, b): return g.d2(a.i, a.j, f.i, f.j) < g.d2(b.i, b.j, f.i, f.j))
+	var v: Dictionary = g.vil.filter(func(q): return not q.child)[0]
+	v.role = "fish"
+	v.sick = 0
+	v.hunger = 0
+	var bas := func(tur: String, sp: Dictionary) -> void:
+		v.x = sp.i + 0.5
+		v.y = sp.j + 0.5
+		v.path = []
+		v.carry = null
+		v.job = {"type": tur, "spot": sp, "b": null, "ph": "go"}
+	var sp: Dictionary = S[0]
+	bas.call("fish", sp)
+	_buz_kadar(g, v, func(): return v.job.ph != "go")
+	ok.append(["balıkçı önce buzu kırar", v.job.ph == "kir" and not Game.Buz.acik(g, sp)])
+	ok.append(["ilk kez olunca haber verir", g.first.has("icefish")])
+	var k1 := _buz_kadar(g, v, func(): return v.job.ph == "work")
+	ok.append(["delik açılınca tutmaya başlar (%.1f sn)" % k1, k1 > 1.0 and k1 < 10.0 and Game.Buz.acik(g, sp)])
+	ok.append(["karesinden çıkmaz", floori(v.x) == int(sp.i) and floori(v.y) == int(sp.j)])
+	var k2 := _buz_kadar(g, v, func(): return v.carry != null)
+	ok.append(["delikten balık çıkar (%.1f sn)" % k2, k2 > 1.0 and v.carry.k == "fish"])
+	bas.call("fish", sp)
+	_buz_kadar(g, v, func(): return v.job.ph != "go")
+	ok.append(["açık deliği yeniden kırmaz", v.job.ph == "work" and v.job.has("buz")])
+	g.t += Game.Buz.SURE + 1.0
+	ok.append(["bırakılan delik buzla kapanır", not Game.Buz.acik(g, sp)])
+	bas.call("fish", sp)
+	_buz_kadar(g, v, func(): return v.job.ph != "go")
+	ok.append(["kapanan delik yeniden kırılır", v.job.ph == "kir" and g.delik.size() == 1])
+	g.delik = {}
+	bas.call("water", sp)
+	_buz_kadar(g, v, func(): return v.job.ph != "go")
+	var su1: bool = v.job.ph == "kir"
+	var k3 := _buz_kadar(g, v, func(): return v.carry != null)
+	ok.append(["dereden su alan da buzu kırar (%.1f sn)" % k3, su1 and k3 > 1.0 and v.carry.r == "wa"])
+	g.delik = {}
+	g.snow = 0.0
+	g.day = 2
+	g.t = 2.3 * Game.DAY
+	bas.call("fish", sp)
+	_buz_kadar(g, v, func(): return v.job.ph != "go")
+	ok.append(["yazın delik yok, olduğu gibi tutar", v.job.ph == "work" and not v.job.has("buz") and g.delik.is_empty()])
 
 func _bitir(ok: Array) -> void:
 	var bad := ok.filter(func(x): return not x[1])

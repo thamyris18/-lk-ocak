@@ -250,6 +250,19 @@ static func pose(kind: String, t: float, faz := -1.0, kos := 0.0) -> Dictionary:
 				P.eln = 0.95
 				P.uaf = 0.75 - 0.38 * u6
 				P.elf = 0.95
+		"buzbalik":   # buzdaki deliğin başında oturup kısa oltayla bekler; arada oltayı oynatır
+			var oy := 1.0 if fmod(t, 3.4) > 2.5 else 0.0
+			P.thn = 1.45
+			P.thf = 1.35
+			P.knn = 1.35
+			P.knf = 1.5
+			P.lean = 0.16
+			P.hd = 0.16
+			P.uan = 0.62 + 0.10 * oy * sin(t * 14.0)
+			P.eln = 0.72
+			P.uaf = 0.5
+			P.elf = 0.9
+			P.tool = 1.78 - P.uan - P.eln + 0.16 * oy * sin(t * 14.0)
 		"fish":
 			var pull := 1.0 if fmod(t, 4.8) > 3.9 else 0.0
 			P.uan = 0.85 + 0.5 * pull
@@ -325,7 +338,7 @@ static func pose(kind: String, t: float, faz := -1.0, kos := 0.0) -> Dictionary:
 			P.elf = 0.4
 			P.tool = fmod(t * 14.0, TAU)
 	# iki elle tutulan işler: arka el sapı ya da yükü tutar (açısı draw içinde hesaplanır)
-	P.two = kind in ["chop", "mine", "fish", "fight", "carry", "mizrakla", "okla"]
+	P.two = kind in ["chop", "mine", "fish", "buzbalik", "fight", "carry", "mizrakla", "okla"]
 	return P
 
 static func _legs(P: Dictionary, ph: float, amp: float) -> void:
