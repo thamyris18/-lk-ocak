@@ -11,7 +11,7 @@ boot_splash/fullsize=true
 boot_splash/use_filter=true
 
 config/name="Stone Age Village"
-config/version="1.11.0"
+config/version="1.12.0"
 ; ilk adı "İlk Ocak"tı: kayıtlar o klasörde, DEĞİŞTİRME
 config/use_custom_user_dir=true
 config/custom_user_dir_name="godot/app_userdata/İlk Ocak"

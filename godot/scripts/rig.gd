@@ -371,6 +371,7 @@ static func _adim(P: Dictionary, ph: float, amp: float, kos: float) -> void:
 		P.hop = kos * 0.72 * maxf(0.0, 15.4 - boy)
 
 ## iki duruş arası (u 0–1): durup işe başlarken, otururken, kalkarken kol ve bacak bir anda sıçramasın
+const DAYAN := {"uan": 0.3, "eln": 1.0, "tool": 3.14}   # ayakta değneğe dayanan kol: eli bel hizasında, değnek yere değer
 const KARIS := ["lean", "thn", "thf", "knn", "knf", "uan", "uaf", "eln", "elf", "hd", "hop", "tool"]
 static func karistir(a: Dictionary, b: Dictionary, u: float) -> void:
 	for q in KARIS:
@@ -658,6 +659,9 @@ static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: Strin
 	var yuk := prop.begins_with("c_")
 	var icn := -1.9 if yuk else 0.0     # yükü iki elle ortada tutar
 	var dis := 3.6 if yon > 0 and prop != "" and not yuk and not prop.begins_with("b_") else 0.0   # mızrak, değnek yüzü kapatmasın
+	var dik: bool = dis > 0.0 and prop.left(6) in ["sl_miz", "sl_sop", "sl_top", "spear"] and cos(fan + tp) < -0.8   # ucu yukarıda: dışa yatık tutulur
+	if dik:
+		dis = 4.8
 	var wn := en + _iz((FARM - 1.2) * sin(fan), (FARM - 1.2) * cos(fan), icn + dis, yn)
 	var wf := ef + _iz((FARM - 1.2) * sin(faf), (FARM - 1.2) * cos(faf), -icn, yn)
 	var elf := UARM * sin(uaf) + FARM * sin(faf)     # el ne kadar ileride
@@ -711,6 +715,8 @@ static func _draw_yon(ci: CanvasItem, tex: Texture2D, sp: Dictionary, pre: Strin
 	if prop != "" and not prop.begins_with("b_") and not yuk:
 		var ta := fan + tp
 		r = _aci(Vector2.ZERO, _iz(sin(ta), cos(ta), 0, yn))
+		if dik:
+			r -= 0.2
 	if yuk and not yakin_once:
 		Props.draw(ci, tex, sp, prop, el, 0.0, p, f, k)
 	if prop == "sl_yay":

@@ -1078,7 +1078,7 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				ellipse(p + Vector2(7, 2), 22 * z, 8 * z, SHADOW)
 			if o.amt <= 0 and o.has("fd"):   # ormancının diktiği fidan: günden güne büyür
 				var fk: float = 0.2 + 0.42 * minf(1.0, o.rg / 20.0)
-				var ft: Array = tree_tab[(4 if o.v == 0 else 0) + (o.i * 7 + o.j * 13) % 4]
+				var ft: Array = tree_tab[agac_no(o)]
 				ellipse(p + Vector2(1, 1), 7, 3, Color(0.2, 0.13, 0.07, 0.5))
 				spr(ft[0], p, fk * z, z > 1.02, ft[1])
 			elif o.amt <= 0:
@@ -1090,7 +1090,7 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				flame(p + Vector2(-8, -18 * z), 0.8 * z, o.j + 2)
 				flame(p + Vector2(9, -22 * z), 0.7 * z, o.i + o.j)
 			else:
-				var tb: Array = tree_tab[(4 if o.v == 0 else 0) + (o.i * 7 + o.j * 13) % 4]
+				var tb: Array = tree_tab[agac_no(o)]
 				spr(tb[0], p, 0.78 * z, z > 1.02, tb[1])
 		"rock":
 			if o.amt <= 0:   # taşı bitti: yerinde birkaç kırık parça ve ezik toprak kalır
@@ -1102,8 +1102,11 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 				var zz: float = z * (0.55 + 0.45 * o.amt / o.max)
 				ellipse(p + Vector2(4, 2), 15 * zz, 5.5 * zz, SHADOW)
 				var hr := "hl_rock%d" % ((o.i * 7 + o.j * 13) % 4)
+				var kh: int = absi((o.i * 73856093) ^ (o.j * 19349663)) % 7
 				if SP.has(hr) and g.T(o.i, o.j).get("hl", false):
 					spr(hr, p, 0.8 * zz, o.v == 1)
+				elif kh > 2 and float(o.amt) / o.max > 0.5:   # kaya öbekleri (tools/blender/cesit.py)
+					spr(KAYA[kh - 3], p, 0.55 * zz, o.v == 1)
 				else:
 					spr("r_rock" if float(o.amt) / o.max > 0.5 else "r_rock2", p, 0.55 * zz, o.v == 1)
 		"bush":
@@ -1126,10 +1129,33 @@ func draw_res(o: Dictionary, p: Vector2, s: int) -> void:
 ## ağacın resmi ve rengi yalnız türüne, karesine (4 hâl) ve güne bağlı: her karede bir kez hazırlanır
 var tree_tab: Array = []
 
+const KAYA := ["r_kaya0", "r_kaya1", "r_kaya2", "r_kaya3"]
+const TUR_Y := ["hus", "ihl", "hus", "ihl"]   # yapraklıların ikinci yarısı: huş ve ıhlamur
+const TUR_I := ["kok", "sca", "kok", "kok"]   # iğnelilerinki: köknar ve sarıçam
+
+## ağacın tablodaki yeri: yapraklılar 0–7, iğneliler 8–15 (ilk dördü meşe/çam, sonraki dördü öbür türler).
+## Türler tek tek değil öbek öbek değişir: korularda aynı tür bir arada durur, arada karışır.
+func agac_no(o: Dictionary) -> int:
+	var h: int = absi((o.i * 73856093) ^ (o.j * 19349663))
+	var ob: int = absi(((o.i / 6) * 83492791) ^ ((o.j / 6) * 19349663)) % 4
+	return (8 if o.v == 0 else 0) + (4 if (h >> 4) % 4 < [1, 3, 2, 1][ob] else 0) + (o.i * 7 + o.j * 13) % 4
+
 func _tree_prep(s: int) -> void:
 	tree_tab.clear()
-	for q in 8:
-		var o := {"v": 0 if q >= 4 else 1, "i": 0, "j": q % 4}   # (0*7 + j*13) % 4 == j
+	for q in 16:
+		if q % 8 >= 4:
+			var ig := q >= 12
+			var ad := "r_%s_%s" % [TUR_I[q - 12] if ig else TUR_Y[q - 4], "kis" if s == 3 else ("guz" if s == 2 and not ig else "yaz")]
+			var rk := Color.WHITE
+			if s != 3 and ig:
+				rk = [Color(1.06, 1.08, 0.96), Color.WHITE, Color(1.04, 0.98, 0.9)][s] * (0.94 if q % 2 == 0 else 1.0)
+			elif s == 0:
+				rk = Color(1.22, 1.16, 0.95)   # taze bahar yaprağı
+			elif s == 2 and q % 4 >= 2:
+				rk = Color(1.04, 0.90, 0.82)   # aynı türün ikinci ağacı biraz daha kızıl
+			tree_tab.append([ad, rk])
+			continue
+		var o := {"v": 0 if q >= 8 else 1, "i": 0, "j": q % 4}   # (0*7 + j*13) % 4 == j
 		var n := tree_spr(o, s)
 		var c := tree_tint(o, s)
 		if n == "r_oak0":
@@ -1905,7 +1931,7 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 	if kind == "idle" and rp[1] == "spear":
 		P.uan = 0.3
 		P.eln = 1.2
-		P.tool = 3.0   # mızrak dik
+		P.tool = PI - 0.1 - P.uan - P.eln   # mızrak dik, ucu yukarıda
 	if rp[1] == "sl_sapan" and kind != "savur":
 		P.tool = 0.12 * sin(t * 5.0) - P.uan - P.eln   # elinden sarkar
 	elif kind == "yont":
@@ -1932,6 +1958,8 @@ func _vil_rig(v: Dictionary, p: Vector2, pre: String, rp: Array) -> void:
 		ek.ok = "sl_ok%d" % v.wl
 	if kind == "elder" or (kind == "idle" and rp[1] == "staff"):
 		P.tool = 3.14
+		if kind == "idle":
+			P.merge(Rig.DAYAN, true)
 	if not lod:
 		_gecis(int(v.id), kind if yol or not rp[2] else kind + "*", P)
 	var k := 0.54 + 0.32 * float(v.grow) if v.child else 1.0   # çocuk büyüdükçe boyu uzar
@@ -3358,6 +3386,8 @@ func draw_caravan(c: Dictionary, p: Vector2) -> void:
 		var r: Vector2 = on if n == 0 else arka
 		ellipse(r + Vector2(1, 1), 8, 3, SHADOW)
 		var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", rt + n * 0.4, fposmod(float(c.get("af", 0.0)) + n * 1.9, TAU) if go else -1.0, float(c.get("ks", 0.0)))
+		if n == 0 and not go:
+			P.merge(Rig.DAYAN, true)
 		Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 4 + n + int(c.no) % 3), P, r, float(dx), 1.0, Color(1, 1, 1, _al), "staff" if n == 0 else "b_wood", float(P.tool), {"yon": yon_bul(v) if go else 0})
 
 func _look(cl: String, n: int) -> String:
@@ -3425,6 +3455,8 @@ func draw_trw(n: int, p: Vector2) -> void:
 		return
 	ellipse(p + Vector2(1, 1), 8, 3, Color(SHADOW.r, SHADOW.g, SHADOW.b, SHADOW.a * a))
 	var P := Rig.pose(("elder" if n == 0 else "carryb") if go else "idle", rt + n * 0.4, fposmod(float(w.get("af", 0.0)) + n * 1.9, TAU) if go else -1.0, float(w.get("ks", 0.0)))
+	if n == 0 and not go:
+		P.merge(Rig.DAYAN, true)
 	Rig.draw(self, atlas2, SP, _look("m" if n == 0 else "f", 7 if n == 0 else 5), P, p, float(dx), 1.0, Color(1, 1, 1, a), "staff" if n == 0 else "b_wood", float(P.tool), {"yon": yon_bul(v) if go else 0})
 
 
@@ -3556,7 +3588,7 @@ func draw_deco(dq: Array, s: int) -> void:
 			1:
 				var b := p + _toward(d, 0.4) + Vector2(float(h % 9) - 4.0, 0)
 				if spr_ok:
-					spr("dc_reed_w" if s == 3 and SP.has("dc_reed_w") else "dc_reed%d" % (h % 3), b, 1.0, h % 2 == 0)
+					spr(("dc_kamis%d" if s == 3 else "dc_reed%d") % (h % 3), b, 1.0, h % 2 == 0)
 					continue
 				var sw := sin(rt * 1.6 + h * 0.37) * 1.6
 				for k in 9 + h % 4:

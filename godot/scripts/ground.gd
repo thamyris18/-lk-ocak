@@ -26,7 +26,6 @@ class Chunk extends Node2D:
 
 func _ready() -> void:
 	Cizim.yukle()
-	ot_sayfa = Cizim.SAYFA.ot0_0
 	for k in ["g", "d", "s", "w"]:
 		for q in 4:
 			tex[k + str(q)] = load("res://assets/ground/%s%d.png" % [k, q])
@@ -139,12 +138,10 @@ const PATCH_C := [[Color(0.16, 0.26, 0.06, 0.13), Color(0.72, 0.76, 0.36, 0.09)]
 
 func _tufts(ci: CanvasItem, bi: int, bj: int) -> void:
 	var s := season
-	if s == 3 or mixq > 1:
+	if s != 3 and mixq > 1:
 		return
 	var N := Game.N
-	_tp = PackedVector2Array()
-	_tu = PackedVector2Array()
-	_ti = PackedInt32Array()
+	_kat = {}
 	for j in range(bj * C, mini(N, bj * C + C)):
 		for i in range(bi * C, mini(N, bi * C + C)):
 			var t := g.T(i, j)
@@ -152,6 +149,9 @@ func _tufts(ci: CanvasItem, bi: int, bj: int) -> void:
 				continue
 			var h: int = absi((i * 73856093) ^ (j * 19349663) ^ 0x5bd1e995)
 			var c := Vector2((i - j) * 32, (i + j + 1) * 16)
+			_dokuntu(i, j, h, c, s)
+			if s == 3:
+				continue
 			# geniş, yumuşak koyu / açık lekeler: çayır tek düze görünmesin
 			if h % 3 == 0:
 				_put(ci, blob, c + Vector2(float(h % 23) - 11.0, float((h >> 5) % 11) - 5.0), 1.6 + float((h >> 3) % 5) * 0.25, h % 2 == 0, PATCH_C[s][(h >> 7) % 2])
@@ -164,33 +164,85 @@ func _tufts(ci: CanvasItem, bi: int, bj: int) -> void:
 			# kır çiçekleri: baharda bol, yazın az; öbek öbek aynı renk
 			if s < 2 and h % (7 if s == 0 else 16) == 0:
 				_quad("cicek%d" % ((i / 5 * 7 + j / 5 * 3) % 4), c + Vector2(float((h >> 4) % 25) - 12.0, float((h >> 8) % 9) - 4.0), 0.7 + float((h >> 6) % 4) * 0.1, (h >> 3) % 2 == 0)
-	if not _ti.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _ti, _tp, PackedColorArray([Color.WHITE]), _tu, PackedInt32Array(), PackedFloat32Array(), ot_sayfa.get_rid())
+	for t in _kat:
+		var q: Array = _kat[t]
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), q[2], q[0], PackedColorArray([Color.WHITE]), q[1], PackedInt32Array(), PackedFloat32Array(), t.get_rid())
+	_kat = {}
 
-var ot_sayfa: Texture2D   # ot ve çiçek resimlerinin sayfası (tools/ayrinti_paketle.py hepsini aynı sayfaya koyar)
-var _tp: PackedVector2Array
-var _tu: PackedVector2Array
-var _ti: PackedInt32Array
+## yere dökülenler (tools/blender/cesit.py): ağaç diplerinde yaprak, dal, eğrelti; açıkta seyrek çakıl ve dal; kışın kar öbeği, kardan çıkan kuru ot
+func _dokuntu(i: int, j: int, h: int, c: Vector2, s: int) -> void:
+	if g.wear[j * Game.N + i] > 12:
+		return
+	var h2: int = absi((i * 83492791) ^ (j * 73856093) ^ 0x2f6e2b1)
+	var y := c + Vector2(float(h2 % 27) - 13.0, float((h2 >> 5) % 13) - 6.0)
+	var bk := 0.82 + float((h2 >> 9) % 7) * 0.06
+	var f := (h2 >> 12) % 2 == 0
+	var z: int = (h2 >> 13) % 1000
+	var u: int = h2 >> 8
+	if s == 3:
+		if z < 95:
+			_quad("yd_obek%d" % (u % 3), y, bk, f)
+		elif z < 190:
+			_quad("yd_karot%d" % (u % 3), y, bk, f)
+		elif z < 215:
+			_quad("yd_kcakil%d" % (u % 2), y, bk, f)
+		elif z < (250 if _agac(i, j) == 0 else 330):
+			_quad("yd_kdal%d" % (u % 2), y, bk, f)
+		return
+	var ag := _agac(i, j)   # 0 açık, 1 iğneli, 2 yapraklı dibi
+	if s == 2 and ag == 2:
+		if z < 720:
+			_quad("yd_yaprak%d" % (u % 4), y, bk, f)
+		if (h >> 3) % 3 == 0:
+			_quad("yd_yaprak%d" % ((u + 1) % 4), c + Vector2(float((h >> 6) % 25) - 12.0, float((h >> 10) % 11) - 5.0), 0.8, not f)
+	elif s == 2 and z < 60:
+		_quad("yd_yaprak%d" % (u % 4), y, bk * 0.85, f)
+	elif z < (35 if ag == 0 else 200):
+		_quad("yd_dal%d" % (u % 2), y, bk, f)
+	elif z < (62 if ag == 0 else 420):
+		_quad("yd_eg%d" % (u % 2), y, bk, f)
+	elif z > 975:
+		_quad("yd_cakil%d" % (u % 2), y, bk, f)
 
-## ot ve çiçek resimleri parça başına tek üçgen dizisinde toplanır (tek çizim komutu)
+## karenin çevresinde dikili ağaç var mı (0 yok, 1 iğneli, 2 yapraklı)
+func _agac(i: int, j: int) -> int:
+	var N := Game.N
+	var e := 0
+	for b in range(maxi(0, j - 1), mini(N, j + 2)):
+		for a in range(maxi(0, i - 1), mini(N, i + 2)):
+			var o = g.res_at[b * N + a]
+			if o != null and o.k == "tree" and o.amt > 0:
+				if o.v != 0:
+					return 2
+				e = 1
+	return e
+
+var _kat := {}   # sayfa dokusu -> [köşeler, doku yerleri, sıra]: her sayfa parça başına tek çizim komutu
+
+## ot, çiçek ve döküntü resimleri parça başına, sayfa başına tek üçgen dizisinde toplanır
 func _quad(n: String, p: Vector2, k: float, flip: bool) -> void:
 	var z: Array = Cizim.SP[n]
+	var t: Texture2D = Cizim.SAYFA[n]
+	if not _kat.has(t):
+		_kat[t] = [PackedVector2Array(), PackedVector2Array(), PackedInt32Array()]
+	var q: Array = _kat[t]
 	var f: float = k / z[6]
 	var x0: float = p.x - z[4] * f
 	var y0: float = p.y - z[5] * f
-	var ts := ot_sayfa.get_size()
+	var ts := t.get_size()
 	var u0: float = z[0] / ts.x
 	var u1: float = (z[0] + z[2]) / ts.x
 	var v0: float = z[1] / ts.y
 	var v1: float = (z[1] + z[3]) / ts.y
 	if flip:
-		var t := u0
+		x0 = p.x - (z[2] - z[4]) * f
+		var w := u0
 		u0 = u1
-		u1 = t
-	var b := _tp.size()
-	_tp.append_array([Vector2(x0, y0), Vector2(x0 + z[2] * f, y0), Vector2(x0 + z[2] * f, y0 + z[3] * f), Vector2(x0, y0 + z[3] * f)])
-	_tu.append_array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)])
-	_ti.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
+		u1 = w
+	var b: int = q[0].size()
+	q[0].append_array([Vector2(x0, y0), Vector2(x0 + z[2] * f, y0), Vector2(x0 + z[2] * f, y0 + z[3] * f), Vector2(x0, y0 + z[3] * f)])
+	q[1].append_array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)])
+	q[2].append_array([b, b + 1, b + 2, b, b + 2, b + 3])
 
 func _put(ci: CanvasItem, t: Texture2D, c: Vector2, k: float, flip: bool, col := Color.WHITE) -> void:
 	var w := 68.0 * k

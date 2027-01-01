@@ -62,32 +62,7 @@ static func yana(v: Dictionary, j: Dictionary, dt: float) -> void:
 	v.y = move_toward(v.y, j.spot.j + 0.5 + j.spot.wb * u, dt * 0.9)
 
 # ---------------- çizim ----------------
-const KENAR := [1.0, 0.86, 1.06, 0.92, 1.1, 0.84, 0.98, 1.08, 0.88, 1.04, 0.9, 1.07, 0.85, 1.0]   # girintili çıkıntılı kıyı
-
-static func _cevre(c: Vector2, r: float, h: int) -> PackedVector2Array:
-	var a := PackedVector2Array()
-	for k in 14:
-		var b: float = TAU * (k + 0.5 * KENAR[(k * 5 + h) % 14]) / 14.0
-		a.append(c + Vector2(cos(b), sin(b) * 0.5) * r * (0.4 + 0.6 * KENAR[(k + h) % 14]))
-	return a
-
-static func _dolu(ci: CanvasItem, a: PackedVector2Array, orta: Color, kenar: Color) -> void:
-	var c := Vector2.ZERO
-	for q in a:
-		c += q
-	c /= a.size()
-	for k in a.size():
-		ci.draw_polygon(PackedVector2Array([c, a[k], a[(k + 1) % a.size()]]), PackedColorArray([orta, kenar, kenar]))
-
-static func _parca(ci: CanvasItem, c: Vector2, r: float, h: int, al: float) -> void:
-	# kopan buz parçası: açık üst yüz, koyu yan yüz
-	var u := PackedVector2Array([c + Vector2(-r, 0.1 * r), c + Vector2(-0.2 * r, -0.55 * r), c + Vector2(r, -0.25 * r), c + Vector2(0.35 * r, 0.45 * r)])
-	if h % 2:
-		for k in 4:
-			u[k].x = 2.0 * c.x - u[k].x
-	var y := PackedVector2Array([u[0], u[3], u[2], u[2] + Vector2(0, 0.55 * r), u[3] + Vector2(0, 0.6 * r), u[0] + Vector2(0, 0.5 * r)])
-	ci.draw_colored_polygon(y, Color(0.47, 0.65, 0.76, al))
-	ci.draw_colored_polygon(u, Color(0.90, 0.96, 0.99, al))
+# resimler: bz_cat0-2 uzayan çatlak, bz_kir kırıklarla dolu delik, bz_acik açık su, bz_don üstü yeniden buz tutmuş (üçü aynı biçimde, üst üste erir)
 
 ## bütün delikler (zemine yapışık; yalnız ekrandakiler)
 static func ciz(ci: CanvasItem, g, vr: Rect2, lod: bool, rt: float) -> void:
@@ -102,44 +77,30 @@ static func ciz(ci: CanvasItem, g, vr: Rect2, lod: bool, rt: float) -> void:
 		if not vr.has_point(c):
 			continue
 		var h: int = absi(int(d.i) * 7 + int(d.j) * 13)
+		var f: bool = (h >> 1) % 2 == 1
+		var v := str(h % 2)
 		var p: float = d.p
 		var al := clampf((1.0 - yas) * 4.0, 0.0, 1.0)   # kapanırken izi de silinir
-		if lod:
-			if p >= 1.0:
-				ci.draw_colored_polygon(_cevre(c, 10.5, h), Color(0.95, 0.98, 1.0, 0.9))
-				ci.draw_colored_polygon(_cevre(c, 8.0, h), Color(0.10, 0.24, 0.33, 0.9 * (1.0 - yas)))
+		if p < 1.0:   # vurdukça uzayan çatlaklar, sonra çöken buz
+			var q := p * 4.2
+			for z in 3:
+				var a := clampf(q - z, 0.0, 1.0) * (1.0 - smoothstep(0.72, 0.95, p))
+				if a > 0.0:
+					ci.spr("bz_cat%d" % z, c, 1.0, f, Color(1, 1, 1, a))
+			var b := smoothstep(0.45, 0.95, p)
+			if b > 0.0:
+				ci.spr("bz_kir" + v, c, 0.55 + 0.45 * b, f, Color(1, 1, 1, minf(1.0, b * 3.0)))
 			continue
-		# çevresine serpilen kırık buz ve kar
-		_dolu(ci, _cevre(c, 9.0 + 7.0 * p, h + 3), Color(0.96, 0.98, 1.0, 0.75 * minf(1.0, p * 2.0) * al), Color(0.96, 0.98, 1.0, 0.0))
-		if p < 1.0:   # vurdukça uzayan çatlaklar
-			for q in 7:
-				var a: float = TAU * (q + 0.35 * KENAR[(q * 3 + h) % 14]) / 7.0
-				var l: float = (5.0 + 13.0 * p) * KENAR[(q + h) % 14]
-				var u := Vector2(cos(a), sin(a) * 0.5)
-				var o := c + u * l * 0.55 + Vector2(-u.y, u.x * 0.5) * (2.2 if q % 2 else -2.2)
-				ci.draw_polyline(PackedVector2Array([c, o, c + u * l]), Color(0.34, 0.52, 0.64, 0.75), 0.3, true)
-		var r: float = 9.5 * smoothstep(0.35, 1.0, p)
-		if r < 1.5:
-			continue
-		var w := _cevre(c, r, h)
-		_dolu(ci, _cevre(c, r + 1.3, h), Color(0.80, 0.91, 0.96, al), Color(0.90, 0.96, 0.98, al))       # buzun kalın kenarı
-		_dolu(ci, w, Color(0.36, 0.58, 0.68, al), Color(0.36, 0.58, 0.68, al))                              # deliğin iç duvarı
-		var su := PackedVector2Array()
-		for q in w:
-			su.append(c + (q - c) * 0.9 + Vector2(0, 0.9))
-		_dolu(ci, su, Color(0.06, 0.17, 0.25, al), Color(0.15, 0.35, 0.44, al))
-		if p >= 1.0 and yas < 0.05:   # oltanın çevresinde halka halka kıpırtı
+		ci.spr("bz_acik" + v, c, 1.0, f, Color(1, 1, 1, al))
+		if yas >= 0.05:
+			ci.spr("bz_don" + v, c, 1.0, f, Color(1, 1, 1, al * smoothstep(0.05, 0.6, yas)))
+		elif not lod:   # oltanın çevresinde halka halka kıpırtı
 			for q in 2:
 				var s := fmod(rt * 0.55 + q * 0.5, 1.0)
 				var hl := PackedVector2Array()
 				for z in 15:
-					hl.append(c + Vector2(0, 0.9) + Vector2(cos(TAU * z / 14.0), sin(TAU * z / 14.0) * 0.5) * r * 0.75 * s)
-				ci.draw_polyline(hl, Color(0.75, 0.90, 0.97, 0.5 * (1.0 - s)), 0.25, true)
-		elif yas >= 0.05:             # üstü yeniden buz tutuyor
-			_dolu(ci, _cevre(c + Vector2(0, 0.5), r + 0.7, h), Color(0.74, 0.85, 0.91, yas * al), Color(0.84, 0.92, 0.96, minf(1.0, yas * 1.6) * al))
-		for q in 5:   # kenara yığılan parçalar
-			var a2: float = TAU * (q + KENAR[(q * 5 + h) % 14] * 0.6) / 5.0
-			_parca(ci, c + Vector2(cos(a2), sin(a2) * 0.5) * (r + 4.0 + q % 3), 1.5 + 0.9 * KENAR[(q + h) % 14] * (q % 2 + 1) * 0.7, q + h, al)
+					hl.append(c + Vector2(0, 1.9) + Vector2(cos(TAU * z / 14.0), sin(TAU * z / 14.0) * 0.5) * 6.2 * s)
+				ci.draw_polyline(hl, Color(0.72, 0.88, 0.96, 0.42 * (1.0 - s) * minf(1.0, s * 5.0)), 0.3, true)
 
 ## vuruştan sıçrayan kırıntılar: çekiç indiği anda (Rig "mine" duruşunun 0,68'inde) deliğin ağzından
 static func kirinti(ci: CanvasItem, c: Vector2, an: float) -> void:

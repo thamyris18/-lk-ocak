@@ -18,7 +18,8 @@ if [ "${1:-}" != "--hazir" ]; then
 	mkdir -p docs/oyun
 	timeout 300 "$GODOT" --headless --path godot --export-release Web ../docs/oyun/index.html 2>&1 | grep -i "error" | grep -v "resources still in use" || true
 fi
-for f in index.html index.js index.pck index.wasm; do [ -s "docs/oyun/$f" ] || { echo "DUR: docs/oyun/$f yok"; exit 1; }; done
+[ ! -f docs/oyun/index.pck ] || python3 tools/web_bol.py docs/oyun   # 100 MB sınırı: veri dosyası parçalara bölünür, sayfa birleştirir
+for f in index.html index.js oyun-*-1.pck oyun-*-2.pck index.wasm; do f=$(cd docs/oyun && ls $f 2>/dev/null | head -1); f=${f:-eksik-dosya}; [ -s "docs/oyun/$f" ] || { echo "DUR: docs/oyun içinde oyunun bir dosyası yok ($f)"; exit 1; }; done
 buyuk=$(find docs/oyun -size +104857599c | head -1)
 [ -z "$buyuk" ] || { echo "DUR: $buyuk 100 MB sınırını aşıyor (GitHub kabul etmez)"; exit 1; }
 # dalın içeriği: site kökü (docs/index.html oyuna yönlendirir, gizlilik sayfası) + oyun

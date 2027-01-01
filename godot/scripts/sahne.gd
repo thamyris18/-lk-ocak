@@ -111,7 +111,7 @@ const S := {
 	"s_kul2": ["kis", [["@m6", 0.62, 0.95, 0.65, true, "walk", ""], ["@f3", 0.71, 0.95, 0.62, true, "carry", "c_pot"], ["@c1", 0.79, 0.96, 0.46, true, "walk", ""], ["@m9", 0.88, 0.95, 0.64, true, "elder", "staff"], ["@m4", 0.3, 0.95, 0.67, false, "idle", ""], ["b_hut_snow", 0.13, 0.88, 0.95], ["*kul", 0, 0, 1]]],
 	"sefer_ates": ["gece", [["*ates", 0.7, 0.86, 0.36], ["@m8", 0.63, 0.87, 0.42, false, "sit", ""], ["@f6", 0.77, 0.87, 0.41, true, "sit", ""], ["camp_tent", 0.88, 0.82, 0.55], ["@m4", 0.28, 0.97, 0.68, false, "idle", "spear"], ["@f7", 0.18, 0.96, 0.65, false, "idle", ""], ["r_rock2", 0.4, 0.98, 0.45]]],
 	"sefer_kiyi": ["gun_su", [["@f7", 0.4, 0.95, 0.64, false, "kneel", ""], ["@m4", 0.6, 0.96, 0.66, true, "bend", ""], ["dc_stone0", 0.5, 0.96, 0.1], ["dc_stone1", 0.3, 0.92, 0.1], ["dc_stone0", 0.74, 0.93, 0.09], ["r_rock2", 0.88, 0.94, 0.5]]],
-	"sefer_don": ["aksam", [["@m4", 0.36, 0.95, 0.67, false, "carryb", "b_wood"], ["@f7", 0.26, 0.95, 0.64, false, "carry", "c_pot"], ["@m6", 0.16, 0.95, 0.65, false, "walk", "spear"], ["@c1", 0.56, 0.96, 0.48, true, "dance", ""], ["@f3", 0.65, 0.95, 0.63, true, "dance", ""], ["b_hut", 0.87, 0.9, 0.95]]],
+	"sefer_don": ["aksam", [["@m4", 0.36, 0.95, 0.67, false, "carryb", "b_wood"], ["@f7", 0.26, 0.95, 0.64, false, "carry", "c_pot"], ["@m6", 0.16, 0.95, 0.65, false, "spear", "spear"], ["@c1", 0.56, 0.96, 0.48, true, "dance", ""], ["@f3", 0.65, 0.95, 0.63, true, "dance", ""], ["b_hut", 0.87, 0.9, 0.95]]],
 	"s_donus": ["aksam_su", [["hk_sal", 0.6, 0.89, 0.9], ["@m2", 0.55, 0.895, 0.4, true, "idle", ""], ["@f5", 0.65, 0.895, 0.39, true, "dance", ""], ["@f3", 0.26, 0.95, 0.62, false, "dance", ""], ["@c1", 0.34, 0.96, 0.46, false, "dance", ""], ["@m9", 0.16, 0.95, 0.64, false, "idle", "staff"]]],
 	"reis": ["aksam", [["b_totem", 0.5, 0.86, 1.0], ["@m5", 0.4, 0.95, 0.66, false, "idle", "staff"], ["@f6", 0.6, 0.95, 0.64, true, "idle", "staff"], ["@m2", 0.26, 0.95, 0.62, false, "dance", ""], ["@f3", 0.74, 0.95, 0.6, true, "dance", ""]]],
 }
@@ -236,14 +236,17 @@ func _kisi(v, n: String, p: Vector2, bh: float, fl: bool, poz: String, esya: Str
 	var P := Rig.pose(poz, _t * 0.8 + p.x * 0.13)
 	if poz in ["elder"] or esya == "staff":
 		P.tool = 3.14
+		if poz == "idle":
+			P.merge(Rig.DAYAN, true)
 	elif esya == "reis_balta":   # baltası omzunda
 		P.uan = 0.25
 		P.eln = 1.45
 		P.tool = PI + 0.45 - P.uan - P.eln
-	elif poz == "idle" and esya == "spear":
-		P.uan = 0.3
-		P.eln = 1.2
-		P.tool = 3.0
+	elif esya == "spear":
+		if poz == "idle":
+			P.uan = 0.3
+			P.eln = 1.2
+		P.tool = PI - 0.1 - P.uan - P.eln   # mızrak dik, ucu yukarıda
 	_golge(p, bh * 0.2)
 	if poz == "sit" or poz == "kaval":
 		var tk := bh / 30.0   # üstü kalçaya değer (world_view.draw_stool ile aynı ölçü)
