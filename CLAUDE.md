@@ -332,3 +332,8 @@ Kullanıcıyla Godot'ya geçmeye karar verdik (2.5D kalıyor, telefondan web lin
 - **Ölçüm** (Normal, 30 gün; eski 6 köy / yeni 8 köy): kişi 24,8 / 26,0, kış ortası yiyecek 236 / 272. `bal_test` satırlarında `balık-` ve `fındık`, sonda "doğa:".
 - Deneme: `#demodoga-findik`, `-sepet`, `-iz`, `-mezar[kis]`, `-kopek`, `-kavur`; sınama `fix_test.gd -- doga` (24).
 - Yeni harf gereken çeviride yazı tipleri: `npm pack @fontsource/noto-sans-sc` (jp, kr, arabic, underdog), `*-500-normal.woff2` dosyaları `sc/jp/kr/ar/underdog.woff2` adıyla bir klasöre, sonra `tools/dil/yazi.py`.
+
+## Play paketi 1.11.0 (kod 18, 1 Ocak 2027; kullanıcı "bunları güncelle, Play'e sonra atacağız" dedi)
+- Buzda balık ve doğa ayrıntıları Play paketine girdi. Kullanıcının bilgisayarında imzalı duran eski paket 1.10.0 (kod 17) bunları içermez. **Play'e kod 18 yüklenirse 17 bir daha yüklenemez**; sonraki paket 19.
+- **İmza:** kullanıcı 27 Aralık'ta bu oyun için ayrı yükleme anahtarı oluşturdu (`stone-age-upload.jks`, takma ad `upload`, kendi bilgisayarında; parola kullanıcıda, sohbete yazdırma). Ona İMZASIZ `.aab` verilir, PowerShell'de `jarsigner` ile kendisi imzalar. Eski `ilkocak-imza.keystore` yalnız deneme APK'larınındı.
+- **Yeni bulut makinesinde yapım:** Godot + `export_templates.tpz` (GitHub), JDK 17 (apt), Android komut satırı araçları (dl.google.com). Maven Central 429 verir: `~/.gradle/init.d/` içinde depo adresi Google aynasına çevrilir (hem `settingsEvaluated` hem `allprojects`, `buildscript` dahil). Derlenen paketten imza `META-INF/*.SF|RSA|MANIFEST.MF` silinerek çıkarılır, `bundletool validate` Gradle önbelleğindeki jar'larla koşulur.
